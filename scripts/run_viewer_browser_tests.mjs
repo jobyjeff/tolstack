@@ -729,7 +729,9 @@ function waitedFor(fn, arg) {
 // `inPane(fn, arg)` reads off the pane's window (null until it exists);
 // `until(fn, arg, timeout)` waits for `fn(w, arg)` in the pane and
 // `untilShell(fn, arg, timeout)` for `fn(arg)` in the shell. Both resolve to
-// a boolean, never throw, and print the lapse.
+// a boolean, never throw, and print the lapse -- except a poll that is
+// expected to lapse and is retried (`{ quiet: true }`), which the loop
+// around it reports once it gives up.
 function paneWaits(page, label, timeout = 60000) {
   watchPaneConsole(page);
   const inPane = (fn, arg) => page.evaluate(({ src, arg }) => {
@@ -737,7 +739,7 @@ function paneWaits(page, label, timeout = 60000) {
     if (!w || !w.document) return null;
     return new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
   }, { src: fn.toString(), arg });
-  const wait = (inFrame) => async (fn, arg, ms = timeout) => {
+  const wait = (inFrame) => async (fn, arg, ms = timeout, { quiet = false } = {}) => {
     const started = Date.now();
     try {
       await page.waitForFunction(({ src, arg, inFrame }) => {
@@ -748,7 +750,7 @@ function paneWaits(page, label, timeout = 60000) {
       }, { src: fn.toString(), arg, inFrame }, { timeout: ms, polling: 100 });
       return true;
     } catch (err) {
-      if (page.isClosed()) return false;
+      if (quiet || page.isClosed()) return false;
       await reportPaneLapse(page, label, (inFrame ? "pane: " : "shell: ") + waitedFor(fn, arg),
         Date.now() - started);
       return false;
@@ -7557,7 +7559,7 @@ async function testThreeDPane(browser, fileBase, label, topologies) {
       while (Date.now() < end) {
         // Polled, not sampled: between two of the pane's rebuilds the light is
         // on for a moment, and a read 300ms later missed it every time.
-        if (await until(lit, bodyName, 1500)) { bodyLit = true; break; }
+        if (await until(lit, bodyName, 1500, { quiet: true })) { bodyLit = true; break; }
         const pageSide = await page.evaluate((sel) => {
           const row = document.querySelector(sel);
           const b = row && row.getBoundingClientRect();
