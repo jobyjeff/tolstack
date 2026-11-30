@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: low
-status: triaged
+status: resolved
 area: tests/browser-truth
 class: browser_flake
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_the_blade_pitch_study_folds_on_v2_and_names_what_v2_adds.md
 handoff: docs/sessions/HANDOFF_20261125_the_pane_opening_browser_suites_are_green_every_run.md
+resolution: resolved 2026-11-30 by handoff the_pane_opening_browser_suites_are_green_every_run (de922ea6, 879d3fd1) -- the suite's nav-row clicks wait until the row node holds still across three reads and name the row on a miss (clickQuietRow); the hub hover no longer aborts the suite; 5/5 green at 32/32
 ---
 
 # The map suite stopped on a nav feature-row click once, then passed on rerun

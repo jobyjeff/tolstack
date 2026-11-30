@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tests/browser
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_right_click_offers_what_the_form_does_and_the_bar_over_the_canvas_only_plays.md
 handoff: docs/sessions/HANDOFF_20261125_the_pane_opening_browser_suites_are_green_every_run.md
+resolution: resolved 2026-11-30 by handoff the_pane_opening_browser_suites_are_green_every_run (de922ea6, 879d3fd1) -- the handle click had 5s for its actionability checks, and on this box the handle-to-open time measured 1.3-8.9s (five --only runs), so a run past 5s gave up silently; the click now goes through the shared 15s noWaitAfter helper and prints its time; 5/5 green on the main checkout's projections, and green from a git archive export
 ---
 
 # The scene pane over HTTP suite is red on integration

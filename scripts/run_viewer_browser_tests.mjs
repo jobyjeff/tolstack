@@ -13591,9 +13591,9 @@ async function testPreviewFromTheScene(browser, label) {
   try {
     await page.goto(url + "/apps/viewer/topology.html?mock=1", { waitUntil: "load" });
     await page.waitForSelector("tr.tvrow", { timeout: 15000 });
-    await page.waitForSelector("#pane-handle:visible", { timeout: 15000 }).catch(() => {});
-    await page.locator("#pane-handle").click({ timeout: 5000 });
-    await page.waitForSelector("#annotate-flyout[open]", { timeout: 5000 });
+    // The click's actionability waits on the page's frames, measured at
+    // 1.3-8.9s on this box (the_pane_opening_browser_suites_are_green_every_run).
+    await openPaneByHandle(page);
     await page.waitForFunction(() => {
       const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
       return w && w.AnnotateApp && w.document.readyState === "complete";
@@ -13738,7 +13738,7 @@ async function testTreeHoldsStill(browser, label, topologies) {
     await pickModel(page, MODEL_ALONE_TOPOLOGY);
     await page.waitForSelector("#pane-handle:visible", { timeout: 30000 }).catch(() => {});
     const closedRows = await page.locator("#navtree div.navtree__row[data-nav-kind='part']").count();
-    await page.locator("#pane-handle").click({ timeout: 10000 }).catch(() => {});
+    await openPaneReported(page, label);
     await page.waitForSelector("#navtree div.navtree__struct", { timeout: 30000 }).catch(() => {});
     await page.waitForFunction(() => !!window.__paneMsgs && !!window.__paneMsgs["annotate:tree"], null,
       { timeout: 120000, polling: 200 }).catch(() => {});
@@ -13861,7 +13861,7 @@ async function testTreeHoldsStill(browser, label, topologies) {
     await settle();
     const gone = await page.locator("#navtree div.navtree__struct").count();
     const studies = await page.locator("#navtree .navtree__section--studies").count();
-    await page.locator("#pane-handle").click({ timeout: 10000 }).catch(() => {});
+    await openPaneReported(page, label);
     await page.waitForSelector("#navtree div.navtree__struct", { timeout: 30000 }).catch(() => {});
     await settle();
     const c1 = await top(partSel), cs1 = await scrollOf();

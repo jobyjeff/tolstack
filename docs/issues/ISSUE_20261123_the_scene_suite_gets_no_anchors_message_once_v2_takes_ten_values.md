@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tests/browser annotate scene
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets.md
 handoff: docs/sessions/HANDOFF_20261125_the_pane_opening_browser_suites_are_green_every_run.md
+resolution: resolved 2026-11-30 by handoff the_pane_opening_browser_suites_are_green_every_run (de922ea6, 879d3fd1) -- re-measured on trunk (which carries 73ef0aee): 22/22 on the baseline and in 5 consecutive --only runs; the bare __lastAnchors.nodes read now names what is missing instead of throwing
 ---
 
 # The scene suite gets no anchors message once v2 takes ten values
