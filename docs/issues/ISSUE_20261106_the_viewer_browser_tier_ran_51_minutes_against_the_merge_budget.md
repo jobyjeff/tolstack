@@ -503,3 +503,14 @@ annotate rail holds still 72.4 s; kinematic study page 71.2 s; annotate flyout
 The same command on tree `0d763413`, run alone this time (pytest had finished
 first): **2214 s**, 46/46. Running pytest beside it was not what put round 1
 over budget.
+
+## Measurement 2026-11-30 (tactical, the_pane_opening_browser_suites_are_green_every_run)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack` from the
+handoff worktree at `879d3fd1`: **2164 s**, 46/46, 958 checks, slot wait 1 s
+(the runner's own ledger row). Still over the 30-minute budget, and by about the
+same amount as on 2026-11-24. The top five: the model drawn alone 215.6 s; the
+right-click menus 201.9 s; a feature's form 161.3 s; topology http 152.2 s;
+topology file:// 118.7 s. The branch adds one printed line per pane open and
+nothing measurable: the four suites it changed ran 59–112 s here, against
+58–106 s on the trunk baseline.
