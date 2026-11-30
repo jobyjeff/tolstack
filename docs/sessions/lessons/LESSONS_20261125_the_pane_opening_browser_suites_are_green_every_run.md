@@ -66,3 +66,28 @@ number is visible before it crosses 15 s.
   projections: a rebuild rewrites them under any other agent's in-flight run.
 
 ## Runs
+
+All runs used `--repo C:/workspace/tolstack` (the main checkout's projections,
+master `f6001f0a`). Each run took the slot alone.
+
+| what | tree | result | time |
+|---|---|---|---|
+| baseline `--only` HTTP / 3D pane / scene / map | trunk + branch base | 10/10, 30/30, 22/22, 32/32 | 72, 106, 58, 108 s |
+| first instrumented round, the same four | `de922ea6` | all green | 60, 183, 75, 118 s |
+| HTTP ×5 | `879d3fd1` | 10/10 every run | 66, 63, 68, 212 (slot wait), 80 s |
+| 3D pane ×5 | `879d3fd1` | 30/30 every run | 129, 123, 117, 125, 109 s |
+| scene ×5 | `879d3fd1` | 22/22 every run | 94, 75, 77, 74, 61 s |
+| map ×5 | `879d3fd1` | 32/32 every run | 106, 106, 116, 113, 117 s |
+| HTTP from a `git archive` export of `879d3fd1` (`data/scratch/pobs`, `node_modules` junction) | `879d3fd1` | 10/10 | 60.8 s |
+| witness `--only "[real] the nav stays beside the open pane -- it is what drives it"` | `879d3fd1` | **WITNESSED** | 7m16s |
+| the Preview from the scene; the tree holds still (`--only`, after the widening) | `ea2c5926` | 8/8; 4/4 | 8, 64 s |
+| whole browser tier | `879d3fd1` (the runner as read at start) | **46/46**, 958 checks, no skips | 2164 s (over the 30-min budget; appended to `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`) |
+| default pytest (worktree, serial) | `879d3fd1` | 2621 passed, 1 skipped, 1 failed: `test_viewer_js_suite`, the documented worktree red | 476 s |
+| `node apps/annotate/run_tests.cjs` | `879d3fd1` | 329/329 | |
+| `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` | `879d3fd1` | 517/518, node-fs tier SKIPPED: the dirty kinematic stamp above | |
+
+The whole tier ran on the runner as of `879d3fd1`. `ea2c5926` changed only the
+two suites in the row above it, which were then run `--only`. No red was seen in
+any run, so the deliverable-1 lapse output has not yet caught a failure. What it
+caught on green runs is the handle-to-open times above. A future red prints its
+own cause.
