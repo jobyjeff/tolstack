@@ -8,9 +8,10 @@ hitl: false
 # HANDOFF 2026-11-30 — the_walk_reads_the_v2_grid_and_the_pane_on_the_merged_page: walk the merged page against Jeff's 11-30 report and write his review page
 
 Source: Jeff's chat of 2026-11-30, his first look at the page after a week
-away, and the three handoffs staged ahead of this one
+away, and the four handoffs staged ahead of this one
 (`the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder`,
 `the_mount_is_215175_001_and_a_drawing_read_under_its_base_number_is_read`,
+`the_mount_carries_its_sealed_bushing_pressed_into_its_bore`,
 `v2_cites_the_sheets_already_read`). This is the chain's last link and Jeff's
 review point: he reads one page and decides what is next. No code changes
 here; a defect you find is an issue, cited by name on the page. Write
@@ -19,7 +20,7 @@ here; a defect you find is an issue, cited by name on the page. Write
 How to serve and what not to touch: as the earlier walks did
 (`docs/sessions/lessons/LESSONS_20261119_the_walk_reads_the_links_and_the_pitch_plate_stack_on_the_merged_page.md`,
 "How the tree was served" and "Traps for the next walk"): `integration` with
-all three merged, projections rebuilt into a scratch data root under
+all four merged, projections rebuilt into a scratch data root under
 `C:\workspace\tolstack\data\scratch\`, a scratch port, never 8000, never its
 Rebuild. Jeff's log (`C:\workspace\tolstack\data\inbox\feature-identity\`) is
 read-only to you: count and hash it before and after.
