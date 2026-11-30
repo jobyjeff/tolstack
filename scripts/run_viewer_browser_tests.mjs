@@ -633,6 +633,189 @@ async function scrollRegionsTop(page) {
   });
 }
 
+// --- a wait on the pane that lapses says what it saw --------------------------
+//
+// Handoff the_pane_opening_browser_suites_are_green_every_run (2026-11-25):
+// the suites that open the 3D pane went red on some runs and green on others,
+// and a lapsed `until` failed the next check by name and said nothing else --
+// so no red run ever caught why. `paneWaits` gives a suite the `inPane` and
+// `until` it had, and a lapse now prints what was waited for and the shell and
+// the pane as they stood at that moment (`paneSnapshot`), the pane console's
+// last lines with it.
+const PANE_CONSOLE_LINES = 8;
+
+// The pane frame's console and every page error, newest last. Kept per page,
+// from the moment the suite asks; the pane's own lines are told apart by the
+// script that wrote them.
+function watchPaneConsole(page) {
+  if (page.__paneConsole) return page.__paneConsole;
+  const lines = page.__paneConsole = [];
+  const keep = (line) => {
+    lines.push(line.slice(0, 240));
+    if (lines.length > PANE_CONSOLE_LINES) lines.shift();
+  };
+  page.on("console", (m) => {
+    const where = (m.location() && m.location().url) || "";
+    if (where.indexOf("/annotate/") !== -1) keep(`${m.type()}: ${m.text()}`);
+  });
+  page.on("pageerror", (e) => keep(`pageerror: ${String(e && e.message || e)}`));
+  return lines;
+}
+
+// The shell and its pane, as they stand: the handle (armed = the mount probe
+// passed and the pane is closed), the frame, the pane's mode and its last
+// answers, and the head line.
+async function paneSnapshot(page) {
+  return page.evaluate(() => {
+    const brief = (v, n = 160) => {
+      if (v === undefined) return "undefined";
+      try { return JSON.stringify(v).slice(0, n); } catch (e) { return "(unreadable)"; }
+    };
+    const handle = document.querySelector("#pane-handle");
+    const flyout = document.querySelector("#annotate-flyout");
+    const frame = document.querySelector("#annotate-flyout iframe");
+    const w = frame ? frame.contentWindow : null;
+    const seen = {
+      handle: handle ? { armed: handle.style.display !== "none",
+        visible: handle.getClientRects().length > 0 } : "absent",
+      flyoutOpen: !!(flyout && flyout.open),
+      iframe: frame ? { src: frame.getAttribute("src"), contentWindow: !!w } : "absent",
+      head: (document.querySelector("#flyout-title") || {}).textContent || null,
+    };
+    if (w && w.document) {
+      try {
+        const sweep = w.__sweep;
+        const model = w.__model;
+        seen.pane = {
+          readyState: w.document.readyState,
+          app: !!w.AnnotateApp,
+          mode: sweep ? "sweep" : (w.__selection && w.__selection.topology ? "bind" : "none"),
+          selection: brief(w.__selection),
+          sweep: sweep ? { run: sweep.artifact && sweep.artifact.runId,
+            bodies: (sweep.bodies || []).length, anchored: (sweep.anchored || []).length } : null,
+          model: model ? { built: !!model.built, runId: model.built ? model.built.runId : null,
+            posts: model.postCount } : null,
+          scene: w.__scene ? { parts: w.__scene.parts.size,
+            loading: w.__scene._loading ? w.__scene._loading.size : null } : null,
+          lastInspect: brief(w.__lastInspect),
+          lastAnchors: w.__lastAnchors ? { nodes: Object.keys(w.__lastAnchors.nodes || {}).length,
+            edges: Object.keys(w.__lastAnchors.edges || {}).length } : brief(w.__lastAnchors),
+          banner: ((w.document.querySelector("#notice-text") || {}).textContent || "").slice(0, 160),
+        };
+      } catch (e) {
+        seen.pane = "unreadable: " + String(e && e.message || e).slice(0, 160);
+      }
+    }
+    return seen;
+  });
+}
+
+// Prints a lapse: what was waited for, after how long, and what was there.
+async function reportPaneLapse(page, label, what, ms) {
+  const seen = await paneSnapshot(page).catch((e) => ({ snapshot: String(e && e.message || e) }));
+  console.log(`      [${label}] WAIT LAPSED after ${(ms / 1000).toFixed(1)}s: ${what}`);
+  console.log(`        saw: ${JSON.stringify(seen)}`);
+  const lines = page.__paneConsole || [];
+  if (lines.length) console.log("        pane console, last lines:" + lines.map((l) => "\n          " + l).join(""));
+}
+
+// A predicate's own source, squeezed onto one line: what a wait was for.
+function waitedFor(fn, arg) {
+  const src = fn.toString().replace(/\s+/g, " ");
+  const args = arg === undefined || arg === null ? "" : ` (arg ${JSON.stringify(arg).slice(0, 80)})`;
+  return (src.length > 200 ? src.slice(0, 200) + "..." : src) + args;
+}
+
+// `inPane(fn, arg)` reads off the pane's window (null until it exists);
+// `until(fn, arg, timeout)` waits for `fn(w, arg)` in the pane and
+// `untilShell(fn, arg, timeout)` for `fn(arg)` in the shell. Both resolve to
+// a boolean, never throw, and print the lapse.
+function paneWaits(page, label, timeout = 60000) {
+  watchPaneConsole(page);
+  const inPane = (fn, arg) => page.evaluate(({ src, arg }) => {
+    const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
+    if (!w || !w.document) return null;
+    return new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
+  }, { src: fn.toString(), arg });
+  const wait = (inFrame) => async (fn, arg, ms = timeout) => {
+    const started = Date.now();
+    try {
+      await page.waitForFunction(({ src, arg, inFrame }) => {
+        if (!inFrame) return !!new Function("arg", "return (" + src + ")(arg);")(arg);
+        const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
+        if (!w || !w.document) return false;
+        return !!new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
+      }, { src: fn.toString(), arg, inFrame }, { timeout: ms, polling: 100 });
+      return true;
+    } catch (err) {
+      if (page.isClosed()) return false;
+      await reportPaneLapse(page, label, (inFrame ? "pane: " : "shell: ") + waitedFor(fn, arg),
+        Date.now() - started);
+      return false;
+    }
+  };
+  return { inPane, until: wait(true), untilShell: wait(false) };
+}
+
+// The seam's handle clicked and the pane open, or a lapse printed and false.
+// Never throws: a pane that does not open is the next check's named failure.
+// The time from the click to the open dialog is printed on every run, so a
+// slow open under load has a measured number behind it.
+async function openPaneReported(page, label) {
+  const started = Date.now();
+  let clickError = null;
+  if (!(await page.locator("#annotate-flyout[open]").count())) {
+    await page.waitForSelector("#pane-handle:visible", { timeout: 15000 }).catch(() => {});
+    // noWaitAfter: see openPaneByHandle.
+    await page.locator("#pane-handle").click({ timeout: 15000, noWaitAfter: true })
+      .catch((e) => { clickError = String(e.message).replace(/\u001b\[\d+m/g, "").slice(-200); });
+  }
+  const opened = await page.waitForSelector("#annotate-flyout[open]", { timeout: 15000 })
+    .then(() => true, () => false);
+  const ms = Date.now() - started;
+  if (!opened) {
+    await reportPaneLapse(page, label, "the pane to open from the seam's handle" +
+      (clickError ? ` (the click: ${clickError})` : " (the click landed)"), ms);
+  } else {
+    console.log(`      [${label}] the handle opened the pane in ${ms}ms`);
+  }
+  return opened;
+}
+
+// A row of the nav clicked only once the tree is quiet: the same row node
+// across three reads 200ms apart (the nav rebuilds while the pane opens, and a
+// rebuild between a press and its release drops the click, ISSUE_20261123_a_
+// tree_rebuild_between_a_press_and_its_release_drops_the_click). Resolves to
+// whether the click was dispatched; a lapse names the row.
+async function clickQuietRow(page, label, selector, quietFor = 15000) {
+  const started = Date.now();
+  let same = 0, last = null;
+  while (Date.now() - started < quietFor) {
+    const mark = await page.evaluate((sel) => {
+      const row = document.querySelector(sel);
+      if (!row) return null;
+      if (!row.__quietMark) row.__quietMark = Math.random().toString(36).slice(2);
+      return row.__quietMark;
+    }, selector);
+    same = mark && mark === last ? same + 1 : 0;
+    last = mark;
+    if (same >= 2) break;
+    await page.waitForTimeout(200);
+  }
+  let clickError = null;
+  if (same >= 2) {
+    await page.locator(selector).first().click({ timeout: 5000, noWaitAfter: true })
+      .catch((e) => { clickError = String(e.message).replace(/\u001b\[\d+m/g, "").slice(-200); });
+  }
+  if (same < 2 || clickError) {
+    console.log(`      [${label}] ROW NOT CLICKED: ${selector} -- ` + (same < 2
+      ? `${last ? "the tree did not hold still" : "the row was not on the page"} for ${quietFor}ms`
+      : `the click: ${clickError}`));
+    return false;
+  }
+  return true;
+}
+
 // Opens the 3D pane and says so or throws. The page remembers open/closed in
 // storage and may reopen the pane on its own at boot, so the handle is clicked
 // only while the pane is closed; a pane that never opens is this one named
@@ -3419,32 +3602,8 @@ async function testTheMap(browser, label, topologies) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await installRealAnnotatorReads(page, { meshes: index.meshes, runs: index.runs,
     aliases: index.aliases, binding: "real" });
-  const inPane = (fn, arg) => page.evaluate(({ src, arg }) => {
-    const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
-    if (!w || !w.document) return null;
-    return new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
-  }, { src: fn.toString(), arg });
-  const until = async (fn, arg, timeout = 30000) => {
-    try {
-      await page.waitForFunction(({ src, arg }) => !!new Function("arg",
-        "return (" + src + ")(arg);")(arg), { src: fn.toString(), arg }, { timeout, polling: 100 });
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  const untilPane = async (fn, arg, timeout = 30000) => {
-    try {
-      await page.waitForFunction(({ src, arg }) => {
-        const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
-        if (!w || !w.document) return false;
-        return !!new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
-      }, { src: fn.toString(), arg }, { timeout, polling: 100 });
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  // `until` waits in the shell, `untilPane` in the pane; a lapse prints what it saw.
+  const { inPane, until: untilPane, untilShell: until } = paneWaits(page, label, 30000);
   const mapEl = (kind, id) => `#topopane svg.tv__map [data-map-kind="${kind}"][data-map-id="${id}"]`;
   const classOf = (sel) => page.evaluate((s) => {
     const el = document.querySelector(s);
@@ -3682,7 +3841,9 @@ async function testTheMap(browser, label, topologies) {
       s.mapLead.length === 0 && s.treeHot.length === 0 && s.gridHot.length === 0);
 
     // --- 6. hover, tree and grid -> map ----------------------------------------
-    await page.locator("#navtree " + navRow("part", "hub")).first().hover({ timeout: 5000 });
+    await page.locator("#navtree " + navRow("part", "hub")).first().hover({ timeout: 5000 })
+      .catch((e) => console.log(`      [${label}] ROW NOT HOVERED: the hub's part row -- ` +
+        String(e.message).replace(/\u001b\[\d+m/g, "").slice(-200)));
     await settle();
     s = await surfaces();
     console.log(`      [${label}] hub row hovered: map lead ${JSON.stringify(s.mapLead)}, map hot ${JSON.stringify(s.mapHot)}`);
@@ -3732,7 +3893,12 @@ async function testTheMap(browser, label, topologies) {
       await page.locator('#navtree [data-nav-twisty="p:hub"]').first().click({ timeout: 5000, noWaitAfter: true }).catch(() => {});
       await settle(400);
     }
-    await page.locator("#navtree " + navRow("feature", MAP_BOUND_FEATURE)).first().click({ timeout: 5000, noWaitAfter: true });
+    // Clicked once the tree holds still: at 1d1d0d09 this click reached
+    // "performing click action" while the pane was still opening and the
+    // suite stopped (ISSUE_20261123_the_map_suite_stopped_on_a_nav_feature_
+    // row_click_once_and_passed_on_rerun). A click that cannot land is the
+    // next check's failure, with the row named above it.
+    await clickQuietRow(page, label, "#navtree " + navRow("feature", MAP_BOUND_FEATURE));
     await page.waitForFunction((sel) => /--selected/.test((document.querySelector(sel) || {}).getAttribute?.("class") || ""),
       mapEl("feature", MAP_BOUND_FEATURE), { timeout: 10000 }).catch(() => {});
     await restHover();
@@ -3791,7 +3957,7 @@ async function testTheMap(browser, label, topologies) {
     console.log(`      [${label}] zoom ${fitZoom} -> ${zoomedIn}; upper head at ${JSON.stringify(upperBefore)} in pane ${JSON.stringify(pane)}`);
     push("[real] the wheel over the map zooms it in, and the far part leaves the region",
       zoomedIn > fitZoom * 1.5 && !inside(upperBefore, pane));
-    await page.locator("#navtree " + navRow("part", "piston_head_upper_214698_002")).first().click({ timeout: 5000, noWaitAfter: true });
+    await clickQuietRow(page, label, "#navtree " + navRow("part", "piston_head_upper_214698_002"));
     await settle(400);
     const upperAfter = await page.evaluate((sel) => {
       const r = document.querySelector(sel).getBoundingClientRect();
@@ -6638,23 +6804,7 @@ async function testAnnotateModelInTheScene(browser, fileBase, label, topologies)
       if (Array.isArray(c) && c[0] === "model") window.__shellModelWords.push(c);
     });
   });
-  const inPane = (fn, arg) => page.evaluate(({ src, arg }) => {
-    const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
-    if (!w || !w.document) return null;
-    return new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
-  }, { src: fn.toString(), arg });
-  const until = async (fn, arg, timeout = 60000) => {
-    try {
-      await page.waitForFunction(({ src, arg }) => {
-        const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
-        if (!w || !w.document) return false;
-        return !!new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
-      }, { src: fn.toString(), arg }, { timeout, polling: 100 });
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const { inPane, until } = paneWaits(page, label);
   const exec = (command) => inPane((w, c) => Promise.resolve(w.AnnotateApp.exec(c)).then(() => true,
     (e) => String(e && e.message || e)), command);
   // The model rebuilt against the current state: built, for this run (or for
@@ -6686,8 +6836,9 @@ async function testAnnotateModelInTheScene(browser, fileBase, label, topologies)
 
     // --- 1. every node an anchor, every edge a line -------------------------
     const facts = await inPane((w) => {
-      const m = w.__model.built;
-      const drawn = w.__scene.modelState();
+      const m = w.__model && w.__model.built;
+      const drawn = m && w.__scene.modelState();
+      if (!drawn) return null;
       const stick = {};
       for (const [name, line] of w.__scene._sweep.links) {
         stick[name] = Array.from(line.geometry.attributes.position.array);
@@ -6803,14 +6954,29 @@ async function testAnnotateModelInTheScene(browser, fileBase, label, topologies)
     // through the camera, plus the canvas's offset inside the frame -- the
     // canvas sits under the annotator's bars, so a message in canvas pixels
     // would be off by exactly that offset.
+    //
+    // What is not there is named, not dereferenced: an `__lastAnchors` never
+    // set is postModelAnchors never getting past its guards (a model built
+    // and drawn, `modelScreenPoints()` non-null), ISSUE_20261123_the_scene_
+    // suite_gets_no_anchors_message_once_v2_takes_ten_values.
     const projected = await inPane((w) => {
       const s = w.__scene;
-      const dot = s._model.dots.get("tan_link_mount_bore");
+      const dot = s && s._model ? s._model.dots.get("tan_link_mount_bore") : null;
+      const missing = !s ? "the scene" : !s._model ? "the scene's model layer"
+        : !dot ? "the model layer's dot for tan_link_mount_bore"
+        : !w.__lastAnchors ? "window.__lastAnchors (no anchors message was ever posted)"
+        : !w.__lastAnchors.nodes ? "__lastAnchors.nodes" : null;
+      if (missing) return { missing };
       const v = dot.getWorldPosition(new s.camera.position.constructor()).project(s.camera);
       const r = s.renderer.domElement.getBoundingClientRect();
       return { at: [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height], top: r.top,
-        sent: w.__lastAnchors.nodes.tan_link_mount_bore };
+        sent: w.__lastAnchors.nodes.tan_link_mount_bore, missing: null };
     });
+    if (!projected || projected.missing) {
+      console.log(`      [${label}] the anchors message cannot be read: ` +
+        `${projected ? projected.missing : "the pane's window"} is missing; ` +
+        `pane: ${JSON.stringify(await paneSnapshot(page).catch(() => null))}`);
+    }
     const onScreen = shellSide.last ? Object.values(shellSide.last.nodes).filter(Boolean) : [];
     console.log(`      [${label}] anchors messages seen by the shell: ${shellSide.count}; the last ` +
       `places ${onScreen.length} of ${shellSide.last ? Object.keys(shellSide.last.nodes).length : 0} ` +
@@ -6824,7 +6990,7 @@ async function testAnnotateModelInTheScene(browser, fileBase, label, topologies)
       // A joint's members are one point: the shell's leaders fan in to it.
       (!spindle || spindle.members.every((id) => JSON.stringify(shellSide.last.nodes[id]) ===
         JSON.stringify(shellSide.last.nodes[spindle.id]))) &&
-      projected && projected.top > 0 && projected.sent &&
+      projected && !projected.missing && projected.top > 0 && projected.sent &&
       Math.abs(projected.sent[0] - projected.at[0]) <= 0.1 &&
       Math.abs(projected.sent[1] - projected.at[1]) <= 0.1);
     const before = shellSide.count;
@@ -7182,27 +7348,11 @@ async function testThreeDPane(browser, fileBase, label, topologies) {
     aliases: index.aliases,
     binding: { topology: study.topology, edge: bound.edge, faces: [[null, 0]] } });
 
-  // Read off the annotator's frame; null until it exists.
-  const inPane = (fn, arg) => page.evaluate(({ src, arg }) => {
-    const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
-    if (!w || !w.document) return null;
-    return new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
-  }, { src: fn.toString(), arg });
-  // Waits are swallowed and reported as a named check's failure, never thrown:
-  // a suite that dies on a timeout prints no check name, and its witness reads
-  // as a MISS (scripts/mutation_witnesses/README.md).
-  const until = async (fn, arg, timeout = 60000) => {
-    try {
-      await page.waitForFunction(({ src, arg }) => {
-        const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
-        if (!w || !w.document) return false;
-        return !!new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
-      }, { src: fn.toString(), arg }, { timeout, polling: 100 });
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  // Read off the annotator's frame (null until it exists); waits are
+  // swallowed and reported as a named check's failure, never thrown: a suite
+  // that dies on a timeout prints no check name, and its witness reads as a
+  // MISS (scripts/mutation_witnesses/README.md). A lapse prints what it saw.
+  const { inPane, until } = paneWaits(page, label);
   const headLine = () => page.locator("#flyout-title").textContent();
   const storedKeys = () => page.evaluate(() => [
     window.ViewerApp.FLYOUT_WIDTH_KEY, window.ViewerApp.FLYOUT_OPEN_KEY]);
@@ -7215,14 +7365,20 @@ async function testThreeDPane(browser, fileBase, label, topologies) {
       await page.locator("#pane-handle").isVisible());
 
     // --- 1. open on the kinematic study -> sweep mode on its run ------------
-    await page.locator("#pane-handle").click({ timeout: 5000 }).catch(() => {});
-    await page.waitForSelector("#annotate-flyout[open]", { timeout: 5000 }).catch(() => {});
+    await openPaneReported(page, label);
     const src = await page.locator("#annotate-flyout iframe").getAttribute("src").catch(() => null);
     push("[real] the seam's handle opens the pane, booted on the study's run -- " +
       "the same link the kinematic study's selection asks for",
       await page.locator("#annotate-flyout").evaluate((n) => n.open) &&
       src === "../annotate/index.html?sweep=" + encodeURIComponent(study.sweep.run_id) +
         "&kinematic=" + encodeURIComponent(STUDY) + "&embedded=1");
+    // Measured here, the moment the pane is open and before any step drives
+    // the pane through the nav: every later step clicks or hovers a nav row,
+    // so a hidden nav failed those first and this check was never the one a
+    // mutation reddened (ISSUE_20261109_the_nav_stays_beside_the_open_pane_
+    // witness_has_decayed_on_trunk).
+    push("[real] the nav stays beside the open pane -- it is what drives it",
+      await page.locator("#navtree").isVisible());
     const swept = await until((w, run) => w.__sweep && w.__sweep.artifact &&
       w.__sweep.artifact.runId === run && w.document.querySelector("#sweep-tip") &&
       w.document.querySelector(".an__sweep-summary"), study.sweep.run_id);
@@ -7608,8 +7764,6 @@ async function testThreeDPane(browser, fileBase, label, topologies) {
       chainTitle, { timeout: 15000 }).catch(() => {});
     push("[real] ...and the head line follows it into bind mode, named by the study and not by the mode",
       (await headLine()) === chainTitle);
-    push("[real] the nav stays beside the open pane -- it is what drives it",
-      await page.locator("#navtree").isVisible());
     // In bind mode the feature's pencil opens its form as in sweep mode: the
     // pane arms at one of the feature's own ends, and the X lets it go.
     const CHAIN_NODE = "pitch_link_lower_sphere_centre";
@@ -11440,27 +11594,14 @@ async function testScenePaneOverHttp(browser, label) {
   const url = `http://127.0.0.1:${server.address().port}`;
   const page = await browser.newPage({ viewport: { width: 2400, height: 1000 } });
   page.on("pageerror", (e) => errors.push(String(e)));
-  const inPane = (fn, arg) => page.evaluate(({ src, arg }) => {
-    const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
-    if (!w || !w.document) return null;
-    return new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
-  }, { src: fn.toString(), arg });
-  const until = async (fn, arg, timeout = 60000) => {
-    try {
-      await page.waitForFunction(({ src, arg }) => {
-        const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
-        if (!w || !w.document) return false;
-        return !!new Function("w", "arg", "return (" + src + ")(w, arg);")(w, arg);
-      }, { src: fn.toString(), arg }, { timeout, polling: 100 });
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const { inPane, until } = paneWaits(page, label);
   // The pane's own document, measured: does it scroll?
+  // Null (no pane, or no `.an` in it) is reported by name below, never read.
   const scrollOf = () => inPane((w) => {
     const d = w.document.scrollingElement;
-    const an = w.document.querySelector(".an").getBoundingClientRect();
+    const root = w.document.querySelector(".an");
+    if (!d || !root) return null;
+    const an = root.getBoundingClientRect();
     return { scroll: d.scrollHeight, client: d.clientHeight,
       width: Math.round(w.innerWidth), gap: Math.round(w.innerHeight - an.bottom) };
   });
@@ -11480,8 +11621,7 @@ async function testScenePaneOverHttp(browser, label) {
       "and the head shows none",
       await page.locator("#pane-handle").isVisible() &&
       await page.locator(".topbar button", { hasText: /^3D$/ }).count() === 0);
-    await page.locator("#pane-handle").click({ timeout: 5000 }).catch(() => {});
-    await page.waitForSelector("#annotate-flyout[open]", { timeout: 5000 }).catch(() => {});
+    await openPaneReported(page, label);
     push("[real] the handle opens the pane and hides itself while it is open; the pane's " +
       "own head carries no Close button -- the divider's chevron is the way back",
       await page.locator("#annotate-flyout").evaluate((n) => n.open) &&
@@ -11503,9 +11643,9 @@ async function testScenePaneOverHttp(browser, label) {
     push("[real] with no folder grant, the pane reads the run and the meshes over HTTP " +
       "and shows the mechanism -- on the HTTP transport, not the mock and not a folder",
       swept && served);
-    const start = await inPane((w) => w.__sweep.playbackPosition);
+    const start = await inPane((w) => (w.__sweep ? w.__sweep.playbackPosition : null));
     await inPane((w) => w.AnnotateApp.exec(["play"]));
-    const played = await until((w, s) => w.__sweep.playbackPosition !== s, start, 15000);
+    const played = swept && await until((w, s) => w.__sweep.playbackPosition !== s, start, 15000);
     push("[real] ...and the sweep plays", played);
     await inPane((w) => w.AnnotateApp.exec(["pause"]));
 
@@ -11521,7 +11661,7 @@ async function testScenePaneOverHttp(browser, label) {
     });
     push("[real] while the reader only watches the sweep, the pane's header wears " +
       "no status chip", !chipWhileWatching);
-    await inPane((w) => w.AnnotateApp.exec(["select-face", w.__sweep.anchored[0], "0"]));
+    if (swept) await inPane((w) => w.AnnotateApp.exec(["select-face", w.__sweep.anchored[0], "0"]));
     const status = await page.waitForFunction(() => {
       const node = document.querySelector("#flyout-status");
       const word = node && node.style.display !== "none" ? node.textContent.trim() : "";
@@ -11549,13 +11689,19 @@ async function testScenePaneOverHttp(browser, label) {
     // --- the pane's document never scrolls ---------------------------------
     const narrow = await atWidth(400);
     const wide = await atWidth(1200);
-    console.log(`      [${label}] pane document at ${narrow.width}px: scrollHeight ` +
-      `${narrow.scroll} / clientHeight ${narrow.client}, ${narrow.gap}px under the scene; ` +
-      `at ${wide.width}px: ${wide.scroll} / ${wide.client}, ${wide.gap}px under it`);
+    if (narrow && wide) {
+      console.log(`      [${label}] pane document at ${narrow.width}px: scrollHeight ` +
+        `${narrow.scroll} / clientHeight ${narrow.client}, ${narrow.gap}px under the scene; ` +
+        `at ${wide.width}px: ${wide.scroll} / ${wide.client}, ${wide.gap}px under it`);
+    } else {
+      console.log(`      [${label}] the pane's document could not be measured: ` +
+        `${JSON.stringify(await paneSnapshot(page).catch(() => null))}`);
+    }
     // Fills AND does not scroll: the scene reaching the frame's bottom edge is
     // what stops a fixed height from either overflowing or leaving a strip.
     push("[real] the pane's document fills the frame and does not scroll, at a 400px " +
       "pane or at a 1200px one",
+      !!narrow && !!wide &&
       narrow.width <= 400 && narrow.scroll === narrow.client && narrow.gap === 0 &&
       wide.width >= 1150 && wide.scroll === wide.client && wide.gap === 0);
     await atWidth(560);
@@ -11571,9 +11717,9 @@ async function testScenePaneOverHttp(browser, label) {
         gate: !!gate };
     });
     await inPane((w) => w.AnnotateApp.exec(["seek", "#0"]));
-    await inPane((w) => w.document.querySelector(".an__sweep-twisty").click());
+    await inPane((w) => w.document.querySelector(".an__sweep-twisty")?.click());
     const folded = await bar();
-    await inPane((w) => w.document.querySelector(".an__sweep-twisty").click());
+    await inPane((w) => w.document.querySelector(".an__sweep-twisty")?.click());
     const unfolded = await bar();
     push("[real] one twisty folds the sweep bar to its summary line -- the controls and " +
       "the readouts go, the frame's two figures come, the gate line stays -- and brings them back",
