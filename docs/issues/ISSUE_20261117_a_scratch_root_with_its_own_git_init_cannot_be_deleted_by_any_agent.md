@@ -1,16 +1,17 @@
 ---
 type: chore
 priority: low
-status: open
+status: resolved
 area: scratch roots
 reporter: agent
-needs: jeff
-ask: Say yes and a strategy session deletes tolstack\data\scratch\bsj (1.7 GB, gitignored, nothing reads it)
 found_by: docs/sessions/active/HANDOFF_20261117_the_base_stack_joints_are_seat_boss_and_pattern.md
 todo: 20261117T222300_v3ap1z
+resolution: resolved 2026-11-30: Jeff said yes; the strategy session deleted data\scratch\bsj (7,581 files, 1.62 GB, no junctions, no process using it)
 ---
 
 # A scratch root with its own `git init` cannot be deleted by any agent
+
+> **Burndown #6, 2026-11-30 (strategy).** Deleted on Jeff's yes ("Yes, delete it"). Looked at first: a copy of the repo from 2026-11-17 with its own `.git`, 7,581 files, 1.62 GB, no junctions inside, no worktree registered to it, no process using it.
 
 > **Burndown #6, 2026-11-30 (strategy).** Still there: 1.7 GB with a nested `.git`. Dispatch agents are refused by the main-checkout guard; a desktop session can delete it on Jeff's yes.
 
