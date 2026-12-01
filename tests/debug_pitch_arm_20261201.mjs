@@ -116,26 +116,29 @@ const rows = (page, ids) => page.evaluate((want) =>
       crop: !!r.querySelector("button.crop-trigger--resolved") })), ids);
 
 async function openCrop(page, id, shot) {
-  const trigger = page.locator(`#topogrid tr.tvrow[data-id="${id}"] button.crop-trigger--resolved`).first();
-  if (!(await trigger.count())) { log({ crop: id, resolved: false }); return; }
-  await trigger.scrollIntoViewIfNeeded();
-  await trigger.click({ noWaitAfter: true });
-  await page.waitForTimeout(1200);
-  const pop = await page.evaluate(() => {
-    const p = document.querySelector(".croppop");
-    return p ? { visible: !!p.offsetParent, text: p.innerText.replace(/\s+/g, " ").trim().slice(0, 240),
-      img: Array.from(p.querySelectorAll("img")).map((i) => [i.naturalWidth, i.naturalHeight]) } : null;
+  // A row's crop is the Preview's, under the grid, once the row is selected.
+  const cell = page.locator(`#topogrid tr.tvrow[data-id="${id}"] td`).last();
+  if (!(await cell.count())) { log({ crop: id, row: false }); return; }
+  await cell.scrollIntoViewIfNeeded();
+  await cell.click({ noWaitAfter: true });
+  await page.waitForTimeout(1500);
+  const box = await page.evaluate(() => {
+    const b = document.querySelector(".detail__crop");
+    if (!b) return null;
+    const img = b.querySelector("img");
+    return { cls: b.className, img: img ? [img.naturalWidth, img.naturalHeight] : null,
+      text: (document.querySelector("#detail") || b).innerText.replace(/\s+/g, " ").trim().slice(0, 300) };
   });
-  log({ crop: id, pop });
+  log({ crop: id, box });
+  const b = page.locator(".detail__crop").first();
+  if (await b.count()) { await b.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); }
   await page.screenshot({ path: join(SHOTS, shot) });
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(300);
 }
 
 try {
   for (const width of [1536, 3840]) {
     // The model: map and grid.
-    const page = await open(width, `topology=${V2}&view=both`, width === 1536);
+    const page = await open(width, `topology=${V2}&view=both`, false);
     const maps = {};
     for (const p of PARTS) maps[p] = await mapOf(page, p);
     log({ width, map: maps });
@@ -155,27 +158,35 @@ try {
     }
     await openCrop(page, "pitch_arm_bore_to_datum_a", `crop_${width}_model_bore_to_datum_a.png`);
     await openCrop(page, "pitch_arm_tab_slot_width", `crop_${width}_model_tab_slot.png`);
-    if (width === 1536) {
-      // 3D: the arm and the race, the blade root and the link ghosted.
-      await page.locator(`#topopane svg.tv__map g.map__partname[data-map-id="pitch_arm"] text`).first()
-        .click({ timeout: 5000, noWaitAfter: true });
-      await settle(page, 1500);
-      const view = await sceneHas(page, ARM_MESH);
-      log({ scene: view.filter((r) => [ARM_MESH, ROOT_MESH, BEARING_MESH].includes(r.part))
-        .map((r) => ({ part: r.part, visible: r.visible, ghost: r.ghost })) });
-      for (const m of view.map((r) => r.part).filter((m) => ![ARM_MESH, BEARING_MESH].includes(m))) {
-        try { await run(page, ["ghost", m]); } catch { /* not every row ghosts */ }
-      }
-      await run(page, ["show", ARM_MESH]);
-      await run(page, ["show", BEARING_MESH]);
-      await run(page, ["camera", "frame", BEARING_MESH]);
-      await page.waitForTimeout(2500);
-      await page.locator("#annotate-flyout").screenshot({ path: join(SHOTS, "pane_1536_arm_race_rest_ghosted.png") });
-      await run(page, ["camera", "frame", ARM_MESH]);
-      await page.waitForTimeout(2500);
-      await page.locator("#annotate-flyout").screenshot({ path: join(SHOTS, "pane_1536_arm_whole_rest_ghosted.png") });
-    }
     await page.close();
+
+    if (width === 1536) {
+      // The 3D pane alone: the arm and the pitch arm end's bearing opaque,
+      // every other drawn part ghosted.
+      const pane = await open(width, `topology=${V2}&view=3d`, true);
+      await pane.locator(`#topopane svg.tv__map g.map__partname[data-map-id="pitch_arm"] text`).first()
+        .click({ timeout: 5000, noWaitAfter: true }).catch(() => {});
+      await settle(pane, 1500);
+      await sceneHas(pane, BEARING_MESH);
+      const all = await run(pane, ["scene-view"]);
+      log({ sceneParts: all.map((r) => [r.part, r.visible, r.ghost]) });
+      // isolate draws the named parts solid and hides the rest; the blade root
+      // is reopened at rest, see-through, around them.
+      await run(pane, ["isolate", ARM_MESH, BEARING_MESH]);
+      // camera frame takes the meshes' sha256 keys.
+      const ARM_SHA = "e1c41692e17abe1256eac6bf2fdd5007aa788f8abab505422758b6bfb11c447b";
+      const BEARING_SHA = "815597cb2da7407eb0e4fc1ef51386a65c5df934401e623859625ab7e05404c9";
+      await run(pane, ["camera", "frame", ARM_SHA]);
+      await pane.waitForTimeout(2500);
+      await pane.screenshot({ path: join(SHOTS, "pane3d_1536_arm_and_race_isolated.png") });
+      await run(pane, ["show", ROOT_MESH]);
+      await run(pane, ["camera", "frame", ARM_SHA]);
+      await pane.waitForTimeout(2500);
+      log({ shown: (await run(pane, ["scene-view"])).filter((r) => r.visible)
+        .map((r) => [r.part, r.ghost]) });
+      await pane.screenshot({ path: join(SHOTS, "pane3d_1536_arm_and_race_root_ghosted.png") });
+      await pane.close();
+    }
 
     // The study: its grid, the arm contributor's rows, its crop.
     const study = await open(width, `kinematic=${STUDY}`, false);
