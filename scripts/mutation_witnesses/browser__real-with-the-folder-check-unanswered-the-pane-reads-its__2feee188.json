@@ -6,10 +6,10 @@
     {
       "contract": "The served pane reads and draws without waiting for the folder check.",
       "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
-      "note": "The 2026-11-30 boot: the look awaited before loadAll, with the check's own timer removed so it never ends.",
+      "note": "The 2026-11-30 boot in one hunk: the saved handle's look, unbounded, awaited before loadAll.",
       "file": "apps/annotate/app.js",
       "find": "    if (writer) writer.init().catch(() => null).then(() => renderPaneStatus());",
-      "replace": "    if (writer) await new Promise(() => {});"
+      "replace": "    if (writer) await writer._savedHandle().then((h) => h && h.queryPermission({ mode: \"readwrite\" })).catch(() => null);"
     }
   ]
 }

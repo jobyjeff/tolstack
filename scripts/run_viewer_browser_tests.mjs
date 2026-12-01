@@ -11847,13 +11847,15 @@ async function testUnansweredFolderCheck(browser, label, topologies) {
     push("[real] premise: the pane found the saved folder and asked the browser about it, " +
       "and the answer never came",
       saved && !!asks && asks.query >= 1);
-    await inPane((w) => w.AnnotateApp.exec(["play"]));
+    // Not awaited: a pane that never loaded queues the verb for ever, and
+    // the check below must still be reached to say so.
+    await inPane((w) => { w.AnnotateApp.exec(["play"]).catch(() => {}); return true; });
     await until((w) => !!w.document.querySelector(".an__sweep-bodies summary"), null, 15000, { quiet: true });
     const scene = await inPane((w) => ({
       open: w.__scene ? w.__scene.listOpenParts().length : 0,
       placed: (w.document.querySelector(".an__sweep-bodies summary") || {}).textContent || "",
     }));
-    await inPane((w) => w.AnnotateApp.exec(["pause"]));
+    await inPane((w) => { w.AnnotateApp.exec(["pause"]).catch(() => {}); return true; });
     const read = (tail) => fetched.some((p) => p.endsWith(tail));
     console.log(`      [${label}] unanswered check: ${scene.open} parts open, "${scene.placed}", ` +
       `asks ${JSON.stringify(asks)}`);
