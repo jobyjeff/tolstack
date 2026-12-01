@@ -138,11 +138,14 @@
 
   // The folder, asked for once and from inside the gesture that wrote: a
   // persisted grant is re-checked first (no picker if it is still good), a
-  // prompt-state one is re-granted, and none at all opens the picker.
+  // prompt-state one is re-granted, and none at all opens the picker. A
+  // handle already known to need asking is asked at once: the look would
+  // only spend the gesture's activation (an unanswered one waits out its
+  // timer, FsaAdapter.PERMISSION_WAIT_MS), and every step below settles.
   HttpAdapter.prototype.ensureWriter = async function () {
     if (!this._writer) throw new Error(AA.READ_ONLY_WRITE);
     var state = this._writer.getState();
-    if (state !== AA.STATE.READY) state = await this._writer.init();
+    if (state !== AA.STATE.READY && state !== AA.STATE.NEEDS_REGRANT) state = await this._writer.init();
     if (state === AA.STATE.NEEDS_REGRANT) await this._writer.reconnect();
     else if (state !== AA.STATE.READY) await this._writer.connect();
     return this._writer;
