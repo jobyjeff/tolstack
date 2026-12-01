@@ -2100,6 +2100,88 @@ READ_OFF_THE_SHEETS.update({
         "2X Ø 6.35 ±0.01 with ⌖ Ø0.03Ⓛ A B, datum C"),
 })
 
+#: v2 edges read off the sheets already in hand on 2026-12-01 (handoff
+#: v2_cites_the_sheets_already_read): 214700-002, 213668-002, 215198-A,
+#: 213861-002, 214820-002, 216332, 212966-006 (another dash of the hub) and
+#: 214723-002. The flange thickness is banded by its sheet's general note.
+READ_OFF_THE_SHEETS.update({
+    "piston_body_id_datum_to_od": (
+        0.0, 0.1, "214700-002", 2, "D8", "traced",
+        "Ø 41.072 ±0.025 with ⌖ Ø0.2 A B, M to N"),
+    "piston_body_id_datum_to_flange": (
+        0.0, 0.1, "214700-002", 2, "D8", "inferred",
+        "Ø 41.072 ±0.025 with ⌖ Ø0.2 A B, M to N"),
+    "piston_body_head_boss_to_fasteners": (
+        0.0, 0.05, "214700-002", 2, "E1", "traced",
+        "3X Ø 5.300 ±0.100 with ⌖ Ø0.1Ⓜ CⓂ, datum D"),
+    "gas_spring_mount_boss_to_seat": (
+        0.0, 0.1, "213668-002", 2, "G7", "inferred",
+        "Ø 220.37 0.00/-0.08 (CF) with ⌖ Ø0.2 A B"),
+    "gas_spring_mount_seat_to_bushing_bore": (
+        0.0, 0.025, "213668-002", 2, "F12", "inferred",
+        "Ø 50.77 +0.03/0.00 (CF) with ⊥ Ø0.05 A, datum B"),
+    "tan_link_mount_height": (
+        0.0, 0.1, "215198-A", 2, "B11", "traced",
+        "Ø 12.290 ±0.010 with ⌖ Ø0.2 A B, datum C, INDIVIDUALLY"),
+    "tan_link_mount_pilot_to_bore": (
+        0.0, 0.1, "215198-A", 2, "B11", "traced",
+        "Ø 12.290 ±0.010 with ⌖ Ø0.2 A B, datum C, INDIVIDUALLY"),
+    "tan_link_mount_gas_spring_pilot_to_pilot": (
+        0.0, 0.1, "215198-A", 1, "G5", "traced",
+        "2X Ø 220.42 +0.08/0.00 with ⌖ Ø0.2 A B"),
+    "pitch_link_race_bores": (
+        106.0, 0.075, "213861-002", 1, "E7", "traced",
+        "106.0 (basic, boxed) with ⌖ Ø0.15 B on Ø 14.288 ±0.006"),
+    "pitch_link_straight_bushing_wall": (
+        0.0, 0.01, "214820-002", 1, "D7", "traced",
+        "Ø 4.826 +0.038/0.000 with ⌖ Ø0.02 A"),
+    "tan_link_straight_bushing_wall": (
+        0.0, 0.01, "214820-002", 1, "D7", "traced",
+        "Ø 4.826 +0.038/0.000 with ⌖ Ø0.02 A"),
+    "blade_root_bearing_to_pitch_arm_shoulder": (
+        0.0, 0.04, "216332", 4, "B6", "inferred",
+        "⌖ Ø0.08 A B with ⌭ 0.03 on the bearing land (CC)"),
+    "blade_root_bearing_to_pitch_arm_boss": (
+        0.0, 0.04, "216332", 4, "B6", "traced",
+        "⌖ Ø0.08 A B with ⌭ 0.03 on the bearing land (CC)"),
+    "blade_root_boss_to_clocking": (
+        0.0, 0.025, "216332", 4, "D2", "traced",
+        "Ø 6.350 +0.015/0.000 (CF, CC) with ⌖ Ø0.05 A B, datum C"),
+    "hub_spindle_to_tan_link_mount_face": (
+        0.0, 0.025, "212966-006", 3, "H9", "inferred",
+        "Ø 215.900 0.000/-0.050 with ⊥ Ø0.05 F"),
+    "tan_link_mount_sealed_bushing_wall": (
+        0.0, 0.015, "214723-002", 1, "B8", "traced",
+        "Ø 4.830 ±0.015 (CF) with ⌖ Ø0.03 A B"),
+    "tan_link_mount_sealed_bushing_flange_thickness": (
+        1.58, 0.25, "214723-002", 1, None, "traced",
+        "4. ⌓0.5 UNLESS OTHERWISE SPECIFIED."),
+})
+
+#: The edges the same handoff read and left open, each with the document its
+#: note names: what the sheet gives instead, and why that is not the edge.
+LEFT_OPEN_ON_THE_SHEETS_IN_HAND = {
+    "piston_body_id_datum_to_head_seat": "214700-002",
+    "piston_body_id_datum_to_fasteners": "214700-002",
+    "piston_body_id_datum_to_head_boss": "214700-002",
+    "gas_spring_mount_boss_to_fasteners": "213668-002",
+    "gas_spring_mount_cover_boss_to_flange": "213668-002",
+    "gas_spring_mount_cover_boss_to_fasteners": "213668-002",
+    "piston_head_upper_pilot_to_step_face": "214698-002",
+    "piston_head_upper_fasteners_to_step_face": "214698-002",
+    "piston_cover_pilot_to_end_stop": "214958-002",
+    "piston_cover_fasteners_to_end_stop": "214958-002",
+    "piston_head_lower_pilot_to_feather_stop": "214699-002",
+    "tan_link_mount_fasteners_to_bore": "215198-A",
+    "tan_link_mount_gas_spring_fasteners_to_fasteners": "215198-A",
+    "tan_link_mount_bore_to_sealed_bushing_seat": "215198-A",
+    "pitch_link_straight_bushing_bore_to_end": "214820-002",
+    "tan_link_straight_bushing_bore_to_end": "214820-002",
+    "hub_boss_to_tan_link_mount_fasteners": "212966-006",
+    "hub_blade_axis_offset": "212966-006",
+    "tan_link_mount_sealed_bushing_bore_to_flange": "214723-002",
+}
+
 #: The slot between the tabs, a unilateral band: (nominal, min, max).
 TAB_SLOT = ("pitch_arm_tab_slot_width", 7.14, 7.14, 7.19, "B9",
             "7.14 +0.05/0.00 with ⌖ 0.2 A, P to Q")
@@ -2124,6 +2206,9 @@ def test_the_v2_edges_read_off_their_sheets_carry_the_printed_callout_by_value()
     for edge in LEFT_OPEN_ON_215071_C:
         assert t2.edge(edge).dimension is None, edge
         assert "215071-C" in t2.edge(edge).note, edge
+    for edge, document in LEFT_OPEN_ON_THE_SHEETS_IN_HAND.items():
+        assert t2.edge(edge).dimension is None, edge
+        assert t2.edge(edge).note.startswith(f"Open. {document} "), edge
     edge, nominal, low, high, zone, callout = TAB_SLOT
     d = t2.edge(edge).dimension
     assert (d.nominal, d.min, d.max) == pytest.approx((nominal, low, high))

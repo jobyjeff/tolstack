@@ -1236,6 +1236,38 @@ V2_READ_OFF_215071_C = {
 #: countersink with no band, and positions the slot by its median plane.
 V2_LEFT_OPEN_BY_THEIR_SHEET = {"pitch_arm_link_bore_to_countersink", "pitch_arm_datum_a_to_tab_slot"}
 
+#: v2 edges read off the sheets already in hand on 2026-12-01 (handoff
+#: v2_cites_the_sheets_already_read); tests/test_kinematic.py
+#: READ_OFF_THE_SHEETS pins each by value.
+V2_READ_OFF_THE_SHEETS_IN_HAND = {
+    "piston_body_id_datum_to_od", "piston_body_id_datum_to_flange",
+    "piston_body_head_boss_to_fasteners", "gas_spring_mount_boss_to_seat",
+    "gas_spring_mount_seat_to_bushing_bore", "tan_link_mount_height",
+    "tan_link_mount_pilot_to_bore", "tan_link_mount_gas_spring_pilot_to_pilot",
+    "pitch_link_race_bores", "pitch_link_straight_bushing_wall",
+    "tan_link_straight_bushing_wall", "blade_root_bearing_to_pitch_arm_shoulder",
+    "blade_root_bearing_to_pitch_arm_boss", "blade_root_boss_to_clocking",
+    "hub_spindle_to_tan_link_mount_face", "tan_link_mount_sealed_bushing_wall",
+    "tan_link_mount_sealed_bushing_flange_thickness",
+}
+
+#: The nineteen the same handoff read and left open; each note opens "Open. "
+#: and says what its sheet gives instead (test_kinematic.py
+#: LEFT_OPEN_ON_THE_SHEETS_IN_HAND names the document).
+V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND = {
+    "piston_body_id_datum_to_head_seat", "piston_body_id_datum_to_fasteners",
+    "piston_body_id_datum_to_head_boss", "gas_spring_mount_boss_to_fasteners",
+    "gas_spring_mount_cover_boss_to_flange", "gas_spring_mount_cover_boss_to_fasteners",
+    "piston_head_upper_pilot_to_step_face", "piston_head_upper_fasteners_to_step_face",
+    "piston_cover_pilot_to_end_stop", "piston_cover_fasteners_to_end_stop",
+    "piston_head_lower_pilot_to_feather_stop", "tan_link_mount_fasteners_to_bore",
+    "tan_link_mount_gas_spring_fasteners_to_fasteners",
+    "tan_link_mount_bore_to_sealed_bushing_seat",
+    "pitch_link_straight_bushing_bore_to_end", "tan_link_straight_bushing_bore_to_end",
+    "hub_boss_to_tan_link_mount_fasteners", "hub_blade_axis_offset",
+    "tan_link_mount_sealed_bushing_bore_to_flange",
+}
+
 #: v2 edges on the standard parts that cite their spec sheet (handoff
 #: v2s_standard_parts_cite_their_spec_sheets, 2026-11-22): the inner races'
 #: widths (MS14101-3, MS14103-3) and the bushings' flange thicknesses (NAS77).
@@ -1292,14 +1324,15 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
     # its own drawing.
     for edge in v2.edges:
         if edge.id in (V2_TAKEN_FROM_V1 | V2_READ_OFF_THEIR_SHEETS
-                       | V2_CITE_THEIR_SPEC_SHEETS | V2_READ_OFF_215071_C):
+                       | V2_CITE_THEIR_SPEC_SHEETS | V2_READ_OFF_215071_C
+                       | V2_READ_OFF_THE_SHEETS_IN_HAND):
             assert edge.dimension is not None, edge.id
             continue
         assert edge.dimension is None, edge.id
         if edge.id in V2_LEFT_OPEN_BY_THEIR_SHEET:
             assert (edge.note or "").startswith("Open. 215071-C"), edge.id
             continue
-        if edge.id in V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET:
+        if edge.id in V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET | V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND:
             assert (edge.note or "").startswith("Open. "), edge.id
             continue
         assert "Value to come" in (edge.note or ""), edge.id
