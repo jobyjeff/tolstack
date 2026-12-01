@@ -36,3 +36,7 @@ Fix: open v1 explicitly in the `[real]` pass, or re-target each expectation at
 v2. Either way, the check's rider assertion (`both piston heads ride the pitch
 plate…`) must follow `ISSUE_20261108_the_sweep_leaves_model_v2s_folded_piston_heads_standing_still.md`,
 because v2 declares no riders now.
+
+## Addendum 2026-11-30
+
+railRealPass now selects v1 and is green; realPass was not reached on a loaded box (the TypeError is not reproduced). Left open; see docs/sessions/lessons/LESSONS_20261125_the_real_browser_checks_hold_their_premise_by_construction.md.

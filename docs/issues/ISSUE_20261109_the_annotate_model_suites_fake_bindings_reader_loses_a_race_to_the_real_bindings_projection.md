@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tests/browser-tier
 reporter: agent
 class: flaky_check

@@ -822,7 +822,7 @@ export const DECLARED_GUARDS = {
   // only_plays): +6 -- the right-click menus are one new suite (ten checks with
   // specs, and its `(skipped: ...)` push); five checks that read the bar's binding
   // lines retired with their specs. (Comment added by the review.)
-  browser: { declared: 773, enrollable: 746, names: "cde3ed1dec8e" },
+  browser: { declared: 773, enrollable: 746, names: "cc57db885bf3" },
 };
 
 
