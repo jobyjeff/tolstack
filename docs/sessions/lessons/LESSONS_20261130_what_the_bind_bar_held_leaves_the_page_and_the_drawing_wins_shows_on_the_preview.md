@@ -11,6 +11,9 @@ which feature holds the faces). It never touched a face's direction.
   ~1208 and ~1755) pass it. The covariance fallback, whose sign is arbitrary,
   is only for a point set with no facets, and no binding reaches it.
   `scripts/fit_bound_features.py` reads no `direction`.
+  > **Correction (review, 2026-12-01):** it does read it, but only to copy it: `fit_bound_features.py:369`
+  > copies an old edge-end event's `direction` onto its output row (`base["direction"] = first.direction`).
+  > Nothing orients a face by it, so the conclusion stands.
 - **Mating ranking** (`AA.rankMatingFaces` → `facesParallel`) treats opposite
   normals as parallel ("a flip counts as parallel" in
   `apps/annotate/run_tests.cjs`). Sign is not read.
@@ -39,6 +42,9 @@ needs a Flip.
   that file is stale in the same way (it drives `.bind-form__bind` and
   `.an__bound-row`, both gone since 2026-11-23). This handoff did not touch
   that; it is outside the three gestures.
+  > **Correction (review, 2026-12-01):** after this diff `.bind-form__bind` appears nowhere in that
+  > file, because it lived only in the deleted `correctionPass`. What stays stale is `.an__bound-text`
+  > (`:1056`, in the proposal pass) and one negative count of `.an__bound-row` (`:1098`).
 - `tests/debug_feature_bound_once_20261113.mjs` still clicks `.an__bound-flip`.
   It is a dated, hand-run debug script, so it was left as history.
 

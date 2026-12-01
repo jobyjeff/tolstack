@@ -892,7 +892,7 @@ Handoff `what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_th
 from Jeff's answer to `docs/strategy/BRIEF_20261125_what_the_retired_bind_bar_held_needs_a_home_or_a_retirement.md`
 ("ok I think. Orientation should be obvious from the normal vector"). Three
 things the bind bar and the feature body wrote have no control on either page,
-and none of them was in any of the 116 events of his log when they went. The
+and none of them was in any event of his log when they went. The
 schema, the fold and the writers keep all three, so a record that holds one
 still reads.
 

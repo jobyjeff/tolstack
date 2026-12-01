@@ -39,3 +39,10 @@ the served fetch has resolved, instead of waiting for that fetch to win.
 
 Until then, a reviewer who sees this one sub-check red should rerun the suite
 `--only` before calling it a regression.
+
+## Addendum 2026-12-01 — another sighting (review of `what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview`)
+
+Whole browser tier on merged tree `28518d60` (2383 s): 48/49, and this suite was 1/2 with
+`served log fetched false, inbox event folded true`. The same tree's `--only "a saved folder the
+browser answers"` run straight afterwards was 2/2 (`served log fetched true`). The diff under
+review touches nothing on the annotator's load path.

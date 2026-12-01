@@ -6462,6 +6462,18 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       the end of the suite until
       `ISSUE_20261201_isolate_off_drops_the_pages_part_scope_and_the_page_never_reposts_it.md`
       is fixed.
+- [ ] **"N events in Jeff's log" counted as files.** New 2026-12-01
+      (`what_the_bind_bar_held_…`): `data/inbox/feature-identity/` holds a
+      `README.md` beside the events, so 116 files were 115 events, and the
+      handoff's count went into `docs/ANNOTATION_SURFACE.md`. Recount with the
+      served `projections/viewer/feature-identity/log.json`'s `events.length`,
+      and prefer no number in prose at all.
+- [ ] **A "no retired word on the page" browser check whose word list holds a
+      state's own display label.** Same review: `RETIRED_WORDS` in
+      `testContextMenus` includes `not in this set`, the `owner_not_in_set`
+      state's label (`binding_state.js`). It is green only while no such event
+      exists. If it reds after an agent writes one, narrow the list, because
+      the page has not regressed.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
