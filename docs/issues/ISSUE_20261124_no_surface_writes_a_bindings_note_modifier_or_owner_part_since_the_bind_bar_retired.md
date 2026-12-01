@@ -7,11 +7,14 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261122_editing_a_feature_opens_its_form_where_the_tree_was.md
 class: setting_without_surface
-resolution: deferred 2026-11-25 (triage) -- low, deferred by default | triaged 2026-11-25 (triage, class escalation) -- three arrivals of setting_without_surface in two days; one brief decides all three
+resolution: triaged 2026-11-30: Jeff agreed to retire the optional fields from the page (0 uses in 116 events); staged
 strategy: docs/strategy/BRIEF_20261125_what_the_retired_bind_bar_held_needs_a_home_or_a_retirement.md
+handoff: docs/sessions/HANDOFF_20261130_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md
 ---
 
 # No surface writes a binding's note, modifier or owner part since the bind bar retired
+
+> **Burndown #6, 2026-11-30 (strategy).** Jeff agreed (2026-11-30) to retire these from the page; they stay in the schema and the docs.
 
 The bind bar's form (`buildBindForm`, deleted 2026-11-23 by
 `editing_a_feature_opens_its_form_where_the_tree_was`, as its deliverable 9

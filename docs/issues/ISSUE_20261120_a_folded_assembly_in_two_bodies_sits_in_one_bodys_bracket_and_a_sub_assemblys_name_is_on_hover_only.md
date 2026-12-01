@@ -7,9 +7,13 @@ area: viewer/grid
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261119_the_groups_switches_reach_the_map_and_the_grid_brackets_an_assembly_in_two_bodies.md
+handoff: docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md
+resolution: triaged 2026-11-30 (burndown #6): no longer latent (v2's links span bodies); row 1 option a and row 2 option c staged
 ---
 
 # A folded assembly in two bodies sits in one body's bracket, and a sub-assembly's name is on hover only
+
+> **Burndown #6, 2026-11-30 (strategy).** Staged: a quiet mark on a fold that spans bodies, and the sub-assembly's name on its bottom cap.
 
 Two grid behaviours the Groups-switches handoff left as they fell. No
 committed model has an assembly in two bodies yet, so neither is visible on

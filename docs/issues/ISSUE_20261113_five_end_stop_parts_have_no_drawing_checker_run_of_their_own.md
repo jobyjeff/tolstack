@@ -1,16 +1,18 @@
 ---
 type: chore
 priority: low
-status: open
+status: triaged
 area: viewer/drawing-links
 reporter: agent
-needs: jeff
-ask: Export the drawings for 214373-002, 215175-002, 215071-001, 215177-001 and 216332-001 to drawing-checker
 found_by: docs/sessions/HANDOFF_20261112_a_part_links_to_its_drawing_before_it_has_a_tolerance.md
 todo: 20261115T182758_2ay4en
+handoff: docs/sessions/HANDOFF_20261130_v2_cites_the_sheets_already_read.md
+resolution: triaged 2026-11-30 (burndown #6): Jeff exported 213861-002, 214820-002 and 216332 today (all three have runs); a base-number run counts as read (215175, 215071); the hub is read from 214373-003 and 212966-006 by his say
 ---
 
 # Five end-stop parts have no drawing-checker run of their own
+
+> **Burndown #6, 2026-11-30 (strategy).** Answered today. Three drawings exported and run by the eager pass (`20261130_161251…`, `…161352…`, `…161409…`). 215175 and 215071 are read under their base numbers. The hub stays 214373-002 and is read from the sheets in hand.
 
 Since handoff `a_part_links_to_its_drawing_before_it_has_a_tolerance`, a part's
 number in the viewer's Preview links to the newest drawing-checker run whose

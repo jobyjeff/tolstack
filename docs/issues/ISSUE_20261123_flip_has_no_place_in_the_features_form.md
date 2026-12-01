@@ -7,11 +7,14 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261122_editing_a_feature_opens_its_form_where_the_tree_was.md
 class: setting_without_surface
-resolution: deferred 2026-11-25 (triage) -- low, deferred by default | triaged 2026-11-25 (triage, class escalation) -- three arrivals of setting_without_surface in two days; one brief decides all three
+resolution: triaged 2026-11-30: Jeff -- "ok I think. Orientation should be obvious from the normal vector." Flip leaves the page; staged
 strategy: docs/strategy/BRIEF_20261125_what_the_retired_bind_bar_held_needs_a_home_or_a_retirement.md
+handoff: docs/sessions/HANDOFF_20261130_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md
 ---
 
 # Flip has no place in the feature's form
+
+> **Burndown #6, 2026-11-30 (strategy).** Jeff (2026-11-30): "ok I think. Orientation should be obvious from the normal vector." Flip gets no control; the verb and the schema stay.
 
 The feature body's **Flip** moved a binding to the other end of a dimension
 whose other end was free (`flip <edge> <end> <topology>`, one correction).
