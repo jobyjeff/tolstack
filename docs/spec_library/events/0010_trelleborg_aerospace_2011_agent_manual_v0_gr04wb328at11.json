@@ -1,0 +1,156 @@
+{
+  "schema": "joby.tolstack/spec-parse/v0",
+  "event_id": "20261201-trelleborg-aerospace-2011-agentmanual-v0-gr04wb328at11",
+  "seq": 10,
+  "mode": "full",
+  "document": "trelleborg_aerospace_gb_en.pdf",
+  "parsed_at": "2026-12-01",
+  "parser": {
+    "name": "agent-manual",
+    "version": "v0",
+    "agent": "handoff the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets",
+    "recipe": "Born-digital catalogue with a clean text layer on the bearing pages (PDF pages 237-243), read with PyMuPDF from drawing-checker's venv and checked against 1.3x renders. The Part Number Guide pages (PDF 305-337) carry a font-shifted text layer (each character code 29 below its glyph: '&URVV6HFWLRQ' is 'Cross Section'), so that table was read off a render of PDF page 319 and the shifted text used only to locate it. A full event, not a correction: it adds the subject GR04WB328AT11 to a document event 0005 already read, and a correction cannot add a subject (docs/spec_library/README.md), so 0005's family entry is restated here unchanged apart from its absence's closed_by."
+  },
+  "document_meta": {
+    "title": "Trelleborg Sealing Solutions -- Aerospace catalogue",
+    "issuer": "Trelleborg Sealing Solutions",
+    "edition": "August 2011",
+    "sheets_present_in_the_file": 344,
+    "sheets_read_this_event": [237, 238, 239, 240, 241, 242, 319],
+    "page_offset": "PDF page index runs 2 ahead of the printed footer (PDF 238 is printed 236), as event 0005 found."
+  },
+  "entries": [
+    {
+      "subject": "Trelleborg Turcon Slydring piston and rod bearing",
+      "subject_kind": "family",
+      "note": "Restated from event 0005 (20260904). The endstop worksheet row 63 comment (0.18 mm gas-spring bushing clearance, 'based on TB tolerances (catalog p~239)') identifies this catalog and this section. 'TB' = Trelleborg, confirmed by the printed page number: this catalog's own footer reads '239' on the exact page (PDF index 241) whose heading is 'Table I Turcon Slydring Piston and Rod Bearing' -- a piston/rod glide-ring bushing product, which is exactly the kind of part a 'gas spring bushing clearance' row would cite.",
+      "values": {
+        "identification": {
+          "text": "Table I Turcon® Slydring®, Piston and Rod Bearing",
+          "at": {"pdf_page": 239, "note": "printed page 237"},
+          "confidence": "traced",
+          "note": "Section start. Part-number table by AS4716 dash number (bore/rod diameter), not by a single clearance figure."
+        },
+        "printed_page_matches_worksheet_citation": {
+          "text": "This file's printed page 239 is PDF page 241 (footer offset +2). The endstop workbook's own comment names 'catalog p~239' -- an exact match once the +2 footer offset is known.",
+          "at": {"pdf_page": 241, "note": "footer reads 239"},
+          "confidence": "traced"
+        },
+        "bearing_exposure_definition": {
+          "text": "The bearing running clearance, or bearing exposure, is the least understood and the most frequently encountered problem in the design of polymer bearings... they require larger running clearances than those recommended for metal bearings.",
+          "at": {"pdf_page": 242, "note": "printed page 240, section 'Calculating the Proper Bearing Exposure'"},
+          "confidence": "traced"
+        },
+        "bearing_exposure_formula": {
+          "text": "Piston groove depth maximum = piston diameter maximum minus groove diameter minimum. Piston groove depth minimum = piston diameter minimum minus groove diameter maximum. Bearing exposure minimum = bearing wall minimum minus piston groove depth maximum. Bearing exposure maximum = bearing wall maximum minus piston groove depth minimum.",
+          "at": {"pdf_page": 242, "figure": "Figure 4, Bearing Exposure Variables", "note": "printed page 240"},
+          "confidence": "traced",
+          "note": "The calculation method a 'gas spring bushing clearance' figure would come from -- inputs are the piston OD band, the housing groove-diameter band and the bearing (Slydring) wall-thickness band, none of which this catalog states as a single number without choosing a specific AS4716 dash and cross-section (GP0_X/W/Y or GR0_X/W/Y, Table I, p.239 printed)."
+        },
+        "recommended_minimum_bearing_exposure": {
+          "nominal": 0.127,
+          "units": "mm",
+          "text": ".005 inch / 0.127 mm minimum",
+          "at": {"pdf_page": 242, "note": "printed page 240, 'It is recommended that unless side load is extremely low, start with a bearing exposure of .005 inch/0.127 mm minimum.'"},
+          "confidence": "traced",
+          "note": "A generic starting recommendation, not a computed value for any specific Joby part. Recorded because it is the one single numeric figure this section states outright; it is NOT the endstop workbook's 0.18 mm (see the absence below) and should not be substituted for it."
+        }
+      },
+      "absences": [
+        {
+          "name": "gas_spring_bushing_clearance_0_18mm",
+          "why": "This section gives a calculation METHOD (bearing_exposure_formula) and per-dash part-number tables keyed to AS4716 bore/rod size, not a single tabulated clearance number. Reproducing the endstop workbook's row-63 figure (0.18 mm) requires the specific AS4716 dash number and Slydring cross-section (GP0_X/W/Y piston or GR0_X/W/Y rod, Table I p.239 printed) the gas-spring piston actually uses.",
+          "closed_by": "Still printed nowhere as one number. Since 2026-12-01 the pairing is known (217755 find 45: GR04WB328AT11, decoded under its own subject in this event as GR0_W at AS4716 dash 328), so the clearance is the mount's groove diameter (213668-002) less two walls (this catalogue, Figure 1, reference only) less the piston body's diameter (214700-002): three documents, no one of which states it."
+        }
+      ]
+    },
+    {
+      "subject": "GR04WB328AT11",
+      "subject_kind": "part_number",
+      "note": "The gas-spring mount's two guide rings: 217755 find 45, qty 2, 'TRELLEBORG SLYDRING, SIZE -328, TURCON T11' (sheet 6, DETAIL W). Decoded character by character against Table I (PDF 239), Table II (PDF 240), Figure 1 (PDF 238) and the Part Number Guide (PDF 319). GR0 ... W reads as Table I's GR0_W, 328 as the AS4716 dash, T11 as the material; the '4' that fills Table I's blank, the 'B' after the W and the 'A' after the dash are printed nowhere in this catalogue with a meaning (absences below). The ring's bore is not a catalogue number at all: installed, it is the housing groove less two walls.",
+      "values": {
+        "series_GR0_W": {
+          "text": "Rod | Turcon® Slydring® 1/16 Thick, Maximum .063” / 1.59 mm Wall | GR0_W (S34549) | 110-115, 210-221, 325-349",
+          "at": {"pdf_page": 239, "table": "Table I Turcon® Slydring® Piston and Rod Bearing", "row": "Rod, 1/16 thick", "note": "printed page 237"},
+          "confidence": "traced",
+          "note": "GR = rod bearing: it sits in a groove in the housing and the rod slides in it. Here the housing is the gas-spring mount 213668-002 and the rod is the piston body 214700-002 -- the slide is the piston body's outside diameter in the mount's two rings."
+        },
+        "dash_328_is_offered_in_GR0_W": {
+          "text": "GR0_W's available AS4716 dash sizes read '325-349', which takes in 328.",
+          "at": {"pdf_page": 239, "table": "Table I Turcon® Slydring® Piston and Rod Bearing", "row": "Rod, 1/16 thick", "column": "Available AS4716 Dash Sizes (1)"},
+          "confidence": "traced",
+          "note": "Note (1) under the table: available dash numbers are limited by the Slydring's nominal wall and the AS4716 bore or rod diameter. AS4716 dash 328's rod diameter is read under subject AS4716-328 (SAE_AS4716_Glands_RevC (2).pdf)."
+        },
+        "radial_wall_maximum": {
+          "max": 0.063,
+          "units": "in",
+          "text": "1/16 Thick, Maximum .063” / 1.59 mm Wall",
+          "at": {"pdf_page": 239, "table": "Table I Turcon® Slydring® Piston and Rod Bearing", "row": "Rod, 1/16 thick", "column": "Description"},
+          "confidence": "traced",
+          "note": "Printed as a maximum in both units, which disagree by 0.010 mm: .063 in is 1.600 mm, and 1.59 mm is 1/16 in (1.5875) rounded. The inch figure is the one Figure 1's tolerance is written against, so a consumer reads the inch."
+        },
+        "radial_wall_tolerance": {
+          "text": "Wall (radial height) +.000”/-.002”",
+          "at": {"pdf_page": 238, "figure": "Figure 1 Bearing Features", "note": "printed page 236; caption: 'Bearing Features. Tolerance is for reference only.'"},
+          "confidence": "traced",
+          "note": "Generic to every Slydring, not tabulated per size, and captioned as reference only: what the page says, read exactly. Against Table I's maximum it puts the 1/16 wall at .061-.063 in, but the catalogue does not make that a controlled band (see the absence controlled_wall_band)."
+        },
+        "axial_width_tolerance": {
+          "text": "Tee (axial width) +.002”/-.000”",
+          "at": {"pdf_page": 238, "figure": "Figure 1 Bearing Features", "note": "printed page 236; same caption, reference only"},
+          "confidence": "traced",
+          "note": "A tolerance with no nominal: no GR0_W width is tabulated (absence axial_width)."
+        },
+        "material_T11": {
+          "text": "Turcon® T10 | Carbon and graphite-filled PTFE | -320 to +500°F / -196 to +260°C | ... In the Americas use Turcon® T11 in the part number.",
+          "at": {"pdf_page": 240, "table": "Table II Selection Criteria for bearings", "row": "Turcon® T10", "note": "printed page 238"},
+          "confidence": "traced",
+          "note": "The trailing T11 of the part number, and the 217755 nomenclature's 'TURCON T11'."
+        },
+        "part_number_guide_row": {
+          "text": "S34549 | GR__WB | Turcon® Slydring® (1/16 thick) | Rod | Trelleborg Standard, MIL-G-5514F",
+          "at": {"pdf_page": 319, "table": "Part Number Guide", "row": "S34549", "note": "printed page 317; read off a render (the text layer is font-shifted)"},
+          "confidence": "traced",
+          "note": "The 'new part number' form carries two blanks and a B where Table I prints GR0_W: GR04WB fills the blanks with 0 and 4 and keeps the B. What the 4 and the B select is not on this page."
+        }
+      },
+      "absences": [
+        {
+          "name": "inside_diameter",
+          "why": "No GR0_W size has a tabulated inside diameter, nominal or band. Figure 3 (PDF 241, the rod arrangement) letters ØE, ØB, W, G and D/2 and prints no values for them. The ring is a split strip that takes its bore from the groove it is fitted in: installed, its bore is the groove diameter less two walls.",
+          "closed_by": "Not one document: 213668-002's groove diameter (Ø 50.77 +0.03/0.00, sheet 2 SECTION A-A) with this catalogue's wall. A Trelleborg drawing of GR04WB328AT11 would state the free ring."
+        },
+        {
+          "name": "controlled_wall_band",
+          "why": "Table I prints the 1/16 wall as a maximum only. Figure 1 prints +.000/-.002 in under the caption 'Tolerance is for reference only.' So the catalogue gives a reference band and no controlled one.",
+          "closed_by": "Trelleborg's drawing or certificate of conformance for GR04WB328AT11."
+        },
+        {
+          "name": "axial_width",
+          "why": "Figure 1 gives the Tee (axial width) a tolerance, +.002/-.000 in, and no GR0_W width is tabulated anywhere in the section. The mount's groove is 6.80 +0.06/-0.20 wide (213668-002 sheet 2, 2X).",
+          "closed_by": "A Trelleborg drawing of GR04WB328AT11; the '4' may be its width code, which this catalogue does not say."
+        },
+        {
+          "name": "character_4",
+          "why": "Table I prints GR0_W and the Part Number Guide GR__WB: the character in the blank (here 4) is never given a meaning in this catalogue. Searched: the bearing section (PDF 237-243) and every Part Number Guide page.",
+          "closed_by": "Trelleborg's stand-alone Aerospace Part Number Guide, which PDF page 55 names."
+        },
+        {
+          "name": "character_B",
+          "why": "The Part Number Guide's GR__WB carries the B with no key. Back-up rings use their sixth character for the gland standard (M, G, E: PDF 153), and B is none of those.",
+          "closed_by": "Trelleborg's stand-alone Aerospace Part Number Guide."
+        },
+        {
+          "name": "character_A",
+          "why": "The A after the dash number (328A) appears in no part-number form in the bearing section or the guide.",
+          "closed_by": "Trelleborg's stand-alone Aerospace Part Number Guide."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Three outcomes kept apart, for GR04WB328AT11: seven values, six absences and no unreadable -- every page read is born-digital and resolves cleanly on a render, including the Part Number Guide page whose text layer is shifted.",
+    "Only pages 237-243 and 319 were read. No claim is made about the rest of the document.",
+    "Do not confuse this family with the pitch/tangential link's spherical plain bearings (MS14101-3, MS14103-3): metal bearings under a Military Standard, which this catalogue does not cover."
+  ]
+}

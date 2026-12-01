@@ -1,0 +1,62 @@
+{
+  "schema": "joby.tolstack/spec-parse/v0",
+  "event_id": "20261201-sae-as4716-revc-agentmanual-v0",
+  "seq": 11,
+  "mode": "full",
+  "document": "SAE_AS4716_Glands_RevC (2).pdf",
+  "parsed_at": "2026-12-01",
+  "parser": {
+    "name": "agent-manual",
+    "version": "v0",
+    "agent": "handoff the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets",
+    "recipe": "Born-digital standard with a text layer, read with PyMuPDF from drawing-checker's venv. Table 1A prints each dash as two lines, the first limit named in a column header on the first line and the second on the second; that order was read off a 3x render of the header and of row 328 (PDF page 12), not off the text sweep, which interleaves the two lines."
+  },
+  "document_meta": {
+    "title": "AS4716 Rev. C, Gland Design, O-ring and Other Seals",
+    "issuer": "SAE International",
+    "revision": "C, 2017-12",
+    "sheets_present_in_the_file": 51,
+    "sheets_read_this_event": [6, 12, 21],
+    "duplicate": "AS4716.pdf in the same folder is a 10-page image scan with no text layer; not read."
+  },
+  "entries": [
+    {
+      "subject": "AS4716-328",
+      "subject_kind": "part_number",
+      "note": "The gland dash number GR04WB328AT11 is sized to (event 0010, Table I). Read for the one dimension the guide rings' slide turns on: the rod's outside diameter, which is the piston body 214700-002's outer cylinder.",
+      "values": {
+        "rod_od_letter": {
+          "text": "B ROD OD",
+          "at": {"sheet": "Page 6 of 51", "pdf_page": 6, "figure": "Figure 2 - Gland configuration examples"},
+          "confidence": "traced",
+          "note": "In the same figure A is the cylinder bore, C the piston OD, E the rod gland groove diameter, F the piston groove diameter and H the rod bore."
+        },
+        "rod_od_B": {
+          "max": 1.873,
+          "min": 1.871,
+          "units": "in",
+          "at": {"sheet": "Page 12 of 51", "pdf_page": 12, "table": "Table 1A - Standard gland dimensions and O-ring squeeze in inches (continued)", "row": "328", "column": "øB Max / Min"},
+          "confidence": "traced"
+        },
+        "rod_od_B_mm": {
+          "max": 47.574,
+          "min": 47.523,
+          "units": "mm",
+          "at": {"sheet": "Page 21 of 51", "pdf_page": 21, "table": "Table 1B - Standard gland dimensions and O-ring squeeze in millimeters (continued)", "row": "328", "column": "øB Max / Min"},
+          "confidence": "traced",
+          "note": "Exactly 214700-002's outer cylinder, Ø 47.574 0.000/-0.051 (sheet 2, zone C5): the piston body is an AS4716-328 rod. A corroboration of which dash the rings are sized to, not a second source for the body's diameter, which its own drawing controls."
+        }
+      },
+      "absences": [
+        {
+          "name": "bearing_groove",
+          "why": "AS4716 dimensions O-ring and seal glands. It has no groove, wall or clearance for a polymer guide ring; the Trelleborg catalogue says as much (PDF 238: 'to fit polymer bearings, hardware clearance gaps need to be larger than specified in the standard').",
+          "closed_by": "The housing's own drawing (213668-002) and the ring maker's catalogue."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Only Figure 2 and row 328 of Tables 1A and 1B were read. No claim is made about the rest of the document."
+  ]
+}

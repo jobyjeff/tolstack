@@ -26,6 +26,9 @@ import pytest
 from tolerance_stack import (
     SUBJECT_KINDS, IntakeQueue, ParseEvent, build_library, load_events,
 )
+from tolerance_stack.spec_library import (
+    load_event,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EVENTS_DIR = REPO_ROOT / "docs" / "spec_library" / "events"
@@ -45,6 +48,8 @@ ALL_EVENT_FILES = [
     "0007_nas6403_nas6420_rev4_agent_manual_v0_u14d.json",
     "0008_jb_nas77_agent_manual_v0.json",
     "0009_rbc_aerospace_plain_bearings_2008_agent_manual_v0_hw_correction.json",
+    "0010_trelleborg_aerospace_2011_agent_manual_v0_gr04wb328at11.json",
+    "0011_sae_as4716_rev_c_agent_manual_v0.json",
 ]
 
 
@@ -74,6 +79,8 @@ def test_the_library_rebuilds_from_the_event_log(library):
         "20261122-nas6403-nas6420-rev4-agentmanual-v0-u14d",
         "20261122-jb-nas77-agentmanual-v0",
         "20261122-rbc-aerospace-plain-bearings-2008-agentmanual-v0-hw-correction",
+        "20261201-trelleborg-aerospace-2011-agentmanual-v0-gr04wb328at11",
+        "20261201-sae-as4716-revc-agentmanual-v0",
     ]
     assert set(library.subjects) == {
         "NAS6403 thru NAS6420",
@@ -97,6 +104,8 @@ def test_the_library_rebuilds_from_the_event_log(library):
         "MS14101-3",
         "MS14103",
         "MS14103-3",
+        "GR04WB328AT11",
+        "AS4716-328",
     }
 
 
@@ -404,6 +413,61 @@ def test_trelleborg_gives_a_formula_not_a_single_clearance_number(library):
     assert "gas_spring_bushing_clearance_0_18mm" not in library.subject(
         "Trelleborg Turcon Slydring piston and rod bearing"
     ).values
+
+
+def test_gr04wb328at11_decodes_against_table_i_and_keeps_what_the_catalogue_lacks_apart(library):
+    """Handoff the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets:
+    the gas-spring mount's guide rings, read character by character. What the
+    catalogue prints is a value; what it was read for and does not print is an
+    absence -- the ring's bore above all, which is the half of the slide's
+    clearance a reader would expect a ring catalogue to give. Nothing on these
+    pages was unreadable, and the event says so rather than leaving the list
+    empty by omission."""
+    ring = library.subject("GR04WB328AT11")
+    series = ring.values["series_GR0_W"]
+    assert "GR0_W" in series.value.text and "325-349" in series.value.text
+    assert series.value.at.pdf_page == 239
+    wall = ring.values["radial_wall_maximum"].value
+    assert (wall.max, wall.units, wall.min) == (0.063, "in", None)
+    tolerance = ring.values["radial_wall_tolerance"].value
+    assert "-.002" in tolerance.text and tolerance.at.pdf_page == 238
+    assert "reference only" in tolerance.at.note
+    assert "T11" in ring.values["material_T11"].value.text
+    assert "GR__WB" in ring.values["part_number_guide_row"].value.text
+    assert {a["name"] for a in ring.absences} == {
+        "inside_diameter", "controlled_wall_band", "axial_width",
+        "character_4", "character_B", "character_A"}
+    assert ring.unreadable == []
+    event = load_event(EVENTS_DIR / "0010_trelleborg_aerospace_2011_agent_manual_v0_gr04wb328at11.json")
+    assert any("no unreadable" in n for n in event.notes)
+
+
+def test_the_full_trelleborg_reread_restates_the_family_entry_it_replaces(library):
+    """A full event replaces everything known for its document, so 0010 must
+    carry 0005's family entry -- the same values, value for value."""
+    old = load_event(EVENTS_DIR / "0005_trelleborg_aerospace_2011_agent_manual_v0.json")
+    new = load_event(EVENTS_DIR / "0010_trelleborg_aerospace_2011_agent_manual_v0_gr04wb328at11.json")
+    family = "Trelleborg Turcon Slydring piston and rod bearing"
+    before = next(e for e in old.entries if e.subject == family)
+    after = next(e for e in new.entries if e.subject == family)
+    assert {k: v.as_dict() for k, v in before.values.items()} == {
+        k: v.as_dict() for k, v in after.values.items()}
+    assert [a.name for a in before.absences] == [a.name for a in after.absences]
+
+
+def test_as4716_328s_rod_is_the_piston_body_outer_cylinder(library):
+    """AS4716 Rev C Table 1B row 328, column øB (Figure 2: B is the rod OD),
+    against 214700-002's own outer cylinder as v2's topology cites it. The
+    drawing controls the body; the standard says which dash the rings fit."""
+    rod = library.value("AS4716-328", "rod_od_B_mm").value
+    assert (rod.max, rod.min, rod.units) == (47.574, 47.523, "mm")
+    inches = library.value("AS4716-328", "rod_od_B").value
+    assert (inches.max, inches.min) == (1.873, 1.871)
+    topology = json.loads((REPO_ROOT / "docs" / "topologies"
+                           / "topology_vpa_end_stop_v2.json").read_text(encoding="utf-8"))
+    edge = next(e for e in topology["edges"] if e["id"] == "piston_body_id_datum_to_od")
+    assert "Ø 47.574 0.000/-0.051" in edge["dimension"]["source_ref"]["note"]
+    assert round(47.574 - 0.051, 3) == rod.min
 
 
 # ---------------------------------------------------------------------------

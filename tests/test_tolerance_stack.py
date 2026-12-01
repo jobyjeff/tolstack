@@ -2967,15 +2967,17 @@ def test_hardware_entry_values_source_counts_match_the_description():
             (entry["values_status"], src.get("kind")), 0) + 1
     assert counted == {
         ("inline", "workbook"): 5,     # forbidden as a source in a from-scratch stack
-        ("inline", "spec"): 16,        # the three bolts re-sourced 2026-08-10, nine
+        ("inline", "spec"): 17,        # the three bolts re-sourced 2026-08-10, nine
                                         # NAS6403U2H..U10H added 2026-08-25
-                                        # (rotor_fastener_length), and the two RBC
+                                        # (rotor_fastener_length), the two RBC
                                         # bearings + two NAS77 bushings added
-                                        # 2026-09-15 (stack_fable_audit)
+                                        # 2026-09-15 (stack_fable_audit), and
+                                        # GR04WB328AT11 traced to the Trelleborg
+                                        # catalogue 2026-12-01
         ("library", "spec"): 1,        # NAS6403U11D, promoted by spec_library_v0
         ("inline", "drawing"): 2,      # 214589-002, 214588-002 -- source control drawings
         ("inline", "parts_list"): 1,   # MS21299C3, added 2026-08-25 (rotor_fastener_length)
-        ("not_transcribed", None): 5,  # GR04WB328AT11 added 2026-11-03
+        ("not_transcribed", None): 4,  # GR04WB328AT11 left 2026-12-01
     }
     # traced-ness is a property of values_source, not of values_status: the three
     # bolts re-sourced by `fastener_citations_and_confidence` are `traced` and
@@ -2991,10 +2993,11 @@ def test_hardware_entry_values_source_counts_match_the_description():
                       "NAS6403U2H", "NAS6403U3H", "NAS6403U4H", "NAS6403U5H",
                       "NAS6403U6H", "NAS6403U7H", "NAS6403U8H", "NAS6403U9H",
                       "NAS6403U10H",
-                      "MS14101-3", "MS14103-3", "NAS77A3-015A", "NAS77A4-015A"}
+                      "MS14101-3", "MS14103-3", "NAS77A3-015A", "NAS77A4-015A",
+                      "GR04WB328AT11"}
     text = data["description"]
-    for phrase in ("five of the 30", "NINETEEN entries are traced",
-                   "Five entries are `not_transcribed`"):
+    for phrase in ("five of the 30", "TWENTY entries are traced",
+                   "Four entries are `not_transcribed`"):
         assert phrase in text, f"description no longer says {phrase!r}"
 
 
@@ -3398,9 +3401,10 @@ def test_every_inline_hardware_entry_cites_where_its_values_came_from():
         if entry["values_source"]:
             by_kind.setdefault(entry["values_source"]["kind"], []).append(entry["id"])
     # ... and grew by four 2026-09-15 (stack_fable_audit): the two RBC spherical
-    # bearings and the two NAS77 flanged bushings, off the catalogs in the pile.
+    # bearings and the two NAS77 flanged bushings, off the catalogs in the pile;
+    # and by one 2026-12-01: the Slydring pair, off the Trelleborg catalogue.
     assert sorted(by_kind["spec"]) == [
-        "MS14101-3", "MS14103-3",
+        "GR04WB328AT11", "MS14101-3", "MS14103-3",
         "NAS6403U10H", "NAS6403U11D", "NAS6403U13H", "NAS6403U14D",
         "NAS6403U2H", "NAS6403U3H", "NAS6403U4H", "NAS6403U5H", "NAS6403U6H",
         "NAS6403U7H", "NAS6403U8H", "NAS6403U9H", "NAS6404U13D",
