@@ -68,6 +68,14 @@ dash (214373-003 against 214373-002). The read count went up by 10, not 7:
   made up the extra 5. They are exact-number reads, and this change does not
   move them.
 
+> **Review addendum, 2026-11-30.** Traced: the extra 5 are two exact-number
+> runs that arrived the same afternoon as 216332's, after the handoff was
+> measured — `20261130_161251_213861-002_A.1_PITCH_LINK,_PROPELLER` (1 open
+> v2 dimension) and `20261130_161352_214820-002_A.1_BUSHING,...` (4). With
+> those and 216332 (3), the handoff's 16 / 10 become this table's 21 / 13
+> before the change, and every row of the table re-derives from the rebuilt
+> projection (`REVIEW_20261130_<slug>.md`).
+
 On v1, these moved to read: 215177-001 (3), 215175-001 (1), 215071-001 (1)
 and 216332-001 (1). The hub's 3 rows stay other dash read.
 

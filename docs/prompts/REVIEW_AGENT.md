@@ -6424,6 +6424,18 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       Don't commit during your own tier run.
 ## Architectural errors to check
 
+- [ ] **A part number matched to a drawing by a second rule.** Since
+      2026-11-30 (`the_mount_is_215175_001_...`) a run filed under the bare
+      base (`215175`) is every dash's own drawing, and a different dash
+      (`214373-003` for `214373-002`) is not: `build_topology_projection.part_drawing_runs`
+      is the one place. `build_kinematic_projection.drawing_on_file` already
+      accepts a bare-base PDF the same way. A diff adding a third matcher (a
+      prefix test, a `split("-")[0] ==`) must agree with both, or the grid
+      chip and the gap list disagree about one part. `git grep -n 'split("-")\[0\]' -- scripts tolerance_stack apps`.
+      And re-count a lesson's before/after status table against
+      drawing-checker's `data/runs/` by timestamp: runs land the same day the
+      handoff is measured (three did on 2026-11-30).
+
 - [ ] **Two readers of one input file, one strict and one tolerant.** New
       2026-09-15 (`viewer_study_verdicts_and_gaps`). Both projection builders
       read `hardware_entries.json`; `build_viewer_projection.build()` raises on
