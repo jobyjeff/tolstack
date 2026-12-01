@@ -75,3 +75,45 @@ In v2 the bushing's bore is now its own feature,
 `sealed_bushing_214723_002@tan_link_mount_sealed_bushing_bore`. It is
 faces 1569 to 1572, 1597 and 1598 of the 215175-001 mesh, or faces 20 to 23,
 48 and 49 of the bushing's own mesh.
+
+## Addendum 2026-12-01 (review): question 3 for 0106 breaks a documented invariant
+
+This is more than a binding on a neighbouring cylinder. `docs/DAG_TOPOLOGY.md`,
+"`ids_from`", says that every node id v2 shares with v1 "names the same feature
+there". In v1, `tan_link_mount_bore` is the 215175 assembly's attachment bore.
+Jeff's 0106 says that is the Ø4.83 bore the link's hardware passes through,
+which is the sealed bushing's. In v2 this handoff kept the id and gave it a new
+meaning: the Ø12.29 bore that the bushing is pressed into (the node's new
+`note`). So the one key now names two cylinders in two models. The handoff's
+own rule says "an end he bound keeps its id where it still means the same
+surface", and this end no longer does. Nothing checks it, because
+`topology.check_shared_ids` compares kind, ends and parts, not meaning.
+
+What follows from it today, on the merged tree:
+
+- The v2 tree counts the mount "7 of 8" bound, and the binding behind one of
+  those is not on the surface the v2 node's note describes.
+- `fits.json`'s `tan_link_mount_bore` fit is r 2.415, the bushing's bore. The
+  new `press_fit` gap `tan_link_mount_sealed_bushing_press_fit` ends there, so a
+  consumer that reads that end's radius gets the wrong cylinder. The axis is
+  right.
+- Mating suggestions rank the other side of a bound interface by how it mates
+  with the bound side (`AA.rankMatingFaces`). When Jeff binds the bushing's
+  outer cylinder, the bound side will be the Ø4.83 bore.
+
+Options for the strategy session:
+
+- **A.** Give v2's Ø12.29 housing bore a v2-only id and point the press fit at
+  it. `tan_link_mount_bore` keeps v1's meaning. The mount's three structural
+  edges stay on it, and their values are axis locations, which both cylinders
+  share. The cost is that the bushing's bore then has two nodes in v2 (the
+  mount's, read through 0106, and the bushing's own).
+- **B.** Keep the current shape. Record in `DAG_TOPOLOGY.md` that a shared id
+  may change which coaxial cylinder it names, and ask Jeff to re-pick 0106 under
+  v1's key. That re-pick changes v1 as well.
+- **C.** Stop v2 from reading 0106. This needs a read-through exception that
+  does not exist yet.
+
+The reviewer's lean is A, because it is the only option that keeps the written
+invariant true. It is a design call, so it is routed here and not fixed in
+review.

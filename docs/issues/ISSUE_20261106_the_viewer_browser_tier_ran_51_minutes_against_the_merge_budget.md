@@ -539,3 +539,19 @@ new suites this handoff adds cost 79 s together. Top of the runner's own table:
 76.0 s, `a saved folder the browser never answers about` 74.9 s, `every study
 opens in 3D` 72.6 s, `annotate rail holds still` 70.7 s, `kinematic study page`
 65.4 s, `annotate flyout` 65.2 s.
+
+## Measurement 2026-12-01 (review of `the_mount_carries_its_sealed_bushing_pressed_into_its_bore`)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack`, review
+worktree, merged tree `af11e1d5` (sha `a5b99354`): **2469 s** (41m09s), budget
+1800 s, ledger row `2026-12-01T07:44:34Z` (`over: true`). 48/49 suites, 971
+checks. The one red was a premise race that passed alone (filed separately). A
+default pytest ran beside it for its first ~9 minutes, and another session's
+`--only` browser runs queued on the slot. Top of the runner's own table: `the
+right-click menus` 235.0 s, `the model drawn alone` 222.3 s, `a feature's form`
+174.6 s, `topology http` 159.4 s, `3D pane follows the selection` 155.6 s,
+`topology file://` 118.7 s, `the map` 115.6 s, `the DAG zoom, Fit and the grid
+header` 84.9 s, `no nav click wedges the page` 83.7 s, `a saved folder the
+browser never answers about` 82.6 s, `annotate rail holds still` 75.4 s, `every
+study opens in 3D` 73.7 s, `kinematic study page` 72.3 s, `the tree holds still`
+66.8 s, `annotate model in the scene` 64.4 s.

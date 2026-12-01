@@ -6422,6 +6422,14 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       same-tree row, check `git log --format=%ci` for a commit inside its window
       (`ISSUE_20261130_a_browser_runs_ledger_row_names_the_tree_at_its_end_not_the_tree_it_ran.md`).
       Don't commit during your own tier run.
+- [ ] **A v1-shared node id re-meant in v2 while a v1 binding reads through.**
+      New 2026-12-01 (`the_mount_carries_its_sealed_bushing_pressed_into_its_bore`).
+      v2's `tan_link_mount_bore` changed from the bore Jeff bound (0106, the
+      bushing's Ø4.83) to the Ø12.29 housing bore, by a new `note` alone.
+      `check_shared_ids` compares kind, ends and parts, so nothing fails.
+      When a v2 diff adds a `note` or a face to a node v1 also has, read v1's
+      bindings for that key (`ids_from` makes them v2's) and check that the
+      faces they bound are still the surface the note now describes.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
