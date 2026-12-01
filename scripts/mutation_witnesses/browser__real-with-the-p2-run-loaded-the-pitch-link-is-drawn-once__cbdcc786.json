@@ -4,12 +4,12 @@
   "expect_red": "[real] with the P2 run loaded the pitch link is drawn once, and its machined link rides the link",
   "mutations": [
     {
-      "contract": "In a sweep, a member carried at its assembly's own path is opened and rides the assembly's pose.",
+      "contract": "In a sweep, a member pinned at its assembly's own path rides the assembly's pose.",
       "issue": "docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md",
-      "note": "Declared by handoff an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d (2026-11-30). The open loop skips every carried row at exactly a matched path, the machined link's included: the link is drawn by its bearings alone.",
-      "file": "apps/annotate/app.js",
-      "find": "    if (row.state === \"carried\" && !row.inside && !(alone && alone.indexOf(row.sha256) !== -1)) continue;",
-      "replace": "    if (row.state === \"carried\" && !row.inside) continue;"
+      "note": "Declared by handoff an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d (2026-11-30). Carries from the recorded occurrences alone: the machined pitch link's one entry is its rest place, ridden by nothing. (First written against the open loop's skip of a carried row at exactly a matched path: NOT WITNESSED, because the model has already opened the machined link at rest, measured 2026-12-01.)",
+      "file": "apps/annotate/sweep.js",
+      "find": "    var carried = AA.sweepCarriedOccurrences(pool, claims);",
+      "replace": "    var carried = AA.sweepCarriedOccurrences(occ.all, claims);"
     }
   ]
 }
