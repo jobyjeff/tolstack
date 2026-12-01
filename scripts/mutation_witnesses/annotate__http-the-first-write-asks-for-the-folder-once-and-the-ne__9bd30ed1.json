@@ -8,7 +8,7 @@
       "issue": "docs/sessions/active/HANDOFF_20261028_the_scene_pane_is_one_flyout_that_reads_over_http.md",
       "note": "Without the state check every bind would open the directory picker.",
       "file": "apps/annotate/storage/http.js",
-      "find": "    var state = this._writer.getState();\n    if (state !== AA.STATE.READY) state = await this._writer.init();",
+      "find": "    var state = this._writer.getState();\n    if (state !== AA.STATE.READY && state !== AA.STATE.NEEDS_REGRANT) state = await this._writer.init();",
       "replace": "    var state = AA.STATE.DISCONNECTED;"
     }
   ]
