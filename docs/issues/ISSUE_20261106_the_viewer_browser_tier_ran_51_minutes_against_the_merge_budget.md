@@ -524,3 +524,18 @@ minutes (the runner's own ledger row, `2026-11-30T23:59:29Z`). Still over the
 30-minute budget, by about what the tactical run measured (2164 s). The top five:
 the model drawn alone 217.4 s; the right-click menus 210.1 s; a feature's form
 164.5 s; topology http 152.6 s; topology file:// 115.6 s.
+
+## Measurement 2026-11-30 -- review of the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack`, review
+worktree, merged tree `d11198c8` (sha `6f329d05`): **2538 s** (42m18s), budget
+1800 s, ledger row `2026-12-01T03:14:57Z` (`over: true`). 49/49 suites, 967
+checks green. A default pytest ran beside it for the first ~10 minutes. The two
+new suites this handoff adds cost 79 s together. Top of the runner's own table:
+`topology http` 311.8 s, `the model drawn alone` 215.7 s, `the right-click menus`
+207.3 s, `a feature's form` 169.7 s, `no nav click wedges the page` 128.0 s,
+`topology file://` 117.6 s, `3D pane follows the selection` 111.6 s, `the map`
+102.2 s, `the DAG zoom, Fit and the grid header` 84.2 s, `annotate sweep rail`
+76.0 s, `a saved folder the browser never answers about` 74.9 s, `every study
+opens in 3D` 72.6 s, `annotate rail holds still` 70.7 s, `kinematic study page`
+65.4 s, `annotate flyout` 65.2 s.

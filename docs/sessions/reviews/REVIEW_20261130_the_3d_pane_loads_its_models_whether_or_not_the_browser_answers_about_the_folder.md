@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md
 reviewer: agent
 date: 2026-11-30
-verdict: REQUEST CHANGES
-blockers: 1
+verdict: APPROVE (round 2)
+blockers: 0
 ---
 
 # Review — the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder
@@ -135,3 +135,82 @@ a `file:///` import and `channel: "chrome"`). A suite in
 `silencePermissionChecks` and plant an inbox event in the OPFS folder. The
 overlay gained a Recurring-bugs entry for this shape ("A boot `await` dropped
 so the page stops waiting also drops the order later reads relied on").
+
+## Re-run 2026-11-30 — round 2
+
+Round 1 was REQUEST CHANGES with 1 blocker and 1 nit. Both are closed below.
+Round 2 reviewed `handoff/…` at `a7591f61` (commits `8381abd3` and `a7591f61`
+on top of `84db773f`). This round's post-merge chain (whole browser tier,
+witness gate, default pytest) replaced round 1's, which I stopped when the
+fixes arrived.
+
+**Round 1's post-merge chain never finished.** Its default pytest finished
+(2621 passed, 1 failed, the documented worktree red; 479 s, recorded). Its
+browser tier and witness gate were stopped part-way, on a tree that was then
+superseded.
+
+### Blocker 1 — closed
+
+`readIdentityThroughGrant()` (`apps/annotate/app.js`) runs when the look
+settles `READY`. It goes through `execQueue.runAfterLoad`, which never
+rejects (`exec_queue.js:67`), and is chained on `publishTail`. It returns
+early unless `writeGranted()`, then calls `readIdentity` → `adoptIdentity` →
+repaint → `publishIdentity(false)`. `adoptIdentity` drops session events the
+fresh read already folds, so a write that lands first is not folded twice.
+`ANNOTATION_SURFACE.md`'s paragraph now says that the served copy is read
+first and replaced by the inbox once the grant answers.
+
+The pin is the new suite "a saved folder the browser answers about at once".
+It plants a proposal only in the OPFS inbox and requires its id to reach the
+shell's `annotate:identity` `eventIds`. Its premise requires that the served
+log was fetched first, which is the condition my probe measured at 5/5. Its
+two specs drop the re-read (round 1's shape) and await the look again. The
+tactical round-2 ledger row (`2026-12-01T02:25:16Z`, `--only` for its four
+added or re-pointed specs) records 4/4 witnessed. I read both `find`/`replace`
+pairs, and they mutate the lines that matter.
+
+### Nit — closed
+
+The fast check now restores the sandbox's missing timers in its `finally`.
+
+### Conflict at the merge of the moved `integration`
+
+`integration` moved during my chain, `bd22bee1` → `6b075f09`: it landed
+`a_write_from_the_form_or_the_menu_never_vanishes_without_a_word` (app.js, the
+runner, the pins). The only conflict was in `scripts/guard_enumeration.mjs`,
+where both sides moved the annotate and browser pins:
+
+| pin | base | this handoff | integration | resolved |
+|---|---|---|---|---|
+| annotate declared/enrollable | 329 | 330 | 330 | **331** |
+| browser declared | 773 | 784 | 777 | **788** |
+| browser enrollable | 746 | 757 | 750 | **761** |
+
+The name digests were re-derived from the census (`0bcb4f1de49a`,
+`0e338b18385b`) and agree with those counts. The resolution kept both sides'
+checks and added no comment beyond the arithmetic. The marker grep was clean.
+`tests/test_mutation_witnesses.py`: 49 passed.
+
+### Tiers
+
+| Tier | Tree | Result |
+|---|---|---|
+| annotate fast | round-2 merge `6f329d05` / after the integration merge `26e15fdb` | 330/330 / **331/331** |
+| viewer fast, `--repo` main (paired at `be1a46b3`; no builder input changed on either side) | same | 618/618 / **618/618** |
+| pytest subset (`test_mutation_witnesses test_claims_registry test_tolerance_stack test_provenance test_js_vocabulary_is_generated test_feature_identity`) | `6f329d05` | 396 passed |
+| **default pytest** (`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider`, serial, no xdist in this venv; this repo's conftest prints no contention header lines) | `6f329d05` | 2621 passed, 1 failed (`test_viewer_js_suite`, the documented worktree red), 1 skipped; 582 s, inside budget, recorded |
+| **whole browser tier**, `--repo` main | `6f329d05` (tree `d11198c8`) | **49/49 suites, 967 checks**; 2538 s, ledger row `2026-12-01T03:14:57Z`. **Over** the 30-min merge budget, so the measurement went into the open (deferred) `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md` with the top-15 table |
+| witness gate `--changed-since integration --budget-min 10` | `6f329d05` | exit 0, **5/5 witnessed**, 5/22 reached in 10m39s. The branch's seven new browser specs were `left to the sweep (budget)`. They are covered by the tactical's `--only` rows (round 1: 8/9 + 1 repaired + 1 re-pointed; round 2: 4/4) |
+| browser `--only`, once per suite: both "saved folder" suites, the grid's handle, and the other handoff's "a feature's form" and "the right-click menus" | after the integration merge `26e15fdb` | 4/4, 2/2, 3/3, 14/14, 11/11 |
+
+The whole browser tier ran on `6f329d05`, not on the final tree. The
+integration merge on top changed only the pins, plus the other handoff's
+reviewed and green files. The suites the two handoffs share were then re-run
+`--only` on `26e15fdb`. So the batch merge's `git diff --quiet` against
+`d11198c8` will say that the trees differ, and that is accurate.
+
+Jeff's binding log lists 116 entries, the same as before every run in this
+review.
+
+**Verdict: APPROVE (round 2).** No should-fix is left unfixed, so no issue is
+filed for one.
