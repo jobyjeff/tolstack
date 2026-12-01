@@ -66,3 +66,16 @@ handoff's suggestion -- a child naming a solid of its assembly's mesh rather
 than a mesh of its own -- is the fix shape this class has wanted since
 2026-10-01; the solids are known (provenance instance order = solid order on
 this mesh, measured).
+
+## Addendum 2026-12-01 -- v2 draws each link once (an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d)
+
+Under model v2 the overlap is gone, in sweep mode and out of it: an assembly
+whose children have meshes of their own holding as many leaf products as its
+mesh does is drawn by them and not by its mesh (`AA.coveredAssemblies`). v2's
+pitch link (3 leaves: 213861-002 and two MS14101-3) and tangential link
+(3 leaves) qualify; a browser check counts the pitch link's faces drawn,
+150 of its mesh's 150, at rest, isolated and in P2. The plate assembly
+(10 leaves, 3 children named) does not qualify and is still drawn beside
+its plate and two flanged bushings -- the partial case this issue's last
+addendum describes. Model v1 is unchanged: it declares no `parent` on any
+part, so nothing there is an assembly to cover.
