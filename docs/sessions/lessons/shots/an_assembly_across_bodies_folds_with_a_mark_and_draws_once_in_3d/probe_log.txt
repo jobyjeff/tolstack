@@ -1,0 +1,10 @@
+1920 bodies outermost: folds offered ["tan_link_212956_005","pitch_link"]
+1920 bodies outermost, both links folded: marks [["tan_link_212956_005","across 3 bodies","Its parts move with ground, tangential link and pitch plate"],["pitch_link","across 3 bodies","Its parts move with pitch plate, pitch link and blade 1"]]
+1920 assemblies outermost: names on a run's last row [["MS14101-3","part:spherical_bearing_tan_link",761],["MS14103-3","part:spherical_bearing_tan_link_ms14103_3",943],["MS14101-3","part:spherical_bearing_pitch_link",2061],["MS14101-3","part:spherical_bearing_pitch_link_upper",2113]]
+1920 3D the model at rest: 20 meshes drawn; the pitch link's [["asm217755_MS14101_3_815597cb",2],["asm217755_213861_002",1]], 150 faces of the assembly mesh's 150
+1920 3D the pitch link isolated: 2 meshes drawn; the pitch link's [["asm217755_MS14101_3_815597cb",2],["asm217755_213861_002",1]], 150 faces of the assembly mesh's 150
+1280 bodies outermost: folds offered ["tan_link_212956_005","pitch_link"]
+1280 bodies outermost, both links folded: marks [["tan_link_212956_005","across 3 bodies","Its parts move with ground, tangential link and pitch plate"],["pitch_link","across 3 bodies","Its parts move with pitch plate, pitch link and blade 1"]]
+1280 assemblies outermost: names on a run's last row [["MS14101-3","part:spherical_bearing_tan_link",761],["MS14103-3","part:spherical_bearing_tan_link_ms14103_3",943],["MS14101-3","part:spherical_bearing_pitch_link",2061],["MS14101-3","part:spherical_bearing_pitch_link_upper",2113]]
+1280 3D the model at rest: 20 meshes drawn; the pitch link's [["asm217755_MS14101_3_815597cb",2],["asm217755_213861_002",1]], 150 faces of the assembly mesh's 150
+1280 3D the pitch link isolated: 2 meshes drawn; the pitch link's [["asm217755_MS14101_3_815597cb",2],["asm217755_213861_002",1]], 150 faces of the assembly mesh's 150

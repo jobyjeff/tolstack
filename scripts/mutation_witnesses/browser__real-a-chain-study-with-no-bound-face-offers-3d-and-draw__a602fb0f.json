@@ -6,10 +6,10 @@
     {
       "contract": "Every study opens the 3D pane showing only its parts (handoff every_study_opens_in_3d_showing_only_its_parts).",
       "issue": "docs/sessions/lessons/LESSONS_20261105_everything_in_3d_is_transparent_until_an_action_needs_a_face.md",
-      "note": "Renamed (it drew them solid) by handoff everything_in_3d_is_transparent_until_an_action_needs_a_face. Keeps one part of a multi-part study: the two-part grip study stops matching the page's own part set.",
+      "note": "Renamed (it drew them solid) by handoff everything_in_3d_is_transparent_until_an_action_needs_a_face. Keeps one part of a multi-part study: the two-part grip study stops matching the page's own part set. Re-anchored 2026-12-01 (an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d), when a part's targets became the meshes that draw it (AA.drawnMeshesFor).",
       "file": "apps/annotate/app.js",
-      "find": "const targets = Array.from(new Set(resolved.filter((r) => r.mesh).map((r) => r.mesh.sha256)));",
-      "replace": "const targets = Array.from(new Set(resolved.filter((r) => r.mesh).map((r) => r.mesh.sha256))).slice(0, 1);"
+      "find": "  const targets = Array.from(new Set(resolved.flatMap((r) => r.meshes.map((m) => m.sha256))));\n  state.partScope = { targets, missing };",
+      "replace": "  const targets = Array.from(new Set(resolved.flatMap((r) => r.meshes.map((m) => m.sha256)))).slice(0, 1);\n  state.partScope = { targets, missing };"
     }
   ]
 }

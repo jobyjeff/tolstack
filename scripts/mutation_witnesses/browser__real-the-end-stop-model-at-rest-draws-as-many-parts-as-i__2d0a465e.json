@@ -6,9 +6,9 @@
     {
       "contract": "The pane on a model with declared occurrences draws its parts and no context.",
       "issue": "docs/sessions/lessons/LESSONS_20261108_the_scene_draws_the_model_alone_and_every_node_it_places_has_a_leader.md",
-      "note": "Declared with the guard by handoff the_scene_draws_the_model_alone_and_every_node_it_places_has_a_leader (2026-11-08). Cuts the one wiring point every alone-site reads, so the store loads and draws faint round the model again.",
+      "note": "Declared with the guard by handoff the_scene_draws_the_model_alone_and_every_node_it_places_has_a_leader (2026-11-08). Cuts the one wiring point every alone-site reads, so the store loads and draws faint round the model again. Re-anchored 2026-12-01 (an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d), when the line it sits on grew a second clause.",
       "file": "apps/annotate/app.js",
-      "find": "  return AA.modelAloneShas(state.currentTopology, state.meshList, state.partMeshAliases);",
+      "find": "  return AA.modelAloneShas(state.currentTopology, state.meshList, state.partMeshAliases,\n    meshLeaves());",
       "replace": "  return null;"
     }
   ]
