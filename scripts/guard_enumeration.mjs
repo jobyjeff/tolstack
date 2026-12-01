@@ -407,7 +407,10 @@ export const DECLARED_GUARDS = {
   // 2026-11-30 (an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d): +2 --
   // a fold across bodies says so; a sub-assembly's name on its run's last free row.
   // Each carries a spec.
-  fast: { declared: 620, enrollable: 620, names: "db45601b8db2" },
+  // 2026-11-30 (what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_
+  // the_preview): +2 -- the Preview's "the value is the drawing's" line, shown and
+  // not shown. Each carries a spec.
+  fast: { declared: 622, enrollable: 622, names: "2110f5f4a0e3" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -851,7 +854,10 @@ export const DECLARED_GUARDS = {
   // 2026-11-30 (an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d): +3 --
   // the pitch link drawn once at rest, isolated by its id and in the P2 run. Each
   // carries a spec.
-  browser: { declared: 791, enrollable: 764, names: "f2bfbe3a2027" },
+  // 2026-11-30 (what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_
+  // the_preview): +1 -- no menu, form or pane control offers Flip, owner-not-in-set
+  // or a binding's optional fields. It carries a spec.
+  browser: { declared: 792, enrollable: 765, names: "2ccffff6c401" },
 };
 
 
