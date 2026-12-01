@@ -127,3 +127,27 @@ changed, so neither the browser runner nor the witness runner was run.
   618/618, with `[real]` armed against this tree's projection.
 - **`node apps/viewer/run_tests.cjs`:** 517/517. The node-fs tier is skipped,
   as it always is in a worktree, and the armed run above covers it.
+- **Default tier:**
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`
+  gave **1 failed, 2716 passed, 1 skipped, 4 deselected in 511.94 s**,
+  single process. It is recorded on the ledger (`suite-time record --tier
+  default --seconds 513`), inside budget. It started on the base tree while
+  this walk's issues and lesson were still being written. Those paths
+  (`docs/issues/`, `docs/sessions/`) are outside the claims corpus.
+  - The failure is `tests/test_viewer_js_suite.py::test_viewer_js_suite_is_green`,
+    the documented worktree red (no projection here). Its tier was run armed
+    (above): 618/618.
+  - The skip is `test_fit_bound_features.py:433`, the re-extraction that is
+    not installed.
+
+## Found on arrival
+
+Nothing. The worktree was clean at `9291b6fe`, and the main checkout's
+`git status` was clean. The main checkout was not written: every write went
+under `data/scratch/walk1201*` (gitignored). That root, its `_tools`, and its
+`.build.log`, `.driver*.log`, `.server.log` and `.pytest*` files are safe to
+delete after the review.
+
+## Blocked actions
+
+None.
