@@ -273,7 +273,8 @@ linkage solver's sweeps already name and the DAG had no way to know:
   assembly as the assembly's. Model v2's pitch link and 212956-005 assemblies
   hold their bearings, and 215177 (2026-11-18) its plate and the two flanged
   bushings the model reaches -- since 2026-11-20 as a container that owns no
-  feature (rule 1, below); 215175 stays a single part; v1 declares no
+  feature (rule 1, below); 215175 stays a single part, and its sealed
+  bushing (2026-11-30) a top-level part beside it; v1 declares no
   parent.
 - **An assembly and a body are two groupings of the same parts, and neither
   nests in the other** (2026-11-19,
@@ -1366,8 +1367,8 @@ counts components rather than assuming one either way.
 Handoff `model_v2_is_the_end_stop_linkage_in_five_bodies_and_the_nav_switches_models`
 (2026-11-08): the first rung of the reset in
 `dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md`.
-The graph: 33 parts, 78 interfaces, 105 edges, 36 branch points, 28 grounded
-loops, 29 gap edges. No edge carries a dimension, and each says what would
+The graph: 34 parts, 82 interfaces, 111 edges, 39 branch points, 30 grounded
+loops, 30 gap edges. No edge carries a dimension, and each says what would
 close it. Its one study is the blade-pitch kinematic study on borrowed bands
 (2026-11-22, "A kinematic study on a model that reuses another's ids", below);
 for it the plate gained `pitch_plate_link_flanged_bushing_height`, datum A to
@@ -1495,8 +1496,9 @@ one `spherical` gap joins the inner race's ball centre to that seat centre --
 the ball joint, between two bodies -- the inner race's bore reaches its ball
 centre, and one `pin_in_bore` gap puts the inner race's bore on the mating
 part's attachment bore. That last gap stands in for the hardware between them,
-which is not authored at the pitch arm and the mount; at the two plate ends
-the bolt stack below replaced it. The four seat centres keep v1's ids
+which is not authored at the pitch arm; at the two plate ends the bolt stack
+below replaced it, and at the mount it runs from the sealed bushing's bore
+(below). The four seat centres keep v1's ids
 (`pitch_link_lower_sphere_centre` and its three siblings), moved onto the
 outer races as rule 3 of "Models" allows, so the P2 sweep still joins on them;
 `pitch_link_length` and `tan_link_length` keep their ids, ends and part (the
@@ -1532,6 +1534,22 @@ nut or grip length (Jeff: *"irrelevant to the kinematic model/end stop
 tolerance study"*). So each link's plate end reaches the plate from its outer
 race through the ball, the inner race, the bolt and the flanged bushing --
 and through the straight bushing too, a loop the stack closes.
+
+**The mount carries its sealed bushing** (2026-11-30, handoff
+`the_mount_carries_its_sealed_bushing_pressed_into_its_bore`; Jeff: *"they are
+press fit into the tan link mount"*). 215175-A's find 3, 214723-002, at the
+attachment of the one tangential link the model draws, is a top-level part of
+ground: the mount carries its assembly's features, so it cannot be the
+bushing's parent (rule 1). Its outer cylinder is a `press_fit` gap in the
+mount's attachment bore, its flange underside a node shared with the mount,
+and the mount-end inner race's face sits on its flange's outer face (a node
+shared with the race); inside each part a dimension joins each new face to the
+part's own features. The screw through the bushing and the race --
+NAS1153E14D in the 217755-001 A.1 STEP's tangential link fastener collector --
+has no mesh, so the race's bore stands on the bushing's bore by the old
+stand-in's id, `tan_link_lower_inner_race_on_mount`; the 214936-002
+countersunk bushing on the race's other face, in the mount's other cheek, is
+not authored.
 
 ---
 

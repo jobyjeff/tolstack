@@ -25,9 +25,10 @@
         "tan_link_mount_215175_002",
         "gas_spring_mount_213668_002",
         "piston_cover_214958_002",
+        "sealed_bushing_214723_002",
         "tan_link_lower_inner_race"
       ],
-      "note": "The hub, the two mounts and the piston cover, as a stack: the tangential link mount seats on the hub, the gas-spring mount on the tangential link mount (`tan_link_mount_gas_spring_seat`; Jeff, 2026-11-10: 'mount on mount'), and the piston cover's flange on the gas-spring mount (`piston_cover_mount_flange_seat`). Each of the three joints is a seat, a locating boss in a bore and a fastener pattern (Jeff, 2026-11-10: 'the same datum style with a flange, central locating boss, and fastener pattern for clocking'). linkage's base lists the first three parts alone; the difference is declared beside the pairing test."
+      "note": "The hub, the two mounts and the piston cover, as a stack: the tangential link mount seats on the hub, the gas-spring mount on the tangential link mount (`tan_link_mount_gas_spring_seat`; Jeff, 2026-11-10: 'mount on mount'), and the piston cover's flange on the gas-spring mount (`piston_cover_mount_flange_seat`). Each of the three joints is a seat, a locating boss in a bore and a fastener pattern (Jeff, 2026-11-10: 'the same datum style with a flange, central locating boss, and fastener pattern for clocking'). The sealed bushing pressed into the mount's attachment bore (Jeff, 2026-11-30) and the tangential link's mount-end inner race, whose face sits on the bushing's flange, are ground's too. linkage's base lists the first three parts alone; the difference is declared beside the pairing test."
     },
     {
       "id": "tan_link",
@@ -107,6 +108,14 @@
       "name": "215175-001 tangential link mount",
       "drawing": "215175-001",
       "naming_note": "The id predates the correction and names the CCW hand, -002; this model is the CW propeller, whose mount is 215175-001."
+    },
+    {
+      "id": "sealed_bushing_214723_002",
+      "name": "214723-002 sealed bushing",
+      "drawing": "214723-002",
+      "display_name": "214723-002 sealed bushing, tangential link mount",
+      "occurrence": "217755-001/prd-e-03300520.1/215175-001.1/prd-e-02954553.3/prd-e-02929297.1",
+      "note": "215175-A's find 3, 'BUSHING, SEALED, TANGENTIAL LINK, PROPELLER', qty 3: flag note 3 installs its two O-rings (finds 2 and 4) and presses or shrinks it into the mount (Jeff, 2026-11-30: 'they are press fit into the tan link mount'). One of the three, at the attachment of the tangential link this model draws: occurrence prd-e-02954553.3 of 215175-001 (product P2-215175, the bushing and its two O-rings), coaxial with the mount-end inner race's bore and 3.55 from its ball centre, the instance placed 3.5 mm from that ball. Part of the mount's assembly, 215175-001; the mount's part here carries that assembly's features, so it cannot also be this part's parent (a part with children carries no node), and the bushing is a top-level part of ground beside it. The O-rings are not authored."
     },
     {
       "id": "gas_spring_mount_213668_002",
@@ -296,7 +305,7 @@
       "name": "MS14101-3 inner race",
       "display_name": "MS14101-3 inner race, mount end",
       "parent": "spherical_bearing_tan_link",
-      "note": "Solid 1 of `asm217755_MS14101_3_34f032f0` (10 faces): the ball (r 5.147) and the bore (r 2.41). Its bore is on the tangential link mount's hardware, so it moves with ground (Jeff's note 20261119T142516_ci28ci). The hardware between the mount and the race is not authored: the lesson lists what the meshes show there."
+      "note": "Solid 1 of `asm217755_MS14101_3_34f032f0` (10 faces): the ball (r 5.147) and the bore (r 2.41). Its bore is on the tangential link mount's hardware, so it moves with ground (Jeff's note 20261119T142516_ci28ci). One face sits on the mount's sealed bushing's flange (`tan_link_lower_inner_race_bushing_seat`); the screw through its bore has no mesh and the countersunk bushing on its other face is not authored, so its bore stands on the sealed bushing's bore (`tan_link_lower_inner_race_on_mount`)."
     },
     {
       "id": "spherical_bearing_tan_link_ms14103_3",
@@ -396,7 +405,44 @@
       "parts": [
         "tan_link_mount_215175_002"
       ],
-      "kind": "datum_feature"
+      "kind": "datum_feature",
+      "note": "The bore the sealed bushing is pressed into (215175-A, DETAIL B, 3 PLACES). On the 215175-001 mesh (`asm217755_215175_001`): faces 768 and 769 of solid 0, diameter 12.290, coaxial with the bushing's outer cylinder. The mesh places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
+    },
+    {
+      "id": "tan_link_mount_sealed_bushing_od",
+      "name": "outer cylinder",
+      "parts": [
+        "sealed_bushing_214723_002"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "sealed_bushing_214723_002",
+        "surface": "cylindrical"
+      },
+      "note": "The barrel pressed into the mount's attachment bore: 214723-002-A's datum B. On the 214723-002 mesh (`asm217755_214723_002`): faces 38 and 39, diameter 12.320; solid 8 of the 215175-001 mesh, faces 1587 and 1588. A measurement of a mesh, never a value."
+    },
+    {
+      "id": "tan_link_mount_sealed_bushing_bore",
+      "name": "bore",
+      "parts": [
+        "sealed_bushing_214723_002"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "sealed_bushing_214723_002",
+        "surface": "cylindrical"
+      },
+      "note": "The bushing's bore, coaxial with the mount-end inner race's: 214723-002-A's Ø 4.830 callout. On the 214723-002 mesh: faces 20 to 23, 48 and 49, diameter 4.830; solid 8 of the 215175-001 mesh, faces 1569 to 1572, 1597 and 1598. The inner groove (diameter 7.590, faces 14 and 17) holds the AS3209-008 O-ring. A measurement of a mesh, never a value."
+    },
+    {
+      "id": "tan_link_mount_sealed_bushing_seat",
+      "name": "flange underside",
+      "parts": [
+        "sealed_bushing_214723_002",
+        "tan_link_mount_215175_002"
+      ],
+      "kind": "mating_surface",
+      "note": "The bushing's flange seated on the mount: 214723-002-A's datum A. One node on both parts. On the 214723-002 mesh: face 45; on the 215175-001 mesh, face 810 of solid 0, in the same plane to 0.02 along the bushing's axis. A measurement of a mesh, never a value."
     },
     {
       "id": "tan_link_mount_gas_spring_seat",
@@ -1200,6 +1246,16 @@
         "part": "tan_link_lower_inner_race",
         "surface": "spherical"
       }
+    },
+    {
+      "id": "tan_link_lower_inner_race_bushing_seat",
+      "name": "bushing-side face",
+      "parts": [
+        "tan_link_lower_inner_race",
+        "sealed_bushing_214723_002"
+      ],
+      "kind": "mating_surface",
+      "note": "The inner race's face on the sealed bushing's flange. One node on both parts. On the MS14101-3 mesh (`asm217755_MS14101_3_34f032f0`): face 34 of solid 1, 3.556 from the ball centre along the bore; the flange's outer face, 214723-002 mesh face 26, is 0.003 from it. The race's other face, face 35, meets the 214936-002 countersunk bushing in the mount's other cheek, which is not authored. A measurement of a mesh, never a value."
     },
     {
       "id": "tan_link_upper_outer_race_od",
@@ -2250,12 +2306,66 @@
     },
     {
       "id": "tan_link_lower_inner_race_on_mount",
-      "name": "attachment bore to bore",
+      "name": "sealed bushing bore to bore",
       "kind": "gap",
       "interface": "pin_in_bore",
-      "from": "tan_link_mount_bore",
+      "from": "tan_link_mount_sealed_bushing_bore",
       "to": "tan_link_lower_inner_race_bore",
-      "note": "Value to come from the bearing's bore and the lug's fits (215175-001, MS14101-3). It stands in for the hardware the inner race is clamped on, which is not authored here."
+      "note": "Value to come from 214723-002's bore, MS14101-3's bore and the screw through both. A stand-in for that screw: the 217755-001 A.1 STEP's collector P7-213456-001, 'TAN LINK TO MOUNT FASTENERS', holds a NAS1153E14D flush-head screw (.1900-32 X .875 grip), a 214936-002 countersunk plain bushing, an MS9363-09 nut, an MS51412-21 and an MS24665-153 cotter pin, but data/meshes/ has no NAS1153E14D and neither 215175-A nor the meshes show the screw. Until 2026-11-30 it ran to the mount's attachment bore."
+    },
+    {
+      "id": "tan_link_mount_sealed_bushing_press_fit",
+      "name": "outer cylinder in attachment bore",
+      "kind": "gap",
+      "interface": "press_fit",
+      "from": "tan_link_mount_sealed_bushing_od",
+      "to": "tan_link_mount_bore",
+      "note": "The sealed bushing pressed into the mount: 215175-A flag note 3, 'PRESS FIT OR SHRINK FIT ... PER JPS00078'. Value to come from 214723-002's outside diameter and 215175-001's bore."
+    },
+    {
+      "id": "tan_link_mount_bore_to_sealed_bushing_seat",
+      "name": "attachment bore to flange underside",
+      "kind": "structural",
+      "part": "tan_link_mount_215175_002",
+      "from": "tan_link_mount_bore",
+      "to": "tan_link_mount_sealed_bushing_seat",
+      "note": "The face the bushing's flange seats on, against its bore. Value to come from 215175-001's drawing."
+    },
+    {
+      "id": "tan_link_mount_sealed_bushing_wall",
+      "name": "outer cylinder to bore",
+      "kind": "structural",
+      "part": "sealed_bushing_214723_002",
+      "from": "tan_link_mount_sealed_bushing_od",
+      "to": "tan_link_mount_sealed_bushing_bore",
+      "note": "Value to come from 214723-002's drawing."
+    },
+    {
+      "id": "tan_link_mount_sealed_bushing_bore_to_flange",
+      "name": "bore to flange outer face",
+      "kind": "structural",
+      "part": "sealed_bushing_214723_002",
+      "from": "tan_link_mount_sealed_bushing_bore",
+      "to": "tan_link_lower_inner_race_bushing_seat",
+      "note": "The flange face the inner race sits on, against the bore. Value to come from 214723-002's drawing."
+    },
+    {
+      "id": "tan_link_mount_sealed_bushing_flange_thickness",
+      "name": "flange underside to flange outer face",
+      "kind": "structural",
+      "part": "sealed_bushing_214723_002",
+      "from": "tan_link_mount_sealed_bushing_seat",
+      "to": "tan_link_lower_inner_race_bushing_seat",
+      "note": "The flange's thickness. Value to come from 214723-002's drawing."
+    },
+    {
+      "id": "tan_link_lower_inner_race_face_to_ball",
+      "name": "bushing-side face to ball centre",
+      "kind": "structural",
+      "part": "tan_link_lower_inner_race",
+      "from": "tan_link_lower_inner_race_bushing_seat",
+      "to": "tan_link_lower_ball_centre",
+      "note": "Value to come from MS14101-3's datasheet: the ball's centre from the race's face."
     },
     {
       "id": "tan_link_upper_outer_race_press_fit",
