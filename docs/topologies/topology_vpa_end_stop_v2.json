@@ -3226,7 +3226,7 @@
       "interface": "cylindrical_slide",
       "from": "gas_spring_mount_bushing_bore",
       "to": "gas_spring_piston_body_od",
-      "note": "Value to come from the GR04WB328AT11 bushings' ID against 214700-002's OD."
+      "note": "Open. trelleborg_aerospace_gb_en.pdf (spec library subject GR04WB328AT11) prints the ring's wall as .063 in maximum (Table I, PDF page 239) with a +.000/-.002 in tolerance captioned 'for reference only' (Figure 1, PDF page 238), and no bore at all: installed, the ring's bore is 213668-002's groove, Ø 50.77 +0.03/0.00 (sheet 2, SECTION A-A), less two walls. The other side is 214700-002's outer cylinder, Ø 47.574 0.000/-0.051 (sheet 2, C5), which is AS4716-328's rod (spec library subject AS4716-328). No document bands the ring's bore, so the clearance carries no value; a Trelleborg drawing of GR04WB328AT11 would close it."
     },
     {
       "id": "travel_between_end_stops",

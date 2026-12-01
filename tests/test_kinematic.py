@@ -1721,6 +1721,15 @@ V1_TO_V2 = {
 }
 
 
+#: v2's contributors with columns of their own that stand where no v1
+#: contributor does, each with why it is there.
+V2_OWN_ROWS = {
+    "pitch_plate_slide_bushings_to_piston_body": (
+        "the piston body tipping in the mount's two guide rings (handoff "
+        "the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets)"),
+}
+
+
 def _relabel_fixture(root: Path, ids_from):
     """The copied fixture topology, declaring ``ids_from`` (or not), and a
     second model ``kin_upstream`` -- the fixture's own graph under another id
@@ -1993,9 +2002,11 @@ def test_real_v2_folds_to_v1s_numbers_at_both_stops_and_over_the_range():
 def test_real_v2_reads_the_v1_run_and_every_contributor_is_v2s_edge():
     _, (s2, _) = _both_real()
     owners = [c for c in s2.contributors if c.route_of is None]
-    assert sorted(c.edge for c in owners) == sorted(V1_TO_V2.values())
+    assert sorted(c.edge for c in owners) == sorted([*V1_TO_V2.values(), *V2_OWN_ROWS])
     assert {c.feature_source for c in s2.contributors} == {"artifact"}
     words = {c.edge: c.value_from(s2.topology) for c in owners}
+    # v2's own rows have no band yet: their value comes from nowhere.
+    assert {words.pop(edge) for edge in V2_OWN_ROWS} == {"none"}
     assert set(words.values()) == {"this_model"}, words
     assert {r.topology for r in s2.study_refs} == {"vpa_pitch_linkage", "vpa_end_stop_v2"}
     assert {r.study_id for r in s2.study_refs if r.topology == "vpa_end_stop_v2"} == set(
@@ -2017,7 +2028,7 @@ def test_real_every_added_v2_row_shows_its_contributors_sensitivity_and_enters_n
             assert row.entries == owner.entries
             assert (row.sign, row.coefficient) == (owner.sign, owner.coefficient)
             assert row.display["sensitivity"] == row.sign * row.coefficient
-    assert fold_at(s2, w2, 0).refused_count == len(added)
+    assert fold_at(s2, w2, 0).refused_count == len(added) + len(V2_OWN_ROWS)
 
 
 @pytest.mark.skipif(not REAL_RUN.exists(), reason=f"[real] P2 not at {REAL_RUN}")
@@ -2227,3 +2238,35 @@ def test_real_each_v2_stop_stack_folds_to_its_v1_twin():
         b = summarize(t2, load_study(d / f"study_{v2_id}.json"))
         assert b.interval.as_dict() == a.interval.as_dict(), v2_id
         assert [(c.edge.id, c.sign) for c in b.chain] == [(c.edge.id, c.sign) for c in a.chain]
+
+
+#: P2's sensitivity of blade pitch to the slide axis's tilt, at each stop: the
+#: norm over plate_slide.axis_a[0] and [1], deg per rad (measured 2026-12-01).
+SLIDE_TILT_SENSITIVITY = {"minus7": 144.710, "plus72": 106.942}
+
+
+@pytest.mark.skipif(not REAL_RUN.exists(), reason=f"[real] P2 not at {REAL_RUN}")
+def test_real_v2s_slide_tilt_row_shows_p2s_sensitivity_and_enters_no_term():
+    """Handoff the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets.
+    The workbook's largest angular term is a row of the study: a disk on the
+    slide's two cross components, its sensitivity read from P2 at each stop.
+    Its band is a tilt -- the clearance over the rings' spacing -- and neither
+    is cited (the catalogue prints no ring bore; no drawing places the rings),
+    so it is a gap: shown, and never folded. The study's totals are
+    V2_REAL's, unmoved."""
+    _, (s2, w2) = _both_real()
+    row_of = lambda result: next(r for r in result.point.rows
+                                 if r.contributor.edge in V2_OWN_ROWS)
+    for stop, sensitivity in SLIDE_TILT_SENSITIVITY.items():
+        result = fold_at_stop(s2, w2, stop)
+        row = row_of(result)
+        assert row.contributor.zone == "disk"
+        assert row.contributor.parameters == ("plate_slide.axis_a[0]", "plate_slide.axis_a[1]")
+        assert row.kind == "gap" and row.term is None
+        assert row.coefficient == pytest.approx(sensitivity, abs=5e-4), stop
+        worst, rss, _ = V2_REAL[stop]
+        assert (result.interval.worst_case_half, result.interval.rss_half) == pytest.approx(
+            (worst, rss), abs=5e-4), stop
+    topology = load_topology(V2_STUDY.parent / "topology_vpa_end_stop_v2.json")
+    edge = topology.edge("pitch_plate_slide_bushings_to_piston_body")
+    assert edge.dimension is None

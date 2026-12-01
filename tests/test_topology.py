@@ -1268,6 +1268,11 @@ V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND = {
     "tan_link_mount_sealed_bushing_bore_to_flange",
 }
 
+#: The slide the pitch plate rides, read against the Slydring catalogue and left
+#: open (handoff the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets):
+#: the catalogue gives the ring's wall, reference only, and no bore.
+V2_LEFT_OPEN_BY_THE_SLYDRING_CATALOGUE = {"pitch_plate_slide_bushings_to_piston_body"}
+
 #: v2 edges on the standard parts that cite their spec sheet (handoff
 #: v2s_standard_parts_cite_their_spec_sheets, 2026-11-22): the inner races'
 #: widths (MS14101-3, MS14103-3) and the bushings' flange thicknesses (NAS77).
@@ -1331,6 +1336,10 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
         assert edge.dimension is None, edge.id
         if edge.id in V2_LEFT_OPEN_BY_THEIR_SHEET:
             assert (edge.note or "").startswith("Open. 215071-C"), edge.id
+            continue
+        if edge.id in V2_LEFT_OPEN_BY_THE_SLYDRING_CATALOGUE:
+            assert (edge.note or "").startswith(
+                "Open. trelleborg_aerospace_gb_en.pdf"), edge.id
             continue
         if edge.id in V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET | V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND:
             assert (edge.note or "").startswith("Open. "), edge.id

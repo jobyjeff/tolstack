@@ -2,7 +2,7 @@
   "schema": "joby.tolerance_stack/kinematic_study/v0",
   "id": "vpa_end_stop_v2_blade_pitch_at_the_stops",
   "title": "Blade pitch at the end stops",
-  "description": "Blade pitch at the two end stops of the P2 sweep on model v2: v1's six linkage contributors on v2's parts, with a row for every part v2 has between a contributor's edge and the ball centre it moves; the stops' axial stacks and the checks as v1's.",
+  "description": "Blade pitch at the two end stops of the P2 sweep on model v2: v1's six linkage contributors on v2's parts, with a row for every part v2 has between a contributor's edge and the ball centre it moves, and one for the plate's slide in its guide rings; the stops' axial stacks and the checks as v1's.",
   "topology": "vpa_end_stop_v2",
   "sweep": {
     "run_id": "vpa-pitch-p2-20261105-204957",
@@ -889,6 +889,24 @@
       "route_of": "pitch_plate_tan_link_flanged_bushing_radius",
       "gap": "not yet read from its drawing or datasheet",
       "note": "The plate end's ball in its outer race: the solver's one joint point is both."
+    },
+    {
+      "edge": "pitch_plate_slide_bushings_to_piston_body",
+      "parameters": [
+        "plate_slide.axis_a[0]",
+        "plate_slide.axis_a[1]"
+      ],
+      "geometry": [
+        "plate_slide.axis_a[0]",
+        "plate_slide.axis_a[1]"
+      ],
+      "feature": {
+        "node": "gas_spring_mount_bushing_bore",
+        "body": "base"
+      },
+      "zone": "disk",
+      "gap": "the ring's bore is printed nowhere, and no drawing places the two rings apart",
+      "note": "The piston body tipping in the mount's two GR04WB328AT11 rings: a tilt of the slide's axis, a disk over its two cross components, its band the clearance over the rings' spacing, in rad. P2 carries the sensitivity. The band does not exist yet. The clearance is the ring's bore (213668-002's groove less two walls) against 214700-002's outer cylinder. The Slydring catalogue prints the wall only as a maximum and a reference-only tolerance, and no bore. The spacing is not dimensioned on 213668-002 (sheet 2 gives each groove's width, 2X 6.80, and not where they sit) or on 217755 (DETAIL W balloons the rings): the model places them. The sweep tilts this axis about plate_slide.point_a, which is not between the rings, so the column is the tilt's sensitivity plus a small radial shift's. The same clearance also lets the plate shift sideways (plate_slide.point_a[0], [1]); P2's sensitivity to that is about 0.05 deg per mm and the row is not drawn."
     }
   ],
   "checks": [
@@ -923,7 +941,7 @@
       },
       "complete": false,
       "excluded_terms": [
-        "gas-spring bushing tipping -- a disk on the plate slide's axis components, whose band is a tilt in rad; P2 carries its Jacobian, but neither the bushing's radial clearance nor the bushing length that turns that clearance into a tilt is cited anywhere yet",
+        "gas-spring bushing tipping -- the gap row pitch_plate_slide_bushings_to_piston_body, a disk on the plate slide's axis components with P2's sensitivity: the Slydring catalogue prints the ring's wall (reference only) and no bore, so the clearance has no band, and no drawing places the two rings apart, so nothing turns a clearance into a tilt",
         "temperature",
         "every geometric callout (position, profile, runout) on the linkage's parts -- none is read into either topology",
         "pitch_plate_attach_height's second in-plane component -- 215735-A's ⌖Ø0.2 A B C on the plate's link hole is a disk of radius 0.1 normal to the hole's axis, and only the axial (CAD Z) component is folded, as a band, because neither topology states the hole's axis; closed by a bore-axis fit of the plate's link hole bound in the annotator, or by 215735-A's own views naming the hole's direction",
@@ -961,7 +979,7 @@
       },
       "complete": false,
       "excluded_terms": [
-        "gas-spring bushing tipping -- a disk on the plate slide's axis components, whose band is a tilt in rad; P2 carries its Jacobian, but neither the bushing's radial clearance nor the bushing length that turns that clearance into a tilt is cited anywhere yet",
+        "gas-spring bushing tipping -- the gap row pitch_plate_slide_bushings_to_piston_body, a disk on the plate slide's axis components with P2's sensitivity: the Slydring catalogue prints the ring's wall (reference only) and no bore, so the clearance has no band, and no drawing places the two rings apart, so nothing turns a clearance into a tilt",
         "temperature",
         "every geometric callout (position, profile, runout) on the linkage's parts -- none is read into either topology",
         "pitch_plate_attach_height's second in-plane component -- 215735-A's ⌖Ø0.2 A B C on the plate's link hole is a disk of radius 0.1 normal to the hole's axis, and only the axial (CAD Z) component is folded, as a band, because neither topology states the hole's axis; closed by a bore-axis fit of the plate's link hole bound in the annotator, or by 215735-A's own views naming the hole's direction",
@@ -973,7 +991,7 @@
     "authored_by": "handoff the_blade_pitch_study_folds_on_v2_and_names_what_v2_adds, 2026-11-22",
     "sweep": "The same P2 run as v1's study. Its geometry.features[] name v1's topology; v2 declares ids_from vpa_pitch_linkage and has every node and edge the run names under the same id, so the run is read on v2 (docs/DAG_TOPOLOGY.md, \"Models\").",
     "bands": "Each of the six contributors reads a band from v2's own edges: four were copied from v1 on 2026-11-23 (handoff v2_carries_the_ten_citations_v1_already_has_and_its_own_stop_stacks), and the two plate lugs' and the tangential link body's were read off 215735-A and 213863-004-A the same day (handoff v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets). The pitch arm's reads 215071-C's ⌖ Ø0.13Ⓛ A B C on pitch_arm_bore_to_link_bore since 2026-12-01 (handoff the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs), where v1 reads the end-stop workbook's B26, so v2's numbers part from v1's there and nowhere else; tests/test_kinematic.py folds both studies and compares them term by term.",
-    "rows": "A row `route_of` a contributor is an edge of v2 on the route from that contributor's edge to the ball centre its sweep columns move: the parts v1 lumped into one step. Each reads its contributor's columns, shows that sensitivity and enters no term until it has a value. The lesson of the handoff (docs/sessions/lessons/LESSONS_20261122_the_blade_pitch_study_folds_on_v2_and_names_what_v2_adds.md) lists them, and the edges left out with why. The pitch arm's rows also carry the arm's own location on the blade root -- the bore on the boss, the clocking holes' position and the clocking fasteners' clearance (Jeff, 2026-11-30) -- and the bolt between the arm's tabs and the race (lesson LESSONS_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md).",
+    "rows": "A row `route_of` a contributor is an edge of v2 on the route from that contributor's edge to the ball centre its sweep columns move: the parts v1 lumped into one step. Each reads its contributor's columns, shows that sensitivity and enters no term until it has a value. The lesson of the handoff (docs/sessions/lessons/LESSONS_20261122_the_blade_pitch_study_folds_on_v2_and_names_what_v2_adds.md) lists them, and the edges left out with why. The pitch arm's rows also carry the arm's own location on the blade root -- the bore on the boss, the clocking holes' position and the clocking fasteners' clearance (Jeff, 2026-11-30) -- and the bolt between the arm's tabs and the race (lesson LESSONS_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md). The slide row (pitch_plate_slide_bushings_to_piston_body, 2026-12-01, handoff the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets) is v2's own: v1 has no contributor on the slide, and the row is a gap until the ring's bore and the rings' spacing are cited.",
     "stops": "The stops' axial stacks are v1's chain studies, by study_ref to v1: v2's own stop stacks come after the drawings are cited."
   },
   "notes": [
