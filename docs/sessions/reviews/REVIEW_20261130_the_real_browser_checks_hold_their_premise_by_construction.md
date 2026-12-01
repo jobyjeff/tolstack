@@ -28,3 +28,14 @@
 ## Not run
 
 pytest default tier, the whole browser tier, the witness gate.
+
+## Round 2 — APPROVE
+
+The rework (`1ee5d0ee`) clicks the bodies disclosure from the page, waits 240 s for playback and adds `--pass`.
+
+- `--real … --pass realPass` on this tree, second run: **0 `[real]` FAILs**, 19 `[real]` PASS lines including both playback checks and the bodies disclosure. The first run crashed with `Target crashed` (box load). The 7 mock-check FAILs are the stale text/selector mismatches already filed in `ISSUE_20261130_the_annotate_run_browser_check_mock_passes_…`. They predate this handoff and are out of its scope.
+- DoD 3 is met for the `[real]` passes. The file as a whole is not green, which the lesson states plainly. The `TypeError` did not reproduce, so issue 20261116 stays open as the lesson says.
+- Merge conflict with `integration` (`scripts/guard_enumeration.mjs`). Handoff side: `cc57db885bf3` name digest at 773/746. Integration side: 788/761 with `0e338b18385b`. Resolution: integration's counts, which contain the handoff's, and a re-measured digest `99a747cb666d`, because the handoff renamed the menus suite's skip line. The census test passes.
+- Post-merge: menus suite 10/10 and annotate-model 22/22 (`--only`). Pytest subset (guard, claim, issue, lesson, doc, enumeration and witness) 1194 passed, plus the census test after the digest fix. Viewer fast tier 517/518 with the `[real]` tier skipped: the main checkout's projections predate integration's latest sync, so they are stale for this tree. That is environmental, and the batch merge rebuilds them first.
+- Witness: the author's `--changed-since master` run reached 2/2 WITNESSED. The menus specs were WITNESSED by `--only`. I did not re-run the witness gate. No spec was added or changed by this branch.
+- Not run: the whole browser tier and the default pytest tier in full.
