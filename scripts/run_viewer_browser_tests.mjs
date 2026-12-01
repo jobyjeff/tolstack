@@ -6583,6 +6583,9 @@ async function pickSameFaceBothWays(page, sha, occurrence, faceId) {
 // annotator's own.
 async function realDataIndexForTheAnnotator() {
   const meshes = [];
+  // How many B-rep faces each mesh holds (its manifest's n_faces): what a
+  // check that a part is drawn once, every surface of it, counts.
+  const faces = {};
   const dir = join(DATA_REPO, "data", "meshes");
   if (existsSync(dir)) {
     for (const name of await readdir(dir)) {
@@ -6590,6 +6593,8 @@ async function realDataIndexForTheAnnotator() {
       if (!existsSync(where)) continue;
       const provenance = JSON.parse(await readFile(where, "utf8"));
       meshes.push({ sha256: name, label: provenance.label, part_id: provenance.part_id });
+      const manifest = join(dir, name, "manifest.json");
+      if (existsSync(manifest)) faces[name] = JSON.parse(await readFile(manifest, "utf8")).n_faces;
     }
   }
   const runsDir = join(DATA_REPO, "data", "inbox", "linkage-sweeps");
@@ -6598,7 +6603,7 @@ async function realDataIndexForTheAnnotator() {
     : [];
   const aliases = JSON.parse(await readFile(
     join(REPO, "docs", "topologies", "part_mesh_aliases.json"), "utf8"));
-  return { meshes, runs, aliases };
+  return { meshes, runs, aliases, faces };
 }
 
 // The annotator, booted on REAL data in a browser with no folder grant: the
@@ -14535,8 +14540,25 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
     const meshOf = (id) => index.meshes.find((m) => m.part_id === id) ||
       aliasRows.filter((a) => a.topology_part === id)
         .map((a) => index.meshes.find((m) => m.part_id === a.mesh_part_id)).find(Boolean) || null;
+    // An assembly whose children are drawn by meshes of their own holding
+    // every face its own mesh does is drawn by them, and its mesh not at all
+    // (an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d,
+    // 2026-11-30: v2's two link assemblies). Counted in faces here; the app
+    // counts leaf products, so the two agree or a check goes red.
+    const childrenOf = {};
+    for (const part of model.parts || []) {
+      if (part.parent) (childrenOf[part.parent] = childrenOf[part.parent] || []).push(part.id);
+    }
+    const coveredAssembly = (id) => {
+      const own = meshOf(id);
+      const kids = (childrenOf[id] || []).map(meshOf);
+      if (!own || !kids.length || kids.some((m) => !m || m.sha256 === own.sha256)) return false;
+      return kids.reduce((n, m) => n + index.faces[m.sha256], 0) === index.faces[own.sha256];
+    };
+    const covered = (model.parts || []).filter((p) => coveredAssembly(p.id)).map((p) => p.id);
     const modelMeshes = {};
     for (const part of model.parts || []) {
+      if (covered.indexOf(part.id) !== -1) continue;
       const mesh = meshOf(part.id);
       if (!mesh) continue;
       const at = modelMeshes[mesh.sha256] = modelMeshes[mesh.sha256] || { parts: [], declared: [] };
@@ -14559,6 +14581,21 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
       `shared ${JSON.stringify(shared.map((sha) => [modelMeshes[sha].parts, (rest.find((r) => r.sha === sha) || {}).at]))})`);
     push("[real] the end-stop model at rest draws as many parts as it has, and no context",
       drawsTheModel(rest));
+    // The pitch link, every face of its assembly's mesh drawn once: by its
+    // machined link and its two bearings, never by that mesh as well.
+    const LINK = "pitch_link";
+    const linkMesh = meshOf(LINK);
+    const subtree = (id) => [id].concat((childrenOf[id] || []).flatMap(subtree));
+    const linkShas = Array.from(new Set(subtree(LINK).map(meshOf).filter(Boolean).map((m) => m.sha256)));
+    const linkFaces = (drawn) => drawn.filter((r) => linkShas.indexOf(r.sha) !== -1)
+      .reduce((n, r) => n + index.faces[r.sha] * r.at, 0);
+    const drawnOnce = (drawn) => !!linkMesh && covered.indexOf(LINK) !== -1 &&
+      linkFaces(drawn) === index.faces[linkMesh.sha256] && !drawn.some((r) => r.sha === linkMesh.sha256);
+    console.log(`      [${label}] covered assemblies: ${covered.join(", ") || "-"}; the pitch link at rest: ` +
+      `${linkFaces(rest)} faces drawn of its mesh's ${linkMesh && index.faces[linkMesh.sha256]} ` +
+      `(${JSON.stringify(rest.filter((r) => linkShas.indexOf(r.sha) !== -1).map((r) => [r.sha.slice(0, 8), r.at]))})`);
+    push("[real] the pitch link at rest is drawn once: every face of its assembly's mesh by its machined " +
+      "link and two bearings, and that mesh not at all", drawnOnce(rest));
 
     // The P2 run, loaded with no study.
     const runId = study.sweep.run_id;
@@ -14605,12 +14642,33 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
       !!plate && (plate.parts || []).filter((p) => /^piston_head_/.test(p)).length === 2 &&
       (bodiesRail.find((b) => b.id === "pitch_plate") || {}).parts === plate.parts.length);
     const sweepDrawn = await drawnSettled();
-    console.log(`      [${label}] P2 with no study: ${sweepDrawn.length} meshes drawn`);
+    const missingInRun = Object.keys(modelMeshes).filter((sha) => !sweepDrawn.some((r) => r.sha === sha))
+      .map((sha) => modelMeshes[sha].parts.join("+"));
+    console.log(`      [${label}] P2 with no study: ${sweepDrawn.length} meshes drawn` +
+      (missingInRun.length ? `; not drawn: ${missingInRun.join(", ")}` : ""));
+    if (missingInRun.length) {
+      console.log(`      [${label}] DIAG ` + JSON.stringify(await inPane((w, shas) => shas.map((sha) => ({
+        sha: sha.slice(0, 8), open: w.__scene.listOpenParts().indexOf(sha) !== -1,
+        visible: w.__scene.isVisible(sha), keys: w.__scene.drawnOccurrenceKeys(sha),
+        alone: (w.__sweep.alone || []).indexOf(sha) !== -1,
+        rows: w.__sweep.bodies.filter((r) => r.sha256 === sha).map((r) => [r.subject, r.part, r.state]),
+        plan: (w.__sweep.plan || {})[sha] || null })),
+        Object.keys(modelMeshes).filter((sha) => !sweepDrawn.some((r) => r.sha === sha)))));
+    }
     // In sweep mode the model is drawn alone: the sweep-only sites
     // (hideOutsideModel, the skip that keeps a carried bolt shut, the frame's
     // `outside` term) are what keep the context out once the run poses it.
     push("[real] with the P2 run loaded the end-stop model still draws as many parts as it has, " +
       "and no context", drawsTheModel(sweepDrawn));
+    // The same rule in the run: the link drawn once, its machined link riding
+    // the link's pose at the assembly's own place.
+    const machined = meshOf("pitch_link_213861_002");
+    const machinedRides = await inPane((w, sha) => ((w.__sweep.plan || {})[sha] || [])
+      .map((e) => e.subject), machined && machined.sha256);
+    console.log(`      [${label}] P2: ${linkFaces(sweepDrawn)} faces of the pitch link drawn; the machined ` +
+      `link's entries ride ${JSON.stringify(machinedRides)}`);
+    push("[real] with the P2 run loaded the pitch link is drawn once, and its machined link rides the link",
+      drawnOnce(sweepDrawn) && !!machinedRides && machinedRides.length === 1 && machinedRides[0] === LINK);
     // And every part of one of its rigid bodies is posed WITH that body: a
     // part the model folds into a body the run's own part list does not name
     // (the piston heads into the plate, the cover into the base) rides that
@@ -14890,7 +14948,9 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
     const hubSha = await shaOf(HUB);
     const mountSha = await shaOf(MOUNT);
     const bladeSha = await shaOf("blade_root");
-    const linkSha = await shaOf("pitch_link");
+    // The link as the scene draws it: its machined part (since 2026-11-30 the
+    // assembly's own mesh is not drawn beside its members').
+    const linkSha = await shaOf("pitch_link_213861_002");
     // The scene at rest, before anything is lit: what every leave puts back.
     const restLooks = JSON.stringify(await sceneLooks());
     const sameAsRest = async () => JSON.stringify(await sceneLooks()) === restLooks;
@@ -15263,6 +15323,8 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
         l.role === "hover" && l.tier === "own" && l.partOverlays > 0));
     }, null, 10000);
     const bindLooks = await sceneLooks();
+    if (bindLooks.length < 2) console.log(`      [${label}] DIAG bind mode: ` + JSON.stringify(await inPane((w) =>
+      w.__scene.listOpenParts().map((sha) => [sha.slice(0, 8), w.__scene.isVisible(sha)]))));
     const bindHubSha = await shaOf(HUB);
     console.log(`      [${label}] bind mode, hub hovered: light ${bindLight}; looks hub ` +
       `${JSON.stringify(lookOf(bindLooks, bindHubSha))}, opaque ${bindLooks.filter((r) => r.opacity >= 1).length} of ${bindLooks.length}`);
@@ -15280,6 +15342,17 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
     if (!bindDown) console.log(`      [${label}] DIAG bind-mode leave: light down ${bindDown}; looks ${JSON.stringify(bindAfter)}`);
     push("[real] ...and leaving it in bind mode puts every part back at rest",
       bindDown && JSON.stringify(bindAfter) === bindRest);
+
+    // Last, because `isolate off` lifts the page's own part scope with the
+    // isolation: the pitch link alone, as the isolate verb asks for it by
+    // the assembly's id -- its machined link and two bearings, each face once.
+    await inPane((w) => { w.AnnotateApp.exec(["isolate", "pitch_link"]); return true; });
+    await page.waitForTimeout(500);
+    const isolated = await drawnSettled();
+    console.log(`      [${label}] the pitch link isolated: ${isolated.length} meshes drawn, ` +
+      `${linkFaces(isolated)} faces of the link`);
+    push("[real] the pitch link isolated by its own id is its machined link and two bearings, each face once",
+      drawnOnce(isolated) && isolated.every((r) => linkShas.indexOf(r.sha) !== -1));
   } catch (err) {
     errors.push(String(err && err.stack || err));
   } finally {

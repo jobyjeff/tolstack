@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the model drawn alone (the end-stop model's parts only, one light on the tree, the grid, the map and the scene)",
+  "expect_red": "[real] the pitch link isolated by its own id is its machined link and two bearings, each face once",
+  "mutations": [
+    {
+      "contract": "isolate by a covered assembly's id shows the meshes that draw it.",
+      "issue": "docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md",
+      "note": "Declared by handoff an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d (2026-11-30). isolate resolves the assembly's id to its own mesh, which then draws the link alone and hides its members.",
+      "file": "apps/annotate/app.js",
+      "find": "  state.partScope = null;\n  const resolved = identifiers.map((id) => ({ id, meshes: drawnMeshes(id) }));",
+      "replace": "  state.partScope = null;\n  const resolved = identifiers.map((id) => ({ id, meshes: [AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases)].filter(Boolean) }));"
+    }
+  ]
+}
