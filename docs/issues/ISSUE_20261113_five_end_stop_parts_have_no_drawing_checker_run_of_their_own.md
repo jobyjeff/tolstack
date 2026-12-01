@@ -1,13 +1,13 @@
 ---
 type: chore
 priority: low
-status: triaged
+status: resolved
 area: viewer/drawing-links
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261112_a_part_links_to_its_drawing_before_it_has_a_tolerance.md
 todo: 20261115T182758_2ay4en
 handoff: docs/sessions/HANDOFF_20261130_v2_cites_the_sheets_already_read.md
-resolution: triaged 2026-11-30 (burndown #6): Jeff exported 213861-002, 214820-002 and 216332 today (all three have runs); a base-number run counts as read (215175, 215071); the hub is read from 214373-003 and 212966-006 by his say
+resolution: triaged 2026-11-30 (burndown #6): Jeff exported 213861-002, 214820-002 and 216332 today (all three have runs); a base-number run counts as read (215175, 215071); the hub is read from 214373-003 and 212966-006 by his say -- handoff completed 2026-12-01 -- closed automatically by dispatch when handoff `v2_cites_the_sheets_already_read` moved to completed/; not independently verified.
 ---
 
 # Five end-stop parts have no drawing-checker run of their own
