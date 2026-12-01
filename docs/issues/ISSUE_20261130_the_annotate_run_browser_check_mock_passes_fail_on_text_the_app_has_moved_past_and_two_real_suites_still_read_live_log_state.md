@@ -47,3 +47,14 @@ flipped by Jeff's *binding* gesture, so neither was changed:
 | `testTheMap` | a raw `bound` event on `MAP_BOUND_EDGE` | a retracted hub binding leaves the suite running on a binding that is no longer the fold's |
 
 Fix shape: the same served-log route `testContextMenus` now has (`premiseLog`).
+
+## Addendum (rework, same day): three more are not load
+
+`correctionPass` waits for `.an__end[data-direction=from]` and both `proposalPass`es
+for `.an__proposal`. Neither class name occurs in `apps/annotate/app.js` any more (the
+2026-11-23 form replaced that surface), so these time out at 30 s every run, load or
+not. They belong with the 7 text mismatches above, not with the load-bound ones.
+`reducedMotionTimingPass` (`page.goto` timeout) is the one still unseparated from load.
+
+`node apps/annotate/run_browser_check.mjs --real <run> --pass realPass` now runs one
+pass alone (the main-page mock checks still run first).
