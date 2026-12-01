@@ -129,6 +129,15 @@ Nits:
   ↔ run matching lives in one function, and a lesson's status table is re-counted
   against run timestamps.
 
+## Blocked actions
+
+- `git push origin integration`, to publish the landing. It was sent in one
+  call with the local fast-forward and a branch delete, and the auto-mode
+  classifier refused the call (`[Sensitive Information Leakage]`). I re-ran
+  only the local `git fetch . review/<slug>:integration`, which landed. The
+  push is left to the operator. Both branches are still checked out in
+  worktrees, so neither could be deleted.
+
 ## Found on arrival
 
 Nothing: review worktree clean.
