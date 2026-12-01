@@ -1,6 +1,6 @@
 ---
 priority: high
-depends_on: [the_mount_carries_its_sealed_bushing_pressed_into_its_bore]
+depends_on: [the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs]
 model: opus   # reading drawing sheets by eye and deciding which callout is which feature
 hitl: false
 ---
@@ -69,14 +69,14 @@ note that the sheet is another dash or revision of the modelled part.
 3. **Where a new v2 value sits beside a v1 value for the same id**, the lesson
    tables both and the reason for any difference. The parity test is the
    tripwire; do not edit v1 to quiet it.
-4. **The pitch arm's two edges stay open.** `pitch_arm_radius` and
-   `pitch_arm_bore_to_clamp_face` wait on Jeff's answer to
-   `docs/issues/ISSUE_20261123_215071_c_datums_the_arm_from_its_lug_side_face_so_v2s_two_clamp_face_edges_cannot_take_its_callouts.md`.
-   If that issue is closed with an answer when you start, follow it;
-   otherwise leave both alone.
+4. **The pitch arm is not yours.** The handoff ahead of this one authored
+   and cited the arm, its clocking and its bolt from 215071-C. Leave those
+   edges alone; if it left one open that a sheet in the table above answers,
+   say so in the lesson.
 5. **The study's numbers are restated.** After the rebuild, the lesson gives
-   blade pitch at both stops on v2 beside the 11-23 figures (−7: −6.992
-   ±2.355 worst case, ±1.034 RSS; +72: 72.001 ±0.784 / ±0.283) and says which
+   blade pitch at both stops on v2 beside the figures the pitch arm handoff's
+   lesson ends on (the 11-23 figures were −7: −6.992 ±2.355 worst case, ±1.034
+   RSS; +72: 72.001 ±0.784 / ±0.283) and says which
    new citation moved which term, or that none did.
 
 ## Definition of done

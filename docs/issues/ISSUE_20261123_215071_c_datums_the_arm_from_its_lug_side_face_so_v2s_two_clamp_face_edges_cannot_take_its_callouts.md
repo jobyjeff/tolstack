@@ -1,17 +1,27 @@
 ---
 type: feature
 priority: med
-status: deferred
+status: triaged
+handoff: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
 area: topology/v2 pitch arm
 audience: strategy
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets.md
 class: domain_rule_awaiting_strategy
-defer_until: 2026-12-09
-resolution: deferred 2026-11-25 (triage) -- med beyond BUDGET=3
+resolution: answered by Jeff 2026-11-30 (strategy) -- datum A is the face on the blade root's shoulder; staged as the handoff above
 ---
 
 # 215071-C datums the arm from its lug-side face, so v2's two clamp-face edges cannot take its callouts
+
+> **Answered 2026-11-30 (Jeff, strategy session).** Datum A is the face that
+> sits against the blade root's shoulder, so the identification of A below
+> (face 296, "runs through the lug") is wrong or the clamp face is: the staged
+> handoff settles which mesh face it is. B and C locate the arm as written.
+> The shoulder contact and the clocking fastener clearance are both gaps
+> (a slight over-constraint; he recalls about .03 mm at the shoulder, closing
+> under gear load). The link bore takes the sheet's ⌖ Ø0.13Ⓛ; the Ø0.03 is
+> the clocking holes to the bore centreline, and the study should count both.
+> His message is quoted whole in the handoff.
 
 v2 runs both pitch arm edges from the clamp face (`pitch_arm_root_seat`):
 `pitch_arm_radius` (clamp face to link bore) and `pitch_arm_bore_to_clamp_face`
