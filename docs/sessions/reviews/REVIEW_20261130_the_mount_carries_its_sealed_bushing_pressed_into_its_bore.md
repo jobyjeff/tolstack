@@ -160,3 +160,20 @@ cadence, and nothing it would have caught is unexercised here.
 `v2_cites_the_sheets_already_read` runs next and reads 214723-002. Before it
 values the press fit, settle the 0106 question (the addendum's options).
 Otherwise the press fit's mount-side end stays fitted to the bushing's own bore.
+
+## Landing
+
+The first `git fetch . review/…:integration` was refused because `integration`
+had moved to `ff5d673d`, where `the_real_browser_checks_hold_their_premise_by_construction`
+landed. `git merge integration` into this branch was clean. Both sides edit
+`scripts/run_viewer_browser_tests.mjs`, in different hunks, and the merge left
+this branch's `insideGround` intact. The landed handoff does not touch the
+suite filed above.
+
+Risky subset rerun on the combined tree:
+
+| tier | result |
+|---|---|
+| viewer fast tier | 618/618 |
+| annotate fast tier | 331/331 |
+| browser `--only "the model drawn alone"` | 1/1 |
