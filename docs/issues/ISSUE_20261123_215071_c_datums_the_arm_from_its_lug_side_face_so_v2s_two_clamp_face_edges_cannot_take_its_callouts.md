@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 handoff: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
 area: topology/v2 pitch arm
 audience: strategy
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets.md
 class: domain_rule_awaiting_strategy
-resolution: answered by Jeff 2026-11-30 (strategy) -- datum A is the face on the blade root's shoulder; staged as the handoff above
+resolution: answered by Jeff 2026-11-30 (strategy) -- datum A is the face on the blade root's shoulder; staged as the handoff above -- handoff completed 2026-12-01 -- closed automatically by dispatch when handoff `the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs` moved to completed/; not independently verified.
 ---
 
 # 215071-C datums the arm from its lug-side face, so v2's two clamp-face edges cannot take its callouts
