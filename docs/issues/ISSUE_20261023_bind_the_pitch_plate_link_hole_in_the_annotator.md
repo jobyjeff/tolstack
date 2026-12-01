@@ -8,6 +8,8 @@ needs: jeff
 ask: When you next bind: take the suggested 2 faces (r 3.975) on 215735-001's pitch-link flanged bushing bore
 found_by: docs/sessions/HANDOFF_20261022_the_pitch_plate_link_hole_states_its_axis.md
 todo: 20261027T170625_swz3mn
+audience: strategy
+resolution: triage 2026-12-01: escalation refused the ask as a decision, not a task; audience: strategy so a strategy session puts it to Jeff
 ---
 
 # Bind the pitch plate's link hole in the annotator so its bore axis can be fitted

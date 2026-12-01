@@ -7,6 +7,7 @@ reporter: agent
 needs: jeff
 ask: Drop the NAS8703 bolt standard (its spec sheet PDF) into the tolstack specs inbox
 found_by: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
+todo: 20261201T154143_v7gowl
 ---
 
 # The NAS8703 bolt standard is not in the specs inbox

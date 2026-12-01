@@ -8,6 +8,8 @@ found_by: docs/sessions/active/HANDOFF_20261122_the_walk_binds_through_the_form_
 needs: jeff
 ask: When you next bind: take the two Slydring seat grooves (faces 53/610 and 109/628) as the gas-spring mount's bushing bores
 todo: 20261125T125730_f67du5
+audience: strategy
+resolution: triage 2026-12-01: escalation refused the ask as a decision, not a task; audience: strategy so a strategy session puts it to Jeff
 ---
 
 # Which faces of the gas-spring mount are its "bushing bores"
