@@ -15478,11 +15478,13 @@
             eq(base.own.slice(0, 2), ["body:base", "part:hub"]);
             eq(base.own.filter(function (k) { return k.indexOf("part:") === 0; }),
                ["part:hub", "part:" + MOUNT, "part:gas_spring_mount_213668_002", "part:piston_cover_214958_002",
-                "part:tan_link_lower_inner_race"], "the base's parts, and the tangential link's mount-end inner race (2026-11-19)");
+                "part:sealed_bushing_214723_002", "part:tan_link_lower_inner_race"],
+               "the base's parts, the mount's sealed bushing (2026-11-30) and the tangential link's mount-end inner race (2026-11-19)");
             eq(base.own.filter(function (k) { return k.indexOf("joint:") === 0; }),
-               ["joint:hub+" + MOUNT, "joint:gas_spring_mount_213668_002+" + MOUNT,
+               ["joint:hub+" + MOUNT, "joint:sealed_bushing_214723_002+" + MOUNT,
+                "joint:gas_spring_mount_213668_002+" + MOUNT,
                 "joint:gas_spring_mount_213668_002+piston_cover_214958_002",
-                "joint:tan_link_lower_inner_race+" + MOUNT], "the joints inside the base");
+                "joint:sealed_bushing_214723_002+tan_link_lower_inner_race"], "the joints inside the base");
             eq(base.touching.filter(function (k) { return k.indexOf("joint:") === 0; }),
                ["joint:blade_root+hub", "joint:gas_spring_mount_213668_002+piston_head_lower_214699_002",
                 "joint:tan_link_lower_inner_race+tan_link_lower_outer_race", "joint:gas_spring_mount_213668_002+gas_spring_piston_214700_002",

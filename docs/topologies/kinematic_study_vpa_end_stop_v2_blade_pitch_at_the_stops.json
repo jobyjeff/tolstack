@@ -505,6 +505,42 @@
       "note": "v2's own tan_link_mount_overall_height (the mount's hub face to its bore), carrying v1's band, the mount's overall height."
     },
     {
+      "edge": "tan_link_mount_sealed_bushing_press_fit",
+      "parameters": [
+        "tan_link.point_a[2]"
+      ],
+      "geometry": [
+        "tan_link.point_a[2]"
+      ],
+      "feature": {
+        "node": "tan_link_lower_sphere_centre",
+        "component": "z",
+        "body": "base"
+      },
+      "zone": "band",
+      "route_of": "tan_link_mount_height",
+      "gap": "not yet read from its drawing or datasheet",
+      "note": "The sealed bushing pressed into the mount's attachment bore: where the bushing's axis sits in the bore."
+    },
+    {
+      "edge": "tan_link_mount_sealed_bushing_wall",
+      "parameters": [
+        "tan_link.point_a[2]"
+      ],
+      "geometry": [
+        "tan_link.point_a[2]"
+      ],
+      "feature": {
+        "node": "tan_link_lower_sphere_centre",
+        "component": "z",
+        "body": "base"
+      },
+      "zone": "band",
+      "route_of": "tan_link_mount_height",
+      "gap": "not yet read from its drawing or datasheet",
+      "note": "The sealed bushing, its outer cylinder to its bore."
+    },
+    {
       "edge": "tan_link_lower_inner_race_on_mount",
       "parameters": [
         "tan_link.point_a[2]"
@@ -520,7 +556,7 @@
       "zone": "band",
       "route_of": "tan_link_mount_height",
       "gap": "not yet read from its drawing or datasheet",
-      "note": "The stand-in pin: the mount end's inner race in the mount's bore."
+      "note": "The stand-in pin: the mount end's inner race on the sealed bushing's bore, for the screw through both that nothing draws."
     },
     {
       "edge": "tan_link_lower_inner_race_bore_to_ball",

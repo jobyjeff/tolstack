@@ -75,9 +75,9 @@ def v1_view():
 # --- the counts the strategy session derived by hand --------------------------
 
 MODEL_V2_COUNTS = {
-    "bodies": 5, "parts": 33, "features": 99, "dimensions": 76,
-    "interfaces": 50, "contacts": 21, "gaps": 29,
-    "between_bodies": 8, "within_bodies": 42, "joints": 36,
+    "bodies": 5, "parts": 34, "features": 105, "dimensions": 81,
+    "interfaces": 53, "contacts": 23, "gaps": 30,
+    "between_bodies": 8, "within_bodies": 45, "joints": 37,
     # The pilot of a_part_may_contain_parts (2026-11-14): the pitch link
     # assembly holds its bearing, the 212956-005 assembly its two; since
     # 2026-11-18 (the_pitch_plate_is_an_assembly_with_its_bushings) 215177
@@ -108,6 +108,14 @@ MODEL_V2_COUNTS = {
     # 2026-11-22 (the_blade_pitch_study_folds_on_v2_and_names_what_v2_adds)
     # one dimension more: the plate's datum A to the pitch link lug's bore,
     # the axial height the v2 blade-pitch study's contributor stands on.
+    # Since 2026-11-30 (the_mount_carries_its_sealed_bushing_pressed_into_its_bore)
+    # the mount's sealed bushing: one part; its cylinder, its bore and two seats
+    # (its flange on the mount, the inner race on its flange) -- six features;
+    # five dimensions (the mount's bore to the flange seat, the bushing's wall,
+    # its bore to the flange's outer face, the flange's thickness, the race's
+    # face to its ball); one gap more (the press fit; the stand-in pin now
+    # leaves from the bushing's bore), two contacts, one joint more (the
+    # bushing-race joint is new, the mount-race one became the mount-bushing).
     "assemblies": 7,
 }
 
@@ -117,19 +125,20 @@ MODEL_V2_COUNTS = {
 #: joints_are_authored_as_what_the_parts_show``; 3 and 1 before it). The
 #: plate's 16 since 2026-11-18: the four bushings' fits and their bores' pins
 #: to the attachment bores, eight more. 24 since 2026-11-20: each lug's three
-#: seats and three bolt pins for its two pins to the attachment bore.
-MODEL_V2_WITHIN = {"base": 10, "pitch_plate": 24, "blade": 4, "tan_link": 2, "pitch_link": 2}
+#: seats and three bolt pins for its two pins to the attachment bore. Ground's
+#: 13 since 2026-11-30: the sealed bushing's press fit and its two seats.
+MODEL_V2_WITHIN = {"base": 13, "pitch_plate": 24, "blade": 4, "tan_link": 2, "pitch_link": 2}
 
 
 def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
     assert v2_view["counts"] == MODEL_V2_COUNTS
     assert len(v2_view["bodies"]) == 5
-    assert len(v2_view["parts"]) == 33
-    assert len(v2_view["features"]) == 99
-    assert sum(1 for f in v2_view["features"] if f["shared"]) == 42, \
-        "21 nodes on two parts are 42 shared features, two each"
+    assert len(v2_view["parts"]) == 34
+    assert len(v2_view["features"]) == 105
+    assert sum(1 for f in v2_view["features"] if f["shared"]) == 46, \
+        "23 nodes on two parts are 46 shared features, two each"
     assert len(v2_view["dimensions"]) == MODEL_V2_COUNTS["dimensions"]
-    assert len(v2_view["interfaces"]) == 50
+    assert len(v2_view["interfaces"]) == 53
 
 
 #: The base's parts, (features, dimensions) each, since the gas-spring mount
@@ -140,9 +149,12 @@ def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
 #: pattern each: the tangential link mount gains a bore, a pattern and two
 #: dimensions (5, 4 -> 7, 6), the gas-spring mount two bosses, two patterns and
 #: four (4, 3 -> 8, 7), the piston cover a bore, a pattern and two (2, 1 -> 4, 3).
+#: Since 2026-11-30 the mount also carries its sealed bushing's flange seat and
+#: the dimension from its bore to it (7, 6 -> 8, 7), and the bushing is ground's.
 MODEL_V2_BASE_PARTS = {
     "hub": (4, 3),
-    "tan_link_mount_215175_002": (7, 6),
+    "tan_link_mount_215175_002": (8, 7),
+    "sealed_bushing_214723_002": (4, 3),
     "gas_spring_mount_213668_002": (8, 7),
     "piston_cover_214958_002": (4, 3),
 }
@@ -213,12 +225,20 @@ MODEL_V2_INNER_JOINTS = {
         "pitch_link_flanged_bushing_press_fit", "pitch_link_flanged_bushing_plate_seat"},
     ("flanged_bushing_nas77a3_015a_tan_link", "pitch_plate_215735_001"): {
         "tan_link_flanged_bushing_press_fit", "tan_link_flanged_bushing_plate_seat"},
+    # The mount's sealed bushing (2026-11-30): pressed in, its flange seated on
+    # the mount; and the mount-end inner race's face on that flange, its bore
+    # on the bushing's by the stand-in for the screw nothing draws.
+    ("sealed_bushing_214723_002", "tan_link_mount_215175_002"): {
+        "tan_link_mount_sealed_bushing_press_fit", "tan_link_mount_sealed_bushing_seat"},
+    ("sealed_bushing_214723_002", "tan_link_lower_inner_race"): {
+        "tan_link_lower_inner_race_bushing_seat", "tan_link_lower_inner_race_on_mount"},
 }
 
 #: Which body each of those joints is inside.
 MODEL_V2_INNER_JOINT_BODY = {"blade_root": "blade", "gas_spring_piston_214700_002": "pitch_plate",
                              "flanged_bushing_nas77a3_015a": "pitch_plate",
-                             "flanged_bushing_nas77a3_015a_tan_link": "pitch_plate"}
+                             "flanged_bushing_nas77a3_015a_tan_link": "pitch_plate",
+                             "sealed_bushing_214723_002": "base"}
 
 
 def test_the_ground_stack_is_three_joints_with_three_constraints_each(v2_view):

@@ -14596,8 +14596,18 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
     // A part with no installed mesh draws nothing to pose (since 2026-11-20
     // the tangential link's bolt, NAS6403U14D, which data/meshes/ lacks).
     const meshless = (partId) => !meshOf(partId);
+    // A part recorded inside a GROUND row's occurrence (since 2026-11-30 the
+    // mount's sealed bushing, inside 215175-001's) sits where the assembly
+    // puts it, which is where ground is: nothing carries it because nothing
+    // moves it. Drawn or not is `drawsTheModel`'s question, above.
+    const insideGround = (body, partId) => {
+      const part = (model.parts || []).find((p) => p.id === partId) || {};
+      return !!part.occurrence && sweepRows.some((r) => r.subject === body && r.state === "ground" &&
+        r.keys.some((k) => ("/" + part.occurrence + "/").indexOf("/" + k + "/") !== -1));
+    };
     const unposed = (model.bodies || []).filter((b) => b.kind !== "link")
-      .flatMap((b) => b.parts.filter((p) => !isPosed(b.id, p) && !inParentsMesh(p) && !meshless(p))
+      .flatMap((b) => b.parts.filter((p) => !isPosed(b.id, p) && !inParentsMesh(p) && !meshless(p) &&
+        !insideGround(b.id, p))
         .map((p) => b.id + "/" + p));
     console.log(`      [${label}] P2: parts of the model's bodies not posed with their body: ` +
       `${unposed.join(", ") || "-"}`);

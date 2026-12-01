@@ -995,14 +995,17 @@ BODY_PARTS_LINKAGE_DOES_NOT_LIST = {
 #: each bearing's inner race is in the body of the part it is fixed to. Since
 #: 2026-11-20 (the_pitch_plate_carries_its_own_features_and_each_lug_is_a_bolt_stack)
 #: the pitch plate also carries the bolt through each lug, which no mesh linkage
-#: poses draws.
+#: poses draws. Since 2026-11-30 (the_mount_carries_its_sealed_bushing_pressed_into_its_bore)
+#: ground also carries the sealed bushing pressed into the mount, which linkage
+#: poses as part of the mount's mesh.
 BODY_PARTS_LINKAGE_DOES_NOT_LIST_BY_TOPOLOGY = {
     L2_TOPOLOGY.stem: BODY_PARTS_LINKAGE_DOES_NOT_LIST,
     MODEL_V2.stem: {
         "tan_link": {"tan_link_213863_004", "tan_link_lower_outer_race", "tan_link_upper_outer_race"},
         "pitch_link": {"pitch_link_213861_002", "pitch_link_lower_outer_race",
                        "pitch_link_upper_outer_race"},
-        "base": {"piston_cover_214958_002", "tan_link_lower_inner_race"},
+        "base": {"piston_cover_214958_002", "tan_link_lower_inner_race",
+                 "sealed_bushing_214723_002"},
         "pitch_plate": {"piston_head_lower_214699_002", "piston_head_upper_214698_002",
                         "pitch_plate_215735_001", "flanged_bushing_nas77a3_015a",
                         "flanged_bushing_nas77a3_015a_tan_link", "bushing_214820_002",
@@ -1119,7 +1122,8 @@ def test_the_pistons_heads_and_cover_ride_the_bodies_they_sit_on():
 #: before root). The page reads in this order (``walk_order``).
 MODEL_V2_BODIES = {
     "base": ["hub", "tan_link_mount_215175_002", "gas_spring_mount_213668_002",
-             "piston_cover_214958_002", "tan_link_lower_inner_race"],
+             "piston_cover_214958_002", "sealed_bushing_214723_002",
+             "tan_link_lower_inner_race"],
     "tan_link": ["tan_link_lower_outer_race", "tan_link_213863_004", "tan_link_upper_outer_race"],
     "pitch_plate": ["tan_link_upper_inner_race",
                     "bolt_nas6403u14d",
@@ -1255,8 +1259,10 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
         "tan_link_mount_215175_002", "hub"}
     into_bore = {e.other_end("tan_link_mount_bore") for e in v2.incident("tan_link_mount_bore")
                  if e.part == "tan_link_mount_215175_002"}
+    # ... and, since 2026-11-30, the face its sealed bushing's flange seats on.
     assert into_bore == {"tan_link_mount_hub_face", "tan_link_mount_pilot_bore",
-                         "tan_link_mount_fastener_clocking"}
+                         "tan_link_mount_fastener_clocking",
+                         "tan_link_mount_sealed_bushing_seat"}
     # Its joint with the gas-spring mount (2026-11-17) is located from the hub
     # joint's: the upper bore from the pilot bore, the upper ring from the lower.
     upper = {e.id: (e.from_node, e.to_node) for e in v2.edges
@@ -3344,11 +3350,15 @@ def test_model_v2_each_lug_is_the_bolt_stack_jeff_described():
         assert {e.id for e in v2.edges_on_part(bolt) if e.kind == "structural"} == {
             f"{lug}_bolt_shank_straight_to_race", f"{lug}_bolt_shank_race_to_flanged"}
         stack = {j for j, _, _ in joints}
+        # The plate end only: the tangential link's mount end has a bushing too
+        # (2026-11-30), in ground.
+        plate = set(next(b for b in v2.bodies if b.id == "pitch_plate").parts)
         touching = {e.id for e in v2.edges if e.kind == "gap" and any(
             bolt in v2.node(end).parts or "bushing" in v2.node(end).parts[0]
-            for end in (e.from_node, e.to_node)) and lug in e.id}
+            for end in (e.from_node, e.to_node)) and lug in e.id
+            and all(v2.node(end).parts[0] in plate for end in (e.from_node, e.to_node))}
         touching |= {n.id for n in v2.nodes if len(n.parts) == 2 and lug in n.id
-                     and any("bushing" in p for p in n.parts)}
+                     and any("bushing" in p for p in n.parts) and set(n.parts) <= plate}
         assert touching <= stack, sorted(touching - stack)
     # The stand-ins and the attachment bores are not in v2; v1 keeps the bores.
     gone = {"pitch_plate_link_attach_bore", "pitch_plate_tan_link_attach_bore",
