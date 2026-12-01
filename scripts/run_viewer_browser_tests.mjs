@@ -11957,6 +11957,76 @@ async function testUnansweredFolderCheck(browser, label, topologies) {
   }
 }
 
+// --- a saved folder the browser answers about at once (2026-11-30, review) --
+//
+// The other side of the suite above: the pane stopped waiting for the look,
+// so it reads the served copy of the log first -- and a grant the browser
+// does answer must still put the folder's own inbox in its place, since that
+// is where an agent's proposal lands with no rebuild (docs/ANNOTATION_
+// SURFACE.md, "The pages read the log"). The review measured the served copy
+// standing 5 runs of 5 once the boot await was gone. The folder is the
+// context's own private one again, with the browser's permission calls left
+// as they are (they answer `granted` for it at once), and one event planted
+// in its inbox that the served copy does not hold.
+async function testAnsweredFolderReadsTheInbox(browser, label, topologies) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const edge = ((topologies && topologies.topologies) || []).flatMap((t) =>
+    (t.edges || []).map((e) => [t.id, e.id]))[0];
+  if (!edge) {
+    push("[real] SKIPPED: a saved folder the browser answers about -- no topologies.json under the " +
+      "target repo (rebuild, or pass --repo)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const server = await startRepoRootServer();
+  const local = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const fetched = [];
+  page.on("request", (r) => fetched.push(new URL(r.url()).pathname));
+  try {
+    const saved = await saveOriginFolderAsGrant(page, local + "/apps/annotate/style.css");
+    const EVENT_ID = "proposal-9999-only-in-the-inbox-to";
+    const planted = await page.evaluate(async ({ id, edge }) => {
+      let dir = await navigator.storage.getDirectory();
+      for (const seg of ["data", "inbox", "feature-identity"]) dir = await dir.getDirectoryHandle(seg, { create: true });
+      const file = await dir.getFileHandle("9999_only_in_the_inbox_proposed.json", { create: true });
+      const out = await file.createWritable();
+      await out.write(JSON.stringify({ schema: "joby.tolerance_stack/feature-identity/v0", event_id: id,
+        seq: 9999, verdict: "proposed", direction: "to", created_at: "2026-11-30T00:00:00Z",
+        recorded_by: "agent:browser_check", stack_key: { kind: "topology_edge", topology_id: edge[0], edge_id: edge[1] },
+        geometry_key: { source_step_sha256: "f".repeat(64), face_id: 7, area_native2: 1, centroid_native: [0, 0, 0] } }));
+      await out.close();
+      return (await navigator.storage.getDirectory()).queryPermission({ mode: "readwrite" });
+    }, { id: EVENT_ID, edge }).catch((e) => "error: " + e.message);
+    await page.goto(local + "/apps/annotate/index.html?embedded=1", { waitUntil: "load" });
+    const read = await page.waitForFunction((id) => {
+      const m = window.__shellMessages && window.__shellMessages["annotate:identity"];
+      return !!m && Array.isArray(m.eventIds) && m.eventIds.indexOf(id) !== -1;
+    }, EVENT_ID, { timeout: 60000 }).then(() => true, () => false);
+    const served = fetched.some((p) => p.endsWith("/feature-identity/log.json"));
+    const state = await page.evaluate(() => document.body.classList.contains("an--served"));
+    console.log(`      [${label}] saved ${saved}, the folder's own answer ${JSON.stringify(planted)}, ` +
+      `served page ${state}, served log fetched ${served}, inbox event folded ${read}`);
+    // The premise: a served page, a saved folder the browser answers granted
+    // for, and the served copy read first.
+    push("[real] premise: a served page with a saved folder the browser answers granted for, " +
+      "the served copy of the log read first",
+      saved && planted === "granted" && state && served);
+    push("[real] once the browser answers granted, the folder's own inbox replaces the served log: " +
+      "an event only the inbox holds reaches the shell",
+      read);
+    return reportSuite(label, checks, errors);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    await page.close();
+    server.closeAllConnections();
+    server.close();
+  }
+}
+
 // --- the grid's handle in every view (2026-11-30) ---------------------------
 //
 // Jeff: "when viewing 3d only mode, the handle to drag the divider between 3d
@@ -15207,6 +15277,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         testScenePaneOverHttp(browser, label)],
       ["a saved folder the browser never answers about (the pane draws, a tick ends)", (label) =>
         testUnansweredFolderCheck(browser, label, topologies)],
+      ["a saved folder the browser answers about at once (the inbox replaces the served log)", (label) =>
+        testAnsweredFolderReadsTheInbox(browser, label, topologies)],
       ["the grid's handle in every view (3D, side by side, DAG)", (label) =>
         testGridHandleInEveryView(browser, label)],
       ["annotate top bar + entry context (auto-filter, see-through)", (label) =>

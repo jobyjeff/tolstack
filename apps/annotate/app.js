@@ -6640,6 +6640,24 @@ async function publishIdentity(rewrite, clock) {
   postIdentity();
 }
 
+// A served pane reads the served copy of the log first and looks at a saved
+// grant beside it (main()); when the look answers granted, the folder's own
+// inbox -- fresher: an agent's proposal lands there with no rebuild --
+// replaces it. After the load, and behind any served-log rewrite in flight
+// (publishTail), so it never interleaves with a write's own read of the log.
+function readIdentityThroughGrant() {
+  return execQueue.runAfterLoad(() => {
+    publishTail = publishTail.then(async () => {
+      if (!state.storage.writeGranted()) return;
+      adoptIdentity(await readIdentity());
+      renderElementList();
+      renderDetail();
+      await publishIdentity(false);
+    }).catch((err) => console.warn("the folder's log was not read:", err));
+    return publishTail;
+  });
+}
+
 // The merged record, to the shell. `eventIds`: every event the record folds,
 // so the shell can refuse a record that knows less than its own (a pane on
 // other data never wins), and skips one that knows no more.
@@ -7704,7 +7722,12 @@ async function main() {
     document.body.classList.add("an--served");
     el.connectBtn.style.display = "none";
     const writer = state.storage.writer();
-    if (writer) writer.init().catch(() => null).then(() => renderPaneStatus());
+    if (writer) {
+      writer.init().catch(() => null).then((answered) => {
+        renderPaneStatus();
+        if (answered === AA.STATE.READY) readIdentityThroughGrant();
+      });
+    }
     renderPaneStatus();
     await loadAll();
     return;

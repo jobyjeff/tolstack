@@ -110,3 +110,47 @@ No runner process of mine was left, and no lock either. The bash and python
 processes still holding a witness-like command line belonged to another
 session's worktree, `the_real_browser_checks_hold_their_premise_by_construction`,
 and were left alone.
+
+## Re-run 2026-11-30 — review round 1 (REQUEST CHANGES)
+
+**The blocker, and what it teaches.** Removing the boot `await` on
+`writer.init()` also removed an ordering that later reads depended on. On a
+page whose saved grant the browser *does* answer, the await had made the
+writer `READY` before `loadAll()` ran `readIdentity()`. That made the
+folder's inbox the boot source of the bindings, because
+`HttpAdapter.readFeatureIdentityLog` branches on `writeGranted()`. Without the
+await, the served copy was always read, and nothing read the inbox again. The
+reviewer measured this 5/5 with a probe. Every tier stayed green, because no
+check covered the case where the browser answers. When an await is removed,
+ask what the code after it relied on being already settled.
+
+**The fix.** When the background look settles `READY`,
+`readIdentityThroughGrant()` (in `apps/annotate/app.js`) re-reads the log
+through the grant: `readIdentity` → `adoptIdentity` → repaint →
+`publishIdentity(false)`. It runs once the load gate is open
+(`execQueue.runAfterLoad`) and is chained on `publishTail`, so it never
+interleaves with a write's own read of the log. A write that lands first is
+safe either way: `adoptIdentity` drops session events the fresh read already
+folds.
+
+**The pin.** New suite "a saved folder the browser answers about at once
+(the inbox replaces the served log)". It uses the context's private folder,
+saved as the grant with the real permission calls (they answer `granted` at
+once), plus one proposal event planted in that folder's inbox. Its premise
+check confirms the served log was fetched first. The main check confirms the
+planted id reaches `__shellMessages["annotate:identity"].eventIds`. It has two
+specs: drop the re-read (round 1's shape) and await the look again.
+`77d23a76` and `2feee188` were re-pointed at the rewritten served-branch
+line.
+
+**The nit.** The fast check now puts back the sandbox's missing
+`setTimeout`/`clearTimeout` in its `finally`.
+
+**Run record (round 2, worktree at `8381abd3`).**
+- Default pytest, serial: 2621 passed, 1 failed (`test_viewer_js_suite`, the
+  documented worktree red), 1 skipped. 451 s, inside budget, recorded.
+- Annotate fast tier: 330/330. Viewer fast tier with `--repo` main: 618/618.
+- Browser `--only`: the never-answers suite 4/4, the new suite 2/2.
+- Witness, one batch with `--only` for the four specs this round added or
+  re-pointed: 4/4 witnessed, 11m28s.
+- Jeff's log still lists 116 entries.

@@ -161,9 +161,11 @@ is still what the fitter and every Python reader use, and the rebuild rail
 still refreshes it; a page reads it only where no log is reached.
 
 **A saved grant is looked at beside the reads, never before them
-(2026-11-30).** A served pane reads its set, the log and the meshes at once;
-whether the folder saved from an earlier session is still granted is asked
-beside that, and the pane's status word changes when the answer comes. The
+(2026-11-30).** A served pane reads its set, the served copy of the log and
+the meshes at once; whether the folder saved from an earlier session is still
+granted is asked beside that. When the answer comes the pane's status word
+changes, and a grant puts the folder's own inbox in place of the served copy
+(after the load, never in the middle of a write). The
 look is bounded (`FsaAdapter.PERMISSION_WAIT_MS`, in both apps' `storage/fsa.js`):
 Chrome was seen leaving it unanswered for good after a restart, and an
 unanswered look reads as "ask again", never as granted. A write then asks
