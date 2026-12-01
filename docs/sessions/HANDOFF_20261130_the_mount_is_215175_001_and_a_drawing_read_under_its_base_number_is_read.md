@@ -15,7 +15,7 @@ day against drawing-checker's runs. Baseline: trunk plus the handoff in
 alias table), `scripts/build_topology_projection.py` (the run join and the
 status), the viewer code and words that read `drawing_runs` /
 `other_dash_runs` (`apps/viewer/element_record.js`, `apps/viewer/topology.js`,
-`apps/viewer/views/topology.js`), the tests and fixtures that name the part,
+`apps/viewer/views/topology.js`), the tests and fixtures that pin the part's name or drawing,
 `docs/DAG_TOPOLOGY.md` and `apps/viewer/README.md` where they state either
 fact. Do NOT touch: any edge's `dimension` (the next handoff,
 `v2_cites_the_sheets_already_read`, owns values); `apps/annotate/`; Jeff's
@@ -41,9 +41,13 @@ written; before/after file count and hash in the lesson).
   `topology_vpa_end_stop_v2.json` and `topology_vpa_pitch_linkage.json`. The
   alias row maps it to mesh `asm217755_215175_001` and explains the mismatch
   at length. The id occurs 78 times in 19 tracked files outside
-  `docs/sessions/` and `docs/issues/` (count again before editing). **It
-  occurs in none of the 116 files of Jeff's binding log**, and no edge id
-  carries the dash.
+  `docs/sessions/` and `docs/issues/` (count again before editing). **Nine of
+  Jeff's binding events name it** (`"part": "tan_link_mount_215175_002"` in
+  `0101` to `0109` under `C:\workspace\tolstack\data\inbox\feature-identity\`),
+  and so do 11 solver runs under `C:\workspace\tolstack\data\inbox\linkage-sweeps\`.
+  Both are immutable. No edge id carries the dash. (An earlier version of this
+  handoff said the log did not name it; that search had skipped the
+  gitignored folder.)
 - **Every other v2 part's dash matches the CW assembly.** Compared by drawing
   number against the product names extracted from the CW STEP: 214373-002,
   216332-001, 215071-001, 215177-001, 215735-001, 214820-002, 214700-002,
@@ -59,15 +63,16 @@ written; before/after file count and hash in the lesson).
 
 ## Deliverables
 
-1. **The mount is 215175-001 everywhere a person or a test reads it.** The
-   part's id, name and drawing say -001 in both topologies, the map layout,
-   the alias table, the tests, the fixtures and the debug scripts. The alias
-   row's evidence shrinks to the two parts-list finds above. Edge and node ids
-   do not change. Before renaming, search
-   `C:\workspace\tolstack\data\inbox\` (proposals, fits, any event stream) for
-   the old id: an immutable event that names it is not rewritten. If one
-   exists, stop short of the rename, keep the id, change only the name and the
-   drawing, and say so at the top of the lesson.
+1. **The mount is 215175-001 everywhere a person reads it; its id stays.**
+   The part's name and drawing say -001 in both topologies, and so does every
+   surface that prints them (the grid, the map, the tree, the Preview, the 3D
+   pane's rows). The id `tan_link_mount_215175_002` does not change: nine of
+   Jeff's events and 11 solver runs name it, and an id is a key, not a label.
+   Say that once, on the part, in a note a reader of the JSON will see (the id
+   predates the correction and names the wrong hand). The alias row's
+   evidence shrinks to the two parts-list finds above. Check that no surface
+   prints the raw id where a person reads it; where one does, it prints the
+   name instead. Edge and node ids do not change.
 2. **A run whose drawing number is the bare base is that part's own drawing.**
    A part `NNNNNN-DDD` whose only run is drawing `NNNNNN` reads "drawing
    read", links to that run as its own, and its open dimensions join the
@@ -93,6 +98,7 @@ written; before/after file count and hash in the lesson).
   and after.
 - Lesson
   (`docs/sessions/lessons/LESSONS_20261130_the_mount_is_215175_001_and_a_drawing_read_under_its_base_number_is_read.md`):
-  the occurrence count renamed, per file; what the search of `data\inbox\`
-  found; v1's and v2's status counts before and after; any other part whose
+  every surface that printed the raw id and what it prints now; that Jeff's
+  events 0101 to 0109 still fold onto the mount; v1's and v2's status counts
+  before and after; any other part whose
   dash the CW parts list contradicts (name it, change nothing, file an issue).

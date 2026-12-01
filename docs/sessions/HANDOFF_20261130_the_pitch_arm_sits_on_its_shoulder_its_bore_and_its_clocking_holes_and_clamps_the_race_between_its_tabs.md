@@ -128,6 +128,15 @@ root, so neither clearance Jeff names has an edge. Jeff has bound here:
    arm's link bore, its flat head in the arm's countersink; the race's two
    end faces against the two tabs. Find the bolt's part number from 217755's
    parts list and the meshes at that joint, and author only what they show.
+   **The parts list may not agree with "flat head"** (read 2026-11-30, run
+   `20260909_174538_217755_A.1_PROPULSION_ASSEMBLY,_PROPELLER`, sheet 1): the
+   only flat-head .190 bolt is NAS1153E14D, find 50, quantity 3, which matches
+   three tangential links and not five blades; the quantity-5 bolts are
+   NAS6403U11D and NAS6403U8DH, both hex heads; countersunk washers
+   MS21299C3K are find 16. So the joint may be a hex bolt with a countersunk
+   washer. Author the bolt the meshes at the joint show, and put the
+   difference from Jeff's description to him as a question in the lesson. Do
+   not pick between the sheet and his words by yourself.
    The NAS1149 washer and the nut clamp the far tab and are not in the chain:
    list them as hardware of the joint if the model has a place for that,
    otherwise name them in the lesson. The 217970-001 plastic washer is left

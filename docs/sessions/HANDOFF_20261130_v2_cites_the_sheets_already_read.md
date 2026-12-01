@@ -15,7 +15,7 @@ and the hub's 3, which he said to read off the sheets that exist. The 11-23 revi
 (`docs/sessions/lessons/REVIEW_20261122_the_first_study_on_v2.md`, "What the
 study still needs, in order") names this as the first move. Baseline: trunk
 plus the handoffs ahead of it in the chain (the mount part is
-`tan_link_mount_215175_001`, its rows read "drawing read", and the mount
+still `tan_link_mount_215175_002` by id, reads 215175-001, its rows read "drawing read", and the mount
 carries its 214723-002 sealed bushing). Scope:
 `docs/topologies/topology_vpa_end_stop_v2.json` (the `dimension` of the edges
 listed, nothing else), crops and the rebuilt projections, the tests that pin
@@ -39,9 +39,9 @@ shell command, not a file-read tool (its `CLAUDE.md` is large).
 | `214958-002-A.pdf` | `20261020_134315_214958-002-A` | `piston_cover_pilot_to_end_stop`, `piston_cover_fasteners_to_end_stop` |
 | `214699-002-A.pdf` | `20261020_134300_214699-002-A` | `piston_head_lower_pilot_to_feather_stop` |
 | `215198-A.pdf` (the mount's machined detail, both hands on one drawing) and `215175-A.pdf` (its assembly) | `20260910_154303_215198-A`, `20260904_181347_215175-A` | `tan_link_mount_height`, `tan_link_mount_pilot_to_bore`, `tan_link_mount_fasteners_to_bore`, `tan_link_mount_gas_spring_pilot_to_pilot`, `tan_link_mount_gas_spring_fasteners_to_fasteners` |
-| `213861-002 A.1 PITCH LINK, PROPELLER.pdf` (exported 2026-11-30) | none yet; read the PDF if the eager pass has not run it | `pitch_link_race_bores` |
-| `214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf` (exported 2026-11-30) | none yet | `pitch_link_straight_bushing_wall`, `pitch_link_straight_bushing_bore_to_end`, `tan_link_straight_bushing_wall`, `tan_link_straight_bushing_bore_to_end` |
-| `216332 C.1 BLADE BONDED ASSEMBLY, PROPELLER, CW, M1.pdf` (exported 2026-11-30; a base-number drawing, the part is 216332-001) | none yet | `blade_root_bearing_to_pitch_arm_seat`, `blade_root_bearing_to_pitch_arm_boss`, `blade_root_boss_to_clocking` |
+| `213861-002 A.1 PITCH LINK, PROPELLER.pdf` (exported 2026-11-30) | `20261130_161251_213861-002_A.1_PITCH_LINK,_PROPELLER` | `pitch_link_race_bores` |
+| `214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf` (exported 2026-11-30) | `20261130_161352_214820-002_…` (the newest run of that number) | `pitch_link_straight_bushing_wall`, `pitch_link_straight_bushing_bore_to_end`, `tan_link_straight_bushing_wall`, `tan_link_straight_bushing_bore_to_end` |
+| `216332 C.1 BLADE BONDED ASSEMBLY, PROPELLER, CW, M1.pdf` (exported 2026-11-30; a base-number drawing, the part is 216332-001) | `20261130_161409_216332_C.1_…` (the newest run of that number, 6 pages) | `blade_root_bearing_to_pitch_arm_seat`, `blade_root_bearing_to_pitch_arm_boss`, `blade_root_boss_to_clocking` |
 | The hub: `212966-006-A.pdf` (run `20261001_181931_212966-006-A`) and the 214373-003 assembly (run `20261118_171251_214373-003_A.1_DUAL_BEARING_GEN5_HUB_ASSEMBLY`) | as named | `hub_spindle_to_tan_link_mount_face`, `hub_boss_to_tan_link_mount_fasteners`, `hub_blade_axis_offset` |
 | `214723-002-A.pdf` (the sealed bushing) | `20260910_154245_214723-002-A` | every open dimension the bushing handoff left on the new part and on the mount's bore |
 
