@@ -1,12 +1,12 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: annotate/browser-check
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261108_the_end_stop_model_names_its_datums_right_and_folds_its_riders.md
 class: stale_check_expectation
-resolution: triage 2026-11-09 -- med beyond budget; 14-day date | woke 2026-11-25 -- date trigger passed; re-triage
+resolution: triage 2026-11-09 -- med beyond budget; 14-day date | woke 2026-11-25 -- date trigger passed; re-triage -- handoff completed 2026-12-01 -- closed automatically by dispatch when handoff `the_real_browser_checks_hold_their_premise_by_construction` moved to completed/; not independently verified.
 handoff: docs/sessions/HANDOFF_20261125_the_real_browser_checks_hold_their_premise_by_construction.md
 ---
 
