@@ -205,6 +205,13 @@
       },
       contribution: contributionOf(id, opts),
       bandEdge: null,
+      // A drawing's value and a 3D binding on one dimension: the drawing's
+      // number stands, and the binding only names which feature this is
+      // (docs/ANNOTATION_SURFACE.md, the precedence guard). Read off a
+      // `drawing` citation a reader can rely on -- an untraced one backs no
+      // number -- and a standing binding at either end (VA.boundEdgeIds).
+      drawingWins: !!(sourceRef && sourceRef.kind === "drawing" &&
+        VA.UNVERIFIED_CONFIDENCES.indexOf(edge.confidence) === -1 && opts.boundEdges[id]),
     };
     if (edge.crop_key) {
       record.crop = { key: edge.crop_key, entry: VA.cropForKey(opts.crops, edge.crop_key) };
@@ -279,6 +286,8 @@
       bandEdges: opts.bandEdges || null,
       kinematicRows: null,
       kinematicStops: null,
+      // {edgeId: true} where a binding stands, from the page's identity fold.
+      boundEdges: VA.boundEdgeIds(opts.identity || null, opts.topoProj || null),
     };
     if (opts.kinematicStudy && opts.topoProj && VA.kinematicTable) {
       var table = VA.kinematicTable(opts.kinematicStudy, opts.topoProj, opts.decimals);
@@ -301,6 +310,7 @@
   //   kinematicStudy  the active kinematic study, for its contributor row
   //   decimals        that study's display precision
   //   bandEdges       {edgeId: edgeId} a kinematic contributor's borrowed band
+  //   identity        the page's feature-identity fold, for `drawingWins`
   VA.elementRecord = function (topoProj, key, opts) {
     var parsed = VA.parseElementKey(key);
     if (!topoProj || !parsed) return null;
@@ -318,7 +328,8 @@
     if (memo && memo.topoProj === topoProj && memo.crops === (opts.crops || null) &&
         memo.study === (opts.study || null) &&
         memo.kinematicStudy === (opts.kinematicStudy || null) &&
-        memo.bandEdges === (opts.bandEdges || null)) {
+        memo.bandEdges === (opts.bandEdges || null) &&
+        memo.identity === (opts.identity || null)) {
       return memo.records;
     }
     var records = {};
@@ -333,7 +344,8 @@
     }
     memo = { topoProj: topoProj, crops: opts.crops || null, study: opts.study || null,
              kinematicStudy: opts.kinematicStudy || null,
-             bandEdges: opts.bandEdges || null, records: records };
+             bandEdges: opts.bandEdges || null, identity: opts.identity || null,
+             records: records };
     return records;
   };
 })(window.ViewerApp = window.ViewerApp || {});

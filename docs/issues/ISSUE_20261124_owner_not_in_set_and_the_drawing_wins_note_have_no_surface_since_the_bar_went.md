@@ -1,13 +1,13 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: annotate/form
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261122_right_click_offers_what_the_form_does_and_the_bar_over_the_canvas_only_plays.md
 class: setting_without_surface
-resolution: triaged 2026-11-30: Jeff agreed -- owner-not-in-set leaves the page, "the drawing wins" shows on the Preview; staged
+resolution: resolved 2026-11-30 by handoff what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview: owner-not-in-set leaves the page; the viewer's Preview says the value is the drawing's on a cited, bound dimension
 strategy: docs/strategy/BRIEF_20261125_what_the_retired_bind_bar_held_needs_a_home_or_a_retirement.md
 handoff: docs/sessions/HANDOFF_20261130_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md
 ---

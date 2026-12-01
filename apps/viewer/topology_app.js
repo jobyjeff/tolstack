@@ -2597,6 +2597,13 @@
     if (Array.isArray(msg.installedMeshes)) state.installedMeshes = msg.installedMeshes;
     state.models = VA.buildModels(state.topologies, state.identity);
     renderNav();
+    // ...and the Preview's records, which read the bindings too (a tick in
+    // the form turns a cited dimension's "the value is the drawing's" on).
+    if (preview) {
+      preview.ctx.identity = state.identity;
+      preview.records = VA.elementRecords(preview.ctx.topoProj, VA.previewRecordOptions(preview.ctx));
+      paintPreview(true);
+    }
     // How long the page took to take the pane's record in (the bind-latency
     // probe and the browser tier's timing line read it; nothing else does).
     if (typeof window !== "undefined" && started) {
@@ -3453,6 +3460,9 @@
         groupKinds: groupKinds,
         gridOuter: topoProj ? VA.readGridOuter(widthStore(), topoProj.id) : null,
         topoProj: topoProj, study: showTopology ? study : null, crops: state.crops,
+        // Which dimensions a binding names, for the Preview's "the value is
+        // the drawing's" line (VA.elementRecord's `drawingWins`).
+        identity: state.identity,
         // The kinematic page's lit set; a chain study's is read off `study`.
         lit: showKinematic ? VA.kinematicLitSet(kinematicStudy, topoProj) : null,
         // Where a contributor borrows its band from another edge, the

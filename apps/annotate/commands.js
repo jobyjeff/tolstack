@@ -1261,8 +1261,9 @@
     "drop-face": "Remove", edit: "Bind", flip: "Flip",
   });
 
-  // What the shell's feature body's Unbind and Flip say once written
-  // (app.js's cmdUnbind / cmdFlip), as a toast.
+  // What the pane's Unbind, Keep, Remove and the console's `flip` say once
+  // written (app.js's cmdUnbind / cmdKeep / cmdDropFace / cmdFlip), as a
+  // toast. Flip has no control on the page since 2026-11-30.
   AA.BODY_VERB_WORDS = Object.freeze({
     unbound: "unbound: {end}",
     flipped: "moved to {end}",

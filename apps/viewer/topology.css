@@ -1074,6 +1074,9 @@ body.tv-resizing-row { cursor: row-resize; }
 }
 .detail__citation { margin-top: 10px; }
 .detail__untraced { color: var(--untraced); font-weight: 600; margin-top: 4px; }
+/* A cited dimension a binding also names: which one the value is. Metadata,
+   so muted. */
+.detail__drawingwins { color: var(--muted); margin-bottom: 6px; }
 .detail__crop--no-key { opacity: .85; }
 
 /* deliverable 4 (annotate_deep_link_and_part_filter): the deep link OUT to

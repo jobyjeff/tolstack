@@ -6749,6 +6749,75 @@
         eq(VA.parseElementKey("rail|3"), null);
       });
 
+    // The drawing wins (handoff what_the_bind_bar_held_leaves_the_page_and_the_
+    // drawing_wins_shows_on_the_preview): a dimension a drawing cites and a 3D
+    // binding also names says, on the Preview and nowhere else, that the value
+    // is the drawing's. It was a note in the annotator's bind bar until that
+    // bar retired (2026-11-24).
+    function boundAt(topo, edgeId, direction, n) {
+      return { event_id: "dw" + n, seq: n, created_at: "t", verdict: "bound",
+        feature_key: VA.endFeatureKey(topo, edgeId, direction),
+        geometry_keys: [{ source_step_sha256: "aa", face_id: n }] };
+    }
+    function previewOf(topo, edgeId, identity) {
+      return render(function (r) {
+        VA.renderTopoDetail(r, topoCtx({ topoProj: topo, identity: identity,
+          selection: { kind: "edge", id: edgeId } }));
+      });
+    }
+    function drawingWinsLines(root) {
+      return all(root, "div.detail__drawingwins").map(function (n) { return n.textContent; });
+    }
+
+    await test("a dimension a drawing cites and a binding names says once, on the Preview, " +
+      "that the value is the drawing's -- at either end, and only with both", function () {
+        ["from", "to"].forEach(function (direction, i) {
+          var identity = VA.foldIdentityEvents([boundAt(TOPO, "base_thickness", direction, i + 1)],
+            null, { topologies: [TOPO] });
+          eq(VA.boundEdgeIds(identity, TOPO).base_thickness, true, direction);
+          eq(VA.elementRecord(TOPO, "edge|base_thickness", { identity: identity }).drawingWins, true,
+             direction);
+          eq(drawingWinsLines(previewOf(TOPO, "base_thickness", identity)), [VA.DRAWING_WINS_TEXT],
+             "one line, bound at its " + direction + " end");
+        });
+        // A citation and no binding: nothing to say.
+        eq(VA.elementRecord(TOPO, "edge|base_thickness", {}).drawingWins, false);
+        eq(drawingWinsLines(previewOf(TOPO, "base_thickness", null)), []);
+        var empty = VA.foldIdentityEvents([], null, { topologies: [TOPO] });
+        eq(drawingWinsLines(previewOf(TOPO, "base_thickness", empty)), []);
+        // The record memo keys on the identity: the same page with a binding
+        // added re-reads it rather than serving the record built without one.
+        var before = VA.elementRecords(TOPO, { crops: TOPOCROPS, identity: empty });
+        eq(before["edge|base_thickness"].drawingWins, false);
+        var withOne = VA.foldIdentityEvents([boundAt(TOPO, "base_thickness", "from", 9)], null,
+          { topologies: [TOPO] });
+        eq(VA.elementRecords(TOPO, { crops: TOPOCROPS, identity: withOne })["edge|base_thickness"]
+          .drawingWins, true);
+      });
+
+    await test("...and says nothing where the value is not a drawing's: a spec's, an " +
+      "untraced drawing citation's, or no citation at all", function () {
+        // strut_length cites a spec (traced); arm_pin_to_tip a workbook
+        // (untraced); post_bushing_offset nothing.
+        ["strut_length", "arm_pin_to_tip", "post_bushing_offset"].forEach(function (edgeId, i) {
+          var identity = VA.foldIdentityEvents([boundAt(TOPO, edgeId, "from", i + 1)], null,
+            { topologies: [TOPO] });
+          eq(VA.boundEdgeIds(identity, TOPO)[edgeId], true, edgeId + " is bound");
+          eq(drawingWinsLines(previewOf(TOPO, edgeId, identity)), [], edgeId);
+        });
+        // A drawing citation that backs no number (untraced) is not a value
+        // the drawing gives.
+        var topo = JSON.parse(JSON.stringify(TOPO));
+        topo.edges.forEach(function (e) { if (e.id === "base_thickness") e.confidence = "untraced"; });
+        var identity = VA.foldIdentityEvents([boundAt(topo, "base_thickness", "from", 1)], null,
+          { topologies: [topo] });
+        eq(drawingWinsLines(previewOf(topo, "base_thickness", identity)), []);
+        // No chip anywhere: the line is the Preview's alone.
+        var shown = previewOf(TOPO, "base_thickness",
+          VA.foldIdentityEvents([boundAt(TOPO, "base_thickness", "from", 1)], null, { topologies: [TOPO] }));
+        ok(all(shown, ".chip").every(function (c) { return c.textContent.indexOf("drawing's") === -1; }));
+      });
+
     await test("an untraced edge's record wants a binding where its part has a " +
       "model, and a keyless edge says which no-crop fact applies", function () {
         var arm = VA.elementRecord(TOPO, "edge|arm_pin_to_tip", { crops: TOPOCROPS });

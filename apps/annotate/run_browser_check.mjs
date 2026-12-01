@@ -590,7 +590,6 @@ async function checkEverything(browser, base) {
   await runPass("railResizePass", () => railResizePass(browser, base));
   await runPass("railRealPass", () => railRealPass(browser, base));
   await runPass("contextViewPass", () => contextViewPass(browser, base));
-  await runPass("correctionPass", () => correctionPass(browser, base));
   await runPass("proposalPass (accept)", () => proposalPass(browser, base, "accept"));
   await runPass("proposalPass (reject)", () => proposalPass(browser, base, "reject"));
   await runPass("reducedMotionTimingPass", () => reducedMotionTimingPass(browser, base));
@@ -959,49 +958,11 @@ async function contextViewPass(browser, base) {
   await page.close();
 }
 
-// A binding written at the wrong end is corrected, not deleted: one click on
-// Flip direction writes a second event that supersedes the first, the row reads
-// the corrected end, and the first is taken back (a retraction, no history entry).
-async function correctionPass(browser, base) {
-  console.log("\n--- correcting a binding (mock)");
-  const page = await browser.newPage({ viewport: { width: 1280, height: 820 } });
-  await page.goto(`${base}?embedded=1&mock=1&topology=demo_system&edge=demo_edge_traced&isolate=demo_triangle`);
-  await page.waitForFunction(() => window.__scene && window.AnnotateApp && window.AnnotateApp.exec, null,
-    { timeout: 20000 });
-  await page.evaluate(() => window.AnnotateApp.exec(["select-edge", "demo_edge_traced"]));
-  await page.waitForFunction(() => window.__scene.listOpenParts().length > 0, null, { timeout: 20000 });
-  await page.evaluate(() => window.AnnotateApp.exec(["select-face", "demo_triangle", "0"]));
-  await page.locator(".an__end[data-direction=from]").click();
-  await page.locator(".bind-form__bind").click();
-  const bound = page.locator(".an__bound-row");
-  await bound.first().waitFor({ timeout: 5000 });
-  const first = await bound.first().innerText();
-  check("a bound end is listed with its interface name and face, and offers both corrections",
-    first.includes("demo bolt-head bearing face") && first.includes("face 0") &&
-    first.includes("Flip direction") && first.includes("Correct this binding"), first);
-  check("an element with no earlier binding shows no history",
-    (await page.locator(".an__bound-history").count()) === 0);
-
-  await page.locator(".an__bound-flip").click();
-  await page.waitForFunction(() => [...document.querySelectorAll(".an__bound-row .an__bound-text")]
-    .some((t) => t.textContent.includes("demo bushing face against the plate")), null, { timeout: 5000 });
-  const rows = await page.locator(".an__bound-row .an__bound-text").allInnerTexts();
-  check("Flip direction leaves one standing binding, at the other end, same face",
-    rows.length === 1 && rows[0].includes("demo bushing face against the plate") &&
-    rows[0].includes("face 0"), JSON.stringify(rows));
-  // Since a_feature_is_bound_once_to_a_set_of_faces a flip binds the OTHER
-  // end's feature and takes the first binding back with a `retracted` event
-  // on its own feature (AA.planFeatureWrite), not a `supersedes` on this one.
-  // The bar's "Earlier bindings" lists only `superseded`, so a flip leaves it
-  // out; the retraction is in the log, not on this surface.
-  const earlier = await page.locator(".an__bound-earlier").allTextContents();
-  check("...and the end it was first written at is taken back, not listed as an earlier binding",
-    earlier.length === 0 && (await page.locator(".an__bound-history").count()) === 0,
-    JSON.stringify(earlier));
-  const surface = await page.locator("#detail").innerText();
-  check("no event id reaches the surface", !/annotate-\d+/.test(surface), surface);
-  await page.close();
-}
+// The correction pass that stood here drove the bind bar's Flip direction,
+// which left the page with the bar (2026-11-24; handoff what_the_bind_bar_
+// held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview). Flip is a
+// console verb (`flip`), pinned by apps/annotate/run_tests.cjs's correction
+// checks.
 
 // AN AGENT PROPOSES, A HUMAN RATIFIES (handoff an_agent_proposes_a_face_
 // binding_and_a_human_ratifies_it). The mock's identity projection gains ONE
@@ -1116,7 +1077,7 @@ async function proposalPass(browser, base, verb) {
       e.verdict === "bound" && e.ratifies === "proposal-0009-demo_edge_traced-from" &&
       e.direction === "from" && e.geometry_key.face_id === 0 && e.recorded_by === "annotate-app:jeff" &&
       /_accepted\.json$/.test(written.filename), JSON.stringify(written));
-    await page.waitForFunction(() => document.querySelector(".an__bound-flip"), null, { timeout: 5000 });
+    await page.waitForFunction(() => !document.querySelector(".an__proposal"), null, { timeout: 5000 });
     check("...the element now shows the binding and no proposal",
       (await page.locator(".an__proposal").count()) === 0 &&
       (await page.locator(".el-row__proposal").count()) === 0);

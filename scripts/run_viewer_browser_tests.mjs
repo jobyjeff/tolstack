@@ -11441,7 +11441,9 @@ async function testContextMenus(browser, label, topologies) {
     await until((w) => !!w.__embedTree, null, 120000);
     await page.waitForTimeout(3000);
   };
-  // The menu on screen: its items' acts and words, or null.
+  // The menu on screen: its items' acts and words, or null. Every menu read is
+  // kept for the retired-gestures check at the end.
+  const seenMenus = [];
   const menu = () => page.evaluate(() => {
     const m = document.getElementById("ctxmenu");
     if (!m || m.style.display === "none") return null;
@@ -11449,7 +11451,31 @@ async function testContextMenus(browser, label, topologies) {
     return { items: Array.from(m.querySelectorAll("button")).map((b) => ({ act: b.getAttribute("data-menu-act"),
       text: b.textContent })), box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
       focused: m.contains(document.activeElement) };
-  });
+  }).then((m) => { if (m) seenMenus.push(m); return m; });
+  // What the bind bar held and the page no longer offers (handoff what_the_
+  // bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview):
+  // Flip, owner-not-in-set and a binding's optional fields -- in the words and
+  // the controls they had. Read off an open form, and off the pane's own
+  // controls while it is open.
+  const RETIRED_WORDS = /\bflip|move to|owner|not in this set|composition|modifier|regime|\(optional\)/i;
+  const RETIRED_CONTROLS = ".an__bound-flip, .an__nis, #composition-input, #owner-part-input, #gdt-select, " +
+    "#regime-input";
+  const retiredSeen = [];
+  const lookForRetired = async (where) => {
+    const form = await page.evaluate(() => {
+      const f = document.querySelector("#navform");
+      return { text: f ? f.innerText : "", fields: f ? f.querySelectorAll("input, select, textarea").length : 0 };
+    });
+    const pane = await inPane((w, sel) => ({
+      controls: w.document.querySelectorAll(sel).length,
+      words: Array.from(w.document.querySelectorAll("button, summary, label")).map((n) => n.textContent).join(" | "),
+    }), RETIRED_CONTROLS);
+    if (RETIRED_WORDS.test(form.text) || form.fields) retiredSeen.push(where + ": the form " + JSON.stringify(form));
+    if (!pane || pane.controls || RETIRED_WORDS.test(pane.words)) {
+      retiredSeen.push(where + ": the pane " + JSON.stringify(pane));
+    }
+    return !!form.text;
+  };
   const rowMenu = async (sel) => {
     const box = await page.locator(sel).first().boundingBox().catch(() => null);
     if (!box) return null;
@@ -11506,6 +11532,7 @@ async function testContextMenus(browser, label, topologies) {
     push("[real] a right-click on a bound feature's row opens its menu -- Edit faces and Unbind, the form's words, " +
       "focused, beside the row -- and Edit faces opens the feature's form as its pencil does, writing nothing",
       rowOk && opened && (await formOpen()) && held.length > 0 && (await writes()) === before);
+    const lookedBound = await lookForRetired("a bound feature's form");
 
     // --- a face in the scene: in and out of the set -------------------------
     await until((w, s) => !!w.__scene.faceRecord(s, 784), MOUNT_SHA, 60000);
@@ -11684,6 +11711,7 @@ async function testContextMenus(browser, label, topologies) {
     }, STEP);
     await formReady(STEP);
     await until((w) => w.__embedTree.edit && w.__embedTree.edit.read, null, 120000);
+    const lookedProposed = await lookForRetired("a proposed feature's form");
     await page.locator("#navform [data-form-proposal]").first().click({ timeout: 10000 }).catch(() => {});
     await until((w) => w.__embedTree.edit && w.__embedTree.edit.lines.length > 0, null, 30000);
     await page.locator('#navform [data-form-act="ok"]').first().click({ timeout: 10000 }).catch(() => {});
@@ -11696,6 +11724,19 @@ async function testContextMenus(browser, label, topologies) {
       "ratifying the same proposal",
       acceptOffered && fromTree.length === 1 && fromTree[0].verdict === "bound" && !!fromTree[0].ratifies &&
       JSON.stringify(fromTree) === JSON.stringify(fromForm));
+
+    // --- what the bind bar held is not on the page ---------------------------
+    seenMenus.forEach((m, i) => {
+      const words = m.items.map((it) => it.text).join(" | ");
+      if (RETIRED_WORDS.test(words)) retiredSeen.push("menu " + i + ": " + words);
+    });
+    const kinds = new Set(seenMenus.map((m) => m.items.map((it) => it.act).join(",")));
+    console.log(`    retired gestures: ${seenMenus.length} menus (${kinds.size} kinds) and two forms read; ` +
+      `${retiredSeen.length ? JSON.stringify(retiredSeen) : "none offered"}`);
+    push("[real] no menu, no feature's form and no control in the pane offers Flip, owner-not-in-set or a " +
+      "binding's optional fields: every row and scene menu this suite opened, a bound feature's form and a " +
+      "proposed one's",
+      lookedBound && lookedProposed && seenMenus.length >= 8 && kinds.size >= 5 && retiredSeen.length === 0);
   } catch (err) {
     errors.push(String(err));
   } finally {

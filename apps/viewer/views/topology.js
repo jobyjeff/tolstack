@@ -2503,6 +2503,7 @@
       kinematicStudy: ctx.kinematicStudy || null,
       decimals: ctx.decimals,
       bandEdges: ctx.bandEdges || null,
+      identity: ctx.identity || null,
     };
   };
 
@@ -2807,6 +2808,9 @@
 
     if (record.citation) {
       root.appendChild(citation(record.citation, record.confidence, partLabel));
+      if (record.drawingWins) {
+        root.appendChild(VA.el("div", "detail__drawingwins", VA.DRAWING_WINS_TEXT));
+      }
       var provenance = VA.exportProvenance(record.citation, null);
       if (provenance) root.appendChild(exportBlock(provenance));
     } else if (record.uncited) {
@@ -2816,6 +2820,10 @@
     }
 
   }
+
+  // The Preview's one line for a dimension a drawing cites and a 3D binding
+  // also names (the record's `drawingWins`): which of the two the value is.
+  VA.DRAWING_WINS_TEXT = "Bound in 3D; the value is the drawing's.";
 
   // A preview-pane heading: the thing's own NAME, with its id on the
   // heading's hover title instead of printed beside it in a <code> chip

@@ -1,13 +1,13 @@
 ---
 type: feature
 priority: low
-status: triaged
+status: resolved
 area: annotate/form
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261122_editing_a_feature_opens_its_form_where_the_tree_was.md
 class: setting_without_surface
-resolution: triaged 2026-11-30: Jeff agreed to retire the optional fields from the page (0 uses in 116 events); staged
+resolution: resolved 2026-11-30 by handoff what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview: the five fields stay in the schema with no control; documented in docs/ANNOTATION_SURFACE.md, "What the page does not write"
 strategy: docs/strategy/BRIEF_20261125_what_the_retired_bind_bar_held_needs_a_home_or_a_retirement.md
 handoff: docs/sessions/HANDOFF_20261130_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md
 ---

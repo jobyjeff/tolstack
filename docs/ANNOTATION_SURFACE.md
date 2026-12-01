@@ -78,8 +78,10 @@ the loaded set is a **first-class result**, not a failure to record:
 
 **A binding is identity, not a value source** (decision 6, the precedence
 guard). Where a stack-side key already carries a real drawing citation, the
-drawing wins — `apps/annotate/` says so in plain words in the bar above its
-3D view, and nothing here ever supplies a dimension.
+drawing wins, and nothing here ever supplies a dimension. Since 2026-11-30 the
+viewer's Preview says so under the citation of a dimension that also has a
+binding at either end ("What the page does not write", below); the bar above
+the 3D view said it until that bar went (2026-11-24).
 
 ## The formats
 
@@ -884,6 +886,35 @@ the armed line's states ("adding a face…", "added face N", "not on …",
 "reading face …") and the feature body's own marks. Nothing in the tree
 writes. A joint row counts its ends ("n of 2").
 
+### What the page does not write (2026-11-30)
+
+Handoff `what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview`,
+from Jeff's answer to `docs/strategy/BRIEF_20261125_what_the_retired_bind_bar_held_needs_a_home_or_a_retirement.md`
+("ok I think. Orientation should be obvious from the normal vector"). Three
+things the bind bar and the feature body wrote have no control on either page,
+and none of them was in any of the 116 events of his log when they went. The
+schema, the fold and the writers keep all three, so a record that holds one
+still reads.
+
+| what | what it records | how it is still written |
+|---|---|---|
+| **Flip** | the binding moved to the other end of a dimension whose other end holds nothing: the same faces bound to the other end's feature, and the first taken back (`retracted`) | the pane's `flip <edge> <from\|to> [<topology>]` verb (`cmdFlip` in `apps/annotate/app.js`, through `AnnotateApp.exec`) |
+| **a binding's optional fields** | on a `bound` event: `composition_note`, `owner_part` / `owner_path`, `gdt_modifier`, `general_tol_regime` and `note` ("The model", above) | an event file that carries them (`tolerance_stack.feature_identity.FeatureIdentityEvent`, or `AA.buildBoundEvent`'s fields); a tick carries them over from the binding it supersedes (`AA.buildFeatureSetEvent`) |
+| **owner not in set** | `verdict: "owner_not_in_set"`: the element's part is not among the loaded parts, so no face here stands for it | an event file (`AA.buildOwnerNotInSetEvent`, or the Python constructor). On the page, a feature whose part has no 3D model has no ✎ and stays open, which says the same without a write |
+
+Which way a bound face points is the face's own: a fitted plane's normal is
+its area-weighted facet normal (`tolerance_stack/feature_geometry.py`'s
+`fit_plane`), and the mating ranking treats two opposite normals as parallel.
+Nothing reads the end a binding was written at (what Flip changed) to orient a
+face.
+
+**The drawing wins, on the Preview.** A dimension whose citation is a
+drawing's (`traced` or `inferred`) and that has a standing binding at either
+end reads one line under its citation in the viewer's Preview: "Bound in 3D;
+the value is the drawing's." (`VA.DRAWING_WINS_TEXT`, the record's
+`drawingWins` in `apps/viewer/element_record.js`, the ends read through
+`VA.boundEdgeIds`). It wears no chip, and no other surface says it.
+
 ### Picking a face — how it began (2026-10-29)
 
 Handoff `a_face_is_picked_the_way_cad_picks_it`, from Jeff trying to bind a
@@ -1096,6 +1127,8 @@ the surface has always allowed.
   bind form: pick the right face and/or interface, and the write replaces the
   armed binding). Both write one event carrying `supersedes`; fields recorded on
   the earlier binding (owner, modifier, regime, note) carry over.
+  > **2026-11-30:** neither control is on the page any more; Flip is the
+  > pane's `flip` verb ("What the page does not write", above).
 - **History is one disclosure**, "Earlier bindings (n)": date, interface and
   face. No event ids on the surface.
 - **Consumers fold the same way.** `scripts/fit_bound_features.py` reads the

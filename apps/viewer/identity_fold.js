@@ -536,6 +536,21 @@
     return out;
   };
 
+  // {edgeId: true} for every edge of `topology` with a standing binding at
+  // either end, read through the end view: what the Preview's "the drawing
+  // wins" line asks (VA.elementRecord's `drawingWins`). Null identity: {}.
+  VA.boundEdgeIds = function (identity, topology) {
+    var out = {};
+    if (!identity || !topology) return out;
+    var view = VA.endView(identity, topology) || {};
+    (view.stack_keys || []).forEach(function (row) {
+      var k = row.stack_key || {};
+      if (k.kind === "topology_edge" && k.topology_id === topology.id &&
+          (row.bindings || []).length) out[k.edge_id] = true;
+    });
+    return out;
+  };
+
   // Does the pane's posted record ({projection, eventIds}) replace the
   // page's? Only when it folds every event the page's record does: the pane
   // writes, so it is the fresher of the two -- but a pane reading other data

@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a dimension a drawing cites and a binding names says once, on the Preview, that the value is the drawing's -- at either end, and only with both",
+  "mutations": [
+    {
+      "contract": "A dimension a drawing cites and a binding names says, on the Preview, that the value is the drawing's.",
+      "issue": "docs/sessions/active/HANDOFF_20261130_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md",
+      "note": "Declared with the guard by handoff what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview (2026-11-30). The record still says drawingWins and the Preview draws nothing for it: the precedence fact back to having no surface, which is where the bind bar's retirement left it.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "        root.appendChild(VA.el(\"div\", \"detail__drawingwins\", VA.DRAWING_WINS_TEXT));\n",
+      "replace": ""
+    }
+  ]
+}

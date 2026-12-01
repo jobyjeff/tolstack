@@ -1,5 +1,7 @@
 # BRIEF 2026-11-25 — the bind bar and the feature body are gone: which of the gestures they held get a home, and which retire?
 
+> **CONSUMED 2026-11-30 — Jeff: "ok I think. Orientation should be obvious from the normal vector."** All three retire from the page and stay in the schema, the writers and the docs; "the drawing wins" is one line on the viewer's Preview. Implemented by `docs/sessions/HANDOFF_20261130_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md`; the policy and the table of what the page does not write are `docs/ANNOTATION_SURFACE.md`, "What the page does not write".
+
 > **Routing note.** Filed by the 2026-11-25 triage sweep as the class-scoped
 > proposal for `setting_without_surface`: three issues arrived in two days
 > (11-23, 11-24, 11-24), each asking the same question about a different

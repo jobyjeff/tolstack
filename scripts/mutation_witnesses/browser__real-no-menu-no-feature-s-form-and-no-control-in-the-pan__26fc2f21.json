@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the right-click menus (a row's, a face's: in and out of the set, Bind to, isolate and show, Esc, a right-drag, the tree's accept against the form's tick)",
+  "expect_red": "[real] no menu, no feature's form and no control in the pane offers Flip, owner-not-in-set or a binding's optional fields: every row and scene menu this suite opened, a bound feature's form and a proposed one's",
+  "mutations": [
+    {
+      "contract": "Flip, owner-not-in-set and a binding's optional fields have no control on the page.",
+      "issue": "docs/sessions/active/HANDOFF_20261130_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md",
+      "note": "Declared with the guard by handoff what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview (2026-11-30). A Flip button back in a bound feature's form, beside Unbind: the home issue ISSUE_20261123_flip_has_no_place_in_the_features_form offered and Jeff declined.",
+      "file": "apps/viewer/views/nav.js",
+      "find": "      foot.appendChild(un);\n",
+      "replace": "      foot.appendChild(un);\n      foot.appendChild(button(\"navform__flip\", \"Flip\", \"\", h.onUnbind, \"flip\"));\n"
+    }
+  ]
+}
