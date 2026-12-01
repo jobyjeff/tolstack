@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: viewer/nav
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_the_tree_sits_beside_the_3d_canvas_and_holds_still.md
@@ -39,3 +39,7 @@ during the 140 ms ease replaces that element; the tween goes on driving the deta
 one, and the new one is drawn at its full height until the close's `done()` repaints.
 In the pane's first ~10 s, when it redraws the column several times a second, a close
 can show as open-snap-closed. Patching rows in place (the fix shape above) fixes both.
+
+## Resolved 2026-11-25
+
+Fixed in 2bdb79a5 on handoff/a_write_from_the_form_or_the_menu_never_vanishes_without_a_word; see docs/sessions/lessons/LESSONS_20261125_a_write_from_the_form_or_the_menu_never_vanishes_without_a_word.md.
