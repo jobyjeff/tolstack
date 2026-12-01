@@ -5749,6 +5749,7 @@ check("a saved folder the browser never answers about: both apps' grant checks e
     vm.runInContext(fs.readFileSync(path.join(here, "..", "viewer", "storage", "fsa.js"), "utf8"), sandbox,
       { filename: "../viewer/storage/fsa.js" });
   }
+  const hadTimers = [sandbox.setTimeout, sandbox.clearTimeout];
   sandbox.setTimeout = setTimeout;
   sandbox.clearTimeout = clearTimeout;
   const never = () => new Promise(() => {});
@@ -5794,6 +5795,9 @@ check("a saved folder the browser never answers about: both apps' grant checks e
     assertEqual([looked, asked, AA.classifyBindFailure(failed)], [1, 1, AA.BIND_FAILURE_CLASSES[0]]);
   } finally {
     waits.forEach((w, i) => Object.assign(w, kept[i]));
+    // The sandbox had no timers before this check; later checks keep that.
+    if (hadTimers[0] === undefined) delete sandbox.setTimeout; else sandbox.setTimeout = hadTimers[0];
+    if (hadTimers[1] === undefined) delete sandbox.clearTimeout; else sandbox.clearTimeout = hadTimers[1];
   }
 });
 

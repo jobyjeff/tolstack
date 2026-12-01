@@ -829,8 +829,10 @@ export const DECLARED_GUARDS = {
   // about_the_folder): +8 -- two new suites: a saved folder the browser never
   // answers about (a premise, the pane drawing, a tick both ways) and the grid's
   // handle in every view (three). Every new check carries a spec but the first
-  // suite's `SKIPPED` push.
-  browser: { declared: 781, enrollable: 754, names: "64aed7fe5178" },
+  // suite's `SKIPPED` push. Review round 1: +3 -- a saved folder the browser
+  // answers about at once (a premise, the inbox replacing the served log, both
+  // with specs, and its `SKIPPED` push).
+  browser: { declared: 784, enrollable: 757, names: "21b1de982857" },
 };
 
 

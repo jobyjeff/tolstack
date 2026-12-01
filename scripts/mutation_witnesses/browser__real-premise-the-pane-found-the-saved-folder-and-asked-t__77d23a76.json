@@ -8,8 +8,8 @@
       "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
       "note": "Drops the look: the check's premise -- an asked, unanswered handle -- is gone.",
       "file": "apps/annotate/app.js",
-      "find": "    if (writer) writer.init().catch(() => null).then(() => renderPaneStatus());",
-      "replace": "    void writer;"
+      "find": "      writer.init().catch(() => null).then((answered) => {",
+      "replace": "      Promise.resolve(null).then((answered) => {"
     }
   ]
 }
