@@ -64,3 +64,18 @@ end-stop workbook's B26 (±0.015, untraced, via
 times the workbook's. The clocking holes' own frame is Ø0.03 — the workbook's
 total width — which may be where B26 came from. That comparison is for Jeff's
 review page; nothing here reconciles it.
+
+## Addendum 2026-12-01 (handoff the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs)
+
+Settled on the meshes: datum A is face 250 of `asm217755_215071_001`, the
+ring's end face at 10.46 along the bore's axis, which faces blade root face
+1079 at 10.49 (0.025 apart, about the .03 Jeff recalls). The identification
+above (A = face 296, "runs through the lug") was the wrong one: face 296 is
+at -9.08 and faces away from the root. v2 now cites the sheet's three frames
+from the blade root bore (datum B): ⊥ Ø0.05 A on `pitch_arm_bore_to_datum_a`,
+⌖ Ø0.03Ⓛ A B on `pitch_arm_bore_to_clocking_holes`, and ⌖ Ø0.13Ⓛ A B C at
+the 50.00 basic on `pitch_arm_bore_to_link_bore`, which the blade-pitch
+study's arm contributor now reads in place of the workbook's B26. Of the two
+edges in the title, `pitch_arm_bore_to_clamp_face` is `pitch_arm_bore_to_datum_a`
+now, and `pitch_arm_radius` is not in v2: face A and the shoulder are two faces
+across a gap, and a shared v1 id keeps its ends.

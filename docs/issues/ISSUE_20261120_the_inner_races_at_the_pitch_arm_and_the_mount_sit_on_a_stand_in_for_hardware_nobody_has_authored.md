@@ -46,3 +46,16 @@ Recommendation: a strategy session puts questions 3 and 4 to Jeff together
 with link 5's bolt stack. The answer is most likely the same stack shape at
 the arm and the mount (bushing, race, washer, bolt), and one follow-on
 handoff can author all four ends alike.
+
+## Addendum 2026-12-01 (handoff the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs)
+
+The pitch arm end is authored: the stand-in `pitch_link_lower_inner_race_on_pitch_arm`
+is gone from v2. The race's bore sits on the NAS8703DU8 bolt
+(`pitch_link_lower_inner_race_on_bolt`), the bolt in the arm's link bore and
+its flat head in the arm's countersink, and the race's two faces on the two
+tabs' inner faces. The bolt is listed in the STEP's pitch arm fastener
+collector (prd-e-03908255, instance P1-215071-001.1, its instance named
+NAS1581C3T8.1) and has no mesh. The mount end's stand-in
+(`tan_link_lower_inner_race_on_mount`) stays, as that handoff left it. What
+is left at the arm is in
+`docs/issues/ISSUE_20261201_the_pitch_arm_stack_leaves_five_questions_for_jeff.md`.
