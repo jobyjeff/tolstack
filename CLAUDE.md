@@ -188,8 +188,12 @@ Know these before you write code; each has a test standing on it.
   **in the main checkout**, and **who runs which is this table** (dispatch's
   rule — a tactical branch runs a merge-only tier only for what it added or
   changed — applied to this repo; both runners print a timing table and write
-  their own suite-time ledger row, each carrying the `sha` and `tree` it ran on,
-  and an `--only` run's row is tier `partial`):
+  their own suite-time ledger row for a whole run too (the witness gate's is
+  `merge`, never recorded by hand with the shell's wall time), each carrying the
+  `sha` and `tree` the run *started* on (`moved_to` if `HEAD` moved) and
+  `slot_wait_s` beside a `seconds` that is the run alone; an `--only` run's row,
+  and the row of a run that died before its end (the runner prints why, naming
+  the suites it never reached), is tier `partial`):
 
   | Who | Runs |
   |---|---|

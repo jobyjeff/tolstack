@@ -50,7 +50,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join, extname, normalize, sep } from "node:path";
-import { takeTheBrowserSlot, launchBrowser, slotWaitMs, appendLedgerRow } from "./browser_runner.mjs";
+import { takeTheBrowserSlot, launchBrowser, slotWaitMs, appendLedgerRow, beginRun, noteEndReason } from "./browser_runner.mjs";
 import { CLOCK } from "./virtual_clock.mjs";
 import { ranNotDeclared } from "./guard_enumeration.mjs";
 
@@ -339,7 +339,7 @@ const RAN_NAMES = [];
 // TOLSTACK_NO_LEDGER so a mutation per `--only` never touches it. That row IS
 // the record of the run -- do not also `suite-time record` this command.
 
-async function reportTimings(timings, runSeconds) {
+async function reportTimings(timings, runSeconds, run) {
   const rows = [...timings].sort((a, b) => b.seconds - a.seconds);
   const checks = rows.reduce((n, r) => n + r.checks, 0);
   console.log(`\nTIMING -- ${rows.length} suites, slowest first (slot wait ` +
@@ -349,14 +349,17 @@ async function reportTimings(timings, runSeconds) {
   }
   console.log(`  ${runSeconds.toFixed(1).padStart(7)}s ${String(checks).padStart(4)} checks  TOTAL running`);
   try {
-    const seconds = runSeconds + SLOT_WAIT_S;
+    // `seconds` is the run alone: the budget is judged on it, and the time spent
+    // queued for the slot sits beside it as `slot_wait_s`. The row names the tree the
+    // run STARTED on (`run.identity`), `moved_to` the HEAD it ended on if that moved.
+    const seconds = runSeconds;
     const base = { slot_wait_s: Math.round(SLOT_WAIT_S), checks };
     // A filtered run is a partial row, its own tier name so dispatch's report
     // (which reads default|merge|sweep) never counts it as a whole run.
     appendLedgerRow(ONLY !== null
-      ? { tier: "partial", seconds, command: `node scripts/run_viewer_browser_tests.mjs --only ${JSON.stringify(ONLY)}`,
+      ? { identity: run.identity, tier: "partial", seconds, command: `node scripts/run_viewer_browser_tests.mjs --only ${JSON.stringify(ONLY)}`,
           extra: { ...base, scope: "browser", only: ONLY, suite_count: rows.length } }
-      : { tier: "merge", seconds, command: "node scripts/run_viewer_browser_tests.mjs",
+      : { identity: run.identity, tier: "merge", seconds, command: "node scripts/run_viewer_browser_tests.mjs",
           extra: { ...base, suites: rows.map((r) => ({ suite: r.suite, checks: r.checks,
             seconds: Math.round(r.seconds * 10) / 10 })) } });
   } catch (err) {
@@ -15660,12 +15663,23 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
     const results = [];
     const timings = [];
     const runStarted = Date.now();
+    // From here any way out of the process that is not the normal end says why, and
+    // writes a `partial` row for the suites that ran (scripts/browser_runner.mjs).
+    const run = beginRun({
+      command: ONLY !== null
+        ? `node scripts/run_viewer_browser_tests.mjs --only ${JSON.stringify(ONLY)}`
+        : "node scripts/run_viewer_browser_tests.mjs",
+      planned: chosen.map(([suiteLabel]) => suiteLabel), slotWaitS: SLOT_WAIT_S,
+      extra: { scope: "browser", ...(ONLY !== null ? { only: ONLY } : {}) } });
     for (const [label, runSuiteFn] of chosen) {
       const suiteStarted = Date.now();
       const checksBefore = RAN_NAMES.length;
+      run.enter(label);
       const result = await runSuiteFn(label);
       timings.push({ suite: label, checks: RAN_NAMES.length - checksBefore,
         seconds: (Date.now() - suiteStarted) / 1000 });
+      run.leave({ suite: label, checks: timings[timings.length - 1].checks,
+        seconds: Math.round(timings[timings.length - 1].seconds * 10) / 10 });
       if (!result || result.label !== label) {
         console.log(`    dispatched as ${JSON.stringify(label)}, reported ` +
           `itself as ${JSON.stringify(result && result.label)}`);
@@ -15702,7 +15716,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         `(no data under ${DATA_REPO}):` + skipped.map((n) => `\n  ${n}`).join(""));
     }
 
-    await reportTimings(timings, (Date.now() - runStarted) / 1000);
+    run.finish();
+    await reportTimings(timings, (Date.now() - runStarted) / 1000, run);
 
     const failed = results.filter((r) => !r.ok);
     console.log(`\n${results.length - failed.length}/${results.length} browser ` +
@@ -15712,6 +15727,7 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
       process.exitCode = 1;
     }
   } catch (err) {
+    noteEndReason(`an error outside any suite's own catch: ${(err && err.message) || err}`);
     console.error("viewer browser test runner failed to launch:\n" + (err.stack || err));
     process.exitCode = 1;
   } finally {
