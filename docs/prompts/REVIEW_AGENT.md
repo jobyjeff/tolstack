@@ -6474,6 +6474,20 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       state's label (`binding_state.js`). It is green only while no such event
       exists. If it reds after an agent writes one, narrow the list, because
       the page has not regressed.
+- [ ] **A lesson's whole-set sentence ("all four landed", "reads no
+      `direction`", "the rest of that file is stale the same way").** Twice on
+      2026-12-01 a review had to add correction blockquotes for one. Three of
+      four sheets landed, because Jeff waived the hub's
+      (`the_walk_reads_the_v2_grid_and_the_pane_on_the_merged_page`).
+      `scripts/fit_bound_features.py` copies `direction` through at `:369`, and
+      `.bind-form__bind` had already left `run_browser_check.mjs`
+      (`what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview`).
+      For each "all / none / every / the rest" claim in the lesson, or in a doc
+      the diff touches, re-derive it from the tree with one grep or count before
+      you accept it.
+      (`REVIEW_20261201_the_walk_reads_the_v2_grid_and_the_pane_on_the_merged_page.md`,
+      `REVIEW_20261201_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md`;
+      promoted by the 2026-12-01 triage sweep.)
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
