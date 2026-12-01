@@ -292,3 +292,13 @@ own 643.23 s), budget 600 s, `suite-time record` said `OVER BUDGET by 0m43s`.
 earlier run on this branch the same afternoon took 606 s. That run overlapped
 a mutation-witness batch holding the browser slot, and so did this one; the
 box was shared. No `--durations` on this run.
+
+## Measurement 2026-12-01 -- triage batch merge (candidate 306607a3)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
+batch-merge candidate worktree with declared inputs bridged and projections
+rebuilt, single process: **618 s** (pytest's own 616.69 s), budget 600 s,
+`suite-time record` said `OVER BUDGET by 0m18s`. 2721 passed, 1 skipped, 4
+deselected. `node apps/annotate/run_tests.cjs` ran beside it for 60 s of that
+window; the box was shared with other sweep workers. No `--durations` on this
+run.
