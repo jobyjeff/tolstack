@@ -11887,11 +11887,15 @@ async function testUnansweredFolderCheck(browser, label, topologies) {
     // The first edge end whose form opens: one face in or out of its set,
     // then the tick. What the tick answered, the line under it, how long.
     const press = () => pane.evaluate(async (ends) => {
+      // Every verb bounded, so a pane that never loaded fails the check
+      // below instead of holding the run.
       const send = (command) => new Promise((resolve) => {
         const id = "unanswered-" + Math.random();
+        const timer = setTimeout(() => resolve({ ok: null, hung: true }), 30000);
         const heard = (ev) => {
           if (!ev.data || ev.data.type !== "annotate:result" || ev.data.id !== id) return;
           window.removeEventListener("message", heard);
+          clearTimeout(timer);
           resolve(ev.data);
         };
         window.addEventListener("message", heard);
@@ -11900,14 +11904,13 @@ async function testUnansweredFolderCheck(browser, label, topologies) {
       for (const [topologyId, edgeId] of ends) {
         for (const end of window.AnnotateApp.DIRECTIONS) {
           const armed = await send(["arm", edgeId, end, topologyId]);
+          if (armed.hung) return { ok: null, hung: true, ms: 0, text: "" };
           const edit = armed.ok ? (await send(["edit", "state"])).result : null;
           if (!edit) continue;
           const click = await send(["edit", "click", "0"]);
           if (!click.ok) { await send(["arm", "off"]); continue; }
           const started = performance.now();
-          // Bounded here, so a tick that hangs fails this check, not the run.
-          const tick = await Promise.race([send(["edit", "ok"]),
-            new Promise((r) => setTimeout(() => r({ ok: null, hung: true }), 30000))]);
+          const tick = await send(["edit", "ok"]);
           const ms = Math.round(performance.now() - started);
           const notice = document.querySelector("#notice-text");
           const seen = { ok: tick.ok, ms, text: notice.textContent.trim() };
