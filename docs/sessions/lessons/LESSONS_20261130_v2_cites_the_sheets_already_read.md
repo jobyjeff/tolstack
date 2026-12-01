@@ -123,21 +123,74 @@ waits on NAS6304U10D's sheet, which is unread.
 
 ## Deliverable 5: the study
 
-STUDY_NUMBERS_PLACEHOLDER
+**No term moved.** From the kinematic builder's own output, after the rebuild
+from `91c42cad`:
+
+| v2 stop | the pitch arm lesson's figures | this build |
+|---|---|---|
+| −7: nominal / worst / RSS | −6.992 / ±2.434 / ±1.039 deg | −6.992 / ±2.434 / ±1.039 deg |
+| −7, S461-261 reach | margin −0.442, marginal | margin −0.442, marginal |
+| +72: nominal / worst / RSS | 72.001 / ±0.861 / ±0.299 deg | 72.001 / ±0.861 / ±0.299 deg |
+| +72, S461-261 reach | margin +1.140, pass | margin +1.140, pass |
+
+v1 prints its own four lines unchanged (−6.992 ±2.355/±1.034, 72.001
+±0.784/±0.283). The handoff's 11-23 figures (±2.355, ±0.784) are v1's and
+v2's before the pitch arm's ⌖ Ø0.13Ⓛ moved v2's arm term.
+
+None of the 17 lands on a term the study folds:
+- **`tan_link_mount_height`**, the mount's z contributor, reads
+  `dimension_ref` `tan_link_mount_overall_height` (215198-A's 79.00 ±0.10). Its
+  own edge now carries DETAIL B's ±0.1. That is the same half-width, so
+  re-pointing it would move nothing.
+- **`tan_link_mount_sealed_bushing_wall`** is a route row with no term. Its
+  edge now has ±0.015. Making the row a term is a change to the term set.
+- **`pitch_link_race_bores`** (106.0 ±0.075) sits beside the study's
+  `pitch_link_length`, which keeps v1's band at the sphere centres. This is the
+  open "band one of the two" question.
+
+The study file is not in this handoff's scope, so all three went as an
+addendum on
+`ISSUE_20261123_the_v2_blade_pitch_study_leaves_out_edges_that_need_a_ruling_before_they_carry_values.md`.
+The study still has 34 gap rows at each stop.
 
 ## Counts
 
 v2 dimensions with a value: **27 of 88 → 44 of 88**. The handoff's "24 of
 76" was measured on the 11-30 trunk, before the sealed bushing and the pitch
 arm added edges. Confidence on v2's valued dimensions, from the projection:
-COUNTS_PLACEHOLDER
+10 inferred, 33 traced, 1 untraced (the 17 added 6 inferred and 11 traced).
+The open v2 dimensions, by where their drawing stands: 19 read, 2 under
+another dash, 0 unread, 23 with no drawing.
 
 ## Jeff's binding log
 
 `data/inbox/feature-identity/` (main checkout): 116 files before, and the
 sha256 of `sha256sum * | sha256sum` was
 `e3e9fd53dce27e63e19ece7e8084e064047b118d2f8cd8b4e1309310d358808d`.
-LOG_AFTER_PLACEHOLDER
+After both rebuilds: still 116 files, with the same hash. Nothing was
+written there. `fits.json` is identical before and after, entry by entry,
+apart from its provenance stamp.
+
+## The page, looked at
+
+The probe is `tests/debug_v2_sheets_in_hand_20261201.mjs`. It ran against the
+main checkout's projection, rebuilt from `91c42cad`, at 1536 and 3840 wide.
+The shots are in `shots/v2_cites_the_sheets_already_read/`.
+
+- **All 17 valued rows** show their numbers at both widths (`0 −0.1 0.1`,
+  `106 105.925 106.075`, `1.58 1.33 1.83`, and so on). Each opens to a resolved
+  crop in the Preview (`row_*_<edge>.png`): one per sheet, read against its
+  transcription. The flange thickness's chip reads "traced · note".
+- **The open rows** read "drawing read", or "other dash read" for the hub,
+  where the value would be. Each one's Preview prints its `Open. …` note
+  (`row_*_piston_body_id_datum_to_fasteners.png`, `row_*_hub_blade_axis_offset.png`).
+- **What no check asked about.** At 1536 the grid panel shows the names
+  and has to be scrolled sideways for the values (`grid_1536_*.png`); at 3840
+  the names, the numbers and the crop all fit (`row_3840_hub_*.png`). The
+  hub's rows read "214373-003 (different dash number)" in the Preview, so the
+  page names the dash it matched by run, not 212966-006. Both are as before.
+  An open row's chips include "DERIVED — the quantity a study computes", as
+  every valueless v2 dimension's do.
 
 ## Gotchas
 
@@ -163,4 +216,11 @@ Nothing. The worktree was clean at `5c3dfaed`, and the main checkout's
 
 ## The run record
 
-RUN_RECORD_PLACEHOLDER
+| what | where | result |
+|---|---|---|
+| projections: the eight builder steps (`data/scratch/v2cs1201/build.sh`) from this worktree, `--data-root C:/workspace/tolstack/data` | main checkout `data/` | every step exit 0, twice. The first from `d082fa88`, with the topology and crops; the second from `91c42cad`, the final code. Every stamp reads `91c42cad`. Kinematic 2 of 2 built |
+| default pytest (`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`) | worktree, at `87788496` | **2716 passed, 1 failed, 1 skipped, 4 deselected**; 519 s, inside budget, ledger row recorded. The failure is `test_viewer_js_suite_is_green`, the known worktree red (no projection here); the tier below ran instead. The skip is `test_fit_bound_features.py:433`, the re-extraction not installed. The first run, at `d082fa88`, also caught `test_every_established_export_lists_exactly_the_runs_the_log_records_for_its_sha` (fixed by `scripts/sync_export_runs.py`), and a read-off pin that read the topology mid-edit |
+| `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` | worktree, against the `91c42cad` projection | 618/618 |
+| `node apps/annotate/run_tests.cjs` | worktree | 331/331 |
+| browser runner, witness runner | — | not run: no browser suite and no witness spec added or changed. The probe is a hand-run `tests/debug_*` script |
+| binding log | `C:\workspace	olstack\data\inboxeature-identity\` | 116 files, `e3e9fd53…808d`, before and after |
