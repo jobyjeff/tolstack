@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: annotate/form
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_right_click_offers_what_the_form_does_and_the_bar_over_the_canvas_only_plays.md
@@ -28,3 +28,7 @@ nothing but keeps the edit, and the pose comes back to as-modelled at the tick;
 (c) the form says the set was dropped. (a) is the smallest and matches "a
 binding is identity, recorded against geometry sitting in the pose the model
 was built in".
+
+## Resolved 2026-11-25
+
+Fixed in 2bdb79a5 on handoff/a_write_from_the_form_or_the_menu_never_vanishes_without_a_word; see docs/sessions/lessons/LESSONS_20261125_a_write_from_the_form_or_the_menu_never_vanishes_without_a_word.md.

@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: annotate/form
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_editing_a_feature_opens_its_form_where_the_tree_was.md
@@ -36,3 +36,7 @@ Fix shape: build each further answer from the event before it, as a
 correction (`AA.buildCorrectionEvent(prev, more)`) or by copying the carried
 fields. Add an annotate fast check that round-trips a noted binding through a
 two-proposal tick.
+
+## Resolved 2026-11-25
+
+Fixed in 2bdb79a5 on handoff/a_write_from_the_form_or_the_menu_never_vanishes_without_a_word; see docs/sessions/lessons/LESSONS_20261125_a_write_from_the_form_or_the_menu_never_vanishes_without_a_word.md.

@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the right-click menus (a row's, a face's: in and out of the set, Bind to, isolate and show, Esc, a right-drag, the tree's accept against the form's tick)",
+  "expect_red": "[real] an Unbind from the row that the pane refuses is not silent: the form it ran through stays open with \"not written\" and the reason on screen, the Unbind marked failed and the tick not, nothing written",
+  "mutations": [
+    {
+      "contract": "A row menu's Unbind that the pane refuses is answered where the reader is.",
+      "issue": "docs/issues/ISSUE_20261124_unbind_from_a_rows_menu_fails_without_a_word.md",
+      "note": "Posts the unbind with no id again, as the menu did before: a refusal is heard by nothing and no form opens.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "      openFeatureForm(item.fid, { unbind: true });",
+      "replace": "      var at = VA.featureFormEnd(model, item.fid);\n      if (at) postToPane([\"unbind\", at.edgeId, at.end, state.topologyId]);"
+    }
+  ]
+}

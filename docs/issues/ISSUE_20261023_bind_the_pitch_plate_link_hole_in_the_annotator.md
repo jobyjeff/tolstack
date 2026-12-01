@@ -5,12 +5,14 @@ status: open
 area: topologies/kinematic
 reporter: agent
 needs: jeff
-ask: Bind the pitch plate's link hole in the annotator on the machined plate (215735-001, asm217755_215735_001)
+ask: When you next bind: take the suggested 2 faces (r 3.975) on 215735-001's pitch-link flanged bushing bore
 found_by: docs/sessions/HANDOFF_20261022_the_pitch_plate_link_hole_states_its_axis.md
 todo: 20261027T170625_swz3mn
 ---
 
 # Bind the pitch plate's link hole in the annotator so its bore axis can be fitted
+
+> **Burndown #6, 2026-11-30 (strategy).** Reworded for v2. The v1 feature this named is gone (the lug is a bolt stack since 11-20); the v2 target is `pitch_plate_link_flanged_bushing_bore`. No v2 event binds it. The stake is at most 0.0053 deg and changes no verdict.
 
 The kinematic study's contributor `pitch_plate_attach_height` still folds 215735-A's
 `5X ⌀7.950 … ⌖⌀0.2 A B C` as a one-axis band on `pitch_link.point_a[2]`. The SOP

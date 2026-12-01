@@ -518,8 +518,9 @@ export const DECLARED_GUARDS = {
   // right-click's message is one new check with its spec. (Comment added by the review.)
   // 2026-11-30 (the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_
   // about_the_folder): +1 -- a saved folder the browser never answers about. It
-  // carries a spec.
-  annotate: { declared: 330, enrollable: 330, names: "50e8701682c4" },
+  // carries a spec. Integration's 330 (a_write_from_the_form_or_the_menu_never_
+  // vanishes_without_a_word, +1) plus this one, re-measured at the review merge.
+  annotate: { declared: 331, enrollable: 331, names: "0bcb4f1de49a" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the
@@ -832,7 +833,9 @@ export const DECLARED_GUARDS = {
   // suite's `SKIPPED` push. Review round 1: +3 -- a saved folder the browser
   // answers about at once (a premise, the inbox replacing the served log, both
   // with specs, and its `SKIPPED` push).
-  browser: { declared: 784, enrollable: 757, names: "21b1de982857" },
+  // Integration's 777/750 (a_write_from_the_form_or_the_menu_never_vanishes_without_a_word,
+  // +4) plus these 11, re-measured at the review merge.
+  browser: { declared: 788, enrollable: 761, names: "0e338b18385b" },
 };
 
 

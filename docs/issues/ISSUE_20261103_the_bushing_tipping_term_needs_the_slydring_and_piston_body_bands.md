@@ -1,16 +1,18 @@
 ---
 type: chore
 priority: med
-status: open
+status: triaged
 area: specs/acquisition
 reporter: agent
-needs: jeff
-ask: Drop the Trelleborg Slydring GR04WB328AT11 datasheet and drawing 214700-002 into the tolstack inbox
 found_by: docs/sessions/HANDOFF_20261103_the_slide_joint_is_the_mounts_bushings_against_the_piston_body.md
 todo: 20261104T184024_w6ayv7
+handoff: docs/sessions/HANDOFF_20261130_the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets.md
+resolution: triaged 2026-11-30 (burndown #6): all three documents it asked Jeff for are on disk; staged behind the 11-30 chain
 ---
 
 # The gas-spring bushing tipping term needs the Slydring's ID band and the piston body's OD band
+
+> **Burndown #6, 2026-11-30 (strategy).** The ask is withdrawn: 214700-002-A and 213668-002 are read, and the Slydring catalogue has been in `data/inbox/specs/trelleborg_aerospace_gb_en.pdf` since 09-04. Staged.
 
 "Gas-spring bushing tipping" is unmodelled in three studies: the end-stop
 studies (`study_pitch_system_end_stop_minus7/plus72.json`) and the kinematic

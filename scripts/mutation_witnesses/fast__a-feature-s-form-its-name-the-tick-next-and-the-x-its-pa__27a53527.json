@@ -26,6 +26,14 @@
       "file": "apps/viewer/views/nav.js",
       "find": "        if (other !== fid && out.indexOf(other) === -1 && model.feature(other)) out.push(other);",
       "replace": "        if (out.indexOf(other) === -1 && model.feature(other)) out.push(other);"
+    },
+    {
+      "contract": "Next goes to the next unbound feature after this one in the part's order and has an end.",
+      "issue": "docs/issues/ISSUE_20261124_next_in_a_features_form_cycles_between_features_that_offer_nothing.md",
+      "note": "Wraps back to the part's top again, so Next alternates between the unbound features that offer nothing and never ends.",
+      "file": "apps/viewer/views/nav.js",
+      "find": "    var order = list.slice(list.indexOf(fid) + 1);",
+      "replace": "    var at = list.indexOf(fid);\n    var order = list.slice(at + 1).concat(list.slice(0, Math.max(at, 0)));"
     }
   ]
 }

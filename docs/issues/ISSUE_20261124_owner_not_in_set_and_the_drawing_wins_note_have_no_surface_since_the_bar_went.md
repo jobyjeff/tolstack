@@ -7,11 +7,14 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261122_right_click_offers_what_the_form_does_and_the_bar_over_the_canvas_only_plays.md
 class: setting_without_surface
-resolution: deferred 2026-11-25 (triage) -- med beyond BUDGET=3 | triaged 2026-11-25 (triage, class escalation) -- three arrivals of setting_without_surface in two days; one brief decides all three
+resolution: triaged 2026-11-30: Jeff agreed -- owner-not-in-set leaves the page, "the drawing wins" shows on the Preview; staged
 strategy: docs/strategy/BRIEF_20261125_what_the_retired_bind_bar_held_needs_a_home_or_a_retirement.md
+handoff: docs/sessions/HANDOFF_20261130_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md
 ---
 
 # Owner-not-in-set and the "drawing wins" note have no surface since the bar went
+
+> **Burndown #6, 2026-11-30 (strategy).** Jeff agreed (2026-11-30): owner-not-in-set leaves the page; "the drawing wins" shows on the Preview.
 
 Handoff `right_click_offers_what_the_form_does_and_the_bar_over_the_canvas_only_plays`
 (2026-11-24) made the bar over the 3D canvas hold the play controls alone. Two

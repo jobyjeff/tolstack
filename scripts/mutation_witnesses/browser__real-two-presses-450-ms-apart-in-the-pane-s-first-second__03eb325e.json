@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the tree holds still (open, close, select, a write, a pane update, a scene pick, the pane closed and reopened)",
+  "expect_red": "[real] two presses 450 ms apart in the pane's first seconds, each held while the pane redraws the column, both land: the part opens, then closes",
+  "mutations": [
+    {
+      "contract": "A redraw of the structure tree waits while a button is down over it, so the release lands on the element the press began on.",
+      "issue": "docs/issues/ISSUE_20261123_a_tree_rebuild_between_a_press_and_its_release_drops_the_click.md",
+      "note": "Redraws under a held button again, replacing the pressed row with a new one the release lands on.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "    if (navHeld()) { navRepaintPending = true; return; }",
+      "replace": "    if (false) { navRepaintPending = true; return; }"
+    }
+  ]
+}

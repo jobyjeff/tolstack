@@ -1163,13 +1163,14 @@
     var first = AA.buildFeatureSetEvent(standing, fields);
     if (answers.length) first.ratifies = answers[0].event_id;
     out.push(first);
+    // Each further answer is a correction of the event before it, so the note,
+    // modifier, owner and regime the binding recorded stand on the last one.
     answers.slice(1).forEach(function (p, i) {
       var more = at(f.eventId + "-ratifies-" + (i + 2));
       more.featureKey = a.featureKey;
       more.geometryKeys = faces;
-      more.supersedes = out[out.length - 1].event_id;
       more.ratifies = p.event_id;
-      out.push(AA.buildBoundEvent(more));
+      out.push(AA.buildCorrectionEvent(out[out.length - 1], more));
     });
     return out;
   };
