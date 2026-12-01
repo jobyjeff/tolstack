@@ -531,9 +531,10 @@
     },
     {
       "id": "tan_link_mount_215175_002",
-      "name": "215175-002 tangential link mount",
-      "drawing": "215175-002",
-      "note": "The same id topology_pitch_system.json declares, reused. Read the alias table's row for it before assuming which hand is on screen: 217755-001 A.1's parts list carries BOTH dash numbers -- find 41, 215175-001 '...CW', qty 1, and find 73, 215175-002 '...CCW', qty '-' -- so the CW assembly every installed mesh came from contains the -001."
+      "name": "215175-001 tangential link mount",
+      "drawing": "215175-001",
+      "naming_note": "The id predates the correction and names the CCW hand, -002; this model is the CW propeller, whose mount is 215175-001.",
+      "note": "The same id topology_pitch_system.json declares, reused. 217755-001 A.1's parts list carries both hands -- find 41, 215175-001 '...CW', qty 1, and find 73, 215175-002 '...CCW', qty '-' -- so the CW assembly every installed mesh came from contains the -001."
     },
     {
       "id": "tan_link_212956_005",

@@ -104,8 +104,9 @@
     },
     {
       "id": "tan_link_mount_215175_002",
-      "name": "215175-002 tangential link mount",
-      "drawing": "215175-002"
+      "name": "215175-001 tangential link mount",
+      "drawing": "215175-001",
+      "naming_note": "The id predates the correction and names the CCW hand, -002; this model is the CW propeller, whose mount is 215175-001."
     },
     {
       "id": "gas_spring_mount_213668_002",
@@ -431,7 +432,7 @@
         "part": "tan_link_mount_215175_002",
         "surface": "cylindrical"
       },
-      "note": "The bore at the top of the tangential link mount the gas-spring mount's locating boss sits in. On the 215175-001 mesh (`asm217755_215175_001`, the alias row's other hand): faces 687 and 909, two halves of one bore, diameter 220.421, z 125.98 to 133.14, coaxial with the boss. Named for the part it receives, as the pitch plate's pitch link bore is. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
+      "note": "The bore at the top of the tangential link mount the gas-spring mount's locating boss sits in. On the 215175-001 mesh (`asm217755_215175_001`): faces 687 and 909, two halves of one bore, diameter 220.421, z 125.98 to 133.14, coaxial with the boss. Named for the part it receives, as the pitch plate's pitch link bore is. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
     },
     {
       "id": "gas_spring_mount_fastener_clocking",
@@ -442,7 +443,7 @@
       ],
       "kind": "mating_surface",
       "interface": "fastener_pattern",
-      "note": "The ring of fasteners through the gas-spring mount's flange into the tangential link mount, fixing its rotation about the boss. One node on both parts, as `tan_link_mount_fastener_clocking`. On the 213668 mesh (`machined_213668`): 10 holes diameter 5.000 on a 240.000 circle through the flange (z 134.4 to 137.6), faces 303 to 312 and 800 to 809. On the 215175-001 mesh (`asm217755_215175_001`, the alias row's other hand): 10 holes diameter 5.000 on a 240.000 circle under the seat (z 130.6 to 133.6), faces 72, 73, 161, 162, 169, 170, 175, 176, 179, 180, 1123, 1124, 1126, 1127, 1129 to 1132, 1351, 1352, with 6.693, 6.299 and 3.307 rings below them on the same centres. The two rings' centres are at the same ten angles (29.2, 44.2, 100.1, 115.1, 172.5, 187.5, 244.9, 259.9, 315.8, 330.8 degrees), the hub joint's angles too. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
+      "note": "The ring of fasteners through the gas-spring mount's flange into the tangential link mount, fixing its rotation about the boss. One node on both parts, as `tan_link_mount_fastener_clocking`. On the 213668 mesh (`machined_213668`): 10 holes diameter 5.000 on a 240.000 circle through the flange (z 134.4 to 137.6), faces 303 to 312 and 800 to 809. On the 215175-001 mesh (`asm217755_215175_001`): 10 holes diameter 5.000 on a 240.000 circle under the seat (z 130.6 to 133.6), faces 72, 73, 161, 162, 169, 170, 175, 176, 179, 180, 1123, 1124, 1126, 1127, 1129 to 1132, 1351, 1352, with 6.693, 6.299 and 3.307 rings below them on the same centres. The two rings' centres are at the same ten angles (29.2, 44.2, 100.1, 115.1, 172.5, 187.5, 244.9, 259.9, 315.8, 330.8 degrees), the hub joint's angles too. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
     },
     {
       "id": "gas_spring_mount_bushing_bore",
@@ -1258,7 +1259,7 @@
       "interface": "pin_in_bore",
       "from": "hub_spindle_bore_axis",
       "to": "tan_link_mount_pilot_bore",
-      "note": "The mount's radial location. Value to come from 214373-002's boss and 215175-002's pilot bore."
+      "note": "The mount's radial location. Value to come from 214373-002's boss and 215175-001's pilot bore."
     },
     {
       "id": "hub_spindle_to_tan_link_mount_face",
@@ -1294,7 +1295,7 @@
       "part": "tan_link_mount_215175_002",
       "from": "tan_link_mount_hub_face",
       "to": "tan_link_mount_bore",
-      "note": "Value to come from 215175-002's drawing."
+      "note": "Value to come from 215175-001's drawing."
     },
     {
       "id": "tan_link_mount_pilot_to_bore",
@@ -1303,7 +1304,7 @@
       "part": "tan_link_mount_215175_002",
       "from": "tan_link_mount_pilot_bore",
       "to": "tan_link_mount_bore",
-      "note": "Value to come from 215175-002's drawing."
+      "note": "Value to come from 215175-001's drawing."
     },
     {
       "id": "tan_link_mount_fasteners_to_bore",
@@ -1312,7 +1313,7 @@
       "part": "tan_link_mount_215175_002",
       "from": "tan_link_mount_fastener_clocking",
       "to": "tan_link_mount_bore",
-      "note": "Value to come from 215175-002's drawing."
+      "note": "Value to come from 215175-001's drawing."
     },
     {
       "id": "tan_link_mount_overall_height",
@@ -1360,7 +1361,7 @@
       "part": "tan_link_mount_215175_002",
       "from": "tan_link_mount_gas_spring_pilot_bore",
       "to": "tan_link_mount_pilot_bore",
-      "note": "Value to come from 215175-002's drawing."
+      "note": "Value to come from 215175-001's drawing."
     },
     {
       "id": "tan_link_mount_gas_spring_fasteners_to_fasteners",
@@ -1369,7 +1370,7 @@
       "part": "tan_link_mount_215175_002",
       "from": "gas_spring_mount_fastener_clocking",
       "to": "tan_link_mount_fastener_clocking",
-      "note": "Value to come from 215175-002's drawing."
+      "note": "Value to come from 215175-001's drawing."
     },
     {
       "id": "gas_spring_mount_boss_in_tan_link_mount_pilot",
@@ -1378,7 +1379,7 @@
       "interface": "pin_in_bore",
       "from": "tan_link_mount_gas_spring_pilot_bore",
       "to": "gas_spring_mount_locating_boss",
-      "note": "The gas-spring mount's radial location. Value to come from 213668-002's boss and 215175-002's bore."
+      "note": "The gas-spring mount's radial location. Value to come from 213668-002's boss and 215175-001's bore."
     },
     {
       "id": "gas_spring_mount_boss_to_seat",
@@ -2254,7 +2255,7 @@
       "interface": "pin_in_bore",
       "from": "tan_link_mount_bore",
       "to": "tan_link_lower_inner_race_bore",
-      "note": "Value to come from the bearing's bore and the lug's fits (215175-002, MS14101-3). It stands in for the hardware the inner race is clamped on, which is not authored here."
+      "note": "Value to come from the bearing's bore and the lug's fits (215175-001, MS14101-3). It stands in for the hardware the inner race is clamped on, which is not authored here."
     },
     {
       "id": "tan_link_upper_outer_race_press_fit",

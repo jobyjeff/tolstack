@@ -361,7 +361,9 @@ body.tv-resizing .flyout__frame { pointer-events: none; }
 .navform__cancel { color: var(--muted); min-width: 28px; }
 .navform button:disabled { color: var(--muted); border-color: var(--line); background: transparent; cursor: default; }
 .navform__ok[data-pending="writing"] { cursor: progress; }
-.navform__ok[data-pending="failed"] { color: var(--fail); border-color: var(--fail); }
+.navform__ok[data-pending="failed"], .navform__unbind[data-pending="failed"] { color: var(--fail); border-color: var(--fail); }
+.navform__failed { padding: 4px 6px; color: var(--fail); font-size: var(--t-meta);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .navform__body { display: flex; flex-direction: column; gap: 12px; padding: 8px 6px; }
 .navform__about { color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
 .navform__part, .navform__mate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1196,7 +1198,10 @@ dialog#annotate-flyout[open] { display: flex; flex-direction: column; }
    hidden, never closed, in "DAG": its scene, camera and loaded meshes stay,
    and it still lights from the one selection. */
 .tv--view-dag dialog#annotate-flyout[open] { display: none; }
-.tv--view-3d #topopane, .tv--view-3d #side-divider { display: none; }
+/* The grid's divider stays in "3D": with the DAG's region gone it sits on the
+   seam between the pane and the grid, and sets the one grid width all three
+   views share. */
+.tv--view-3d #topopane { display: none; }
 .tv--view-3d dialog#annotate-flyout[open] { flex: 1 1 auto; width: auto !important; }
 .tv--view-3d .flyout__divider { display: none; }
 .tvview { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 6px; }

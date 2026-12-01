@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid's handle in every view (3D, side by side, DAG)",
+  "expect_red": "[real] the DAG view keeps its handle too, a drag there sets the same width, and the 3D view opens at it",
+  "mutations": [
+    {
+      "contract": "The DAG view keeps the grid's divider.",
+      "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
+      "note": "Hides it in the DAG view.",
+      "file": "apps/viewer/topology.css",
+      "find": ".tv--view-dag dialog#annotate-flyout[open] { display: none; }",
+      "replace": ".tv--view-dag dialog#annotate-flyout[open] { display: none; } .tv--view-dag #side-divider { display: none; }"
+    }
+  ]
+}

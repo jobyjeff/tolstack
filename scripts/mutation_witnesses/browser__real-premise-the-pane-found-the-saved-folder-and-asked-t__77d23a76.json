@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a saved folder the browser never answers about (the pane draws, a tick ends)",
+  "expect_red": "[real] premise: the pane found the saved folder and asked the browser about it, and the answer never came",
+  "mutations": [
+    {
+      "contract": "The served pane still looks at a saved grant at boot (so the status can say live).",
+      "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
+      "note": "Drops the look: the check's premise -- an asked, unanswered handle -- is gone.",
+      "file": "apps/annotate/app.js",
+      "find": "      writer.init().catch(() => null).then((answered) => {",
+      "replace": "      Promise.resolve(null).then((answered) => {"
+    }
+  ]
+}

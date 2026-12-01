@@ -282,3 +282,13 @@ single process (`-n` is not installed in this venv: `unrecognized arguments:
 record` said `OVER BUDGET by 0m02s`. 2585 passed, 2 failed (the worktree's
 `test_viewer_js_suite` and the already-filed export run-log red), 1 skipped.
 No `--durations` on this run. The pareto is in the earlier measurements here.
+
+## Measurement 2026-11-30 -- the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider`,
+worktree, single process (still no `-n` in this venv): **643 s** (pytest's
+own 643.23 s), budget 600 s, `suite-time record` said `OVER BUDGET by 0m43s`.
+2621 passed, 1 failed (the worktree's `test_viewer_js_suite`), 1 skipped. An
+earlier run on this branch the same afternoon took 606 s. That run overlapped
+a mutation-witness batch holding the browser slot, and so did this one; the
+box was shared. No `--durations` on this run.

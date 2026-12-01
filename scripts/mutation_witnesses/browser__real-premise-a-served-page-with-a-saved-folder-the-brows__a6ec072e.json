@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a saved folder the browser answers about at once (the inbox replaces the served log)",
+  "expect_red": "[real] premise: a served page with a saved folder the browser answers granted for, the served copy of the log read first",
+  "mutations": [
+    {
+      "contract": "The served pane reads the served copy of the log first, without waiting for the look.",
+      "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
+      "note": "The look awaited before loadAll again: a granted folder is read and the served copy never is.",
+      "file": "apps/annotate/app.js",
+      "find": "      writer.init().catch(() => null).then((answered) => {",
+      "replace": "      await writer.init().catch(() => null).then((answered) => {"
+    }
+  ]
+}

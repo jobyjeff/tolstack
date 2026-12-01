@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "3D pane follows the selection (sweep, bind, reload, hover)",
+  "expect_red": "[real] ...and the X gives it back: the transport is enabled again",
+  "mutations": [
+    {
+      "issue": "docs/issues/ISSUE_20261124_play_with_a_form_open_discards_its_unsaved_set_without_a_word.md",
+      "file": "apps/annotate/app.js",
+      "find": "  return !!(state.armed && state.armed.edit);",
+      "contract": "Leaving the form frees the transport.",
+      "note": "Holds for good: the controls stay disabled after the X.",
+      "replace": "  return true;"
+    }
+  ]
+}

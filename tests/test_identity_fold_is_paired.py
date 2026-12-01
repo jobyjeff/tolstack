@@ -427,6 +427,50 @@ process.stdout.write(JSON.stringify([bound, fix, unbind, accept, reject, again, 
     assert (record.bindings, [e.event_id for e in record.retracted]) == ([], ["w2", "w7"])
 
 
+_TICK_JS = r"""
+const vm = require("vm"), fs = require("fs"), path = require("path");
+const repo = process.argv[1];
+const box = { console }; box.window = box; vm.createContext(box);
+for (const f of ["apps/viewer/vocab.gen.js", "apps/viewer/identity_fold.js", "apps/annotate/config.js",
+                 "apps/annotate/binding_state.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(repo, f), "utf8"), box, { filename: f });
+}
+const AA = box.AnnotateApp;
+const key = { topology_id: "vpa_pitch_linkage", part: "hub", node: "hub_spindle_bore_axis" };
+const face = (id) => ({ sourceStepSha256: "cd".repeat(32), faceId: id, areaNative2: 1, centroidNative: [0, 0, 0] });
+const dict = (id) => ({ source_step_sha256: "cd".repeat(32), face_id: id, area_native2: 1, centroid_native: [0, 0, 0] });
+const f = (id, seq) => ({ eventId: id, seq, createdAt: "2026-11-25T03:00:00Z", recordedBy: AA.humanActor("tester") });
+const bound = AA.buildBoundEvent(Object.assign(f("w1", 1), { featureKey: key, geometryKeys: [face(1)],
+  note: "from the drawing", gdtModifier: "M", ownerPart: "hub" }));
+const proposal = (id, seq) => ({ schema: AA.EVENT_SCHEMA_V1, verdict: "proposed", event_id: id, seq,
+  created_at: "2026-11-25T02:00:00Z", recorded_by: "agent:tests", feature_key: key,
+  geometry_keys: [dict(1), dict(2)], confidence: "high", basis: "synthetic", surface_class: "cylindrical" });
+const plan = AA.planEditCommit({ featureKey: key, standing: [bound], proposals: [proposal("p1", 2), proposal("p2", 3), proposal("p3", 4)],
+  dismissed: [], faces: [face(1), face(2)], fields: f("tick", 10) });
+process.stdout.write(JSON.stringify([bound, proposal("p1", 2), proposal("p2", 3), proposal("p3", 4)].concat(plan)));
+"""
+
+
+def test_a_tick_answering_several_proposals_leaves_the_binding_its_note_and_modifier():
+    """One tick answering three proposals writes three events, each superseding
+    the one before; the one left standing carries what the first recorded."""
+    node = shutil.which("node")
+    assert node
+    proc = subprocess.run([node, "-e", _TICK_JS, str(REPO)], capture_output=True, text=True, encoding="utf-8",
+                          timeout=60)
+    assert proc.returncode == 0, proc.stderr
+    events = [FeatureIdentityEvent.from_dict(d) for d in json.loads(proc.stdout)]
+    written = events[4:]
+    assert [e.event_id for e in written] == ["tick", "tick-ratifies-2", "tick-ratifies-3"]
+    for event in written:
+        assert (event.note, event.gdt_modifier, event.owner_part) == ("from the drawing", "M", "hub"), event.event_id
+    (record,) = build_projection(events).by_feature_subject.values()
+    assert [e.event_id for e in record.bindings] == ["tick-ratifies-3"]
+    standing = record.bindings[0]
+    assert (standing.note, standing.gdt_modifier, standing.owner_part) == ("from the drawing", "M", "hub")
+    assert record.proposals == []
+
+
 def test_a_list_in_supersedes_or_retracts_is_checked_id_by_id():
     """A v1 event may name several bindings (one Keep, one Unbind); each is
     held to the rule one id is, and a list is never empty, repeated, or on a

@@ -710,6 +710,17 @@ deliberately absent here). Recipe and the resolution-ceiling trick are in
 
 Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
 
+- [ ] **A boot `await` dropped so the page stops waiting also drops the order
+      later reads relied on.** When a diff turns `await x.init()` into a
+      fire-and-forget beside `loadAll()`, grep every reader of the state that
+      `init()` sets (`writeGranted()`, `getState()`, `canWrite()`) and ask which
+      source each one now picks at boot. 2026-11-30
+      (`the_3d_pane_loads_its_models_…`): the annotator's served pane read the
+      log through a granted folder 5/5 times on integration and the served copy
+      5/5 times after the change, so an agent's proposal stopped showing without
+      a rebuild, and every check stayed green. A scratch probe that saves the
+      context's own OPFS folder as the grant and counts the served `log.json`
+      fetch settles it in a minute.
 - [ ] **A shot of "the merged page" taken on port 8000 is trunk's page.**
       drawing-checker's 8000 mount serves the main checkout's `apps/` (master), so
       only a private server over the worktree's `apps/` (as `tests/debug_*.mjs` do)
@@ -6412,6 +6423,18 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       (`ISSUE_20261130_a_browser_runs_ledger_row_names_the_tree_at_its_end_not_the_tree_it_ran.md`).
       Don't commit during your own tier run.
 ## Architectural errors to check
+
+- [ ] **A part number matched to a drawing by a second rule.** Since
+      2026-11-30 (`the_mount_is_215175_001_...`) a run filed under the bare
+      base (`215175`) is every dash's own drawing, and a different dash
+      (`214373-003` for `214373-002`) is not: `build_topology_projection.part_drawing_runs`
+      is the one place. `build_kinematic_projection.drawing_on_file` already
+      accepts a bare-base PDF the same way. A diff adding a third matcher (a
+      prefix test, a `split("-")[0] ==`) must agree with both, or the grid
+      chip and the gap list disagree about one part. `git grep -n 'split("-")\[0\]' -- scripts tolerance_stack apps`.
+      And re-count a lesson's before/after status table against
+      drawing-checker's `data/runs/` by timestamp: runs land the same day the
+      handoff is measured (three did on 2026-11-30).
 
 - [ ] **Two readers of one input file, one strict and one tolerant.** New
       2026-09-15 (`viewer_study_verdicts_and_gaps`). Both projection builders

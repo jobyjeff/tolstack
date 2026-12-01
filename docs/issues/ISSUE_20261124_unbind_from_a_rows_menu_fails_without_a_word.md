@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: viewer/menus
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_right_click_offers_what_the_form_does_and_the_bar_over_the_canvas_only_plays.md
@@ -34,3 +34,7 @@ surface a refusal where the reader is: the row, or a toast. One option is to
 open the form on the feature and press its Unbind, the way **Bind the
 suggested faces** runs the form's tick. Add a browser check that has the pane
 refuse the write and looks for the reason on screen.
+
+## Resolved 2026-11-25
+
+Fixed in 2bdb79a5 on handoff/a_write_from_the_form_or_the_menu_never_vanishes_without_a_word; see docs/sessions/lessons/LESSONS_20261125_a_write_from_the_form_or_the_menu_never_vanishes_without_a_word.md.

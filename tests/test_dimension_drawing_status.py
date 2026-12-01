@@ -2,8 +2,8 @@
 
 Handoff ``an_open_dimension_says_where_its_drawing_stands`` (2026-11-19): every
 structural edge with no ``dimension`` carries ``drawing_status`` -- its part's
-own drawing has a drawing-checker run (``read``), only another dash number or
-the bare base has one (``other_dash_read``), the part names a drawing nothing
+own drawing has a drawing-checker run, under its own number or the bare base
+(``read``), only a different dash number has one (``other_dash_read``), the part names a drawing nothing
 has read (``not_read``), or the part has no drawing number (``no_drawing``).
 A drawing-checker root that cannot be read makes every one ``unknown``, never
 ``not_read``. Each model counts them and lists the drawings that are read and
@@ -47,6 +47,8 @@ def _drawing_checker(tmp_path: Path) -> Path:
     _run(root, "20261001_100000_900001-001_A", "900001-001")
     _run(root, "20261101_100000_900001-001_B", "900001-001")
     _run(root, "20261002_100000_900003-001_A", "900003-001")
+    # One drawing of several dash numbers, filed under its bare base.
+    _run(root, "20261003_100000_900002_A", "900002")
     return root
 
 
@@ -64,6 +66,7 @@ def _topologies(tmp_path: Path) -> Path:
     and a gap edge, neither of which is open."""
     parts = [
         {"id": "own", "name": "own drawing read", "drawing": "900001-001"},
+        {"id": "base", "name": "read under its base number", "drawing": "900002-002"},
         {"id": "other", "name": "another dash read", "drawing": "900003-002"},
         {"id": "unread", "name": "nothing read", "drawing": "900004-001"},
         {"id": "bolt", "name": "NAS0000 bolt"},
@@ -110,6 +113,12 @@ def test_each_open_dimension_gets_its_word_and_what_rides_with_it(tmp_path):
               "revision": "A", "date": "2026-11-01"}
     assert got["own_open"] == {"status": "read", "drawing": "900001-001",
                                "run": newest, "spec": None}
+    # The bare base is the part's own drawing; a different dash is not.
+    assert got["base_open"] == {
+        "status": "read", "drawing": "900002-002",
+        "run": {"run_dir": "20261003_100000_900002_A", "drawing": "900002",
+                "revision": "A", "date": "2026-10-03"},
+        "spec": None}
     assert got["other_open"] == {
         "status": "other_dash_read", "drawing": "900003-002",
         "run": {"run_dir": "20261002_100000_900003-001_A", "drawing": "900003-001",
@@ -138,24 +147,30 @@ def test_a_cited_edge_and_a_gap_edge_are_not_open(tmp_path):
 def test_the_model_counts_every_word_and_lists_the_read_drawings_still_uncited(tmp_path):
     model = _model(tmp_path, _drawing_checker(tmp_path))
     assert model["drawing_status_counts"] == {
-        "read": 1, "other_dash_read": 1, "not_read": 1, "no_drawing": 2, "unknown": 0}
+        "read": 2, "other_dash_read": 1, "not_read": 1, "no_drawing": 2, "unknown": 0}
     assert tuple(model["drawing_status_counts"]) == B.DRAWING_STATUSES
+    # Filed under the part's own number, whichever run the link opens.
     assert model["drawings_read_uncited"] == [{
         "drawing": "900001-001",
         "run": {"run_dir": "20261101_100000_900001-001_B", "drawing": "900001-001",
                 "revision": "A", "date": "2026-11-01"},
-        "parts": ["own"], "edges": ["own_open"], "waiting": 1}]
+        "parts": ["own"], "edges": ["own_open"], "waiting": 1}, {
+        "drawing": "900002-002",
+        "run": {"run_dir": "20261003_100000_900002_A", "drawing": "900002",
+                "revision": "A", "date": "2026-10-03"},
+        "parts": ["base"], "edges": ["base_open"], "waiting": 1}]
 
 
 def test_an_absent_drawing_checker_claims_nothing(tmp_path):
     model = _model(tmp_path, tmp_path / "absent")
     open_ = {k: v for k, v in _statuses(model).items() if v is not None}
-    assert sorted(open_) == ["bolt_open", "other_open", "own_open", "pin_open", "unread_open"]
+    assert sorted(open_) == ["base_open", "bolt_open", "other_open", "own_open", "pin_open",
+                             "unread_open"]
     for status in open_.values():
         assert status["status"] == "unknown"
         assert status["run"] is None and status["spec"] is None
     assert model["drawing_status_counts"] == {
-        "read": 0, "other_dash_read": 0, "not_read": 0, "no_drawing": 0, "unknown": 5}
+        "read": 0, "other_dash_read": 0, "not_read": 0, "no_drawing": 0, "unknown": 6}
     assert model["drawings_read_uncited"] == []
 
 
@@ -192,7 +207,8 @@ def real_v2():
 
 def test_real_v2_counts_are_the_parts_runs_counted_again(real_v2):
     """The counts, re-derived here from the same inputs by a second reading:
-    each open dimension's part number against the run list, exact or by base."""
+    each open dimension's part number against the run list: its own number or
+    its bare base is its drawing, a different dash of the base is not."""
     topology, runs, model = real_v2
     numbers = {r["drawing"] for r in runs}
     bases = {n.split("-")[0] for n in numbers}
@@ -204,7 +220,7 @@ def test_real_v2_counts_are_the_parts_runs_counted_again(real_v2):
         number = drawings[edge.part]
         if not number:
             expected["no_drawing"] += 1
-        elif number in numbers:
+        elif number in numbers or number.split("-")[0] in numbers:
             expected["read"] += 1
         elif number.split("-")[0] in bases:
             expected["other_dash_read"] += 1

@@ -104,7 +104,8 @@
 
   // The part's drawing in drawing-checker (handoff a_part_links_to_its_
   // drawing_before_it_has_a_tolerance): the projection's runs of the part's
-  // own number (`drawing_runs`), else of another dash number of it
+  // own drawing (`drawing_runs`: its number, or the bare base of a drawing
+  // that details several dash numbers), else of a different dash number of it
   // (`other_dash_runs`, which the projection fills only when the first is
   // empty), newest first. The newest is the link, the rest are the older
   // ones. null when there is neither -- absent is absent. `number` is the

@@ -7,9 +7,19 @@ area: topology/v2
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261119_a_link_is_a_machined_part_and_two_bearings_each_two_races.md
+handoff: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
+resolution: answered by Jeff 2026-11-30 (strategy) -- the mount end is HANDOFF_20261130_the_mount_carries_its_sealed_bushing_pressed_into_its_bore, the pitch arm end is the handoff above (the later of the two)
 ---
 
 # The inner races at the pitch arm and the tangential link mount sit on a stand-in for hardware nobody has authored
+
+> **Answered 2026-11-30 (Jeff, strategy session).** At the mount: the
+> 214723-002 sealed bushing, press fit into the mount (215175-A find 3). At
+> the pitch arm: the inner race is clamped directly between the arm's two
+> tabs, which flex; the bolt is a flat head in a countersink in the arm; the
+> NAS1149 washer is likely the one the nut clamps against the tab; the
+> 217970 washer is plastic, sits outside the race to stop metal scraping, is
+> not in the stack and is disregarded. Both ends are staged.
 
 Since 2026-11-19 (`a_link_is_a_machined_part_and_two_bearings_each_two_races`)
 each of v2's four bearing inner races sits on its mating part's attachment

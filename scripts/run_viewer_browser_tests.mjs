@@ -7774,6 +7774,72 @@ async function testThreeDPane(browser, fileBase, label, topologies) {
     const chosenBox = await page.locator("#annotate-flyout").boundingBox();
     const chosen = chosenBox ? chosenBox.width : -1;
 
+    // --- 1b. the transport does not throw away an open form's set -------------
+    // (handoff a_write_from_the_form_or_the_menu_never_vanishes_without_a_
+    // word: Play, a step or the scrubber moved the pose, which let go of the
+    // arm and closed the form with its faces and nothing said.) In sweep mode
+    // with a feature's form open and its set changed, the transport is held:
+    // its controls are disabled with the reason on hover, the verbs refuse in
+    // the same words, and the set, the form and the pose stay.
+    const holdStartUrl = page.url();
+    const HOLD_FEATURE = "pitch_link@pitch_link_lower_sphere_centre";
+    const holdRow = `#navtree [data-nav-kind="feature"][data-nav-id="${HOLD_FEATURE}"]`;
+    if (!(await page.locator(holdRow).count())) {
+      await page.locator(`#navtree [data-nav-twisty="p:pitch_link"]`).first().click({ timeout: 5000 }).catch(() => {});
+    }
+    await page.evaluate((fid) => {
+      const b = document.querySelector(`#navtree [data-nav-edit="${fid}"]`);
+      if (b) b.click();
+    }, HOLD_FEATURE);
+    const holdRead = await until((w) => !!w.__sweep && w.__embedTree && w.__embedTree.edit &&
+      w.__embedTree.edit.read, null, 120000);
+    // Change the set: a click on a face of the part, as in the scene.
+    await inPane((w) => {
+      const sha = w.__embedTree.edit.sha256;
+      for (let id = 0; id < 4000; id += 1) {
+        if (w.__scene.faceRecord(sha, id)) { w.__scene.onPick({ sha256: sha, faceId: id }, null, null, {}); break; }
+      }
+      return true;
+    });
+    const holdChanged = await until((w) => w.__embedTree.edit && w.__embedTree.edit.changed, null, 30000);
+    const holdSet = () => inPane((w) => JSON.stringify((w.__embedTree.edit ? w.__embedTree.edit.lines : [])
+      .map((l) => l.key)));
+    const setWas = await holdSet();
+    const poseWas = await inPane((w) => ({ index: w.__sweep.index, playing: w.__sweep.playing }));
+    const bar = () => inPane((w) => {
+      const buttons = Array.from(w.document.querySelectorAll(".an__sweep-controls .an__sweep-btn"));
+      const range = w.document.querySelector(".an__sweep-range");
+      return { disabled: buttons.map((b) => b.disabled), titles: buttons.map((b) => b.title),
+        rangeDisabled: !!range && range.disabled };
+    });
+    const heldBar = await bar();
+    const refusal = await inPane((w) => {
+      try { return Promise.resolve(w.AnnotateApp.exec(["play"])).then(() => "ran", (e) => String(e.message)); }
+      catch (e) { return String(e.message); }
+    });
+    await page.waitForTimeout(500);
+    const poseNow = await inPane((w) => ({ index: w.__sweep.index, playing: w.__sweep.playing }));
+    const formStill = await page.evaluate((fid) => !!document.querySelector(
+      `#navform .navform[data-form-feature="${fid}"]`) && document.querySelector("#navform").style.display !== "none",
+    HOLD_FEATURE);
+    push("[real] in sweep mode a feature's form with a changed set holds the transport: Play, the steps and the " +
+      "scrubber are disabled with the reason on hover, Play refuses in the same words, and the set, the form and " +
+      "the pose stay",
+      !!holdRead && !!holdChanged && !!heldBar && heldBar.disabled.length === 3 && heldBar.disabled.every(Boolean) &&
+      heldBar.rangeDisabled && heldBar.titles.every((t) => /tick or cancel/.test(t)) &&
+      /tick or cancel/.test(String(refusal)) && formStill && (await holdSet()) === setWas &&
+      poseNow.index === poseWas.index && poseNow.playing === false);
+    await page.locator('#navform [data-form-act="cancel"]').first().click({ timeout: 5000 }).catch(() => {});
+    await until((w) => !w.__embedTree.armed, null, 15000);
+    const freeBar = await bar();
+    // Arming took the pose to the as-modelled frame, and a pose is written into the URL;
+    // the steps below start from the study as it was opened, so open it again.
+    await page.goto(holdStartUrl, { waitUntil: "load" });
+    await page.waitForSelector("div.kmverdict", { timeout: 30000 });
+    await until((w) => !!w.__sweep && !!w.__embedTree, null, 120000);
+    push("[real] ...and the X gives it back: the transport is enabled again",
+      !!freeBar && freeBar.disabled.length === 3 && freeBar.disabled.every((d) => !d) && !freeBar.rangeDisabled);
+
     // --- 2. a chain study in the nav -> bind mode on that study -------------
     // Not thrown on: a rail that is not there must fail the rail's own check
     // below, by name, rather than take the suite down here.
@@ -11559,6 +11625,41 @@ async function testContextMenus(browser, label, topologies) {
     push("[real] Unbind from the row writes the form's Unbind: one retraction of the feature's binding",
       unbound.length === 1 && unbound[0].verdict === "retracted" && unbound[0].key === PILOT);
 
+    // --- an Unbind the pane refuses says so where the reader is ----------------
+    // (handoff a_write_from_the_form_or_the_menu_never_vanishes_without_a_word:
+    // the menu's Unbind used to post with no id, so a refusal was heard by
+    // nothing.) The pane's own verb is made to fail, as a log refusal would.
+    const BUSH = "gas_spring_mount_213668_002@gas_spring_mount_bushing_bore";
+    await showRow(BUSH);
+    before = await writes();
+    await inPane((w) => {
+      const real = w.AnnotateApp.exec;
+      w.__realExec = real;
+      w.AnnotateApp.exec = function (command) {
+        if (command && command[0] === "unbind") return Promise.reject(new Error("the log refused the write"));
+        return real.apply(this, arguments);
+      };
+      return true;
+    });
+    await rowMenu(row(BUSH));
+    await choose("unbind");
+    const said = await page.waitForFunction(() => {
+      const f = document.querySelector("#navform .navform__failed");
+      return f && f.textContent ? f.textContent : null;
+    }, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+    const refusedOpen = await formOpen();
+    const unbindMarked = await page.locator('#navform .navform__unbind[data-pending="failed"]').count();
+    const okMarked = await page.locator('#navform .navform__ok[data-pending="failed"]').count();
+    await inPane((w) => { w.AnnotateApp.exec = w.__realExec; return true; });
+    console.log(`    a refused unbind from the row: said ${JSON.stringify(said)}; form open ${refusedOpen}`);
+    push("[real] an Unbind from the row that the pane refuses is not silent: the form it ran through stays open " +
+      "with \"not written\" and the reason on screen, the Unbind marked failed and the tick not, nothing written",
+      !!said && /not written/.test(said) && /refused/.test(said) && refusedOpen && unbindMarked === 1 &&
+      okMarked === 0 && (await writes()) === before);
+    await page.locator('#navform [data-form-act="cancel"]').first().click({ timeout: 10000 }).catch(() => {});
+    await closed();
+    await until((w) => w.__embedTree && !w.__embedTree.edit, null, 30000);
+
     // --- v1: the tree's accept writes what the form's tick writes -------------
     await boot(V1);
     await showRow(STEP);
@@ -11786,6 +11887,392 @@ async function testScenePaneOverHttp(browser, label) {
 
     const keys = await page.evaluate(() => [window.ViewerApp.FLYOUT_WIDTH_KEY,
       window.ViewerApp.FLYOUT_OPEN_KEY]);
+    await page.evaluate((ks) => ks.forEach((k) => window.localStorage.removeItem(k)), keys);
+    return reportSuite(label, checks, errors);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    await page.close();
+    server.closeAllConnections();
+    server.close();
+  }
+}
+
+// --- a saved folder the browser never answers about (2026-11-30) -----------
+//
+// Jeff, after a week's power-off: the pane said "0 of 10 parts placed" and drew
+// nothing. Chrome held `queryPermission` on the saved folder handle unsettled
+// (45 s and more), and the served pane awaited it before reading anything
+// (handoff the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_
+// about_the_folder). The handle here is a REAL directory handle -- the page
+// context's own origin-private folder, saved in the annotator's IndexedDB the
+// way a grant saves one -- and only the browser's two permission methods are
+// replaced, by ones that never settle, before any page script runs. Each page
+// is its own browser context, so its folder and its store are thrown away with
+// it; nothing reaches the repo's data.
+
+// Put `navigator.storage.getDirectory()` where both apps keep the folder
+// they were granted, on `url`'s origin.
+async function saveOriginFolderAsGrant(page, url) {
+  await page.goto(url, { waitUntil: "load" });
+  return page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory();
+    const put = (name) => new Promise((resolve, reject) => {
+      const req = indexedDB.open(name, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("handles");
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const tx = req.result.transaction("handles", "readwrite");
+        tx.objectStore("handles").put(root, "repo-root");
+        tx.oncomplete = () => { req.result.close(); resolve(true); };
+        tx.onerror = () => reject(tx.error);
+      };
+    });
+    await put("tolstack-annotate");
+    await put("tolstack-viewer");
+    return typeof root.queryPermission === "function" && typeof root.requestPermission === "function";
+  }).catch(() => false);
+}
+
+// Every frame's permission checks never settle; each call is counted on the
+// frame's own window (`__permissionAsks`). `window.__answerPermission(word)`
+// makes the next asks answer `word` instead.
+function silencePermissionChecks(page) {
+  return page.addInitScript(() => {
+    const proto = window.FileSystemHandle && window.FileSystemHandle.prototype;
+    if (!proto) return;
+    window.__permissionAsks = { query: 0, request: 0 };
+    let answer = null;
+    window.__answerPermission = (word) => { answer = word; };
+    proto.queryPermission = function () {
+      window.__permissionAsks.query += 1;
+      return answer ? Promise.resolve(answer) : new Promise(() => {});
+    };
+    proto.requestPermission = function () {
+      window.__permissionAsks.request += 1;
+      return answer ? Promise.resolve(answer) : new Promise(() => {});
+    };
+  });
+}
+
+async function testUnansweredFolderCheck(browser, label, topologies) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const kinematic = await readProjection("kinematic/kinematic_studies.json");
+  const readSet = await readProjection("kinematic/annotate.json");
+  const study = kinematic && (kinematic.studies || []).find((s) => s.id === SWEEP_RAIL_STUDY);
+  if (!study || !readSet) {
+    push("[real] SKIPPED: a saved folder the browser never answers about -- the kinematic " +
+      "projection or the annotator's read set is not built under the target repo (rebuild, or pass --repo)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const mount = await startDrawingCheckerMountServer();
+  const repoRoot = await startRepoRootServer();
+  const pages = [];
+  try {
+    // --- 1. the pane reads and draws, the check still unanswered ---------------
+    const url = `http://127.0.0.1:${mount.address().port}`;
+    const page = await browser.newPage({ viewport: { width: 2400, height: 1000 } });
+    pages.push(page);
+    page.on("pageerror", (e) => errors.push(String(e)));
+    const saved = await saveOriginFolderAsGrant(page, url + "/tolstack/viewer/style.css");
+    await silencePermissionChecks(page);
+    const fetched = [];
+    page.on("request", (r) => fetched.push(new URL(r.url()).pathname));
+    const { inPane, until } = paneWaits(page, label);
+    await page.goto(url + "/tolstack/viewer/topology.html?view=3d&kinematic=" + SWEEP_RAIL_STUDY,
+      { waitUntil: "load" });
+    await page.waitForSelector("div.kmverdict", { timeout: 30000 });
+    await openPaneReported(page, label);
+    const runId = study.sweep.run_id;
+    const swept = await until((w, r) => w.__sweep && w.__sweep.artifact &&
+      w.__sweep.artifact.runId === r && w.__sweep.anchored && w.__sweep.anchored.length > 0 &&
+      w.__sweep.anchored.every((sha) => w.__scene && w.__scene.parts.has(sha)), runId, 180000);
+    const asks = await inPane((w) => w.__permissionAsks || null);
+    // The premise: the pane found the saved handle and asked about it, and
+    // the browser has still not answered. Without it the rest proves nothing.
+    push("[real] premise: the pane found the saved folder and asked the browser about it, " +
+      "and the answer never came",
+      saved && !!asks && asks.query >= 1);
+    // Not awaited: a pane that never loaded queues the verb for ever, and
+    // the check below must still be reached to say so.
+    await inPane((w) => { try { Promise.resolve(w.AnnotateApp.exec(["play"])).catch(() => {}); } catch (_) {} return true; });
+    await until((w) => !!w.document.querySelector(".an__sweep-bodies summary"), null, 15000, { quiet: true });
+    const scene = await inPane((w) => ({
+      open: w.__scene ? w.__scene.listOpenParts().length : 0,
+      placed: (w.document.querySelector(".an__sweep-bodies summary") || {}).textContent || "",
+    }));
+    await inPane((w) => { try { Promise.resolve(w.AnnotateApp.exec(["pause"])).catch(() => {}); } catch (_) {} return true; });
+    const read = (tail) => fetched.some((p) => p.endsWith(tail));
+    console.log(`      [${label}] unanswered check: ${scene.open} parts open, "${scene.placed}", ` +
+      `asks ${JSON.stringify(asks)}`);
+    push("[real] with the folder check unanswered, the pane reads its set, the log and the meshes, " +
+      "opens the parts and places them -- not \"0 of\"",
+      swept && read("/data/kinematic/annotate.json") && read("/data/feature-identity/log.json") &&
+      fetched.some((p) => p.startsWith("/tolstack/data/meshes/")) &&
+      scene.open > 0 && /^\d+ of \d+ parts placed$/.test(scene.placed) && !/^0 of/.test(scene.placed));
+
+    // --- 2. a tick behind the unanswered check ends -----------------------------
+    // The annotator alone, served from the repo root on this machine's own
+    // address (a local page: the writer is the folder). The form's tick is
+    // pressed the way the shell posts it, as the hosted-posture suite does.
+    const local = `http://127.0.0.1:${repoRoot.address().port}`;
+    const pane = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+    pages.push(pane);
+    pane.on("pageerror", (e) => errors.push(String(e)));
+    await saveOriginFolderAsGrant(pane, local + "/apps/annotate/style.css");
+    await silencePermissionChecks(pane);
+    await pane.goto(local + "/apps/annotate/index.html?embedded=1", { waitUntil: "load" });
+    await pane.waitForFunction(() => document.querySelectorAll("#element-list li").length > 0 &&
+      document.body.classList.contains("an--served"), null, { timeout: 60000 }).catch(() => {});
+    // The gesture's ask is given 1.5 s here instead of its 20 s: the check is
+    // that it ends, not how long the browser's prompt may stand.
+    const REQUEST_MS = 1500;
+    await pane.evaluate((ms) => { window.AnnotateApp.FsaAdapter.PERMISSION_WAIT_MS.request = ms; }, REQUEST_MS);
+    const ends = ((topologies && topologies.topologies) || []).flatMap((t) =>
+      (t.edges || []).map((e) => [t.id, e.id]));
+    // The first edge end whose form opens: one face in or out of its set,
+    // then the tick. What the tick answered, the line under it, how long.
+    const press = () => pane.evaluate(async (ends) => {
+      // Every verb bounded, so a pane that never loaded fails the check
+      // below instead of holding the run.
+      const send = (command) => new Promise((resolve) => {
+        const id = "unanswered-" + Math.random();
+        const timer = setTimeout(() => resolve({ ok: null, hung: true }), 30000);
+        const heard = (ev) => {
+          if (!ev.data || ev.data.type !== "annotate:result" || ev.data.id !== id) return;
+          window.removeEventListener("message", heard);
+          clearTimeout(timer);
+          resolve(ev.data);
+        };
+        window.addEventListener("message", heard);
+        window.postMessage({ type: "annotate:exec", id, command }, window.location.origin);
+      });
+      for (const [topologyId, edgeId] of ends) {
+        for (const end of window.AnnotateApp.DIRECTIONS) {
+          const armed = await send(["arm", edgeId, end, topologyId]);
+          if (armed.hung) return { ok: null, hung: true, ms: 0, text: "" };
+          const edit = armed.ok ? (await send(["edit", "state"])).result : null;
+          if (!edit) continue;
+          const click = await send(["edit", "click", "0"]);
+          if (!click.ok) { await send(["arm", "off"]); continue; }
+          const started = performance.now();
+          const tick = await send(["edit", "ok"]);
+          const ms = Math.round(performance.now() - started);
+          const notice = document.querySelector("#notice-text");
+          const seen = { ok: tick.ok, ms, text: notice.textContent.trim() };
+          await send(["arm", "off"]);
+          return seen;
+        }
+      }
+      return null;
+    }, ends);
+    const unanswered = await press();
+    const expected = await pane.evaluate(() => {
+      const AA = window.AnnotateApp;
+      return AA.bindFailureWords(new Error("not granted"), AA.WRITE_FAILURE_VERBS.edit);
+    });
+    console.log(`      [${label}] the tick with no answer: ${JSON.stringify(unanswered)}`);
+    push("[real] a tick on a page whose folder check went unanswered ends, in the failed-write " +
+      "line's no-grant words, once the browser's ask has had its time",
+      !!unanswered && unanswered.ok === false && unanswered.text === expected &&
+      unanswered.ms >= REQUEST_MS - 100 && unanswered.ms < REQUEST_MS + 15000);
+    // The other ending: the browser answers the ask (its prompt, granted), and
+    // the tick writes -- into this context's own folder.
+    await pane.evaluate(() => window.__answerPermission("granted"));
+    const granted = await press();
+    const written = await pane.evaluate(async () => {
+      try {
+        let dir = await navigator.storage.getDirectory();
+        for (const seg of ["data", "inbox", "feature-identity"]) dir = await dir.getDirectoryHandle(seg);
+        const names = [];
+        for await (const [name] of dir.entries()) if (/\.json$/.test(name)) names.push(name);
+        return names;
+      } catch {
+        return [];
+      }
+    });
+    console.log(`      [${label}] the tick once the browser answers: ${JSON.stringify(granted)}, wrote ${JSON.stringify(written)}`);
+    push("[real] ...and once the browser answers the ask, the same tick writes the event",
+      !!granted && granted.ok === true && written.length >= 1);
+    return reportSuite(label, checks, errors);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    for (const p of pages) await p.close().catch(() => {});
+    for (const s of [mount, repoRoot]) { s.closeAllConnections(); s.close(); }
+  }
+}
+
+// --- a saved folder the browser answers about at once (2026-11-30, review) --
+//
+// The other side of the suite above: the pane stopped waiting for the look,
+// so it reads the served copy of the log first -- and a grant the browser
+// does answer must still put the folder's own inbox in its place, since that
+// is where an agent's proposal lands with no rebuild (docs/ANNOTATION_
+// SURFACE.md, "The pages read the log"). The review measured the served copy
+// standing 5 runs of 5 once the boot await was gone. The folder is the
+// context's own private one again, with the browser's permission calls left
+// as they are (they answer `granted` for it at once), and one event planted
+// in its inbox that the served copy does not hold.
+async function testAnsweredFolderReadsTheInbox(browser, label, topologies) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const edge = ((topologies && topologies.topologies) || []).flatMap((t) =>
+    (t.edges || []).map((e) => [t.id, e.id]))[0];
+  if (!edge) {
+    push("[real] SKIPPED: a saved folder the browser answers about -- no topologies.json under the " +
+      "target repo (rebuild, or pass --repo)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const server = await startRepoRootServer();
+  const local = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const fetched = [];
+  page.on("request", (r) => fetched.push(new URL(r.url()).pathname));
+  try {
+    const saved = await saveOriginFolderAsGrant(page, local + "/apps/annotate/style.css");
+    const EVENT_ID = "proposal-9999-only-in-the-inbox-to";
+    const planted = await page.evaluate(async ({ id, edge }) => {
+      let dir = await navigator.storage.getDirectory();
+      for (const seg of ["data", "inbox", "feature-identity"]) dir = await dir.getDirectoryHandle(seg, { create: true });
+      const file = await dir.getFileHandle("9999_only_in_the_inbox_proposed.json", { create: true });
+      const out = await file.createWritable();
+      await out.write(JSON.stringify({ schema: "joby.tolerance_stack/feature-identity/v0", event_id: id,
+        seq: 9999, verdict: "proposed", direction: "to", created_at: "2026-11-30T00:00:00Z",
+        recorded_by: "agent:browser_check", stack_key: { kind: "topology_edge", topology_id: edge[0], edge_id: edge[1] },
+        geometry_key: { source_step_sha256: "f".repeat(64), face_id: 7, area_native2: 1, centroid_native: [0, 0, 0] } }));
+      await out.close();
+      return (await navigator.storage.getDirectory()).queryPermission({ mode: "readwrite" });
+    }, { id: EVENT_ID, edge }).catch((e) => "error: " + e.message);
+    await page.goto(local + "/apps/annotate/index.html?embedded=1", { waitUntil: "load" });
+    const read = await page.waitForFunction((id) => {
+      const m = window.__shellMessages && window.__shellMessages["annotate:identity"];
+      return !!m && Array.isArray(m.eventIds) && m.eventIds.indexOf(id) !== -1;
+    }, EVENT_ID, { timeout: 60000 }).then(() => true, () => false);
+    const served = fetched.some((p) => p.endsWith("/feature-identity/log.json"));
+    const state = await page.evaluate(() => document.body.classList.contains("an--served"));
+    console.log(`      [${label}] saved ${saved}, the folder's own answer ${JSON.stringify(planted)}, ` +
+      `served page ${state}, served log fetched ${served}, inbox event folded ${read}`);
+    // The premise: a served page, a saved folder the browser answers granted
+    // for, and the served copy read first.
+    push("[real] premise: a served page with a saved folder the browser answers granted for, " +
+      "the served copy of the log read first",
+      saved && planted === "granted" && state && served);
+    push("[real] once the browser answers granted, the folder's own inbox replaces the served log: " +
+      "an event only the inbox holds reaches the shell",
+      read);
+    return reportSuite(label, checks, errors);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    await page.close();
+    server.closeAllConnections();
+    server.close();
+  }
+}
+
+// --- the grid's handle in every view (2026-11-30) ---------------------------
+//
+// Jeff: "when viewing 3d only mode, the handle to drag the divider between 3d
+// view and the grid/preview is missing". The "3D" view hid the DAG's region
+// and the grid's divider with it, leaving nothing to drag on the seam between
+// the pane and the grid. One grid width is shared by the three views, so a
+// width dragged in one is the width in the others.
+async function testGridHandleInEveryView(browser, label) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const server = await startDrawingCheckerMountServer();
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 2400, height: 1000 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const view = (v) => page.evaluate((v) => {
+    const b = document.querySelector(`#pane-view button[data-view="${v}"]`);
+    if (b) b.click();
+    return !!b;
+  }, v);
+  // The seam: the divider's box, the grid column's width, and the right edge
+  // of whatever the divider sits beside on its left.
+  const seam = () => page.evaluate(() => {
+    const div = document.getElementById("side-divider");
+    const main = document.querySelector(".tv__main");
+    const flyout = document.getElementById("annotate-flyout");
+    const dag = document.getElementById("topopane");
+    const shown = (n) => !!n && getComputedStyle(n).display !== "none" && n.getBoundingClientRect().width > 0;
+    const b = shown(div) ? div.getBoundingClientRect() : null;
+    const left = shown(dag) ? dag : (shown(flyout) ? flyout : null);
+    return { divider: b ? { x: b.x, w: b.width, h: b.height, cursor: getComputedStyle(div).cursor } : null,
+      grid: main ? Math.round(main.getBoundingClientRect().width) : null,
+      gridLeft: main ? main.getBoundingClientRect().left : null,
+      leftEdge: left ? left.getBoundingClientRect().right : null };
+  });
+  // The divider straddles the seam (it overhangs both neighbours): its
+  // middle is where the left neighbour ends and the grid begins.
+  const onSeam = (s) => {
+    if (!s.divider || s.leftEdge === null || s.gridLeft === null) return false;
+    const mid = s.divider.x + s.divider.w / 2;
+    return Math.abs(mid - s.leftEdge) <= 2 && Math.abs(mid - s.gridLeft) <= 2;
+  };
+  const drag = async (dx) => {
+    const b = await page.locator("#side-divider").boundingBox();
+    if (!b) return false;
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    return true;
+  };
+  try {
+    await page.goto(url + "/tolstack/viewer/topology.html", { waitUntil: "load" });
+    await page.waitForSelector("#topopane svg", { timeout: 30000 }).catch(() => {});
+    await openPaneReported(page, label);
+    await page.waitForSelector("#pane-view", { timeout: 15000 }).catch(() => {});
+    await view("both");
+    await page.waitForTimeout(400);
+    const both = await seam();
+    await view("3d");
+    await page.waitForTimeout(400);
+    const at3d = await seam();
+    console.log(`      [${label}] side by side ${JSON.stringify(both)}; 3D ${JSON.stringify(at3d)}`);
+    push("[real] in the 3D view the grid's handle sits on the seam between the pane and the grid, " +
+      "the same control as side by side, and the grid keeps its width",
+      !!both.divider && !!at3d.divider && at3d.divider.h > 300 &&
+      at3d.divider.w === both.divider.w && at3d.divider.cursor === both.divider.cursor &&
+      onSeam(at3d) && at3d.grid === both.grid);
+    await drag(-160);
+    const dragged = await seam();
+    const stored = await page.evaluate(() => window.localStorage.getItem(window.ViewerApp.PANE_WIDTH_KEY));
+    await view("both");
+    await page.waitForTimeout(400);
+    const back = await seam();
+    console.log(`      [${label}] dragged in 3D: grid ${at3d.grid} -> ${dragged.grid} (stored ${stored}); ` +
+      `side by side again: ${back.grid}`);
+    push("[real] dragging it LEFT in the 3D view widens the grid and writes the width down, and " +
+      "side by side again the grid has that same width",
+      dragged.grid > at3d.grid + 120 && Number(stored) === dragged.grid && back.grid === dragged.grid &&
+      onSeam(back));
+    await view("dag");
+    await page.waitForTimeout(400);
+    const dag = await seam();
+    await drag(80);
+    const dagDragged = await seam();
+    await view("3d");
+    await page.waitForTimeout(400);
+    const again = await seam();
+    console.log(`      [${label}] DAG: grid ${dag.grid} -> ${dagDragged.grid}; 3D again: ${again.grid}`);
+    push("[real] the DAG view keeps its handle too, a drag there sets the same width, and the " +
+      "3D view opens at it",
+      !!dag.divider && dag.grid === dragged.grid && dagDragged.grid < dag.grid - 40 &&
+      again.grid === dagDragged.grid);
+    await view("both");
+    const keys = await page.evaluate(() => [window.ViewerApp.FLYOUT_WIDTH_KEY,
+      window.ViewerApp.FLYOUT_OPEN_KEY, window.ViewerApp.PANE_WIDTH_KEY, window.ViewerApp.PANE_VIEW_KEY]);
     await page.evaluate((ks) => ks.forEach((k) => window.localStorage.removeItem(k)), keys);
     return reportSuite(label, checks, errors);
   } catch (err) {
@@ -13789,21 +14276,54 @@ async function testTreeHoldsStill(browser, label, topologies) {
     await page.waitForSelector("#navtree div.navtree__struct", { timeout: 30000 }).catch(() => {});
     await page.waitForFunction(() => !!window.__paneMsgs && !!window.__paneMsgs["annotate:tree"], null,
       { timeout: 120000, polling: 200 }).catch(() => {});
-    // The pane redraws the column for seconds after it loads (its bodies
-    // anchoring); a redraw between a press and its release eats the click, so
-    // the checks start once the column has been left alone for two seconds.
-    await page.evaluate(() => new Promise((done) => {
-      const nav = document.getElementById("navtree");
-      let last = Date.now();
-      const seen = new MutationObserver(() => { last = Date.now(); });
-      seen.observe(nav, { childList: true });
-      const end = Date.now() + 90000;
-      const tick = () => {
-        if (Date.now() - last > 2000 || Date.now() > end) { seen.disconnect(); done(); return; }
-        setTimeout(tick, 200);
-      };
-      tick();
-    }));
+    // No waiting for the pane to settle: it redraws the column several times a
+    // second for seconds after it loads (its bodies anchoring), and a reader
+    // does not wait. Two REAL presses 450 ms apart -- each held 250 ms, so a
+    // redraw lands between its button going down and coming up -- must both
+    // land (handoff a_write_from_the_form_or_the_menu_never_vanishes_without_a_
+    // word: a redraw there used to eat the click, 1 run in 4).
+    const underPart = `#navtree [data-nav-under="p:${PART}"]`;
+    const twistyAtOnce = `#navtree [data-nav-twisty="p:${PART}"]`;
+    await page.waitForSelector(twistyAtOnce, { timeout: 30000 }).catch(() => {});
+    let probeCount = 0;
+    await page.waitForFunction(() => !!window.__paneMsgs && !!window.__paneMsgs["annotate:identity"], null,
+      { timeout: 120000, polling: 200 }).catch(() => {});
+    const heldPress = async () => {
+      const at = await page.locator(twistyAtOnce).first().boundingBox().catch(() => null);
+      if (!at) return false;
+      await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+      await page.mouse.down();
+      // The pane's tree message lands between the button going down and up --
+      // the redraw that used to eat the click, made certain rather than left to
+      // the pane's own timing.
+      await page.waitForTimeout(100);
+      // (a write from the pane: a new event id makes the page refold and redraw)
+      const identity = await page.evaluate(() => window.__paneMsgs["annotate:identity"] || null);
+      if (identity) {
+        const msg = JSON.parse(JSON.stringify(identity));
+        msg.eventIds = msg.eventIds.concat(["held-press-probe-" + (++probeCount)]);
+        await fromPane(msg);
+      }
+      await page.waitForTimeout(150);
+      await page.mouse.up();
+      return !!identity;
+    };
+    const redraws = await page.evaluate(() => {
+      window.__navRedraws = 0;
+      new MutationObserver(() => { window.__navRedraws += 1; })
+        .observe(document.getElementById("navtree"), { childList: true });
+      return true;
+    });
+    const p1 = await heldPress();
+    await page.waitForTimeout(450);
+    const afterFirst = await page.locator(underPart).count();
+    const p2 = await heldPress();
+    await page.waitForTimeout(450);
+    const afterSecond = await page.locator(underPart).count();
+    const redrawn = await page.evaluate(() => window.__navRedraws);
+    Object.assign(diag, { heldPresses: [p1, p2, redraws], afterFirst, afterSecond, redrawn });
+    push("[real] two presses 450 ms apart in the pane's first seconds, each held while the pane redraws the " +
+      "column, both land: the part opens, then closes", p1 && p2 && afterFirst === 1 && afterSecond === 0);
     const partSel = rowSel("part", PART);
     // The column scrolled a little, so a redraw that loses the scroll shows.
     await page.evaluate(() => { document.getElementById("navtree").scrollTop = 90; });
@@ -14936,6 +15456,12 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         testAnnotateHostedPosture(browser, label, topologies)],
       ["the scene pane reads over HTTP (drawing-checker's mounts, no grant)", (label) =>
         testScenePaneOverHttp(browser, label)],
+      ["a saved folder the browser never answers about (the pane draws, a tick ends)", (label) =>
+        testUnansweredFolderCheck(browser, label, topologies)],
+      ["a saved folder the browser answers about at once (the inbox replaces the served log)", (label) =>
+        testAnsweredFolderReadsTheInbox(browser, label, topologies)],
+      ["the grid's handle in every view (3D, side by side, DAG)", (label) =>
+        testGridHandleInEveryView(browser, label)],
       ["annotate top bar + entry context (auto-filter, see-through)", (label) =>
         testAnnotateTopBar(browser, label)],
       ["annotate face suggestions (candidate colours, the pick, the switch)", (label) =>

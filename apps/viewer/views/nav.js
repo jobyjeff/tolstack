@@ -1138,14 +1138,13 @@
   };
 
   // Tick and on: the next feature of the same part, after this one in the
-  // part's order and then from its top, that is not bound and can be
-  // edited; null when there is none.
+  // part's order, that is not bound and can be edited; null past the last one
+  // (the run ends, it does not wrap back to features the reader has passed).
   VA.nextUnboundFeature = function (model, fid) {
     var feature = model && model.feature(fid);
     var part = feature ? model.part(feature.part) : null;
     var list = (part && part.features) || [];
-    var at = list.indexOf(fid);
-    var order = list.slice(at + 1).concat(list.slice(0, Math.max(at, 0)));
+    var order = list.slice(list.indexOf(fid) + 1);
     for (var i = 0; i < order.length; i++) {
       if (order[i] !== fid && model.status(order[i]) !== VA.FEATURE_STATUSES.bound &&
         VA.featureEditable(model, order[i])) return order[i];
@@ -1234,7 +1233,7 @@
     if (writing) {
       ok.disabled = true;
       ok.setAttribute("data-pending", VA.WRITE_PRESS_STATES[0]);
-    } else if (write && write.state === VA.WRITE_PRESS_STATES[1]) {
+    } else if (write && write.state === VA.WRITE_PRESS_STATES[1] && write.verb !== "unbind") {
       ok.setAttribute("data-pending", VA.WRITE_PRESS_STATES[1]);
       ok.setAttribute("title", W.failed + ": " + (write.reason || ""));
     }
@@ -1247,6 +1246,15 @@
     }
     head.appendChild(button("navform__cancel", W.cancel, W.cancelTitle, h.onCancel, "cancel"));
     form.appendChild(head);
+    // A press the pane did not write says so where the reader is, with the
+    // reason when it has one beyond the word.
+    if (write && write.state === VA.WRITE_PRESS_STATES[1]) {
+      var said = write.reason && write.reason !== W.failed ? W.failed + " — " + write.reason : W.failed;
+      var failed = VA.el("div", "navform__failed", said);
+      failed.setAttribute("role", "alert");
+      failed.setAttribute("title", said);
+      form.appendChild(failed);
+    }
 
     var body = VA.el("div", "navform__body");
     var about = VA.el("div", "navform__about");
@@ -1311,6 +1319,10 @@
       var foot = VA.el("div", "navform__foot");
       var un = button("navform__unbind", W.unbind, W.unbindTitle, h.onUnbind, "unbind");
       if (writing) un.disabled = true;
+      else if (write && write.state === VA.WRITE_PRESS_STATES[1] && write.verb === "unbind") {
+        un.setAttribute("data-pending", VA.WRITE_PRESS_STATES[1]);
+        un.setAttribute("title", W.failed + ": " + (write.reason || ""));
+      }
       foot.appendChild(un);
       body.appendChild(foot);
     }

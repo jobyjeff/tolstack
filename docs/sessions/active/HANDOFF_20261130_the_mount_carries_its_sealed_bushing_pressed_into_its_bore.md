@@ -12,8 +12,8 @@ into the tan link mount." It answers the mount half of question D5 on
 `docs/sessions/lessons/REVIEW_20261119_the_links_and_the_pitch_plate_stack.md`
 and of
 `docs/issues/ISSUE_20261120_the_inner_races_at_the_pitch_arm_and_the_mount_sit_on_a_stand_in_for_hardware_nobody_has_authored.md`.
-Baseline: trunk plus the handoff in `depends_on` (the mount part is then
-`tan_link_mount_215175_001`). Scope:
+Baseline: trunk plus the handoff in `depends_on` (the mount then reads
+215175-001; its id is unchanged). Scope:
 `docs/topologies/topology_vpa_end_stop_v2.json`, its map layout
 (`map_vpa_end_stop_v2.json`), `docs/topologies/part_mesh_aliases.json`,
 `docs/DAG_TOPOLOGY.md` where it lists v2's parts, the tests that pin v2's
@@ -48,6 +48,19 @@ still Jeff's to answer); Jeff's binding log
   `0114_tan_link_lower_outer_race_press_fit.json`. His 11-22 note describes
   this bushing: "the tangential link mount flanged bushing (there is an
   integral o-ring groove in the flanged bushing, so there are two shoulders)".
+- **One of those three sits on the wrong cylinder (measured 2026-11-30).** In
+  `C:\workspace\tolstack\data\projections\feature-geometry\fits.json` the fit
+  of `tan_link_lower_inner_race_bore` (his 0112; faces 0, 1, 20, 21 of mesh
+  `34f032f0…`) is a cylinder of radius 7.141 mm. Ø14.28 is the MS14101-3
+  outer race's outside diameter, so 0112 picked the outer race's outside
+  cylinder, not the inner race's bore; 0114, the outer race's press fit, is
+  the right surface. The axis is still correct (the cylinders are
+  concentric), and anything that reads that feature's radius is wrong. Do not
+  rewrite 0112. Say this in the lesson as the one thing Jeff would rebind,
+  with the face ids of the inner race's small bore.
+- **The mount part's id** is `tan_link_mount_215175_002` and stays so (the
+  handoff ahead of this one changes its name and drawing to 215175-001, not
+  its id).
 - **The shape to follow.** The plate's lugs were authored the same way on
   11-19: handoff
   `docs/sessions/completed/HANDOFF_20261119_the_pitch_plate_carries_its_own_features_and_each_lug_is_a_bolt_stack.md`

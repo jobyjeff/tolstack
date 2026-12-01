@@ -516,7 +516,11 @@ export const DECLARED_GUARDS = {
   // only_plays): -10 -- the bar's binding sentences, end choice, leader, help lines
   // and suggestion summary retired with their specs (11 checks); the still
   // right-click's message is one new check with its spec. (Comment added by the review.)
-  annotate: { declared: 329, enrollable: 329, names: "9240a22ba945" },
+  // 2026-11-30 (the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_
+  // about_the_folder): +1 -- a saved folder the browser never answers about. It
+  // carries a spec. Integration's 330 (a_write_from_the_form_or_the_menu_never_
+  // vanishes_without_a_word, +1) plus this one, re-measured at the review merge.
+  annotate: { declared: 331, enrollable: 331, names: "0bcb4f1de49a" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the
@@ -822,7 +826,18 @@ export const DECLARED_GUARDS = {
   // only_plays): +6 -- the right-click menus are one new suite (ten checks with
   // specs, and its `(skipped: ...)` push); five checks that read the bar's binding
   // lines retired with their specs. (Comment added by the review.)
-  browser: { declared: 773, enrollable: 746, names: "cc57db885bf3" },
+  // 2026-11-30 (the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_
+  // about_the_folder): +8 -- two new suites: a saved folder the browser never
+  // answers about (a premise, the pane drawing, a tick both ways) and the grid's
+  // handle in every view (three). Every new check carries a spec but the first
+  // suite's `SKIPPED` push. Review round 1: +3 -- a saved folder the browser
+  // answers about at once (a premise, the inbox replacing the served log, both
+  // with specs, and its `SKIPPED` push).
+  // Integration's 777/750 (a_write_from_the_form_or_the_menu_never_vanishes_without_a_word,
+  // +4) plus these 11, re-measured at the review merge.
+  // Review merge (the_real_browser_checks_hold_their_premise_by_construction): the menus
+  // suite's skip line was renamed, so the name set moved with no change in count.
+  browser: { declared: 788, enrollable: 761, names: "99a747cb666d" },
 };
 
 

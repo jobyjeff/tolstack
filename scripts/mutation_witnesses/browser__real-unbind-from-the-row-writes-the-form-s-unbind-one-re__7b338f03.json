@@ -6,10 +6,10 @@
     {
       "contract": "Unbind from a row is the form's unbind verb at the feature's end.",
       "issue": "docs/sessions/active/HANDOFF_20261122_right_click_offers_what_the_form_does_and_the_bar_over_the_canvas_only_plays.md",
-      "note": "Declared with the guard by handoff right_click_offers_what_the_form_does_and_the_bar_over_the_canvas_only_plays (2026-11-24). The item would let the pane go and write nothing.",
+      "note": "Declared with the guard by handoff right_click_offers_what_the_form_does_and_the_bar_over_the_canvas_only_plays (2026-11-24). The item would let the pane go and write nothing (re-pointed 2026-11-25 when the item began running through the form's own press).",
       "file": "apps/viewer/topology_app.js",
-      "find": "      if (at) postToPane([\"unbind\", at.edgeId, at.end, state.topologyId]);",
-      "replace": "      if (at) postToPane([\"arm\", \"off\"]);"
+      "find": "      formPress([\"unbind\", edit.edgeId, edit.direction, edit.topologyId]);",
+      "replace": "      postToPane([\"arm\", \"off\"]);"
     }
   ]
 }

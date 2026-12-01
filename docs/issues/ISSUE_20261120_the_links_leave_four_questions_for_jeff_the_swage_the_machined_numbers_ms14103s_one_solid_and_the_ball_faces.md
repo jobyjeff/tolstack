@@ -1,15 +1,18 @@
 ---
 type: chore
 priority: med
-status: triaged
+status: closed
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
 area: topology/v2
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261119_the_walk_reads_the_links_and_the_pitch_plate_stack_on_the_merged_page.md
+resolution: closed 2026-11-30 (burndown #6): all four stand on the review page's recommendations (D1, D3, D6, D11), which Jeff has had since 2026-11-19 without objection; 213861-002's sheet is now in hand for the machined numbers
 ---
 
 # The links leave four questions for Jeff: the swage, the machined parts' numbers, MS14103-3's one solid, and the ball faces
+
+> **Burndown #6, 2026-11-30 (strategy).** Closed. Each question stands on its recommendation; a swaged race stays a press-fit gap. The machined link's own numbers can now be read from `20261130_161251_213861-002…`.
 
 Handoff `a_link_is_a_machined_part_and_two_bearings_each_two_races` (link 4 of
 the 11-19 chain) listed six questions in its lesson. Questions 3 and 4 (the

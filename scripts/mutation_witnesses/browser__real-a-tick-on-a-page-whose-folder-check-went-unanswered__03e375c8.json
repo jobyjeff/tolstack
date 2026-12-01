@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a saved folder the browser never answers about (the pane draws, a tick ends)",
+  "expect_red": "[real] a tick on a page whose folder check went unanswered ends, in the failed-write line's no-grant words, once the browser's ask has had its time",
+  "mutations": [
+    {
+      "contract": "A gesture's ask for the folder ends whether or not the browser answers.",
+      "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
+      "note": "The ask unbounded: the tick waits for ever with nothing on screen.",
+      "file": "apps/annotate/storage/fsa.js",
+      "find": "    var perm = await answerWithin(handle.requestPermission(RW),\n      FsaAdapter.PERMISSION_WAIT_MS.request, UNANSWERED);",
+      "replace": "    var perm = await handle.requestPermission(RW);"
+    }
+  ]
+}

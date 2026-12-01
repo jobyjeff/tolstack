@@ -2518,6 +2518,7 @@ function prefersReducedMotion() {
 
 function cmdPlay() {
   const sweep = sweepState();
+  refuseTransportWhileEditing();
   transportEndsArm();
   sweep.playing = true;
   sweep.lastTick = null;
@@ -2551,12 +2552,14 @@ function cmdLoop(value) {
 
 function cmdSeek(value) {
   const sweep = sweepState();
+  refuseTransportWhileEditing();
   transportEndsArm();
   return setSweepIndex(AA.parseSweepSeek(value, sweep.driverValues));
 }
 
 function cmdStep(delta) {
   const sweep = sweepState();
+  refuseTransportWhileEditing();
   transportEndsArm();
   const by = Number(delta);
   return setSweepIndex(AA.sweepStepIndex(sweep.index, isFinite(by) ? by : 1,
@@ -2741,13 +2744,18 @@ function renderSweepBar() {
 
   const controls = document.createElement("div");
   controls.className = "an__sweep-controls";
-  controls.appendChild(sweepButton("◀", "step back one point",
-    () => AA.exec(["step", "-1"])));
-  controls.appendChild(sweepButton(sweep.playing ? "❚❚" : "▶",
+  const held = transportHeld();
+  const heldButton = (button) => {
+    if (held) { button.disabled = true; button.title = TRANSPORT_HELD_WORDS; button.setAttribute("aria-label", TRANSPORT_HELD_WORDS); }
+    return button;
+  };
+  controls.appendChild(heldButton(sweepButton("◀", "step back one point",
+    () => AA.exec(["step", "-1"]))));
+  controls.appendChild(heldButton(sweepButton(sweep.playing ? "❚❚" : "▶",
     sweep.playing ? "pause" : "play",
-    () => AA.exec([sweep.playing ? "pause" : "play"])));
-  controls.appendChild(sweepButton("▶|", "step forward one point",
-    () => AA.exec(["step", "1"])));
+    () => AA.exec([sweep.playing ? "pause" : "play"]))));
+  controls.appendChild(heldButton(sweepButton("▶|", "step forward one point",
+    () => AA.exec(["step", "1"]))));
 
   const last = sweep.artifact.points.length - 1;
   const track = document.createElement("div");
@@ -2760,6 +2768,7 @@ function renderSweepBar() {
   range.step = prefersReducedMotion() ? "1" : "0.01";
   range.value = String(sweep.index);
   range.className = "an__sweep-range";
+  if (held) { range.disabled = true; range.title = TRANSPORT_HELD_WORDS; }
   range.setAttribute("aria-label", "position along " +
     (sweep.artifact.driverLabel || "the sweep"));
   range.oninput = () => {
@@ -3690,6 +3699,20 @@ function disarmPick(reason) {
   renderDetail();
   postEmbedTree(false);
   return { armed: false, reason };
+}
+
+// While a feature is open for editing the pose is held: a binding is
+// identity recorded against the as-modelled geometry, and a move of the pose
+// used to close the form with its unsaved faces and no word. The controls
+// are disabled with this said on hover; the verbs refuse in the same words.
+const TRANSPORT_HELD_WORDS = "tick or cancel the feature first -- moving the pose would drop its faces";
+
+function transportHeld() {
+  return !!(state.armed && state.armed.edit);
+}
+
+function refuseTransportWhileEditing() {
+  if (transportHeld()) throw new Error(TRANSPORT_HELD_WORDS);
 }
 
 // A transport verb moves the pose, so it ends the arm; and the reader has
@@ -6640,6 +6663,24 @@ async function publishIdentity(rewrite, clock) {
   postIdentity();
 }
 
+// A served pane reads the served copy of the log first and looks at a saved
+// grant beside it (main()); when the look answers granted, the folder's own
+// inbox -- fresher: an agent's proposal lands there with no rebuild --
+// replaces it. After the load, and behind any served-log rewrite in flight
+// (publishTail), so it never interleaves with a write's own read of the log.
+function readIdentityThroughGrant() {
+  return execQueue.runAfterLoad(() => {
+    publishTail = publishTail.then(async () => {
+      if (!state.storage.writeGranted()) return;
+      adoptIdentity(await readIdentity());
+      renderElementList();
+      renderDetail();
+      await publishIdentity(false);
+    }).catch((err) => console.warn("the folder's log was not read:", err));
+    return publishTail;
+  });
+}
+
 // The merged record, to the shell. `eventIds`: every event the record folds,
 // so the shell can refuse a record that knows less than its own (a pane on
 // other data never wins), and skips one that knows no more.
@@ -7592,6 +7633,11 @@ async function main() {
       target.tagName === "TEXTAREA")) return;
     const last = state.sweep.artifact.points.length - 1;
     let command = null;
+    if (transportHeld() && [" ", "ArrowLeft", "ArrowRight", "Home", "End"].indexOf(ev.key) !== -1) {
+      // Held, but the key is still the page's: Space must not scroll it.
+      ev.preventDefault();
+      return;
+    }
     if (ev.key === " ") command = [state.sweep.playing ? "pause" : "play"];
     else if (ev.key === "ArrowLeft") command = ["step", "-1"];
     else if (ev.key === "ArrowRight") command = ["step", "1"];
@@ -7694,13 +7740,22 @@ async function main() {
 
   // Read over HTTP: no Connect button and no grant prompt at boot -- a grant
   // the folder already holds is only LOOKED at (init asks the browser, it
-  // never opens a picker), so the status can say "live" when it is.
+  // never opens a picker), so the status can say "live" when it is. The look
+  // runs BESIDE the reads, never before them (handoff the_3d_pane_loads_its_
+  // models_whether_or_not_the_browser_answers_about_the_folder): a browser
+  // that did not answer it held the whole pane empty. The status is redrawn
+  // when the answer comes.
   if (AA.isServed(picked)) {
     servedTransport = true;
     document.body.classList.add("an--served");
     el.connectBtn.style.display = "none";
     const writer = state.storage.writer();
-    if (writer) await writer.init().catch(() => null);
+    if (writer) {
+      writer.init().catch(() => null).then((answered) => {
+        renderPaneStatus();
+        if (answered === AA.STATE.READY) readIdentityThroughGrant();
+      });
+    }
     renderPaneStatus();
     await loadAll();
     return;

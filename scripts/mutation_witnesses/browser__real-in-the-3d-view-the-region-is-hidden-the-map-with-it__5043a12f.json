@@ -6,10 +6,10 @@
     {
       "contract": "The 3D view hides the DAG's region, whichever drawing it holds.",
       "issue": "docs/sessions/lessons/LESSONS_20261115_the_map_draws_the_end_stop_model.md",
-      "note": "Hides the divider only.",
+      "note": "Hides nothing (the divider stays in the 3D view since 2026-11-30).",
       "file": "apps/viewer/topology.css",
-      "find": ".tv--view-3d #topopane, .tv--view-3d #side-divider { display: none; }",
-      "replace": ".tv--view-3d #side-divider { display: none; } /* mutated */"
+      "find": ".tv--view-3d #topopane { display: none; }",
+      "replace": ".tv--view-3d #topopane { /* mutated */ }"
     }
   ]
 }

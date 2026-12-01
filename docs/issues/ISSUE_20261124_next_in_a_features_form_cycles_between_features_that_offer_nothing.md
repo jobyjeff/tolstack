@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: low
-status: triaged
+status: resolved
 area: viewer/feature form
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261122_the_walk_binds_through_the_form_on_the_merged_page.md
@@ -38,3 +38,7 @@ already passed in this run.
 
 Shots: `docs/sessions/lessons/shots/the_walk_binds_through_the_form_on_the_merged_page/n1a_open_1536.png`,
 `n4a_open_1536.png`, `n9_after_esc_tree_back_1536.png`. Scratch events 0126 and 0127.
+
+## Resolved 2026-11-25
+
+Fixed in 2bdb79a5 on handoff/a_write_from_the_form_or_the_menu_never_vanishes_without_a_word; see docs/sessions/lessons/LESSONS_20261125_a_write_from_the_form_or_the_menu_never_vanishes_without_a_word.md.

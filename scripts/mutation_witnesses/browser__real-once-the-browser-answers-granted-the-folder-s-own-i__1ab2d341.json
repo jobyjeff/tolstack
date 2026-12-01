@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a saved folder the browser answers about at once (the inbox replaces the served log)",
+  "expect_red": "[real] once the browser answers granted, the folder's own inbox replaces the served log: an event only the inbox holds reaches the shell",
+  "mutations": [
+    {
+      "contract": "A grant the browser answers after the served copy was read puts the folder's inbox in its place.",
+      "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
+      "note": "Round 1's shape (the review's blocker): the look's answer redraws the status and nothing else.",
+      "file": "apps/annotate/app.js",
+      "find": "        if (answered === AA.STATE.READY) readIdentityThroughGrant();",
+      "replace": "        void answered;"
+    }
+  ]
+}
