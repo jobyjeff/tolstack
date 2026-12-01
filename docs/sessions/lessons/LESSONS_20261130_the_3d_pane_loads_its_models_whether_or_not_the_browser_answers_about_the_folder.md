@@ -85,3 +85,28 @@ the session and 116 after. Nothing wrote there.
   The default tier was run serially.
 - I started the witness batch before pytest found the rotted `ensureWriter`
   anchor, so that one spec was run in a second `--only` invocation.
+
+## The run record
+
+| Tier | Where | Result |
+|---|---|---|
+| default pytest, serial (`-X utf8 -m pytest -q -p no:cacheprovider`) | worktree, at `ed818d62` | 2621 passed, 1 failed (`test_viewer_js_suite`, the documented worktree red), 1 skipped; 643 s, over the 600 s budget by 43 s. Appended to `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md` |
+| `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` | worktree source, main-checkout projection rebuilt clean from master `be1a46b3` | 618/618 |
+| `node apps/annotate/run_tests.cjs` | worktree | 330/330 |
+| browser `--only "a saved folder the browser never answers about"` | worktree, `--repo` main | 4/4, 128 s (final run) |
+| browser `--only "the grid's handle in every view"` | worktree, `--repo` main | 3/3, 49 s |
+| witness, one batch of nine `--only` (the line `--help` prints) | worktree, `--repo` main | 8/9 witnessed in 17m50s. `…unanswered-the-pane-reads-its__2feee188` was not witnessed: its mutation hung the suite at an in-page `exec(["play"])`, so the declared check was never pushed |
+| witness, `--only` the repaired `2feee188` | same | witnessed, 8m37s |
+| witness, `--only` the re-pointed `annotate__http-the-first-write…9bd30ed1` | same | witnessed, 1m16s |
+
+Two repairs came out of the not-witnessed entry. First, every verb the suite
+posts is bounded at 30 s, and the tick helper stops at the first verb that
+hangs. Second, the mutation must be one hunk, because the runner applies each
+listed mutation on its own. Two edits that are each harmless alone witness
+nothing.
+
+The witness runner's `timeout 1800` wrapper once killed only the outer node.
+No runner process of mine was left, and no lock either. The bash and python
+processes still holding a witness-like command line belonged to another
+session's worktree, `the_real_browser_checks_hold_their_premise_by_construction`,
+and were left alone.
