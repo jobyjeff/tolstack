@@ -801,7 +801,7 @@ being edited, and the tick or the X drops back to the tree.
 | gesture | what it does |
 |---|---|
 | a double-click on a feature's row, its **✎** (on a hovered or selected row), or **Enter** on the selected row | opens the feature's form in the tree's place, and arms the pane at the feature's end (`arm <edge> <end> <model> <part>`): the sweep goes to the as-modelled pose, the feature's part is drawn solid and framed, and the raycast takes only that part. A feature whose part has no 3D model, or that no edge ends at, has no ✎ |
-| the form | the feature's name, **✓**, **Next** (when another feature of the part is unbound) and **✕**; under it the part and the feature it mates with; **Faces**, one line per surface in words — "round · r 6.3500 mm · 6 segments", "4 holes · r 2.7500 mm" (face ids on hover); **Suggested**, best first, each with why; **Unbind** when the feature holds faces; **History**, folded |
+| the form | the feature's name, **✓**, **Next** (when a feature after this one, in the part's order, is unbound) and **✕**; under it the part and the feature it mates with; **Faces**, one line per surface in words — "round · r 6.3500 mm · 6 segments", "4 holes · r 2.7500 mm" (face ids on hover); **Suggested**, best first, each with why; **Unbind** when the feature holds faces; **History**, folded |
 | hover a face in the scene | pre-selects it: the yellow wash and outline, as always |
 | left-click a face of the part | puts its **surface** — the face and every segment of the same surface joined to it — in the set, or takes it out if the set holds any of it. Every click; no mode, no modifier. Nothing is written. Same-surface faces that sit apart, and the other holes of a pattern, become suggestion lines; they are never taken unasked |
 | left-click elsewhere | nothing |
@@ -810,9 +810,10 @@ being edited, and the tick or the X drops back to the tree.
 | click a line in **Suggested** | puts its faces in the set as one line (`edit take <key>`); a pattern's other holes join the hole they were offered with as one pattern line |
 | ✕ on a proposal's line | turns it down — written at the tick, with the rest (`edit dismiss <id>`) |
 | **✓** or **Enter** | writes (`edit ok`, `AA.planEditCommit`): ONE event holding the whole set, superseding every feature-keyed binding standing, ratifying the surest open proposal the set holds; a `rejected` for each proposal dismissed; and, because a proposal is ratified by one event only, one more `bound` with the same set for each further proposal the set holds (the same face proposed on a sibling edge). A set equal to what is bound, answering and dismissing nothing, writes nothing. An empty set over a bound feature lets it go. The form closes either way |
-| **Next** | the tick, then the part's next unbound feature's form |
+| **Next** | the tick, then the form of the next unbound feature after this one in the part's order; none past the last, where Next is not shown and the tick returns to the tree |
 | **✕** or **Esc** | leaves without writing (`arm off`) |
-| **Unbind** | lets the feature go now (`unbind`, one `retracted`), and closes the form |
+| **Unbind** | lets the feature go now (`unbind`, one `retracted`), and closes the form. A refusal (busy behind another write, a log error) leaves the form open with "not written" and the reason under its head, the Unbind marked; a row menu's Unbind runs through this form, so it says the same |
+| ▶, a step, the scrubber or Space (sweep mode) | held while a feature's form is open: disabled with the reason on hover, and the verbs refuse in the same words. A move of the pose closes the arm, so it would drop the set unwritten; leave the form (✓ or ✕) first |
 | leaving, any way | the tree comes back with the same row at the same place on screen, wearing its new mark |
 | drag | orbits (a right-drag pans); nothing is picked and no menu opens |
 | right-click a face of the part, the form open | **Add to *feature*** or **Take out of *feature*** — a left click on it, as a menu item (`edit click <face>`) — then the part's **Isolate *part*** and **Hide *part*** |

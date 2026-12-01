@@ -10385,8 +10385,15 @@
         var model = VA.buildModel(bodiedProj(), bodiedIdentity());
         var W = VA.FEATURE_FORM_WORDS;
         eq(VA.featureMates(model, "p1@n1"), ["p2@n5"], "the boss mates with the pilot bore");
-        eq(VA.nextUnboundFeature(model, "p1@n2"), "p1@n1", "Next: the part's next unbound feature, from its top");
+        eq(VA.nextUnboundFeature(model, "p1@n1"), null, "Next: nothing after the last feature of the part");
+        eq(VA.nextUnboundFeature(model, "p1@n2"), null, "and it does not wrap back to one the reader passed");
         eq(VA.nextUnboundFeature(model, "p3@n4"), null, "none left on the part");
+        // The part's order is the order Next walks, and it ends at the last feature.
+        var walk = { feature: function (id) { return { part: "q" }; }, part: function () { return { features: ["a", "b", "c", "d"] }; },
+          status: function (id) { return id === "b" ? VA.FEATURE_STATUSES.bound : VA.FEATURE_STATUSES.unbound; },
+          endsOf: function () { return [1]; }, hasMesh: function () { return true; } };
+        eq(["a", "b", "c", "d"].map(function (id) { return VA.nextUnboundFeature(walk, id); }), ["c", "c", "d", null],
+          "Next goes to the next unbound feature after this one, in the part's order, and is not offered past the last");
         eq(VA.featureEditable(model, "p2@n3"), false, "a part with no 3D model has no form");
         eq(VA.featureFormEnd(model, "p1@n2"), { edgeId: "d1", end: "to" }, "armed where it is bound");
         var edit = { featureId: "p1@n1", sha256: "s1", changed: true, holds: true,

@@ -7749,6 +7749,72 @@ async function testThreeDPane(browser, fileBase, label, topologies) {
     const chosenBox = await page.locator("#annotate-flyout").boundingBox();
     const chosen = chosenBox ? chosenBox.width : -1;
 
+    // --- 1b. the transport does not throw away an open form's set -------------
+    // (handoff a_write_from_the_form_or_the_menu_never_vanishes_without_a_
+    // word: Play, a step or the scrubber moved the pose, which let go of the
+    // arm and closed the form with its faces and nothing said.) In sweep mode
+    // with a feature's form open and its set changed, the transport is held:
+    // its controls are disabled with the reason on hover, the verbs refuse in
+    // the same words, and the set, the form and the pose stay.
+    const holdStartUrl = page.url();
+    const HOLD_FEATURE = "pitch_link@pitch_link_lower_sphere_centre";
+    const holdRow = `#navtree [data-nav-kind="feature"][data-nav-id="${HOLD_FEATURE}"]`;
+    if (!(await page.locator(holdRow).count())) {
+      await page.locator(`#navtree [data-nav-twisty="p:pitch_link"]`).first().click({ timeout: 5000 }).catch(() => {});
+    }
+    await page.evaluate((fid) => {
+      const b = document.querySelector(`#navtree [data-nav-edit="${fid}"]`);
+      if (b) b.click();
+    }, HOLD_FEATURE);
+    const holdRead = await until((w) => !!w.__sweep && w.__embedTree && w.__embedTree.edit &&
+      w.__embedTree.edit.read, null, 120000);
+    // Change the set: a click on a face of the part, as in the scene.
+    await inPane((w) => {
+      const sha = w.__embedTree.edit.sha256;
+      for (let id = 0; id < 4000; id += 1) {
+        if (w.__scene.faceRecord(sha, id)) { w.__scene.onPick({ sha256: sha, faceId: id }, null, null, {}); break; }
+      }
+      return true;
+    });
+    const holdChanged = await until((w) => w.__embedTree.edit && w.__embedTree.edit.changed, null, 30000);
+    const holdSet = () => inPane((w) => JSON.stringify((w.__embedTree.edit ? w.__embedTree.edit.lines : [])
+      .map((l) => l.key)));
+    const setWas = await holdSet();
+    const poseWas = await inPane((w) => ({ index: w.__sweep.index, playing: w.__sweep.playing }));
+    const bar = () => inPane((w) => {
+      const buttons = Array.from(w.document.querySelectorAll(".an__sweep-controls .an__sweep-btn"));
+      const range = w.document.querySelector(".an__sweep-range");
+      return { disabled: buttons.map((b) => b.disabled), titles: buttons.map((b) => b.title),
+        rangeDisabled: !!range && range.disabled };
+    });
+    const heldBar = await bar();
+    const refusal = await inPane((w) => {
+      try { return Promise.resolve(w.AnnotateApp.exec(["play"])).then(() => "ran", (e) => String(e.message)); }
+      catch (e) { return String(e.message); }
+    });
+    await page.waitForTimeout(500);
+    const poseNow = await inPane((w) => ({ index: w.__sweep.index, playing: w.__sweep.playing }));
+    const formStill = await page.evaluate((fid) => !!document.querySelector(
+      `#navform .navform[data-form-feature="${fid}"]`) && document.querySelector("#navform").style.display !== "none",
+    HOLD_FEATURE);
+    push("[real] in sweep mode a feature's form with a changed set holds the transport: Play, the steps and the " +
+      "scrubber are disabled with the reason on hover, Play refuses in the same words, and the set, the form and " +
+      "the pose stay",
+      !!holdRead && !!holdChanged && !!heldBar && heldBar.disabled.length === 3 && heldBar.disabled.every(Boolean) &&
+      heldBar.rangeDisabled && heldBar.titles.every((t) => /tick or cancel/.test(t)) &&
+      /tick or cancel/.test(String(refusal)) && formStill && (await holdSet()) === setWas &&
+      poseNow.index === poseWas.index && poseNow.playing === false);
+    await page.locator('#navform [data-form-act="cancel"]').first().click({ timeout: 5000 }).catch(() => {});
+    await until((w) => !w.__embedTree.armed, null, 15000);
+    const freeBar = await bar();
+    // Arming took the pose to the as-modelled frame, and a pose is written into the URL;
+    // the steps below start from the study as it was opened, so open it again.
+    await page.goto(holdStartUrl, { waitUntil: "load" });
+    await page.waitForSelector("div.kmverdict", { timeout: 30000 });
+    await until((w) => !!w.__sweep && !!w.__embedTree, null, 120000);
+    push("[real] ...and the X gives it back: the transport is enabled again",
+      !!freeBar && freeBar.disabled.length === 3 && freeBar.disabled.every((d) => !d) && !freeBar.rangeDisabled);
+
     // --- 2. a chain study in the nav -> bind mode on that study -------------
     // Not thrown on: a rail that is not there must fail the rail's own check
     // below, by name, rather than take the suite down here.
@@ -11512,6 +11578,41 @@ async function testContextMenus(browser, label, topologies) {
     push("[real] Unbind from the row writes the form's Unbind: one retraction of the feature's binding",
       unbound.length === 1 && unbound[0].verdict === "retracted" && unbound[0].key === PILOT);
 
+    // --- an Unbind the pane refuses says so where the reader is ----------------
+    // (handoff a_write_from_the_form_or_the_menu_never_vanishes_without_a_word:
+    // the menu's Unbind used to post with no id, so a refusal was heard by
+    // nothing.) The pane's own verb is made to fail, as a log refusal would.
+    const BUSH = "gas_spring_mount_213668_002@gas_spring_mount_bushing_bore";
+    await showRow(BUSH);
+    before = await writes();
+    await inPane((w) => {
+      const real = w.AnnotateApp.exec;
+      w.__realExec = real;
+      w.AnnotateApp.exec = function (command) {
+        if (command && command[0] === "unbind") return Promise.reject(new Error("the log refused the write"));
+        return real.apply(this, arguments);
+      };
+      return true;
+    });
+    await rowMenu(row(BUSH));
+    await choose("unbind");
+    const said = await page.waitForFunction(() => {
+      const f = document.querySelector("#navform .navform__failed");
+      return f && f.textContent ? f.textContent : null;
+    }, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+    const refusedOpen = await formOpen();
+    const unbindMarked = await page.locator('#navform .navform__unbind[data-pending="failed"]').count();
+    const okMarked = await page.locator('#navform .navform__ok[data-pending="failed"]').count();
+    await inPane((w) => { w.AnnotateApp.exec = w.__realExec; return true; });
+    console.log(`    a refused unbind from the row: said ${JSON.stringify(said)}; form open ${refusedOpen}`);
+    push("[real] an Unbind from the row that the pane refuses is not silent: the form it ran through stays open " +
+      "with \"not written\" and the reason on screen, the Unbind marked failed and the tick not, nothing written",
+      !!said && /not written/.test(said) && /refused/.test(said) && refusedOpen && unbindMarked === 1 &&
+      okMarked === 0 && (await writes()) === before);
+    await page.locator('#navform [data-form-act="cancel"]').first().click({ timeout: 10000 }).catch(() => {});
+    await closed();
+    await until((w) => w.__embedTree && !w.__embedTree.edit, null, 30000);
+
     // --- v1: the tree's accept writes what the form's tick writes -------------
     await boot(V1);
     await showRow(STEP);
@@ -13742,21 +13843,54 @@ async function testTreeHoldsStill(browser, label, topologies) {
     await page.waitForSelector("#navtree div.navtree__struct", { timeout: 30000 }).catch(() => {});
     await page.waitForFunction(() => !!window.__paneMsgs && !!window.__paneMsgs["annotate:tree"], null,
       { timeout: 120000, polling: 200 }).catch(() => {});
-    // The pane redraws the column for seconds after it loads (its bodies
-    // anchoring); a redraw between a press and its release eats the click, so
-    // the checks start once the column has been left alone for two seconds.
-    await page.evaluate(() => new Promise((done) => {
-      const nav = document.getElementById("navtree");
-      let last = Date.now();
-      const seen = new MutationObserver(() => { last = Date.now(); });
-      seen.observe(nav, { childList: true });
-      const end = Date.now() + 90000;
-      const tick = () => {
-        if (Date.now() - last > 2000 || Date.now() > end) { seen.disconnect(); done(); return; }
-        setTimeout(tick, 200);
-      };
-      tick();
-    }));
+    // No waiting for the pane to settle: it redraws the column several times a
+    // second for seconds after it loads (its bodies anchoring), and a reader
+    // does not wait. Two REAL presses 450 ms apart -- each held 250 ms, so a
+    // redraw lands between its button going down and coming up -- must both
+    // land (handoff a_write_from_the_form_or_the_menu_never_vanishes_without_a_
+    // word: a redraw there used to eat the click, 1 run in 4).
+    const underPart = `#navtree [data-nav-under="p:${PART}"]`;
+    const twistyAtOnce = `#navtree [data-nav-twisty="p:${PART}"]`;
+    await page.waitForSelector(twistyAtOnce, { timeout: 30000 }).catch(() => {});
+    let probeCount = 0;
+    await page.waitForFunction(() => !!window.__paneMsgs && !!window.__paneMsgs["annotate:identity"], null,
+      { timeout: 120000, polling: 200 }).catch(() => {});
+    const heldPress = async () => {
+      const at = await page.locator(twistyAtOnce).first().boundingBox().catch(() => null);
+      if (!at) return false;
+      await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+      await page.mouse.down();
+      // The pane's tree message lands between the button going down and up --
+      // the redraw that used to eat the click, made certain rather than left to
+      // the pane's own timing.
+      await page.waitForTimeout(100);
+      // (a write from the pane: a new event id makes the page refold and redraw)
+      const identity = await page.evaluate(() => window.__paneMsgs["annotate:identity"] || null);
+      if (identity) {
+        const msg = JSON.parse(JSON.stringify(identity));
+        msg.eventIds = msg.eventIds.concat(["held-press-probe-" + (++probeCount)]);
+        await fromPane(msg);
+      }
+      await page.waitForTimeout(150);
+      await page.mouse.up();
+      return !!identity;
+    };
+    const redraws = await page.evaluate(() => {
+      window.__navRedraws = 0;
+      new MutationObserver(() => { window.__navRedraws += 1; })
+        .observe(document.getElementById("navtree"), { childList: true });
+      return true;
+    });
+    const p1 = await heldPress();
+    await page.waitForTimeout(450);
+    const afterFirst = await page.locator(underPart).count();
+    const p2 = await heldPress();
+    await page.waitForTimeout(450);
+    const afterSecond = await page.locator(underPart).count();
+    const redrawn = await page.evaluate(() => window.__navRedraws);
+    Object.assign(diag, { heldPresses: [p1, p2, redraws], afterFirst, afterSecond, redrawn });
+    push("[real] two presses 450 ms apart in the pane's first seconds, each held while the pane redraws the " +
+      "column, both land: the part opens, then closes", p1 && p2 && afterFirst === 1 && afterSecond === 0);
     const partSel = rowSel("part", PART);
     // The column scrolled a little, so a redraw that loses the scroll shows.
     await page.evaluate(() => { document.getElementById("navtree").scrollTop = 90; });

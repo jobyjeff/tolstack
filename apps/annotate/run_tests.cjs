@@ -609,6 +609,20 @@ check("the tick answers every open proposal its set holds -- the same face propo
   assertEqual(again.map((e) => [e.verdict, e.ratifies, e.supersedes]), [["bound", "p9", "b1"]]);
   assertEqual(boreRecord(bound.concat(again)).proposals.length, 0);
 });
+check("a tick answering several proposals leaves the standing binding the note, modifier and owner the " +
+  "first recorded -- each further answer corrects the one before, not a bare bind", () => {
+  const kept = AA.buildBoundEvent({ eventId: "b1", seq: 1, createdAt: "2026-11-18T06:37:01Z",
+    recordedBy: AA.humanActor("jeff"), featureKey: BORE_KEY, geometryKeys: boreFaces([1380]),
+    note: "from the drawing", gdtModifier: "M", ownerPart: "bushing" });
+  const log = [kept, boreProposal("p1", 2, [1380], "high"), boreProposal("p2", 3, [1380], "medium"),
+    boreProposal("p3", 4, [1380], "low")];
+  const events = tick(boreRecord(log), [1380, 1381]);
+  assertEqual(events.map((e) => e.event_id), ["tick", "tick-ratifies-2", "tick-ratifies-3"]);
+  events.forEach((e) => assertEqual([e.note, e.gdt_modifier, e.owner_part], ["from the drawing", "M", "bushing"], e.event_id));
+  const after = boreRecord(log.concat(events));
+  assertEqual([after.bindings.map((b) => b.event_id), after.bindings[0].note, after.bindings[0].gdt_modifier],
+    [["tick-ratifies-3"], "from the drawing", "M"]);
+});
 check("Add a face over a feature holding the same bind twice writes one event that leaves one binding, " +
   "the union -- where it used to leave three standing and two sets disagreeing", () => {
   const log = boreLog().slice(0, 2);

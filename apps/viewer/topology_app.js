@@ -2331,7 +2331,7 @@
   function formPress(cmd) {
     var id = "form-write-" + (++formWriteCount);
     if (!postToPaneWithId(cmd, id)) return;
-    formWrite = { id: id, state: VA.WRITE_PRESS_STATES[0], reason: null };
+    formWrite = { id: id, state: VA.WRITE_PRESS_STATES[0], reason: null, verb: String(cmd[0]) };
     renderForm();
   }
 
@@ -2354,7 +2354,7 @@
       if (form && form.seen && !(sceneTree && sceneTree.edit)) closeFeatureForm(true);
       return;
     }
-    formWrite = { id: formWrite.id, state: VA.WRITE_PRESS_STATES[1],
+    formWrite = { id: formWrite.id, state: VA.WRITE_PRESS_STATES[1], verb: formWrite.verb,
       reason: busy ? VA.FEATURE_FORM_WORDS.failed : String(msg.error || VA.FEATURE_FORM_WORDS.failed) };
     if (form) form.next = false;
     renderForm();
@@ -2519,8 +2519,9 @@
     } else if (item.act === A.accept) {
       openFeatureForm(item.fid, { accept: true });
     } else if (item.act === A.unbind) {
-      var at = VA.featureFormEnd(model, item.fid);
-      if (at) postToPane(["unbind", at.edgeId, at.end, state.topologyId]);
+      // Through the form, like the tick of "Bind the suggested faces": a write
+      // the pane refuses is then answered where the reader is (formWrite).
+      openFeatureForm(item.fid, { unbind: true });
     } else if (item.act === A.isolate) {
       var keep = VA.menuPartsOf(model, item.kind, item.id);
       state.hiddenParts = {};
@@ -2542,13 +2543,18 @@
 
   // What a menu asked of a form it opened, once the pane's edit for it has
   // read its faces: a face put in the set (Bind to), or the one suggested set
-  // taken and ticked (Bind the suggested faces) -- the very verbs a click in
-  // the scene, a click on the line and the tick send. A form whose
+  // taken and ticked (Bind the suggested faces), or the feature let go (Unbind)
+  // -- the very verbs a click in the scene, a click on the line, the tick and
+  // the form's Unbind send. A form whose
   // suggestions are not one set is left open with nothing done.
   function formThen(edit) {
     var then = form && form.then;
     if (!then || !edit || !edit.read || edit.featureId !== form.fid) return;
     form.then = null;
+    if (then.unbind) {
+      formPress(["unbind", edit.edgeId, edit.direction, edit.topologyId]);
+      return;
+    }
     if (then.click) {
       var held = (edit.lines || []).some(function (l) { return l.faces.indexOf(then.click.faceId) !== -1; });
       if (edit.sha256 === then.click.sha256 && !held) postToPane(["edit", "click", String(then.click.faceId)]);
@@ -3724,6 +3730,11 @@
   // `?stack=<id>`, which resolves against the projection rather than the nav
   // and so still reaches a covered stack the rail no longer offers.
   function renderNav() {
+    // A press on a row and its release must land on the same element, or the
+    // browser sends no click; and a fold's ease drives the element it found.
+    // So while either is under way the redraw waits, and runs when it ends.
+    if (navHeld()) { navRepaintPending = true; return; }
+    navRepaintPending = false;
     if (state.connection !== VA.STATE.READY) {
       VA.clear(nodes.navtree);
       nodes.navtree.style.display = "none";
@@ -3802,6 +3813,35 @@
   var navPointer = null;
   var navAnchorOverride = null;
 
+  // The redraw that waited (renderNav): a button held over the column, or a
+  // fold easing. A press is never held past NAV_PRESS_HOLD_MS (the pane's own
+  // work can keep this thread busy for seconds mid-press), so a release the
+  // page never heard cannot freeze the tree.
+  var NAV_PRESS_HOLD_MS = 10000;
+  var navPressAt = null;
+  var navEasingCount = 0;
+  var navRepaintPending = false;
+
+  function navHeld() {
+    if (navEasingCount > 0) return true;
+    return navPressAt !== null && now() - navPressAt < NAV_PRESS_HOLD_MS;
+  }
+
+  function now() {
+    return typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+  }
+
+  // After the release's own click (same task) has been dispatched.
+  function navFlushPending() {
+    if (navRepaintPending && !navHeld()) renderNav();
+  }
+
+  function navPressEnded() {
+    if (navPressAt === null) return;
+    navPressAt = null;
+    setTimeout(navFlushPending, 0);
+  }
+
   function wireNavPointer() {
     var nav = nodes.navtree;
     if (!nav || !nav.addEventListener) return;
@@ -3809,6 +3849,12 @@
       navPointer = { x: event.clientX, y: event.clientY };
     });
     nav.addEventListener("pointerleave", function () { navPointer = null; });
+    nav.addEventListener("pointerdown", function () { navPressAt = now(); });
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("pointerup", navPressEnded, true);
+      window.addEventListener("pointercancel", navPressEnded, true);
+      window.addEventListener("blur", navPressEnded);
+    }
   }
 
   function navRows() {
@@ -3891,6 +3937,7 @@
     var start = performance.now();
     el.style.overflow = "hidden";
     el.style.height = from + "px";
+    navEasingCount++;
     var step = function () {
       var t = Math.min(1, (performance.now() - start) / ms);
       var k = 1 - Math.pow(1 - t, 3);
@@ -3898,7 +3945,9 @@
       if (t < 1) { window.requestAnimationFrame(step); return; }
       el.style.height = "";
       el.style.overflow = "";
+      navEasingCount--;
       if (done) done();
+      navFlushPending();
     };
     window.requestAnimationFrame(step);
   }

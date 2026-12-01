@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "a tick answering several proposals leaves the standing binding the note, modifier and owner the first recorded -- each further answer corrects the one before, not a bare bind",
+  "mutations": [
+    {
+      "contract": "A tick that answers several proposals leaves the binding the note, modifier and owner it recorded.",
+      "issue": "docs/issues/ISSUE_20261124_a_tick_answering_two_proposals_leaves_a_binding_without_its_note_and_modifier.md",
+      "note": "Builds each further answer as a bare bound event again, which carries none of the superseded binding's fields.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "      out.push(AA.buildCorrectionEvent(out[out.length - 1], more));",
+      "replace": "      more.supersedes = out[out.length - 1].event_id;\n      out.push(AA.buildBoundEvent(more));"
+    }
+  ]
+}

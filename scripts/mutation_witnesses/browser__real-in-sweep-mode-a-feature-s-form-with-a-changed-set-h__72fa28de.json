@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "3D pane follows the selection (sweep, bind, reload, hover)",
+  "expect_red": "[real] in sweep mode a feature's form with a changed set holds the transport: Play, the steps and the scrubber are disabled with the reason on hover, Play refuses in the same words, and the set, the form and the pose stay",
+  "mutations": [
+    {
+      "issue": "docs/issues/ISSUE_20261124_play_with_a_form_open_discards_its_unsaved_set_without_a_word.md",
+      "file": "apps/annotate/app.js",
+      "find": "  return !!(state.armed && state.armed.edit);",
+      "contract": "An open form holds the transport so a pose move cannot close it with its faces.",
+      "note": "Never holds: Play runs, moves the pose, lets go of the arm and the form closes.",
+      "replace": "  return false;"
+    }
+  ]
+}

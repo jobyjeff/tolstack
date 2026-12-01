@@ -516,7 +516,7 @@ export const DECLARED_GUARDS = {
   // only_plays): -10 -- the bar's binding sentences, end choice, leader, help lines
   // and suggestion summary retired with their specs (11 checks); the still
   // right-click's message is one new check with its spec. (Comment added by the review.)
-  annotate: { declared: 329, enrollable: 329, names: "9240a22ba945" },
+  annotate: { declared: 330, enrollable: 330, names: "f885bef90d70" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the
@@ -822,7 +822,7 @@ export const DECLARED_GUARDS = {
   // only_plays): +6 -- the right-click menus are one new suite (ten checks with
   // specs, and its `(skipped: ...)` push); five checks that read the bar's binding
   // lines retired with their specs. (Comment added by the review.)
-  browser: { declared: 773, enrollable: 746, names: "cde3ed1dec8e" },
+  browser: { declared: 777, enrollable: 750, names: "11b0f575a13f" },
 };
 
 
