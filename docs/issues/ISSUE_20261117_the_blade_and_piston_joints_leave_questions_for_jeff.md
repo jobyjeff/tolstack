@@ -11,6 +11,8 @@ strategy: dispatch/docs/strategy/HANDOFF_20261118_strategy.md
 
 # The blade and piston joints: two findings the meshes do not settle
 
+> **Burndown #6, 2026-11-30 (strategy).** Q1 is answered (Jeff, 2026-11-30): the arm's face A sits on the blade root's shoulder with a small clearance, a gap; staged in `the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs`. Q2 stays open (what the piston body's three pockets, six holes and centre bore are for, and whether any locates the upper head); the review page's recommendation is none.
+
 Handoff `the_blade_and_piston_joints_are_authored_as_what_the_parts_show` read
 the four joints inside model v2's blade and pitch-plate bodies off the parts'
 meshes and authored every constraint that was plainly there (the lesson's

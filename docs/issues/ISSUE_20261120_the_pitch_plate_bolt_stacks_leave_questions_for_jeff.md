@@ -11,6 +11,8 @@ found_by: docs/sessions/HANDOFF_20261119_the_pitch_plate_carries_its_own_feature
 
 # The pitch plate's bolt stacks leave five questions for Jeff
 
+> **Burndown #6, 2026-11-30 (strategy).** One question left. Settled without Jeff: the bolt numbers (217755's parts list: find 36 NAS6403U14D qty 3, find 39 NAS6403U11D qty 5) and the flanged bushing (215177-A: NAS77A3-015A). Standing on their recommendations: D6, D8. Open: whether to ask rotorkit for an installed NAS6403U14D mesh; no study number reads a binding today, so not now is the default.
+
 Model v2's two plate-end bolt stacks (handoff
 `the_pitch_plate_carries_its_own_features_and_each_lug_is_a_bolt_stack`) are
 authored from what the 217755-001 A.1 STEP and the meshes show. These points

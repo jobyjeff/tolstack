@@ -6,11 +6,13 @@ area: feature identity / gas-spring mount
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261122_the_walk_binds_through_the_form_on_the_merged_page.md
 needs: jeff
-ask: Open the gas-spring mount's "bushing bores" form and set its faces to the surfaces the two bushings sit in, then tick
+ask: Say whether the gas-spring mount's bushing bores are the two Slydring seat grooves (r 25.387; faces 53/610 and 109/628); recommended: yes
 todo: 20261125T125730_f67du5
 ---
 
 # Which faces of the gas-spring mount are its "bushing bores"
+
+> **Burndown #6, 2026-11-30 (strategy).** Still open; nothing has been bound on this feature since. Recommended: the two grooves, because the bushings sit in them. `v2_cites_the_sheets_already_read` reads 213668-002's seat-to-bore dimension and can say which surface the sheet calls the bore.
 
 `213668-002 › bushing bores` holds **one face, r 25.3873 mm**, in Jeff's log
 today. That is one of the mount's Slydring seat grooves: the lower one, face

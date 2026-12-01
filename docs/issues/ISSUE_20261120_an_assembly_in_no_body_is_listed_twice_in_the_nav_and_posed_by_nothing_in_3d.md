@@ -7,9 +7,13 @@ area: viewer/nav, annotate/sweep
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261119_an_assembly_is_an_outline_and_its_parts_may_sit_in_two_bodies.md
+handoff: docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md
+resolution: triaged 2026-11-30 (burndown #6): the nav half was done on 2026-11-23; the 3D half is staged
 ---
 
 # An assembly in no body is listed twice in the nav and posed by nothing in 3D
+
+> **Burndown #6, 2026-11-30 (strategy).** The nav half landed on 11-23 (`the_tree_sits_beside_the_3d_canvas_and_holds_still`). The 3D half (an assembly's mesh drawn beside its members') is staged.
 
 Since 2026-11-19 (`an_assembly_is_an_outline_and_its_parts_may_sit_in_two_bodies`)
 an assembly whose parts sit in two bodies is in **no** body

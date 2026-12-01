@@ -5,12 +5,14 @@ status: open
 area: feature-identity/v2 bindings
 reporter: agent
 needs: jeff
-ask: Re-bind the tangential link's mount-end outer race outside cylinder; it holds the inner race bore's four faces
+ask: After the sealed bushing handoff lands, rebind the mount-end inner race's bore (0112 is on the outer race)
 found_by: docs/sessions/HANDOFF_20261122_the_tree_sits_beside_the_3d_canvas_and_holds_still.md
 todo: 20261125T125730_nqmtnw
 ---
 
 # The mount-end outer race's outside cylinder holds the inner race bore's four faces
+
+> **Burndown #6, 2026-11-30 (strategy).** Measured: the wrong pick is 0112, not 0114. In `fits.json` the fit of `tan_link_lower_inner_race_bore` is a cylinder of radius 7.141 mm, the MS14101-3 outer race's outside diameter. Its axis is still right. The bushing handoff carries this and will name the face ids to rebind.
 
 Two of Jeff's 2026-11-23 events bind the same four faces of the MS14101-3
 mesh (`34f032f0…`, faces 0, 1, 20, 21) to two different features:

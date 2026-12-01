@@ -5,12 +5,14 @@ status: open
 area: scratch roots
 reporter: agent
 needs: jeff
-ask: Delete the 1.7 GB leftover review folder named bsj from tolstack's data scratch area
+ask: Say yes and a strategy session deletes tolstack\data\scratch\bsj (1.7 GB, gitignored, nothing reads it)
 found_by: docs/sessions/active/HANDOFF_20261117_the_base_stack_joints_are_seat_boss_and_pattern.md
 todo: 20261117T222300_v3ap1z
 ---
 
 # A scratch root with its own `git init` cannot be deleted by any agent
+
+> **Burndown #6, 2026-11-30 (strategy).** Still there: 1.7 GB with a nested `.git`. Dispatch agents are refused by the main-checkout guard; a desktop session can delete it on Jeff's yes.
 
 The tactical session of `the_base_stack_joints_are_seat_boss_and_pattern`
 built its click-around root at `C:\workspace\tolstack\data\scratch\bsj` as a
