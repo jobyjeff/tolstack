@@ -555,3 +555,16 @@ header` 84.9 s, `no nav click wedges the page` 83.7 s, `a saved folder the
 browser never answers about` 82.6 s, `annotate rail holds still` 75.4 s, `every
 study opens in 3D` 73.7 s, `kinematic study page` 72.3 s, `the tree holds still`
 66.8 s, `annotate model in the scene` 64.4 s.
+
+## Measurement 2026-12-01 (review of `the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs`)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack`, review
+worktree, merged tree `9b06a15c` (sha `40e3c18e`): **2545 s** (42m25s), budget
+1800 s, ledger row `2026-12-01T11:12:42Z` (`over: true`). 49/49 suites, 971
+checks, slot wait 0 s. A default pytest ran beside it for its first ~9 minutes.
+Top of the runner's own table: `the right-click menus` 247.1 s, `the model drawn
+alone` 222.8 s, `a feature's form` 178.6 s, `topology http` 160.6 s, `3D pane
+follows the selection` 158.5 s, `topology file://` 125.9 s, `the map` 116.9 s,
+`the DAG zoom, Fit and the grid header` 90.0 s, `no nav click wedges the page`
+88.8 s, `a saved folder the browser never answers about` 82.5 s, `kinematic
+study page` 76.5 s, `every study opens in 3D` 76.1 s.

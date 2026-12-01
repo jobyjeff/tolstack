@@ -1,0 +1,41 @@
+---
+type: bug
+priority: low
+status: open
+area: contact suggestions
+reporter: agent
+found_by: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
+---
+
+# Two seats between the same two parts get the same contact list, so one leads with the other seat's faces
+
+Found by the review of handoff
+`the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs`,
+reading `data/projections/feature-identity/contact_suggestions.json` as rebuilt
+from that branch.
+
+That handoff gave v2 the first pair of seat nodes between the **same two
+parts**: the pitch link's arm-end inner race (MS14101-3) is clamped between
+the pitch arm's two tabs, so `pitch_link_lower_inner_race_near_tab_seat` and
+`pitch_link_lower_inner_race_far_tab_seat` are both nodes on
+`pitch_link_lower_inner_race` and `pitch_arm`. A seat node is paired flat on
+flat between its two parts (`interface_contact.node_pairing`;
+`docs/ANNOTATION_SURFACE.md`, "A node two parts share gets a row too"), with
+nothing telling the two seats apart, so both rows carry the same candidates in
+the same order:
+
+| rank | race face | arm face | gap (mm) | which seat it is (lesson's measurements) |
+|---|---|---|---|---|
+| 1 | 35 | 82 | 0.0076 | the far tab |
+| 2 | 34 | 176 | 0.0098 | the near tab |
+
+So the near tab's seat opens with the far tab's faces at the top of its list.
+It is display and ranking only (nothing binds without Jeff's pick), but the
+first row offered is the wrong surface, and a Take of it would bind face 82 to
+the near tab's node.
+
+One possible shape, for whoever takes it: when two seats share a pair of
+parts, say so on both rows, or tell them apart by what their other edge ends
+say (the near seat is the end of `pitch_arm_datum_a_to_tab_slot`, which
+starts at datum A). Either way, the fix wants a test that plants two seats
+between one pair of parts.

@@ -29,3 +29,12 @@ That site is a screenshot name; this one is a slug plus a lesson name.
 Fix options: have `cited_file_exists` fall back to `git ls-files --error-unmatch` (or
 the `\\?\` prefix) when the joined path is over 259 characters; or cap the
 length of a handoff slug that dispatch accepts.
+
+## Addendum 2026-12-01 (review)
+
+Second sighting, from the review worktree (the same slug plus `-review`, a
+143-character root): the same test failed on a different cited lesson,
+`annotate__a-saved-folder-the-browser-never-answers-about-both-apps__abf1b1d5.json`
+citing `docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md`
+(tracked; 143 + 1 + 122 = 266 characters). Which lesson trips depends on the root's length, so a fix that
+shortens one cited path only moves the failure.

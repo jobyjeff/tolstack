@@ -6,9 +6,20 @@ area: topology/v2 pitch arm
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
-needs: jeff
-ask: five one-sentence answers about the pitch arm joint, listed below
 ---
+
+> **Review, 2026-12-01.** This issue was filed `needs: jeff` with the ask
+> "five one-sentence answers about the pitch arm joint, listed below". The
+> review removed both fields: four of the five are questions whose answer an
+> agent then acts on (and question 5 is a design question), so they belong to
+> the strategy backlog this issue already routes to (`audience: strategy`),
+> the way the pitch plate's and the mount end's question issues do. Question
+> 3 alone is Jeff's own action and is filed on its own as
+> `ISSUE_20261201_the_nas8703_bolt_standard_is_not_in_the_specs_inbox.md`.
+> A sixth question, from the same precedent: the NAS8703DU8 bolt has no mesh,
+> so the handoff's "the bolt in the 3D pane through an alias row" could not be
+> met. Ask rotorkit for an installed mesh, as the pitch plate's NAS6403U14D
+> question does?
 
 # The pitch arm stack leaves five questions for Jeff
 

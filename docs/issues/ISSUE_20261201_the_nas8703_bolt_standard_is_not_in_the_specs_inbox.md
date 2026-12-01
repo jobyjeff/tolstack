@@ -1,0 +1,28 @@
+---
+type: chore
+priority: med
+status: open
+area: spec inbox
+reporter: agent
+needs: jeff
+ask: Drop the NAS8703 bolt standard (its spec sheet PDF) into the tolstack specs inbox
+found_by: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
+---
+
+# The NAS8703 bolt standard is not in the specs inbox
+
+v2's pitch arm joint is clamped on an NAS8703DU8 bolt (Jeff, 2026-11-30;
+handoff `the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs`).
+No NAS8703 sheet is in `data/inbox/specs/`, so four v2 edges stay open with
+"no NAS8703 sheet" as their gap: the bolt in the arm's link bore
+(`pitch_arm_bolt_in_link_bore`), the race on the bolt
+(`pitch_link_lower_inner_race_on_bolt`), the head to the shank
+(`pitch_arm_bolt_head_to_shank`) and the shank to the shank
+(`pitch_arm_bolt_shank_link_bore_to_race`). The shank diameter is never
+recalled from memory here, so only the sheet can close them.
+
+Split out by the review from question 3 of
+`ISSUE_20261201_the_pitch_arm_stack_leaves_five_questions_for_jeff.md`: it is
+the one question there that only Jeff can act on and that is finished when he
+has (getting the standard). Once the PDF is in the inbox, an agent reads it
+into the spec library and cites it.

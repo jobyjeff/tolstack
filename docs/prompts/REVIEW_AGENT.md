@@ -6430,6 +6430,22 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       When a v2 diff adds a `note` or a face to a node v1 also has, read v1's
       bindings for that key (`ids_from` makes them v2's) and check that the
       faces they bound are still the surface the note now describes.
+- [ ] **A mesh-face identification in a v2 lesson: check it against the contact
+      projection, not by re-measuring.** New 2026-12-01
+      (`the_pitch_arm_sits_on_its_shoulder_…`). Once the main checkout's
+      projections are rebuilt from the branch,
+      `data/projections/feature-identity/contact_suggestions.json` ranks the
+      faces each new gap edge or shared seat touches, with `gap_mm`. That
+      checks a lesson's "face 250 meets face 1079, 0.025 apart" without the
+      tactical agent's tooling. Two seats between the **same** two parts get
+      the same list, so one of them leads with the other's faces
+      (`ISSUE_20261201_two_seats_between_the_same_two_parts_get_the_same_contact_list_so_one_leads_with_the_other_seats_faces.md`).
+- [ ] **A topology handoff's question list filed `needs: jeff`.** New
+      2026-12-01, same handoff. Its five questions went out `needs: jeff` with
+      `ask: five one-sentence answers …`. That fails both halves of the
+      canonical task test. Its sibling question issues (pitch plate, mount end)
+      are `audience: strategy` with no `needs:`. Split out only the question
+      Jeff finishes by acting (fetching a spec sheet); the rest go to strategy.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
