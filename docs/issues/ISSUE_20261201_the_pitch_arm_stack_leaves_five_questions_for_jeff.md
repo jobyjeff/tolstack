@@ -1,0 +1,60 @@
+---
+type: chore
+priority: med
+status: open
+area: topology/v2 pitch arm
+reporter: agent
+audience: strategy
+found_by: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
+needs: jeff
+ask: five one-sentence answers about the pitch arm joint, listed below
+---
+
+# The pitch arm stack leaves five questions for Jeff
+
+Handoff `the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs`
+authored v2's pitch arm the way Jeff described it on 2026-11-30: face A on the
+blade root's shoulder, the bore on the boss and the clocking holes on the
+root's, each across a clearance; 215071-C's frames on the arm; the
+NAS8703DU8 bolt through the two tabs with the inner race clamped between
+them. The measurements and the before/after numbers are in its lesson
+(`docs/sessions/lessons/LESSONS_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md`).
+Each question below can be answered in a sentence.
+
+1. **Are the two NAS6304U10D bolts the clocking fasteners?** The 217755-001
+   A.1 STEP lists two "BLADE ROOT FASTENER COLLECTOR" groups (P2-211587-001.1
+   and .2) beside each blade's pitch arm collector, each an NAS6304U10D
+   (.250"-28 X .625" grip) with an MS21299C4K countersunk washer, an
+   NAS620C416L washer, an MS9363-10 nut and a cotter pin. No mesh places them,
+   so v2 names them in a note only. Recommendation: yes, and author them as
+   parts when their shank band is wanted, the way the plate's lug bolts were.
+2. **Where does the arm sit axially while face A stands off the shoulder?**
+   The shoulder gap (mesh: 0.025; Jeff: about .03) is authored as a `planar`
+   gap with no value. If the clocking fasteners hold the arm off the shoulder
+   until the gears load it, the arm's axial position is the clocking holes'
+   (215071-C does not band their axial location; it positions them ⌖ Ø0.03Ⓛ
+   A B). Is the stop's blade pitch read with the gap open (rest, the CAD pose)
+   or closed (gears loaded)? Recommendation: open, matching the CAD the sweep
+   was solved on.
+3. **The NAS8703DU8 sheet.** No NAS8703 spec sheet is in
+   `data/inbox/specs/`, so the bolt's shank is a named gap in both bolt fits
+   (in the link bore and under the race). Can the NAS8703 standard be dropped
+   in the inbox? Its grip (.500") is also on its STEP title.
+4. **Does the slot between the tabs close on the race, or the race on the
+   slot?** 215071-C's slot is 7.14 +0.05/0.00 and MS14101-3's ball width W is
+   7.14 +.000/-.002 in, so the tabs always flex inward (0 to about 0.1) when
+   the nut is torqued -- that is the clamp Jeff described. v2 records the slot
+   and the race width as two edges between the same two faces (a loop), with
+   no rule for the deflection. Is that deflection ever a stack term, or only
+   the reason the race does not move? Recommendation: the latter; leave it out
+   of every stack.
+5. **The clocking holes' and the fastener clearance's effect on blade pitch.**
+   Jeff: off-centre clocking holes turn the arm on the blade root and change
+   pitch. The study lists both under the arm's contributor with no term,
+   because the P2 sweep has no column for a turn of the arm relative to the
+   blade, and converting the holes' position (mm) into that turn needs a lever
+   the sheets do not state (the holes are radial). Should linkage publish a
+   column for the arm's clocking angle (one rotation about the pitch axis
+   between the arm and the blade), so these rows can fold? Recommendation:
+   yes; the term is then the zone over the holes' radius, which the solver,
+   not this repo, would supply.

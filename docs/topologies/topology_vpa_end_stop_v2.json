@@ -91,10 +91,11 @@
       },
       "parts": [
         "pitch_link_lower_inner_race",
+        "bolt_nas8703du8",
         "pitch_arm",
         "blade_root"
       ],
-      "note": "Blade 1 and its pitch arm: the arm's ring seats on the blade root's fitting, on its boss, clocked by one radial hole through both (2026-11-17, read off the meshes)."
+      "note": "Blade 1 and its pitch arm: the arm's face A sits on the blade root's shoulder, its bore on the root's boss, and its two clocking holes on the root's clocking holes, each across a clearance (Jeff, 2026-11-30); the pitch link's arm-end inner race is clamped between the arm's two tabs on the NAS8703DU8 bolt."
     }
   ],
   "parts": [
@@ -136,6 +137,13 @@
       "drawing": "215071-001",
       "occurrence": "217755-001/prd-e-03478612.1/prd-e-03372837.1/prd-e-03262343.1/215071-001.2",
       "note": "Drawn once, at blade 1's arm: its placement is a rotation about CAD X alone (the blade-1 pitch axis), and its sub-assembly places 217970-001 at (86.19, -44.55, -22.70), beside the pitch link's lower ball. placement_world (row-major 3x4, read off `asm217755_215071_001`'s provenance.json): [1, 0, 0, 0, 0, 0.891007, -0.453991, 0, 0, 0.453991, 0.891007, 0]."
+    },
+    {
+      "id": "bolt_nas8703du8",
+      "name": "NAS8703DU8 flush-head shear bolt",
+      "display_name": "NAS8703DU8 bolt, pitch arm",
+      "naming_note": "The STEP's product is NAS8703DU8; its instance there is named NAS1581C3T8.1.",
+      "note": "The bolt through the pitch arm's two tabs and the pitch link's arm-end inner race (Jeff, 2026-11-30: 'the bolt is a flat head and rides in a countersunk hole in the pitch arm'), product NAS8703DU8 'BOLT, SHEAR, 100 DEGREE REDUCED HEAD, RIBBED CRUCIFORM RECESS, CLOSE TOLERANCE, A286, CADMIUM PLATED, SHORT THREAD, DRILLED SHANK, .1900-32 UNJF-3A X .500\" GRIP'. Listed in the 217755-001 A.1 STEP under the pitch arm's collector prd-e-03262343 ('COLLECTOR, PITCH ARM AND FASTENERS, CW, RIGID BODY'), in its 'PITCH ARM FASTENER COLLECTOR' (product prd-e-03908255, instance P1-215071-001.1) with an MS9363-09 slotted nut, an NAS1149V0332H washer, an MS24665-229 cotter pin and the 217970-001 washer; blade 1's is 217755-001/prd-e-03478612.1/prd-e-03372837.1/prd-e-03262343.1/P1-215071-001.1/NAS1581C3T8.1. No mesh: data/meshes/ has no NAS8703DU8, so the 3D pane does not draw it and the part declares no occurrence, and no spec sheet for it is in data/inbox/specs/. The NAS1149V0332H washer and the nut clamp the far tab and are not in the chain; the 217970-001 washer is plastic, sits outside the inner race against the near tab, and is left out (Jeff, 2026-11-30: 'it isn't part of the stack and can be disregarded')."
     },
     {
       "id": "pitch_plate_215177_001",
@@ -244,7 +252,7 @@
       "name": "MS14101-3 inner race",
       "display_name": "MS14101-3 inner race, pitch arm end",
       "parent": "spherical_bearing_pitch_link",
-      "note": "Solid 1 of `asm217755_MS14101_3_815597cb` (10 faces): the ball (r 5.147) and the bore (r 2.41), read off each face's fit, 2026-11-20. Its bore is on the pitch arm's hardware, so it moves with the blade (Jeff's note 20261119T142516_ci28ci: the inner races are part of the mating parts' rigid bodies). The hardware between the arm and the race is not authored: the lesson lists what the meshes show there."
+      "note": "Solid 1 of `asm217755_MS14101_3_815597cb` (10 faces): the ball (r 5.147) and the bore (r 2.41), read off each face's fit, 2026-11-20. Its bore is on the NAS8703DU8 bolt and its two faces are clamped between the pitch arm's two tabs (Jeff, 2026-11-30: 'the inner race is clamped directly between the two tabs'), so it moves with the blade (Jeff's note 20261119T142516_ci28ci: the inner races are part of the mating parts' rigid bodies)."
     },
     {
       "id": "spherical_bearing_pitch_link_upper",
@@ -397,7 +405,7 @@
       ],
       "kind": "mating_surface",
       "interface": "fastener_pattern",
-      "note": "The ring of fasteners round the mount's flange through matching holes constrains its rotation about the boss. One node on both parts, as v1's `pitch_arm_blade_root_clocking`."
+      "note": "The ring of fasteners round the mount's flange through matching holes constrains its rotation about the boss. One node on both parts, as v1's `pitch_arm_clocking_holes`."
     },
     {
       "id": "tan_link_mount_bore",
@@ -570,13 +578,30 @@
       "note": "The feather (+72 deg) stop: the lower head's lower face on the gas-spring mount's end-stop face. One node, because the two touch there (DAG_TOPOLOGY.md, \"What a hard contact is not\")."
     },
     {
-      "id": "pitch_arm_root_seat",
-      "name": "pitch arm clamp face",
+      "id": "pitch_arm_datum_a",
+      "name": "shoulder face (datum A)",
       "parts": [
-        "pitch_arm",
+        "pitch_arm"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "pitch_arm",
+        "surface": "planar"
+      },
+      "note": "215071-C's datum A, the arm's end face that sits against the blade root's shoulder (Jeff: '215071's A datum is the face that sits against the blade root's shoulder'): sheet 2's side view, ⏥ 0.02. On the 215071-001 mesh (`asm217755_215071_001`): face 250, the ring's end face at 10.46 along the bore's axis, facing the shoulder, which is blade root face 1079 at 10.49 (0.025 apart); the arm's other end face, 296, is at -9.08 and faces away from the root. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value."
+    },
+    {
+      "id": "blade_root_pitch_arm_shoulder",
+      "name": "pitch arm shoulder",
+      "parts": [
         "blade_root"
       ],
-      "kind": "mating_surface"
+      "kind": "datum_feature",
+      "face": {
+        "part": "blade_root",
+        "surface": "planar"
+      },
+      "note": "The blade root fitting's shoulder the pitch arm's face A sits against. On the 216332-001 mesh (`asm217755_216332_001_bb3745d2`): face 1079 (solid 2), a flat annulus at 10.49 along the arm's bore axis, outside the locating boss and inside the Ø73.98 land beyond it; solid 17, the mesh's second copy of the fitting, has it as face 6432. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value."
     },
     {
       "id": "pitch_arm_blade_root_bore",
@@ -605,15 +630,30 @@
       "note": "The cylindrical land of the blade root's metal fitting the pitch arm's bore sits on. On the 216332-001 mesh (`asm217755_216332_001_bb3745d2`): faces 1060 and 1061 (solid 2), diameter 64.000, -8.96 to 8.00 along the axis; the mesh carries a second copy of the fitting, solid 17, whose faces 6439 and 6440 are the same boss. Named for the part it receives, as the gas-spring mount's piston cover locating boss is. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value."
     },
     {
-      "id": "pitch_arm_blade_root_clocking",
+      "id": "pitch_arm_clocking_holes",
       "name": "pitch arm clocking holes",
       "parts": [
-        "pitch_arm",
+        "pitch_arm"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "pitch_arm",
+        "surface": "cylindrical"
+      },
+      "note": "215071-C's datum C: the arm's two radial holes that fix its rotation about the blade's pitch axis, 2X Ø 6.35 ±0.01 (sheet 2, VIEW A). On the 215071-001 mesh (`asm217755_215071_001`): faces 266/267 and 271/272, two holes diameter 6.350, 180 degrees apart (at 57.0 and 237.0 degrees about the axis), each at -0.51 along it and square to it within 0.04 degrees. The blade root's own holes on the same line are `blade_root_pitch_arm_clocking_holes`. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value."
+    },
+    {
+      "id": "blade_root_pitch_arm_clocking_holes",
+      "name": "pitch arm clocking holes",
+      "parts": [
         "blade_root"
       ],
-      "kind": "mating_surface",
-      "interface": "fastener_pattern",
-      "note": "The hole through the pitch arm's ring into the blade root that fixes the arm's rotation about the blade's pitch axis. A fastener pattern, as in v1, which uses the same id. On the meshes it is one radial hole line through both parts, not a ring: two holes diameter 6.350, 180 degrees apart (at 57.0 and 237.0 degrees about the axis), each at -0.51 along it and square to it within 0.04 degrees. Pitch arm (`asm217755_215071_001`): faces 266/267 and 271/272. Blade root (`asm217755_216332_001_bb3745d2`): the same line through solid 17 (faces 6403 to 6406), solid 19 (6572 to 6575) and the inner fitting, solid 15 (4558 to 4561); every hole axis crosses the pitch axis within 0.018. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value."
+      "kind": "datum_feature",
+      "face": {
+        "part": "blade_root",
+        "surface": "cylindrical"
+      },
+      "note": "The blade root's holes on the line of the arm's two clocking holes, which the clocking fasteners pass through. On the 216332-001 mesh (`asm217755_216332_001_bb3745d2`): solid 17 (faces 6403 to 6406), solid 19 (6572 to 6575) and the inner fitting, solid 15 (4558 to 4561), diameter 6.350; every hole axis crosses the pitch axis within 0.018. The fasteners are not authored. The 217755-001 A.1 STEP lists two 'BLADE ROOT FASTENER COLLECTOR' groups (P2-211587-001.1 and .2) beside each blade's pitch arm collector, each an NAS6304U10D hex-head bolt (.250\"-28 X .625\" grip), an MS21299C4K countersunk washer, an NAS620C416L washer, an MS9363-10 nut and an MS24665-153 cotter pin; two .250 in bolts for two 6.35 holes is the reading that makes them the clocking fasteners, since data/meshes/ has none of them to place. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value."
     },
     {
       "id": "pitch_arm_link_bore",
@@ -621,7 +661,68 @@
       "parts": [
         "pitch_arm"
       ],
-      "kind": "datum_feature"
+      "kind": "datum_feature",
+      "face": {
+        "part": "pitch_arm",
+        "surface": "cylindrical"
+      },
+      "note": "The bore through both of the arm's tabs that the pitch link bolt passes through: 215071-C sheet 2, Ø 4.826 ±0.010 (CF). On the 215071-001 mesh (`asm217755_215071_001`), at blade 1's arm: faces 78/79 in the countersunk tab, -1.00 to 1.00 along the bore's axis, and faces 275/276 in the far tab, -10.34 to -8.14, diameter 4.826, the axis parallel to the pitch axis. Measured along the bore's axis from face 78's axis point, with every part at its recorded blade 1 occurrence; a measurement of a mesh, never a value."
+    },
+    {
+      "id": "pitch_arm_bolt_head_seat",
+      "name": "countersink",
+      "parts": [
+        "bolt_nas8703du8",
+        "pitch_arm"
+      ],
+      "kind": "mating_surface",
+      "note": "The bolt's 100 degree flat head in the countersink of the arm's near tab (Jeff: 'the bolt is a flat head and rides in a countersunk hole in the pitch arm'): 215071-C sheet 2, ∨ Ø 7.74 x 100° BACKSIDE on the link bore. On the 215071-001 mesh: faces 70/71, 1.00 to 2.22 along the bore's axis, opening onto the tab's outer face 61 at 2.22. One node on both parts; the bolt has no mesh. Measured along the bore's axis from face 78's axis point, with every part at its recorded blade 1 occurrence; a measurement of a mesh, never a value."
+    },
+    {
+      "id": "pitch_arm_bolt_shank_at_link_bore",
+      "name": "shank at pitch link bore",
+      "parts": [
+        "bolt_nas8703du8"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "bolt_nas8703du8",
+        "surface": "cylindrical"
+      },
+      "note": "The lengths of the bolt's shank inside the arm's link bore, in both tabs. The bolt has no mesh, so nothing binds it."
+    },
+    {
+      "id": "pitch_arm_bolt_shank_at_race",
+      "name": "shank at inner race",
+      "parts": [
+        "bolt_nas8703du8"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "bolt_nas8703du8",
+        "surface": "cylindrical"
+      },
+      "note": "The length of the bolt's shank inside the inner race's bore, between the tabs: -7.91 to -1.22 along the bore's axis, where the race's bore is (MS14101-3 mesh faces 30/31, solid 1, r 2.410). The bolt has no mesh, so nothing binds it."
+    },
+    {
+      "id": "pitch_link_lower_inner_race_near_tab_seat",
+      "name": "near tab face",
+      "parts": [
+        "pitch_link_lower_inner_race",
+        "pitch_arm"
+      ],
+      "kind": "mating_surface",
+      "note": "The inner race's face clamped against the inner face of the arm's countersunk tab (Jeff: 'the inner race is clamped directly between the two tabs'). One node on both parts. On the MS14101-3 mesh, solid 1: face 34, at -1.08 to -0.94 along the bore's axis (the bearing sits 1 degree off square); the tab's inner face, 215071-001 mesh face 176, is at -1.00. The plastic 217970-001 washer sits outside the race on this face, -1.38 to -1.00, and is left out. Measured along the bore's axis from face 78's axis point, with every part at its recorded blade 1 occurrence; a measurement of a mesh, never a value."
+    },
+    {
+      "id": "pitch_link_lower_inner_race_far_tab_seat",
+      "name": "far tab face",
+      "parts": [
+        "pitch_link_lower_inner_race",
+        "pitch_arm"
+      ],
+      "kind": "mating_surface",
+      "note": "The inner race's other face, clamped against the inner face of the arm's far tab, the one the NAS1149V0332H washer and the nut clamp from outside. One node on both parts. On the MS14101-3 mesh, solid 1: face 35, at -8.19 to -8.06 along the bore's axis; the tab's inner face, 215071-001 mesh face 82, is at -8.14. Measured along the bore's axis from face 78's axis point, with every part at its recorded blade 1 occurrence; a measurement of a mesh, never a value."
     },
     {
       "id": "pitch_link_lower_race_bore",
@@ -1677,55 +1778,151 @@
       "note": "Value to come from 214958-002's drawing."
     },
     {
-      "id": "blade_root_bearing_to_pitch_arm_seat",
-      "name": "blade 1 root bearing bore to pitch arm clamp face",
+      "id": "blade_root_bearing_to_pitch_arm_shoulder",
+      "name": "blade 1 root bearing bore to pitch arm shoulder",
       "kind": "structural",
       "part": "blade_root",
       "from": "hub_blade1_root_bearing_bore",
-      "to": "pitch_arm_root_seat",
-      "note": "Value to come from 216332-001's drawing."
+      "to": "blade_root_pitch_arm_shoulder",
+      "note": "Value to come from 216332-001's drawing. The blade root's shoulder the arm's face A sits on; across it, `pitch_arm_on_blade_root_shoulder`."
     },
     {
-      "id": "pitch_arm_radius",
-      "name": "pitch arm clamp face to pitch link bore",
-      "kind": "structural",
-      "part": "pitch_arm",
-      "from": "pitch_arm_root_seat",
-      "to": "pitch_arm_link_bore",
-      "note": "No value. 215071-C sheet 2 places the link bore (Ø 4.826) by ⌖ Ø0.13Ⓛ A B C, 50.00 basic from the blade root bore (datum B); datum A is the arm's lug-side face, and the clamp face is in no frame, so the sheet relates the two only through datums A and B. -001 is -002 opposite; note 5 applies every tolerance to both."
+      "id": "pitch_arm_on_blade_root_shoulder",
+      "name": "face A on the shoulder",
+      "kind": "gap",
+      "interface": "planar",
+      "from": "blade_root_pitch_arm_shoulder",
+      "to": "pitch_arm_datum_a",
+      "note": "No value recorded. The arm's datum A face and the blade root's shoulder, across a clearance: the shoulder and the clocking holes over-constrain the arm slightly, so A stands a little off the shoulder, and the gap 'likely closes up locally as soon as the bevel gears are loaded up due to the axial component of the separation force in the gears' (Jeff, who recalls it as '.03mm I think'). A recollection, not a citation; the meshes put the two faces 0.025 apart, a measurement, never a value. Value to come from 216332-001's shoulder and 215071-001's face A."
     },
     {
-      "id": "pitch_arm_bore_to_clamp_face",
-      "name": "blade root bore to pitch arm clamp face",
+      "id": "pitch_arm_bore_to_link_bore",
+      "name": "blade root bore to pitch link bore",
       "kind": "structural",
       "part": "pitch_arm",
       "from": "pitch_arm_blade_root_bore",
-      "to": "pitch_arm_root_seat",
-      "note": "No value. 215071-C sheet 2 makes the blade root bore (Ø 64.030 +0.030/0.000) datum B, ⊥ Ø0.05 A, where datum A is the arm's lug-side face (⏥ 0.02), the end face opposite the clamp face. The clamp face carries no callout (note 4's general ⌓ 0.8 names no datum) and the thickness between the faces is a reference (19.55), so the sheet relates the bore to it only through datum A."
+      "to": "pitch_arm_link_bore",
+      "dimension": {
+        "id": "pitch_arm_bore_to_link_bore",
+        "name": "pitch link bore's position from the blade root bore",
+        "nominal": 0.0,
+        "min": -0.065,
+        "max": 0.065,
+        "plus_minus": 0.065,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "215071-C",
+          "revision": "C",
+          "sheet": 2,
+          "zone": "E10",
+          "view": "front view (-002 SHOWN/-001 OPPOSITE)",
+          "callout": "Ø 4.826 ±0.010 (CF) with ⌖ Ø0.13Ⓛ A B C, 50.00 basic from datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/215071-C.pdf",
+            "sha256": "39669690f2fd94762c4cc2e4542a1c2b1cd8a03bab72e92a632a74717024d061",
+            "runs": [
+              {
+                "run_id": "20260904_181257_215071-C",
+                "ts": "2026-09-05T01:13:46.428304+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of sheet 2 (PART DETAILS); the run recorded no dimensions. Sheet 2 shows -002 with -001 opposite ('-002 SHOWN/-001 OPPOSITE'), and note 5 applies every tolerance to both."
+          },
+          "confidence": "traced",
+          "note": "215071-C sheet 2 (PART DETAILS), front view, page 1683.78 x 1190.56 pt: Ø 4.826 ±0.010 at bbox [366.9, 466.9, 454.3, 478.0] under the CF flag, its frame ⌖ Ø0.13Ⓛ A B C at [388.0, 500.9, 472.1, 512.1], and the boxed basic 50.00 at [476.6, 407.4, 511.3, 418.5] from the centre of the Ø 64.030 bore, datum B. A is the face on the blade root's shoulder, C the clocking holes. Read as the zone as printed, the zone at least material: Ø0.13, a radius of 0.065 about zero. Not in the band: the zone grows by the bore's departure from Ø 4.836, to Ø0.15 at Ø 4.816 (docs/issues/ISSUE_20261123_a_position_band_read_from_a_frame_with_a_material_modifier_leaves_out_its_bonus.md). The zone is a cylinder about the bore's axis, which is parallel to the pitch axis."
+        }
+      },
+      "note": "The pitch arm's lever arm, the 50.00 basic from the blade root bore to the pitch link bore: 215071-C's ⌖ Ø0.13Ⓛ A B C on the Ø 4.826 bore, as +/-0.065."
     },
     {
-      "id": "pitch_arm_link_hole_to_clocking_hole",
-      "name": "pitch link bore to pitch arm clocking holes",
+      "id": "pitch_arm_bore_to_datum_a",
+      "name": "blade root bore to shoulder face (datum A)",
       "kind": "structural",
       "part": "pitch_arm",
-      "from": "pitch_arm_link_bore",
-      "to": "pitch_arm_blade_root_clocking",
+      "from": "pitch_arm_blade_root_bore",
+      "to": "pitch_arm_datum_a",
       "dimension": {
-        "id": "pitch_arm_link_hole_to_clocking_hole",
-        "name": "pitch arm fastener-to-fastener tolerance position",
+        "id": "pitch_arm_bore_to_datum_a",
+        "name": "blade root bore perpendicularity to datum A, as an offset",
+        "nominal": 0.0,
+        "min": -0.025,
+        "max": 0.025,
+        "plus_minus": 0.025,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "215071-C",
+          "revision": "C",
+          "sheet": 2,
+          "zone": "F8",
+          "view": "front view (-002 SHOWN/-001 OPPOSITE)",
+          "callout": "Ø 64.030 +0.030/0.000 with ⊥ Ø0.05 A, datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/215071-C.pdf",
+            "sha256": "39669690f2fd94762c4cc2e4542a1c2b1cd8a03bab72e92a632a74717024d061",
+            "runs": [
+              {
+                "run_id": "20260904_181257_215071-C",
+                "ts": "2026-09-05T01:13:46.428304+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of sheet 2 (PART DETAILS); the run recorded no dimensions. Sheet 2 shows -002 with -001 opposite ('-002 SHOWN/-001 OPPOSITE'), and note 5 applies every tolerance to both."
+          },
+          "confidence": "inferred",
+          "note": "215071-C sheet 2 (PART DETAILS), front view, page 1683.78 x 1190.56 pt: Ø 64.030 +0.030/0.000 at bbox [520.1, 315.5, 609.2, 333.5], its frame ⊥ Ø0.05 A at [544.4, 350.4, 585.9, 361.5], and the datum B box below it. The bore is datum B; its axis is square to datum A within a Ø0.05 cylinder. Datum A is the face that sits against the blade root's shoulder (Jeff, 2026-11-30), ⏥ 0.02 in the side view at [136.2, 560.4, 163.7, 571.6]. Read as +/-0.025 about zero, half the zone: a reading of an orientation zone as an offset, hence inferred. It bounds the bore's tilt to the face; an axis has no distance from a face along itself."
+        }
+      },
+      "note": "The bore's squareness to face A: 215071-C's ⊥ Ø0.05 A on the Ø 64.030 bore, as +/-0.025."
+    },
+    {
+      "id": "pitch_arm_bore_to_clocking_holes",
+      "name": "blade root bore to pitch arm clocking holes",
+      "kind": "structural",
+      "part": "pitch_arm",
+      "from": "pitch_arm_blade_root_bore",
+      "to": "pitch_arm_clocking_holes",
+      "dimension": {
+        "id": "pitch_arm_bore_to_clocking_holes",
+        "name": "clocking holes' position to the blade root bore",
         "nominal": 0.0,
         "min": -0.015,
         "max": 0.015,
         "plus_minus": 0.015,
         "source_ref": {
-          "kind": "workbook",
-          "document": "260825_End_Stop_JC.xlsx",
-          "sheet": "End Stop Tol Stack",
-          "cell": "B26",
-          "confidence": "untraced",
-          "note": "0.03 mm total tolerance width. The row's OWN comment says the value needs correcting -- 'need to correct -- based on undersized hole for match drilling' -- and it never was; WORKSHEET_end_stop_graft.md flags it as F2. Untraced and known-provisional."
+          "kind": "drawing",
+          "document": "215071-C",
+          "revision": "C",
+          "sheet": 2,
+          "zone": "G2",
+          "view": "VIEW A",
+          "callout": "2X Ø 6.35 ±0.01 with ⌖ Ø0.03Ⓛ A B, datum C",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/215071-C.pdf",
+            "sha256": "39669690f2fd94762c4cc2e4542a1c2b1cd8a03bab72e92a632a74717024d061",
+            "runs": [
+              {
+                "run_id": "20260904_181257_215071-C",
+                "ts": "2026-09-05T01:13:46.428304+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of sheet 2 (PART DETAILS); the run recorded no dimensions. Sheet 2 shows -002 with -001 opposite ('-002 SHOWN/-001 OPPOSITE'), and note 5 applies every tolerance to both."
+          },
+          "confidence": "traced",
+          "note": "215071-C sheet 2 (PART DETAILS), VIEW A, page 1683.78 x 1190.56 pt: 2X Ø 6.35 ±0.01 at bbox [1415.5, 245.5, 1524.2, 256.7], its frame ⌖ Ø0.03Ⓛ A B at [1451.2, 266.8, 1521.3, 277.9], and the datum C box below it at [1472.6, 313.5, 1478.1, 324.7]. The zone 'controls the distance from the clocking holes to the bore centerline' (Jeff, 2026-11-30). Read as the zone as printed, the zone at least material: Ø0.03, a radius of 0.015 about zero. Not in the band: the zone grows by the holes' departure from Ø 6.36, to Ø0.05 at Ø 6.34 (docs/issues/ISSUE_20261123_a_position_band_read_from_a_frame_with_a_material_modifier_leaves_out_its_bonus.md). The holes are radial, so the zone is a cylinder about each hole's axis."
         }
-      }
+      },
+      "note": "Where the two clocking holes sit about the blade root bore's axis: 215071-C's ⌖ Ø0.03Ⓛ A B on the 2X Ø 6.35 holes, as +/-0.015. The end-stop workbook's B26 carries the same 0.03 as a total width."
+    },
+    {
+      "id": "pitch_arm_clocking_fastener_clearance",
+      "name": "clocking holes on the blade root's",
+      "kind": "gap",
+      "interface": "fastener_pattern",
+      "from": "blade_root_pitch_arm_clocking_holes",
+      "to": "pitch_arm_clocking_holes",
+      "note": "No value recorded. The arm's two clocking holes on the blade root's, the clocking fasteners through both: a clearance, as at the shoulder (Jeff: 'the pitch arm a datum to blade root shoulder is a gap, as is the fastener clearance'). Value to come from the holes' bands (215071-C: 2X Ø 6.35 \u00b10.01; 216332-001's, from its drawing) and the fasteners' shanks (NAS6304U10D, read off the STEP's blade root fastener collector; its sheet, NAS6303-NAS6320 Rev 4 in data/inbox/specs/, is not read into the spec library)."
     },
     {
       "id": "blade_root_bearing_to_pitch_arm_boss",
@@ -1742,7 +1939,7 @@
       "kind": "structural",
       "part": "blade_root",
       "from": "blade_root_pitch_arm_locating_boss",
-      "to": "pitch_arm_blade_root_clocking",
+      "to": "blade_root_pitch_arm_clocking_holes",
       "note": "Value to come from 216332-001's drawing."
     },
     {
@@ -2224,13 +2421,115 @@
       "note": "Open. MS14101-3's sheet gives the bore B (4.826 mm, +.000/-.013; library MS14101-3 bore_B) and states no concentricity of the ball to its bore, so no band is cited."
     },
     {
-      "id": "pitch_link_lower_inner_race_on_pitch_arm",
-      "name": "pitch link bore to bore",
+      "id": "pitch_arm_bolt_in_link_bore",
+      "name": "shank in bore",
       "kind": "gap",
       "interface": "pin_in_bore",
-      "from": "pitch_arm_link_bore",
+      "from": "pitch_arm_bolt_shank_at_link_bore",
+      "to": "pitch_arm_link_bore",
+      "note": "The bolt in the arm's link bore, through both tabs. No value recorded. Value to come from the bore's band, cited on 215071-C (\u00d8 4.826 \u00b10.010), and NAS8703DU8's shank: no NAS8703 sheet is in data/inbox/specs/."
+    },
+    {
+      "id": "pitch_link_lower_inner_race_on_bolt",
+      "name": "shank in bore",
+      "kind": "gap",
+      "interface": "pin_in_bore",
+      "from": "pitch_arm_bolt_shank_at_race",
       "to": "pitch_link_lower_inner_race_bore",
-      "note": "Value to come from the bearing's bore and the lug's fits (215071-001, MS14101-3). It stands in for the hardware the inner race is clamped on, which is not authored here."
+      "note": "The inner race on the bolt. No value recorded. Value to come from MS14101-3's bore band (B, its datasheet) and NAS8703DU8's shank: no NAS8703 sheet is in data/inbox/specs/."
+    },
+    {
+      "id": "pitch_arm_bolt_shank_link_bore_to_race",
+      "name": "shank at pitch link bore to shank at inner race",
+      "kind": "structural",
+      "part": "bolt_nas8703du8",
+      "from": "pitch_arm_bolt_shank_at_link_bore",
+      "to": "pitch_arm_bolt_shank_at_race",
+      "note": "The bolt's one shank, from the tabs to the race between them. Value to come from NAS8703DU8's sheet; no NAS8703 sheet is in data/inbox/specs/."
+    },
+    {
+      "id": "pitch_arm_bolt_head_to_shank",
+      "name": "head to shank at pitch link bore",
+      "kind": "structural",
+      "part": "bolt_nas8703du8",
+      "from": "pitch_arm_bolt_head_seat",
+      "to": "pitch_arm_bolt_shank_at_link_bore",
+      "note": "The bolt's 100 degree head to its shank, which centres the shank in the countersink. Value to come from NAS8703DU8's sheet; no NAS8703 sheet is in data/inbox/specs/."
+    },
+    {
+      "id": "pitch_arm_link_bore_to_countersink",
+      "name": "pitch link bore to countersink",
+      "kind": "structural",
+      "part": "pitch_arm",
+      "from": "pitch_arm_link_bore",
+      "to": "pitch_arm_bolt_head_seat",
+      "note": "Open. 215071-C sheet 2 calls the countersink on the link bore \u2228 \u00d8 7.74 x 100\u00b0 BACKSIDE, with no band or frame of its own."
+    },
+    {
+      "id": "pitch_arm_tab_slot_width",
+      "name": "near tab face to far tab face",
+      "kind": "structural",
+      "part": "pitch_arm",
+      "from": "pitch_link_lower_inner_race_near_tab_seat",
+      "to": "pitch_link_lower_inner_race_far_tab_seat",
+      "dimension": {
+        "id": "pitch_arm_tab_slot_width",
+        "name": "slot between the tabs",
+        "nominal": 7.14,
+        "min": 7.14,
+        "max": 7.19,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "215071-C",
+          "revision": "C",
+          "sheet": 2,
+          "zone": "B9",
+          "view": "the view below the front view",
+          "callout": "7.14 +0.05/0.00 with ⌖ 0.2 A, P to Q",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/215071-C.pdf",
+            "sha256": "39669690f2fd94762c4cc2e4542a1c2b1cd8a03bab72e92a632a74717024d061",
+            "runs": [
+              {
+                "run_id": "20260904_181257_215071-C",
+                "ts": "2026-09-05T01:13:46.428304+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of sheet 2 (PART DETAILS); the run recorded no dimensions. Sheet 2 shows -002 with -001 opposite ('-002 SHOWN/-001 OPPOSITE'), and note 5 applies every tolerance to both."
+          },
+          "confidence": "traced",
+          "note": "215071-C sheet 2 (PART DETAILS), the view below the front view, page 1683.78 x 1190.56 pt: 7.14 +0.05/0.00 at bbox [395.8, 877.0, 463.0, 901.8] between the two tabs' inner faces, its frame ⌖ 0.2 A at [423.0, 907.6, 457.2, 918.8] and 'P <-> Q' under it, the slot's length from P to Q. The frame positions the slot's median plane from datum A and is not in this band; the tabs either side are 2.50 \u00b10.10 and 3.22 \u00b10.15, and 12.86 \u00b10.08 over both (SECTION B-B)."
+        }
+      },
+      "note": "The slot the inner race is clamped in: 215071-C's 7.14 +0.05/0.00 between the two tabs. The tabs are long and thin and flex to clamp the race (Jeff)."
+    },
+    {
+      "id": "pitch_arm_datum_a_to_tab_slot",
+      "name": "shoulder face (datum A) to near tab face",
+      "kind": "structural",
+      "part": "pitch_arm",
+      "from": "pitch_arm_datum_a",
+      "to": "pitch_link_lower_inner_race_near_tab_seat",
+      "note": "Open. 215071-C sheet 2 positions the slot between the tabs from datum A by \u2316 0.2 A (P to Q): that is the slot's median plane, which is neither tab face."
+    },
+    {
+      "id": "pitch_link_lower_inner_race_width",
+      "name": "near tab face to far tab face",
+      "kind": "structural",
+      "part": "pitch_link_lower_inner_race",
+      "from": "pitch_link_lower_inner_race_near_tab_seat",
+      "to": "pitch_link_lower_inner_race_far_tab_seat",
+      "note": "The inner race's width between its two faces, clamped in the arm's slot. Value to come from MS14101-3's sheet: its ball width W, which the pitch plate end's race of the same part number cites."
+    },
+    {
+      "id": "pitch_link_lower_inner_race_face_to_ball",
+      "name": "near tab face to ball centre",
+      "kind": "structural",
+      "part": "pitch_link_lower_inner_race",
+      "from": "pitch_link_lower_inner_race_near_tab_seat",
+      "to": "pitch_link_lower_ball_centre",
+      "note": "Open. MS14101-3's sheet gives the ball's width (W .281 in / 7.14 mm, +.000/-.002) and states no position of its centre from a face; taking the centre at half the width would be a derivation, not a reading."
     },
     {
       "id": "pitch_link_upper_outer_race_press_fit",

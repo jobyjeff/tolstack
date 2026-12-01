@@ -641,9 +641,12 @@ V2 = REPO_ROOT / "docs" / "topologies" / "topology_vpa_end_stop_v2.json"
 #: v2's shared nodes measured with nothing on 2026-11-22, and why: the
 #: tangential link's MS14103-3 is modelled about 6 degrees off its bolt's
 #: axis, so neither race face meets its bushing within the 2 degree margin
-#: (``CONTACT_TOLERANCES["angle_deg"]``). The lesson has the numbers.
+#: (``CONTACT_TOLERANCES["angle_deg"]``). The lesson has the numbers. Since
+#: 2026-12-01 the pitch arm's countersink seat too: its NAS8703DU8 bolt has no
+#: mesh, so there is no second part to compare.
 V2_NODES_WITH_NOTHING = ("tan_link_upper_inner_race_flange_seat",
-                         "tan_link_upper_inner_race_clamp_seat")
+                         "tan_link_upper_inner_race_clamp_seat",
+                         "pitch_arm_bolt_head_seat")
 
 
 @needs_live

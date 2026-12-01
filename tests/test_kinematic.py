@@ -1710,7 +1710,10 @@ V2_STUDY = (REPO_ROOT / "docs" / "topologies"
 #: table of the handoff's deliverable 3, and the only place it is written.
 V1_TO_V2 = {
     "pitch_link_length": "pitch_link_length",
-    "pitch_arm_radius": "pitch_arm_radius",
+    # Since 2026-12-01 v2 states the arm's lever on its own edge from the
+    # blade root bore: pitch_arm_radius's v1 ends (a seat on both parts) are
+    # not v2's, where face A and the shoulder are two faces across a gap.
+    "pitch_arm_radius": "pitch_arm_bore_to_link_bore",
     "pitch_plate_attach_height": "pitch_plate_link_flanged_bushing_height",
     "tan_link_length": "tan_link_length",
     "tan_link_mount_height": "tan_link_mount_height",
@@ -1875,9 +1878,11 @@ TEN_COPIED = (
     "gas_spring_mount_datum_a_to_end_stop", "gas_spring_mount_flange_to_end_stop",
     "piston_cover_flange_to_end_stop", "piston_head_lower_thickness",
     "piston_head_lower_face_flatness", "piston_head_upper_thickness",
-    "pitch_arm_link_hole_to_clocking_hole", "pitch_link_length", "tan_link_length",
-    "tan_link_mount_overall_height",
+    "pitch_link_length", "tan_link_length", "tan_link_mount_overall_height",
 )
+# The tenth, pitch_arm_link_hole_to_clocking_hole, left v2 on 2026-12-01: its
+# band is the clocking holes' zone, now read off 215071-C onto
+# pitch_arm_bore_to_clocking_holes (READ_OFF_THE_SHEETS).
 
 #: Each of v2's six contributors, where its band comes from on v2 and why it
 #: still equals v1's. Every band is v2's own edge's since 2026-11-23 (handoff
@@ -1885,10 +1890,6 @@ TEN_COPIED = (
 #: contributor whose v2 reading parts from v1's moves to V2_DIFFERS_FROM_V1.
 V2_EQUALS_V1_BECAUSE = {
     "pitch_link_length": "copied from v1: the end-stop workbook's B31, untraced",
-    "pitch_arm_radius": (
-        "copied from v1: the workbook's B26 on pitch_arm_link_hole_to_clocking_hole; "
-        "215071-C relates the link bore to the clamp face only through datums A and B, "
-        "so pitch_arm_radius itself stays open"),
     "pitch_plate_link_flanged_bushing_height": (
         "read off 215735-A: the 5X frame v1's pitch_plate_flange_to_link_hole cites, "
         "read the same way"),
@@ -1901,8 +1902,20 @@ V2_EQUALS_V1_BECAUSE = {
 }
 
 #: v2 contributors whose band now differs from v1's, with the reading that
-#: moved it. None does yet.
-V2_DIFFERS_FROM_V1: dict = {}
+#: moved it: (the reading, v2's half-band, v1's half-band).
+V2_DIFFERS_FROM_V1 = {
+    "pitch_arm_bore_to_link_bore": (
+        "read off 215071-C: the link bore's ⌖ Ø0.13Ⓛ A B C at basic 50.00 from the "
+        "blade root bore (handoff the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_"
+        "clocking_holes_and_clamps_the_race_between_its_tabs), where v1 reads the "
+        "end-stop workbook's B26", 0.065, 0.015),
+}
+
+#: v2's own numbers since 2026-12-01, measured: per stop the worst-case and
+#: RSS halves and the S461-261 reach margin; and the range between the stops
+#: (worst, RSS). v1's are REAL and REAL_STACKS, unchanged.
+V2_REAL = {"minus7": (2.434, 1.039, -0.442), "plus72": (0.861, 0.299, 1.140)}
+V2_REAL_RANGE = (1.836, 0.986)
 
 
 def _both_real():
@@ -1945,20 +1958,34 @@ def test_real_v2_folds_to_v1s_numbers_at_both_stops_and_over_the_range():
     (s1, w1), (s2, w2) = _both_real()
     for stop in ("plus72", "minus7"):
         a, b = fold_at_stop(s1, w1, stop), fold_at_stop(s2, w2, stop)
-        assert not V2_DIFFERS_FROM_V1, "a v2 band moved: compare the terms one by one"
-        assert b.interval.as_dict() == a.interval.as_dict()
         mine, theirs = _terms_by_edge(b), _terms_by_edge(a, rename=V1_TO_V2)
         for edge, why in V2_EQUALS_V1_BECAUSE.items():
             assert mine.get(edge) == theirs.get(edge), f"{edge} ({why}) at {stop}"
+        # A band that moved keeps its contributor's sign and coefficient: the
+        # sensitivity is the sweep's, the band is the reading's.
+        for edge, (why, half, v1_half) in V2_DIFFERS_FROM_V1.items():
+            sign, coefficient, low, high = mine.pop(edge)
+            v1_sign, v1_coefficient, v1_low, v1_high = theirs.pop(edge)
+            assert (sign, coefficient) == (v1_sign, v1_coefficient), f"{edge} at {stop}"
+            assert (low, high) == pytest.approx((-half, half)), f"{edge} ({why})"
+            assert (v1_low, v1_high) == pytest.approx((-v1_half, v1_half)), edge
         assert mine == theirs
+        worst, rss, margin = V2_REAL[stop]
+        assert (b.interval.worst_case_half, b.interval.rss_half) == pytest.approx(
+            (worst, rss), abs=5e-4), stop
+        assert b.interval.worst_case_half > a.interval.worst_case_half, stop
     r1, r2 = range_between_stops(s1, w1), range_between_stops(s2, w2)
-    assert r2.interval.as_dict() == r1.interval.as_dict()
+    assert (r2.interval.worst_case_half, r2.interval.rss_half) == pytest.approx(
+        V2_REAL_RANGE, abs=5e-4)
     assert r2.nominal.as_dict() == r1.nominal.as_dict()
-    assert _range_terms(r2, {}) == _range_terms(r1, V1_TO_V2)
+    moved = {(V1_TO_V2.get(e, e), k) for (e, k) in _range_terms(r1, V1_TO_V2)
+             if e in V2_DIFFERS_FROM_V1}
+    keep = lambda terms: {k: v for k, v in terms.items() if k not in moved}
+    assert keep(_range_terms(r2, {})) == keep(_range_terms(r1, V1_TO_V2))
     for check in s1.checks:
-        c1 = check_at_stop(s1, w1, check["check_id"])
         c2 = check_at_stop(s2, w2, check["check_id"])
-        assert c2.interval.as_dict() == c1.interval.as_dict()
+        assert c2.margin == pytest.approx(V2_REAL[c2.check_id.rsplit("_", 1)[-1]][2],
+                                          abs=5e-4), check["check_id"]
         assert c2.complete is False
 
 
@@ -2058,8 +2085,28 @@ READ_OFF_THE_SHEETS = {
         "61.40 (basic, boxed) with ⌖ Ø0.1 B on Ø 14.288 ±0.006"),
 }
 
-#: The two pitch arm edges 215071-C leaves open: the clamp face is in no frame.
-LEFT_OPEN_ON_215071_C = ("pitch_arm_radius", "pitch_arm_bore_to_clamp_face")
+#: The four pitch arm edges read off 215071-C on 2026-12-01 (handoff
+#: the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs):
+#: datum A is the face on the blade root's shoulder (Jeff, 2026-11-30).
+READ_OFF_THE_SHEETS.update({
+    "pitch_arm_bore_to_link_bore": (
+        0.0, 0.065, "215071-C", 2, "E10", "traced",
+        "Ø 4.826 ±0.010 (CF) with ⌖ Ø0.13Ⓛ A B C, 50.00 basic from datum B"),
+    "pitch_arm_bore_to_datum_a": (
+        0.0, 0.025, "215071-C", 2, "F8", "inferred",
+        "Ø 64.030 +0.030/0.000 with ⊥ Ø0.05 A, datum B"),
+    "pitch_arm_bore_to_clocking_holes": (
+        0.0, 0.015, "215071-C", 2, "G2", "traced",
+        "2X Ø 6.35 ±0.01 with ⌖ Ø0.03Ⓛ A B, datum C"),
+})
+
+#: The slot between the tabs, a unilateral band: (nominal, min, max).
+TAB_SLOT = ("pitch_arm_tab_slot_width", 7.14, 7.14, 7.19, "B9",
+            "7.14 +0.05/0.00 with ⌖ 0.2 A, P to Q")
+
+#: The two arm edges 215071-C answers with no band: the countersink, and the
+#: slot's position from A, which is its median plane, not a tab face.
+LEFT_OPEN_ON_215071_C = ("pitch_arm_link_bore_to_countersink", "pitch_arm_datum_a_to_tab_slot")
 
 
 def test_the_v2_edges_read_off_their_sheets_carry_the_printed_callout_by_value():
@@ -2077,6 +2124,11 @@ def test_the_v2_edges_read_off_their_sheets_carry_the_printed_callout_by_value()
     for edge in LEFT_OPEN_ON_215071_C:
         assert t2.edge(edge).dimension is None, edge
         assert "215071-C" in t2.edge(edge).note, edge
+    edge, nominal, low, high, zone, callout = TAB_SLOT
+    d = t2.edge(edge).dimension
+    assert (d.nominal, d.min, d.max) == pytest.approx((nominal, low, high))
+    assert (d.source_ref.document, d.source_ref.zone, d.source_ref.confidence,
+            d.source_ref.callout) == ("215071-C", zone, "traced", callout)
 
 
 def test_real_each_v2_stop_stack_folds_to_its_v1_twin():

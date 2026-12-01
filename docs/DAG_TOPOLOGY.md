@@ -1367,8 +1367,8 @@ counts components rather than assuming one either way.
 Handoff `model_v2_is_the_end_stop_linkage_in_five_bodies_and_the_nav_switches_models`
 (2026-11-08): the first rung of the reset in
 `dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md`.
-The graph: 34 parts, 82 interfaces, 111 edges, 39 branch points, 30 grounded
-loops, 30 gap edges. No edge carries a dimension, and each says what would
+The graph: 35 parts, 89 interfaces, 121 edges, 43 branch points, 33 grounded
+loops, 33 gap edges. No edge carries a dimension, and each says what would
 close it. Its one study is the blade-pitch kinematic study on borrowed bands
 (2026-11-22, "A kinematic study on a model that reuses another's ids", below);
 for it the plate gained `pitch_plate_link_flanged_bushing_height`, datum A to
@@ -1447,6 +1447,8 @@ parts' meshes by the method above, and each variant is what the meshes have:
 - **blade ↔ pitch arm** is a seat, the arm's bore on a boss of the blade
   root's fitting, and a clocking that is one radial hole through both parts
   (two holes on a diameter), under v1's `pitch_arm_blade_root_clocking`.
+  Since 2026-12-01 the seat and the clocking are each two faces across a
+  clearance (below, "The pitch arm sits on its shoulder").
 - **piston body ↔ each piston head**: one spigot on the piston body locates
   both heads by their pilot bores. The lower head is a plain ring with no hole,
   clamped between the body's shoulder and the upper head; the upper head's
@@ -1495,10 +1497,9 @@ that never moves), the outer race's outside cylinder reaches its seat's centre,
 one `spherical` gap joins the inner race's ball centre to that seat centre --
 the ball joint, between two bodies -- the inner race's bore reaches its ball
 centre, and one `pin_in_bore` gap puts the inner race's bore on the mating
-part's attachment bore. That last gap stands in for the hardware between them,
-which is not authored at the pitch arm; at the two plate ends the bolt stack
-below replaced it, and at the mount it runs from the sealed bushing's bore
-(below). The four seat centres keep v1's ids
+part's attachment bore. That last gap stood in for the hardware between them;
+at the two plate ends and at the pitch arm a bolt stack below replaced it, and
+at the mount it runs from the sealed bushing's bore (below). The four seat centres keep v1's ids
 (`pitch_link_lower_sphere_centre` and its three siblings), moved onto the
 outer races as rule 3 of "Models" allows, so the P2 sweep still joins on them;
 `pitch_link_length` and `tan_link_length` keep their ids, ends and part (the
@@ -1550,6 +1551,32 @@ has no mesh, so the race's bore stands on the bushing's bore by the old
 stand-in's id, `tan_link_lower_inner_race_on_mount`; the 214936-002
 countersunk bushing on the race's other face, in the mount's other cheek, is
 not authored.
+
+**The pitch arm sits on its shoulder, its bore and its clocking holes, and
+clamps the race between its tabs** (2026-12-01, handoff
+`the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs`;
+Jeff, 2026-11-30: *"215071's A datum is the face that sits against the blade
+root's shoulder"*, *"the pitch arm a datum to blade root shoulder is a gap, as
+is the fastener clearance"*, *"the inner race is clamped directly between the
+two tabs"*). The arm's three locating interfaces on the blade root are each
+two faces across a clearance: face A on the root's shoulder (a `planar` gap),
+the bore on the root's boss (the `pin_in_bore` gap it already was) and the
+arm's two clocking holes, datum C, on the root's (a `fastener_pattern` gap). v1
+states the seat and the clocking as one node on both parts, so v2 names its
+four faces with ids of its own, and the three v1 edges that ran to those nodes
+(`pitch_arm_radius`, `pitch_arm_link_hole_to_clocking_hole`,
+`blade_root_bearing_to_pitch_arm_seat`) are not in v2: a shared id keeps its
+ends ("Models"). The arm's dimensions are 215071-C's frames, from the blade
+root bore (datum B): its squareness to A, the clocking holes' position and
+the link bore's at the 50.00 lever (`pitch_arm_bore_to_link_bore`, where v1's
+`pitch_arm_radius` stands in the blade-pitch study). At the link bore the
+NAS8703DU8 bolt -- in the 217755-001 A.1 STEP's pitch arm fastener collector,
+with no mesh -- is a part of the blade body: its flat head in the arm's
+countersink (a node on both parts), its shank a `pin_in_bore` in the link bore
+and another under the inner race, which replaces the stand-in, and the race's
+two faces on the two tabs' inner faces (two nodes on both parts; the slot is
+215071-C's 7.14 +0.05/0.00). The washer and nut on the far tab and the plastic
+217970-001 washer outside the race are not authored.
 
 ---
 

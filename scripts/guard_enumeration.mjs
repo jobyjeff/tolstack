@@ -400,7 +400,11 @@ export const DECLARED_GUARDS = {
   // 2026-11-24 (right_click_offers_what_the_form_does_and_the_bar_over_the_canvas_
   // only_plays): +1 -- the menus' plans (a row's, a face's, the placement). It
   // carries a spec. (Comment added by the review; the pin was the author's.)
-  fast: { declared: 618, enrollable: 618, names: "bb8b662cc26a" },
+  // 2026-12-01 (the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_
+  // holes_and_clamps_the_race_between_its_tabs): 0 -- v2's blade-pitch study
+  // check renamed ("reads v1's numbers" -> "folds its own numbers"); its spec
+  // re-keyed under the new name.
+  fast: { declared: 618, enrollable: 618, names: "6b542380f97a" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.

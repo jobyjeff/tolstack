@@ -75,9 +75,9 @@ def v1_view():
 # --- the counts the strategy session derived by hand --------------------------
 
 MODEL_V2_COUNTS = {
-    "bodies": 5, "parts": 34, "features": 105, "dimensions": 81,
-    "interfaces": 53, "contacts": 23, "gaps": 30,
-    "between_bodies": 8, "within_bodies": 45, "joints": 37,
+    "bodies": 5, "parts": 35, "features": 113, "dimensions": 88,
+    "interfaces": 57, "contacts": 24, "gaps": 33,
+    "between_bodies": 8, "within_bodies": 49, "joints": 39,
     # The pilot of a_part_may_contain_parts (2026-11-14): the pitch link
     # assembly holds its bearing, the 212956-005 assembly its two; since
     # 2026-11-18 (the_pitch_plate_is_an_assembly_with_its_bushings) 215177
@@ -116,6 +116,22 @@ MODEL_V2_COUNTS = {
     # face to its ball); one gap more (the press fit; the stand-in pin now
     # leaves from the bushing's bore), two contacts, one joint more (the
     # bushing-race joint is new, the mount-race one became the mount-bushing).
+    # Since 2026-12-01 (the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_
+    # clocking_holes_and_clamps_the_race_between_its_tabs) the pitch arm sits
+    # on the blade root across two clearances and clamps the race on a bolt:
+    # one part (the NAS8703DU8 bolt); the arm-root seat and clocking, each a
+    # node on both parts, are each two one-part nodes (4 features out, 4 in),
+    # and the bolt adds its countersink seat and the race its two tab seats
+    # (three shared nodes, six features) and two shank lengths -- eight more;
+    # dimensions, the root bearing bore to the shoulder, the arm's bore to
+    # its link bore and to its clocking holes, its link bore to the
+    # countersink, the slot and datum A to it, the bolt's head to shank and
+    # shank to shank, the race's width and face to ball, ten for three
+    # (the arm's seat-to-link-bore and link-bore-to-clocking, the root's
+    # bearing to the old seat) -- seven more; gaps, the shoulder and the
+    # clocking clearances and two bolt pins for the stand-in -- three more;
+    # contacts, three for two -- one more; joints, the bolt on the arm and on
+    # the race -- two more.
     "assemblies": 7,
 }
 
@@ -126,19 +142,22 @@ MODEL_V2_COUNTS = {
 #: plate's 16 since 2026-11-18: the four bushings' fits and their bores' pins
 #: to the attachment bores, eight more. 24 since 2026-11-20: each lug's three
 #: seats and three bolt pins for its two pins to the attachment bore. Ground's
-#: 13 since 2026-11-30: the sealed bushing's press fit and its two seats.
-MODEL_V2_WITHIN = {"base": 13, "pitch_plate": 24, "blade": 4, "tan_link": 2, "pitch_link": 2}
+#: 13 since 2026-11-30: the sealed bushing's press fit and its two seats. The
+#: blade's 8 since 2026-12-01: the arm on the root a seat gap, a clocking gap and
+#: the boss (one seat and one pattern node before), the race between the tabs
+#: two seats and its bolt pin, and the bolt in the link bore and the countersink.
+MODEL_V2_WITHIN = {"base": 13, "pitch_plate": 24, "blade": 8, "tan_link": 2, "pitch_link": 2}
 
 
 def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
     assert v2_view["counts"] == MODEL_V2_COUNTS
     assert len(v2_view["bodies"]) == 5
-    assert len(v2_view["parts"]) == 34
-    assert len(v2_view["features"]) == 105
-    assert sum(1 for f in v2_view["features"] if f["shared"]) == 46, \
-        "23 nodes on two parts are 46 shared features, two each"
+    assert len(v2_view["parts"]) == 35
+    assert len(v2_view["features"]) == 113
+    assert sum(1 for f in v2_view["features"] if f["shared"]) == 48, \
+        "24 nodes on two parts are 48 shared features, two each"
     assert len(v2_view["dimensions"]) == MODEL_V2_COUNTS["dimensions"]
-    assert len(v2_view["interfaces"]) == 53
+    assert len(v2_view["interfaces"]) == 57
 
 
 #: The base's parts, (features, dimensions) each, since the gas-spring mount
@@ -208,9 +227,17 @@ MODEL_V2_STACK_JOINTS = {
 #: pattern; and the upper head is located and fastened on the piston body, not
 #: on the lower head it seats on -- so that seat stays a joint of one.
 MODEL_V2_INNER_JOINTS = {
+    # Since 2026-12-01 face A on the shoulder and the clocking holes on the
+    # root's are each a clearance (Jeff, 2026-11-30), and the race is clamped
+    # between the arm's tabs on the NAS8703DU8 bolt, whose flat head rides in
+    # the arm's countersink.
     ("blade_root", "pitch_arm"): {
-        "pitch_arm_root_seat", "pitch_arm_blade_root_clocking",
+        "pitch_arm_on_blade_root_shoulder", "pitch_arm_clocking_fastener_clearance",
         "blade_root_boss_in_pitch_arm_bore"},
+    ("bolt_nas8703du8", "pitch_arm"): {
+        "pitch_arm_bolt_head_seat", "pitch_arm_bolt_in_link_bore"},
+    ("pitch_arm", "pitch_link_lower_inner_race"): {
+        "pitch_link_lower_inner_race_near_tab_seat", "pitch_link_lower_inner_race_far_tab_seat"},
     # The plate's own features since 2026-11-20: 215177-001 is the container.
     ("gas_spring_piston_214700_002", "pitch_plate_215735_001"): {
         "piston_body_plate_flange_seat", "gas_spring_piston_fastener_clocking",
@@ -238,7 +265,8 @@ MODEL_V2_INNER_JOINTS = {
 MODEL_V2_INNER_JOINT_BODY = {"blade_root": "blade", "gas_spring_piston_214700_002": "pitch_plate",
                              "flanged_bushing_nas77a3_015a": "pitch_plate",
                              "flanged_bushing_nas77a3_015a_tan_link": "pitch_plate",
-                             "sealed_bushing_214723_002": "base"}
+                             "sealed_bushing_214723_002": "base",
+                             "bolt_nas8703du8": "blade", "pitch_arm": "blade"}
 
 
 def test_the_ground_stack_is_three_joints_with_three_constraints_each(v2_view):

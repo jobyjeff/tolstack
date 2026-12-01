@@ -17297,8 +17297,12 @@
 
         // The same study on v2 (the_blade_pitch_study_folds_on_v2_and_names_
         // what_v2_adds, 2026-11-22): listed under v2, v1's numbers on v2's
-        // parts, its rows in three kinds, and a lit route on v2's model.
-        await test("[real] v2's blade-pitch study is listed under v2, reads v1's " +
+        // parts, its rows in three kinds, and a lit route on v2's model. Since
+        // 2026-12-01 (the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_
+        // clocking_holes_and_clamps_the_race_between_its_tabs) the pitch arm's
+        // contributor reads 215071-C's link-bore frame (+/-0.065) where v1
+        // reads the workbook's B26 (+/-0.015), so v2's numbers are its own.
+        await test("[real] v2's blade-pitch study is listed under v2, folds its own " +
           "numbers, tells its rows apart and lights its route", function () {
             var v2Study = VA.findKinematicStudy(realKinematic,
               "vpa_end_stop_v2_blade_pitch_at_the_stops");
@@ -17318,7 +17322,14 @@
                         VA.kinematicNumber(st.rss_half, 3)];
               }));
             };
-            eq(numbers(v2Study), numbers(realKinStudy), "v1's numbers, computed, not restated");
+            eq(numbers(v2Study),
+               [["plus72", "pass", "1.140", "1.701"], ["minus7", "marginal", "-0.442", "0.953"],
+                ["minus7", "2.434", "1.039"], ["plus72", "0.861", "0.299"]],
+               "v2's own numbers, measured");
+            var wider = numbers(v2Study).slice(2).map(function (r) { return +r[1]; });
+            var v1Wide = numbers(realKinStudy).slice(2).map(function (r) { return +r[1]; });
+            ok(wider[0] > v1Wide[0] && wider[1] > v1Wide[1],
+               "the arm's wider band widens both stops against v1's");
             var kinds = {};
             v2Study.stops[0].rows.forEach(function (r) {
               kinds[r.value_from] = (kinds[r.value_from] || 0) + 1;
