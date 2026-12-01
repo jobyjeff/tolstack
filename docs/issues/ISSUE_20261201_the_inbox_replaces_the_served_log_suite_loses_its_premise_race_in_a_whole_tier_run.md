@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: tests/browser
 reporter: agent
 class: premise_won_from_a_race
 found_by: docs/sessions/HANDOFF_20261130_the_mount_carries_its_sealed_bushing_pressed_into_its_bore.md
+handoff: docs/sessions/HANDOFF_20261201_the_answered_folder_suite_sets_its_own_fetch_order.md
 ---
 
 # "The inbox replaces the served log" loses its premise race in a whole-tier run
@@ -46,3 +47,13 @@ Whole browser tier on merged tree `28518d60` (2383 s): 48/49, and this suite was
 `served log fetched false, inbox event folded true`. The same tree's `--only "a saved folder the
 browser answers"` run straight afterwards was 2/2 (`served log fetched true`). The diff under
 review touches nothing on the annotator's load path.
+
+## Addendum 2026-12-01 — third sighting (triage batch merge `d4671de1` → `306607a3`)
+
+Whole browser tier (`node scripts/run_viewer_browser_tests.mjs`, main checkout
+at `4e208b8d`, tree `f8cfdb47`, ledger row `2026-12-01T23:12:42Z`, 2382 s):
+48/49. This suite was 1/2 with `served log fetched false, inbox event folded
+true`. `--only "a saved folder the browser answers"` straight afterwards was
+2/2. Triaged: the fix handoff named under `handoff:` is staged. The
+2026-11-25 premise handoff this issue pointed at had already completed before
+the suite existed, so this suite had no owner.

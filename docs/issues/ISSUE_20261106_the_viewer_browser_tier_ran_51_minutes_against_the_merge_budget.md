@@ -613,3 +613,26 @@ study page` 76.5 s, `every study opens in 3D` 76.1 s.
      66.9s   22 checks  annotate model in the scene (anchors, lines, the sweep, the anchors message)
      66.3s    5 checks  the tree holds still (open, close, select, a write, a pane update, a scene pick, the pane closed and reopened)
 ```
+
+## Measurement 2026-12-01 (triage batch merge `d4671de1` → `306607a3`)
+
+`node scripts/run_viewer_browser_tests.mjs`, main checkout at `4e208b8d` (tree `f8cfdb47`): **2382 s** wall (runner ledger row `2026-12-01T23:12:42Z`) against the 1800 s budget, 9m42s over. 48/49 suites, the one red being the known premise race (`ISSUE_20261201_the_inbox_replaces_the_served_log_suite_loses_its_premise_race_in_a_whole_tier_run.md`). Ran after the 28m47s witness gate on the same slot. Top 15 by the runner's own timing:
+
+```
+    229.3s   12 checks  the right-click menus (a row's, a face's: in and out of the set, Bind to, isolate and show, Esc, a right-drag, the tree's accept against the form's tick)
+    219.1s   25 checks  the model drawn alone (the end-stop model's parts only, one light on the tree, the grid, the map and the scene)
+    167.9s   14 checks  a feature's form (two shoulders, a pattern from one hole, a face out, X, an unchanged tick, Next, sibling proposals)
+    146.4s  154 checks  topology http
+    144.2s   32 checks  3D pane follows the selection (sweep, bind, reload, hover)
+    111.8s  106 checks  topology file://
+    109.2s   32 checks  the map (the counts on both models, the one selection on four surfaces, the view)
+     87.1s   35 checks  the DAG zoom, Fit and the grid header
+     73.6s   16 checks  no nav click wedges the page
+     72.4s    4 checks  a saved folder the browser never answers about (the pane draws, a tick ends)
+     71.3s   11 checks  every study opens in 3D showing only its parts
+     70.2s   22 checks  kinematic study page (deep link, chart hover, contributors, no projection)
+     70.0s   37 checks  annotate flyout (repo-root mount + file:// degradation)
+     65.7s   22 checks  annotate model in the scene (anchors, lines, the sweep, the anchors message)
+     64.7s    9 checks  annotate rail holds still (bodies under Bodies, joint words, framing, the second face)
+     64.6s    5 checks  the tree holds still (open, close, select, a write, a pane update, a scene pick, the pane closed and reopened)
+```
