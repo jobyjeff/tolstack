@@ -23,3 +23,16 @@ view). Whether the camera should refit when the view changes, or keep the
 reader's framing, is open. The pane keeps its camera on purpose when the view
 is DAG-only ("its scene, camera and loaded meshes stay"), but that rule is
 about hiding the pane. Growing the pane is a different case.
+
+## Addendum 2026-12-01 (the v2 grid and pane walk): a drag of the handle re-frames the model
+
+On `integration` at `9291b6fe`, 2560 x 1300, the 3D view. On load the pane's
+camera is at (647, −2605, 215): the whole model, small, at the left
+(`docs/sessions/lessons/shots/the_walk_reads_the_v2_grid_and_the_pane_on_the_merged_page/50_3d_only_2560_before.png`).
+**Dragging the grid's handle 300 px left, or 300 px back right, moves the
+camera to (0, −663, 245)**: a close view of the hub, with the blade off the
+pane (`52_3d_only_2560_after_drag`, `54_3d_only_2560_dragged_back`). A reload
+puts it back at the far framing (`53_…`). So the framing a reader sees depends
+on whether they have touched the handle, not on the pane's width. The same
+close framing is what side by side shows. Whichever framing is right, a width
+change should not switch between two of them. Review page row J7.

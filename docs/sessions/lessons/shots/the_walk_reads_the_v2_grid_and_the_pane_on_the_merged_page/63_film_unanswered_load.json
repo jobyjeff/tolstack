@@ -1,0 +1,116 @@
+[
+ {
+  "t": 0,
+  "pane": false
+ },
+ {
+  "t": 2516,
+  "asks": {
+   "query": 0,
+   "request": 0
+  },
+  "open": 0,
+  "placed": null,
+  "chip": null
+ },
+ {
+  "t": 7871,
+  "asks": {
+   "query": 1,
+   "request": 0
+  },
+  "open": 0,
+  "placed": null,
+  "chip": null
+ },
+ {
+  "t": 9427,
+  "asks": {
+   "query": 1,
+   "request": 0
+  },
+  "open": 0,
+  "placed": null,
+  "chip": null
+ },
+ {
+  "t": 10192,
+  "asks": {
+   "query": 1,
+   "request": 0
+  },
+  "open": 0,
+  "placed": null,
+  "chip": null
+ },
+ {
+  "t": 13144,
+  "asks": {
+   "query": 1,
+   "request": 0
+  },
+  "open": 1,
+  "placed": null,
+  "chip": null
+ },
+ {
+  "t": 20803,
+  "asks": {
+   "query": 1,
+   "request": 0
+  },
+  "open": 2,
+  "placed": null,
+  "chip": null
+ },
+ {
+  "t": 26517,
+  "asks": {
+   "query": 1,
+   "request": 0
+  },
+  "open": 4,
+  "placed": null,
+  "chip": null
+ },
+ {
+  "t": 30232,
+  "asks": {
+   "query": 1,
+   "request": 0
+  },
+  "open": 5,
+  "placed": null,
+  "chip": null
+ },
+ {
+  "t": 34382,
+  "asks": {
+   "query": 1,
+   "request": 0
+  },
+  "open": 8,
+  "placed": null,
+  "chip": null
+ },
+ {
+  "t": 37886,
+  "asks": {
+   "query": 1,
+   "request": 0
+  },
+  "open": 10,
+  "placed": null,
+  "chip": null
+ },
+ {
+  "t": 40655,
+  "asks": {
+   "query": 1,
+   "request": 0
+  },
+  "open": 14,
+  "placed": null,
+  "chip": null
+ }
+]
