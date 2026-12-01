@@ -48,6 +48,12 @@ read before its row was written. Issues are cited by name.
   recorded positions do not say which one belongs to its body (J3).
 - **44 dimensions are still open.** None waits on a drawing you have to
   export (all four landed 11-30). They wait on rulings (below).
+
+  > **Correction (review, 2026-12-01):** three of the four landed 11-30
+  > (213861-002, 214820-002, 216332-001). The hub's own 214373-002 sheet did
+  > not; you ruled 11-30 that 212966-006 and the 214373-003 assembly stand in
+  > for it (`v2_cites_the_sheets_already_read`, "The hub"). It still holds no
+  > number, as item 4 below says.
 - **The study's verdicts still read "incomplete"**, with 34 of 40 rows refused.
 - Small findings, in `ISSUE_20261201_small_findings_of_the_v2_grid_and_pane_walk`:
   - the sweep readout's values sit beside the wrong labels (F1): "blade pitch
