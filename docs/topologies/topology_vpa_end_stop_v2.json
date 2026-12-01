@@ -1982,7 +1982,7 @@
           "document": "216332",
           "revision": "C.1",
           "sheet": 4,
-          "zone": "B6",
+          "zone": null,
           "view": "DETAIL A (ROOT DETAILS)",
           "callout": "⌖ Ø0.08 A B with ⌭ 0.03 on the bearing land (CC)",
           "export": {
@@ -1998,7 +1998,7 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. A base-number drawing, exported 2026-11-30: sheet 2 note 1 names models 216332-001 (CW) and 216332-002 (CCW), and the sheets show '-001 SHOWN / -002 OPPOSITE'; this model's part is 216332-001."
           },
           "confidence": "inferred",
-          "note": "216332 sheet 4 (ROOT DETAILS), DETAIL A, page 1190.56 x 841.89 pt: the frame ⌖ Ø0.08 A B at bbox [350.5, 621.6, 407.5, 637.8] with ⌭ 0.03 below it ([341.2, 638.6, 366.6, 654.8]), flagged CC, on the land 88.70 ±0.15 from A. That land is the root's bearing seat: Jeff's binding of this node on the 216332-001 mesh fits a cylinder of radius 41.26 there (identity only). Datum A is the shoulder face the pitch arm's face A sits on (the face 11.0 basic from SECTION B-B on sheet 3), the frame's primary datum, so the land's axis tilts from square to A by no more than the Ø0.08. Read as +/-0.04 about zero: an orientation read off a position zone, as an offset, hence inferred."
+          "note": "216332 sheet 4 (ROOT DETAILS), DETAIL A, zone B6, page 1190.56 x 841.89 pt: the frame ⌖ Ø0.08 A B at bbox [350.5, 621.6, 407.5, 637.8] with ⌭ 0.03 below it ([341.2, 638.6, 366.6, 654.8]), flagged CC, on the land 88.70 ±0.15 from A. That land is the root's bearing seat: Jeff's binding of this node on the 216332-001 mesh fits a cylinder of radius 41.26 there (identity only). Datum A is the shoulder face the pitch arm's face A sits on (the face 11.0 basic from SECTION B-B on sheet 3), the frame's primary datum, so the land's axis tilts from square to A by no more than the Ø0.08. Read as +/-0.04 about zero: an orientation read off a position zone, as an offset, hence inferred."
         }
       },
       "note": "The bearing land's squareness to the shoulder the arm sits on: 216332's ⌖ Ø0.08 A B on the root's bearing land, A primary, as +/-0.04."
@@ -2160,7 +2160,7 @@
           "document": "216332",
           "revision": "C.1",
           "sheet": 4,
-          "zone": "B6",
+          "zone": null,
           "view": "DETAIL A (ROOT DETAILS)",
           "callout": "⌖ Ø0.08 A B with ⌭ 0.03 on the bearing land (CC)",
           "export": {
@@ -2176,7 +2176,7 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. A base-number drawing, exported 2026-11-30: sheet 2 note 1 names models 216332-001 (CW) and 216332-002 (CCW), and the sheets show '-001 SHOWN / -002 OPPOSITE'; this model's part is 216332-001."
           },
           "confidence": "traced",
-          "note": "216332 sheet 4 (ROOT DETAILS), DETAIL A, page 1190.56 x 841.89 pt: the frame ⌖ Ø0.08 A B at bbox [350.5, 621.6, 407.5, 637.8], cylindricity ⌭ 0.03 below it, flagged CC, on the root's bearing land (Jeff's binding of this node fits radius 41.26 there; identity only). Datum B is the cylinder at the root's end the pitch arm's bore sits on (B's flag on its upper edge, between the end and A). The land's axis lies in a Ø0.08 cylinder about B's: a radius of 0.04 about zero."
+          "note": "216332 sheet 4 (ROOT DETAILS), DETAIL A, zone B6, page 1190.56 x 841.89 pt: the frame ⌖ Ø0.08 A B at bbox [350.5, 621.6, 407.5, 637.8], cylindricity ⌭ 0.03 below it, flagged CC, on the root's bearing land (Jeff's binding of this node fits radius 41.26 there; identity only). Datum B is the cylinder at the root's end the pitch arm's bore sits on (B's flag on its upper edge, between the end and A). The land's axis lies in a Ø0.08 cylinder about B's: a radius of 0.04 about zero."
         }
       },
       "note": "The bearing land about the boss the pitch arm's bore sits on: 216332's ⌖ Ø0.08 A B, as +/-0.04."
