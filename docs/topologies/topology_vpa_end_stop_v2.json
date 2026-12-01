@@ -2311,7 +2311,7 @@
       "interface": "pin_in_bore",
       "from": "tan_link_mount_sealed_bushing_bore",
       "to": "tan_link_lower_inner_race_bore",
-      "note": "Value to come from 214723-002's bore, MS14101-3's bore and the screw through both. A stand-in for that screw: the 217755-001 A.1 STEP's collector P7-213456-001, 'TAN LINK TO MOUNT FASTENERS', holds a NAS1153E14D flush-head screw (.1900-32 X .875 grip), a 214936-002 countersunk plain bushing, an MS9363-09 nut, an MS51412-21 and an MS24665-153 cotter pin, but data/meshes/ has no NAS1153E14D and neither 215175-A nor the meshes show the screw. Until 2026-11-30 it ran to the mount's attachment bore."
+      "note": "Value to come from 214723-002's bore, MS14101-3's bore and the screw through both. A stand-in for that screw: the 217755-001 A.1 STEP's collector P7-213456-001, 'TAN LINK TO MOUNT FASTENERS', holds a NAS1153E14D flush-head screw (.1900-32 X .875 grip), a 214936-002 countersunk plain bushing, an MS9363-09 nut, an MS51412-21 and an MS24665-153 cotter pin, but data/meshes/ has no NAS1153E14D and neither 215175-A nor the meshes show the screw."
     },
     {
       "id": "tan_link_mount_sealed_bushing_press_fit",
