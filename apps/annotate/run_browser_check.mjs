@@ -599,7 +599,13 @@ async function checkEverything(browser, base) {
   if (REAL_RUN) await runPass("realPass", () => realPass(browser, base));
 }
 
+// `--pass <text>` runs only the passes whose name contains the text: a pass that
+// fails under load is chased alone, not behind the ten before it.
+const passFlag = process.argv.indexOf("--pass");
+const ONLY_PASS = passFlag === -1 ? null : process.argv[passFlag + 1];
+
 async function runPass(name, pass) {
+  if (ONLY_PASS && name.indexOf(ONLY_PASS) === -1) return;
   try {
     await pass();
   } catch (err) {
@@ -1613,7 +1619,11 @@ async function realPass(browser, base) {
     bushings.every((id) => moved[bySha(id)] && moved[bySha(id)].moving === moved[bySha(id)].drawn &&
       moved[bySha(id)].moving > 0),
     JSON.stringify(bushings.map((id) => moved[bySha(id)])));
-  await page.locator(".an__sweep-bodies > summary").click();
+  // A DOM click, not Playwright's: its actionability wait needs two animation
+  // frames with the box unchanged, and the real-geometry scene under SwiftShader
+  // does not draw two inside 30 s. Measured: the summary was visible, on top at
+  // its centre and still, and the click never left the wait.
+  await page.evaluate(() => document.querySelector(".an__sweep-bodies > summary").click());
   const disclosure = await page.locator(".an__sweep-bodies").innerText();
   check("[real] the bodies disclosure lists the parts the run does not move, " +
     "under a plain heading", disclosure.indexOf("Not moved by this run") !== -1,
@@ -1675,7 +1685,11 @@ async function realPass(browser, base) {
   // The ghost half's wait, for the same reason: under the runner's CPU cap
   // this scene renders at a fraction of a frame a second, and the claim is
   // that playback advances, not that it does so inside eight seconds.
-  await page.waitForFunction(() => window.__sweep.index > 0, null, { timeout: 60000 }).catch(() => {});
+  // Four minutes, not one: measured 0.00 fps over eight seconds and 0.01 fps in
+  // the ghost half below on a busy box, i.e. a frame can take ~100 s with 2.1 M
+  // triangles in software, and a wait shorter than one frame reads as "playback
+  // does not advance" when it is only slow.
+  await page.waitForFunction(() => window.__sweep.index > 0, null, { timeout: 240000 }).catch(() => {});
   const playing = await page.evaluate(() => ({ fps: window.__sweep.fps, index: window.__sweep.index }));
   await page.evaluate(() => window.AnnotateApp.exec(["pause"]));
   const open = await page.evaluate(() => window.__scene.listOpenParts().length);
@@ -1712,7 +1726,7 @@ async function realPass(browser, base) {
   const measuredGhostFps = await countFrames(8000);
   // At a fraction of a frame a second, "has it moved yet" is a wait, not a
   // fixed window -- the claim is that it advances, not how fast.
-  await page.waitForFunction(() => window.__sweep.index > 0, null, { timeout: 60000 }).catch(() => {});
+  await page.waitForFunction(() => window.__sweep.index > 0, null, { timeout: 240000 }).catch(() => {});
   const playingGhost = await page.evaluate(() => ({ fps: window.__sweep.fps, index: window.__sweep.index }));
   await page.evaluate(() => window.AnnotateApp.exec(["pause"]));
   await page.evaluate(() => window.AnnotateApp.exec(["layer", "ghost", "off"]));

@@ -34,18 +34,40 @@
 
 ## Not shown / honest limits
 
-- **The annotate `--real` check is not green end to end.** `railRealPass` is green with
-  v1 selected (7/7). `realPass` was never reached: on this box (~50 Chrome processes,
-  other agents' pytest `-n 16`) the pass after the rail one times out in `page.goto`, or
-  "Target crashed". The `TypeError … reading '0'` was therefore not reproduced, so its
-  unconditional `[0]` is not found or fixed; `runPass` now prints the stack for the next
-  run. The mock passes of the same file fail on 7 deterministic text mismatches (filed).
-  That is the "does not pass every pass" DoD line, stated plainly.
+- **Rework after review (2026-11-30): `realPass` is green; the file is not.**
+  `--pass realPass` runs 63 checks and every `[real]` one passes. Two causes, both
+  load on this box, neither a product defect:
+  - The `.an__sweep-bodies > summary` click timed out at Playwright's "stable" wait.
+    Probed: visible, on top at its centre, no animation. The wait needs two animation
+    frames with the box unchanged, and the real scene under SwiftShader draws fewer than
+    two in 30 s. It is now a DOM click.
+  - "playback advances with the real meshes" (and its ghost half) waited 60 s for the
+    index to move; a frame took ~100 s (0.00-0.01 fps, 2.1 M triangles). The wait is 240 s.
+    The fps is still only reported, never asserted.
+- **The `TypeError ... reading '0'` did not reproduce** in four `realPass` runs with v1
+  selected, so its unconditional `[0]` is not located. Likeliest reading: it came from
+  running the v1 run's pass on the v2 default (v2 has no riders or tangential link),
+  which the explicit `select-topology` removed. That is an inference, not a measurement.
+  Issue 20261116 stays open; `runPass` prints the stack if it returns.
+- **The full file is still red** (88/101 on a busy box). Deterministic, selectors or text
+  the app moved past: the 7 mock text mismatches in the issue, plus `correctionPass`
+  (`.an__end[data-direction=from]`) and both `proposalPass`es (`.an__proposal`) -- neither
+  class name exists in `apps/annotate/app.js` any more, so those are not load.
+  Load-bound: `reducedMotionTimingPass` (`page.goto` timeout); not separated on a quiet
+  box, because the box was not quiet in any run. Left red and filed: rewriting ten
+  checks for the form-replaced UI is its own handoff.
+- **Witness runs.** `--changed-since master --budget-min 10`: 2/2 reached WITNESSED,
+  16 left to the sweep (none of them the menus specs). Run by `--only`, the menus specs
+  "a right-click on a bound feature's row opens its menu", "a right-drag over the scene
+  opens no menu" and "Esc closes the menu first" are each WITNESSED. The first attempt at
+  the last two was red BEFORE the mutation (the tree's accept wrote nothing in 120 s,
+  twice) and passed on rerun and when the suite ran directly (10/10): a load flake in that
+  sub-check, not a decayed witness. This branch added and changed no spec.
+- `railRealPass` and `realPass` still install their stubs by the 1 ms poll. Their race
+  fails loud (a null read), so left.
 - Should it join a tier? Yes — it is the only check of `placement_world` and the pick
   rule on real geometry, and it has rotted for three weeks unseen. Needs the mock
   failures sorted first (issue above).
-- `railRealPass` and `realPass` still install their stubs by the 1 ms poll. Their race
-  fails loud (a null read), so left.
 - The menus suite's "step face IS bound" DoD line is covered by the `premiseLog` probe
   above, not by a browser run on a log with a bound step face.
 
