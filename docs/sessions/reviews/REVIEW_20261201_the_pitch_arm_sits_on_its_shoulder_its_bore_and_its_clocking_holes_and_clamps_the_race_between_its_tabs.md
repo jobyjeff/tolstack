@@ -154,3 +154,9 @@ watch for a topology handoff's question list filed `needs: jeff`.
 ## Found on arrival
 
 Nothing. The review worktree was clean at `94ddc598`.
+
+## Blocked actions
+
+- `git push origin integration`. The auto-mode classifier refused it
+  ("Sensitive Information Leakage"). `integration` landed locally at `afe92c1b`
+  as a fast-forward; pushing it is left to the operator or the batch merge.
