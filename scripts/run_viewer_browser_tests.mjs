@@ -6655,9 +6655,12 @@ async function installRealAnnotatorReads(page, seed) {
     }
     const json = (path) => fetch("/data" + path)
       .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const install = () => {
-      const AA = window.AnnotateApp;
-      if (!AA || !AA.MemoryAdapter || !AA.orderSweepRuns) return false;
+    // Installed the instant the adapter class is assigned, before any code can
+    // construct one and read through it -- not polled for: a 1 ms interval can
+    // lose to the pane's first read (ISSUE_20261109_the_annotate_model_suites_
+    // fake_bindings_reader_loses_a_race_…). `AA.orderSweepRuns` and
+    // `AA.sweepRunEntry` are only read when a closure below runs.
+    const install = (AA) => {
       const P = AA.MemoryAdapter.prototype;
       P.listSweepRuns = async () => AA.orderSweepRuns(await Promise.all(seed.runs.map(
         async (id) => AA.sweepRunEntry(id, await json(`/inbox/linkage-sweeps/${id}.json`)))));
@@ -6728,8 +6731,22 @@ async function installRealAnnotatorReads(page, seed) {
       });
       return true;
     };
-    const timer = setInterval(() => { if (install()) clearInterval(timer); }, 1);
-    document.addEventListener("DOMContentLoaded", () => { install(); clearInterval(timer); });
+    const hook = (AA) => {
+      let adapter = AA.MemoryAdapter;
+      if (adapter) { install(AA); return; }
+      Object.defineProperty(AA, "MemoryAdapter", {
+        configurable: true, enumerable: true,
+        get: () => adapter,
+        set: (v) => { adapter = v; if (v) install(AA); },
+      });
+    };
+    let held = window.AnnotateApp;
+    if (held) { hook(held); return; }
+    Object.defineProperty(window, "AnnotateApp", {
+      configurable: true, enumerable: true,
+      get: () => held,
+      set: (v) => { const first = v && v !== held; held = v; if (first) hook(v); },
+    });
   }, seed);
   // The shell reads the served LOG and folds it itself (since 2026-11-12,
   // a_binding_shows_the_moment_it_is_made_and_is_corrected_where_it_is_shown),
@@ -6787,6 +6804,14 @@ async function testAnnotateModelInTheScene(browser, fileBase, label, topologies)
   // read, so the check below can name a face it has just classified.
   await installRealAnnotatorReads(page, { meshes: index.meshes, runs: index.runs,
     aliases: index.aliases, binding: "window" });
+  // "No binding in the inbox" holds for the served log too, which the shell
+  // reads and folds: Jeff's accepted events are not this suite's premise.
+  await page.route("**/data/projections/viewer/feature-identity/log.json", async (route) => {
+    const response = await route.fetch();
+    const doc = response.ok() ? await response.json() : null;
+    if (!doc || !Array.isArray(doc.events)) return route.fulfill({ response });
+    return route.fulfill({ response, json: { ...doc, events: [] } });
+  });
   // The shell's own window collects every anchors message, the way the
   // leaders will receive them.
   await page.addInitScript(() => {
@@ -11313,6 +11338,19 @@ async function testFeatureForm(browser, label, topologies) {
   return reportSuite(label, checks, errors);
 }
 
+// The served log as the right-click menus suite needs it, whatever Jeff has done
+// since: nothing recorded about the upper piston head's step face (the row the
+// menu's "Bind the suggested faces" is taken on), and the tan link mount's pilot
+// bore carrying only its bound events (a later retraction or rejection would turn
+// the Unbind check red). Pure -- the history the suite reads is the one it is given.
+function premiseLog(events) {
+  const key = (e, part, node) => !!(e && e.feature_key && e.feature_key.part === part &&
+    e.feature_key.node === node);
+  return events.filter((e) =>
+    !key(e, "piston_head_upper_214698_002", "piston_head_upper_step_face") &&
+    (!key(e, "tan_link_mount_215175_002", "tan_link_mount_pilot_bore") || e.verdict === "bound"));
+}
+
 // The right-click menus (handoff right_click_offers_what_the_form_does_and_the_
 // bar_over_the_canvas_only_plays, 2026-11-24): every item does what its form or
 // tree twin does, checked by the event written or the state reached; a right-
@@ -11334,12 +11372,10 @@ async function testContextMenus(browser, label, topologies) {
   const events = (servedLog && servedLog.events) || [];
   const pilot = events.filter((e) => e.verdict === "bound" && e.feature_key &&
     e.feature_key.part === MOUNT_PART && e.feature_key.node === "tan_link_mount_pilot_bore").pop();
-  const stepBound = events.some((e) => e.verdict === "bound" && e.feature_key &&
-    e.feature_key.part === "piston_head_upper_214698_002" && e.feature_key.node === "piston_head_upper_step_face");
   const ids = (topologies && topologies.topologies || []).map((t) => t.id);
-  if (!pilot || stepBound || ids.indexOf(V1) === -1 || ids.indexOf(V2) === -1) {
-    push("[real] the right-click menus (skipped: models v1 and v2, the pilot bore bound, or the upper piston " +
-      "head's step face unbound, are not what the served log holds -- build them, or pass --repo <main checkout>)", true);
+  if (!pilot || ids.indexOf(V1) === -1 || ids.indexOf(V2) === -1) {
+    push("[real] the right-click menus (skipped: models v1 and v2, or a bound pilot bore in the served " +
+      "log, are not on disk -- build them, or pass --repo <main checkout>)", true);
     return reportSuite(label, checks, errors);
   }
   const MOUNT_SHA = pilot.geometry_keys[0].source_step_sha256;
@@ -11350,6 +11386,17 @@ async function testContextMenus(browser, label, topologies) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await installRealAnnotatorReads(page, { meshes: index.meshes, runs: index.runs, aliases: index.aliases,
     binding: "real", contact: true });
+  // The premise is set up here, not found in Jeff's log: the menu's own "Bind the
+  // suggested faces" is the gesture that binds the step face, so the served log is
+  // rewritten to the state before anyone did (see premiseLog). Shell and pane both
+  // fold this served log, so both see the one state.
+  await page.route("**/data/projections/viewer/feature-identity/log.json", async (route) => {
+    const response = await route.fetch();
+    const doc = response.ok() ? await response.json() : null;
+    if (!doc || !Array.isArray(doc.events)) return route.fulfill({ response });
+    doc.events = premiseLog(doc.events);
+    return route.fulfill({ response, json: doc });
+  });
   const inPane = (fn, arg) => page.evaluate(({ src, arg }) => {
     const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
     if (!w || !w.document) return null;

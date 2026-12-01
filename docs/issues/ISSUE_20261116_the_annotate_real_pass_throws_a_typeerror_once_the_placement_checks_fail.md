@@ -26,3 +26,7 @@ inside `realPass` that is undefined on this run -- probably the same v1-vs-v2
 model mismatch as the 20261108 issue (the p2 run's topology is not the one the
 pass expects), but unconfirmed: `runPass` keeps only the first message line, so
 the stack is not printed. Start by logging `err.stack` for `realPass`.
+
+## Addendum 2026-11-30
+
+railRealPass now selects v1 and is green; realPass was not reached on a loaded box (the TypeError is not reproduced). Left open; see docs/sessions/lessons/LESSONS_20261125_the_real_browser_checks_hold_their_premise_by_construction.md.

@@ -164,6 +164,15 @@ const SHOTS = shotsFlag === -1 ? null : resolve(process.argv[shotsFlag + 1]);
 // for what that costs and why it is a separate pass.
 const realFlag = process.argv.indexOf("--real");
 const REAL_RUN = realFlag === -1 ? null : process.argv[realFlag + 1];
+// The model the `[real]` passes open, named in the URL rather than left to the
+// page's default. A published run names no topology of its own, so what opens is
+// the default model -- v2 (the end stop alone) since 2026-11-08 -- while what
+// these passes pin (every edge of the pitch linkage, the tangential link drawn at
+// three occurrences, the piston heads riding the plate) is v1's, which the run was
+// solved on. v1 is chosen over re-targeting each expectation at v2 because the
+// run's geometry, bodies and riders are v1's: v2 declares no riders and has four
+// edges where these passes count ninety-nine.
+const REAL_TOPOLOGY = "vpa_pitch_linkage";
 
 async function main() {
   takeTheBrowserSlot();
@@ -590,12 +599,22 @@ async function checkEverything(browser, base) {
   if (REAL_RUN) await runPass("realPass", () => realPass(browser, base));
 }
 
+// `--pass <text>` runs only the passes whose name contains the text: a pass that
+// fails under load is chased alone, not behind the ten before it.
+const passFlag = process.argv.indexOf("--pass");
+const ONLY_PASS = passFlag === -1 ? null : process.argv[passFlag + 1];
+
 async function runPass(name, pass) {
+  if (ONLY_PASS && name.indexOf(ONLY_PASS) === -1) return;
   try {
     await pass();
   } catch (err) {
     failed++;
     console.log(`FAIL  ${name}: ${String(err && err.message || err).split("\n")[0]}`);
+    // The first line alone named a TypeError from a page.evaluate and nothing of
+    // where; the stack is what finds the unconditional `[0]`.
+    const stack = err && err.stack ? String(err.stack).split("\n").slice(1, 9) : [];
+    if (stack.length) console.log(stack.join("\n"));
   }
 }
 
@@ -790,8 +809,12 @@ async function railRealPass(browser, base) {
   });
   await page.goto(`${base}?embedded=1&mock=1&sweep=${run}`);
   await page.waitForFunction(() => window.__sweep && window.__sweep.frame, null, { timeout: 60000 });
+  // The run names no topology, so the cold open lands on the default model (v2
+  // since 2026-11-08); the pitch linkage is the one this pass is about, selected
+  // by the check, and what the check pins is that the select took.
+  await page.evaluate((id) => window.AnnotateApp.exec(["select-topology", id]), REAL_TOPOLOGY);
   const topology = await page.evaluate(() => window.__selection.topology);
-  check("[real] opening P2 selects the topology the run names", topology === "vpa_pitch_linkage", topology);
+  check("[real] the pitch linkage's model is the one selected for P2", topology === REAL_TOPOLOGY, topology);
   const asModelled = await page.evaluate(() => window.__sweep.asModelledIndex);
   check("[real] P2's as-modelled frame is the last one (index 79)", asModelled === 79, String(asModelled));
   const gate = (await page.locator(".an__sweep-gate").innerText()).trim();
@@ -822,15 +845,15 @@ async function railRealPass(browser, base) {
   const heads = page.locator(".an__rail .el-head");
   const headText = await heads.count() ? (await heads.first().innerText()).trim() : null;
   const studyId = await page.evaluate(() => window.__selection.study || "");
-  const expected = await page.evaluate(async (studyId) => {
+  const expected = await page.evaluate(async ([studyId, id]) => {
     const doc = await fetch("/data/projections/viewer/topologies.json").then((r) => r.json());
-    const topo = doc.topologies.find((t) => t.id === "vpa_pitch_linkage");
+    const topo = doc.topologies.find((t) => t.id === id);
     if (!topo) return null;
     const ids = new Set(topo.edges.map((e) => e.id));
     const study = (topo.studies || []).find((s) => s.id === studyId);
     return { studied: !!study,
       rows: study ? (study.selection || []).filter((id) => ids.has(id)).length : ids.size };
-  }, studyId);
+  }, [studyId, REAL_TOPOLOGY]);
   check("[real] after the run, the rail lists every edge its topology's open study " +
     "selects -- or, with no study, every edge under the one-line head",
     listShown && !!expected && expected.rows > 0 && listed === expected.rows &&
@@ -1373,6 +1396,9 @@ async function realPass(browser, base) {
   await page.waitForFunction(() => window.__scene && window.AnnotateApp &&
     window.AnnotateApp.exec && window.__realMeshes, null, { timeout: 60000 });
   await page.waitForTimeout(500);
+  // The pitch linkage, selected before anything is opened: its bodies, riders
+  // and edges are what this pass pins, and the default model is v2.
+  await page.evaluate((id) => window.AnnotateApp.exec(["select-topology", id]), REAL_TOPOLOGY);
   const opened = await page.evaluate(async (ids) => {
     const AA = window.AnnotateApp;
     const out = [];
@@ -1593,7 +1619,11 @@ async function realPass(browser, base) {
     bushings.every((id) => moved[bySha(id)] && moved[bySha(id)].moving === moved[bySha(id)].drawn &&
       moved[bySha(id)].moving > 0),
     JSON.stringify(bushings.map((id) => moved[bySha(id)])));
-  await page.locator(".an__sweep-bodies > summary").click();
+  // A DOM click, not Playwright's: its actionability wait needs two animation
+  // frames with the box unchanged, and the real-geometry scene under SwiftShader
+  // does not draw two inside 30 s. Measured: the summary was visible, on top at
+  // its centre and still, and the click never left the wait.
+  await page.evaluate(() => document.querySelector(".an__sweep-bodies > summary").click());
   const disclosure = await page.locator(".an__sweep-bodies").innerText();
   check("[real] the bodies disclosure lists the parts the run does not move, " +
     "under a plain heading", disclosure.indexOf("Not moved by this run") !== -1,
@@ -1655,7 +1685,11 @@ async function realPass(browser, base) {
   // The ghost half's wait, for the same reason: under the runner's CPU cap
   // this scene renders at a fraction of a frame a second, and the claim is
   // that playback advances, not that it does so inside eight seconds.
-  await page.waitForFunction(() => window.__sweep.index > 0, null, { timeout: 60000 }).catch(() => {});
+  // Four minutes, not one: measured 0.00 fps over eight seconds and 0.01 fps in
+  // the ghost half below on a busy box, i.e. a frame can take ~100 s with 2.1 M
+  // triangles in software, and a wait shorter than one frame reads as "playback
+  // does not advance" when it is only slow.
+  await page.waitForFunction(() => window.__sweep.index > 0, null, { timeout: 240000 }).catch(() => {});
   const playing = await page.evaluate(() => ({ fps: window.__sweep.fps, index: window.__sweep.index }));
   await page.evaluate(() => window.AnnotateApp.exec(["pause"]));
   const open = await page.evaluate(() => window.__scene.listOpenParts().length);
@@ -1692,7 +1726,7 @@ async function realPass(browser, base) {
   const measuredGhostFps = await countFrames(8000);
   // At a fraction of a frame a second, "has it moved yet" is a wait, not a
   // fixed window -- the claim is that it advances, not how fast.
-  await page.waitForFunction(() => window.__sweep.index > 0, null, { timeout: 60000 }).catch(() => {});
+  await page.waitForFunction(() => window.__sweep.index > 0, null, { timeout: 240000 }).catch(() => {});
   const playingGhost = await page.evaluate(() => ({ fps: window.__sweep.fps, index: window.__sweep.index }));
   await page.evaluate(() => window.AnnotateApp.exec(["pause"]));
   await page.evaluate(() => window.AnnotateApp.exec(["layer", "ghost", "off"]));

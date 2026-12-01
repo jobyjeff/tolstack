@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tests/browser
 reporter: agent
 class: real_suite_gated_on_live_log_state

@@ -835,7 +835,9 @@ export const DECLARED_GUARDS = {
   // with specs, and its `SKIPPED` push).
   // Integration's 777/750 (a_write_from_the_form_or_the_menu_never_vanishes_without_a_word,
   // +4) plus these 11, re-measured at the review merge.
-  browser: { declared: 788, enrollable: 761, names: "0e338b18385b" },
+  // Review merge (the_real_browser_checks_hold_their_premise_by_construction): the menus
+  // suite's skip line was renamed, so the name set moved with no change in count.
+  browser: { declared: 788, enrollable: 761, names: "99a747cb666d" },
 };
 
 
