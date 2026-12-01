@@ -38,3 +38,14 @@ join crosses a repo boundary (read-only, main-checkout-only, like the
 existing snapshot tooling), and the matching key is a drawing number embedded
 in free gap prose — the spec-pile join solved the same shape for standards,
 so the question is whether to extend that tool or grow a sibling.
+
+## Addendum 2026-12-01 (handoff v2_cites_the_sheets_already_read)
+
+Another instance: 214820-002 landed in drawing-checker's inbox on 2026-11-30
+(run `20261130_161352_214820-002_A.1_…`, sha256 `2d6fdedd…5742`). v2's two
+straight-bushing walls now cite it. v1's
+`stack_pitch_link_to_pitch_plate.json` element `bushing_214820` still says
+"The 214820-002 part drawing is not in this repo and never has been" and
+stays `untraced` on Jeff's 2026-09-15 reading of 4.76 +0.00/-0.13. The sheet
+prints that same band (zone E6), so the export can now be established and the
+element traced. The crop builder prints the stale reason on every rebuild.
