@@ -6446,6 +6446,22 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       canonical task test. Its sibling question issues (pitch plate, mount end)
       are `audience: strategy` with no `needs:`. Split out only the question
       Jeff finishes by acting (fetching a spec sheet); the rest go to strategy.
+- [ ] **A mesh the scene stops drawing, still reached by a part→mesh resolver
+      the diff did not re-map.** New 2026-12-01
+      (`an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d`): a
+      covered assembly's mesh left the scene; `isolate`/`show`/`hide`/`open-part`
+      went through `AA.drawnMeshesFor`, but `app.js` has ~18
+      `AA.resolveMeshIdentifier(` sites (light, tints, arm, sweep rail rows,
+      `edgeOccurrences`). `grep -n "resolveMeshIdentifier(" apps/annotate/app.js`
+      and ask of each what it does with the undrawn sha. A bound face on the
+      dropped mesh lights nothing (filed that round). Same class as "A diff that
+      MERGES or DROPS scene elements" above.
+- [ ] **A browser check that runs `isolate off` mid-suite clears the page's
+      part scope** (`restoreIsolation` sets `state.partScope = null`; the viewer
+      re-posts only on change), so later look checks go red. Put the isolate at
+      the end of the suite until
+      `ISSUE_20261201_isolate_off_drops_the_pages_part_scope_and_the_page_never_reposts_it.md`
+      is fixed.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since

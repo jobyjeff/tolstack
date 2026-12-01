@@ -568,3 +568,25 @@ follows the selection` 158.5 s, `topology file://` 125.9 s, `the map` 116.9 s,
 `the DAG zoom, Fit and the grid header` 90.0 s, `no nav click wedges the page`
 88.8 s, `a saved folder the browser never answers about` 82.5 s, `kinematic
 study page` 76.5 s, `every study opens in 3D` 76.1 s.
+
+## Measurement 2026-12-01 (review of an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack` from the review worktree, merged tree `3558c2fd`: 2506 s against the 1800 s budget, 49/49 suites green, slot wait 0 s. The default pytest tier ran alongside it for its first ~8 min. The runner wrote its own ledger row (16:53:21Z). Top 15:
+
+```
+    244.1s   11 checks  the right-click menus (a row's, a face's: in and out of the set, Bind to, isolate and show, Esc, a right-drag, the tree's accept against the form's tick)
+    221.0s   25 checks  the model drawn alone (the end-stop model's parts only, one light on the tree, the grid, the map and the scene)
+    172.6s   14 checks  a feature's form (two shoulders, a pattern from one hole, a face out, X, an unchanged tick, Next, sibling proposals)
+    157.5s  154 checks  topology http
+    156.2s   32 checks  3D pane follows the selection (sweep, bind, reload, hover)
+    118.7s  106 checks  topology file://
+    104.4s   32 checks  the map (the counts on both models, the one selection on four surfaces, the view)
+     90.6s   35 checks  the DAG zoom, Fit and the grid header
+     89.2s   16 checks  no nav click wedges the page
+     78.4s   11 checks  every study opens in 3D showing only its parts
+     76.6s    4 checks  a saved folder the browser never answers about (the pane draws, a tick ends)
+     74.7s   22 checks  kinematic study page (deep link, chart hover, contributors, no projection)
+     72.4s    9 checks  annotate rail holds still (bodies under Bodies, joint words, framing, the second face)
+     71.4s   37 checks  annotate flyout (repo-root mount + file:// degradation)
+     68.0s   22 checks  annotate model in the scene (anchors, lines, the sweep, the anchors message)
+```
