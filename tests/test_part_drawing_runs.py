@@ -9,6 +9,11 @@ against a small fixture of run directories, because the case that matters is
 the near miss: the end-stop model's hub is 214373-002, the newest hub run is
 the 214373-003 assembly, and a prefix match would link the wrong drawing with
 nothing on the page to say so.
+
+A run filed under the bare base is the part's own (handoff
+``the_mount_is_215175_001_and_a_drawing_read_under_its_base_number_is_read``,
+2026-11-30): 215175 is one drawing for the CW -001 and the CCW -002, a
+quantity column each, and its title block states 215175.
 """
 
 from __future__ import annotations
@@ -45,9 +50,12 @@ def _fixture(tmp_path: Path) -> Path:
     # Two runs of one drawing, the older written first on disk.
     _run(root, "20261020_134240_214698-002-A", _page("214698-002", "A"))
     _run(root, "20261101_090000_214698-002_B.1_PISTON_HEAD", _page("214698-002", "B"))
-    # The near miss: another dash number of the hub's base, plus a bare base.
+    # The near miss: another dash number of the hub's base.
     _run(root, "20261112_104250_214373-003_A.1_HUB_ASSEMBLY", _page("214373-003", "A"))
-    _run(root, "20261001_100000_214373-A", _page("214373", "A"))
+    # A drawing of two dash numbers, filed under its bare base; and an older
+    # run of the same base under one dash.
+    _run(root, "20261001_100000_215175-A", _page("215175", "A"))
+    _run(root, "20260901_100000_215175-001-X", _page("215175-001", "X"))
     # A title block that lost its number: filed under the number the PDF's
     # own name opens with, exactly as the part-names projection files it.
     _run(root, "20260819_150314_213668-002_A.1_MOUNT",
@@ -67,8 +75,10 @@ def test_the_runs_are_read_newest_first_each_with_its_number_revision_and_date(t
          "drawing": "214698-002", "revision": "B", "date": "2026-11-01"},
         {"run_dir": "20261020_134240_214698-002-A",
          "drawing": "214698-002", "revision": "A", "date": "2026-10-20"},
-        {"run_dir": "20261001_100000_214373-A",
-         "drawing": "214373", "revision": "A", "date": "2026-10-01"},
+        {"run_dir": "20261001_100000_215175-A",
+         "drawing": "215175", "revision": "A", "date": "2026-10-01"},
+        {"run_dir": "20260901_100000_215175-001-X",
+         "drawing": "215175-001", "revision": "X", "date": "2026-09-01"},
         {"run_dir": "20260819_150314_213668-002_A.1_MOUNT",
          "drawing": "213668-002", "revision": "A", "date": "2026-08-19"},
     ]
@@ -92,8 +102,24 @@ def test_a_near_miss_is_never_the_parts_own_and_is_offered_as_another_dash(tmp_p
     assert got["drawing_runs"] == []
     assert [(r["drawing"], r["date"]) for r in got["other_dash_runs"]] == [
         ("214373-003", "2026-11-12"),
-        ("214373", "2026-10-01"),
     ]
+
+
+def test_a_run_under_the_bare_base_is_every_dash_numbers_own(tmp_path):
+    runs = B.drawing_checker_runs(_fixture(tmp_path))
+    # The CCW hand: only the bare base has a run, and it is the part's own.
+    got = B.part_drawing_runs("215175-002", runs)
+    assert [(r["drawing"], r["date"]) for r in got["drawing_runs"]] == [
+        ("215175", "2026-10-01"),
+    ]
+    assert got["other_dash_runs"] == []
+    # The CW hand: its own number and the bare base, both its own, newest first.
+    got = B.part_drawing_runs("215175-001", runs)
+    assert [(r["drawing"], r["date"]) for r in got["drawing_runs"]] == [
+        ("215175", "2026-10-01"),
+        ("215175-001", "2026-09-01"),
+    ]
+    assert got["other_dash_runs"] == []
 
 
 def test_no_run_and_no_number_are_both_two_empty_lists(tmp_path):
@@ -124,5 +150,9 @@ def test_every_projected_part_carries_both_lists(tmp_path):
     head = parts[("vpa_end_stop_v2", "piston_head_upper_214698_002")]
     assert head["drawing_runs"][0]["revision"] == "B"
     assert head["other_dash_runs"] == []
+    mount = parts[("vpa_end_stop_v2", "tan_link_mount_215175_002")]
+    assert mount["drawing"] == "215175-001"
+    assert [r["drawing"] for r in mount["drawing_runs"]] == ["215175", "215175-001"]
+    assert mount["other_dash_runs"] == []
     blade = parts[("vpa_end_stop_v2", "blade_root")]
     assert blade["drawing_runs"] == [] and blade["other_dash_runs"] == []

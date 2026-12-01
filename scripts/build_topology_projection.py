@@ -274,8 +274,9 @@ DRAWING_RUN_FIELDS = ("run_dir", "drawing", "revision", "date")
 #: no part's dimension. Read off the part's two run lists
 #: (:func:`part_drawing_runs`), never a second matcher:
 #:
-#: * ``read`` -- the part's own drawing number has a drawing-checker run;
-#: * ``other_dash_read`` -- only another dash number, or the bare base, has one;
+#: * ``read`` -- the part's own drawing has a drawing-checker run, filed under
+#:   its own number or under the bare base (one drawing of several dashes);
+#: * ``other_dash_read`` -- only a different dash number of the base has one;
 #: * ``not_read`` -- the part names a drawing and nothing of its base has a run;
 #: * ``no_drawing`` -- the part has no drawing number (hardware off a spec sheet);
 #: * ``unknown`` -- drawing-checker's runs could not be read at all (no root, or
@@ -1535,20 +1536,25 @@ def part_drawing_runs(number: Optional[str], runs: Sequence[Dict[str, Any]]
                       ) -> Dict[str, List[Dict[str, Any]]]:
     """A part's two run lists, newest first, out of :func:`drawing_checker_runs`.
 
-    ``drawing_runs`` are the runs whose drawing number **is** the part's -- base
-    and dash, exactly: the end-stop model's hub is 214373-002, and the newest hub
-    run is the 214373-003 assembly, which is not its drawing. ``other_dash_runs``
-    are offered only when there is no such run: the runs of another dash number
-    of the same base (a bare base included), for the page to show *marked* as
-    not the part's own. A display choice, never a citation. A part with no
-    drawing number has neither.
+    ``drawing_runs`` are the runs of the part's own drawing: those whose number
+    **is** the part's, base and dash, and those filed under the bare base. One
+    drawing details several dash numbers -- 215175 is one sheet for the CW -001
+    and the CCW -002, a quantity column each -- and its title block states the
+    base, so a run of it is the drawing of every dash it details (handoff
+    ``the_mount_is_215175_001_and_a_drawing_read_under_its_base_number_is_read``).
+    A run that names a different dash is not: the end-stop model's hub is
+    214373-002, and the newest hub run is the 214373-003 assembly, which is not
+    its drawing. ``other_dash_runs`` are offered only when the part has no run
+    of its own: the runs of a different dash number of the same base, for the
+    page to show *marked* as not the part's own. A display choice, never a
+    citation. A part with no drawing number has neither.
     """
     if not number:
         return {"drawing_runs": [], "other_dash_runs": []}
-    own = [dict(r) for r in runs if r["drawing"] == number]
+    base = number.split("-")[0]
+    own = [dict(r) for r in runs if r["drawing"] in (number, base)]
     if own:
         return {"drawing_runs": own, "other_dash_runs": []}
-    base = number.split("-")[0]
     other = [dict(r) for r in runs if r["drawing"].split("-")[0] == base]
     return {"drawing_runs": [], "other_dash_runs": other}
 
