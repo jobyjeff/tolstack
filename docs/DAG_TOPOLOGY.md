@@ -873,9 +873,14 @@ last (`VA.GRID_OUTER_KEY`, per model; the bodies until one is), and the map
 draws both. With the assemblies outermost, a top-level assembly's name takes
 the strip a body's would, and one assembly is one bracket per unbroken run of
 its rows; a sub-assembly (a bearing round its races) is a bracket inside it
-whose name is on its fold's hover where a part inside it starts the row. A
+whose name, where a part inside it starts the row, is on the last row of a
+run of two or more that no bracket inside it labels, and otherwise on its
+fold's hover alone (2026-11-30). A
 part in no assembly sits where the parts in one do. The fold is the part's,
 so folding one run folds them all into the one row the fold always made.
+With the bodies outermost, a folded assembly whose rows are in two or more
+bodies sits in the first one's bracket and says "across N bodies" in its
+row's muted count, the bodies named on hover (`VA.gridBraces`' `across`).
 
 `VA.gridBraces` still models both at once -- an assembly cut into one
 bracket per run inside each body -- and the fast tier pins that model on the

@@ -6202,6 +6202,92 @@ check("a topology that declares occurrences is drawn alone: its own parts' meshe
   assertEqual(AA.modelAloneShas(null, meshes, aliases), null, "no topology, not alone");
 });
 
+// An assembly whose members are drawn by meshes of their own is drawn by them
+// (an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d): v2's
+// pitch link is its machined link and two bearings, each race a solid of its
+// bearing's mesh; the plate assembly's mesh holds more than its members.
+function coveredFixture() {
+  const meshes = ["link_asm", "link", "brg", "plate_asm", "plate", "bush", "arm"]
+    .map((id) => ({ sha256: "s_" + id, part_id: "m_" + id }));
+  const aliases = [
+    { topology_part: "pitch_link", mesh_part_id: "m_link_asm" },
+    { topology_part: "machined", mesh_part_id: "m_link" },
+    { topology_part: "bearing_a", mesh_part_id: "m_brg" },
+    { topology_part: "bearing_b", mesh_part_id: "m_brg" },
+    { topology_part: "race_a_out", mesh_part_id: "m_brg" },
+    { topology_part: "race_a_in", mesh_part_id: "m_brg" },
+    { topology_part: "plate_asm", mesh_part_id: "m_plate_asm" },
+    { topology_part: "plate", mesh_part_id: "m_plate" },
+    { topology_part: "bush", mesh_part_id: "m_bush" },
+    { topology_part: "arm", mesh_part_id: "m_arm" },
+  ];
+  const topology = { parts: [
+    { id: "pitch_link", occurrence: "r/link.1" },
+    { id: "machined", parent: "pitch_link", occurrence: "r/link.1" },
+    { id: "bearing_a", parent: "pitch_link" }, { id: "bearing_b", parent: "pitch_link" },
+    { id: "race_a_out", parent: "bearing_a" }, { id: "race_a_in", parent: "bearing_a" },
+    { id: "plate_asm" }, { id: "plate", parent: "plate_asm" }, { id: "bush", parent: "plate_asm" },
+    { id: "arm" },
+  ] };
+  const leavesOf = { s_link_asm: 3, s_link: 1, s_brg: 1, s_plate_asm: 10, s_plate: 1, s_bush: 1, s_arm: 1 };
+  return { meshes, aliases, topology, leavesOf };
+}
+
+check("an assembly whose members' own meshes hold every leaf its mesh does is drawn by them " +
+  "alone; one they cover in part, or a bearing whose races are its own solids, by its own", () => {
+  const f = coveredFixture();
+  assertEqual(AA.coveredAssemblies(f.topology, f.meshes, f.aliases, f.leavesOf), { pitch_link: true },
+    "the link's three leaves are its link and two bearings; the plate's ten are not its two");
+  assertEqual(AA.modelAloneShas(f.topology, f.meshes, f.aliases, f.leavesOf),
+    ["s_link", "s_brg", "s_plate_asm", "s_plate", "s_bush", "s_arm"],
+    "the model draws the link's members and not its mesh; the plate assembly keeps its own");
+  assertEqual(AA.modelAloneShas(f.topology, f.meshes, f.aliases).indexOf("s_link_asm"), 0,
+    "no leaf counts read yet: every mesh is drawn");
+  const unknown = Object.assign({}, f.leavesOf, { s_brg: null });
+  assertEqual(AA.coveredAssemblies(f.topology, f.meshes, f.aliases, unknown), {},
+    "a member whose count nobody recorded drops nothing");
+  const extra = JSON.parse(JSON.stringify(f.topology));
+  extra.parts.push({ id: "pin", parent: "pitch_link" });
+  assertEqual(AA.coveredAssemblies(extra, f.meshes, f.aliases, f.leavesOf), {},
+    "a member with no mesh of its own leaves the assembly's mesh to draw it");
+});
+
+check("the meshes that draw a part: a covered assembly's are its members', by its id or its " +
+  "mesh; every other part's, its own", () => {
+  const f = coveredFixture();
+  const shas = (id) => AA.drawnMeshesFor(f.topology, id, f.meshes, f.aliases, f.leavesOf)
+    .map((m) => m.sha256);
+  assertEqual(shas("pitch_link"), ["s_link", "s_brg"], "the machined link and the bearings' one mesh");
+  assertEqual(shas("s_link_asm"), ["s_link", "s_brg"], "named by its sha, the same");
+  assertEqual(shas("bearing_a"), ["s_brg"]);
+  assertEqual(shas("race_a_in"), ["s_brg"], "a race is drawn by its bearing's mesh");
+  assertEqual(shas("plate_asm"), ["s_plate_asm"], "covered in part: its own mesh");
+  assertEqual(shas("s_arm"), ["s_arm"]);
+  assertEqual(shas("nothing"), [], "nothing resolves, nothing drawn");
+});
+
+check("a sweep carries a member pinned at its assembly's own path with the assembly's pose, " +
+  "though only the pinned table records it there", () => {
+  const occ = AA.readMeshOccurrences([{ sha256: "asm" }, { sha256: "link" }, { sha256: "inst" }], {
+    asm: { extraction: { product_is_assembly: true, n_leaf_descendants: 3, instances: [] } },
+    link: { extraction: { instances: [
+      { instance_name: "link.1", instance_path: ["r", "other.2", "link.1"], placement_world: AA.IDENTITY_PLACEMENT.slice() }] } },
+    inst: { extraction: { instances: [
+      { instance_name: "slot.1", instance_path: ["r", "slot.1"], placement_world: AA.IDENTITY_PLACEMENT.slice() }] } },
+  });
+  assertEqual(occ.leavesOf, { asm: 3, link: 1, inst: 1 },
+    "an assembly's leaf count as recorded; a part's mesh is one leaf");
+  const pinned = AA.pinnedOccurrences(occ, { asm: ["r/slot.1"], link: ["r/slot.1"] });
+  assertEqual(pinned.leavesOf, occ.leavesOf, "the pinned table keeps the counts");
+  const rows = [{ subject: "pitch_link", part: "pitch_link", sha256: "asm", state: "matched",
+    placements: [{ key: "r/slot.1", placement: AA.IDENTITY_PLACEMENT.slice() }] }];
+  const drawn = AA.sweepDrawPlan(rows, pinned);
+  const link = drawn.carried.filter((c) => c.sha256 === "link");
+  assertEqual(link.map((c) => [c.key, c.subject, c.inside]), [["r/slot.1", "pitch_link", false]],
+    "the machined link rides the link's pose, at the link's own path");
+  assertEqual(drawn.plan.link.map((e) => [e.key, e.subject]), [["r/slot.1", "pitch_link"]]);
+});
+
 check("under a topology that declares occurrences, a mesh only carried inside a " +
   "moving occurrence is drawn where it is carried; with none declared it keeps its " +
   "still places", () => {
@@ -7037,6 +7123,32 @@ if (!realMeshesDir) {
       assertEqual(mesh.part_id, alias.mesh_part_id,
         `alias "${alias.topology_part}" resolved to the wrong mesh`);
     }
+  });
+
+  // v2's two link assemblies are their machined links and bearings again
+  // (213862-002: three leaves; 212956-005: three), so their members draw
+  // them; the plate assembly's mesh holds ten leaves to its three members and
+  // keeps its own (an_assembly_across_bodies_folds_with_a_mark_and_draws_
+  // once_in_3d). Read off the tracked topology and the installed provenance.
+  check("[real] v2's link assemblies are drawn by their members' meshes and the plate assembly " +
+    "by its own", () => {
+    const meshes = realMeshList();
+    const provenance = {};
+    meshes.forEach((m) => {
+      const file = path.join(realMeshesDir, m.sha256, "provenance.json");
+      provenance[m.sha256] = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+    });
+    const leaves = AA.readMeshOccurrences(meshes, provenance).leavesOf;
+    const v2 = JSON.parse(fs.readFileSync(path.join(here, "..", "..", "docs", "topologies",
+      "topology_vpa_end_stop_v2.json"), "utf8"));
+    const covered = AA.coveredAssemblies(v2, meshes, shippedAliases(), leaves);
+    console.log("      covered: " + Object.keys(covered).join(", "));
+    assertEqual(covered, { pitch_link: true, tan_link_212956_005: true });
+    const alone = AA.modelAloneShas(v2, meshes, shippedAliases(), leaves);
+    const own = (id) => AA.resolveMeshIdentifier(meshes, id, shippedAliases()).sha256;
+    assertEqual([own("pitch_link"), own("tan_link_212956_005")].filter((sha) => alone.indexOf(sha) !== -1),
+      [], "neither link assembly's mesh is drawn");
+    assertEqual(alone.indexOf(own("pitch_plate_215177_001")) !== -1, true, "the plate assembly's is");
   });
 
   // The draw cap is for a pathological part, not a real one: the store's

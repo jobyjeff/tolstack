@@ -1080,18 +1080,25 @@
   AA.OCCURRENCE_DRAW_LIMIT = 256;
 
   // Every occurrence the installed store records, out of each mesh's own
-  // provenance: {all, byMesh, productOf}. The pure half of app.js's
+  // provenance: {all, byMesh, productOf, leavesOf}. The pure half of app.js's
   // loadOccurrences -- an occurrence is keyed by its full instance PATH,
   // because `instance_name` is not unique (all five pitch arms are
-  // `215071-001.2`).
+  // `215071-001.2`). `leavesOf` is how many leaf products a mesh holds (its
+  // extraction's `n_leaf_descendants`; 1 for a part's mesh that records no
+  // count, null where the provenance is unread) -- what AA.coveredAssemblies
+  // counts an assembly's mesh against its members' with.
   AA.readMeshOccurrences = function (meshes, provenanceBySha) {
     var all = [];
     var byMesh = {};
     var productOf = {};
+    var leavesOf = {};
     (meshes || []).forEach(function (mesh) {
       var provenance = (provenanceBySha || {})[mesh.sha256] || null;
       var extraction = (provenance && provenance.extraction) || {};
       productOf[mesh.sha256] = extraction.product_name || null;
+      leavesOf[mesh.sha256] = typeof extraction.n_leaf_descendants === "number"
+        ? extraction.n_leaf_descendants
+        : provenance && !extraction.product_is_assembly ? 1 : null;
       byMesh[mesh.sha256] = [];
       (extraction.instances || []).forEach(function (instance) {
         var placement = instance.placement_world;
@@ -1108,7 +1115,7 @@
         all.push(occurrence);
       });
     });
-    return { all: all, byMesh: byMesh, productOf: productOf };
+    return { all: all, byMesh: byMesh, productOf: productOf, leavesOf: leavesOf };
   };
 
   // Where one part is drawn when nothing moves it: its own recorded
@@ -1255,18 +1262,94 @@
   // that declares none (v1) keeps the every-occurrence rule and its context.
   // null when the topology is not drawn alone, else the shas of the meshes
   // its parts resolve to, as the scene resolves them.
-  AA.modelAloneShas = function (topology, meshes, aliases) {
+  // An assembly whose members are drawn by meshes of their own is drawn by
+  // them, never by its own mesh too (an_assembly_across_bodies_folds_with_a_
+  // mark_and_draws_once_in_3d, 2026-11-30): `leavesOf` (AA.readMeshOccurrences)
+  // is omitted only where nothing is known yet, and then every mesh is drawn.
+  AA.modelAloneShas = function (topology, meshes, aliases, leavesOf) {
     var parts = (topology && topology.parts) || [];
     var declares = parts.some(function (part) {
       return part && typeof part.occurrence === "string" && !!part.occurrence;
     });
     if (!declares) return null;
+    var covered = AA.coveredAssemblies(topology, meshes, aliases, leavesOf);
     var shas = [];
     parts.forEach(function (part) {
-      var mesh = part && AA.resolveMeshIdentifier(meshes, part.id, aliases);
+      if (!part || covered[part.id]) return;
+      var mesh = AA.resolveMeshIdentifier(meshes, part.id, aliases);
       if (mesh && shas.indexOf(mesh.sha256) === -1) shas.push(mesh.sha256);
     });
     return shas;
+  };
+
+  // The assemblies whose own mesh is not drawn, {partId: true}: those whose
+  // members draw all of it. An assembly mesh (v2's 213862-002 pitch link) is
+  // its members' solids again, in one file -- the machined link and both
+  // bearings -- so drawing it beside them drew every surface twice. Members
+  // win, and the assembly's mesh fills what no member covers: it is dropped
+  // only when every child has a mesh of its own (not the assembly's: a race
+  // is a solid of its bearing's) and those meshes hold as many leaf products
+  // as the assembly's does. 215177-001's mesh holds ten and the model names
+  // three of them, so the pitch plate assembly is still drawn by its own.
+  // A count nobody recorded drops nothing. The mesh is a whole, so a
+  // partly-covered assembly is drawn whole: one solid of it cannot be shown
+  // and the next hidden.
+  AA.coveredAssemblies = function (topology, meshes, aliases, leavesOf) {
+    var out = {};
+    if (!leavesOf) return out;
+    var parts = (topology && topology.parts) || [];
+    var children = {};
+    parts.forEach(function (part) {
+      if (part && part.parent) (children[part.parent] = children[part.parent] || []).push(part.id);
+    });
+    var shaOf = function (id) {
+      var mesh = AA.resolveMeshIdentifier(meshes, id, aliases);
+      return mesh ? mesh.sha256 : null;
+    };
+    parts.forEach(function (part) {
+      var kids = part && children[part.id];
+      var own = part && shaOf(part.id);
+      if (!kids || !own || typeof leavesOf[own] !== "number") return;
+      var held = 0;
+      for (var i = 0; i < kids.length; i++) {
+        var sha = shaOf(kids[i]);
+        if (!sha || sha === own || typeof leavesOf[sha] !== "number") return;
+        held += leavesOf[sha];
+      }
+      if (held === leavesOf[own]) out[part.id] = true;
+    });
+    return out;
+  };
+
+  // The meshes that draw `identifier` (a part id or a mesh sha, as
+  // AA.resolveMeshIdentifier reads it): its own, or -- for an assembly whose
+  // members draw it (AA.coveredAssemblies) -- theirs, so `isolate`, `show`
+  // and `hide` reach the meshes on screen. A sha is a covered assembly's
+  // only when every part on that mesh is one. [] when nothing resolves.
+  AA.drawnMeshesFor = function (topology, identifier, meshes, aliases, leavesOf) {
+    var mesh = AA.resolveMeshIdentifier(meshes, identifier, aliases);
+    if (!mesh) return [];
+    var covered = AA.coveredAssemblies(topology, meshes, aliases, leavesOf);
+    var parts = (topology && topology.parts) || [];
+    var named = parts.filter(function (p) { return p && p.id === identifier; });
+    var on = named.length ? named : parts.filter(function (p) {
+      var m = p && AA.resolveMeshIdentifier(meshes, p.id, aliases);
+      return m && m.sha256 === mesh.sha256;
+    });
+    if (!on.length || !on.every(function (p) { return covered[p.id]; })) return [mesh];
+    var out = [];
+    var add = function (m) { if (m && out.indexOf(m) === -1) out.push(m); };
+    var expand = function (id, seen) {
+      if (seen[id]) return;
+      seen[id] = true;
+      parts.forEach(function (p) {
+        if (!p || p.parent !== id) return;
+        if (covered[p.id]) expand(p.id, seen);
+        else add(AA.resolveMeshIdentifier(meshes, p.id, aliases));
+      });
+    };
+    on.forEach(function (p) { expand(p.id, {}); });
+    return out;
   };
 
   // The open meshes a model drawn alone takes off screen: every one that is
@@ -1314,6 +1397,7 @@
       all: (occ.all || []).filter(function (o) { return !dropped[o.mesh + "|" + o.key]; }),
       byMesh: byMesh,
       productOf: occ.productOf || {},
+      leavesOf: occ.leavesOf || {},
       pinned: pins,
     };
   };
@@ -1470,7 +1554,19 @@
           subject: row.subject, part: row.part });
       });
     });
-    var carried = AA.sweepCarriedOccurrences(occ.all, claims);
+    // The pinned copies too (AA.pinnedOccurrences: a part declared at a path
+    // another mesh records, as 213861-002's machined link is at its pitch
+    // link's blade-1 slot): they are in `byMesh` and not in `all`, and a
+    // member at its assembly's own path rides with it like any other.
+    var pool = (occ.all || []).slice();
+    var inAll = {};
+    pool.forEach(function (o) { inAll[o.mesh + "|" + o.key] = true; });
+    Object.keys(occ.pinned || {}).forEach(function (sha) {
+      ((occ.byMesh || {})[sha] || []).forEach(function (o) {
+        if (!inAll[sha + "|" + o.key]) { inAll[sha + "|" + o.key] = true; pool.push(o); }
+      });
+    });
+    var carried = AA.sweepCarriedOccurrences(pool, claims);
     var moving = {};
     var listed = {};
     claims.forEach(function (c) { listed[c.sha256] = true; });

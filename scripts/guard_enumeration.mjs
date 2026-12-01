@@ -404,7 +404,10 @@ export const DECLARED_GUARDS = {
   // holes_and_clamps_the_race_between_its_tabs): 0 -- v2's blade-pitch study
   // check renamed ("reads v1's numbers" -> "folds its own numbers"); its spec
   // re-keyed under the new name.
-  fast: { declared: 618, enrollable: 618, names: "6b542380f97a" },
+  // 2026-11-30 (an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d): +2 --
+  // a fold across bodies says so; a sub-assembly's name on its run's last free row.
+  // Each carries a spec.
+  fast: { declared: 620, enrollable: 620, names: "db45601b8db2" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -524,7 +527,11 @@ export const DECLARED_GUARDS = {
   // about_the_folder): +1 -- a saved folder the browser never answers about. It
   // carries a spec. Integration's 330 (a_write_from_the_form_or_the_menu_never_
   // vanishes_without_a_word, +1) plus this one, re-measured at the review merge.
-  annotate: { declared: 331, enrollable: 331, names: "0bcb4f1de49a" },
+  // 2026-11-30 (an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d): +4 --
+  // an assembly its members' meshes cover, the meshes that draw a part, a member
+  // carried at its assembly's path, and v2's covered links on the real store. Each
+  // carries a spec.
+  annotate: { declared: 335, enrollable: 335, names: "0c01b913acc0" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the
@@ -841,7 +848,10 @@ export const DECLARED_GUARDS = {
   // +4) plus these 11, re-measured at the review merge.
   // Review merge (the_real_browser_checks_hold_their_premise_by_construction): the menus
   // suite's skip line was renamed, so the name set moved with no change in count.
-  browser: { declared: 788, enrollable: 761, names: "99a747cb666d" },
+  // 2026-11-30 (an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d): +3 --
+  // the pitch link drawn once at rest, isolated by its id and in the P2 run. Each
+  // carries a spec.
+  browser: { declared: 791, enrollable: 764, names: "f2bfbe3a2027" },
 };
 
 

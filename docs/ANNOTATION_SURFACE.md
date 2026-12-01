@@ -272,6 +272,17 @@ geometry and material, so it costs a draw call and a matrix, not a copy.
   leaving out a part far larger than the median one (the blade; the sweep's
   own `SWEEP_CONTEXT_RATIO`, in `scene.frameMechanism`). A topology that declares none keeps the store as
   faint context.
+- **An assembly its members draw is drawn by them** (2026-11-30, handoff
+  `an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d`). An
+  assembly's mesh is its members' solids again (v2's 213862-002 pitch link:
+  the machined link and both bearings), so a model drawn alone leaves it out
+  when every child has a mesh of its own and those meshes hold as many leaf
+  products as it does (`AA.coveredAssemblies`); a partly covered one (the
+  plate assembly) is drawn whole. `isolate`, `show`, `hide` and `open-part`
+  by its part id reach its members' meshes (`AA.drawnMeshesFor`; a sha names
+  that mesh), and in sweep mode a member at the assembly's own path rides
+  its pose. A face bound on such a mesh has no drawn surface: see
+  `docs/issues/ISSUE_20261201_a_face_bound_on_a_link_assemblys_mesh_has_no_drawn_surface.md`.
 - **A part past the draw cap** (`AA.OCCURRENCE_DRAW_LIMIT`, `sweep.js`) is drawn
   at the first that-many and says how many it has. No installed part reaches
   it, and a `[real]` check in `apps/annotate/run_tests.cjs` reads the mesh store

@@ -9711,7 +9711,8 @@
         eq(open.groups.map(function (g) { return g.part; }), ["link", "brg", "arm"]);
         var folded = VA.gridPlan(topo.layout, topo, null, { link: true });
         eq(folded.rows.map(function (r) { return r.id; }), ["eA", "eC"]);
-        eq(folded.rows[0].rollup, { part: "link", edges: ["eA", "eB"] });
+        eq(folded.rows[0].rollup, { part: "link", edges: ["eA", "eB"], bodies: [] },
+           "a walk with no bodies: the fold is in none");
         eq(folded.groups.map(function (g) { return g.part + ":" + g.count; }), ["link:1", "arm:1"]);
         // The leader at the bearing's far face binds to the next row kept.
         eq(folded.leaders.filter(function (l) { return l.id === "n2"; })[0].beforeEdge, "eC");
@@ -9720,7 +9721,7 @@
         eq(inner.rows.map(function (r) { return r.rollup ? r.rollup.part : r.id; }), ["eA", "brg", "eC"]);
         // Both folded: the outermost one is the row.
         eq(VA.gridPlan(topo.layout, topo, null, { link: true, brg: true }).rows[0].rollup,
-           { part: "link", edges: ["eA", "eB"] });
+           { part: "link", edges: ["eA", "eB"], bodies: [] });
         // A kinematic page's grid is its stack's.
         var stacked = VA.gridPlan(topo.layout, topo, { stack: { entries: [] } }, { link: true });
         ok(stacked.rows.every(function (r) { return !r.rollup; }));
@@ -13318,6 +13319,94 @@
         eq(folds.filter(function (f) { return f === "link_asm"; }).length, 1,
            "the link assembly's fold is on its bracket, and its own row draws none");
         eq(folds.filter(function (f) { return f === "bearing_a"; }).length, 2, "one per run");
+      });
+
+    // --- a fold across bodies says so, and a sub-assembly says its name on a
+    //     later row (an_assembly_across_bodies_folds_with_a_mark_and_draws_
+    //     once_in_3d, 2026-11-30) ---------------------------------------------
+
+    // The rows' fixture with one more dimension on `part`, right after the row
+    // `after` and in that row's body: what makes a bearing's run two rows long.
+    function raceRowsWith(edgeId, part, after) {
+      var topo = raceRowsProjection();
+      var like = topo.edges.filter(function (e) { return e.id === after; })[0];
+      var edge = JSON.parse(JSON.stringify(like));
+      edge.id = edgeId;
+      edge.name = edgeId.replace(/_/g, " ");
+      edge.part = part;
+      topo.edges.push(edge);
+      var rows = topo.layout.rows;
+      var at = rows.map(function (r) { return r.id; }).indexOf(after);
+      var row = JSON.parse(JSON.stringify(rows[at]));
+      row.id = edgeId;
+      rows.splice(at + 1, 0, row);
+      rows.forEach(function (r, i) { r.row = i; });
+      return topo;
+    }
+
+    await test("a folded assembly whose rows are in three bodies sits in the first one's bracket and " +
+      "says, quietly, that it is across all three; with the assemblies outermost it says nothing", function () {
+        var topo = raceRowsProjection();
+        var bodiesOut = { bodies: true, assemblies: false, parts: true };
+        var plan = VA.gridPlan(topo.layout, topo, null, { link_asm: true });
+        eq(plan.rows[1].rollup.bodies, ["base", "link", "arm"], "the walk meets ground, then the link, then the arm");
+        eq(plan.rows[1].body, "base", "the row is in ground's bracket");
+        var model = VA.gridBraces(plan, { topoProj: topo, kinds: bodiesOut });
+        eq(model.across, { 1: ["base", "link", "arm"] });
+        eq(VA.gridBraces(plan, { topoProj: topo, kinds: { bodies: false, assemblies: true, parts: true } }).across,
+           {}, "no body bracket round it: nothing to say");
+        eq(VA.gridBraces(VA.gridPlan(topo.layout, topo, null, { bearing_a: true }),
+           { topoProj: topo, kinds: bodiesOut }).across, { 1: ["base", "link"] },
+           "a bearing folded: its inner race in ground, its outer in the link");
+        eq(VA.gridBraces(VA.gridPlan(topo.layout, topo, null, { base_asm: true }),
+           { topoProj: topo, kinds: bodiesOut }).across, {}, "the base assembly is all in ground");
+        var paint = function (outer) {
+          return render(function (r) {
+            VA.renderTopoPane(r, topoCtx({ topoProj: topo, groupKinds: { bodies: true, assemblies: true, parts: true },
+              gridOuter: outer, collapsedAssemblies: { link_asm: true }, onToggleAssembly: function () {} }));
+          });
+        };
+        var marks = all(paint("bodies"), "span.tvrow__across");
+        eq(marks.map(function (n) { return [n.textContent, n.getAttribute("title")]; }),
+           [["across 3 bodies", "Its parts move with ground, the link and the arm"]]);
+        ok(String(marks[0].parentNode.className).indexOf("muted") !== -1, "in the row's muted count, nothing louder");
+        eq(all(paint("assemblies"), "span.tvrow__across").length, 0);
+        eq(all(paint("bodies"), "tr.tvrow--rollup").length, 1, "one row for the whole assembly");
+      });
+
+    await test("a sub-assembly whose run starts on a part's row says its name on the run's last row " +
+      "that no bracket inside it labels, and on a one-row run only on its fold", function () {
+        var asmOut = { bodies: false, assemblies: true, parts: true };
+        var bearing = function (model, part) {
+          return model.braces.filter(function (b) { return b.part === part; });
+        };
+        var plain = raceRowsProjection();
+        var flat = VA.gridBraces(VA.gridPlan(plain.layout, plain), { topoProj: plain, kinds: asmOut });
+        ok(bearing(flat, "bearing_a").every(function (b) { return b.start === b.end && b.nameRow === undefined; }),
+           "the fixture as it is: every bearing run one row, named on its fold only");
+        // inner race A dimensioned twice: its bracket is two rows, labelled on the first.
+        var twice = raceRowsWith("inner_a_width", "inner_a", "inner_a_seat_to_ball");
+        var plan = VA.gridPlan(twice.layout, twice);
+        var model = VA.gridBraces(plan, { topoProj: twice, kinds: asmOut });
+        var runs = bearing(model, "bearing_a").map(function (b) { return [b.start, b.end, b.named, b.nameRow]; });
+        eq(runs, [[1, 2, false, 2], [5, 5, false, undefined]], "the two-row run is named on its second row");
+        var root = render(function (r) {
+          VA.renderTopoPane(r, topoCtx({ topoProj: twice, groupKinds: { bodies: true, assemblies: true, parts: true },
+            gridOuter: "assemblies", onToggleAssembly: function () {} }));
+        });
+        var foot = all(root, "div.tvbrace__label--foot");
+        eq(foot.map(function (n) { return [n.textContent, n.getAttribute("data-brace-label")]; }),
+           [["spherical bearing A", "part:bearing_a"]]);
+        var race = all(root, "div.tvbrace__label--part").filter(function (n) {
+          return n.textContent === "inner race A";
+        })[0];
+        ok(parseFloat(foot[0].style.top) > parseFloat(race.style.top),
+           "below the race's number, on the run's last row");
+        // Two races in a row: the second row starts a race's number, so there
+        // is no row of its own to say the bearing on.
+        var two = raceRowsWith("outer_a_beside_inner", "outer_a", "inner_a_seat_to_ball");
+        var shut = VA.gridBraces(VA.gridPlan(two.layout, two), { topoProj: two, kinds: asmOut });
+        eq(bearing(shut, "bearing_a")[0].nameRow, undefined, "every later row is a race's: the fold says it");
       });
 
     await test("a Groups kind switched off hides its containers on the map by a class on the drawing, " +

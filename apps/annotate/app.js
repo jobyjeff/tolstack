@@ -324,6 +324,14 @@ async function cmdShow(identifier, subject) {
 
 async function cmdOpenPart(identifier) {
   const mesh = resolveMeshOrThrow(identifier);
+  // An assembly named by its part id, where its members draw it, opens as
+  // them (AA.drawnMeshesFor). A mesh named by its sha is that mesh: the
+  // parts list's tick and the autotest open exactly what they name.
+  const drawn = mesh.sha256 === identifier ? [mesh] : drawnMeshes(identifier);
+  if (drawn.length !== 1 || drawn[0] !== mesh) {
+    for (const each of drawn) await cmdOpenPart(each.sha256);
+    return drawn.map((m) => m.sha256);
+  }
   await state.scene.loadPart(mesh.sha256);
   state.scene.setVisible(mesh.sha256, true);
   // Opening/showing a part means the part at REST: see-through unless the
@@ -347,9 +355,11 @@ function cmdHide(identifier, subject) {
     renderPartsPanel();
     return mesh.sha256;
   }
-  state.scene.setVisible(mesh.sha256, false);
+  // An assembly its members draw hides as them (AA.drawnMeshesFor).
+  const drawn = drawnMeshes(identifier);
+  drawn.forEach((m) => state.scene.setVisible(m.sha256, false));
   renderPartsPanel();
-  return mesh.sha256;
+  return drawn.length === 1 ? drawn[0].sha256 : drawn.map((m) => m.sha256);
 }
 
 // isolate never blanks the scene on a partial miss: a named part with no
@@ -370,9 +380,9 @@ async function cmdIsolate(...identifiers) {
 // nothing differently and says so in the head line.
 async function scopeToParts(identifiers) {
   if (!identifiers.length) throw new Error("isolate parts needs at least one part identifier");
-  const resolved = identifiers.map((id) => ({ id, mesh: AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases) }));
-  const missing = resolved.filter((r) => !r.mesh).map((r) => r.id);
-  const targets = Array.from(new Set(resolved.filter((r) => r.mesh).map((r) => r.mesh.sha256)));
+  const resolved = identifiers.map((id) => ({ id, meshes: drawnMeshes(id) }));
+  const missing = resolved.filter((r) => !r.meshes.length).map((r) => r.id);
+  const targets = Array.from(new Set(resolved.flatMap((r) => r.meshes.map((m) => m.sha256))));
   state.partScope = { targets, missing };
   if (!targets.length) {
     setSceneEmptyState(null, AA.EMBED_NO_MODEL_WORDS);
@@ -440,9 +450,26 @@ function applyPartScope() {
 }
 
 // The meshes of the current topology's parts when it is a model drawn alone
-// (AA.modelAloneShas: it declares occurrences), else null.
+// (AA.modelAloneShas: it declares occurrences), else null -- an assembly whose
+// members draw it by their own meshes is theirs (AA.coveredAssemblies).
 function aloneShas() {
-  return AA.modelAloneShas(state.currentTopology, state.meshList, state.partMeshAliases);
+  return AA.modelAloneShas(state.currentTopology, state.meshList, state.partMeshAliases,
+    meshLeaves());
+}
+
+// How many leaf products each installed mesh holds, once the store is read.
+function meshLeaves() {
+  return state.occurrences ? state.occurrences.leavesOf : null;
+}
+
+// The meshes that draw a part (AA.drawnMeshesFor): its own, or a covered
+// assembly's members'. Never empty for a part that resolves at all.
+function drawnMeshes(identifier) {
+  const drawn = AA.drawnMeshesFor(state.currentTopology, identifier, state.meshList,
+    state.partMeshAliases, meshLeaves());
+  if (drawn.length) return drawn;
+  const mesh = AA.resolveMeshIdentifier(state.meshList, identifier, state.partMeshAliases);
+  return mesh ? [mesh] : [];
 }
 
 // Every open part that is none of a model's own goes off screen -- what a
@@ -608,9 +635,9 @@ async function isolateOrGhost(verb, ghost, identifiers) {
   if (!identifiers.length) throw new Error(verb + " needs at least one part identifier");
   if (identifiers.length === 1 && identifiers[0] === AA.ON_OFF[1]) return restoreIsolation();
   state.partScope = null;
-  const resolved = identifiers.map((id) => ({ id, mesh: AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases) }));
-  const missing = resolved.filter((r) => !r.mesh).map((r) => r.id);
-  const targets = resolved.filter((r) => r.mesh).map((r) => r.mesh.sha256);
+  const resolved = identifiers.map((id) => ({ id, meshes: drawnMeshes(id) }));
+  const missing = resolved.filter((r) => !r.meshes.length).map((r) => r.id);
+  const targets = Array.from(new Set(resolved.flatMap((r) => r.meshes.map((m) => m.sha256))));
 
   const plan = AA.planIsolate(state.scene.listOpenParts(), targets);
   if (targets.length && !state.isolation) {
@@ -2158,7 +2185,7 @@ async function anchorSweepBodies() {
   await loadOccurrences();
   const occurrences = occurrencesFor(sweepTopology() || state.currentTopology);
   const alone = AA.modelAloneShas(sweepTopology() || state.currentTopology, state.meshList,
-    state.partMeshAliases);
+    state.partMeshAliases, occurrences.leavesOf);
   // This runs off the render path and takes seconds; a reader may leave the
   // run, or load another, before it lands. Every await below re-checks, and a
   // superseded run stops -- otherwise it would go on opening parts for a
@@ -2325,7 +2352,10 @@ async function anchorSweepBodies() {
   // twice, drawn on top of itself. It moves if a reader opens it.
   for (const row of rows) {
     if (!row.placements || !row.placements.length) continue;
-    if (row.state === "carried" && !row.inside) continue;
+    // ...unless the model names it: a member at its assembly's own path (the
+    // machined pitch link at 213862-002.1) is that assembly's part, drawn in
+    // the place of the assembly's mesh (AA.coveredAssemblies).
+    if (row.state === "carried" && !row.inside && !(alone && alone.indexOf(row.sha256) !== -1)) continue;
     // A model drawn alone opens its own parts only; a carried bolt is listed.
     if (alone && alone.indexOf(row.sha256) === -1) continue;
     if (state.scene.listOpenParts().indexOf(row.sha256) !== -1) continue;

@@ -1250,7 +1250,8 @@
           ? subStackRow(planRow, ctx, hot, indent)
           : planRow.rollup
             ? assemblyRow(planRow, group, index, marking, ctx, hot, indent,
-                          !!numbered[group.start + i], !!braces.folds[group.start + i])
+                          !!numbered[group.start + i], !!braces.folds[group.start + i],
+                          braces.across[group.start + i] || null)
             : edgeRow(planRow, group, i === 0, index, chain, marking, ctx, hot, indent,
                       !!numbered[group.start + i], !!braces.folds[group.start + i]);
         tbody.appendChild(row);
@@ -1338,13 +1339,18 @@
       }
       // A label starts on its brace's first row, on that row's text line;
       // a body's wraps down as many lines as its rows hold, a part's is one.
-      if (b.label && (b.kind === "body" || b.kind === "part" || (b.kind === "assembly" && b.named))) {
+      // A sub-assembly whose first row is a part's says its name on its
+      // `nameRow` instead, in line with where its fold's name would start.
+      var at = b.kind === "assembly" && !b.named ? b.nameRow : b.start;
+      if (b.label && at !== undefined && at !== null &&
+          (b.kind === "body" || b.kind === "part" || b.kind === "assembly")) {
         var line = Math.min(g.line, rowHeight - 2);
         var lines = wide
           ? Math.max(1, Math.floor((rows(b) * rowHeight - (rowHeight - line)) / g.line)) : 1;
         labels.push({ kind: b.kind, id: b.id, tint: b.tint, text: b.label, wide: wide,
+                      foot: at !== b.start,
                       left: x + 5 + caret, width: strip - 8 - caret, line: line, lines: lines,
-                      top: b.start * rowHeight + (rowHeight - line) / 2,
+                      top: at * rowHeight + (rowHeight - line) / 2,
                       height: lines === 1 ? line : lines * g.line });
       }
     });
@@ -1403,7 +1409,8 @@
     // reader's hover reaches the PART cell under it, whose title names the part.
     geo.labels.forEach(function (label) {
       var node = VA.el("div", "tvbrace__label tvbrace__label--" + label.kind +
-        (label.wide ? " tvbrace__label--wide" : "") + ink(label.tint), label.text);
+        (label.wide ? " tvbrace__label--wide" : "") + (label.foot ? " tvbrace__label--foot" : "") +
+        ink(label.tint), label.text);
       node.setAttribute("data-brace-label", label.id);
       container(node, label.kind, label.id, "tvbrace__label");
       node.setAttribute("title", label.text);
@@ -2011,7 +2018,10 @@
   // the totals' columns: centre, worst-case min and max, ± half), so the
   // stack's total reads the same folded or open; on the whole walk nothing
   // is totalled, and nor is this. Its mark is the worst its rows wear.
-  function assemblyRow(planRow, group, index, marking, ctx, hot, indent, bracketed, foldDrawn) {
+  // `across` is the bodies its rows are in when that is more than the one
+  // whose bracket it sits in (VA.gridBraces): a quiet "across N bodies"
+  // beside its count, their names on hover.
+  function assemblyRow(planRow, group, index, marking, ctx, hot, indent, bracketed, foldDrawn, across) {
     var partId = planRow.rollup.part;
     var edges = planRow.rollup.edges;
     var el = baseRow("part", ctx, partId);
@@ -2028,6 +2038,12 @@
     var words = edges.length + (edges.length === 1 ? " dimension" : " dimensions");
     var name = VA.el("td", "tvcell tvcell--name muted", words);
     name.setAttribute("title", names.join("\n"));
+    if (across) {
+      var mark = VA.el("span", "tvrow__across", VA.acrossBodiesWords(across.length));
+      mark.setAttribute("data-across", across.join(" "));
+      mark.setAttribute("title", VA.acrossBodiesTitle(ctx.topoProj, across));
+      name.appendChild(mark);
+    }
     el.appendChild(name);
     var study = marking ? ctx.study : null;
     var r = study && study.status === "ok" && study.result && study.result.assemblies
