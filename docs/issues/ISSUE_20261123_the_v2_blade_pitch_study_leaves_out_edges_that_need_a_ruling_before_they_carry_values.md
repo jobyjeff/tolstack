@@ -65,3 +65,24 @@ has the full table.
   a gap (reworded). The sheet places the ear along the bolt by its ⌖ 0.2 A B C,
   from the plate's datums: a v2 edge from those datums to the seat would be the
   one that row can fold.
+
+## Addendum 2026-12-01 (handoff v2_cites_the_sheets_already_read)
+
+Three study rows now sit on edges that carry a band. The study does not read
+any of them, so no term moved (the study file is outside that handoff's scope):
+
+- **Item 1, pitch link:** `pitch_link_race_bores` now carries 213861-002's
+  basic 106.0 with ⌖ Ø0.15 B, ±0.075 (traced). The study's `pitch_link_length`
+  still reads v2's `pitch_link_length` (v1's band at the sphere centres). The
+  same question as the tangential link: band one of the two, or both.
+- **`tan_link_mount_height`** (the mount's z contributor) reads
+  `dimension_ref` `tan_link_mount_overall_height`, 215198-A's 79.00 ±0.10
+  between the two base faces. Its own edge (hub face to the attachment bore)
+  now carries 215198-A DETAIL B's ⌖ Ø0.2 A B on the Ø 12.290 bore, ±0.1. The
+  half-width is the same, so pointing the row at its own edge would move no
+  number. It is the band the row means.
+- **`tan_link_mount_sealed_bushing_wall`**, a term-less route row of that
+  contributor (gap "not yet read from its drawing or datasheet"), now has
+  214723-002's ⌖ Ø0.03 A B, ±0.015. Making it a term on the same coefficient
+  would add 0.015 × the mount-height sensitivity at each stop. That is a
+  change to the term set, so it needs a ruling.
