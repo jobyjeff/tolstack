@@ -67,12 +67,54 @@
   FsaAdapter.prototype.getState = function () { return this._state; };
   FsaAdapter.prototype.canWrite = function () { return this._state === AA.STATE.READY; };
 
+  // How long the browser is given to answer about the saved folder, in ms
+  // (handoff the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_
+  // about_the_folder). Chrome was measured leaving `queryPermission` on a
+  // saved handle unsettled for 45 s and more after a restart, and a promise
+  // that never settles is not a rejection: the served pane waited on it and
+  // never read its models. `query` bounds the look at boot and before a
+  // write; an unanswered look reads as "ask again" (NEEDS_REGRANT), never as
+  // granted. `request` bounds a gesture's ask, which may stand behind the
+  // browser's own prompt -- long enough to answer one, short enough that a
+  // tick with no prompt behind it ends. Writable, so a check can shorten it.
+  FsaAdapter.PERMISSION_WAIT_MS = { query: 1500, request: 20000 };
+
+  // `promise`'s answer, or `unanswered` once `ms` has passed without one (a
+  // rejection reads as unanswered too).
+  function answerWithin(promise, ms, unanswered) {
+    return new Promise(function (resolve) {
+      var timer = setTimeout(function () { resolve(unanswered); }, ms);
+      Promise.resolve(promise).then(function (value) { clearTimeout(timer); resolve(value); },
+        function () { clearTimeout(timer); resolve(unanswered); });
+    });
+  }
+  var UNANSWERED = "unanswered";
+
+  // A gesture's ask for the folder: the browser's answer, or a throw the
+  // failed-write line reads as the no-grant class (AA.classifyBindFailure).
+  async function askFor(handle) {
+    var perm = await answerWithin(handle.requestPermission(RW),
+      FsaAdapter.PERMISSION_WAIT_MS.request, UNANSWERED);
+    if (perm === UNANSWERED) {
+      throw new Error("the browser did not answer; read/write permission was not granted");
+    }
+    return perm;
+  }
+
+  // The saved folder handle, or null (the IndexedDB open has its own timer).
+  FsaAdapter.prototype._savedHandle = function () {
+    return idbGet(HANDLE_KEY);
+  };
+
+  // Always settles: no saved handle, an unreadable store and an unanswered
+  // check each end in a state.
   FsaAdapter.prototype.init = async function () {
-    this._rootHandle = await idbGet(HANDLE_KEY).catch(function () { return null; });
+    this._rootHandle = await this._savedHandle().catch(function () { return null; });
     if (!this._rootHandle) {
       this._state = AA.STATE.DISCONNECTED;
     } else {
-      var perm = await this._rootHandle.queryPermission(RW);
+      var perm = await answerWithin(this._rootHandle.queryPermission(RW),
+        FsaAdapter.PERMISSION_WAIT_MS.query, UNANSWERED);
       this._state = perm === "granted" ? AA.STATE.READY : AA.STATE.NEEDS_REGRANT;
     }
     return this._state;
@@ -81,7 +123,7 @@
   // MUST be called from a user gesture (the "Connect folder" button click).
   FsaAdapter.prototype.connect = async function () {
     var handle = await window.showDirectoryPicker(RW);
-    var perm = await handle.requestPermission(RW);
+    var perm = await askFor(handle);
     if (perm !== "granted") {
       this._state = AA.STATE.NEEDS_REGRANT;
       throw new Error("read/write permission was not granted");
@@ -94,7 +136,7 @@
 
   FsaAdapter.prototype.reconnect = async function () {
     if (!this._rootHandle) return this.connect();
-    var perm = await this._rootHandle.requestPermission(RW);
+    var perm = await askFor(this._rootHandle);
     this._state = perm === "granted" ? AA.STATE.READY : AA.STATE.NEEDS_REGRANT;
     if (this._state !== AA.STATE.READY) throw new Error("re-grant was declined");
     return this._state;

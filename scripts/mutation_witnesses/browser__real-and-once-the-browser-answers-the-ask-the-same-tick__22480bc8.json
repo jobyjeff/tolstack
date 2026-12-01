@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a saved folder the browser never answers about (the pane draws, a tick ends)",
+  "expect_red": "[real] ...and once the browser answers the ask, the same tick writes the event",
+  "mutations": [
+    {
+      "contract": "An ask the browser answers 'granted' is a grant: the tick writes.",
+      "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
+      "note": "Reads every answer as refused.",
+      "file": "apps/annotate/storage/fsa.js",
+      "find": "    return perm;\n  }\n\n  // The saved folder handle",
+      "replace": "    return \"denied\";\n  }\n\n  // The saved folder handle"
+    }
+  ]
+}

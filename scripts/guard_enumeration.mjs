@@ -516,7 +516,10 @@ export const DECLARED_GUARDS = {
   // only_plays): -10 -- the bar's binding sentences, end choice, leader, help lines
   // and suggestion summary retired with their specs (11 checks); the still
   // right-click's message is one new check with its spec. (Comment added by the review.)
-  annotate: { declared: 329, enrollable: 329, names: "9240a22ba945" },
+  // 2026-11-30 (the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_
+  // about_the_folder): +1 -- a saved folder the browser never answers about. It
+  // carries a spec.
+  annotate: { declared: 330, enrollable: 330, names: "50e8701682c4" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the
@@ -822,7 +825,12 @@ export const DECLARED_GUARDS = {
   // only_plays): +6 -- the right-click menus are one new suite (ten checks with
   // specs, and its `(skipped: ...)` push); five checks that read the bar's binding
   // lines retired with their specs. (Comment added by the review.)
-  browser: { declared: 773, enrollable: 746, names: "cde3ed1dec8e" },
+  // 2026-11-30 (the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_
+  // about_the_folder): +8 -- two new suites: a saved folder the browser never
+  // answers about (a premise, the pane drawing, a tick both ways) and the grid's
+  // handle in every view (three). Every new check carries a spec but the first
+  // suite's `SKIPPED` push.
+  browser: { declared: 781, enrollable: 754, names: "64aed7fe5178" },
 };
 
 

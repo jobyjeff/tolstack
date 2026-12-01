@@ -36,16 +36,47 @@
 
   FsaAdapter.prototype.getState = function () { return this._state; };
 
+  // How long the browser is given to answer about the saved folder, in ms --
+  // the annotator's own pair (apps/annotate/storage/fsa.js says why): Chrome
+  // was measured leaving `queryPermission` unsettled for 45 s and more after
+  // a restart. An unanswered look reads as "ask again", never as granted.
+  FsaAdapter.PERMISSION_WAIT_MS = { query: 1500, request: 20000 };
+
+  // `promise`'s answer, or `unanswered` once `ms` has passed without one (a
+  // rejection reads as unanswered too).
+  function answerWithin(promise, ms, unanswered) {
+    return new Promise(function (resolve) {
+      var timer = setTimeout(function () { resolve(unanswered); }, ms);
+      Promise.resolve(promise).then(function (value) { clearTimeout(timer); resolve(value); },
+        function () { clearTimeout(timer); resolve(unanswered); });
+    });
+  }
+  var UNANSWERED = "unanswered";
+
+  async function askFor(handle) {
+    var perm = await answerWithin(handle.requestPermission(RO),
+      FsaAdapter.PERMISSION_WAIT_MS.request, UNANSWERED);
+    if (perm === UNANSWERED) throw new Error("the browser did not answer; read permission was not granted");
+    return perm;
+  }
+
+  // The saved folder handle, or null (the IndexedDB open has its own timer).
+  FsaAdapter.prototype._savedHandle = function () {
+    return idbGet(HANDLE_KEY);
+  };
+
   // Probe the persisted handle on load; set state without prompting
   // (queryPermission never prompts). Handle persistence is best-effort: if IDB
-  // is unavailable or slow it degrades to DISCONNECTED rather than hanging the
-  // app (init() always resolves).
+  // is unavailable or slow it degrades to DISCONNECTED, and a check the
+  // browser never answers to NEEDS_REGRANT, rather than hanging the app
+  // (init() always resolves).
   FsaAdapter.prototype.init = async function () {
-    this._rootHandle = await idbGet(HANDLE_KEY).catch(function () { return null; });
+    this._rootHandle = await this._savedHandle().catch(function () { return null; });
     if (!this._rootHandle) {
       this._state = VA.STATE.DISCONNECTED;
     } else {
-      var perm = await this._rootHandle.queryPermission(RO);
+      var perm = await answerWithin(this._rootHandle.queryPermission(RO),
+        FsaAdapter.PERMISSION_WAIT_MS.query, UNANSWERED);
       this._state = perm === "granted" ? VA.STATE.READY : VA.STATE.NEEDS_REGRANT;
     }
     return this._state;
@@ -54,7 +85,7 @@
   // Show the directory picker (MUST be called from a user gesture).
   FsaAdapter.prototype.connect = async function () {
     var handle = await window.showDirectoryPicker(RO);
-    var perm = await handle.requestPermission(RO);
+    var perm = await askFor(handle);
     if (perm !== "granted") {
       this._state = VA.STATE.NEEDS_REGRANT;
       throw new Error("read permission was not granted");
@@ -68,7 +99,7 @@
   // Re-grant a persisted handle (MUST be called from a user gesture).
   FsaAdapter.prototype.reconnect = async function () {
     if (!this._rootHandle) return this.connect();
-    var perm = await this._rootHandle.requestPermission(RO);
+    var perm = await askFor(this._rootHandle);
     this._state = perm === "granted" ? VA.STATE.READY : VA.STATE.NEEDS_REGRANT;
     if (this._state !== VA.STATE.READY) throw new Error("re-grant was declined");
     return this._state;

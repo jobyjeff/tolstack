@@ -1196,7 +1196,10 @@ dialog#annotate-flyout[open] { display: flex; flex-direction: column; }
    hidden, never closed, in "DAG": its scene, camera and loaded meshes stay,
    and it still lights from the one selection. */
 .tv--view-dag dialog#annotate-flyout[open] { display: none; }
-.tv--view-3d #topopane, .tv--view-3d #side-divider { display: none; }
+/* The grid's divider stays in "3D": with the DAG's region gone it sits on the
+   seam between the pane and the grid, and sets the one grid width all three
+   views share. */
+.tv--view-3d #topopane { display: none; }
 .tv--view-3d dialog#annotate-flyout[open] { flex: 1 1 auto; width: auto !important; }
 .tv--view-3d .flyout__divider { display: none; }
 .tvview { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 6px; }

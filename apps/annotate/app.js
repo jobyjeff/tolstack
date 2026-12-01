@@ -7694,13 +7694,17 @@ async function main() {
 
   // Read over HTTP: no Connect button and no grant prompt at boot -- a grant
   // the folder already holds is only LOOKED at (init asks the browser, it
-  // never opens a picker), so the status can say "live" when it is.
+  // never opens a picker), so the status can say "live" when it is. The look
+  // runs BESIDE the reads, never before them (handoff the_3d_pane_loads_its_
+  // models_whether_or_not_the_browser_answers_about_the_folder): a browser
+  // that did not answer it held the whole pane empty. The status is redrawn
+  // when the answer comes.
   if (AA.isServed(picked)) {
     servedTransport = true;
     document.body.classList.add("an--served");
     el.connectBtn.style.display = "none";
     const writer = state.storage.writer();
-    if (writer) await writer.init().catch(() => null);
+    if (writer) writer.init().catch(() => null).then(() => renderPaneStatus());
     renderPaneStatus();
     await loadAll();
     return;

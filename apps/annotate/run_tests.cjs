@@ -5731,6 +5731,72 @@ check("a write reads the identity inbox once per page: the next seq, the log and
   assertEqual((await fsa.readFeatureIdentityLog()).events.map((e) => e.seq), [1, 2, 3, 4, 5, 6]);
 });
 
+check("a saved folder the browser never answers about: both apps' grant checks end as 'ask " +
+  "again', a gesture's ask ends in the no-grant failure, and a write asks at once", async () => {
+  // Measured 2026-11-30 in Jeff's Chrome after a restart: queryPermission on
+  // the saved handle was still pending at 45 s, and the served pane, which
+  // awaited it before reading anything, drew no part (handoff the_3d_pane_
+  // loads_its_models_whether_or_not_the_browser_answers_about_the_folder).
+  if (!AA.FsaAdapter) {
+    vm.runInContext(fs.readFileSync(path.join(here, "storage", "fsa.js"), "utf8"), sandbox,
+      { filename: "storage/fsa.js" });
+  }
+  if (!AA.HttpAdapter) {
+    vm.runInContext(fs.readFileSync(path.join(here, "storage", "http.js"), "utf8"), sandbox,
+      { filename: "storage/http.js" });
+  }
+  if (!VA.FsaAdapter) {
+    vm.runInContext(fs.readFileSync(path.join(here, "..", "viewer", "storage", "fsa.js"), "utf8"), sandbox,
+      { filename: "../viewer/storage/fsa.js" });
+  }
+  sandbox.setTimeout = setTimeout;
+  sandbox.clearTimeout = clearTimeout;
+  const never = () => new Promise(() => {});
+  let asked = 0;
+  const silent = { kind: "directory", queryPermission: never,
+    requestPermission: () => { asked += 1; return never(); } };
+  const waits = [AA.FsaAdapter.PERMISSION_WAIT_MS, VA.FsaAdapter.PERMISSION_WAIT_MS];
+  const kept = waits.map((w) => Object.assign({}, w));
+  waits.forEach((w) => { w.query = 40; w.request = 60; });
+  try {
+    for (const [name, Fsa, S] of [["annotate", AA.FsaAdapter, AA.STATE], ["viewer", VA.FsaAdapter, VA.STATE]]) {
+      const fsa = new Fsa();
+      fsa._savedHandle = async () => silent;
+      const state = await withTimeout(fsa.init(), 1000, name + ": init() waited on a check that never settles");
+      assertEqual(state, S.NEEDS_REGRANT, name + ": an unanswered check is 'ask again', never granted");
+      let thrown = null;
+      await withTimeout(fsa.reconnect().catch((err) => { thrown = err; }), 1000,
+        name + ": the gesture's ask waited on an answer that never comes");
+      assertEqual([!!thrown, fsa.getState()], [true, S.NEEDS_REGRANT], name);
+      if (name === "annotate") {
+        assertEqual(AA.classifyBindFailure(thrown), AA.BIND_FAILURE_CLASSES[0],
+          "the failed-write line reads an unanswered ask as the no-grant class");
+      }
+      // A check that is refused outright ends the same way.
+      const refused = new Fsa();
+      refused._savedHandle = async () => ({ queryPermission: () => Promise.reject(new Error("x")) });
+      assertEqual(await refused.init(), S.NEEDS_REGRANT, name + ": a rejected check");
+      const none = new Fsa();
+      none._savedHandle = async () => null;
+      assertEqual(await none.init(), S.DISCONNECTED, name + ": no saved handle");
+    }
+    // The write: a handle already known to need asking is asked at once (no
+    // second look spending the click's activation), and the write ends.
+    const writer = new AA.FsaAdapter();
+    let looked = 0;
+    writer._savedHandle = async () => { looked += 1; return silent; };
+    await writer.init();
+    const http = new AA.HttpAdapter({ va: {}, writer });
+    asked = 0;
+    let failed = null;
+    await withTimeout(http.writeFeatureIdentityEvent("0001_x.json", { seq: 1 }).catch((err) => { failed = err; }),
+      1000, "a write behind an unanswered grant never ended");
+    assertEqual([looked, asked, AA.classifyBindFailure(failed)], [1, 1, AA.BIND_FAILURE_CLASSES[0]]);
+  } finally {
+    waits.forEach((w, i) => Object.assign(w, kept[i]));
+  }
+});
+
 check("ExecQueue: a write runs once the gate opens, never behind a command queued before it " +
   "that has not finished", async () => {
   // The pane opening its model (`isolate`) is one queue entry of 5-30 s; a

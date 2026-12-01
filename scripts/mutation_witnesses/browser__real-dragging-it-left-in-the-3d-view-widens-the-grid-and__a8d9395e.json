@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid's handle in every view (3D, side by side, DAG)",
+  "expect_red": "[real] dragging it LEFT in the 3D view widens the grid and writes the width down, and side by side again the grid has that same width",
+  "mutations": [
+    {
+      "contract": "The 3D view's handle sets the one grid width the three views share.",
+      "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
+      "note": "The divider shown but not grabbable.",
+      "file": "apps/viewer/topology.css",
+      "find": ".tv--view-3d #topopane { display: none; }",
+      "replace": ".tv--view-3d #topopane { display: none; } .tv--view-3d #side-divider { pointer-events: none; }"
+    }
+  ]
+}

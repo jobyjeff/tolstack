@@ -11750,6 +11750,322 @@ async function testScenePaneOverHttp(browser, label) {
   }
 }
 
+// --- a saved folder the browser never answers about (2026-11-30) -----------
+//
+// Jeff, after a week's power-off: the pane said "0 of 10 parts placed" and drew
+// nothing. Chrome held `queryPermission` on the saved folder handle unsettled
+// (45 s and more), and the served pane awaited it before reading anything
+// (handoff the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_
+// about_the_folder). The handle here is a REAL directory handle -- the page
+// context's own origin-private folder, saved in the annotator's IndexedDB the
+// way a grant saves one -- and only the browser's two permission methods are
+// replaced, by ones that never settle, before any page script runs. Each page
+// is its own browser context, so its folder and its store are thrown away with
+// it; nothing reaches the repo's data.
+
+// Put `navigator.storage.getDirectory()` where both apps keep the folder
+// they were granted, on `url`'s origin.
+async function saveOriginFolderAsGrant(page, url) {
+  await page.goto(url, { waitUntil: "load" });
+  return page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory();
+    const put = (name) => new Promise((resolve, reject) => {
+      const req = indexedDB.open(name, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("handles");
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const tx = req.result.transaction("handles", "readwrite");
+        tx.objectStore("handles").put(root, "repo-root");
+        tx.oncomplete = () => { req.result.close(); resolve(true); };
+        tx.onerror = () => reject(tx.error);
+      };
+    });
+    await put("tolstack-annotate");
+    await put("tolstack-viewer");
+    return typeof root.queryPermission === "function" && typeof root.requestPermission === "function";
+  }).catch(() => false);
+}
+
+// Every frame's permission checks never settle; each call is counted on the
+// frame's own window (`__permissionAsks`). `window.__answerPermission(word)`
+// makes the next asks answer `word` instead.
+function silencePermissionChecks(page) {
+  return page.addInitScript(() => {
+    const proto = window.FileSystemHandle && window.FileSystemHandle.prototype;
+    if (!proto) return;
+    window.__permissionAsks = { query: 0, request: 0 };
+    let answer = null;
+    window.__answerPermission = (word) => { answer = word; };
+    proto.queryPermission = function () {
+      window.__permissionAsks.query += 1;
+      return answer ? Promise.resolve(answer) : new Promise(() => {});
+    };
+    proto.requestPermission = function () {
+      window.__permissionAsks.request += 1;
+      return answer ? Promise.resolve(answer) : new Promise(() => {});
+    };
+  });
+}
+
+async function testUnansweredFolderCheck(browser, label, topologies) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const kinematic = await readProjection("kinematic/kinematic_studies.json");
+  const readSet = await readProjection("kinematic/annotate.json");
+  const study = kinematic && (kinematic.studies || []).find((s) => s.id === SWEEP_RAIL_STUDY);
+  if (!study || !readSet) {
+    push("[real] SKIPPED: a saved folder the browser never answers about -- the kinematic " +
+      "projection or the annotator's read set is not built under the target repo (rebuild, or pass --repo)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const mount = await startDrawingCheckerMountServer();
+  const repoRoot = await startRepoRootServer();
+  const pages = [];
+  try {
+    // --- 1. the pane reads and draws, the check still unanswered ---------------
+    const url = `http://127.0.0.1:${mount.address().port}`;
+    const page = await browser.newPage({ viewport: { width: 2400, height: 1000 } });
+    pages.push(page);
+    page.on("pageerror", (e) => errors.push(String(e)));
+    const saved = await saveOriginFolderAsGrant(page, url + "/tolstack/viewer/style.css");
+    await silencePermissionChecks(page);
+    const fetched = [];
+    page.on("request", (r) => fetched.push(new URL(r.url()).pathname));
+    const { inPane, until } = paneWaits(page, label);
+    await page.goto(url + "/tolstack/viewer/topology.html?view=3d&kinematic=" + SWEEP_RAIL_STUDY,
+      { waitUntil: "load" });
+    await page.waitForSelector("div.kmverdict", { timeout: 30000 });
+    await openPaneReported(page, label);
+    const runId = study.sweep.run_id;
+    const swept = await until((w, r) => w.__sweep && w.__sweep.artifact &&
+      w.__sweep.artifact.runId === r && w.__sweep.anchored && w.__sweep.anchored.length > 0 &&
+      w.__sweep.anchored.every((sha) => w.__scene && w.__scene.parts.has(sha)), runId, 180000);
+    const asks = await inPane((w) => w.__permissionAsks || null);
+    // The premise: the pane found the saved handle and asked about it, and
+    // the browser has still not answered. Without it the rest proves nothing.
+    push("[real] premise: the pane found the saved folder and asked the browser about it, " +
+      "and the answer never came",
+      saved && !!asks && asks.query >= 1);
+    // Not awaited: a pane that never loaded queues the verb for ever, and
+    // the check below must still be reached to say so.
+    await inPane((w) => { try { Promise.resolve(w.AnnotateApp.exec(["play"])).catch(() => {}); } catch (_) {} return true; });
+    await until((w) => !!w.document.querySelector(".an__sweep-bodies summary"), null, 15000, { quiet: true });
+    const scene = await inPane((w) => ({
+      open: w.__scene ? w.__scene.listOpenParts().length : 0,
+      placed: (w.document.querySelector(".an__sweep-bodies summary") || {}).textContent || "",
+    }));
+    await inPane((w) => { try { Promise.resolve(w.AnnotateApp.exec(["pause"])).catch(() => {}); } catch (_) {} return true; });
+    const read = (tail) => fetched.some((p) => p.endsWith(tail));
+    console.log(`      [${label}] unanswered check: ${scene.open} parts open, "${scene.placed}", ` +
+      `asks ${JSON.stringify(asks)}`);
+    push("[real] with the folder check unanswered, the pane reads its set, the log and the meshes, " +
+      "opens the parts and places them -- not \"0 of\"",
+      swept && read("/data/kinematic/annotate.json") && read("/data/feature-identity/log.json") &&
+      fetched.some((p) => p.startsWith("/tolstack/data/meshes/")) &&
+      scene.open > 0 && /^\d+ of \d+ parts placed$/.test(scene.placed) && !/^0 of/.test(scene.placed));
+
+    // --- 2. a tick behind the unanswered check ends -----------------------------
+    // The annotator alone, served from the repo root on this machine's own
+    // address (a local page: the writer is the folder). The form's tick is
+    // pressed the way the shell posts it, as the hosted-posture suite does.
+    const local = `http://127.0.0.1:${repoRoot.address().port}`;
+    const pane = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+    pages.push(pane);
+    pane.on("pageerror", (e) => errors.push(String(e)));
+    await saveOriginFolderAsGrant(pane, local + "/apps/annotate/style.css");
+    await silencePermissionChecks(pane);
+    await pane.goto(local + "/apps/annotate/index.html?embedded=1", { waitUntil: "load" });
+    await pane.waitForFunction(() => document.querySelectorAll("#element-list li").length > 0 &&
+      document.body.classList.contains("an--served"), null, { timeout: 60000 }).catch(() => {});
+    // The gesture's ask is given 1.5 s here instead of its 20 s: the check is
+    // that it ends, not how long the browser's prompt may stand.
+    const REQUEST_MS = 1500;
+    await pane.evaluate((ms) => { window.AnnotateApp.FsaAdapter.PERMISSION_WAIT_MS.request = ms; }, REQUEST_MS);
+    const ends = ((topologies && topologies.topologies) || []).flatMap((t) =>
+      (t.edges || []).map((e) => [t.id, e.id]));
+    // The first edge end whose form opens: one face in or out of its set,
+    // then the tick. What the tick answered, the line under it, how long.
+    const press = () => pane.evaluate(async (ends) => {
+      // Every verb bounded, so a pane that never loaded fails the check
+      // below instead of holding the run.
+      const send = (command) => new Promise((resolve) => {
+        const id = "unanswered-" + Math.random();
+        const timer = setTimeout(() => resolve({ ok: null, hung: true }), 30000);
+        const heard = (ev) => {
+          if (!ev.data || ev.data.type !== "annotate:result" || ev.data.id !== id) return;
+          window.removeEventListener("message", heard);
+          clearTimeout(timer);
+          resolve(ev.data);
+        };
+        window.addEventListener("message", heard);
+        window.postMessage({ type: "annotate:exec", id, command }, window.location.origin);
+      });
+      for (const [topologyId, edgeId] of ends) {
+        for (const end of window.AnnotateApp.DIRECTIONS) {
+          const armed = await send(["arm", edgeId, end, topologyId]);
+          if (armed.hung) return { ok: null, hung: true, ms: 0, text: "" };
+          const edit = armed.ok ? (await send(["edit", "state"])).result : null;
+          if (!edit) continue;
+          const click = await send(["edit", "click", "0"]);
+          if (!click.ok) { await send(["arm", "off"]); continue; }
+          const started = performance.now();
+          const tick = await send(["edit", "ok"]);
+          const ms = Math.round(performance.now() - started);
+          const notice = document.querySelector("#notice-text");
+          const seen = { ok: tick.ok, ms, text: notice.textContent.trim() };
+          await send(["arm", "off"]);
+          return seen;
+        }
+      }
+      return null;
+    }, ends);
+    const unanswered = await press();
+    const expected = await pane.evaluate(() => {
+      const AA = window.AnnotateApp;
+      return AA.bindFailureWords(new Error("not granted"), AA.WRITE_FAILURE_VERBS.edit);
+    });
+    console.log(`      [${label}] the tick with no answer: ${JSON.stringify(unanswered)}`);
+    push("[real] a tick on a page whose folder check went unanswered ends, in the failed-write " +
+      "line's no-grant words, once the browser's ask has had its time",
+      !!unanswered && unanswered.ok === false && unanswered.text === expected &&
+      unanswered.ms >= REQUEST_MS - 100 && unanswered.ms < REQUEST_MS + 15000);
+    // The other ending: the browser answers the ask (its prompt, granted), and
+    // the tick writes -- into this context's own folder.
+    await pane.evaluate(() => window.__answerPermission("granted"));
+    const granted = await press();
+    const written = await pane.evaluate(async () => {
+      try {
+        let dir = await navigator.storage.getDirectory();
+        for (const seg of ["data", "inbox", "feature-identity"]) dir = await dir.getDirectoryHandle(seg);
+        const names = [];
+        for await (const [name] of dir.entries()) if (/\.json$/.test(name)) names.push(name);
+        return names;
+      } catch {
+        return [];
+      }
+    });
+    console.log(`      [${label}] the tick once the browser answers: ${JSON.stringify(granted)}, wrote ${JSON.stringify(written)}`);
+    push("[real] ...and once the browser answers the ask, the same tick writes the event",
+      !!granted && granted.ok === true && written.length >= 1);
+    return reportSuite(label, checks, errors);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    for (const p of pages) await p.close().catch(() => {});
+    for (const s of [mount, repoRoot]) { s.closeAllConnections(); s.close(); }
+  }
+}
+
+// --- the grid's handle in every view (2026-11-30) ---------------------------
+//
+// Jeff: "when viewing 3d only mode, the handle to drag the divider between 3d
+// view and the grid/preview is missing". The "3D" view hid the DAG's region
+// and the grid's divider with it, leaving nothing to drag on the seam between
+// the pane and the grid. One grid width is shared by the three views, so a
+// width dragged in one is the width in the others.
+async function testGridHandleInEveryView(browser, label) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const server = await startDrawingCheckerMountServer();
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 2400, height: 1000 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const view = (v) => page.evaluate((v) => {
+    const b = document.querySelector(`#pane-view button[data-view="${v}"]`);
+    if (b) b.click();
+    return !!b;
+  }, v);
+  // The seam: the divider's box, the grid column's width, and the right edge
+  // of whatever the divider sits beside on its left.
+  const seam = () => page.evaluate(() => {
+    const div = document.getElementById("side-divider");
+    const main = document.querySelector(".tv__main");
+    const flyout = document.getElementById("annotate-flyout");
+    const dag = document.getElementById("topopane");
+    const shown = (n) => !!n && getComputedStyle(n).display !== "none" && n.getBoundingClientRect().width > 0;
+    const b = shown(div) ? div.getBoundingClientRect() : null;
+    const left = shown(dag) ? dag : (shown(flyout) ? flyout : null);
+    return { divider: b ? { x: b.x, w: b.width, h: b.height, cursor: getComputedStyle(div).cursor } : null,
+      grid: main ? Math.round(main.getBoundingClientRect().width) : null,
+      gridLeft: main ? main.getBoundingClientRect().left : null,
+      leftEdge: left ? left.getBoundingClientRect().right : null };
+  });
+  // The divider straddles the seam (it overhangs both neighbours): its
+  // middle is where the left neighbour ends and the grid begins.
+  const onSeam = (s) => {
+    if (!s.divider || s.leftEdge === null || s.gridLeft === null) return false;
+    const mid = s.divider.x + s.divider.w / 2;
+    return Math.abs(mid - s.leftEdge) <= 2 && Math.abs(mid - s.gridLeft) <= 2;
+  };
+  const drag = async (dx) => {
+    const b = await page.locator("#side-divider").boundingBox();
+    if (!b) return false;
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    return true;
+  };
+  try {
+    await page.goto(url + "/tolstack/viewer/topology.html", { waitUntil: "load" });
+    await page.waitForSelector("#topopane svg", { timeout: 30000 }).catch(() => {});
+    await openPaneReported(page, label);
+    await page.waitForSelector("#pane-view", { timeout: 15000 }).catch(() => {});
+    await view("both");
+    await page.waitForTimeout(400);
+    const both = await seam();
+    await view("3d");
+    await page.waitForTimeout(400);
+    const at3d = await seam();
+    console.log(`      [${label}] side by side ${JSON.stringify(both)}; 3D ${JSON.stringify(at3d)}`);
+    push("[real] in the 3D view the grid's handle sits on the seam between the pane and the grid, " +
+      "the same control as side by side, and the grid keeps its width",
+      !!both.divider && !!at3d.divider && at3d.divider.h > 300 &&
+      at3d.divider.w === both.divider.w && at3d.divider.cursor === both.divider.cursor &&
+      onSeam(at3d) && at3d.grid === both.grid);
+    await drag(-160);
+    const dragged = await seam();
+    const stored = await page.evaluate(() => window.localStorage.getItem(window.ViewerApp.PANE_WIDTH_KEY));
+    await view("both");
+    await page.waitForTimeout(400);
+    const back = await seam();
+    console.log(`      [${label}] dragged in 3D: grid ${at3d.grid} -> ${dragged.grid} (stored ${stored}); ` +
+      `side by side again: ${back.grid}`);
+    push("[real] dragging it LEFT in the 3D view widens the grid and writes the width down, and " +
+      "side by side again the grid has that same width",
+      dragged.grid > at3d.grid + 120 && Number(stored) === dragged.grid && back.grid === dragged.grid &&
+      onSeam(back));
+    await view("dag");
+    await page.waitForTimeout(400);
+    const dag = await seam();
+    await drag(80);
+    const dagDragged = await seam();
+    await view("3d");
+    await page.waitForTimeout(400);
+    const again = await seam();
+    console.log(`      [${label}] DAG: grid ${dag.grid} -> ${dagDragged.grid}; 3D again: ${again.grid}`);
+    push("[real] the DAG view keeps its handle too, a drag there sets the same width, and the " +
+      "3D view opens at it",
+      !!dag.divider && dag.grid === dragged.grid && dagDragged.grid < dag.grid - 40 &&
+      again.grid === dagDragged.grid);
+    await view("both");
+    const keys = await page.evaluate(() => [window.ViewerApp.FLYOUT_WIDTH_KEY,
+      window.ViewerApp.FLYOUT_OPEN_KEY, window.ViewerApp.PANE_WIDTH_KEY, window.ViewerApp.PANE_VIEW_KEY]);
+    await page.evaluate((ks) => ks.forEach((k) => window.localStorage.removeItem(k)), keys);
+    return reportSuite(label, checks, errors);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    await page.close();
+    server.closeAllConnections();
+    server.close();
+  }
+}
+
 async function testAnnotateHostedPosture(browser, label, topologies) {
   const checks = [];
   const push = (name, cond) => checks.push({ name, cond: !!cond });
@@ -14889,6 +15205,10 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         testAnnotateHostedPosture(browser, label, topologies)],
       ["the scene pane reads over HTTP (drawing-checker's mounts, no grant)", (label) =>
         testScenePaneOverHttp(browser, label)],
+      ["a saved folder the browser never answers about (the pane draws, a tick ends)", (label) =>
+        testUnansweredFolderCheck(browser, label, topologies)],
+      ["the grid's handle in every view (3D, side by side, DAG)", (label) =>
+        testGridHandleInEveryView(browser, label)],
       ["annotate top bar + entry context (auto-filter, see-through)", (label) =>
         testAnnotateTopBar(browser, label)],
       ["annotate face suggestions (candidate colours, the pick, the switch)", (label) =>
