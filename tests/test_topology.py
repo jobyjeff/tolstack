@@ -997,7 +997,10 @@ BODY_PARTS_LINKAGE_DOES_NOT_LIST = {
 #: the pitch plate also carries the bolt through each lug, which no mesh linkage
 #: poses draws. Since 2026-11-30 (the_mount_carries_its_sealed_bushing_pressed_into_its_bore)
 #: ground also carries the sealed bushing pressed into the mount, which linkage
-#: poses as part of the mount's mesh.
+#: poses as part of the mount's mesh. Since 2026-12-01
+#: (the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs)
+#: the blade also carries the NAS8703DU8 bolt through the pitch arm's tabs, which
+#: has no mesh for linkage to pose.
 BODY_PARTS_LINKAGE_DOES_NOT_LIST_BY_TOPOLOGY = {
     L2_TOPOLOGY.stem: BODY_PARTS_LINKAGE_DOES_NOT_LIST,
     MODEL_V2.stem: {
@@ -1011,7 +1014,7 @@ BODY_PARTS_LINKAGE_DOES_NOT_LIST_BY_TOPOLOGY = {
                         "flanged_bushing_nas77a3_015a_tan_link", "bushing_214820_002",
                         "straight_bushing_214820_002", "pitch_link_upper_inner_race",
                         "tan_link_upper_inner_race", "bolt_nas6403u11d", "bolt_nas6403u14d"},
-        "blade": {"pitch_link_lower_inner_race"},
+        "blade": {"pitch_link_lower_inner_race", "bolt_nas8703du8"},
     },
 }
 
@@ -1140,7 +1143,7 @@ MODEL_V2_BODIES = {
                     "pitch_plate_215177_001"],
     "pitch_link": ["pitch_link_upper_outer_race", "pitch_link_213861_002",
                    "pitch_link_lower_outer_race"],
-    "blade": ["pitch_link_lower_inner_race", "pitch_arm", "blade_root"],
+    "blade": ["pitch_link_lower_inner_race", "bolt_nas8703du8", "pitch_arm", "blade_root"],
 }
 # Since 2026-11-19 each link reads from the end the walk enters it by, and
 # each inner race is listed where its link enters the mating body (the
@@ -1202,9 +1205,11 @@ V2_TAKEN_FROM_V1 = {
     "gas_spring_mount_datum_a_to_end_stop", "gas_spring_mount_flange_to_end_stop",
     "piston_cover_flange_to_end_stop", "piston_head_lower_thickness",
     "piston_head_lower_face_flatness", "piston_head_upper_thickness",
-    "pitch_arm_link_hole_to_clocking_hole", "pitch_link_length", "tan_link_length",
-    "tan_link_mount_overall_height",
+    "pitch_link_length", "tan_link_length", "tan_link_mount_overall_height",
 }
+# The tenth, pitch_arm_link_hole_to_clocking_hole, left v2 on 2026-12-01
+# (the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs):
+# its clocking node is two now, one on each part, and a shared id keeps its ends.
 
 #: v2 edges read off 215735-A and 213863-004-A on 2026-11-23 (handoff
 #: v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets);
@@ -1219,8 +1224,17 @@ V2_READ_OFF_THEIR_SHEETS = {
     "pitch_plate_link_flanged_bushing_height", "tan_link_race_bores",
 }
 
-#: The two the same handoff read and left open.
-V2_LEFT_OPEN_BY_THEIR_SHEET = {"pitch_arm_radius", "pitch_arm_bore_to_clamp_face"}
+#: v2 edges read off 215071-C on 2026-12-01 (handoff
+#: the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs);
+#: tests/test_kinematic.py READ_OFF_THE_SHEETS pins each by value.
+V2_READ_OFF_215071_C = {
+    "pitch_arm_bore_to_link_bore", "pitch_arm_bore_to_datum_a",
+    "pitch_arm_bore_to_clocking_holes", "pitch_arm_tab_slot_width",
+}
+
+#: The two arm edges the same handoff read and left open: 215071-C calls the
+#: countersink with no band, and positions the slot by its median plane.
+V2_LEFT_OPEN_BY_THEIR_SHEET = {"pitch_arm_link_bore_to_countersink", "pitch_arm_datum_a_to_tab_slot"}
 
 #: v2 edges on the standard parts that cite their spec sheet (handoff
 #: v2s_standard_parts_cite_their_spec_sheets, 2026-11-22): the inner races'
@@ -1241,7 +1255,7 @@ V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET = {
         "lower_inner_race_bore_to_ball", "upper_inner_race_bore_to_ball",
         "upper_inner_race_face_to_ball", "flanged_bushing_wall",
         "flanged_bushing_bore_to_flange", "bolt_shank_straight_to_race",
-        "bolt_shank_race_to_flanged")}
+        "bolt_shank_race_to_flanged")} | {"pitch_link_lower_inner_race_face_to_ball"}
 
 
 def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
@@ -1278,12 +1292,12 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
     # its own drawing.
     for edge in v2.edges:
         if edge.id in (V2_TAKEN_FROM_V1 | V2_READ_OFF_THEIR_SHEETS
-                       | V2_CITE_THEIR_SPEC_SHEETS):
+                       | V2_CITE_THEIR_SPEC_SHEETS | V2_READ_OFF_215071_C):
             assert edge.dimension is not None, edge.id
             continue
         assert edge.dimension is None, edge.id
         if edge.id in V2_LEFT_OPEN_BY_THEIR_SHEET:
-            assert (edge.note or "").startswith("No value. 215071-C"), edge.id
+            assert (edge.note or "").startswith("Open. 215071-C"), edge.id
             continue
         if edge.id in V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET:
             assert (edge.note or "").startswith("Open. "), edge.id
