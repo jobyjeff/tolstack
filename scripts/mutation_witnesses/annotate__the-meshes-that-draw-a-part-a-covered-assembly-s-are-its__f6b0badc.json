@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "the meshes that draw a part: a covered assembly's are its members', by its id or its mesh; every other part's, its own",
+  "mutations": [
+    {
+      "contract": "isolate, show and hide by a covered assembly's id reach the meshes that draw it.",
+      "issue": "docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md",
+      "note": "Declared by handoff an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d (2026-11-30). Resolves a covered assembly to its own mesh, which the model no longer draws.",
+      "file": "apps/annotate/sweep.js",
+      "find": "    if (!on.length || !on.every(function (p) { return covered[p.id]; })) return [mesh];",
+      "replace": "    if (on.length || !on.every(function (p) { return covered[p.id]; })) return [mesh];"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a sub-assembly whose run starts on a part's row says its name on the run's last row that no bracket inside it labels, and on a one-row run only on its fold",
+  "mutations": [
+    {
+      "contract": "A sub-assembly not named on its first row is named on its run's last free row.",
+      "issue": "docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md",
+      "note": "Declared by handoff an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d (2026-11-30). Never finds a free row, which is the hover-only behaviour the issue's row 2 reported.",
+      "file": "apps/viewer/topology.js",
+      "find": "          if (!labelsAt(b, r)) { b.nameRow = r; return; }",
+      "replace": "          if (!labelsAt(b, r) && r < 0) { b.nameRow = r; return; }"
+    }
+  ]
+}

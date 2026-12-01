@@ -771,6 +771,12 @@ body { display: flex; flex-direction: column; }
   color: color-mix(in srgb, var(--fill-ink, var(--group-part)) 62%, #ffffff); }
 .tvbrace__label--assembly { font-style: italic;
   color: color-mix(in srgb, var(--fill-ink, var(--group-part)) 62%, #ffffff); }
+/* A sub-assembly's name on a later row of its run, where its first row is a
+   part's (2026-11-30): the same italic, so it reads as the bracket's. */
+.tvbrace__label--foot { opacity: .85; }
+/* A folded assembly's row whose rows are in more than one body: a quiet
+   count after its dimensions, the bodies on hover. */
+.tvrow__across { margin-left: 8px; font-size: var(--t-micro); color: var(--muted); }
 /* An assembly's fold in the grid (a_part_may_contain_parts): the one control
    among the brackets, so it alone takes the pointer; quiet until hovered. */
 .tvasm__caret {

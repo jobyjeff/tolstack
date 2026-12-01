@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "[real] v2's link assemblies are drawn by their members' meshes and the plate assembly by its own",
+  "mutations": [
+    {
+      "contract": "An assembly mesh's leaf count is read off its provenance.",
+      "issue": "docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md",
+      "note": "Declared by handoff an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d (2026-11-30). Reads a field no provenance carries, so no assembly mesh has a count and none is dropped.",
+      "file": "apps/annotate/sweep.js",
+      "find": "      leavesOf[mesh.sha256] = typeof extraction.n_leaf_descendants === \"number\"\n        ? extraction.n_leaf_descendants",
+      "replace": "      leavesOf[mesh.sha256] = typeof extraction.n_leaf_descendantz === \"number\"\n        ? extraction.n_leaf_descendants"
+    }
+  ]
+}

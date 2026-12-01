@@ -2671,7 +2671,11 @@
   // row it stands for, in walk order (a later run of the same assembly's rows
   // adds to it and draws nothing). What it prints is the study's own fold of
   // that assembly (the projection's `result.assemblies`), never a sum of the
-  // rows -- so the stack's total does not move when it folds. A dropped row's
+  // rows -- so the stack's total does not move when it folds. `bodies` are
+  // the bodies of the rows it stands for, in walk order, each once: a link
+  // assembly's rows are in three (an_assembly_across_bodies_folds_with_a_
+  // mark_and_draws_once_in_3d, 2026-11-30), and its one row sits in the
+  // first's bracket. A dropped row's
   // leaders bind to the next row the grid keeps, as a filtered one's do. A
   // kinematic page's stack is its own sub-stacks, and folds nothing here.
   VA.gridPlan = function (layout, topoProj, focus, collapsed) {
@@ -2693,6 +2697,11 @@
       return out;
     };
     var rollupRow = {};
+    var addBody = function (rollup, body) {
+      if (body !== null && body !== undefined && rollup.bodies.indexOf(body) === -1) {
+        rollup.bodies.push(body);
+      }
+    };
 
     var rows = [];
     var groups = [];
@@ -2778,6 +2787,7 @@
       if (into && rollupRow[into]) {
         // Folded into a row already drawn: it stands for this one too.
         rollupRow[into].rollup.edges.push(row.id);
+        addBody(rollupRow[into].rollup, row.body);
         return;
       }
       if (into) part = into;
@@ -2803,7 +2813,8 @@
         term: term,
       };
       if (into) {
-        planRow.rollup = { part: into, edges: [row.id] };
+        planRow.rollup = { part: into, edges: [row.id], bodies: [] };
+        addBody(planRow.rollup, row.body);
         rollupRow[into] = planRow;
       }
       rows.push(planRow);
@@ -2839,9 +2850,16 @@
   //   outer  on a part or an assembly, the outermost brace it sits in: its
   //          body's, else its top-level assembly's (`outermost`, whose name
   //          takes the body's strip);
-  //   named  on an assembly, whether its label is drawn (VA.gridBraces).
+  //   named  on an assembly, whether its label is drawn on its first row
+  //          (VA.gridBraces);
+  //   nameRow  on an assembly not `named` there, the row of its run its name
+  //          is drawn on instead: its last row no bracket inside it starts a
+  //          label on (absent on a one-row run, and on one with no such row).
   // `said` and `folds` are the rows whose part's number, and whose
   // assembly's fold, a brace carries -- the row's own cell draws neither.
+  // `across` is, per folded assembly's row, the bodies its rows are in where
+  // there are two or more and the bodies are bracketed: the row sits in the
+  // first one's bracket, and says it holds the others' rows too.
   //
   // What nests (the_dag_and_grid_nest_coloured_bodies_and_compact_means_
   // denser_rows, 2026-11-08): the study (when there is one) > a sub-stack and
@@ -2888,6 +2906,22 @@
     return out;
   };
 
+  // What a folded assembly's row says when its rows are in more than one
+  // body (VA.gridBraces' `across`): a quiet count beside its dimensions, and
+  // on hover which bodies, by their names, in the order its rows meet them.
+  VA.acrossBodiesWords = function (n) {
+    return "across " + n + " bodies";
+  };
+
+  VA.acrossBodiesTitle = function (topoProj, bodies) {
+    var names = {};
+    ((topoProj && topoProj.bodies) || []).forEach(function (b) { names[b.id] = b.name || b.id; });
+    var said = (bodies || []).map(function (id) { return names[id] || String(id); });
+    var list = said.length < 2 ? said.join("")
+      : said.slice(0, -1).join(", ") + " and " + said[said.length - 1];
+    return "Its parts move with " + list;
+  };
+
   VA.gridPartLabel = function (part) {
     if (!part) return "";
     return VA.partColumns(part).number || VA.componentLabel(part);
@@ -2900,7 +2934,7 @@
     var kinds = opts.kinds || {};
     var topo = opts.topoProj || null;
     var braces = [];
-    if (!rows.length) return { braces: braces, cover: {}, said: {}, folds: {} };
+    if (!rows.length) return { braces: braces, cover: {}, said: {}, folds: {}, across: {} };
     var base = 0;
     if (opts.study) {
       braces.push({ kind: opts.study, id: "study", level: 0, start: 0,
@@ -3046,6 +3080,32 @@
                         ? (rows[g.start].rollup ? "closed" : "open") : null });
       });
     }
+    // A sub-assembly's name, where its first row is a part's (a race starts
+    // every bearing run): on the last row of a run of two or more that no
+    // bracket inside it labels, deepest first so an outer run steps round an
+    // inner one's (row 2 of ISSUE_20261120_a_folded_assembly_in_two_bodies_
+    // sits_in_one_bodys_bracket_and_a_sub_assemblys_name_is_on_hover_only).
+    var labelsAt = function (b, r) {
+      return braces.some(function (o) {
+        if (o === b || o.level <= b.level || o.start > r || o.end < r) return false;
+        if (o.nameRow === r) return true;
+        return o.start === r && (o.kind === "part" ? !!o.label : o.kind === "assembly" && o.named);
+      });
+    };
+    braces.filter(function (b) { return b.kind === "assembly" && !b.named && b.end > b.start; })
+      .sort(function (a, b) { return b.level - a.level; })
+      .forEach(function (b) {
+        for (var r = b.end; r > b.start; r--) {
+          if (!labelsAt(b, r)) { b.nameRow = r; return; }
+        }
+      });
+    // A folded assembly's row whose rows were in more than one bracketed body.
+    var across = {};
+    if (kinds.bodies !== false) {
+      rows.forEach(function (row, r) {
+        if (row.rollup && (row.rollup.bodies || []).length > 1) across[r] = row.rollup.bodies.slice();
+      });
+    }
     // The rows whose part's number a bracket says (so the row's own cell
     // does not), and those whose assembly's fold a bracket carries.
     var said = {};
@@ -3067,7 +3127,7 @@
         cover[r] = Math.max(cover[r] || 0, b.level + 1);
       }
     });
-    return { braces: braces, cover: cover, said: said, folds: folds };
+    return { braces: braces, cover: cover, said: said, folds: folds, across: across };
   };
 
   // A row's one sourcing mark (deliverable 3): the pill cluster's worst word,
