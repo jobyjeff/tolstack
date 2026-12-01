@@ -223,4 +223,4 @@ Nothing. The worktree was clean at `5c3dfaed`, and the main checkout's
 | `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` | worktree, against the `91c42cad` projection | 618/618 |
 | `node apps/annotate/run_tests.cjs` | worktree | 331/331 |
 | browser runner, witness runner | — | not run: no browser suite and no witness spec added or changed. The probe is a hand-run `tests/debug_*` script |
-| binding log | `C:\workspace	olstack\data\inboxeature-identity\` | 116 files, `e3e9fd53…808d`, before and after |
+| binding log | main checkout `data/inbox/feature-identity/` | 116 files, `e3e9fd53…808d`, before and after |
