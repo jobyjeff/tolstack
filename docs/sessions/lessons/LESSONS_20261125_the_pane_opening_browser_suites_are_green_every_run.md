@@ -22,6 +22,17 @@ Three of the ten went past the old 5 s click budget. The old code would have
 failed all three, silently, exactly the way the 2026-11-24 runs did, and the
 review's 10/10 was simply a run that came in under it.
 
+> **Correction (review, 2026-11-30).** The printed number is not the click's
+> time. `openPaneReported` starts its clock before the `#pane-handle:visible`
+> wait and stops it when `[open]` appears, so it covers the visibility wait,
+> the click's actionability checks *and* the open. The old code gave the click
+> 5 s and then the open a further 5 s, so a total over 5 s fails only when the
+> click alone took more than 5 s. With the click measured at ~3.5–4 s on a quiet
+> box, the 5.3 s run would probably have passed. The 8.9 s and 7.2 s runs are
+> the likely failures. "Would have failed all three" is not shown by these
+> numbers. The cause and the fix stand either way: a click budget sitting near
+> the measured click time, with its failure swallowed.
+
 **Why a click takes seconds.** A throwaway probe sampled the handle's box on
 every `requestAnimationFrame` for 3 s before the click. It sat at one rect, so
 the handle is not moving. Frame gaps ran up to 300–533 ms. A CPU profile of the

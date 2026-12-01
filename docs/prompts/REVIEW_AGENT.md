@@ -6402,6 +6402,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       posts bare, so a refused retraction is silent
       (`ISSUE_20261124_unbind_from_a_rows_menu_fails_without_a_word.md`). For
       every new verb that writes, check which of the two it goes through.
+- [ ] **A ledger row you would cite names the tree at the run's END.** New
+      2026-11-30 (`the_pane_opening_browser_suites_are_green_every_run`).
+      `appendLedgerRow` stamps `sha`/`tree` when the run finishes, and node
+      loads the suites when it starts. A commit made during a 36-minute tier
+      therefore stamps a tree the tier never ran (the tactical row at
+      `23:17:50Z` names `ea2c5926`; it ran `879d3fd1`). Before you cite a
+      same-tree row, check `git log --format=%ci` for a commit inside its window
+      (`ISSUE_20261130_a_browser_runs_ledger_row_names_the_tree_at_its_end_not_the_tree_it_ran.md`).
+      Don't commit during your own tier run.
 ## Architectural errors to check
 
 - [ ] **Two readers of one input file, one strict and one tolerant.** New

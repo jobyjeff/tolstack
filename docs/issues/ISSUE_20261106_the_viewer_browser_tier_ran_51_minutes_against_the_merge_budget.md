@@ -514,3 +514,13 @@ right-click menus 201.9 s; a feature's form 161.3 s; topology http 152.2 s;
 topology file:// 118.7 s. The branch adds one printed line per pane open and
 nothing measurable: the four suites it changed ran 59–112 s here, against
 58–106 s on the trunk baseline.
+
+## Measurement 2026-11-30 (review, the_pane_opening_browser_suites_are_green_every_run)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack` from the
+review worktree on the merged tree `45f96a01` (tree `7691b3dc`): **2188 s**, 46/46,
+slot wait 0 s, with a serial default pytest running beside it for its first nine
+minutes (the runner's own ledger row, `2026-11-30T23:59:29Z`). Still over the
+30-minute budget, by about what the tactical run measured (2164 s). The top five:
+the model drawn alone 217.4 s; the right-click menus 210.1 s; a feature's form
+164.5 s; topology http 152.6 s; topology file:// 115.6 s.
