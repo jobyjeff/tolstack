@@ -294,12 +294,11 @@ Nothing. The worktree was clean at `56ee6d98`, and the main checkout's
 
 ## The run record
 
-See the final report for the default tier.
-
 | what | where | result |
 |---|---|---|
-| projections, the nine steps of `rebuild_projections.ps1` run from this worktree with `--data-root C:/workspace/tolstack/data` | main checkout's `data/` | every step exit 0, twice: from `1481b776`, then again from the final code |
-| `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` | worktree | 618/618 |
+| projections, the nine steps of `rebuild_projections.ps1` run from this worktree with `--data-root C:/workspace/tolstack/data` | main checkout's `data/` | every step exit 0, three times: from `1481b776`, from `6e1b3617`, and last from `34a73c8f` (the bolt's `occurrence` dropped). Each takes about 19 minutes |
+| default pytest (`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`) | worktree, at `34a73c8f`, after the last rebuild | **2715 passed, 2 failed, 1 skipped, 4 deselected**; 528 s, inside budget, ledger row recorded. Both failures exist only in this worktree. `test_viewer_js_suite_is_green` is red because the worktree has no projection; the viewer tier ran below instead. `test_the_issue_each_mutation_cites_is_in_the_tree` is red because a cited lesson's path from this worktree is 261 characters, past MAX_PATH; filed as `ISSUE_20261201_a_long_handoff_slug_puts_a_cited_lesson_past_max_path_in_the_worktree_suite.md`. The skip is `test_fit_bound_features.py:433`, the re-extraction not installed. An earlier run at `6e1b3617` also caught two of mine, both fixed in `34a73c8f`: the bolt declared an occurrence with no mesh, and the countersink seat was missing from the named no-contact list |
+| `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` | worktree, against the last rebuild | 618/618 |
 | `node apps/annotate/run_tests.cjs` | worktree | 331/331 |
 | browser `--only "the map (the counts on both models, the one selection on four surfaces, the view)"` | worktree, node_modules junction | 32/32 |
 | witness `--only "[real] v2's blade-pitch study is listed under v2, folds its own numbers, …"` | worktree, `--repo C:/workspace/tolstack` | 1/1 witnessed, 44 s |
