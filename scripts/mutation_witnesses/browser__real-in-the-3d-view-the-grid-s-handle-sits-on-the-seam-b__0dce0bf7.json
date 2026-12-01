@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid's handle in every view (3D, side by side, DAG)",
+  "expect_red": "[real] in the 3D view the grid's handle sits on the seam between the pane and the grid, the same control as side by side, and the grid keeps its width",
+  "mutations": [
+    {
+      "contract": "The 3D view keeps the grid's divider on the seam between the pane and the grid.",
+      "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
+      "note": "The rule before 2026-11-30: the divider hidden with the DAG's region.",
+      "file": "apps/viewer/topology.css",
+      "find": ".tv--view-3d #topopane { display: none; }",
+      "replace": ".tv--view-3d #topopane, .tv--view-3d #side-divider { display: none; }"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a saved folder the browser never answers about (the pane draws, a tick ends)",
+  "expect_red": "[real] with the folder check unanswered, the pane reads its set, the log and the meshes, opens the parts and places them -- not \"0 of\"",
+  "mutations": [
+    {
+      "contract": "The served pane reads and draws without waiting for the folder check.",
+      "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
+      "note": "The 2026-11-30 boot: the look awaited before loadAll, with the check's own timer removed so it never ends.",
+      "file": "apps/annotate/app.js",
+      "find": "    if (writer) writer.init().catch(() => null).then(() => renderPaneStatus());",
+      "replace": "    if (writer) await new Promise(() => {});"
+    }
+  ]
+}

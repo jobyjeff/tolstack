@@ -11903,7 +11903,9 @@ async function testUnansweredFolderCheck(browser, label, topologies) {
           const click = await send(["edit", "click", "0"]);
           if (!click.ok) { await send(["arm", "off"]); continue; }
           const started = performance.now();
-          const tick = await send(["edit", "ok"]);
+          // Bounded here, so a tick that hangs fails this check, not the run.
+          const tick = await Promise.race([send(["edit", "ok"]),
+            new Promise((r) => setTimeout(() => r({ ok: null, hung: true }), 30000))]);
           const ms = Math.round(performance.now() - started);
           const notice = document.querySelector("#notice-text");
           const seen = { ok: tick.ok, ms, text: notice.textContent.trim() };

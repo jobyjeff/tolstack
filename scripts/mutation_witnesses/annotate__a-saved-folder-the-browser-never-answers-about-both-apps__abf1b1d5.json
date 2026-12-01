@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "a saved folder the browser never answers about: both apps' grant checks end as 'ask again', a gesture's ask ends in the no-grant failure, and a write asks at once",
+  "mutations": [
+    {
+      "contract": "The annotator's grant check at boot ends whether or not the browser answers.",
+      "issue": "docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md",
+      "note": "The 2026-11-30 shape: the check awaited with nothing beside it.",
+      "file": "apps/annotate/storage/fsa.js",
+      "find": "      var perm = await answerWithin(this._rootHandle.queryPermission(RW),\n        FsaAdapter.PERMISSION_WAIT_MS.query, UNANSWERED);",
+      "replace": "      var perm = await this._rootHandle.queryPermission(RW);"
+    }
+  ]
+}

@@ -160,6 +160,18 @@ read opens only the files that are new since. `bindings.json`
 is still what the fitter and every Python reader use, and the rebuild rail
 still refreshes it; a page reads it only where no log is reached.
 
+**A saved grant is looked at beside the reads, never before them
+(2026-11-30).** A served pane reads its set, the log and the meshes at once;
+whether the folder saved from an earlier session is still granted is asked
+beside that, and the pane's status word changes when the answer comes. The
+look is bounded (`FsaAdapter.PERMISSION_WAIT_MS`, in both apps' `storage/fsa.js`):
+Chrome was seen leaving it unanswered for good after a restart, and an
+unanswered look reads as "ask again", never as granted. A write then asks
+the browser from inside the click, and that ask is bounded too: it writes
+once the browser answers, or ends in the failed-write line's no-grant words.
+The folder-only page (no served projection) still reads nothing until the
+folder is granted.
+
 ### The fit projection — where placement produces a value
 
 `scripts/fit_bound_features.py` folds the same event stream a second way
