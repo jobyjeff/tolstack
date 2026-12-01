@@ -1,13 +1,12 @@
 ---
 type: bug
 priority: med
-status: deferred
+status: resolved
 area: apps/annotate
 reporter: agent
 found_by: docs/sessions/HANDOFF_20260921_annotate_hint_bar_and_context_autofilter.md
 class: rerender_discards_uncommitted_input
-defer_until: 2026-11-29
-resolution: woke 2026-10-15 -- date trigger passed; re-triage; re-deferred 2026-10-15 (triage) -- med beyond BUDGET=3; still live (cmdHelp still calls renderDetail) -- woke 2026-10-29 -- date trigger passed; re-triage -- triage 2026-10-29: med beyond the budget (3 staged), deferred again 14 days to 2026-11-12 | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail)
+resolution: superseded by 43c41293 (a feature's form replaces the tree, 2026-11-23) -- buildBindForm is deleted; renderDetail now rebuilds no input fields (woke 2026-12-01, triage 2026-12-01) | earlier: woke 2026-10-15 -- date trigger passed; re-triage; re-deferred 2026-10-15 (triage) -- med beyond BUDGET=3; still live (cmdHelp still calls renderDetail) -- woke 2026-10-29 -- date trigger passed; re-triage -- triage 2026-10-29: med beyond the budget (3 staged), deferred again 14 days to 2026-11-12 | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail)
 ---
 
 # The annotator's Help button discards a half-filled bind form

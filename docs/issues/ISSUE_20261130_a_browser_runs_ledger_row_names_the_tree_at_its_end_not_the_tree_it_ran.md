@@ -1,11 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: triaged
 area: tests/browser-runner ledger
 class: ledger_row_names_the_wrong_tree
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261125_the_pane_opening_browser_suites_are_green_every_run.md
+handoff: docs/sessions/active/HANDOFF_20261201_the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran.md
+resolution: triage 2026-12-01: staged the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran
 ---
 
 # A browser run's ledger row names the tree at its end, not the tree it ran

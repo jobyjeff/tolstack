@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: tolerance_stack/topology
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261026_the_dag_draws_bodies_as_containers_and_joints_as_symbols.md
 class: glyph_with_no_live_subject
-defer_until: 2026-11-26
-resolution: deferred 2026-10-27 (triage) -- low by default
+resolution: deferred 2026-10-27 (triage) -- low by default | woke 2026-12-01: fixed already: da03ae87 gave a shared node an interface (a seat draws the contact mark) and 1481b776 gave planar a live gap edge, pitch_arm_on_blade_root_shoulder
 ---
 
 # A flat seat is a node, so the planar glyph has no edge to wear it

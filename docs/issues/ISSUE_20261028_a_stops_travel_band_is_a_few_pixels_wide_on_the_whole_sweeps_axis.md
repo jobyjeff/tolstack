@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: viewer/kinematic chart
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261028_the_kinematic_study_reads_like_every_other_study_and_its_plot_shows_both_tolerances.md
 class: unreviewed_design_debt
-defer_until: 2026-11-28
-resolution: triage 2026-10-29: low, deferred by default (30 days)
+resolution: superseded by f213fd99 (each_stop_is_its_own_stack, 2026-11-03) -- the band, parallelogram and ellipse were replaced by a point with a vertical error bar (woke 2026-12-01, triage 2026-12-01) | earlier: triage 2026-10-29: low, deferred by default (30 days)
 ---
 
 # A stop's travel band is a few pixels wide on the whole sweep's axis

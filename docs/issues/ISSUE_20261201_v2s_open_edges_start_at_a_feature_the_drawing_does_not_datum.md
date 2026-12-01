@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: med
-status: open
+status: triaged
 area: topology/v2 structure
 audience: strategy
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_v2_cites_the_sheets_already_read.md
+strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
+resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 3)
 ---
 
 # Nineteen v2 edges stay open because they start at a feature the drawing does not use as a datum

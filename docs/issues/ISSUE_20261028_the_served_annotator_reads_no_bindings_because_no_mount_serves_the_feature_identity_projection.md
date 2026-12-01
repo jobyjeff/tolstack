@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: apps/annotate (HTTP transport) / drawing-checker mounts
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261028_the_scene_pane_is_one_flyout_that_reads_over_http.md
 class: pulled_and_unwired
-defer_until: 2026-11-28
-resolution: triage 2026-10-29: low, deferred by default (30 days)
+resolution: triage 2026-10-29: low, deferred by default (30 days) | woke 2026-12-01: fixed already: 43b7e5ce / 178878ea serve the identity log under data/projections/viewer/feature-identity/log.json and the pages fold it (storage/http.js readIdentityLog); identityFile: null on sibling-data-mount is now a dead field
 ---
 
 # The served annotator reads no bindings: no mount serves the feature-identity projection

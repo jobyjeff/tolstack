@@ -1,14 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: resolved
 area: tests/browser
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261026_the_fastener_stacks_join_the_model.md
 class: fold_left_stale_reference
-defer_until: 2026-11-26
-resolution: deferred 2026-10-27 (triage) -- low by default
+resolution: deferred 2026-10-27 (triage) -- low by default | woke 2026-12-01: fixed already: a14bc991 switches to v2 through the Models picker (otherReal), so the density/value-only check runs live; the jog-zone and leader-style checks retired with their surfaces, and the four named witness specs are no longer in scripts/mutation_witnesses/
 ---
 
 # No real topology to switch to: three browser checks lost their live subject

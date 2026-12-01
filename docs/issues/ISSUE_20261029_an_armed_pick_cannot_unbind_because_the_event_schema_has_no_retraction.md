@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: annotate/feature-identity
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261029_a_face_is_picked_the_way_cad_picks_it.md
 class: armed_pick_reach
-defer_until: 2026-11-29
-resolution: triage 2026-10-30: low, deferred by default to a date (class has no program)
+resolution: triage 2026-10-30: low, deferred by default to a date (class has no program) | woke 2026-12-01: fixed already: 43b7e5ce added the retracted verdict (feature_identity.VERDICTS) and 07cf2645 the annotator's unbind verb
 ---
 
 # An armed pick cannot unbind: the event schema has no retraction

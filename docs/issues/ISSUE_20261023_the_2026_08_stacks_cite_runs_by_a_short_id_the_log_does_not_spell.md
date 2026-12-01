@@ -6,8 +6,8 @@ area: tolerance_stacks/citations
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261022_an_export_lists_every_run_that_consumed_it.md
 class: citation_matched_by_prefix
-defer_until: 2026-11-26
-resolution: deferred 2026-10-27 (triage) -- low by default
+defer_until: 2026-12-31
+resolution: deferred 2026-10-27 (triage) -- low by default | woke 2026-12-01: still live (resolve() prefix arm, sync_export_runs.py ~64); low, deferred by default 30 days
 ---
 
 # The 2026-08 stacks cite runs by a short `YYYYMMDD_HHMMSS` id the run log does not spell

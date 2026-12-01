@@ -7,8 +7,8 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261029_a_preview_pane_replaces_the_hover_popups_and_one_record_backs_every_mark.md
 class: preview_reach
-defer_until: 2026-11-29
-resolution: triage 2026-10-30: low, deferred by default to a date (class has no program)
+defer_until: 2026-12-31
+resolution: triage 2026-10-30: low, deferred by default to a date (class has no program) | woke 2026-12-01: still live; low, deferred by default 30 days
 ---
 
 # The Preview has no "this part on its own in 3D", which the component card had

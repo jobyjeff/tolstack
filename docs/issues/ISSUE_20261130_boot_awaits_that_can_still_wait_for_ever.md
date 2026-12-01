@@ -1,11 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: apps/viewer storage, apps/annotate storage
 reporter: agent
 class: unbounded_boot_await
 found_by: docs/sessions/HANDOFF_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md
+defer_until: 2026-12-31
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # Boot awaits in both apps that can still wait for ever

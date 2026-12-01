@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: med
-status: open
+status: triaged
 area: studies/travel between end stops
 reporter: agent
 audience: strategy
 found_by: dispatch/docs/strategy/HANDOFF_20261122_strategy.md
+strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
+resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 6, adjacent; also the strategy record's needs-Jeff 110)
 ---
 
 # The travel limit needs the stack and the deflection under gas-spring load

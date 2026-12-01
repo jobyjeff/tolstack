@@ -6,8 +6,8 @@ area: viewer/tree
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261112_the_walk_reads_the_merged_page_against_jeffs_november_notes.md
-defer_until: 2026-11-29
-resolution: deferred 2026-11-15 (triage) -- med beyond budget; the 11-12 chain rule allows one viewer handoff at a time, and most of these are inputs to the strategy session's map handoff (REVIEW_20261112_the_merged_page.md)
+defer_until: 2026-12-15
+resolution: deferred 2026-11-15 (triage) -- med beyond budget; the 11-12 chain rule allows one viewer handoff at a time, and most of these are inputs to the strategy session's map handoff (REVIEW_20261112_the_merged_page.md) | woke 2026-12-01: filter shipped as All/Unbound (1928aeff; unbound-first sort unconfirmed); add/remove a part on a body and the stacks in the model dropdown ('Other analyses') still open; med beyond budget (3/3), deferred 14 days
 class: merged_page_walk_20261112
 ---
 

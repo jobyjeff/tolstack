@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: high
-status: open
+status: triaged
 area: topology/kinematic_study
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets.md
+strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
+resolution: triage 2026-12-01: high, a ruling no tactical session may make; brief BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size... (question 1)
 ---
 
 # The bushing-tipping band needs a ruling on the rings' spacing and on the catalogue's reference-only wall

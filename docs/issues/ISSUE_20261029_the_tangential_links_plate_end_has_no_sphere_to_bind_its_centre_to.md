@@ -7,8 +7,8 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261029_the_contact_engine_asks_the_ends_what_shape_they_are.md
 class: anchor_not_declared
-defer_until: 2026-11-29
-resolution: triage 2026-10-30: low, deferred by default to a date (class has no program)
+defer_until: 2026-12-31
+resolution: triage 2026-10-30: low, deferred by default to a date (class has no program) | woke 2026-12-01: still live (no_contact); low, deferred by default 30 days
 ---
 
 # The tangential link's plate-end "spherical-bearing centre" has no sphere on the link's mesh, so no face can ever be bound there

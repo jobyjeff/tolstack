@@ -1,11 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: tests/browser
 class: flaky_browser_suite
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261125_the_pane_opening_browser_suites_are_green_every_run.md
+defer_until: 2026-12-31
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # The form and menu suites still click the pane's handle on a swallowed 10s budget

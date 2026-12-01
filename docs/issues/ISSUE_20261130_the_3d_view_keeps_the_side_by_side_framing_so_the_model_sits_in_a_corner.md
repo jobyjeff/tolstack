@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: triaged
 area: apps/annotate scene, view switch
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md
+handoff: docs/sessions/HANDOFF_20261201_the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them.md
+class: pane_state_lost_across_a_reader_gesture
+resolution: triage 2026-12-01: staged the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them, which takes the refit call (refit on width change unless the reader moved the camera)
 ---
 
 # Switching to the 3D view keeps the side-by-side framing, so the model sits small at the left

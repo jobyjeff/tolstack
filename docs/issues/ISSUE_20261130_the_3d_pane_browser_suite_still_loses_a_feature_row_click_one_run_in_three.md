@@ -1,9 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: viewer-browser-tests
 reporter: agent
+defer_until: 2026-12-15
+class: flaky_browser_suite
+found_by: dispatch/docs/sessions/lessons/LESSONS_20261201_triage_sweep.md
+resolution: triage 2026-12-01: med beyond budget (3/3), deferred 14 days
 ---
 
 # The 3D pane browser suite still fails one sub-check in about one run in three

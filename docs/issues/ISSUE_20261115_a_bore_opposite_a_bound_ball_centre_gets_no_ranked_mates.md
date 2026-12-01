@@ -2,9 +2,9 @@
 type: feature
 priority: med
 status: deferred
-defer_until: 2026-11-30
+defer_until: 2026-12-15
 class: ranked_mates_coverage_gap
-resolution: deferred 2026-11-16 triage -- med beyond the per-repo budget (3 staged); 14-day date
+resolution: deferred 2026-11-16 triage -- med beyond the per-repo budget (3 staged); 14-day date | woke 2026-12-01: still live (MATE_RELATIONS.spherical is null); med beyond budget (3/3), deferred 14 days
 area: apps/annotate
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261115_a_suggestion_names_its_face_and_the_mating_side_ranks_the_candidates.md

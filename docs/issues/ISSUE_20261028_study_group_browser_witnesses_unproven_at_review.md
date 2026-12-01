@@ -1,12 +1,12 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: resolved
 area: viewer
 reporter: agent
 class: gated_tier_not_run_by_the_handoff_that_changed_its_subject
-defer_until: 2026-11-28
-resolution: triage 2026-10-29: low, deferred by default (30 days)
+resolution: superseded by 18d98d0c / 6b7f732e -- both named witness specs were deleted with their guards (Groups became checkboxes; suites rewritten for the map) (woke 2026-12-01, triage 2026-12-01) | earlier: triage 2026-10-29: low, deferred by default (30 days)
+found_by: dispatch/docs/sessions/lessons/LESSONS_20261201_triage_sweep.md
 ---
 
 # The two new study-group browser witnesses were never proven NOT-red-before-mutation

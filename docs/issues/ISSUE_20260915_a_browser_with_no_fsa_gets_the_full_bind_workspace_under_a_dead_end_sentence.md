@@ -7,9 +7,9 @@ reporter: agent
 found_by: docs/sessions/reviews/REVIEW_20260915_annotate_hosted_page_posture.md
 strategy: docs/strategy/BRIEF_20260915_origin_posture_and_absent_feature_rule.md
 needs: agent
-defer_until: 2026-12-01
+defer_until: 2026-12-15
 class: absent_feature_posture
-resolution: triage 2026-11-17 -- brief consumed without deciding this; med beyond budget (tolstack 3/3), deferred 14 days; class absent_feature_posture
+resolution: triage 2026-11-17 -- brief consumed without deciding this; med beyond budget (tolstack 3/3), deferred 14 days; class absent_feature_posture | woke 2026-12-01: still live (app.js ~7759 returns without hiding #workspace), now reached only when no HTTP transport answers; class program landed, so a date; med beyond budget (3/3), deferred 14 days
 ---
 
 # A loopback page in a browser with no File System Access API still shows the whole bind workspace under a sentence saying it cannot annotate

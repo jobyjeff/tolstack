@@ -6,8 +6,8 @@ area: viewer/leaders across the seam
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261026_leaders_follow_the_active_study_across_the_seam.md
 class: seam_leader_coverage
-defer_until: 2026-11-26
-resolution: deferred 2026-10-27 (triage) -- low by default
+defer_until: 2026-12-31
+resolution: deferred 2026-10-27 (triage) -- low by default | woke 2026-12-01: anchor hover now lights the shell (2fa4c4ff); part hover and a multi-part body pick still map to nothing; low, deferred by default 30 days
 ---
 
 # The scene-to-shell mapping stops at a body, and ignores hover

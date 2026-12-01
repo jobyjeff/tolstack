@@ -1,11 +1,14 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: viewer/grid
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md
+defer_until: 2026-12-31
+class: internal_id_as_display_name
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # A sub-assembly's name on its run's last row is its number alone

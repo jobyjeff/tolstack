@@ -6,9 +6,10 @@ area: apps/annotate
 reporter: agent
 audience: strategy
 needs: agent
-resolution: triage 2026-10-30: brief BRIEF_20260911_viewer_3d_and_card_content_reach consumed 2026-10-29 without curing this (the one-shell 3D reach covers model studies only; the two loose thermal-fit stacks are in no topology and apps/viewer/views/stack.js still renders no 3D affordance); reopened for re-triage; triage 2026-10-30: low, deferred by default to a date
+resolution: triage 2026-10-30: brief BRIEF_20260911_viewer_3d_and_card_content_reach consumed 2026-10-29 without curing this (the one-shell 3D reach covers model studies only; the two loose thermal-fit stacks are in no topology and apps/viewer/views/stack.js still renders no 3D affordance); reopened for re-triage; triage 2026-10-30: low, deferred by default to a date | woke 2026-12-01: still live (a stack page asks the pane for nothing); low, deferred by default 30 days
 class: served_surface_reach
-defer_until: 2026-11-29
+defer_until: 2026-12-31
+found_by: dispatch/docs/sessions/lessons/LESSONS_20261201_triage_sweep.md
 ---
 
 # Classic (loose) stacks have no 3D launch — the annotator navigates topologies only

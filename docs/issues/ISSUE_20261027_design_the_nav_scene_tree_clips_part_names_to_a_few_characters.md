@@ -1,13 +1,12 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: resolved
 area: design
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261026_the_shell_seats_the_scene_beside_the_model.md
 class: unreviewed_design_debt
-defer_until: 2026-11-26
-resolution: deferred 2026-10-27 (triage) -- low by default
+resolution: superseded by 43c41293 / be6c6692 -- the mirrored scene tree with per-row Isolate/Remove buttons is gone; isolate and hide moved to the right-click menu (woke 2026-12-01, triage 2026-12-01) | earlier: deferred 2026-10-27 (triage) -- low by default
 ---
 
 # Design: the nav's scene tree clips part names to a few characters, and lands below the fold

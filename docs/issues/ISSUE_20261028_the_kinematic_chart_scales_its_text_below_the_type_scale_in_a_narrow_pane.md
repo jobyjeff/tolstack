@@ -1,14 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: resolved
 area: viewer/kinematic chart
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261028_the_kinematic_study_reads_like_every_other_study_and_its_plot_shows_both_tolerances.md
 class: unreviewed_design_debt
-defer_until: 2026-11-28
-resolution: triage 2026-10-29: low, deferred by default (30 days)
+resolution: superseded by 4a0638c3 (the fixed shell) -- TOPO_PANE_WIDTH.min rose 320 -> 480, so the chart bottoms out near 0.86 scale (option 1, beyond the asked floor) (woke 2026-12-01, triage 2026-12-01) | earlier: triage 2026-10-29: low, deferred by default (30 days)
 ---
 
 # The kinematic chart scales its text below the type scale when the right-hand pane is dragged narrow

@@ -6,8 +6,8 @@ area: viewer/preview
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261112_a_part_links_to_its_drawing_before_it_has_a_tolerance.md
-defer_until: 2026-11-29
-resolution: deferred 2026-11-15 (triage) -- med beyond budget; the 11-12 chain rule allows one viewer handoff at a time, and most of these are inputs to the strategy session's map handoff (REVIEW_20261112_the_merged_page.md)
+defer_until: 2026-12-15
+resolution: deferred 2026-11-15 (triage) -- med beyond budget; the 11-12 chain rule allows one viewer handoff at a time, and most of these are inputs to the strategy session's map handoff (REVIEW_20261112_the_merged_page.md) | woke 2026-12-01: still live (VA.focusElementOf returns null for a part or body); med beyond budget (3/3), deferred 14 days
 class: merged_page_walk_20261112
 ---
 

@@ -1,11 +1,14 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: kinematic
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
+defer_until: 2026-12-31
+class: sensitivity_shown_on_a_row_it_is_not_for
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # A route row shows its contributor's sensitivity even where its own is another

@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: apps/viewer + apps/annotate, reading surfaces
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_the_walk_reads_the_v2_grid_and_the_pane_on_the_merged_page.md
+defer_until: 2026-12-31
+class: walk_small_findings
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # Small findings of the 2026-12-01 walk (v2 grid and the pane)

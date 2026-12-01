@@ -6,8 +6,8 @@ area: viewer/annotate
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261029_the_annotator_has_no_front_door.md
 class: dead_code_after_retirement
-defer_until: 2026-11-29
-resolution: triage 2026-10-30: low, deferred by default to a date (class has no program)
+defer_until: 2026-12-31
+resolution: triage 2026-10-30: low, deferred by default to a date (class has no program) | woke 2026-12-01: cards.js and kinematic.js links gone (4a9e7982, df1a7c4a); topology.js annotate-link fallback and onNavKinematicModel's window.open remain; low, deferred by default 30 days
 ---
 
 # The viewer's other out-links still name `../annotate/index.html`

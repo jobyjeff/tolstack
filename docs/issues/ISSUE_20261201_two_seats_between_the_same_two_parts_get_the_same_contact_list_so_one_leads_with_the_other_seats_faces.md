@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: contact suggestions
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
+defer_until: 2026-12-31
+class: contact_engine_ignores_end_geometry
+resolution: triage 2026-12-01: low, deferred by default 30 days (class program landed, so a date)
 ---
 
 # Two seats between the same two parts get the same contact list, so one leads with the other seat's faces

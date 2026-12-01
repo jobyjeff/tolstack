@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: contact-suggestions
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261029_the_contact_engine_asks_the_ends_what_shape_they_are.md
 class: contact_engine_ignores_end_geometry
-defer_until: 2026-11-29
-resolution: triage 2026-10-30: low, deferred by default to a date (the class's program has landed)
+resolution: triage 2026-10-30: low, deferred by default to a date (the class's program has landed) | woke 2026-12-01: fixed already: 0a4b22dd (a_seat_and_a_pattern_get_contact_suggestions_too) added rows for nodes two parts share (shared_nodes: 58 in the projection)
 ---
 
 # Contact suggestions run on gap edges only, and the contact that orients a washer's two flats lives in an agent's scratch script

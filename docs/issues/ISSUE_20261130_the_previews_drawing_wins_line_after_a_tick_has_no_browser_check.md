@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: viewer/preview
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md
+defer_until: 2026-12-31
+class: second_write_path_unchecked
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # The Preview's "the value is the drawing's" line, after a tick, has no browser check

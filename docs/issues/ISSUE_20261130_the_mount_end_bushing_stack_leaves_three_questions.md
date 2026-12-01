@@ -1,11 +1,13 @@
 ---
 type: chore
 priority: med
-status: open
+status: triaged
 area: topology/v2
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_mount_carries_its_sealed_bushing_pressed_into_its_bore.md
+strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
+resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 5)
 ---
 
 # The mount-end bushing stack leaves three questions

@@ -2,8 +2,8 @@
 type: bug
 priority: med
 status: deferred
-defer_until: 2026-11-30
-resolution: deferred 2026-11-16 triage -- med beyond the per-repo budget (3 staged); 14-day date
+defer_until: 2026-12-15
+resolution: deferred 2026-11-16 triage -- med beyond the per-repo budget (3 staged); 14-day date | woke 2026-12-01: still live (gatheredOrder unchanged since 098789fd); med beyond budget (3/3), deferred 14 days
 area: viewer/dag-layout
 reporter: agent
 class: part_reached_twice_drawn_twice

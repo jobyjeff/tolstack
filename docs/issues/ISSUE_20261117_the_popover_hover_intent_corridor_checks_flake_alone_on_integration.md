@@ -6,8 +6,8 @@ area: viewer/browser-tier
 reporter: agent
 class: wall_clock_dependence
 found_by: docs/sessions/active/HANDOFF_20261116_the_window_resize_reclamp_holds_on_a_cold_run.md
-defer_until: 2026-12-01
-resolution: triage 2026-11-17 -- med beyond budget (3/3 staged), deferred 14 days; class wall_clock_dependence
+defer_until: class:wall_clock_dependence
+resolution: triage 2026-11-17 -- med beyond budget (3/3 staged), deferred 14 days; class wall_clock_dependence | woke 2026-12-01: still live (approachFrom paces with waitForTimeout(80)); med beyond budget, deferred onto R5 (frozen clock), which has not landed
 ---
 
 # The popover suite's hover-intent corridor checks flake even when the suite runs alone, on integration as well

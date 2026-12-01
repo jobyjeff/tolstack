@@ -1,11 +1,14 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: annotate/scene, feature-identity
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md
+defer_until: 2026-12-15
+class: binding_on_an_undrawn_mesh
+resolution: triage 2026-12-01: med beyond budget, deferred 14 days; its own recommendation (c, leave it) stands until a v2 feature reads one of the four
 ---
 
 # A face bound on a link assembly's mesh has no drawn surface in model v2

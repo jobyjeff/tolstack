@@ -1,12 +1,12 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: resolved
 area: viewer
 reporter: agent
 class: unreviewed_design_debt
-defer_until: 2026-11-28
-resolution: triage 2026-10-29: low, deferred by default (30 days)
+resolution: superseded by the_map_is_the_only_drawing_and_classic_retires (2026-11-17) -- the rail glyph and rail__glyphbg no longer exist in apps/ (woke 2026-12-01, triage 2026-12-01) | earlier: triage 2026-10-29: low, deferred by default (30 days)
+found_by: dispatch/docs/sessions/lessons/LESSONS_20261201_triage_sweep.md
 ---
 
 # Lit joint glyph vs `rail__glyphbg` disc contrast was reasoned, not measured

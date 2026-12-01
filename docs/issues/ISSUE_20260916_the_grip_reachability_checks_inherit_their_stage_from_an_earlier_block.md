@@ -1,13 +1,12 @@
 ---
 type: chore
 priority: med
-status: deferred
+status: resolved
 area: viewer/browser-tier
 reporter: agent
 found_by: docs/sessions/HANDOFF_20260916_topology_grid_scroll_and_grips.md
 class: test_correctness_depends_on_prior_block_order
-defer_until: 2026-11-29
-resolution: woke 2026-10-15 -- date trigger passed; re-triage; re-deferred 2026-10-15 (triage) -- med beyond BUDGET=3 -- woke 2026-10-29 -- date trigger passed; re-triage -- triage 2026-10-29: med beyond the budget (3 staged), deferred again 14 days to 2026-11-12 | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail)
+resolution: superseded by 4a0638c3 / d99a54f1 (the fixed shell, 2026-11-14) -- the jog zone and its grip checks are gone; the surviving ELEMENT-grip block sets and restores its own stage (woke 2026-12-01, triage 2026-12-01) | earlier: woke 2026-10-15 -- date trigger passed; re-triage; re-deferred 2026-10-15 (triage) -- med beyond BUDGET=3 -- woke 2026-10-29 -- date trigger passed; re-triage -- triage 2026-10-29: med beyond the budget (3 staged), deferred again 14 days to 2026-11-12 | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail)
 ---
 
 # The four grip-reachability sub-checks are non-vacuous only because an earlier block left the jog zone open

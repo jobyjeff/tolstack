@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: med
-status: open
+status: triaged
 area: topology/v2, citation rules
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_walk_reads_the_v2_grid_and_the_pane_on_the_merged_page.md
+strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
+resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 2)
 ---
 
 # v2's standard-part rows, and two pitch-arm rows, wait on rulings the sheets cannot give

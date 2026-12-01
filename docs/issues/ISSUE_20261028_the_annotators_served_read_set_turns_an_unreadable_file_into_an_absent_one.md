@@ -6,8 +6,8 @@ area: scripts/build_kinematic_projection.py (annotator read set)
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261028_the_scene_pane_is_one_flyout_that_reads_over_http.md
 class: silent_empty_result
-defer_until: 2026-11-29
-resolution: triage 2026-10-29: med beyond the budget (3 staged), deferred 14 days | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail)
+defer_until: 2026-12-15
+resolution: triage 2026-10-29: med beyond the budget (3 staged), deferred 14 days | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail) | woke 2026-12-01: still live (_read_json_or_none, build_kinematic_projection.py ~571); med beyond budget (3/3), deferred 14 days
 ---
 
 # The annotator's served read set turns an unreadable file into an absent one, where the folder walk it copies refuses

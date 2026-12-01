@@ -6,8 +6,8 @@ area: tests/mutation-witnesses
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261029_the_annotator_has_no_front_door.md
 class: guard_without_witness_spec
-defer_until: 2026-11-29
-resolution: triage 2026-10-30: low, deferred by default to a date (class has no program)
+defer_until: 2026-12-31
+resolution: triage 2026-10-30: low, deferred by default to a date (class has no program) | woke 2026-12-01: still live (all seven guards declared, no spec); low, deferred by default 30 days
 ---
 
 # Browser guards the front-door handoff added or renamed, with no mutation spec

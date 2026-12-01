@@ -1,13 +1,12 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: resolved
 area: design
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261026_the_rail_and_the_scene_point_at_each_other.md
 class: unreviewed_design_debt
-defer_until: 2026-11-26
-resolution: deferred 2026-10-27 (triage) -- low by default
+resolution: superseded by 43c41293 -- the annotator's own rail is hidden in the embedded pane and its mirror into the shell is gone; the visible tree is the shell's model tree (woke 2026-12-01, triage 2026-12-01) | earlier: deferred 2026-10-27 (triage) -- low by default
 ---
 
 # Design: the sweep rail's link-joint checkbox wraps onto a line of its own

@@ -1,13 +1,12 @@
 ---
 type: bug
 priority: low
-status: deferred
+status: resolved
 area: apps/annotate
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261026_the_rail_and_the_scene_point_at_each_other.md
 class: two_visibility_facts_one_control
-defer_until: 2026-11-26
-resolution: deferred 2026-10-27 (triage) -- low by default
+resolution: superseded by 43c41293 / dce63f71 -- the parts panel is no longer sent to the shell in sweep mode and the standalone page is retired, so no reader reaches the row (woke 2026-12-01, triage 2026-12-01) | earlier: deferred 2026-10-27 (triage) -- low by default
 ---
 
 # The parts panel's checkbox cannot show an occurrence a body checkbox hid, and reads ticked while it is hidden

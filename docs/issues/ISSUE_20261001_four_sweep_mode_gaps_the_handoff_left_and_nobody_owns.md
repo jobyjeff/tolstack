@@ -1,13 +1,13 @@
 ---
 type: chore
 priority: med
-status: deferred
+status: triaged
 area: apps/annotate
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261001_kinematic_sweep_animation.md
 class: unowned_followup
-defer_until: 2026-11-29
-resolution: deferred 2026-10-01 (triage, second sweep) -- med beyond this sweep's BUDGET=3 for this repo. Not a judgement that it is unimportant; it is what the budget rule does with med past the cap. | woke 2026-10-15 -- date trigger passed; re-triage; re-deferred 2026-10-15 (triage) -- med beyond BUDGET=3; row 4's measured placement instance is taken by HANDOFF_20261015_annotate_gated_browser_suites_follow_the_three_part_mock, the general gate gap is not -- woke 2026-10-29 -- date trigger passed; re-triage -- triage 2026-10-29: med beyond the budget (3 staged), deferred again 14 days to 2026-11-12 | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail)
+resolution: deferred 2026-10-01 (triage, second sweep) -- med beyond this sweep's BUDGET=3 for this repo. Not a judgement that it is unimportant; it is what the budget rule does with med past the cap. | woke 2026-10-15 -- date trigger passed; re-triage; re-deferred 2026-10-15 (triage) -- med beyond BUDGET=3; row 4's measured placement instance is taken by HANDOFF_20261015_annotate_gated_browser_suites_follow_the_three_part_mock, the general gate gap is not -- woke 2026-10-29 -- date trigger passed; re-triage -- triage 2026-10-29: med beyond the budget (3 staged), deferred again 14 days to 2026-11-12 | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail) | woke 2026-12-01: row 2 superseded by d512b673 (the gas spring is drawn), row 3 fixed by aba5bad5 (the pane follows the selection into sweep mode), row 1 largely moot ([real] annotate guards are enrolled since candidate_inputs); row 4 (no gate runs run_browser_check.mjs) staged in the_annotate_browser_check_is_green_and_a_tier_runs_it
+handoff: docs/sessions/HANDOFF_20261201_the_annotate_browser_check_is_green_and_a_tier_runs_it.md
 ---
 
 # Four things sweep mode leaves behind, each with the site it reaches

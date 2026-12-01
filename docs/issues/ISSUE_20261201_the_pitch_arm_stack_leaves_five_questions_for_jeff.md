@@ -1,11 +1,13 @@
 ---
 type: chore
 priority: med
-status: open
+status: triaged
 area: topology/v2 pitch arm
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
+strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
+resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 4)
 ---
 
 > **Review, 2026-12-01.** This issue was filed `needs: jeff` with the ask

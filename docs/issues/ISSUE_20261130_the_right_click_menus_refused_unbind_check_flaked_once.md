@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: tests/browser
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_the_mount_is_215175_001_and_a_drawing_read_under_its_base_number_is_read.md
+defer_until: 2026-12-31
+class: flaky_browser_suite
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # The right-click menus' "refused Unbind" check flaked once

@@ -2,8 +2,8 @@
 type: bug
 priority: med
 status: deferred
-defer_until: 2026-11-30
-resolution: deferred 2026-11-16 triage -- med beyond the per-repo budget (3 staged); 14-day date
+defer_until: 2026-12-15
+resolution: deferred 2026-11-16 triage -- med beyond the per-repo budget (3 staged); 14-day date | woke 2026-12-01: still live (close/kill path unchanged); belongs with the_browser_runners_say_why_they_stopped..., which the board launched before it could be added; date; med beyond budget (3/3), deferred 14 days
 area: browser runner / kill witness
 class: browser_tier_flake_under_load
 reporter: agent

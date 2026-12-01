@@ -1,11 +1,12 @@
 ---
 type: chore
 priority: med
-status: open
+status: resolved
 area: projections/kinematic
 class: stale_projection
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261125_the_pane_opening_browser_suites_are_green_every_run.md
+resolution: triage 2026-12-01: fixed already: the 2026-12-01 batch merge rebuilt the main checkout's projections; kinematic_studies.json provenance reads head 4e208b8d, dirty: false
 ---
 
 # The main checkout's kinematic projection is stamped dirty, so the fast viewer tier's [real] half refuses on every tree

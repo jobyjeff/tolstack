@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: topology/v1
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets.md
+defer_until: 2026-12-31
+class: stale_doc_after_refactor
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # v1 still says no Slydring datasheet is in the pile

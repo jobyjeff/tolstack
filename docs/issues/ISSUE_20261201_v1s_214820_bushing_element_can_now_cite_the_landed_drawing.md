@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: tolerance stacks/v1
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_v2_cites_the_sheets_already_read.md
+defer_until: 2026-12-31
+class: citation_authoring_gap
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # v1's 214820-002 bushing element can now cite the drawing that has landed

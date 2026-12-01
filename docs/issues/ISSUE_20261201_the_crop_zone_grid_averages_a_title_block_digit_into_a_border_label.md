@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: viewer crops
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_v2_cites_the_sheets_already_read.md
+defer_until: 2026-12-31
+class: crop_border_label_noise
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # The crop zone grid averages a title-block digit into a border label

@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: topology/v2 citations
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_v2_cites_the_sheets_already_read.md
+defer_until: 2026-12-31
+class: citation_names_the_wrong_frame
+resolution: triage 2026-12-01: low, deferred by default 30 days
 ---
 
 # The lower head's flatness edge cites datum A, which is the head's upper face

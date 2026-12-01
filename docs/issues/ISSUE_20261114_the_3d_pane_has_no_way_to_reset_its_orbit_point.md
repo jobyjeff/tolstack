@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: med
-status: deferred
+status: triaged
 area: annotate/camera
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261112_the_walk_reads_the_merged_page_against_jeffs_november_notes.md
-defer_until: 2026-11-29
-resolution: deferred 2026-11-15 (triage) -- med beyond budget; the 11-12 chain rule allows one viewer handoff at a time, and most of these are inputs to the strategy session's map handoff (REVIEW_20261112_the_merged_page.md)
-class: merged_page_walk_20261112
+resolution: deferred 2026-11-15 (triage) -- med beyond budget; the 11-12 chain rule allows one viewer handoff at a time, and most of these are inputs to the strategy session's map handoff (REVIEW_20261112_the_merged_page.md) | woke 2026-12-01: still live (scene.js special-cases only button 2; camera reset is a console verb); staged the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them
+class: pane_state_lost_across_a_reader_gesture
+handoff: docs/sessions/HANDOFF_20261201_the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them.md
 ---
 
 # The 3D pane has no way to reset its orbit point, and a middle-click is read as a face click
