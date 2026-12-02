@@ -827,9 +827,11 @@ being edited, and the tick or the X drops back to the tree.
 
 | gesture | what it does |
 |---|---|
-| a double-click on a feature's row, its **✎** (on a hovered or selected row), or **Enter** on the selected row | opens the feature's form in the tree's place, and arms the pane at the feature's end (`arm <edge> <end> <model> <part>`): the sweep goes to the as-modelled pose, the feature's part is drawn solid and framed, and the raycast takes only that part. A feature whose part has no 3D model, or that no edge ends at, has no ✎ |
+| a double-click on a feature's row, its **✎** (on a hovered or selected row), or **Enter** on the selected row | opens the feature's form in the tree's place, and arms the pane at the feature's end (`arm <edge> <end> <model> <part>`): the sweep goes to the as-modelled pose, the feature's part is drawn solid, and the raycast takes only that part. The camera stays where the reader put it; with **Frame the part being bound** on, it turns to the part (2026-12-01). A feature whose part has no 3D model, or that no edge ends at, has no ✎ |
+| the divider on the column's right edge, the form open | widens or narrows the form as it is dragged, and the next form opens at that width; the tree keeps its own (each remembered under its own key, `VA.FORM_WIDTH_KEY` and `VA.NAV_WIDTH_KEY`, 2026-12-01) |
+| **Frame the part being bound** (the pane's Display settings; off by default, remembered) | on, opening a form turns the camera to the feature's part, and leaving it puts the camera back where it was (`bind-framing`) |
 | the form | the feature's name, **✓**, **Next** (when a feature after this one, in the part's order, is unbound) and **✕**; under it the part and the feature it mates with; **Faces**, one line per surface in words — "round · r 6.3500 mm · 6 segments", "4 holes · r 2.7500 mm" (face ids on hover); **Suggested**, best first, each with why; **Unbind** when the feature holds faces; **History**, folded |
-| hover a face in the scene | pre-selects it: the yellow wash and outline, as always |
+| hover a face in the scene | pre-selects it: the yellow wash and outline, on the occurrence under the pointer alone where the part is drawn more than once (2026-12-01). What a click puts in the set is the part's face, so the set's tint and a bound face show on every occurrence |
 | left-click a face of the part | puts its **surface** — the face and every segment of the same surface joined to it — in the set, or takes it out if the set holds any of it. Every click; no mode, no modifier. Nothing is written. Same-surface faces that sit apart, and the other holes of a pattern, become suggestion lines; they are never taken unasked |
 | left-click elsewhere | nothing |
 | hover a line (in **Faces** or **Suggested**) | lights its faces in the scene (`hover face`) |
@@ -841,7 +843,7 @@ being edited, and the tick or the X drops back to the tree.
 | **✕** or **Esc** | leaves without writing (`arm off`) |
 | **Unbind** | lets the feature go now (`unbind`, one `retracted`), and closes the form. A refusal (busy behind another write, a log error) leaves the form open with "not written" and the reason under its head, the Unbind marked; a row menu's Unbind runs through this form, so it says the same |
 | ▶, a step, the scrubber or Space (sweep mode) | held while a feature's form is open: disabled with the reason on hover, and the verbs refuse in the same words. A move of the pose closes the arm, so it would drop the set unwritten; leave the form (✓ or ✕) first |
-| leaving, any way | the tree comes back with the same row at the same place on screen, wearing its new mark |
+| leaving, any way | the tree comes back with the same row at the same place on screen, wearing its new mark, at the tree's own width. The camera stays where the reader left it (with **Frame the part being bound** on, it goes back to where it was when the form opened) |
 | drag | orbits (a right-drag pans, a middle-drag zooms); nothing is picked and no menu opens |
 | middle-click, any mode | moves the orbit point to the surface under the pointer (none under it: it stays); the camera keeps its place, nothing is picked or written (`scene.orbitAt`, 2026-12-01) |
 | **Reset view** (top right of the scene) or **F** | frames the scope again (`camera reset`): a model drawn alone on its mechanism, a study on its parts. Until the reader orbits, pans, zooms or sets the orbit point, the scene refits when its width changes; after that it keeps the reader's view (scene.js, "the refit rule") |
@@ -932,7 +934,7 @@ prompt re-flowed the rail. A face is now picked the way CAD picks one.
 
 | gesture | what it does |
 |---|---|
-| **Pick** on a joint end's row | arms the pick (`arm <edge> <from\|to>`): the sweep goes to the as-modelled pose by itself, the end's part is the action's (below) — the end's other part and the edge's other end are its neighbours, and the rest can be hidden instead of faint (the armed row's toggle, remembered) — the camera frames the occurrence the end's body anchors, and the row reads "at the as-modelled pose for picking" |
+| **Pick** on a joint end's row | arms the pick (`arm <edge> <from\|to>`): the sweep goes to the as-modelled pose by itself, the end's part is the action's (below) — the end's other part and the edge's other end are its neighbours, and the rest can be hidden instead of faint (the armed row's toggle, remembered) — the camera frames the occurrence the end's body anchors (with `bind-framing on`; off by default since 2026-12-01), and the row reads "at the as-modelled pose for picking" |
 | hover | pre-selects: the face under the pointer gets a yellow wash and its outline, the cursor becomes a crosshair, and the row's state line names it — face number, its surface class in the suggestion engine's words, the fitted radius where there is one |
 | hover off the part | nothing pre-selected, the default cursor |
 | left-click on a pre-selected face | binds it at that end (a `bound` event; a re-pick supersedes the end's one standing binding), the face takes the bound tint, a toast names the write, the row reads "bound · face N" (reviewer and time on hover), and the pick ends |
@@ -943,7 +945,7 @@ prompt re-flowed the rail. A face is now picked the way CAD picks one.
 | **Shift**-left-click, while any pick is armed | adds the face, with the faces on its surface, to the feature's set -- one event carrying the whole new set, as **Remove** writes -- and the pick stays armed: the line reads "added face N · M faces". On a feature with nothing bound yet it binds, as a plain click does, and stays armed |
 | **Add a face** in a bound feature's body | arms the pick in the mode that adds (`arm <edge> <end> <model> <part> add`; the line reads "adding a face to the feature"): the click adds the face and its same-surface faces to the set and ends the pick. A face already in the set writes nothing and says so |
 | drag | orbits; nothing is pre-selected or picked (a pick is a release that did not travel — "Binding a face", above) |
-| Esc, the row's **Cancel**, `arm off` | ends the pick and puts back what was shown and where the camera was |
+| Esc, the row's **Cancel**, `arm off` | ends the pick and puts back what was shown, and where the camera was with `bind-framing on` |
 | play, seek, step, the scrubber | end the pick (the pose moves) |
 | **back to the sweep** (the bar) | once a pick has ended, returns to the frame the arm moved away from |
 | a click on a joint end's **row** | selects it (`inspect feature`): a bound end's face takes the pick tint; a suggested end's face is drawn solid in the suggestion colour, framed, the rest dimmed ("Proposals", below) |

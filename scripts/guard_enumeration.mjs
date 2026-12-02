@@ -410,7 +410,9 @@ export const DECLARED_GUARDS = {
   // 2026-11-30 (what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_
   // the_preview): +2 -- the Preview's "the value is the drawing's" line, shown and
   // not shown. Each carries a spec.
-  fast: { declared: 622, enrollable: 622, names: "2110f5f4a0e3" },
+  // 2026-12-01 (the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows):
+  // +1 -- a feature's form keeps its own width under its own key. It carries a spec.
+  fast: { declared: 623, enrollable: 623, names: "affa174e48da" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -864,7 +866,13 @@ export const DECLARED_GUARDS = {
   // +8 (on 793 from the line above) -- one new suite: a width change refits, an orbit is kept, Reset view, a
   // middle-click on a surface and over nothing, isolate off, the grid in a 1440
   // window. Every check carries a spec but the suite's `(skipped: ...)` push.
-  browser: { declared: 801, enrollable: 774, names: "1ae4e7654fbb" },
+  // 2026-12-01 (the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows):
+  // +8 -- one new suite: the form's width and the tree's in a drag each, the
+  // camera with Frame the part being bound off and on, one occurrence lit on hover.
+  // Every check carries a spec but the suite's `(skipped: ...)` push. The armed
+  // pick's hover check renamed ("on every occurrence" -> "on the occurrence under
+  // the pointer"); its spec re-keyed under the new name.
+  browser: { declared: 809, enrollable: 782, names: "1fb698a8c576" },
 };
 
 

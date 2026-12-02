@@ -12839,7 +12839,7 @@ async function testBindingFormWidthViewAndGlow(browser, label, topologies) {
       Math.abs(formAgain.form - dragged.form) <= 1);
 
     // --- 2. the camera stays where the reader put it ------------------------
-    await framing("off");
+    // The setting as it comes: its key was removed before the reload above.
     await orbit(140, 50);
     const c0 = await camera();
     await open(F1);

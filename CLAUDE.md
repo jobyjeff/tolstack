@@ -110,7 +110,11 @@ traced ratio" — never restate the rule elsewhere).
   and that section's table is now the one statement of the gestures (same
   document, "Editing a feature"). Since 2026-11-24 a right-click on a face or
   a tree row offers what the form and the tree already do, in their words, and
-  the bar over the canvas holds the play controls alone (same table).
+  the bar over the canvas holds the play controls alone (same table). Since
+  2026-12-01 binding leaves the camera where the reader put it unless the
+  pane's **Frame the part being bound** is on, the form keeps a width of its
+  own, and the hover's glow lights the occurrence under the pointer (same
+  table).
 - **Where a feature is, in the assembly** → `scripts/fit_bound_features.py`
   and `tolerance_stack/feature_geometry.py` (2026-09-30). A committed binding
   becomes a *fitted nominal* — a sphere centre, a bore axis — in the part's
