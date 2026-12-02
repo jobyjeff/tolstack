@@ -238,3 +238,39 @@ I added a Recurring-bugs entry to `docs/prompts/REVIEW_AGENT.md`, "A new key on
 a topology node or edge that the loader drops without a word". It covers the
 shape of S1, so the next diff that adds a key to the JSON gets the loader
 grep and the raw-file mutation.
+
+## Post-merge tiers (appended once they finished)
+
+All of these ran in the review worktree on the merged tree, with
+`integration` still at `23649275`.
+
+- **Default pytest**
+  (`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`):
+  **2732 passed, 1 failed, 1 skipped, 4 deselected**, 548 s, inside budget,
+  ledger row recorded.
+  - The failure is `test_viewer_js_suite_is_green`. It fails in every worktree
+    because the worktree has no projection. That tier ran green through
+    `--repo` (622/622, above).
+  - The skip is `test_fit_bound_features.py:433`, the same skip the tactical
+    run had.
+  - This repo's conftest prints no contention header lines, so there are none
+    to quote.
+  - I stopped a first run at 7% when I misread a `git log` as showing
+    `integration` had moved. It had not, and the run above is the whole one.
+- **Whole browser tier**
+  (`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack`,
+  with a `node_modules` junction in the worktree): **51/51 suites passed**.
+  The runner recorded its own `merge` ledger row on `cca72529` with
+  `moved_to b48a39f2`. The only commit between the two is this report.
+- **Witness gate**
+  (`node scripts/run_mutation_witness_tests.mjs --repo C:/workspace/tolstack --changed-since integration --budget-min 10`):
+  **0 of 1010 entries reachable**, exit 0. The runner left two
+  `hardware_entries.json` anchors more than 30 lines from any hunk to the
+  scheduled sweep.
+- **`data/` pollution:** pytest writes to its tmp dirs, the browser tier only
+  reads projections, and the witness run selected nothing. I did not run a
+  before/after manifest of `data/`. Several other agents were writing scratch
+  roots there during this run, so a diff would not have isolated this review's
+  writes.
+
+The verdict stays **APPROVE**.
