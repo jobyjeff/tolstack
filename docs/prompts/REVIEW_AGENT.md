@@ -6461,7 +6461,22 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       re-posts only on change), so later look checks go red. Put the isolate at
       the end of the suite until
       `ISSUE_20261201_isolate_off_drops_the_pages_part_scope_and_the_page_never_reposts_it.md`
-      is fixed.
+      is fixed. (Its fix was in review on 2026-12-01,
+      `the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them`,
+      sent back for other reasons. Once it lands, the remaining hazard is the
+      page's own `isolate off` read as the reader's undo:
+      `ISSUE_20261201_the_pages_isolate_off_reads_as_the_readers_undo_while_a_reader_isolate_stands.md`.)
+- [ ] **A width clamp that measures the row while a neighbour has not yet
+      re-clamped.** New 2026-12-01 (same handoff). `keepGridInWindow` cut the
+      grid by the row's overrun of the window. It ran inside `applyPaneWidth`,
+      which the window `resize` handler calls *before* `refitPane()`. So on a
+      5120→1920 shrink in side by side, the overrun belonged to the 3D view's
+      stale 1829 px and the grid paid for it: region 155 px against a fresh
+      load's 485. The handoff's own suite (3D view only) was green. Of any
+      measured clamp, ask *whose overrun is this?* and *in what order do the
+      clamps run?* Then run `--only "a window resize re-clamps"` and
+      `--only "3D pane follows the selection"` paired against a
+      `git archive integration` export.
 - [ ] **"N events in Jeff's log" counted as files.** New 2026-12-01
       (`what_the_bind_bar_held_…`): `data/inbox/feature-identity/` holds a
       `README.md` beside the events, so 116 files were 115 events, and the

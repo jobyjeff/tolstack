@@ -636,3 +636,15 @@ study page` 76.5 s, `every study opens in 3D` 76.1 s.
      64.7s    9 checks  annotate rail holds still (bodies under Bodies, joint words, framing, the second face)
      64.6s    5 checks  the tree holds still (open, close, select, a write, a pane update, a scene pick, the pane closed and reopened)
 ```
+
+## Measurement 2026-12-01 (review of the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack` on the
+review merge `ce50aca1` (tree `5e48d116`): **3784 s** against the 1800 s merge
+budget, 982 checks, 48/50 suites (the two reds were this handoff's
+regressions). Ledger row 2026-12-02T02:48:13Z. Top suites from the runner's own
+table: the scene pane reads over HTTP 1078.8 s (10 checks, green, and it printed
+no lapsed wait, so the time is not attributed); the right-click menus 248.9 s;
+3D pane follows the selection 227.4 s; the model drawn alone 222.2 s; a
+feature's form 176.8 s; topology http 166.3 s; topology file:// 124.2 s. The
+HTTP-mount suite alone is now over half the budget.
