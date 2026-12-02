@@ -259,9 +259,13 @@
     applyPaneWidth();
     // ...and again whenever the tree or the pane beside the grid changes
     // size: the pane's floor in the 3D view is its head line's, which is
-    // only known once the pane has drawn it (keepGridInWindow).
+    // only known once the pane has drawn it (keepGridInWindow). The 3D view's
+    // alone, as the clamp is: in side by side the nav's rebuilds resize the
+    // tree several times a second and nothing here has anything to do.
     if (typeof ResizeObserver === "function") {
-      var gridNeighbours = new ResizeObserver(function () { applyPaneWidth(); });
+      var gridNeighbours = new ResizeObserver(function () {
+        if (nodes.shell && nodes.shell.classList && nodes.shell.classList.contains("tv--view-3d")) applyPaneWidth();
+      });
       [nodes.left, nodes.flyout].forEach(function (n) { if (n) gridNeighbours.observe(n); });
     }
     wireDivider(nodes.sideDivider, { kind: "pane" });
@@ -3072,9 +3076,16 @@
   // (applyPaneView). Taken off the width as laid out, which the stylesheet's
   // cap may already have cut below the one written. Nothing to measure (the
   // DOM shim): nothing done.
+  //
+  // The 3D view only, where the pane's floor is its own min-content and
+  // nothing re-clamps it afterwards. In side by side the pane is the one that
+  // gives way (refitPane, after this on a window resize): measured before it
+  // does, the row's overrun is the pane's stale width, and taking it off the
+  // grid left the map 155 px instead of 485 after a 5120-to-1920 shrink.
   function keepGridInWindow() {
     if (!nodes.main.getBoundingClientRect || typeof document === "undefined" ||
         !document.documentElement) return;
+    if (!nodes.shell || !nodes.shell.classList || !nodes.shell.classList.contains("tv--view-3d")) return;
     var edge = document.documentElement.clientWidth;
     var box = nodes.main.getBoundingClientRect();
     var over = box.right - edge;

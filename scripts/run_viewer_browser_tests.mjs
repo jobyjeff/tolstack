@@ -46,6 +46,7 @@
 // THIS tree.
 import { chromium } from "playwright-core";
 import { createServer } from "node:http";
+import { spawn } from "node:child_process";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -3590,8 +3591,11 @@ async function testTheMap(browser, label, topologies) {
   const errors = [];
   const model = topologies && (topologies.topologies || []).find((t) => t.id === MAP_TOPOLOGY);
   const legacy = topologies && (topologies.topologies || []).find((t) => t.id === "vpa_pitch_linkage");
+  // The hub's binding is served as first bound (premiseMapBinding), and `bound`
+  // is read from that same served history: Jeff retracting or re-taking it on
+  // the live log leaves the premise where the suite put it.
   const servedLog = await readProjection("feature-identity/log.json");
-  const bound = servedLog && (servedLog.events || []).find((e) => e && e.verdict === "bound" &&
+  const bound = servedLog && premiseMapBinding(servedLog.events || []).find((e) => e && e.verdict === "bound" &&
     e.stack_key && e.stack_key.edge_id === MAP_BOUND_EDGE && e.stack_key.topology_id === MAP_TOPOLOGY &&
     e.geometry_key && e.geometry_key.source_step_sha256);
   const index = await realDataIndexForTheAnnotator();
@@ -3607,6 +3611,7 @@ async function testTheMap(browser, label, topologies) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await installRealAnnotatorReads(page, { meshes: index.meshes, runs: index.runs,
     aliases: index.aliases, binding: "real" });
+  await servePremiseLog(page, premiseMapBinding);
   // `until` waits in the shell, `untilPane` in the pane; a lapse prints what it saw.
   const { inPane, until: untilPane, untilShell: until } = paneWaits(page, label, 30000);
   const mapEl = (kind, id) => `#topopane svg.tv__map [data-map-kind="${kind}"][data-map-id="${id}"]`;
@@ -11030,8 +11035,12 @@ async function testFeatureForm(browser, label, topologies) {
   const SPINDLE = "pitch_plate_215177_001@pitch_plate_spindle_bore_axis";
   const MOUNT = "9913d0cff39c";
   const SHOULDER_B = 784;
+  // The premise is set here, not found in Jeff's log: the features this suite
+  // opens are served as first bound (premiseFeatureForm), and the pilot read
+  // below is that same served history's -- a retraction or a second take of
+  // either binding on the live log cannot redden a check.
   const servedLog = await readProjection("feature-identity/log.json");
-  const events = (servedLog && servedLog.events) || [];
+  const events = premiseFeatureForm((servedLog && servedLog.events) || []);
   const boundAt = (part, node) => events.filter((e) => e.verdict === "bound" && e.feature_key &&
     e.feature_key.part === part && e.feature_key.node === node).pop();
   const pilot = boundAt("tan_link_mount_215175_002", "tan_link_mount_pilot_bore");
@@ -11051,6 +11060,7 @@ async function testFeatureForm(browser, label, topologies) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await installRealAnnotatorReads(page, { meshes: index.meshes, runs: index.runs, aliases: index.aliases,
     binding: "real", contact: true });
+  await servePremiseLog(page, premiseFeatureForm);
   const inPane = (fn, arg) => page.evaluate(({ src, arg }) => {
     const w = document.querySelector("#annotate-flyout iframe")?.contentWindow;
     if (!w || !w.document) return null;
@@ -11357,6 +11367,45 @@ function premiseLog(events) {
   return events.filter((e) =>
     !key(e, "piston_head_upper_214698_002", "piston_head_upper_step_face") &&
     (!key(e, "tan_link_mount_215175_002", "tan_link_mount_pilot_bore") || e.verdict === "bound"));
+}
+
+// The served log with the history of the named features cut back to their
+// founding binding: of the events `same` picks out, only the earliest `bound`
+// one stays, so a later retraction, correction or second take (Jeff's own
+// gestures on the live log) cannot move the premise a suite reads. Pure, and
+// the suite reads its premise from the same call its page is served through.
+function premiseFirstBinding(events, same) {
+  const first = events.find((e) => same(e) && e.verdict === "bound");
+  return events.filter((e) => !same(e) || e === first);
+}
+
+// Serves `premise(events)` in place of the viewer's feature-identity log, to the
+// shell and the pane both (each folds this one served file).
+async function servePremiseLog(page, premise) {
+  await page.route("**/data/projections/viewer/feature-identity/log.json", async (route) => {
+    const response = await route.fetch();
+    const doc = response.ok() ? await response.json() : null;
+    if (!doc || !Array.isArray(doc.events)) return route.fulfill({ response });
+    doc.events = premise(doc.events);
+    return route.fulfill({ response, json: doc });
+  });
+}
+
+// The hub boss's pilot interface edge on the map's model, as first bound
+// (testTheMap): its one `from`-end binding, whatever was recorded after it.
+function premiseMapBinding(events) {
+  return premiseFirstBinding(events, (e) => !!(e && e.stack_key &&
+    e.stack_key.edge_id === MAP_BOUND_EDGE && e.stack_key.topology_id === MAP_TOPOLOGY));
+}
+
+// The two features testFeatureForm opens on, as first bound: the pilot bore's
+// one shoulder, and the hub's side of the fastener pattern at one hole.
+function premiseFeatureForm(events) {
+  const of = (part, node) => (e) => !!(e && e.feature_key && e.feature_key.part === part &&
+    e.feature_key.node === node);
+  const pilot = of("tan_link_mount_215175_002", "tan_link_mount_pilot_bore");
+  const clocking = of("hub", "tan_link_mount_fastener_clocking");
+  return premiseFirstBinding(premiseFirstBinding(events, pilot), clocking);
 }
 
 // The right-click menus (handoff right_click_offers_what_the_form_does_and_the_
@@ -15716,6 +15765,54 @@ async function testAnnotateRenderOnDemand(browser, label) {
   }
 }
 
+// The annotate pane's own browser check, apps/annotate/run_browser_check.mjs, as
+// one suite of the whole tier (handoff the_annotate_browser_check_is_green_and_
+// a_tier_runs_it). It ran under no gate and decayed until ten of its checks were
+// red on text the app had retired weeks before. Its MOCK passes are what runs
+// here -- the sweep bar, the display panel, the model layer and its anchors
+// message, placement, the rails, context and view, the proposal's marks, reduced
+// motion; its `--real <run>` passes stay hand-run (CLAUDE.md's test table).
+//
+// A wrapper, not a port: the file drives its own pages against its own server, so
+// this spawns it and reads what it already says -- the exit code and the
+// `<n>/<m> passed` line. A run that printed no such line (no browser launched,
+// or it died) is not a pass: a skipped tier is not a passed one. The child takes
+// the browser slot this run already holds (DISPATCH_SLOT_HELD travels in the
+// environment), so it runs at once. Its own FAIL lines are echoed, because they
+// are the specific result and the exit code alone is not.
+const ANNOTATE_BROWSER_CHECK_TIMEOUT_MS = 30 * 60 * 1000;
+async function testAnnotateBrowserCheck(label) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const out = [];
+  const exit = await new Promise((done) => {
+    const child = spawn(process.execPath,
+      [join(REPO, "apps", "annotate", "run_browser_check.mjs")],
+      { cwd: REPO, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    const timer = setTimeout(() => {
+      out.push(`FAIL  timed out after ${ANNOTATE_BROWSER_CHECK_TIMEOUT_MS / 60000} minutes`);
+      child.kill();
+    }, ANNOTATE_BROWSER_CHECK_TIMEOUT_MS);
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => out.push(chunk));
+    child.stderr.on("data", (chunk) => out.push(chunk));
+    child.on("error", (err) => { out.push(`FAIL  could not start: ${err.message}`); done(null); });
+    child.on("close", (code) => { clearTimeout(timer); done(code); });
+  });
+  const text = out.join("");
+  const summary = text.match(/^(\d+)\/(\d+) passed\s*$/m);
+  const failing = text.split(/\r?\n/).filter((l) => /^FAIL\b/.test(l));
+  if (summary) console.log(`      [${label}] the check's own line: ${summary[0].trim()}`);
+  for (const l of failing) console.log(`      [${label}] ${l.slice(0, 300)}`);
+  if (!summary) console.log(`      [${label}] no \`<n>/<m> passed\` line; the output's last lines:\n` +
+    text.split(/\r?\n/).slice(-8).join("\n"));
+  push("the annotate pane's mock browser check passes in full: every pass ran to its summary line, and none of its checks failed",
+    exit === 0 && !!summary && summary[1] === summary[2] && Number(summary[2]) > 0 && failing.length === 0);
+  return reportSuite(label, checks, errors);
+}
+
 (async () => {
   const server = await startServer();
   const { port } = server.address();
@@ -15888,6 +15985,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         (label) => testWindowResizeReclamps(browser, label, topologies)],
       ["the 3D pane keeps its framing, scope and width (a middle-click orbit point, the reset, a width change, isolate off, the grid in the window)",
         (label) => testPaneKeepsFramingScopeAndWidth(browser, label, topologies)],
+      ["the annotate pane's browser check (the mock passes of apps/annotate/run_browser_check.mjs)",
+        (label) => testAnnotateBrowserCheck(label)],
     ];
     const chosen = ONLY === null
       ? SUITES : SUITES.filter(([suiteLabel]) => suiteLabel.includes(ONLY));

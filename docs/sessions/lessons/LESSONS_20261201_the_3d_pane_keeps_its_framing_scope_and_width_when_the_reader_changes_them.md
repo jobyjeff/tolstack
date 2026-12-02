@@ -149,3 +149,58 @@ not asked about:
 - Not run: the whole browser tier and the witness `--changed-since` gate (the review's).
   `aspect`-aware `_frameBox` moves every portrait-pane framing, so suites that
   read a camera after a frame are the ones to watch in the review's whole-tier run.
+
+## Rework after REQUEST CHANGES (review 2026-12-01)
+
+- **Blocker 1 was real, and its rule is now the 3D view's alone.** On a
+  window resize `applyPaneWidth` runs before `refitPane`, so in side by side
+  `keepGridInWindow` measured the row while the pane still held its 5120-wide
+  width and took that overrun off the grid: map region 155 px after
+  5120 → 1920, against a fresh load's 485. In side by side the pane is the
+  thing that gives way, so the clamp now returns unless the shell is
+  `tv--view-3d`, where the pane's floor is its min-content and nothing
+  re-clamps after it. The ResizeObserver does nothing outside the 3D view
+  either. Witnessed as a second mutation on the resize suite's existing spec
+  (`browser__real-shrinking-the-window-to-1920-re-clamps-the-pane-the__fa30ff82`).
+  Paired on the merge with `integration` `62c19b3a`, the fix reverted in the
+  working tree and then restored: `--only "a window resize re-clamps"` 2/3
+  FAIL (the review's sub-check) → 3/3 PASS.
+- **Blocker 2 did not reproduce here, on any tree.** `--only "3D pane follows
+  the selection"`: 32/32 on the branch tip before the fix, 32/32 on the merge
+  with the clamp fix reverted, 32/32 with it, and 32/32 on the review's own
+  merge tree `ce50aca1` (exported to `data/scratch/rw3dmerge`, `node_modules`
+  junctioned). Two of the three suspects were already gone by the time of
+  this rework: in side by side (the suite's view, the default) the page-side
+  change now neither cuts the grid nor re-runs from the observer, and the
+  `camera frame` that `scopeToParts` no longer runs only ever framed (cmdCamera:
+  `frameParts`, nothing posted). The pane's exec queue is serial, so a slower
+  scope would delay `model select`, but the scope's loads are the same ones,
+  minus a frame per load. I did not establish what reddened the review's two
+  runs. The suite's old flake was a press split across a nav rebuild, and a
+  contended box makes that more likely. That is a guess, not a measurement.
+- Merged `integration` into the branch (one conflict each in the suite
+  registry and `DECLARED_GUARDS`, both additive). The pin is now 801 declared,
+  774 enrollable.
+- `tests/test_mutation_witnesses.py::test_the_issue_each_mutation_cites_is_in_the_tree`
+  is red **in this worktree only**. The cited
+  `ISSUE_20261130_the_annotate_run_browser_check_mock_…` resolves to 261
+  characters under this worktree's long name, past `MAX_PATH`. `os.path.isfile`
+  is False, and True with the `\?\` prefix. It is integration's spec, not
+  this branch's.
+- Runs on the final rework tree (merge with `integration` `62c19b3a`):
+  - Browser `--only` (from this worktree, `--repo C:/workspace/tolstack`):
+    "the 3D pane keeps its framing" 7/7; "a window resize re-clamps" 3/3;
+    "3D pane follows the selection" 32/32 (about 168 s).
+  - Witness, one invocation with three `--only`: the changed resize spec (both
+    mutations) and the two specs whose anchors moved (05a9d74e, c978aae3).
+    Result: 4/4 witnessed, 4/4 reached, 6m56s.
+  - Fast tiers: annotate 335/335; viewer 622/622 with `--repo`.
+  - Default pytest, serially in this worktree: 2 failed, 2729 passed,
+    1 skipped, 514 s. Both failures are this worktree's: the `MAX_PATH` citation
+    above and `test_viewer_js_suite`'s node-fs skip.
+  - Both scratch exports (`rw3dmerge`, and the review's `rv3dbase`) are
+    deleted, each junction removed first.
+  - The annotate browser check the review asked to pair (since `62c19b3a` a
+    suite of the whole tier): `--only "the annotate pane's browser check"` on
+    this merge, 1/1 PASS in 366 s. The aspect-aware framing does not redden
+    its mock passes.

@@ -327,8 +327,12 @@ async function checkEverything(browser, base) {
     !(await page.locator(".an__sweep-gate").isVisible()));
   await page.evaluate(() => window.AnnotateApp.exec(["seek", "#0"]));
   const gate = (await page.locator(".an__sweep-gate").innerText()).trim();
+  // The line's words are the app's own (AA.sweepGateWords); the control that
+  // goes there is appended to them.
+  const gateWords = await page.evaluate(() =>
+    window.AnnotateApp.sweepGateWords(window.__sweep.artifact, window.__sweep.asModelledIndex));
   check("away from it, picking is off and the gate line says where the pose is",
-    gate.includes("as-modelled") && gate.includes("frame 80 of 80"), gate);
+    gateWords !== "" && gate.startsWith(gateWords) && gate.includes("frame 80 of 80"), gate);
   // A refused click pulses the gate line; it raises no second message.
   const bannerBefore = await page.locator("#notice-text").innerText();
   await page.evaluate(() => window.__scene.onPick({ sha256: "0".repeat(64), faceId: 0 }));
@@ -346,7 +350,11 @@ async function checkEverything(browser, base) {
   // Playback, through the real clock.
   const before = await page.evaluate(() => window.__sweep.index);
   await page.evaluate(() => window.AnnotateApp.exec(["play"]));
-  await page.waitForTimeout(600);
+  // Waits for the frame to move rather than sleeping a fixed time: a headless
+  // frame counter on a loaded box can take seconds to tick once, and a sleep
+  // measured how busy the machine was (0 -> 0 on a box with ~50 Chromes).
+  await page.waitForFunction((n) => window.__sweep.index > n, before, { timeout: 30000 })
+    .catch(() => {});
   const during = await page.evaluate(() => window.__sweep.index);
   await page.evaluate(() => window.AnnotateApp.exec(["pause"]));
   check("pressing play actually moves the sweep", during > before,
@@ -359,7 +367,8 @@ async function checkEverything(browser, base) {
   // Ping-pong turns round at the end rather than stopping there.
   await page.evaluate(() => window.AnnotateApp.exec(["seek", "#78"]));
   await page.evaluate(() => window.AnnotateApp.exec(["play"]));
-  await page.waitForTimeout(1200);
+  await page.waitForFunction(() => window.__sweep.direction === -1, null, { timeout: 30000 })
+    .catch(() => {});
   const bounced = await page.evaluate(() => ({
     direction: window.__sweep.direction, playing: window.__sweep.playing,
     fps: window.__sweep.fps,
@@ -465,19 +474,21 @@ async function checkEverything(browser, base) {
   check("moving off every bead hides the tooltip",
     !(await page.locator("#sweep-tip").isVisible()));
 
-  // The layers, and the help, are the mode's own.
+  // The Display panel holds settings alone (the lines about how to use the
+  // pane left it 2026-11-24), so what it offers is the layers the `layer` verb
+  // parses plus the two settings the panel adds: the app's own see-through
+  // setting, which sweep mode honours rather than answering twice, and Bound
+  // faces. The layer count is read from the verb's own table, so a layer added
+  // there cannot redden this; a setting added to the panel does, on purpose.
   await page.evaluate(() => window.AnnotateApp.exec(["help", "on"]));
-  const helpText = await page.locator("#hint-panel").innerText();
-  check("the help in sweep mode is about sweep mode, not about binding",
-    helpText.includes("solver") && !helpText.includes("Click a face"), helpText);
-  // The four layers the `layer` verb parses, plus the app's own see-through
-  // setting, which sweep mode honours rather than answering twice.
   const boxes = await page.locator("#hint-panel label").allInnerTexts();
   const layerLabels = await page.evaluate(() => window.AnnotateApp.SWEEP_LAYERS.length);
+  const boundFacesLabel = await page.evaluate(() => window.AnnotateApp.BOUND_FACES_SETTING_LABEL);
   check("the Display panel offers exactly the layers the verb parses, plus " +
-    "the see-through setting and nothing else",
-    boxes.length === layerLabels + 1 &&
-    boxes.some((t) => t.indexOf("See-through") !== -1), JSON.stringify(boxes));
+    "the see-through and bound-faces settings and nothing else",
+    boxes.length === layerLabels + 2 &&
+    boxes.some((t) => t.indexOf("See-through") !== -1) &&
+    boxes.some((t) => t.indexOf(boundFacesLabel) !== -1), JSON.stringify(boxes));
   await page.evaluate(() => window.AnnotateApp.exec(["help", "off"]));
 
   // The model layer (handoff the_model_is_drawn_in_the_scene): on by
@@ -502,6 +513,8 @@ async function checkEverything(browser, base) {
       lines: drawn ? Object.keys(drawn.lines).sort() : null,
       edges: want.map((e) => e.id).sort(), unplaced: unplaced.slice().sort(),
       dots: drawn ? Object.keys(drawn.nodes).sort() : null,
+      lineEnds: Object.fromEntries(Object.entries((built && built.lines) || {})
+        .map(([id, l]) => [id, [l.from, l.to]])),
       c: built && built.anchors.c ? built.anchors.c.point : null,
       dotC: drawn && drawn.nodes.c ? drawn.nodes.c.at : null,
       message: window.__lastAnchors };
@@ -513,17 +526,26 @@ async function checkEverything(browser, base) {
     model.unplaced.join() === model.nodes.filter((id) => model.sources[id] === "origin").sort().join() &&
     model.dots && model.dots.every((id) => model.unplaced.indexOf(id) === -1), JSON.stringify(model));
   // The mock's one committed binding is demo_edge_untraced's `to` end, on the
-  // triangle's face 0 -- so node c anchors on that flat face's centroid, and
-  // the mock's nodes name no part, so every other node has no geometry.
-  check("the mock's bound face moves its node onto the face's fitted point; the rest say " +
-    "they have no anchor geometry",
-    model.sources.c === "bound" && ["a", "b", "d"].every((id) => model.sources[id] === "origin") &&
+  // triangle's face 0 -- so node c anchors on that flat face's centroid. The
+  // other nodes are anchored by something else (the solver's joint, a section)
+  // or by nothing; which, is the model layer's own rule (model_layer.js) and
+  // is pinned there, so this says only that the binding is the one `bound`.
+  check("the mock's bound face moves its node onto the face's fitted point, and no other node is " +
+    "anchored by a binding",
+    model.sources.c === "bound" && model.nodes.every((id) => id === "c" || model.sources[id] !== "bound") &&
     model.dotC && model.c && model.dotC.every((v, i) => Math.abs(v - model.c[i]) < 1e-4),
     JSON.stringify(model));
+  // A node the layer drew has a screen point, one it could not place is null,
+  // and an edge is listed when both its ends have one.
+  const msgNodes = (model.message && model.message.nodes) || {};
+  const msgEdges = (model.message && model.message.edges) || {};
   check("the anchors message is computed for a drawn frame, in the shape the shell reads",
     model.message && model.message.type === "annotate:anchors" &&
-    Object.keys(model.message.nodes).length === model.nodes.length &&
-    model.message.nodes.a === null && Array.isArray(model.message.nodes.c),
+    Object.keys(msgNodes).length === model.nodes.length &&
+    model.nodes.every((id) => Array.isArray(msgNodes[id]) === (model.dots.indexOf(id) !== -1) &&
+      (Array.isArray(msgNodes[id]) || msgNodes[id] === null)) &&
+    model.lines.every((id) => (id in msgEdges) === (model.lineEnds[id].every((n) => Array.isArray(msgNodes[n])))) &&
+    Object.keys(msgEdges).every((id) => model.lines.indexOf(id) !== -1),
     JSON.stringify(model.message));
   const postsBefore = await page.evaluate(() => window.__model.postCount);
   await page.evaluate(() => {
@@ -565,11 +587,13 @@ async function checkEverything(browser, base) {
   check("leaving sweep mode restores the scene", left.sweep === null &&
     left.open === 0 && left.inSweep === false, JSON.stringify(left));
   const backToBind = await page.locator("#detail").innerText();
-  // Bind mode's bar with no element: the sweep control and Help, and no
-  // sentence about how to use the pane (it said "Pick an element on the
-  // left, then click a face ..." until 2026-11-19).
+  // Bind mode's bar with no element: the sweep control and the Display
+  // disclosure (Help until 2026-11-24), and no sentence about how to use the
+  // pane (it said "Pick an element on the left, then click a face ..." until
+  // 2026-11-19).
   check("...and the bind bar is back, with no instruction",
-    backToBind.includes("Help") && !backToBind.includes("Pick an element"), backToBind);
+    backToBind.includes("Sweep") && backToBind.includes("Display") &&
+    !backToBind.includes("Pick an element"), backToBind);
   // Bind mode draws the model only when asked, at the as-modelled pose.
   await page.waitForFunction(() => !window.__model.built, null, { timeout: 10000 }).catch(() => {});
   const bindOff = await page.evaluate(() => window.__scene.modelState());
@@ -590,8 +614,7 @@ async function checkEverything(browser, base) {
   await runPass("railResizePass", () => railResizePass(browser, base));
   await runPass("railRealPass", () => railRealPass(browser, base));
   await runPass("contextViewPass", () => contextViewPass(browser, base));
-  await runPass("proposalPass (accept)", () => proposalPass(browser, base, "accept"));
-  await runPass("proposalPass (reject)", () => proposalPass(browser, base, "reject"));
+  await runPass("proposalPass", () => proposalPass(browser, base));
   await runPass("reducedMotionTimingPass", () => reducedMotionTimingPass(browser, base));
 
   if (SHOTS) await captureShots(page, `${base}?embedded=1&mock=1&sweep=synthetic-demo-sweep`, "mock");
@@ -950,11 +973,9 @@ async function contextViewPass(browser, base) {
   check("choosing a study resets the model to its own parts and the view to all drawn",
     (await rows().count()) === 1 && (await drawn()).length === 1, JSON.stringify(await names()));
 
-  // A click that cannot bind says why. No element is selected here.
-  await page.evaluate(() => window.__scene.onPick({ sha256: window.AnnotateApp.FIXTURES.demoSha, faceId: 0 }));
-  const banner = (await page.locator("#notice-text").innerText()).trim();
-  check("a face clicked with no element selected says what to do, on the notice line",
-    banner.includes("Pick an element"), banner);
+  // (A face clicked with no element selected used to raise "Pick an element"
+  // on the notice line; that sentence is in no source of the app any more
+  // (the form took the bind bar's place, 2026-11-23), so the check is retired.)
   await page.close();
 }
 
@@ -972,8 +993,8 @@ async function contextViewPass(browser, base) {
 // Then: the rail chip, the dashed outline and its hover text, the hollow
 // anchor beside the node's own, and the one-click answer writing exactly the
 // event it should into the captured fixture folder.
-async function proposalPass(browser, base, verb) {
-  console.log(`\n--- an agent proposes, a human ${verb}s (mock)`);
+async function proposalPass(browser, base) {
+  console.log("\n--- an agent proposes, a human accepts (mock)");
   const page = await browser.newPage({ viewport: { width: 1280, height: 820 } });
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err && err.message || err)));
@@ -1047,13 +1068,10 @@ async function proposalPass(browser, base, verb) {
   check("pointing at the proposed face in the scene reads its hover text", hovered === outline.text,
     JSON.stringify(hovered));
 
-  const row = page.locator(".an__proposal");
-  const text = await row.innerText();
-  check("the bar lists the proposal by its interface name and face, with Accept and Reject",
-    text.includes("demo bolt-head bearing face") && text.includes("face 0") &&
-    text.includes("Accept") && text.includes("Reject"), text);
-  check("...and its title carries the basis",
-    (await row.locator(".an__bound-text").getAttribute("title")) === outline.text);
+  // (The bar's proposal row, with its Accept and Reject buttons, left the page
+  // with the bind bar 2026-11-24: a proposal is a suggestion line in the
+  // feature's form now, and its Take and Dismiss are pinned by the shell's
+  // tier -- the `testFeatureForm` suite, which owns the accept/reject writes.)
 
   // The model layer: a hollow marker beside the node the proposal would move,
   // and the node's own anchor where it was.
@@ -1068,35 +1086,24 @@ async function proposalPass(browser, base, verb) {
     JSON.stringify(model));
 
   const before = await page.evaluate(() => window.__mockWrites.length);
-  await page.locator(".an__proposal-" + verb).click();
+  await page.evaluate(() => window.AnnotateApp.exec(["accept", "demo_edge_traced", "from"]));
   await page.waitForFunction((n) => window.__mockWrites.length === n + 1, before, { timeout: 5000 });
   const written = await page.evaluate(() => window.__mockWrites[window.__mockWrites.length - 1]);
   const e = written.event;
-  if (verb === "accept") {
-    check("Accept writes a `bound` event naming the proposal, at its end, on its face, as the reviewer",
-      e.verdict === "bound" && e.ratifies === "proposal-0009-demo_edge_traced-from" &&
-      e.direction === "from" && e.geometry_key.face_id === 0 && e.recorded_by === "annotate-app:jeff" &&
-      /_accepted\.json$/.test(written.filename), JSON.stringify(written));
-    await page.waitForFunction(() => !document.querySelector(".an__proposal"), null, { timeout: 5000 });
-    check("...the element now shows the binding and no proposal",
-      (await page.locator(".an__proposal").count()) === 0 &&
-      (await page.locator(".el-row__proposal").count()) === 0);
-    await page.waitForFunction(() => window.__model.built && window.__model.built.anchors.a.source === "bound",
-      null, { timeout: 20000 }).catch(() => {});
-    const after = await page.evaluate(() => ({ markers: window.__scene.modelProposedMarkers(),
-      source: window.__model.built.anchors.a.source }));
-    check("...and the anchor moves only now: the node is bound and its hollow marker is gone",
-      after.source === "bound" && after.markers.length === 0, JSON.stringify(after));
-  } else {
-    check("Reject writes a `rejected` event naming the proposal and carrying no face",
-      e.verdict === "rejected" && e.rejects === "proposal-0009-demo_edge_traced-from" &&
-      !e.geometry_key && !e.direction && e.recorded_by === "annotate-app:jeff" &&
-      /_rejected\.json$/.test(written.filename), JSON.stringify(written));
-    await page.waitForFunction(() => window.__scene.proposalOutlines().length === 0, null, { timeout: 5000 });
-    check("...the outline and the chip come down, and nothing is bound",
-      (await page.locator(".el-row__proposal").count()) === 0 &&
-      (await page.locator(".an__bound-row").count()) === 0);
-  }
+  check("Accept writes a `bound` event naming the proposal, at its end, on its face, as the reviewer",
+    e.verdict === "bound" && e.ratifies === "proposal-0009-demo_edge_traced-from" &&
+    e.direction === "from" && e.geometry_key.face_id === 0 && e.recorded_by === "annotate-app:jeff" &&
+    /_accepted\.json$/.test(written.filename), JSON.stringify(written));
+  await page.waitForFunction(() => document.querySelectorAll(".el-row__proposal").length === 0,
+    null, { timeout: 5000 });
+  check("...the element now shows the binding and no proposal",
+    (await page.locator(".el-row__proposal").count()) === 0);
+  await page.waitForFunction(() => window.__model.built && window.__model.built.anchors.a.source === "bound",
+    null, { timeout: 20000 }).catch(() => {});
+  const after = await page.evaluate(() => ({ markers: window.__scene.modelProposedMarkers(),
+    source: window.__model.built.anchors.a.source }));
+  check("...and the anchor moves only now: the node is bound and its hollow marker is gone",
+    after.source === "bound" && after.markers.length === 0, JSON.stringify(after));
   check("no page error while proposing and answering", errors.length === 0, errors.join(" | "));
   await page.close();
 }

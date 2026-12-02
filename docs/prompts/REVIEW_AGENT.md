@@ -488,16 +488,16 @@ problem as an unrecorded full suite one step later.
   hardcoded main-checkout path, so from a worktree they usually run anyway — but
   when neither path resolves they print a `SKIP  [real] ...` line and the total
   stays green, so read the SKIP lines rather than the total.
-  **For a scene/placement change, also run `node apps/annotate/run_browser_check.mjs`
-  (mock pass, no flags).** It is the only tier that sees `app.js`'s scene
+  **The annotate pane's own browser check,
+  `node apps/annotate/run_browser_check.mjs`, is one suite of the whole browser
+  tier since 2026-12-01** (`--only "the annotate pane's browser check"` runs it
+  alone), so a scene/placement change is covered by the review's whole-tier run
+  and no longer needs a hand run. It is the only tier that sees `app.js`'s scene
   wiring: on 2026-10-14, nulling `placementsFor` stayed green in the fast and
   browser tiers and went red only there
   (`ISSUE_20261014_the_annotators_placement_wiring_can_be_deleted_green_in_every_gated_tier.md`).
-  **Read that run to its last line, and compare it with a `git archive integration`
-  export, not with the known reds.** Since at least 2026-11-15 it throws in
-  `correctionPass`, so the proposal, reduced-motion and `--real` passes never
-  run. It still exits 1 beside five filed reds, so it looks like the usual red
-  (`ISSUE_20261115_the_annotate_browser_checks_correction_pass_throws_and_the_passes_after_it_never_run.md`).
+  Its `--real <run-id>` passes stay hand-run, for a change to real-geometry
+  placement or the pick rule.
 - **The map — `apps/viewer/map.js`, `apps/viewer/views/map.js`, `map.css`,
   or a layout file `docs/topologies/map_*.json`** (added 2026-11-16) →
   `pytest -q tests/test_topology_map.py tests/test_topology_projection.py`,

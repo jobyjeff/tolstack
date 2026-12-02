@@ -7666,16 +7666,17 @@ async function main() {
   };
   requestAnimationFrame(sweepClock);
 
-  // Space, the arrows, Home and End -- the transport every video player has,
-  // and each one is the verb the button beside it runs. Ignored while the
-  // reader is typing into the command box, and while a control that uses the
-  // same keys (the scrubber itself) has focus.
   // Reset view: the scope framed again, from the button or its key (F),
   // in either mode, never while typing.
   const viewReset = document.getElementById("view-reset");
   if (viewReset) {
     viewReset.onclick = () => Promise.resolve().then(() => AA.exec(["camera", "reset"])).catch((err) => setBanner(err.message, "error"));
   }
+
+  // Space, the arrows, Home and End -- the transport every video player has,
+  // and each one is the verb the button beside it runs. Ignored while the
+  // reader is typing into the command box, and while a control that uses the
+  // same keys (the scrubber itself) has focus. F, first, is Reset view's key.
   window.addEventListener("keydown", (ev) => {
     const field = ev.target && ["INPUT", "SELECT", "TEXTAREA"].indexOf(ev.target.tagName) !== -1;
     if ((ev.key === "f" || ev.key === "F") && !field && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
