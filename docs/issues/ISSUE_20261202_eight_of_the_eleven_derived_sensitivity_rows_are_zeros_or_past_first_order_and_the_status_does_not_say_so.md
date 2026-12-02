@@ -45,3 +45,25 @@ module-level vocabulary: `held` (a `none` zone), `locates_no_joint`,
 derived zero is a true statement about the joints, and S9 will want it beside
 the stop's contact row. **(a) is the recommendation.** S8 should take it before
 it reads the rows.
+
+## Addendum 2026-12-02 (walk `the_walk_works_one_joint_by_hand_and_prints_the_scope`): what linkage's re-solve says about "past first order"
+
+I re-solved each zone's worst deviation through `linkage.resolve` (linkage
+`integration` `64aa201`, run `vpa-pitch-p2-20261105-204957`), with the joint
+moved by the deviation's shift plus `tilt × arm`.
+
+| row | worst tilt | joint moves | linear | re-solved | gap |
+|---|---:|---:|---:|---:|---:|
+| `tan_link_mount_height`, −7 | 0.666 rad | 4.80 mm | 1.4958 | 1.2431 | 16.9% |
+| `tan_link_mount_height`, +72 | 0.666 rad | 4.80 mm | 2.3439 | 1.9940 | 14.9% |
+| the lug's tube (proposal accepted, scratch only), −7 | 0.0613 rad | 0.440 mm | 0.6927 | 0.6876 | 0.74% |
+| the lug's tube, +72 | 0.0613 rad | 0.440 mm | 0.6787 | 0.6812 | 0.37% |
+
+The 0.01 rad flag (`FIRST_ORDER_TILT`) says "past first order" on both, and
+it is right only on the first. What breaks the linear answer is how far the
+joint moves, not how far the feature tilts. linkage's own lesson puts the 1%
+line at about 0.25 to 0.47 mm of joint travel for these joints. A flag on
+the joint's displacement (|tilt × arm| plus the shift), against linkage's
+measured threshold, would say "past first order" where it is true. The
+mount bore's row is wrong for another reason anyway (its 0.30 mm frame,
+`ISSUE_20261130_the_mount_end_bushing_stack_leaves_three_questions.md`).

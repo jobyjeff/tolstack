@@ -43,21 +43,21 @@ The first cut keeps printing beside the new solver until Jeff retires it.
 Status words: `not started`, `staged`, `built`, `on the page` (Jeff can see it
 at 127.0.0.1:8000), `checked` (a hand case or a re-solve agrees).
 
-| # | In scope | Status 2026-12-01 | Night |
+| # | In scope | Status 2026-12-02 | Night |
 |---|---|---|---|
-| S1 | A frame for every bound feature: origin, direction, footprint or axial length, per occurrence in the assembly | fits carry centre, axis, radius and one extent number; no footprint, no length | 1 |
-| S2 | A feature with no binding takes its frame from its mate where the fit makes them coaxial or coincident, and says so | not started | 1 |
-| S3 | Freedoms by feature class: plane 3, cylinder axis 4, sphere centre 3, hole pattern (axis, two translations, clocking) | not started | 1 |
-| S4 | Callout to zone: a ± dimension between two faces, position of an axis, perpendicularity, parallelism, flatness, a general profile note | not started | 1 |
-| S5 | Fit to zone: seat, pin in bore (clearance over engagement length), press fit, spherical, fastener pattern clocking, the plate's slide in its two rings (tipping) | not started; the first cut has 20 fit rows with no rule | 1 |
-| S6 | A compound joint (seat, pilot, clocking fasteners) gives each fit the freedoms it holds | not started | 1 |
-| S7 | A feature's deviation reaches every joint on its body through lever arms; a link resolves to its length | not started | 1 |
+| S1 | A frame for every bound feature: origin, direction, footprint or axial length, per occurrence in the assembly | built: 133 frame records for 115 features; every bound one has a footprint or a length but the pitch arm's clocking holes (unreadable) | 1 |
+| S2 | A feature with no binding takes its frame from its mate where the fit makes them coaxial or coincident, and says so | built: 9 of the study's 63 ends framed from their mate, each naming the fit | 1 |
+| S3 | Freedoms by feature class: plane 3, cylinder axis 4, sphere centre 3, hole pattern (axis, two translations, clocking) | built: plane 3, axis 4, sphere 3, hole pattern 3 (two shifts, clocking) | 1 |
+| S4 | Callout to zone: a ± dimension between two faces, position of an axis, perpendicularity, parallelism, flatness, a general profile note | built: all six read; a position with no Ø (a centre plane) has no rule | 1 |
+| S5 | Fit to zone: seat, pin in bore (clearance over engagement length), press fit, spherical, fastener pattern clocking, the plate's slide in its two rings (tipping) | built: the rules exist; the slide has no diameters and the ball joints no play | 1 |
+| S6 | A compound joint (seat, pilot, clocking fasteners) gives each fit the freedoms it holds | built: seat + pilot + pattern; five joints of the model are another shape | 1 |
+| S7 | A feature's deviation reaches every joint on its body through lever arms; a link resolves to its length | checked: the mount bore and the lug by hand and by linkage's re-solve; 11 of 50 edges derived | 1 |
 | S8 | The study is composed from S1 to S7 and the sweep; no row is attached by hand | not started | 2 |
 | S9 | Each stop is a contact between two faces: axial position plus tilt over the contact's radius | first cut: axial chain only | 2 |
 | S10 | The hub's chain from the blade bores to the tangential link mount (today a declared gap) | not started | 2 |
-| S11 | Every fit and callout the study needs is cited or is a named gap | 6 of 41 rows valued in the first cut; 20 fits have no diameters | 1 to 3 |
-| S12 | Every surface the study needs is bound, proposed for Jeff, or framed from its mate | 19 of 58 feature ends bound, 3 proposed, 36 neither | 1 to 3 |
-| S13 | Checked two ways: hand cases for each zone, and linkage re-solving a moved geometry against the linear answer | linkage has a finite-difference check of its own Jacobian only | 1 to 2 |
+| S11 | Every fit and callout the study needs is cited or is a named gap | built, in part: 13 of 16 fits have both diameters cited, 3 have one; the study still values 6 of 41 rows; 7 rulings wait | 1 to 3 |
+| S12 | Every surface the study needs is bound, proposed for Jeff, or framed from its mate | built, in part: 20 bound, 9 mate, 34 none of 63 ends; 30 hold a proposal; 3 bound ends look wrong | 1 to 3 |
+| S13 | Checked two ways: hand cases for each zone, and linkage re-solving a moved geometry against the linear answer | checked: three hand cases pinned; linkage's re-solve agrees within 0.74% on two rows inside first order | 1 to 2 |
 | S14 | On the page: a row opens to its translation and tilt parts and says where its direction came from; one sheet Jeff can send | not started | 2 to 3 |
 
 ## Out of scope, by name (each is Jeff's to pull in)

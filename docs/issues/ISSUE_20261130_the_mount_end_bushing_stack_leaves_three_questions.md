@@ -119,3 +119,17 @@ Options for the strategy session:
 The reviewer's lean is A, because it is the only option that keeps the written
 invariant true. It is a design call, so it is routed here and not fixed in
 review.
+
+## Addendum 2026-12-02 (walk `the_walk_works_one_joint_by_hand_and_prints_the_scope`): the binding behind it, and its fix is one click
+
+The mount bore's binding (`annotate-1795408661416-tan_link_mount_height`)
+holds one face, 1569 of mesh `9913d0cf…`: a half cylinder r 2.4150, 0.3005 long
+(recomputed from the mesh: a half cylinder's π r L is 2.2797, and the
+manifest's face area is 2.2794). The bore's own
+node note names faces 768 and 769, Ø 12.290. Opened in the form on the merged
+tree (shot `docs/sessions/lessons/shots/the_walk_works_one_joint_by_hand_and_prints_the_scope/3a_mount_bore_face_lit.png`),
+the form lists the binding as "round · r 2.4150 mm" and suggests "round · r
+6.1450 mm · 2 segments, fits the mating pin". That is the Ø 12.290 bore. It is
+not on `BIND_20261202_end_stop_surfaces.md`'s list of bindings that look
+wrong, which names only 0115 and 0112. This binding drives the study's largest
+derived row tonight (1.4958 / 2.3439 deg, all of it tilt over the 0.30 mm).

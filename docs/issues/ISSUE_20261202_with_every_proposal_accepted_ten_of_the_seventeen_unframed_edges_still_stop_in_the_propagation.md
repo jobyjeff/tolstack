@@ -1,0 +1,73 @@
+---
+type: feature
+priority: high
+status: open
+area: tolerance_stack/body_propagation
+reporter: agent
+audience: strategy
+found_by: docs/sessions/HANDOFF_20261201_the_walk_works_one_joint_by_hand_and_prints_the_scope.md
+---
+
+# With every proposal accepted, ten of the seventeen unframed edges still stop in the propagation
+
+Tonight 17 of the study's 50 edges are gaps for one reason only: `no_frame`
+(a surface not bound). The obvious reading is "Jeff accepts the 29 proposals
+and those 17 rows derive". Measured, they do not.
+
+## What was measured
+
+A scratch copy of the binding log (`data/scratch/walk1202_all/`, never Jeff's
+log) with every open proposal on a study end turned into a `bound` event:
+the newest proposal per feature key, 26 from events 0119–0144 and three
+from 0028–0030. Then the rail's last five steps (identity, fits, frames,
+kinematic, sensitivities) from `integration` `674ede78`.
+
+| | merged tree | every proposal accepted |
+|---|---:|---:|
+| ends: bound / mate / none | 20 / 9 / 34 | 49 / 14 / 0 |
+| edges derived / gap | 11 / 39 | 18 / 32 |
+
+The 17 `no_frame` edges, after:
+
+| becomes | edges | which |
+|---|---:|---|
+| derived, nonzero | 2 | `pitch_plate_link_flanged_bushing_height` (0.6927 / 0.6787 deg, tube alone), `pitch_plate_tan_link_flanged_bushing_radius` (0.1735 / 0.2724) |
+| derived, zero by construction | 5 | three press fits (`none`), `piston_head_lower_face_flatness` and `piston_head_upper_thickness` (locate no joint: S9's) |
+| `unresolved_loop` | 5 | `piston_head_lower_thickness`, `pitch_arm_bore_to_link_bore`, `pitch_link_bolt_in_flanged_bushing`, `pitch_link_upper_inner_race_on_bolt`, `tan_link_flanged_bushing_flange_thickness` |
+| `held_by_the_feature` | 2 | `piston_body_flange_to_top`, `piston_body_shoulder_to_top` |
+| `no_length` | 3 | `pitch_arm_bore_to_clocking_holes`, `tan_link_bolt_in_flanged_bushing`, `tan_link_upper_inner_race_on_bolt` |
+
+- **The loops** are the bolted stacks at the plate's lugs and the arm's link
+  bore: a bushing, a race or a bolt held by two or three parts at once
+  (`flanged_bushing_nas77a3_015a is held by pitch_plate_215735_001,
+  pitch_link_upper_inner_race, bolt_nas6403u11d`). They are the
+  press-plus-seat and clamped-race shapes
+  `ISSUE_20261202_five_joints_of_the_end_stop_model_are_not_a_shape_the_compound_joint_reduction_knows.md`
+  names, now hit by study rows.
+- **`held_by_the_feature`** is the case
+  `ISSUE_20261202_a_deviated_feature_that_holds_its_own_part_is_a_gap_the_propagation_does_not_resolve.md`
+  filed as unbuilt "because no study edge hits it". Two do, once the piston
+  body's faces are bound: the deviation reaches the plate, the body's root
+  part, through four seats.
+- **`no_length`**: a pin whose frame is its mate's (a bolt with no mesh, the
+  pitch arm's clocking holes) has no span of its own, so the pin-in-bore
+  rule cannot form an engaged length. The bore's own length is known.
+
+## Why it matters for night 2
+
+Night 2 composes the study (S8) from these rows. Binding alone moves 7 rows
+and only 2 of them are numbers. The other 10 need the propagation and the
+fit rule to grow, which is design, not binding. Options for the session that
+stages it:
+
+1. Resolve a part held by several (a bushing pressed into the plate and
+   clamped by a bolt) by the order the joint is built in: the press holds
+   it, the clamp adds nothing. A rule per shape, as the compound-joint
+   reduction already does for seat + pilot + pattern.
+2. For `no_length`, take the engaged length from the bore when the pin
+   inherits its frame (the pin is at least as long as the hole it passes),
+   and say so on the row.
+3. Build `held_by_the_feature` as its issue proposes.
+
+Recommendation: 1 and 2 tomorrow (they unblock 8 of the 10), 3 with S9,
+since both its rows are the stop's axial chain. Small and reversible each.
