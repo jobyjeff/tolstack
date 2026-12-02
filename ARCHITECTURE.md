@@ -37,8 +37,11 @@ tolerance_stack/
   feature_geometry.py what shape a tessellated STEP face is: the mesh reader, the
                     plane / cylinder / sphere least-squares fits, and the
                     surface-class vocabulary apps/annotate/face_geometry.js is
-                    generated from. stdlib only. Added 2026-09-30. It measures a
-                    mesh; it is not a value source for a tolerance -- see
+                    generated from. stdlib only. Added 2026-09-30. Since
+                    2026-12-01 also a fit's size: a plane's footprint, a
+                    cylinder's axial span, a pattern's centre and hole
+                    lengths. It measures a mesh; it is not a value source
+                    for a tolerance -- see
                     docs/ANNOTATION_SURFACE.md.
   interface_contact.py which faces of a pair of parts touch, in the assembly frame:
                     flat on flat, pin in bore, ball in its seat -- ranked, with
@@ -104,9 +107,10 @@ scripts/
                                and still uncited.
   projection_provenance.py     which tree built a projection, + the ancestry gate
                                that refuses an older tree's rebuild. Added
-                               2026-08-10; stdlib only. Imported by all ten
+                               2026-08-10; stdlib only. Imported by all eleven
                                projection writers (the three above and
                                `scripts/build_part_names_projection.py`, 2026-10-20,
+                               `scripts/build_feature_frames.py`, 2026-12-01,
                                `tolerance_stack/spec_library.py`, 2026-08-12,
                                `scripts/build_kinematic_projection.py`, 2026-10-16,
                                `tolerance_stack/feature_identity.py`, 2026-09-06,
@@ -173,6 +177,16 @@ scripts/
                                apply any. Added 2026-09-30; stdlib plus
                                feature_geometry, feature_identity and
                                projection_provenance.
+  build_feature_frames.py      the end-stop study's features as frames ->
+                               data/projections/feature-geometry/frames.json:
+                               origin, direction, in-plane directions and size
+                               in the assembly frame, from the feature's own
+                               fit or from its mate's across a fit, with the
+                               reason where it has no frame; and the coverage
+                               table of what is left to bind. Added 2026-12-01; stdlib plus
+                               feature_geometry, model_view, topology,
+                               fit_bound_features, build_topology_projection
+                               and projection_provenance.
   build_contact_suggestions.py which faces could be a gap edge's interface ->
                                data/projections/feature-identity/contact_suggestions.json:
                                the ranked face pairs with their evidence and the

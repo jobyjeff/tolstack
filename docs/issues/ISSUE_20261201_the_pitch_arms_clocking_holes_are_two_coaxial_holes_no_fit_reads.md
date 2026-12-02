@@ -1,0 +1,35 @@
+---
+type: bug
+priority: med
+status: open
+area: feature-geometry
+reporter: agent
+found_by: docs/sessions/HANDOFF_20261201_a_bound_feature_has_a_frame_a_footprint_and_a_length.md
+---
+
+# The pitch arm's clocking holes are two coaxial holes, and no fit reads them
+
+Jeff bound `vpa_end_stop_v2:pitch_arm@pitch_arm_clocking_holes` on 2026-12-01
+(event 0117): faces 266, 267, 271, 272 of mesh `e1c41692…` (215071-001). Each
+pair is a whole Ø6.35 hole (two 180 degree halves). `fits.json` refuses the
+set as `unreadable` -- "the faces are not one cylindrical surface and not one
+pattern of like holes" -- so the feature has no frame (`frames.json`,
+`reason: unresolved`).
+
+Measured: the two holes share one axis direction (0.0063 degrees apart) and
+their axis points are 66.8 mm apart ALONG that axis, 0.0405 mm off it -- 1.28 %
+of the radius. They are one cross-bore broken by the boss between them, not a
+pattern (a pattern's holes sit side by side on one plane) and, at
+`SAME_SURFACE_TOLERANCES.axis_distance_fraction` 0.2 %, not "one surface"
+either.
+
+Repro (main checkout):
+
+    venv-win/Scripts/python.exe -c "from tolerance_stack import feature_geometry as fg; m=fg.read_mesh(r'data/meshes/e1c41692e17abe1256eac6bf2fdd5007aa788f8abab505422758b6bfb11c447b'); print(fg.fit_face_set(m,[266,267,271,272]).why)"
+
+Fix shape: `fit_face_set` reads a set of whole holes on one axis as one
+cylinder in two pieces (`feature_size` already reports the pieces and the gap
+between them), with its own measured tolerance for "on one axis" -- or the
+binding is split into one feature per hole if the drawing calls them out
+separately. Which is right depends on the drawing's callout for 215071-001's
+clocking holes.

@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_frames.py",
+  "expect_red": "test_a_placement_moves_the_size_points_and_turns_its_directions",
+  "mutations": [
+    {
+      "contract": "A footprint's in-plane directions are turned by a placement and never translated.",
+      "issue": "docs/sessions/lessons/LESSONS_20261201_a_bound_feature_has_a_frame_a_footprint_and_a_length.md",
+      "note": "Moves the directions as points, the plausible-looking wrong answer place_geometry exists to refuse.",
+      "file": "scripts/fit_bound_features.py",
+      "find": "            out[key] = [list(fg.rotate_direction(placement, d)) for d in value]",
+      "replace": "            out[key] = [list(fg.apply_placement(placement, d)) for d in value]"
+    }
+  ]
+}
