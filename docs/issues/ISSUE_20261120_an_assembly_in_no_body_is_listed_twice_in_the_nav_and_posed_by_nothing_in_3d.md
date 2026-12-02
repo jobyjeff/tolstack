@@ -1,14 +1,14 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
 area: viewer/nav, annotate/sweep
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261119_an_assembly_is_an_outline_and_its_parts_may_sit_in_two_bodies.md
 handoff: docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md
-resolution: triaged 2026-11-30 (burndown #6): the nav half was done on 2026-11-23; the 3D half is staged
+resolution: resolved 2026-12-02 (triage): fixed by an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d (completed; its lesson names both rows); the strategy: link kept close-out from advancing it | triaged 2026-11-30 (burndown #6): the nav half was done on 2026-11-23; the 3D half is staged
 ---
 
 # An assembly in no body is listed twice in the nav and posed by nothing in 3D

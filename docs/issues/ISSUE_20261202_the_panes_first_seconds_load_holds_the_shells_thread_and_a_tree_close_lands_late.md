@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: annotate/load
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261201_the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows.md
+class: long_task_on_shell_thread
+defer_until: 2027-01-01
+resolution: deferred 2026-12-02 (triage) -- low, deferred by default; the class has no un-landed program, so a date
 ---
 
 # The pane's first-seconds load holds the shell's thread, and a tree close lands late

@@ -1,11 +1,13 @@
 ---
 type: bug
 priority: high
-status: open
+status: triaged
 area: feature-frames
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_a_bound_feature_has_a_frame_a_footprint_and_a_length.md
+strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain
 ---
 
 # The sweep's blade points are at zero pitch, and blade 1's features are framed on sibling blades

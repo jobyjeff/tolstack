@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: high
-status: open
+status: triaged
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_the_walk_works_one_joint_by_hand_and_prints_the_scope.md
+strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain
 ---
 
 # With every proposal accepted, ten of the seventeen unframed edges still stop in the propagation

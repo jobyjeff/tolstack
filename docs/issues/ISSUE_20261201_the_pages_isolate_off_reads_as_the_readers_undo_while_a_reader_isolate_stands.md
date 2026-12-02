@@ -1,11 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: annotate/scene
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261201_the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them.md
 class: pane_state_lost_across_a_reader_gesture
+defer_until: 2027-01-01
+resolution: deferred 2026-12-02 (triage) -- low, deferred by default; the class program (the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them) landed and found this, so a date
 ---
 
 # The page's `isolate off` reads as the reader's undo while a reader's isolate stands

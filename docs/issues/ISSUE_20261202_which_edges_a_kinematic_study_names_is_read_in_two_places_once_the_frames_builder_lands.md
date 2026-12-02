@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: tolerance_stack/zone_rules
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261201_a_callout_or_a_fit_is_a_zone_on_a_features_freedoms.md
+class: fact_read_in_two_places
+defer_until: 2027-01-01
+resolution: deferred 2026-12-02 (triage) -- low, deferred by default; the class has no un-landed program, so a date
 ---
 
 # Which edges a kinematic study names is read in two places once the frames builder lands

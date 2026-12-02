@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: med
-status: deferred
+status: triaged
 area: tests/projection-freshness
 reporter: agent
 found_by: docs/sessions/HANDOFF_20260924_fixture_pairing_reads_a_fresh_projection.md
-class: fixed_at_one_of_n_sites
-defer_until: 2026-12-05
-resolution: woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): med beyond tolstack's budget of 3 (spent this sweep); deferred to 2026-12-05 | class trigger `class:fixed_at_one_of_n_sites` moved to 2026-11-20 -- class has no program (HANDOFF_20261016_class_triggers_resolve_through_a_program_registry, 2026-10-21)
+class: checkout_dependent_red
+resolution: triaged 2026-12-02 (triage): one class-scoped handoff for the four [real] readers of the shared projections | woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): med beyond tolstack's budget of 3 (spent this sweep); deferred to 2026-12-05 | class trigger `class:fixed_at_one_of_n_sites` moved to 2026-11-20 -- class has no program (HANDOFF_20261016_class_triggers_resolve_through_a_program_registry, 2026-10-21)
+handoff: docs/sessions/HANDOFF_20261202_a_real_test_asks_which_tree_built_its_projection_and_never_waits_on_jeffs_click.md
 ---
 
 # Three more readers still trust `data/projections/viewer/` without asking which tree built it

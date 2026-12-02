@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
 area: topology/v2
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261119_a_link_is_a_machined_part_and_two_bearings_each_two_races.md
 handoff: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
-resolution: answered by Jeff 2026-11-30 (strategy) -- the mount end is HANDOFF_20261130_the_mount_carries_its_sealed_bushing_pressed_into_its_bore, the pitch arm end is the handoff above (the later of the two)
+resolution: superseded by ISSUE_20261130_the_mount_end_bushing_stack_leaves_three_questions -- the arm end landed in the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs (completed); the mount end's stand-in is that issue's option B, under BRIEF_20261201 | answered by Jeff 2026-11-30 (strategy) -- the mount end is HANDOFF_20261130_the_mount_carries_its_sealed_bushing_pressed_into_its_bore, the pitch arm end is the handoff above (the later of the two)
 ---
 
 # The inner races at the pitch arm and the tangential link mount sit on a stand-in for hardware nobody has authored

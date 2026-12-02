@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: tolerance_stacks citations, topology/v1
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261201_every_fit_in_the_end_stop_study_cites_its_two_diameters.md
+class: stale_name_after_identification
+defer_until: 2027-01-01
+resolution: deferred 2026-12-02 (triage) -- low, deferred by default; the class has no un-landed program, so a date
 ---
 
 # 213862-002-A names the pitch link's bearing, and v1 and the worksheet still call it a placeholder

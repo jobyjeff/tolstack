@@ -6,7 +6,8 @@ area: topology/v2
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261117_the_blade_and_piston_joints_are_authored_as_what_the_parts_show.md
 audience: strategy
-strategy: dispatch/docs/strategy/HANDOFF_20261118_strategy.md
+strategy: dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md
+resolution: repointed 2026-12-02 (triage): the 11-18 strategy record is consumed; Q1 was answered 11-30 and landed (the_pitch_arm_sits_on_its_shoulder...), Q2 (the piston body's top pockets) carries as needs-Jeff #96 in the live record
 ---
 
 # The blade and piston joints: two findings the meshes do not settle

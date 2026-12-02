@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: med
-status: open
+status: deferred
 area: feature-frames
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261201_a_bound_feature_has_a_frame_a_footprint_and_a_length.md
+class: inline_vocabulary_literal
+defer_until: 2026-12-16
+resolution: deferred 2026-12-02 (triage) -- med beyond tolstack's budget of 3; the class has no program, so 14 days (the shape was promoted to REVIEW_AGENT.md's recurring bugs the same day)
 ---
 
 # The frames builder writes its source and reason words inline, and nothing pairs them with the tuples that define them

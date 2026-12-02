@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: low
-status: deferred
+status: closed
 area: viewer/browser-tier
 reporter: agent
 class: timing_assertion_under_load
 found_by: docs/sessions/HANDOFF_20261029_a_preview_pane_replaces_the_hover_popups_and_one_record_backs_every_mark.md
 defer_until: 2026-12-02
-resolution: triage 2026-10-30: low, deferred onto the timing_assertion_under_load program (forge browser_runner_witness_holds_whatever_the_box_does, staged this sweep) -- woke 2026-10-30 -- browser_runner_witness_holds_whatever_the_box_does completed; re-triage | deferred 2026-11-02 (triage) -- low; class timing_assertion_under_load's program (forge browser_runner_witness_holds_whatever_the_box_does) has landed, so a class trigger can no longer wake this; budget 3/3 went to the trunk browser reds, the witness repair and a guard_cannot_fail med. 30-day date; the next tolstack port of the lever should take all four.
+resolution: woke 2026-12-02 -- date trigger passed; re-triage | closed 2026-12-02 (triage) -- did not come back: no sighting since 10-30, and 'crop lightbox' was 20/20 in the 12-02 batch merge's whole tier at 151443f7 (4071 s, a loaded box); a fresh red is a new issue | triage 2026-10-30: low, deferred onto the timing_assertion_under_load program (forge browser_runner_witness_holds_whatever_the_box_does, staged this sweep) -- woke 2026-10-30 -- browser_runner_witness_holds_whatever_the_box_does completed; re-triage | deferred 2026-11-02 (triage) -- low; class timing_assertion_under_load's program (forge browser_runner_witness_holds_whatever_the_box_does) has landed, so a class trigger can no longer wake this; budget 3/3 went to the trunk browser reds, the witness repair and a guard_cannot_fail med. 30-day date; the next tolstack port of the lever should take all four.
 ---
 
 # The crop-lightbox launcher-focus check still fails under load after the settled-state fix

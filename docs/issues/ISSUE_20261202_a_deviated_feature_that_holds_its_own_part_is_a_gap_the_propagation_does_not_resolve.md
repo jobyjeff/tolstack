@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: med
-status: open
+status: triaged
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_a_features_deviation_reaches_every_joint_on_its_body.md
+strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain
 ---
 
 # A deviated feature that is how its own part is held is a gap the propagation does not resolve

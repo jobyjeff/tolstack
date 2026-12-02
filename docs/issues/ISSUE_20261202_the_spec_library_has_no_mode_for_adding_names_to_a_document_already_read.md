@@ -1,11 +1,14 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: spec_library
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261201_every_fit_in_the_end_stop_study_cites_its_two_diameters.md
+class: spec_library_authoring_gap
+defer_until: 2027-01-01
+resolution: deferred 2026-12-02 (triage) -- low, deferred by default; the class has no un-landed program, so a date
 ---
 
 # The spec library has no mode for adding names to a document already read

@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: tolerance_stack/zone_rules
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261201_a_callout_or_a_fit_is_a_zone_on_a_features_freedoms.md
+class: zone_rule_band_reading
+defer_until: 2027-01-01
+resolution: deferred 2026-12-02 (triage) -- low, deferred by default; latent (no spherical edge cites a play yet); the class has no un-landed program, so a date
 ---
 
 # A ball joint's zone radius is its play band's half-range, not half its largest play

@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: med
-status: deferred
+status: triaged
 area: tests/contact-suggestions
 reporter: agent
 class: checkout_dependent_red
 found_by: docs/sessions/HANDOFF_20261103_the_slide_joint_is_the_mounts_bushings_against_the_piston_body.md
-defer_until: 2026-12-03
-resolution: triage 2026-11-05: med beyond BUDGET=3 (3 staged: the seam/rail settled-state class, the annotator declared face, the one-band cylinder fit), deferred 14d; class row has no landed program, so a date | woke 2026-11-19 -- date trigger passed; re-triage | re-deferred 2026-11-19 (triage): med beyond budget of 3 (defect re-checked live on a0c7cc58)
+resolution: triaged 2026-12-02 (triage): one class-scoped handoff for the four [real] readers of the shared projections | triage 2026-11-05: med beyond BUDGET=3 (3 staged: the seam/rail settled-state class, the annotator declared face, the one-band cylinder fit), deferred 14d; class row has no landed program, so a date | woke 2026-11-19 -- date trigger passed; re-triage | re-deferred 2026-11-19 (triage): med beyond budget of 3 (defect re-checked live on a0c7cc58)
+handoff: docs/sessions/HANDOFF_20261202_a_real_test_asks_which_tree_built_its_projection_and_never_waits_on_jeffs_click.md
 ---
 
 # The contact-suggestions `[real]` test pairs this tree's topology with a projection built from another tree

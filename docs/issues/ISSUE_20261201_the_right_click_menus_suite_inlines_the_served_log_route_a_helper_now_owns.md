@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: tests/browser
 reporter: agent
 found_by: docs/sessions/lessons/LESSONS_20261201_the_annotate_browser_check_is_green_and_a_tier_runs_it.md
+class: test_helper_restated_inline
+defer_until: 2027-01-01
+resolution: deferred 2026-12-02 (triage) -- low, deferred by default; the class has no un-landed program, so a date
 ---
 
 # `testContextMenus` writes out the served-log route that `servePremiseLog` now is

@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: med
-status: open
+status: deferred
 area: topology/v2 citations
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261201_every_fit_in_the_end_stop_study_cites_its_two_diameters.md
+class: uncited_fit_size
+defer_until: 2026-12-16
+resolution: deferred 2026-12-02 (triage) -- med beyond tolstack's budget of 3; the class has no program, so 14 days
 ---
 
 # Ten v2 fits outside the blade-pitch study have no sizes on their ends

@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
 area: viewer/grid
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261119_the_groups_switches_reach_the_map_and_the_grid_brackets_an_assembly_in_two_bodies.md
 handoff: docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md
-resolution: triaged 2026-11-30 (burndown #6): no longer latent (v2's links span bodies); row 1 option a and row 2 option c staged
+resolution: resolved 2026-12-02 (triage): fixed by an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d (completed; its lesson names both rows); the strategy: link kept close-out from advancing it | triaged 2026-11-30 (burndown #6): no longer latent (v2's links span bodies); row 1 option a and row 2 option c staged
 ---
 
 # A folded assembly in two bodies sits in one body's bracket, and a sub-assembly's name is on hover only

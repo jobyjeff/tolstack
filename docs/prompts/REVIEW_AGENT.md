@@ -5943,6 +5943,24 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       projection field against. A hit with no registry row is the finding
       (`ISSUE_20261110_the_model_object_hand_copies_three_python_vocabularies_instead_of_reading_vocab_gen.md`).
 
+- [ ] **A Python module declares its vocabulary tuple ("This tuple is the
+      definition"), then writes the same words inline in its own code.**
+      Promoted by the 2026-12-02 triage sweep: two reviews found it the same
+      day. In `a_bound_feature_has_a_frame_a_footprint_and_a_length`,
+      `scripts/build_feature_frames.py` declares `FRAME_SOURCES` and
+      `NONE_REASONS` but writes `source="bound"`, `"mate"`, `"unresolved"` and
+      the rest as literals, and `_count()` adds a bucket for any unseen word. In
+      `a_callout_or_a_fit_is_a_zone_on_a_features_freedoms`,
+      `tolerance_stack/zone_rules.py` writes `"plane"`, `"cylinder"`,
+      `"sphere"` and `"pattern"` 23 times beside `feature_dof.FEATURE_CLASSES`.
+      The JS-side entry above does not catch this, because no JS is involved.
+      For every `UPPER_CASE = (...)` string tuple that a diff adds or reads,
+      grep the same diff's Python for each word as a quoted literal. A literal
+      that should be `TUPLE[i]` or a membership-checked name is the finding.
+      A misspelling there shows up as a new bucket or a `class_mismatch` gap,
+      not as a failure
+      (`ISSUE_20261202_the_frames_builder_writes_its_source_and_reason_words_inline_and_nothing_pairs_them.md`).
+
 - [ ] **A lesson says a thing is gone; find the shot of the place it was.**
       Same review. The lesson's "a tag axis with one value draws no chips" and
       the handoff's "gone from the column: the `component` chip" were true of

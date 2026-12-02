@@ -674,3 +674,20 @@ the row", the flake `ISSUE_20261130_the_right_click_menus_refused_unbind_check_f
 already carries, and passed 12/12 alone in 266 s); the model drawn alone 225.1 s;
 a feature's form 188.1 s; topology http 165.1 s. No other pytest or build ran
 in this session while it ran.
+
+## Measurement 2026-12-02 (triage batch merge `49fb731d` → `151443f7`; contended, parallel batch merge)
+
+`node scripts/run_viewer_browser_tests.mjs`, whole tier, main checkout at
+`151443f7` after the actuator rebuild, **4071 s** wall (runner total 4068 s;
+budget 1800), 968 checks, 49/52 suites. Contended: several merge workers ran
+suites in parallel on this box (the 12-01 lesson measured that at about 3x). Of
+those seconds, **1073 s** went to "every study opens in 3D showing only its parts".
+It aborted with 0 checks (`page errors: TypeError: Cannot read properties of
+undefined (reading 'viewer')`) and was 11/11 in 84 s when run alone straight
+after. The other two reds ("3D pane follows the selection", which aborted on a
+30 s `div.kmverdict` wait, and the transport sub-check of "annotate rail holds
+still") were also green alone: 32/32 in 154 s and 9/9 in 80 s. The tracked tree
+outside `docs/` is byte-identical to `32779ece`, where review round 2 of
+`the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows`
+measured 52/52 in 3222 s. No new over-budget issue was filed from this
+contended reading.

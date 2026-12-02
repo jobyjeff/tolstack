@@ -1,10 +1,12 @@
 ---
 type: feature
 priority: high
-status: open
+status: triaged
 area: topology loader, projection, viewer grid
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261201_every_fit_in_the_end_stop_study_cites_its_two_diameters.md
+handoff: docs/sessions/HANDOFF_20261202_a_features_size_is_a_field_the_loader_reads_and_the_projection_carries.md
+resolution: triaged 2026-12-02 (triage): loader, projection, crops scan and docs staged; the grid display is scope row S14's
 ---
 
 # A feature's own size is on the node, and nothing past the file carries it
