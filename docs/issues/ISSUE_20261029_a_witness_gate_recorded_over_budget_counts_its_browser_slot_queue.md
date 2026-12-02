@@ -1,12 +1,12 @@
 ---
 type: chore
 priority: low
-status: triaged
+status: resolved
 area: tests
 reporter: agent
 class: suite_over_budget
 found_by: docs/sessions/active/HANDOFF_20261028_the_kinematic_study_reads_like_every_other_study_and_its_plot_shows_both_tolerances.md
-resolution: triage 2026-10-29: low, deferred by default (30 days) | woke 2026-12-01: still live (the witness runner never reads slotWaitMs); staged the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran
+resolution: triage 2026-10-29: low, deferred by default (30 days) | woke 2026-12-01: still live (the witness runner never reads slotWaitMs); staged the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran -- handoff completed 2026-12-01 -- closed automatically by dispatch when handoff `the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran` moved to completed/; not independently verified.
 handoff: docs/sessions/active/HANDOFF_20261201_the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran.md
 ---
 

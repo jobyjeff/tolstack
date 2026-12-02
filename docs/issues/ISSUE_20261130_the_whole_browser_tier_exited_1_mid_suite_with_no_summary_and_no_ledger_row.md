@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tests/browser-runner
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_the_mount_is_215175_001_and_a_drawing_read_under_its_base_number_is_read.md
 handoff: docs/sessions/active/HANDOFF_20261201_the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran.md
 class: unreported_runner_exit
-resolution: triage 2026-12-01: staged the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran (already launched by the board)
+resolution: triage 2026-12-01: staged the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran (already launched by the board) -- handoff completed 2026-12-01 -- closed automatically by dispatch when handoff `the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran` moved to completed/; not independently verified.
 ---
 
 # The whole browser tier exited 1 mid-suite with no summary and no ledger row
