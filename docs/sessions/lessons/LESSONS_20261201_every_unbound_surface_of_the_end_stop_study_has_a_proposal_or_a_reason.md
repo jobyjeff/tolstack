@@ -81,7 +81,13 @@ inner race bore. All four of those bores are proposed.
    `fit_face_set` must read them together as one surface or one pattern. Anything
    else is `wrong_shape`. A set larger than an open proposal is a new proposal.
    One no larger is `already_there`. Any face that was rejected refuses the whole
-   set. The annotator and the fold already handled multi-face proposals, so only
+   set.
+
+   > **Correction (review, 2026-12-02):** the rule is a subset test, not a size
+   > test. A set whose every face is already in one open proposal is
+   > `already_there`. A set of the same size with a different face is a new
+   > proposal. The module docstring said "no larger" too and was corrected
+   > in `7b10e5ed`. The annotator and the fold already handled multi-face proposals, so only
    the writer lacked the rule.
 2. **At a node two parts share, the face must be on the end's own part.** The old
    part check accepted either part's mesh, while the event was keyed to the edge's
