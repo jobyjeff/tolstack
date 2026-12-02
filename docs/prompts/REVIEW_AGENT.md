@@ -6590,6 +6590,14 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       a projection's status vocabulary feeds a later fold, count the rows that
       are usable as a contribution and ask what machine field says which they are
       (`ISSUE_20261202_eight_of_the_eleven_derived_sensitivity_rows_are_zeros_or_past_first_order_and_the_status_does_not_say_so.md`).
+- [ ] **A walk's "agrees to every digit" beside a number it printed differently.**
+      New 2026-12-02 (`the_walk_works_one_joint_by_hand_and_prints_the_scope`).
+      The page printed its own worst tilt 0.666 rad and the code's note 0.579
+      rad two lines apart, and then said they agreed. The note reads one tilt
+      component (`_first_order_notes`), not the magnitude. Re-run the walk's
+      per-row numbers off its scratch `sensitivities.json` (the tactical's root
+      survives under `data/scratch/walk<date>/`). Then diff every number the page
+      quotes from the code against the page's own hand column, not just the worst cases.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since

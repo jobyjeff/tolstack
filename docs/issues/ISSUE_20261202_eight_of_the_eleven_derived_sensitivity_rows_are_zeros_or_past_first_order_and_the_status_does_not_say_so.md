@@ -67,3 +67,16 @@ the joint's displacement (|tilt × arm| plus the shift), against linkage's
 measured threshold, would say "past first order" where it is true. The
 mount bore's row is wrong for another reason anyway (its 0.30 mm frame,
 `ISSUE_20261130_the_mount_end_bushing_stack_leaves_three_questions.md`).
+
+## Addendum 2026-12-02 (review of `the_walk_works_one_joint_by_hand_and_prints_the_scope`): the flag reads one tilt component, not the tilt
+
+`_first_order_notes` (`tolerance_stack/body_propagation.py`) takes the
+largest `abs(v)` over the worst deviation's *rotation freedoms one at a
+time*. For a round zone that understates the tilt by up to √2. On
+`tan_link_mount_height` (merged tree, scratch rebuild `walk1202`) the worst
+deviation is (tilt₁, tilt₂) = (−0.3694, −0.5537) at −7 and (0.3289, −0.5787)
+at +72; the note prints 0.579 rad, while the tilt's magnitude is 0.6656 at
+both stops (= t/L, 0.2 / 0.30047). A zone whose components each sit under
+`FIRST_ORDER_TILT` but whose magnitude is over it would get no note. If the
+flag is kept (the walk's addendum above argues for joint travel instead),
+measure the magnitude, `hypot` over the rotation freedoms.

@@ -120,6 +120,15 @@ degrees per mm). −7 is sweep point 0 (−6.9917°), and +72 is point 79
 
 **f. What the code printed** (`sensitivities.json` on the scratch rebuild): the same four gradients, worst 1.4958422581 / 2.3439096666, of which translation 0.0000 and tilt 1.4958 / 2.3439. It notes "the zone's worst tilt is 0.579 rad, past first order". **Mine and the code's agree to every digit printed.**
 
+> **Review correction, 2026-12-02.** Not every digit: the code's 0.579 rad and
+> this page's 0.666 rad (row "the worst tilt, t/L" above) disagree. Both are
+> right about different things. The note takes the largest single tilt
+> *component* of the worst deviation (`_first_order_notes` in
+> `tolerance_stack/body_propagation.py`; at +72 that is tilt₂ = −0.5787), while
+> 0.666 is the tilt's magnitude, √(0.3289² + 0.5787²). The worst cases agree
+> exactly. Filed as an addendum to
+> `ISSUE_20261202_eight_of_the_eleven_…_does_not_say_so.md`.
+
 **g. What the first cut printed:** ±0.1 on `tan_link.point_a[2]` alone, 0.172423 × 0.1 = **0.017242 deg at −7** and 0.024051 at +72. That is the new solver's shift along second (≈ −Z) and nothing else. The across-axis shift along ≈ −Y has the larger sensitivity (0.258), and the first cut does not carry it.
 
 **h. linkage's re-solve** (`python -m linkage.resolve`, linkage `integration` `64aa201`, reproduction of the published sweep exact). Each case moves the joint by the deviation:
