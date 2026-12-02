@@ -141,3 +141,17 @@ builders, frames included; `venv-win` junction, `docs/` copy) is reusable with
 ## Verdict
 
 APPROVE.
+
+## After syncing `integration` (2026-12-02)
+
+`integration` moved to `eb09a432` while the tiers ran (the parallel
+`a_feature_deviates_in_its_own_freedoms_and_a_zone_bounds_them` landed
+`tolerance_stack/feature_dof.py`). Merged clean, no conflicts, no markers. On the
+synced tree: risky subset plus `tests/test_feature_dof.py` and
+`tests/test_projection_freshness.py`, 255 passed, 1 skipped; viewer fast tier
+622/622 with `[real]` paired (topology, viewer, part-names, crops and kinematic
+legs rebuilt into the scratch root at the synced tip); annotate 335/335; witness
+gate 6/6 witnessed in 43 s. The whole browser tier was not re-run: the sync
+added only `feature_dof` (a module no viewer page reads, its tests and docs),
+which its own review tested; the batch merge's tree-diff rule decides whether it
+runs again.
