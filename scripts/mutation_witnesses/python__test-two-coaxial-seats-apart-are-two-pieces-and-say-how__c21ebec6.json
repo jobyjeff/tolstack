@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_frames.py",
+  "expect_red": "test_two_coaxial_seats_apart_are_two_pieces_and_say_how_far_apart",
+  "mutations": [
+    {
+      "contract": "Two seats of one bore with a relief between them are two pieces of its axial span, with the gap between them.",
+      "issue": "docs/sessions/lessons/LESSONS_20261201_a_bound_feature_has_a_frame_a_footprint_and_a_length.md",
+      "note": "Merges every interval into one piece, whatever the gap.",
+      "file": "tolerance_stack/feature_geometry.py",
+      "find": "        if lo <= pieces[-1][1] + slack:",
+      "replace": "        if True:"
+    }
+  ]
+}
