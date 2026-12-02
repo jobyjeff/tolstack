@@ -36,7 +36,8 @@ What it refuses, before anything is written
 
 * **no such key** -- the topology or the edge does not exist;
 * **unknown sha** -- no installed mesh by that sha, or no such face on it;
-* **wrong part** -- the face's mesh is not the part the end's interface names;
+* **wrong part** -- the face's mesh is not the part the end's interface names,
+  or, at a node two parts share, not the part whose feature this end is;
 * **wrong shape** -- the end asks for a surface class (the annotator's own
   suggestion rule, ``tolerance_stack.feature_geometry.end_surface_class``) and
   a face is another (``fit_face``): a diameter on a flat face; or the faces of
@@ -256,6 +257,12 @@ def check(proposal: Proposal, ctx: Context, planned: Sequence[fi.FeatureIdentity
     # (docs/DAG_TOPOLOGY.md, "Models"): proposed under v2, written under v1.
     end_key = fi.StackKey(kind="topology_edge", edge_id=proposal.edge, topology_id=topology.id)
     key, _reason = fi.edge_end_feature(ctx.topologies, end_key, proposal.direction)
+    # A node two parts share is a feature on each (2026-12-02): the end names
+    # one of them, and a face on the other part's mesh is not that feature's.
+    feature_meshes = {m["sha256"] for m in [btp.resolve_mesh(ctx.meshes, key.part, ctx.aliases)] if m}
+    if len(end_parts) > 1 and proposal.sha256 not in feature_meshes:
+        raise Refused("wrong_part", f"{named_faces} on mesh {proposal.sha256[:12]}, and this end of "
+                      f"{proposal.edge!r} is {key.part!r}'s {node_id!r}")
     record = ctx.projection.for_feature(key)
     face_keys = {(proposal.sha256, f) for f in face_ids}
     named = f"{key.part}@{key.node}"

@@ -64,12 +64,17 @@ def store(tmp_path):
                                 ("plate_bore_n", "plate clearance hole", "plate_part"),
                                 ("plate_top_n", "plate top face", "plate_part"),
                                 ("plate_bottom_n", "plate bottom face", "plate_part"))]
+    # A seat two parts share: one node, a feature on each.
+    nodes.append({"id": "head_seat_n", "name": "head seat face", "kind": "mating_surface",
+                  "parts": ["bolt_part", "plate_part"]})
     topology = {
         "schema": "joby.tolerance_stack/topology/v0", "id": "fixture", "title": "Fixture",
         "units": "mm", "nodes": nodes,
         "parts": [{"id": p, "name": p} for p in ("bolt_part", "plate_part")],
         "edges": [gap_edge("shank_in_hole", "shank_n", "plate_bore_n", "clearance"),
                   dict(gap_edge("plate_thickness", "plate_top_n", "plate_bottom_n", None),
+                       kind="structural", part="plate_part"),
+                  dict(gap_edge("plate_bottom_to_seat", "plate_bottom_n", "head_seat_n", None),
                        kind="structural", part="plate_part")],
     }
     (topologies / "topology_fixture.json").write_text(json.dumps(topology), encoding="utf-8")
@@ -185,6 +190,15 @@ def test_a_face_on_the_wrong_part_is_refused_before_its_shape_is_judged(store):
     # mesh -- the PART check answers first, which is the order wanted: a face on
     # the wrong part is never judged by its shape.
     assert refusal_of(store, row(edge="plate_thickness", sha256=BOLT)) == "wrong_part"
+
+
+def test_a_face_on_the_other_part_of_a_shared_seat_is_refused(store):
+    # The seat is on both parts; this edge's end is the plate's, so the bolt's
+    # flat face, though on a part the node names, is not this feature's.
+    seat = dict(edge="plate_bottom_to_seat", direction="to")
+    assert refusal_of(store, row(sha256=BOLT, face_id=BOLT_FLAT_FACE, **seat)) == "wrong_part"
+    ((_, event),) = pb.propose_all([row(sha256=PLATE, face_id=PLATE_TOP_FACE, **seat)], ctx(store), ACTOR)
+    assert event.feature_key == fi.FeatureKey("fixture", "plate_part", "head_seat_n")
 
 
 def test_an_unknown_sha_or_face_is_refused(store):
