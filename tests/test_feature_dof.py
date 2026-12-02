@@ -1,0 +1,739 @@
+"""``tolerance_stack/feature_dof.py``: every closed form pinned against brute force.
+
+Each zone's worst case is checked two ways against a maximum this file computes
+from the zone's **geometric definition** -- the face points that must stay in
+the slab, the axis ends that must stay in the tube -- never from the closed
+form's own inequality:
+
+* a brute-force maximum of ``g . x`` (vertices of the polytope where the zone is
+  one, the boundary sampled densely where it is round) agrees with
+  ``worst_case(g)`` within a stated tolerance, for at least twenty random ``g``
+  -- some where a translation dominates, some where a tilt does;
+* the deviation ``worst_deviation(g)`` returns satisfies the geometric
+  definition, so the closed form is attained and is not an overestimate.
+
+The three hand cases Jeff named on 2026-12-01 are written out last, as
+arithmetic a person can follow.
+"""
+
+from __future__ import annotations
+
+import itertools
+import math
+import random
+from pathlib import Path
+
+import pytest
+
+from tests.test_thermal_exception_list import combining_sites, element_value_fields
+from tolerance_stack import feature_dof as fd
+from tolerance_stack.feature_dof import (
+    FEATURE_CLASSES,
+    FREEDOM_LABELS,
+    FREEDOMS_BY_CLASS,
+    ROTATION_FREEDOMS,
+    TRANSLATION_FREEDOMS,
+    ZONE_CLASSES,
+    ZONE_KINDS,
+    AxisOrientation,
+    AxisTube,
+    Ball,
+    Band,
+    Disk,
+    Footprint,
+    Frame,
+    Held,
+    Orientation,
+    Slab,
+    Turn,
+    carry_direction,
+    carry_point,
+    deviation,
+    freedom_sensitivity,
+    zone,
+)
+from tolerance_stack.kinematic import zone_coefficient
+
+FEATURE_DOF_PY = Path(fd.__file__)
+
+#: How many random functionals each zone is pinned for (the handoff's floor is 20).
+G_COUNT = 24
+
+#: Agreement demanded where the brute force is exact (vertex enumeration).
+EXACT = 1e-9
+
+#: Agreement demanded where the boundary is sampled: relative to the worst case.
+SAMPLED = 2e-3
+
+#: Slack allowed when a worst deviation is checked against the definition.
+MEMBER = 1e-9
+
+
+# --------------------------------------------------------------------------- #
+# Independent arithmetic: the test's own vectors, not the module's            #
+# --------------------------------------------------------------------------- #
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def norm(a):
+    return math.sqrt(dot(a, a))
+
+
+def comb(*pairs):
+    out = [0.0, 0.0, 0.0]
+    for k, v in pairs:
+        for i in range(3):
+            out[i] += k * v[i]
+    return tuple(out)
+
+
+def random_frame(rng):
+    """A frame at a random origin, turned by a random rotation."""
+    while True:
+        n = tuple(rng.gauss(0, 1) for _ in range(3))
+        t = tuple(rng.gauss(0, 1) for _ in range(3))
+        if norm(cross(n, t)) > 0.3 * norm(n) * norm(t):
+            break
+    origin = tuple(rng.uniform(-50, 50) for _ in range(3))
+    return Frame.from_directions(origin, n, t)
+
+
+def moved(frame, values, point):
+    """How far ``point`` moves, from the rigid-body rule written out here:
+    ``d + theta x (point - origin)``, with ``d`` and ``theta`` read off the
+    frame's axes by label."""
+    axes = {"1": frame.first, "2": frame.second, "n": frame.direction}
+    d = comb(*[(values.get(f"shift_{k}", 0.0), axes[k]) for k in "12n"])
+    theta = comb((values.get("tilt_1", 0.0), axes["1"]), (values.get("tilt_2", 0.0), axes["2"]),
+                 (values.get("turn_n", 0.0), axes["n"]))
+    arm = tuple(p - o for p, o in zip(point, frame.origin))
+    return tuple(a + b for a, b in zip(d, cross(theta, arm)))
+
+
+def gdot(g, x):
+    return sum(g.get(k, 0.0) * v for k, v in x.items())
+
+
+def functionals(rng, translations, rotations, scale):
+    """``G_COUNT`` functionals: a third where the translations dominate, a third
+    where the rotations do (by ``scale``, the zone's own tilt-to-shift ratio), a
+    third mixed."""
+    out = []
+    for i in range(G_COUNT):
+        kt, kr = [(1.0, 0.02), (0.02, 1.0), (1.0, 1.0)][i % 3]
+        g = {f: kt * rng.gauss(0, 1) for f in translations}
+        g.update({f: kr * scale * rng.gauss(0, 1) for f in rotations})
+        out.append(g)
+    return out
+
+
+def near_ties(rng, footprint, count=6):
+    """Functionals within half a percent either side of where a face's worst case switches from
+    a shift to a tilt (and, on a rectangle, from one tilt to the other) -- a
+    random ``g`` almost never lands there, and a wrong switch hides nowhere else."""
+    out = []
+    for i in range(count):
+        g_n = rng.choice((-1.0, 1.0)) * rng.uniform(0.5, 2.0)
+        k = 1.0 + (0.005 if i % 2 else -0.005)
+        if footprint.shape == "round":
+            angle = rng.uniform(0, 2 * math.pi)
+            r = abs(g_n) * footprint.half_1 * k
+            out.append({"shift_n": g_n, "tilt_1": r * math.cos(angle), "tilt_2": r * math.sin(angle)})
+        elif i % 3 == 2:
+            g_1 = g_n * footprint.half_2
+            out.append({"shift_n": 0.0, "tilt_1": g_1, "tilt_2": -g_1 / footprint.half_2
+                        * footprint.half_1 * k})
+        else:
+            out.append({"shift_n": g_n, "tilt_1": g_n * footprint.half_2 * k,
+                        "tilt_2": 0.3 * g_n * footprint.half_1})
+    return out
+
+
+def solve(a, b):
+    """``a x = b`` by Gaussian elimination with partial pivoting, or ``None``."""
+    n = len(b)
+    m = [list(row) + [rhs] for row, rhs in zip(a, b)]
+    for c in range(n):
+        p = max(range(c, n), key=lambda r: abs(m[r][c]))
+        if abs(m[p][c]) < 1e-12:
+            return None
+        m[c], m[p] = m[p], m[c]
+        for r in range(n):
+            if r != c:
+                k = m[r][c] / m[c][c]
+                m[r] = [x - k * y for x, y in zip(m[r], m[c])]
+    return [m[i][n] / m[i][i] for i in range(n)]
+
+
+def polytope_vertices(rows, bounds, dim):
+    """Every vertex of ``{x : row . x <= bound}``: each ``dim`` of the rows held
+    tight, solved, and kept when it satisfies the rest."""
+    vertices = []
+    for chosen in itertools.combinations(range(len(rows)), dim):
+        x = solve([rows[i] for i in chosen], [bounds[i] for i in chosen])
+        if x is not None and all(dot(r, x) <= b + 1e-9 for r, b in zip(rows, bounds)):
+            vertices.append(x)
+    assert vertices, "a bounded polytope has vertices"
+    return vertices
+
+
+def fibonacci_sphere(n):
+    golden = math.pi * (3.0 - math.sqrt(5.0))
+    pts = []
+    for i in range(n):
+        z = 1.0 - 2.0 * (i + 0.5) / n
+        r = math.sqrt(1.0 - z * z)
+        pts.append((r * math.cos(golden * i), r * math.sin(golden * i), z))
+    return pts
+
+
+def circle(n):
+    return [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def random_unit(rng, dim):
+    v = [rng.gauss(0, 1) for _ in range(dim)]
+    k = norm(v)
+    return [c / k for c in v]
+
+
+# --------------------------------------------------------------------------- #
+# Face zones: a footprint's points, and how far each moves along the normal   #
+# --------------------------------------------------------------------------- #
+
+def footprint_points(frame, footprint, samples=360):
+    """The points that bound a face's tilt: a rectangle's corners, a round face's
+    rim (sampled)."""
+    if footprint.shape == "rectangle":
+        corners = itertools.product((-footprint.half_1, footprint.half_1),
+                                    (-footprint.half_2, footprint.half_2))
+    else:
+        corners = [(footprint.half_1 * c, footprint.half_1 * s) for c, s in circle(samples)]
+    return [comb((1.0, frame.origin), (s, frame.first), (w, frame.second)) for s, w in corners]
+
+
+def normal_rows(frame, points, freedoms):
+    """Per point, ``d(normal displacement)/d(freedom)`` -- from :func:`moved`."""
+    rows = []
+    for p in points:
+        rows.append(tuple(dot(moved(frame, {f: 1.0}, p), frame.direction) for f in freedoms))
+    return rows
+
+
+def slab_member(z, frame, x):
+    pts = footprint_points(frame, z.footprint)
+    return all(abs(dot(moved(frame, x, p), frame.direction)) <= z.tolerance + MEMBER for p in pts)
+
+
+def orientation_member(z, frame, x):
+    pts = footprint_points(frame, z.footprint)
+    heights = [dot(moved(frame, x, p), frame.direction) for p in pts]
+    return max(heights) - min(heights) <= z.width + MEMBER
+
+
+def brute_rectangle_slab(z, frame, g):
+    """Vertex enumeration over the slab's definition at the face's corners."""
+    freedoms = z.freedoms
+    rows, bounds = [], []
+    for r in normal_rows(frame, footprint_points(frame, z.footprint), freedoms):
+        rows += [r, tuple(-c for c in r)]
+        bounds += [z.tolerance, z.tolerance]
+    return max(dot([g.get(f, 0.0) for f in freedoms], v)
+               for v in polytope_vertices(rows, bounds, len(freedoms)))
+
+
+def brute_rectangle_orientation(z, frame, g):
+    """Vertex enumeration over the orientation definition: every pair of corners
+    at most ``width`` apart along the normal."""
+    freedoms = z.freedoms
+    per_point = normal_rows(frame, footprint_points(frame, z.footprint), freedoms)
+    rows = [tuple(a - b for a, b in zip(p, q)) for p, q in itertools.permutations(per_point, 2)]
+    bounds = [z.width] * len(rows)
+    return max(dot([g.get(f, 0.0) for f in freedoms], v)
+               for v in polytope_vertices(rows, bounds, len(freedoms)))
+
+
+def ray_directions_3d():
+    """Directions to sample a 3-freedom boundary along: a Fibonacci sphere, the
+    axes, and a dense circle in the plane of the last two (a round face's rim)."""
+    dirs = fibonacci_sphere(4000)
+    dirs += [(1.0, 0.0, 0.0), (-1.0, 0.0, 0.0)]
+    dirs += [(0.0, c, s) for c, s in circle(1440)]
+    return dirs
+
+
+def brute_round_slab(z, frame, gs):
+    """Ray lengths from the definition: along ``u`` the face's rim point that moves
+    furthest along the normal reaches ``tolerance`` at ``s = t / max |row . u|``."""
+    rows = normal_rows(frame, footprint_points(frame, z.footprint), z.freedoms)
+    boundary = []
+    for u in ray_directions_3d():
+        reach = max(abs(dot(r, u)) for r in rows)
+        boundary.append(tuple(z.tolerance / reach * c for c in u))
+    return [max(dot([g.get(f, 0.0) for f in z.freedoms], b) for b in boundary) for g in gs]
+
+
+def brute_round_orientation(z, frame, gs):
+    rows = normal_rows(frame, footprint_points(frame, z.footprint), z.freedoms)
+    boundary = []
+    for u in circle(1440):
+        heights = [dot(r, u) for r in rows]
+        boundary.append(tuple(z.width / (max(heights) - min(heights)) * c for c in u))
+    return [max(dot([g.get(f, 0.0) for f in z.freedoms], b) for b in boundary) for g in gs]
+
+
+def pin(z, gs, brute, member, tolerance):
+    """The two checks every zone takes; returns the worst deviations."""
+    worst = []
+    for g in gs:
+        closed = z.worst_case(g)
+        assert z.rss_half_range(g) == closed
+        b = brute(g)
+        assert closed == pytest.approx(b, rel=tolerance, abs=1e-12), (z, g, closed, b)
+        x = z.worst_deviation(g)
+        assert gdot(g, x) == pytest.approx(closed, rel=1e-12, abs=1e-15)
+        assert member(x), (z, g, x)
+        worst.append(x)
+    return worst
+
+
+@pytest.mark.parametrize("half_1, half_2", [(10.0, 5.0), (3.0, 40.0), (7.0, 7.0)])
+def test_a_rectangular_slab_is_its_vertex_enumeration(half_1, half_2):
+    rng = random.Random(f"slab-rect-{half_1}-{half_2}")
+    frame = random_frame(rng)
+    z = Slab(0.1, Footprint.rectangle(half_1, half_2))
+    gs = functionals(rng, ("shift_n",), ("tilt_1", "tilt_2"), max(half_1, half_2))
+    gs += near_ties(rng, z.footprint)
+    worst = pin(z, gs, lambda g: brute_rectangle_slab(z, frame, g),
+                lambda x: slab_member(z, frame, x), EXACT)
+    # Both arms of the max were reached: some worst cases are a pure shift,
+    # some a pure tilt.
+    assert any(x["shift_n"] != 0.0 for x in worst)
+    assert any(x["tilt_1"] != 0.0 or x["tilt_2"] != 0.0 for x in worst)
+
+
+def test_a_round_slab_is_its_sampled_boundary():
+    rng = random.Random("slab-round")
+    frame = random_frame(rng)
+    z = Slab(0.25, Footprint.round(12.0))
+    gs = functionals(rng, ("shift_n",), ("tilt_1", "tilt_2"), 12.0) + near_ties(rng, z.footprint)
+    brute = dict(zip(map(id, gs), brute_round_slab(z, frame, gs)))
+    worst = pin(z, gs, lambda g: brute[id(g)], lambda x: slab_member(z, frame, x), SAMPLED)
+    assert any(x["shift_n"] != 0.0 for x in worst)
+    assert any(x["tilt_1"] != 0.0 for x in worst)
+
+
+@pytest.mark.parametrize("half_1, half_2", [(10.0, 5.0), (2.0, 30.0)])
+def test_a_rectangular_orientation_is_its_vertex_enumeration(half_1, half_2):
+    rng = random.Random(f"orient-rect-{half_1}-{half_2}")
+    frame = random_frame(rng)
+    z = Orientation(0.05, Footprint.rectangle(half_1, half_2))
+    gs = functionals(rng, (), ("tilt_1", "tilt_2"), 1.0)
+    # Weight one tilt heavily in some, the other in others.
+    gs = [{"tilt_1": g["tilt_1"] * (10.0 if i % 2 else 0.1), "tilt_2": g["tilt_2"]}
+          for i, g in enumerate(gs)]
+    worst = pin(z, gs, lambda g: brute_rectangle_orientation(z, frame, g),
+                lambda x: orientation_member(z, frame, x), EXACT)
+    assert any(x["tilt_1"] != 0.0 for x in worst) and any(x["tilt_2"] != 0.0 for x in worst)
+
+
+def test_a_round_orientation_is_its_sampled_boundary():
+    rng = random.Random("orient-round")
+    frame = random_frame(rng)
+    z = Orientation(0.05, Footprint.round(9.0))
+    gs = functionals(rng, (), ("tilt_1", "tilt_2"), 1.0)
+    brute = dict(zip(map(id, gs), brute_round_orientation(z, frame, gs)))
+    pin(z, gs, lambda g: brute[id(g)], lambda x: orientation_member(z, frame, x), SAMPLED)
+
+
+def test_an_orientation_does_not_hold_the_shift():
+    """Parallelism bounds the spread, not where the face sits: a pure shift of
+    any size is in the zone, and the zone names no shift freedom."""
+    frame = random_frame(random.Random("orient-shift"))
+    z = Orientation(0.05, Footprint.rectangle(10.0, 5.0))
+    assert "shift_n" not in z.freedoms
+    assert orientation_member(z, frame, {"shift_n": 3.0})
+
+
+# --------------------------------------------------------------------------- #
+# Axis zones: the axis between its two ends, and where each end goes          #
+# --------------------------------------------------------------------------- #
+
+def axis_points(frame, length, samples=21):
+    return [comb((1.0, frame.origin), (length * (k / (samples - 1) - 0.5), frame.direction))
+            for k in range(samples)]
+
+
+def across(frame, v):
+    """``v`` with its component along the axis removed."""
+    return comb((1.0, v), (-dot(v, frame.direction), frame.direction))
+
+
+def tube_member(z, frame, x):
+    return all(norm(across(frame, moved(frame, x, p))) <= z.diameter / 2 + MEMBER
+               for p in axis_points(frame, z.length))
+
+
+def axis_orientation_member(z, frame, x):
+    """Some line square to the datum has every axis point within ``t/2``: for a
+    straight segment that is its two ends no more than ``t`` apart across it."""
+    ends = axis_points(frame, z.length, samples=2)
+    a, b = (across(frame, moved(frame, x, p)) for p in ends)
+    return norm(tuple(p - q for p, q in zip(a, b))) <= z.diameter + MEMBER
+
+
+def end_columns(frame, length):
+    """Per end, the across-axis motion (in ``first``/``second``) per unit freedom."""
+    freedoms = FREEDOMS_BY_CLASS["cylinder"]
+    cols = {}
+    for end in (+1, -1):
+        p = comb((1.0, frame.origin), (end * length / 2, frame.direction))
+        cols[end] = [(dot(moved(frame, {f: 1.0}, p), frame.first),
+                      dot(moved(frame, {f: 1.0}, p), frame.second)) for f in freedoms]
+    return freedoms, cols
+
+
+def brute_tube(z, frame, gs, n=160):
+    """The worst axis touches the tube's wall at both ends: sample both ends round
+    the wall, solve for the freedoms that put them there, take the best ``g . x``."""
+    freedoms, cols = end_columns(frame, z.length)
+    a = [[c[0] for c in cols[+1]], [c[1] for c in cols[+1]],
+         [c[0] for c in cols[-1]], [c[1] for c in cols[-1]]]
+    r = z.diameter / 2
+    wall = [(r * c, r * s) for c, s in circle(n)]
+    xs = [solve(a, [p[0], p[1], q[0], q[1]]) for p in wall for q in wall]
+    best = []
+    for g in gs:
+        gv = [g.get(f, 0.0) for f in freedoms]
+        best.append(max(dot(gv, x) for x in xs))
+    return best
+
+
+def test_an_axis_tube_is_its_two_ends_on_the_wall():
+    rng = random.Random("tube")
+    for length in (8.0, 40.0):
+        frame = random_frame(rng)
+        z = AxisTube(0.2, length)
+        gs = functionals(rng, ("shift_1", "shift_2"), ("tilt_1", "tilt_2"), length)
+        brute = dict(zip(map(id, gs), brute_tube(z, frame, gs)))
+        worst = pin(z, gs, lambda g: brute[id(g)], lambda x: tube_member(z, frame, x), SAMPLED)
+        assert any(abs(x["tilt_1"]) + abs(x["tilt_2"]) > 1e-6 for x in worst)
+
+
+def test_no_point_of_an_axis_tube_beats_its_closed_form():
+    """Soundness from the other side: rays in all four freedoms, each stopped where
+    a sampled axis point first reaches the wall, never exceed the worst case."""
+    rng = random.Random("tube-rays")
+    frame = random_frame(rng)
+    z = AxisTube(0.2, 8.0)
+    freedoms = z.freedoms
+    pts = axis_points(frame, z.length)
+    gs = functionals(rng, ("shift_1", "shift_2"), ("tilt_1", "tilt_2"), 8.0)
+    rays = []
+    for _ in range(3000):
+        u = random_unit(rng, 4)
+        x = dict(zip(freedoms, u))
+        reach = max(norm(across(frame, moved(frame, x, p))) for p in pts)
+        rays.append([z.diameter / 2 / reach * c for c in u])
+    for g in gs:
+        gv = [g.get(f, 0.0) for f in freedoms]
+        assert max(dot(gv, x) for x in rays) <= z.worst_case(g) * (1 + 1e-9)
+
+
+def test_an_axis_orientation_is_its_sampled_boundary():
+    rng = random.Random("axis-orient")
+    frame = random_frame(rng)
+    z = AxisOrientation(0.1, 15.0)
+    ends = axis_points(frame, z.length, samples=2)
+    gs = functionals(rng, (), ("tilt_1", "tilt_2"), 1.0)
+    boundary = []
+    for c, s in circle(3600):
+        x = {"tilt_1": c, "tilt_2": s}
+        a, b = (across(frame, moved(frame, x, p)) for p in ends)
+        k = z.diameter / norm(tuple(p - q for p, q in zip(a, b)))
+        boundary.append({"tilt_1": k * c, "tilt_2": k * s})
+    pin(z, gs, lambda g: max(gdot(g, x) for x in boundary),
+        lambda x: axis_orientation_member(z, frame, x), SAMPLED)
+
+
+# --------------------------------------------------------------------------- #
+# Ball, disk, band, turn, none                                                #
+# --------------------------------------------------------------------------- #
+
+def test_a_ball_is_its_sampled_sphere_and_kinematics_answer():
+    rng = random.Random("ball")
+    z = Ball(0.3)
+    gs = functionals(rng, ("shift_1", "shift_2", "shift_n"), (), 1.0)
+    sphere = fibonacci_sphere(20000)
+    pin(z, gs, lambda g: max(0.3 * dot([g.get(f, 0.0) for f in z.freedoms], u) for u in sphere),
+        lambda x: norm(list(x.values())) <= 0.3 + MEMBER, SAMPLED)
+    for g in gs:
+        entries = [g.get(f, 0.0) for f in z.freedoms]
+        assert z.worst_case(g) == pytest.approx(0.3 * zone_coefficient("sphere", entries)[1])
+
+
+def test_a_disk_is_its_sampled_circle_and_kinematics_answer():
+    rng = random.Random("disk")
+    z = Disk(0.4, ("tilt_1", "tilt_2"))
+    gs = functionals(rng, (), ("tilt_1", "tilt_2"), 1.0)
+    ring = circle(7200)
+    pin(z, gs, lambda g: max(0.4 * (g["tilt_1"] * c + g["tilt_2"] * s) for c, s in ring),
+        lambda x: norm(list(x.values())) <= 0.4 + MEMBER, SAMPLED)
+    for g in gs:
+        entries = [g[f] for f in z.freedoms]
+        assert z.worst_case(g) == pytest.approx(0.4 * zone_coefficient("disk", entries)[1])
+
+
+@pytest.mark.parametrize("z", [Band(0.07, "shift_n"), Turn(0.003), Turn(0.01, "tilt_2")],
+                         ids=["band", "turn", "turn-about-a-tilt"])
+def test_a_band_and_a_turn_are_their_two_ends(z):
+    rng = random.Random(f"interval-{z.kind}")
+    (freedom,) = z.freedoms
+    width = getattr(z, "half_width", None) or z.half_angle
+    gs = [{freedom: rng.gauss(0, 1) * 10 ** rng.uniform(-3, 3)} for _ in range(G_COUNT)]
+    pin(z, gs, lambda g: max(g[freedom] * e for e in (-width, width)),
+        lambda x: abs(x[freedom]) <= width + MEMBER, EXACT)
+
+
+def test_a_none_zone_holds_its_freedoms_at_zero():
+    rng = random.Random("none")
+    z = zone("none", over=("shift_n", "tilt_1"))
+    gs = functionals(rng, ("shift_n",), ("tilt_1",), 50.0)
+    pin(z, gs, lambda g: 0.0, lambda x: all(v == 0.0 for v in x.values()), EXACT)
+
+
+def test_a_zone_reads_only_its_own_freedoms_and_refuses_a_misspelt_one():
+    z = Slab(0.1, Footprint.rectangle(10.0, 5.0))
+    assert z.worst_case({"shift_n": 2.0, "shift_1": 1e6}) == pytest.approx(0.2)
+    with pytest.raises(ValueError, match="unknown freedom"):
+        z.worst_case({"tilt_3": 1.0})
+
+
+# --------------------------------------------------------------------------- #
+# The vocabulary and the refusals                                             #
+# --------------------------------------------------------------------------- #
+
+def test_the_freedoms_by_class_are_the_handoffs():
+    counts = {c: len(FREEDOMS_BY_CLASS[c]) for c in FEATURE_CLASSES}
+    assert counts == {"plane": 3, "cylinder": 4, "sphere": 3, "pattern": 3}
+    assert set(FREEDOMS_BY_CLASS) == set(FEATURE_CLASSES)
+    assert FREEDOM_LABELS == TRANSLATION_FREEDOMS + ROTATION_FREEDOMS
+    assert all(set(f) <= set(FREEDOM_LABELS) for f in FREEDOMS_BY_CLASS.values())
+    assert set(FREEDOMS_BY_CLASS["plane"]) == {"shift_n", "tilt_1", "tilt_2"}
+    assert set(FREEDOMS_BY_CLASS["cylinder"]) == {"shift_1", "shift_2", "tilt_1", "tilt_2"}
+    assert set(FREEDOMS_BY_CLASS["sphere"]) == set(TRANSLATION_FREEDOMS)
+    # The pattern: clocking and the two translations across its axis.
+    assert {"shift_1", "shift_2", "turn_n"} <= set(FREEDOMS_BY_CLASS["pattern"])
+
+
+def test_every_zone_kind_has_its_class_and_nothing_else_does():
+    assert tuple(ZONE_CLASSES) == ZONE_KINDS
+    assert all(cls.kind == kind for kind, cls in ZONE_CLASSES.items())
+    with pytest.raises(ValueError, match="'profile' has no closed form"):
+        zone("profile", tolerance=0.1)
+    with pytest.raises(ValueError, match="'polygon' has no closed form"):
+        Footprint("polygon", 1.0, 2.0)
+    assert zone("axis_tube", diameter=0.2, length=8.0) == AxisTube(0.2, 8.0)
+
+
+def test_a_zone_refuses_what_it_cannot_bound():
+    with pytest.raises(ValueError):
+        Slab(0.0, Footprint.rectangle(1.0, 1.0))
+    with pytest.raises(ValueError, match="positive"):
+        Footprint.rectangle(10.0, 0.0)
+    with pytest.raises(ValueError, match="cannot span"):
+        Turn(0.01, "shift_1")
+    with pytest.raises(ValueError, match="3 distinct"):
+        Ball(1.0, ("shift_1", "shift_1", "shift_n"))
+    with pytest.raises(ValueError, match="at least one"):
+        Held(())
+
+
+def test_a_frame_is_right_handed_and_refuses_one_that_is_not():
+    rng = random.Random("frame")
+    for _ in range(20):
+        f = random_frame(rng)
+        assert norm(tuple(a - b for a, b in zip(cross(f.first, f.second), f.direction))) < 1e-12
+    with pytest.raises(ValueError, match="right-handed"):
+        Frame((0, 0, 0), (0, 0, 1), (0, 1, 0), (1, 0, 0))
+    with pytest.raises(ValueError, match="perpendicular"):
+        Frame((0, 0, 0), (0, 0, 1), (1, 0, 0), (0.6, 0.8, 0))
+    with pytest.raises(ValueError, match="zero length"):
+        Frame.from_directions((0, 0, 0), (0, 0, 1), (0, 0, 2))
+
+
+def test_a_class_refuses_a_freedom_it_does_not_have():
+    frame = random_frame(random.Random("refuse"))
+    with pytest.raises(ValueError, match="a plane has no freedom"):
+        deviation("plane", frame, {"shift_1": 1.0})
+    with pytest.raises(ValueError, match="unknown feature class"):
+        carry_point("cone", frame, (0, 0, 0))
+
+
+# --------------------------------------------------------------------------- #
+# The lever arm                                                               #
+# --------------------------------------------------------------------------- #
+
+def matmul(m, x):
+    return tuple(sum(row[j] * x[j] for j in range(len(x))) for row in m)
+
+
+@pytest.mark.parametrize("feature_class", FEATURE_CLASSES)
+def test_a_deviation_carried_to_its_own_origin_is_itself(feature_class):
+    rng = random.Random(f"own-origin-{feature_class}")
+    frame = random_frame(rng)
+    live = FREEDOMS_BY_CLASS[feature_class]
+    values = {f: rng.gauss(0, 1) for f in live}
+    d, theta = deviation(feature_class, frame, values)
+    carried = matmul(carry_point(feature_class, frame, frame.origin), [values[f] for f in live])
+    assert carried == pytest.approx(d, abs=1e-12)
+    # And it turns its own direction by exactly its rotation.
+    turned = matmul(carry_direction(feature_class, frame, frame.direction),
+                    [values[f] for f in live])
+    assert turned == pytest.approx(cross(theta, frame.direction), abs=1e-12)
+
+
+def rotate(axis_angle, v):
+    """Rodrigues: ``v`` rotated by the rotation vector ``axis_angle`` -- exact."""
+    angle = norm(axis_angle)
+    if angle == 0.0:
+        return v
+    k = tuple(c / angle for c in axis_angle)
+    c, s = math.cos(angle), math.sin(angle)
+    kxv = cross(k, v)
+    return tuple(v[i] * c + kxv[i] * s + k[i] * dot(k, v) * (1 - c) for i in range(3))
+
+
+@pytest.mark.parametrize("feature_class", FEATURE_CLASSES)
+def test_the_carry_matrices_are_the_rigid_motion_to_first_order(feature_class):
+    """Against an exact rigid motion: a point and a direction moved by the
+    deviation, scaled down, agree with the matrices to second order in ``theta``."""
+    rng = random.Random(f"rigid-{feature_class}")
+    frame = random_frame(rng)
+    live = FREEDOMS_BY_CLASS[feature_class]
+    point = tuple(o + rng.uniform(-80, 80) for o in frame.origin)
+    a = tuple(rng.gauss(0, 1) for _ in range(3))
+    unit = {f: rng.gauss(0, 1) for f in live}
+    m_point = carry_point(feature_class, frame, point)
+    m_dir = carry_direction(feature_class, frame, a)
+    for eps in (1e-3, 1e-4):
+        values = {f: eps * v for f, v in unit.items()}
+        d, theta = deviation(feature_class, frame, values)
+        arm = tuple(p - o for p, o in zip(point, frame.origin))
+        exact = tuple(o + dd + r - p for o, dd, r, p
+                      in zip(frame.origin, d, rotate(theta, arm), point))
+        linear = matmul(m_point, [values[f] for f in live])
+        assert norm(tuple(x - y for x, y in zip(exact, linear))) <= 100 * eps ** 2 * norm(arm)
+        exact_dir = tuple(r - x for r, x in zip(rotate(theta, a), a))
+        linear_dir = matmul(m_dir, [values[f] for f in live])
+        assert norm(tuple(x - y for x, y in zip(exact_dir, linear_dir))) <= 100 * eps ** 2 * norm(a)
+
+
+def test_freedom_sensitivity_is_the_weights_through_the_matrix():
+    rng = random.Random("sensitivity")
+    frame = random_frame(rng)
+    point = (1.0, 2.0, 3.0)
+    m = carry_point("cylinder", frame, point)
+    w = (0.5, -2.0, 1.25)
+    g = freedom_sensitivity("cylinder", m, w)
+    assert list(g) == list(FREEDOMS_BY_CLASS["cylinder"])
+    for j, f in enumerate(FREEDOMS_BY_CLASS["cylinder"]):
+        assert g[f] == pytest.approx(sum(w[i] * m[i][j] for i in range(3)))
+    with pytest.raises(ValueError, match="3 x 3"):
+        freedom_sensitivity("plane", m, w)
+
+
+def test_feature_dof_combines_no_element_values_outside_fold():
+    """The walker that holds thermal.py to the declared exception list, run here:
+    a zone maps one tolerance to one coefficient and never adds two contributors."""
+    fields = element_value_fields()
+    source = FEATURE_DOF_PY.read_text(encoding="utf-8")
+    assert combining_sites(source, fields) == ()
+    planted = source + "\n\ndef planted(a, b):\n    return a.min + b.max\n"
+    assert [s.function for s in combining_sites(planted, fields)] == ["planted"]
+
+
+# --------------------------------------------------------------------------- #
+# The three hand cases (Jeff, 2026-12-01)                                     #
+# --------------------------------------------------------------------------- #
+
+#: An axis-aligned frame, so the hand arithmetic reads in x, y, z.
+HAND = Frame((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+
+
+def test_hand_case_a_20_by_10_face_tilts_further_across_its_short_side():
+    """A face 20 long (along x, ``first``) and 10 wide (along y, ``second``),
+    located ``± 0.1`` along its normal z. A point 50 above its centre, at
+    ``(0, 0, 50)``.
+
+    * Tilting about the **long** direction (x, ``tilt_1``) rocks the face across
+      its 10 width: the edges at ``y = ± 5`` reach ``± 0.1`` at a tilt of
+      ``0.1 / 5 = 0.02`` rad. That swings the point sideways (along y) by
+      ``50 x 0.02 = 1.0``.
+    * Tilting about the **short** direction (y, ``tilt_2``) rocks it across its
+      20 length: the ends at ``x = ± 10`` reach ``± 0.1`` at ``0.1 / 10 = 0.01``
+      rad, swinging the point along x by ``50 x 0.01 = 0.5``.
+
+    So the tilt across the short side moves the point **twice as far, 0.5
+    further**: a small extent tilts more under the same callout. A shift alone
+    moves the point along z by 0.1 and not sideways at all.
+    """
+    z = Slab(0.1, Footprint.rectangle(10.0, 5.0))
+    m = carry_point("plane", HAND, (0.0, 0.0, 50.0))
+    along_y = freedom_sensitivity("plane", m, (0.0, 1.0, 0.0))
+    along_x = freedom_sensitivity("plane", m, (1.0, 0.0, 0.0))
+    along_z = freedom_sensitivity("plane", m, (0.0, 0.0, 1.0))
+    assert along_y == pytest.approx({"shift_n": 0.0, "tilt_1": -50.0, "tilt_2": 0.0})
+    assert along_x == pytest.approx({"shift_n": 0.0, "tilt_1": 0.0, "tilt_2": 50.0})
+    assert z.worst_case(along_y) == pytest.approx(1.0)
+    assert z.worst_case(along_x) == pytest.approx(0.5)
+    assert z.worst_case(along_y) - z.worst_case(along_x) == pytest.approx(0.5)
+    assert z.worst_deviation(along_y)["tilt_1"] == pytest.approx(-0.02)
+    assert z.worst_deviation(along_x)["tilt_2"] == pytest.approx(0.01)
+    assert z.worst_case(along_z) == pytest.approx(0.1)
+
+
+def test_hand_case_a_bore_8_long_carries_its_position_to_a_point_30_along_it():
+    """A bore 8 long, axis along z, centred on the origin, positioned in a
+    diameter 0.2 tube: both ends, at ``z = ± 4``, stay within 0.1 of nominal.
+    A point on the axis 30 from the bore's middle, at ``(0, 0, 30)``.
+
+    The worst line sits at ``+0.1`` at ``z = +4`` and ``-0.1`` at ``z = -4``:
+    a slope of ``0.2 / 8 = 0.025``, so at ``z = 30``, 26 past the near end, it
+    is ``0.1 + 26 x 0.025 = 0.75`` off -- more than seven times the 0.1 the
+    bore itself moves.
+    """
+    z = AxisTube(0.2, 8.0)
+    m = carry_point("cylinder", HAND, (0.0, 0.0, 30.0))
+    along_x = freedom_sensitivity("cylinder", m, (1.0, 0.0, 0.0))
+    assert along_x == pytest.approx({"shift_1": 1.0, "shift_2": 0.0, "tilt_1": 0.0, "tilt_2": 30.0})
+    assert z.worst_case(along_x) == pytest.approx(0.75)
+    x = z.worst_deviation(along_x)
+    assert x["shift_1"] == pytest.approx(0.0, abs=1e-15)
+    assert x["tilt_2"] == pytest.approx(0.025)
+    # By symmetry the worst in any direction across the axis is the same.
+    along_y = freedom_sensitivity("cylinder", m, (0.0, 1.0, 0.0))
+    assert z.worst_case(along_y) == pytest.approx(0.75)
+
+
+def test_hand_case_the_same_bore_40_long_holds_the_point_to_015():
+    """The same diameter 0.2 position on a bore 40 long: the ends at
+    ``z = ± 20``. The worst slope is ``0.2 / 40 = 0.005``, and the point at
+    ``z = 30`` is 10 past the near end, so it is ``0.1 + 10 x 0.005 = 0.15`` off.
+    Five times longer engagement, one fifth of the 0.75 -- the axial length is
+    what holds a bore's tilt.
+    """
+    z = AxisTube(0.2, 40.0)
+    m = carry_point("cylinder", HAND, (0.0, 0.0, 30.0))
+    along_x = freedom_sensitivity("cylinder", m, (1.0, 0.0, 0.0))
+    assert z.worst_case(along_x) == pytest.approx(0.15)
+    x = z.worst_deviation(along_x)
+    assert x["shift_1"] == pytest.approx(0.0, abs=1e-15)
+    assert x["tilt_2"] == pytest.approx(0.005)
+    assert AxisTube(0.2, 8.0).worst_case(along_x) / z.worst_case(along_x) == pytest.approx(5.0)
