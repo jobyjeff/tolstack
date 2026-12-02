@@ -1,13 +1,13 @@
 ---
 type: chore
 priority: med
-status: triaged
+status: resolved
 area: tests/browser
 reporter: agent
 class: real_suite_gated_on_live_log_state
 found_by: docs/sessions/active/HANDOFF_20261125_the_real_browser_checks_hold_their_premise_by_construction.md
 handoff: docs/sessions/HANDOFF_20261201_the_annotate_browser_check_is_green_and_a_tier_runs_it.md
-resolution: triage 2026-12-01: staged the_annotate_browser_check_is_green_and_a_tier_runs_it (class handoff, with the 10-28 and 11-13 reds of the same file)
+resolution: triage 2026-12-01: staged the_annotate_browser_check_is_green_and_a_tier_runs_it (class handoff, with the 10-28 and 11-13 reds of the same file) -- handoff completed 2026-12-02 -- closed automatically by dispatch when handoff `the_annotate_browser_check_is_green_and_a_tier_runs_it` moved to completed/; not independently verified.
 ---
 
 # `run_browser_check.mjs` fails on mock-pass text the app has moved past, and two `[real]` suites still read live log state

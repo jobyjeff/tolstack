@@ -1,12 +1,12 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: annotate/browser-check
 reporter: agent
 found_by: docs/sessions/reviews/REVIEW_20261113_hover_and_select_light_the_same_things_on_all_four_surfaces_and_nothing_goes_opaque.md
 class: stale_check_expectation
-resolution: deferred 2026-11-15 (triage) -- med beyond budget; the 11-12 chain rule allows one viewer handoff at a time, and most of these are inputs to the strategy session's map handoff (REVIEW_20261112_the_merged_page.md) | woke 2026-12-01: still live (run_browser_check.mjs:475-480 allows one extra box, the panel adds two); staged the_annotate_browser_check_is_green_and_a_tier_runs_it
+resolution: deferred 2026-11-15 (triage) -- med beyond budget; the 11-12 chain rule allows one viewer handoff at a time, and most of these are inputs to the strategy session's map handoff (REVIEW_20261112_the_merged_page.md) | woke 2026-12-01: still live (run_browser_check.mjs:475-480 allows one extra box, the panel adds two); staged the_annotate_browser_check_is_green_and_a_tier_runs_it -- handoff completed 2026-12-02 -- closed automatically by dispatch when handoff `the_annotate_browser_check_is_green_and_a_tier_runs_it` moved to completed/; not independently verified.
 handoff: docs/sessions/HANDOFF_20261201_the_annotate_browser_check_is_green_and_a_tier_runs_it.md
 ---
 
