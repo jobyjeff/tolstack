@@ -30,3 +30,13 @@ pitch arm's NAS8703 bolt and the arm (`pitch_arm_bolt_head_seat` and
 `pitch_arm_bolt_in_link_bore`) reduce as seat + pilot, so the bolt in the link
 bore is a `disk` with its tilts held by its head. That is right for a clamped
 bolt and wrong for one that can rock under its head.
+
+## Addendum 2026-12-02 (review)
+
+`JOINT_SHAPES` is keyed on the **set** of roles, so it cannot see how many of
+each there are. Two dowel pins and a seat (`{seat, pilot}` twice over) reduce
+as seat + pilot: each dowel keeps both its shifts and the turn is left free,
+where two pilots apart actually hold the turn between them and over-constrain
+the shifts. No joint of the end-stop model has two pilots today, so nothing is
+wrong yet; whoever extends the shapes should key them on a multiset (or count
+pilots) and flag a second pilot rather than reducing it as the first.
