@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_frames.py",
+  "expect_red": "test_a_mate_hands_on_only_what_its_relation_carries_and_its_end_accepts",
+  "mutations": [
+    {
+      "contract": "A mate hands on only a frame class its relation carries and its receiving feature's shape rule accepts: a bore never takes a ball centre's frame.",
+      "issue": "docs/sessions/lessons/LESSONS_20261201_a_bound_feature_has_a_frame_a_footprint_and_a_length.md",
+      "note": "Drops the receiving feature's shape check.",
+      "file": "scripts/build_feature_frames.py",
+      "find": "                       and accepts(expected(there), r[\"class\"])]",
+      "replace": "                       ]"
+    }
+  ]
+}

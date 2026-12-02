@@ -1767,6 +1767,281 @@ def fit_face_set(mesh: Mesh, face_ids: Sequence[int],
 
 
 # ---------------------------------------------------------------------------
+# size -- a plane's footprint, a bore's axial length (handoff
+# a_bound_feature_has_a_frame_a_footprint_and_a_length, 2026-12-01)
+# ---------------------------------------------------------------------------
+
+#: When a plane's footprint reads as ROUND -- a disc or an annulus -- rather
+#: than as its bounding rectangle. The feature solver bounds a tilt by the
+#: tolerance over the footprint (``docs/SCOPE_end_stop_feature_solver.md``,
+#: step 3), and a round seat tilts about any diameter, so it is given as radii.
+#:
+#: Both read the footprint's convex hull, so neither depends on how densely the
+#: inside of a face is tessellated: the hull is its boundary.
+#:
+#: * ``radial_fraction``: every hull node within this fraction of the circle
+#:   fitted through the hull. ``FIT_TOLERANCES``' cylinder radial fraction, for
+#:   the reason it is that number: float32 noise over a radius, nothing else.
+#: * ``max_gap_deg``: the widest empty wedge between hull nodes seen from that
+#:   centre. This is the load-bearing test -- a square's four corners lie on
+#:   one circle exactly, 90 degrees apart, and a hexagon's six, 60 apart -- so
+#:   a round footprint is one whose rim is sampled closely all the way round.
+#:   Measured 2026-12-01 over the eight bound planar features of
+#:   ``fits.json`` (lesson of the same date). The two round ones -- the
+#:   annular end-stop faces of the gas-spring mount and the piston cover --
+#:   have widest rim gaps of 6.7 and 13.7 degrees (OCC's angular deflection on
+#:   a ~55 mm rim). The six that are not have every hull node ON one circle
+#:   too, to float32, and a wedge of 31.6 to 61.9 degrees with none: a round
+#:   seat cut by a flat or a lug (the gas-spring mount's piston-cover flange
+#:   seat is the 31.6, 46.8 by 45.9 mm). 20 sits between them, nearer the
+#:   round side because a flat is the case that must not pass.
+#: * The inner rim of an annulus is the nodes within ``radial_fraction`` of
+#:   the nearest node to the centre, read with the same gap rule; a footprint
+#:   whose nearest node is on the outer rim to that fraction is a disc.
+FOOTPRINT_TOLERANCES: Dict[str, float] = {
+    "radial_fraction": FIT_TOLERANCES["cylinder_radial_fraction"],
+    "max_gap_deg": 20.0,
+}
+
+
+def _plane_basis(normal: Sequence[float]) -> Tuple[Vec, Vec]:
+    """Two unit in-plane directions, right-handed with ``normal``: built off the
+    normal's smallest component, as :func:`fit_cylinder` builds its basis."""
+    n = _unit(normal)
+    abs_n = [abs(c) for c in n]
+    seed = [0.0, 0.0, 0.0]
+    seed[abs_n.index(min(abs_n))] = 1.0
+    u = _unit(_cross(n, tuple(seed)))
+    v = _unit(_cross(n, u))
+    return u, v
+
+
+def convex_hull2(points: Sequence[Tuple[float, float]]) -> List[Tuple[float, float]]:
+    """The convex hull of 2-D points, counter-clockwise, collinear points
+    dropped (Andrew's monotone chain)."""
+    pts = sorted(set((float(x), float(y)) for x, y in points))
+    if len(pts) < 3:
+        return pts
+
+    def turn(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower: List[Tuple[float, float]] = []
+    for p in pts:
+        while len(lower) >= 2 and turn(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    upper: List[Tuple[float, float]] = []
+    for p in reversed(pts):
+        while len(upper) >= 2 and turn(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
+def min_area_rectangle(hull: Sequence[Tuple[float, float]]) -> Optional[Dict[str, Any]]:
+    """The smallest-area rectangle round a convex polygon: one of its sides lies
+    along a hull edge (rotating calipers), so each edge's direction is tried.
+
+    ``{"angle", "centre", "half"}``: the first side's direction in radians, the
+    rectangle's centre, and its half-sizes along that direction and the one
+    perpendicular to it -- the larger first. ``None`` for fewer than three
+    points (a footprint with no area).
+    """
+    if len(hull) < 3:
+        return None
+    best = None
+    for i in range(len(hull)):
+        x0, y0 = hull[i]
+        x1, y1 = hull[(i + 1) % len(hull)]
+        length = math.hypot(x1 - x0, y1 - y0)
+        if not length > 0:
+            continue
+        ex, ey = (x1 - x0) / length, (y1 - y0) / length
+        a = [x * ex + y * ey for x, y in hull]
+        b = [-x * ey + y * ex for x, y in hull]
+        area = (max(a) - min(a)) * (max(b) - min(b))
+        if best is None or area < best[0] - 1e-12 * max(area, 1.0):
+            best = (area, ex, ey, a, b)
+    if best is None:
+        return None
+    _area, ex, ey, a, b = best
+    ma, mb = (max(a) + min(a)) / 2, (max(b) + min(b)) / 2
+    half = [(max(a) - min(a)) / 2, (max(b) - min(b)) / 2]
+    angle = math.atan2(ey, ex)
+    if half[1] > half[0]:
+        half = [half[1], half[0]]
+        angle += math.pi / 2
+    return {"angle": angle, "centre": (ma * ex - mb * ey, ma * ey + mb * ex), "half": half}
+
+
+def _rim(xs: Sequence[float], ys: Sequence[float], cx: float, cy: float,
+         radius: float, tol: Dict[str, float]) -> bool:
+    """Do the points sit on one circle about ``(cx, cy)`` of ``radius``, all
+    the way round (:data:`FOOTPRINT_TOLERANCES`)?"""
+    if not radius > 0 or len(xs) < 3:
+        return False
+    if any(abs(math.hypot(x - cx, y - cy) - radius) > tol["radial_fraction"] * radius
+           for x, y in zip(xs, ys)):
+        return False
+    spread = angular_spread_deg([math.atan2(y - cy, x - cx) for x, y in zip(xs, ys)])
+    return 360.0 - spread <= tol["max_gap_deg"]
+
+
+def plane_footprint(vertices: Sequence[Vec], point: Sequence[float], normal: Sequence[float],
+                    tolerances: Optional[Dict[str, float]] = None) -> Optional[Dict[str, Any]]:
+    """A planar feature's footprint: where its middle is, its two principal
+    in-plane directions and its half-extent along each, and whether it reads
+    as round.
+
+    The vertices are projected into the plane through ``point`` normal to
+    ``normal``; the directions are the sides of the smallest rectangle round
+    their convex hull (:func:`min_area_rectangle`), the larger half-extent
+    first, so they follow the footprint's own edges rather than the
+    tessellation's density. ``footprint_centre`` is that rectangle's centre --
+    or, when the footprint is round, the rim circle's -- in the plane.
+
+    Round (:data:`FOOTPRINT_TOLERANCES`): ``outer_radius`` is the circle
+    through the hull, ``inner_radius`` the inner rim of an annulus, ``None``
+    for a disc. A footprint that is not round has ``round: False`` and no
+    radii; its rectangle is the answer. ``None`` when the projection has no
+    area.
+    """
+    tol = dict(FOOTPRINT_TOLERANCES)
+    tol.update(tolerances or {})
+    u, v = _plane_basis(normal)
+    xs = [_dot(_sub(p, point), u) for p in vertices]
+    ys = [_dot(_sub(p, point), v) for p in vertices]
+    hull = convex_hull2(list(zip(xs, ys)))
+    rect = min_area_rectangle(hull)
+    if rect is None:
+        return None
+    angle = rect["angle"]
+    e1 = _unit(tuple(math.cos(angle) * u[k] + math.sin(angle) * v[k] for k in range(3)))
+    e2 = _unit(_cross(_unit(normal), e1))
+    cx, cy = rect["centre"]
+    out: Dict[str, Any] = {
+        "footprint_axes": [list(e1), list(e2)],
+        "half_extents": list(rect["half"]),
+        "round": False,
+    }
+    circle = fit_circle2([h[0] for h in hull], [h[1] for h in hull])
+    if circle and _rim([h[0] for h in hull], [h[1] for h in hull],
+                       circle["cx"], circle["cy"], circle["r"], tol):
+        cx, cy = circle["cx"], circle["cy"]
+        outer = circle["r"]
+        distances = [math.hypot(x - cx, y - cy) for x, y in zip(xs, ys)]
+        nearest = min(distances)
+        inner = None
+        if nearest < (1.0 - tol["radial_fraction"]) * outer:
+            ring = [(x, y) for (x, y), d in zip(zip(xs, ys), distances)
+                    if d <= nearest * (1.0 + tol["radial_fraction"])]
+            radius = sum(math.hypot(x - cx, y - cy) for x, y in ring) / len(ring)
+            if _rim([x for x, _ in ring], [y for _, y in ring], cx, cy, radius, tol):
+                inner = radius
+        out.update({"round": True, "outer_radius": outer, "inner_radius": inner})
+    out["footprint_centre"] = [point[k] + cx * u[k] + cy * v[k] for k in range(3)]
+    return out
+
+
+def axial_span(face_vertices_list: Sequence[Sequence[Vec]], axis: Sequence[float],
+               axis_point: Sequence[float]) -> Optional[Dict[str, Any]]:
+    """How much of a cylinder's axis its faces cover.
+
+    Each face's nodes are projected onto the axis through ``axis_point``; a
+    face covers the interval between its lowest and highest, and intervals that
+    overlap or touch are one PIECE -- the two halves of a split bore are one
+    piece, two seats of a bore with a relief between them are two. Touching is
+    decided at the float32 resolution of the nodes' own coordinates
+    (``FIT_TOLERANCES["cylinder_node_ulps"]`` units of ``|p|max * 2^-23``), the
+    same count with no length in it that :func:`fit_face` reads nodes by, so
+    two faces sharing a seam always meet.
+
+    ``length`` is the whole span end to end, ``ends`` the two points on the axis
+    it runs between (in ascending order along ``axis``), ``piece_ends`` each
+    piece's two ends in the same order (flat: start, end, start, end ...),
+    ``piece_lengths`` each piece's length and ``piece_gaps`` the distance
+    between consecutive pieces -- empty for one piece.
+    """
+    a = _unit(axis)
+    intervals = []
+    biggest = 0.0
+    for vertices in face_vertices_list:
+        if not vertices:
+            continue
+        ts = [_dot(_sub(p, axis_point), a) for p in vertices]
+        intervals.append([min(ts), max(ts)])
+        biggest = max(biggest, max(abs(c) for p in vertices for c in p))
+    if not intervals:
+        return None
+    slack = FIT_TOLERANCES["cylinder_node_ulps"] * biggest * 2.0 ** -23
+    intervals.sort()
+    pieces = [intervals[0][:]]
+    for lo, hi in intervals[1:]:
+        if lo <= pieces[-1][1] + slack:
+            pieces[-1][1] = max(pieces[-1][1], hi)
+        else:
+            pieces.append([lo, hi])
+
+    def at(t: float) -> List[float]:
+        return [axis_point[k] + a[k] * t for k in range(3)]
+
+    return {
+        "length": pieces[-1][1] - pieces[0][0],
+        "ends": [at(pieces[0][0]), at(pieces[-1][1])],
+        "piece_ends": [at(t) for lo, hi in pieces for t in (lo, hi)],
+        "piece_lengths": [hi - lo for lo, hi in pieces],
+        "piece_gaps": [pieces[i + 1][0] - pieces[i][1] for i in range(len(pieces) - 1)],
+    }
+
+
+def feature_size(mesh: Mesh, face_ids: Sequence[int], fit: FaceFit,
+                 tolerances: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+    """What :func:`fit_face_set` says about WHERE a feature is, completed with
+    how BIG it is -- the fields a feature's frame needs that a place does not
+    give: a plane's footprint (:func:`plane_footprint`), a cylinder's axial
+    span (:func:`axial_span`), a hole pattern's centre and radius and each
+    hole's span along the pattern's axis. A sphere has nothing new: its radius
+    is its size. ``{}`` for an ``other``.
+
+    Additions only: every key here is new beside the fit's own geometry, so a
+    reader of the fit sees what it saw before. In the mesh's own frame, as
+    the fit is; a placement moves the points and turns the directions.
+    """
+    ids = [int(f) for f in face_ids]
+    geometry = fit.geometry
+    if fit.surface == "planar":
+        vertices = [p for fid in ids for p in face_vertices(mesh, fid)]
+        return plane_footprint(vertices, geometry["point"], geometry["normal"], tolerances) or {}
+    if fit.surface == "cylindrical":
+        return axial_span([face_vertices(mesh, fid) for fid in ids],
+                          geometry["axis"], geometry["axis_point"]) or {}
+    if fit.surface != PATTERN_SURFACE:
+        return {}
+    out: Dict[str, Any] = {}
+    if geometry.get("on_circle"):
+        out["pattern_centre"] = list(geometry["circle_centre"])
+        out["pattern_radius"] = geometry["circle_radius"]
+    else:
+        centres = geometry["centres"]
+        out["pattern_centre"] = [sum(c[k] for c in centres) / len(centres) for k in range(3)]
+        out["pattern_radius"] = None
+    singles = {fid: fit_face(mesh, fid) for fid in ids}
+    records = {fid: surface_record(singles[fid]) for fid in ids}
+    by_record = {id(r): fid for fid, r in records.items()}
+    lengths: List[float] = []
+    ends: List[List[float]] = []
+    for hole, centre in zip(surface_groups(list(records.values())), geometry["centres"]):
+        span = axial_span([face_vertices(mesh, by_record[id(r)]) for r in hole],
+                          geometry["axis"], centre)
+        lengths.append(span["length"] if span else None)
+        ends.extend(span["ends"] if span else [])
+    out["hole_lengths"] = lengths
+    out["hole_ends"] = ends
+    return out
+
+
+# ---------------------------------------------------------------------------
 # placement -- a 3x4 row-major matrix, as provenance.json records one
 # ---------------------------------------------------------------------------
 

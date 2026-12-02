@@ -2165,7 +2165,8 @@ READ_OFF_THE_SHEETS.update({
         0.0, 0.015, "214723-002", 1, "B8", "traced",
         "Ø 4.830 ±0.015 (CF) with ⌖ Ø0.03 A B"),
     "tan_link_mount_sealed_bushing_flange_thickness": (
-        1.58, 0.25, "214723-002", 1, None, "traced",
+        # zone H11 since 2026-12-02 (every_fit_...): its crop is the flange, not the sheet
+        1.58, 0.25, "214723-002", 1, "H11", "traced",
         "4. ⌓0.5 UNLESS OTHERWISE SPECIFIED."),
 })
 

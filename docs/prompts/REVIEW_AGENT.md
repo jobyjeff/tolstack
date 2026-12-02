@@ -518,6 +518,18 @@ problem as an unrecorded full suite one step later.
 - **A CSS rule in either app** → `pytest -q tests/test_app_type_scale.py` (the
   two apps' `:root` scales are paired against each other there), plus the browser
   tier as above.
+- **Feature fits and frames: `tolerance_stack/feature_geometry.py`,
+  `scripts/fit_bound_features.py` or `scripts/build_feature_frames.py`**
+  (added 2026-12-02) → `pytest -q tests/test_feature_frames.py
+  tests/test_fit_bound_features.py tests/test_feature_geometry.py
+  tests/test_js_vocabulary_is_generated.py`. `feature_geometry.py` is an
+  input in **every** viewer projection's stamp, so any edit to it makes
+  `run_tests.cjs --repo C:/workspace/tolstack` refuse the main checkout's
+  projections (`SKIP node-fs tier`): the `[real]` and browser tiers need a
+  scratch root built from the merged tree, nine builders, frames included.
+  Re-derive the coverage counts the lesson quotes with `build()` into a
+  scratch out dir (`coverage.by_source`, `coverage.proposed` -- the latter
+  counts proposed ends of every source, not only `none`).
 - **The contact engine: `tolerance_stack/interface_contact.py` or
   `scripts/build_contact_suggestions.py`** (added 2026-11-23) → `pytest -q
   tests/test_interface_contact.py tests/test_contact_suggestions.py
@@ -6508,6 +6520,19 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       (`REVIEW_20261201_the_walk_reads_the_v2_grid_and_the_pane_on_the_merged_page.md`,
       `REVIEW_20261201_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md`;
       promoted by the 2026-12-01 triage sweep.)
+- [ ] **A new key on a topology node or edge that the loader drops without a
+      word.** `Node.from_dict` / `Edge.from_dict` in
+      `tolerance_stack/topology.py` keep only dataclass fields. A key the
+      diff adds to the JSON, such as v2's node `size` / `size_gap` from
+      2026-12-02, never reaches `load_topology`, the projection, the grid or
+      the crops, and every Python test that goes through the loader stays
+      green. Grep the loader for the new key. If the handoff fenced
+      `tolerance_stack/`, require three things: a test that reads the raw
+      file and validates the key's shape (`Dimension.from_dict`), an issue
+      naming each consumer still blind to it, and the next handoff that will
+      read the key (here the fit rule) named in that issue. Mutate one value
+      to confirm the raw-file test fires.
+      (`REVIEW_20261202_every_fit_in_the_end_stop_study_cites_its_two_diameters.md`.)
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
