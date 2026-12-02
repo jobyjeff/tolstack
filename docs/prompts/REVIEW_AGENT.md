@@ -5694,6 +5694,12 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       `docs/ANNOTATION_SURFACE.md` as well as in the README the author fixed.
       `git grep -n "<part id>\|<drawing no>"` over `docs/` and the topology
       notes.
+      **Second sighting 2026-12-02** (`a_callout_or_a_fit_is_a_zone_on_a_features_freedoms`):
+      `tests/test_zone_rules.py::test_real_every_study_edge_returns_a_zone_or_a_gap`
+      set-pairs the study's edges with the main checkout's `frames.json`, no gate
+      (`ISSUE_20261202_the_zone_rules_real_test_pairs_this_trees_study_edges_with_a_frames_projection_built_from_another.md`).
+      Grep a new `[real]` pytest for an absolute `data/projections` path and ask
+      what it asserts about the tree that built it.
 - [ ] **A topology or builder change whose review leaves the viewer `[real]`
       tier "for the batch-merge rebuild" puts `integration` red, and the next
       review is the first to see it.** New 2026-11-03
@@ -6520,6 +6526,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       (`REVIEW_20261201_the_walk_reads_the_v2_grid_and_the_pane_on_the_merged_page.md`,
       `REVIEW_20261201_what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview.md`;
       promoted by the 2026-12-01 triage sweep.)
+- [ ] **A zone sized by `Dimension.half_range` from a band that is a range of a
+      magnitude, not a `±` about a nominal.** New 2026-12-02
+      (`a_callout_or_a_fit_is_a_zone_on_a_features_freedoms`). A radial play,
+      a clearance or a runout is non-negative and its sheet often states a
+      `[min, max]` that does not start at zero; the worst offset is `max / 2`,
+      and `half_range` narrows it silently. `zone_rules._spherical` does this
+      (`ISSUE_20261202_a_ball_joints_zone_radius_is_its_play_bands_half_range_not_half_its_largest_play.md`).
+      For every `half_range` a zone reads, ask whether the band is centred on
+      zero, and look for a synthetic test whose band is not.
 - [ ] **A new key on a topology node or edge that the loader drops without a
       word.** `Node.from_dict` / `Edge.from_dict` in
       `tolerance_stack/topology.py` keep only dataclass fields. A key the
@@ -6533,6 +6548,17 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       read the key (here the fit rule) named in that issue. Mutate one value
       to confirm the raw-file test fires.
       (`REVIEW_20261202_every_fit_in_the_end_stop_study_cites_its_two_diameters.md`.)
+- [ ] **A proposal pass with two open proposals on one feature claims "one
+      tick ratifies both".** New 2026-12-02
+      (`every_unbound_surface_of_the_end_stop_study_has_a_proposal_or_a_reason`).
+      The form's tick (`AA.planEditCommit`) writes one `bound` per proposal
+      the set holds. A pick at that end (`AA.planAnswer("pick")`) accepts one
+      and **rejects** the others, which puts their faces on the never-again
+      list for that key. Check which gesture Jeff's list tells him to use.
+      Verify a proposal pass's log claim by hashing the pre-existing files
+      yourself (`sha256sum <files> | sha256sum`, excluding the new numbers).
+      Fit each new event's face set with `feature_geometry.fit_face_set` to
+      check the radii the list quotes.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since

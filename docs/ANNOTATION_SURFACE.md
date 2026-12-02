@@ -1462,7 +1462,12 @@ every binding**:
 or `--from-report` all-or-nothing). It refuses a missing key, an uninstalled
 sha or face, a face on another part than the end's interface, a face whose
 shape the end's name rules out, a face rejected before, and an end already
-bound or already proposed with that face. The shape rule is the suggestion
+bound or already proposed with that face. Since 2026-12-02 a proposal names
+every face of its feature (a split bore's halves, both tabs' bores, a set of
+holes): each face of the shape the end asks for, together one surface or one
+pattern, else refused. A set that adds faces to an open proposal is a new
+proposal, and a tick of it ratifies both. At a node two parts share, the face
+must also be on the part whose feature the end is. The shape rule is the suggestion
 engine's: its words are Python's (`tolerance_stack/feature_geometry.py`,
 `SUGGESTION_RULE_*`), generated into the browser, so the refusal and the
 colouring are one rule.

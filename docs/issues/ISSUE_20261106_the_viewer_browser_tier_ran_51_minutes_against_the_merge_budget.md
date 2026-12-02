@@ -663,3 +663,14 @@ topology http 158.9 s; topology file:// 129.6 s. The scene pane over HTTP was
 64.8 s this time. Possibly contended: the ledger holds a sibling review's
 `partial` browser row (ended 09:22:10Z, 2767 s) that overlaps this run, both
 with `slot_wait_s: 0`.
+
+## Measurement 2026-12-02 (review of a_callout_or_a_fit_is_a_zone_on_a_features_freedoms)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_zr1202`,
+whole tier, **3153 s** (budget 1800), 983 checks, ledger row `2026-12-02T11:07:44Z`
+(sha `922b9edc`, moved_to `55e18143`). Slowest: the annotate pane's browser check
+366.1 s; the right-click menus 323.0 s (it failed once on "a refused unbind from
+the row", the flake `ISSUE_20261130_the_right_click_menus_refused_unbind_check_flaked_once.md`
+already carries, and passed 12/12 alone in 266 s); the model drawn alone 225.1 s;
+a feature's form 188.1 s; topology http 165.1 s. No other pytest or build ran
+in this session while it ran.

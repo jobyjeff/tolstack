@@ -1,0 +1,1236 @@
+"""What an edge says, read as the **zone** it is on one feature's freedoms.
+
+Added 2026-12-01 by handoff ``a_callout_or_a_fit_is_a_zone_on_a_features_freedoms``:
+rows S4, S5 and S6 of ``docs/SCOPE_end_stop_feature_solver.md``. The first
+link (:mod:`tolerance_stack.feature_dof`) built the zones; this module decides,
+for an edge of a model, **which** zone it is, on which feature, held from what,
+and of what size -- or says, with a reason, that it cannot.
+
+Three parts, one function
+-------------------------
+
+1. **The rule table** (:data:`RULES`): one row per thing an edge can say -- a
+   ``±`` between two faces, a position callout on an axis, a pin in a bore, a
+   ball in its race -- and, for each, the zone (a :data:`feature_dof.ZONE_KINDS
+   <tolerance_stack.feature_dof.ZONE_KINDS>` word), how its size is read and
+   what it needs from the feature's frame. Paired row for row against
+   ``docs/DAG_TOPOLOGY.md``, "A callout is a zone".
+2. **The callout reader** (:func:`read_callout`): an edge's kind comes from a
+   field where one exists (``source_ref.note_number`` says a general profile
+   note) and otherwise from its ``source_ref.callout`` text, by the explicit
+   patterns in :data:`CALLOUT_PATTERNS`. It returns each **statement** the text
+   makes -- a size, a ``±``, a position with its datum letters and modifier, an
+   orientation, a basic -- or says what it could not read, quoting the
+   leftover. A callout that states two things yields two statements, and two
+   zones on the same feature where both are zones.
+3. **The compound joint** (:func:`reduce_joint`): where two parts meet at a
+   seat, a pilot and a fastener pattern, the seat holds the normal shift and
+   both tilts, the pilot the two shifts across its axis, the pattern the turn
+   about the normal (:data:`JOINT_SHAPES`). A pilot in such a joint is
+   therefore a ``disk`` (its tube with the tilts held), not a tube. A set of
+   interfaces that is not a shape listed there is returned unreduced and
+   flagged.
+
+:func:`edge_zones` is the one function the next link calls: given the model,
+an edge and the frames projection's records, it returns one :class:`EdgeZone`
+per statement -- a zone sized in the feature's frame, with what it was held
+from, its citation carried through unchanged and its confidence; or a gap and
+its reason (:data:`GAP_REASONS`); or, for a statement that bounds nothing on
+this edge (a diameter the fit reads, a basic, a datum label), ``no_zone``. It
+writes no file.
+
+Where the table cannot read something -- a callout kind it has no row for, a
+datum frame whose meaning the row does not cover, a fit with one diameter -- the
+result is a **gap with its reason**, never a guess. A material modifier (Ⓜ,
+Ⓛ) is carried on the result and the zone is the stated size (scope row O2).
+
+Decisions this module takes, each printed on the result it affects
+-------------------------------------------------------------------
+
+* **Two zones on one feature intersect; they are never added.** A position and
+  the lower segment of a composite frame (or a ``±`` and an orientation) on one
+  face are both returned, each flagged with the other
+  (``ISSUE_20261201_feature_zones_leave_three_rules_to_the_next_link.md``,
+  row 1). Choosing between or intersecting them is the propagation's.
+* **A composite position's lower segment orients and places nothing**: it is
+  read as an ``axis_orientation`` to its datum (the reading the end-stop
+  model's own notes give it).
+* **A footprint that is not round is the frames projection's rectangle**, which
+  is the face's bounding rectangle, not its corners; a face that does not fill
+  its rectangle tilts further than the zone says. Flagged on every such zone.
+* **A fit's size is its largest diametral clearance**, bore max less pin min,
+  folded by :func:`~tolerance_stack.stack.fold` from the two cited diameters on
+  the fit's end nodes (each node's ``size``, ``docs/DAG_TOPOLOGY.md``). Its
+  confidence is ``inferred`` when both are ``traced``: the clearance is derived,
+  with the derivation written on the result.
+* **Which end of a fit is the pin** is read off the node's id
+  (:data:`PIN_MARKS`, :data:`HOLE_MARKS`). Two holes is a gap: the part
+  between them is not in the model.
+* **An engaged length is the overlap of the two cylinders' measured spans**
+  along the hole's axis, and the tube's origin is the overlap's middle
+  (row 3 of the issue above). A side with no measured span is a gap, never a
+  stand-in.
+
+The arithmetic here weighs one cited value at a time; the one place two cited
+values meet -- a fit's clearance -- is a two-term :func:`fold`. This module
+declares no exception of its own.
+
+```claim
+metric: one_fold_rule
+exceptions: workbook_corner
+```
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+
+from . import feature_dof as fd
+from .model_view import end_feature
+from .stack import CONFIDENCES, Term, fold
+from .topology import (Dimension, Edge, Topology, feature_identity_key, load_study,
+                       load_topology, traverse)
+
+# ---------------------------------------------------------------------------
+# Vocabularies
+# ---------------------------------------------------------------------------
+
+#: What the callout reader says one statement of a callout is.
+#:
+#: * ``size`` -- a diameter and its band (``Ø 7.950 +0.015/0.000``): the
+#:   feature's own size, which the fit at that feature reads.
+#: * ``plus_minus`` -- a linear dimension and its band (``79.00 ±0.10``), or a
+#:   general-tolerance block standing in for one.
+#: * ``general_profile`` -- a general profile note standing in for a ``±``
+#:   (``⌓0.5 UNLESS OTHERWISE SPECIFIED``).
+#: * ``basic`` -- a basic (boxed) dimension: the nominal a zone is about.
+#: * ``datum`` -- the feature is named a datum (``datum C``).
+#: * the rest -- a geometric characteristic, one word per symbol in
+#:   :data:`GDT_SYMBOLS`.
+CALLOUT_KINDS = ("size", "plus_minus", "general_profile", "basic", "datum",
+                 "position", "perpendicularity", "parallelism", "flatness",
+                 "profile", "angularity", "straightness", "circularity",
+                 "cylindricity", "concentricity", "symmetry", "runout")
+
+#: The geometric characteristic each symbol names.
+GDT_SYMBOLS: Dict[str, str] = {
+    "⌖": "position",
+    "⊥": "perpendicularity",
+    "∥": "parallelism",
+    "⏥": "flatness",
+    "⌓": "profile",
+    "⌒": "profile",
+    "∠": "angularity",
+    "⏤": "straightness",
+    "○": "circularity",
+    "⌭": "cylindricity",
+    "◎": "concentricity",
+    "⌯": "symmetry",
+    "↗": "runout",
+    "⌰": "runout",
+}
+
+#: A material modifier's symbol and the word the result carries.
+MODIFIERS: Dict[str, str] = {"Ⓜ": "mmc", "Ⓛ": "lmc"}
+
+#: The two characteristics that orient a face or an axis to a datum.
+ORIENTATION_KINDS = ("perpendicularity", "parallelism")
+
+#: What a result is. ``no_zone``: the statement bounds nothing on this edge (a
+#: diameter the fit reads, a basic, a datum label) -- neither a zone nor a gap.
+RESULT_STATUSES = ("zone", "gap", "no_zone")
+
+#: Why a result is a gap. One word each, so a study's gaps can be counted by
+#: reason; the result's ``detail`` says the particulars.
+GAP_REASONS = (
+    "no_value",          # the edge carries no band and no fit
+    "no_callout_text",   # the citation quotes no callout to read a kind from
+    "unread_callout",    # the reader could not read the text
+    "no_rule",           # the table has no row for what the edge says
+    "class_mismatch",    # the row needs a class of feature this one is not
+    "no_frame",          # the feature has no frame
+    "no_footprint",      # a face's footprint is not measured
+    "no_length",         # an axis's length is not measured
+    "no_diameter",       # a fit's end has no cited diameter
+    "no_pin",            # a fit's ends do not read as a pin and a hole
+    "no_engagement",     # the two cylinders' measured spans do not overlap
+    "no_play",           # a ball joint's radial play is not cited
+    "no_pattern_radius", # a pattern's radius is not measured
+    "no_ring_span",      # a slide's two rings are not measured apart
+)
+
+#: The marks in a node id that say it is the pin of a fit, and the hole. A pin
+#: mark wins: ``shank_at_link_bore`` is a shank.
+PIN_MARKS = ("_od", "shank", "boss")
+HOLE_MARKS = ("bore", "holes")
+
+#: The rows whose zone a compound joint reduces; a joint is flagged as
+#: unrecognised only on these (a press fit holds its freedoms whatever else is there).
+REDUCIBLE_RULES = ("seat", "pin_in_bore", "fastener_pattern")
+
+#: How far a ± statement's own half-width may sit from its edge's authored band
+#: before the result says the two differ.
+BAND_AGREEMENT = 1e-9
+
+#: What each fit word is held by: the rule row a gap edge's ``interface`` reads.
+#: ``revolute`` and ``thread`` have no row: a journal turns, a thread is not a
+#: zone this table sizes.
+FIT_RULES: Dict[str, str] = {
+    "planar": "seat",
+    "pin_in_bore": "pin_in_bore",
+    "clearance": "pin_in_bore",
+    "transition_fit": "pin_in_bore",
+    "press_fit": "press_fit",
+    "spherical": "spherical",
+    "fastener_pattern": "fastener_pattern",
+    "cylindrical_slide": "cylindrical_slide",
+}
+
+# ---------------------------------------------------------------------------
+# The rule table
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Rule:
+    """One row of the table: what the edge is, what it bounds, the zone, how its
+    size is read and what it needs from the feature's frame."""
+
+    id: str
+    edge_is: str
+    bounds: str
+    zone: str
+    size: str
+    needs: str
+
+    def __post_init__(self) -> None:
+        if self.zone not in fd.ZONE_KINDS:
+            raise ValueError(f"rule {self.id!r}: zone {self.zone!r} has no closed form; "
+                             f"expected one of {fd.ZONE_KINDS}")
+
+
+#: **The definition** of what an edge's statement means as a zone. Paired, id
+#: and zone, row for row, against ``docs/DAG_TOPOLOGY.md``, "A callout is a zone".
+RULES: Tuple[Rule, ...] = (
+    Rule("plus_minus", "a ± dimension from one face to another on one part",
+         "the far face, from the near one", "slab", "the band's half-width",
+         "the far face's footprint"),
+    Rule("general_profile", "a general profile note standing in for a ±",
+         "the far face, from the near one", "slab", "half the note's width",
+         "the far face's footprint"),
+    Rule("position", "a position callout on a bore or a boss",
+         "its axis, from the datum frame", "axis_tube", "the callout's diameter",
+         "the feature's length"),
+    Rule("face_orientation", "perpendicularity or parallelism of a face",
+         "the face's tilts", "orientation", "the callout's width", "the face's footprint"),
+    Rule("axis_orientation", "perpendicularity or parallelism of an axis; the lower "
+         "segment of a composite position",
+         "the axis's tilts", "axis_orientation", "the callout's diameter",
+         "the feature's length"),
+    Rule("flatness", "flatness of a seat", "the face, along its normal", "band",
+         "half the callout", "nothing (it does not tilt)"),
+    Rule("link_length", "a centre-to-centre length of a link", "the length",
+         "band", "the band's half-width", "the two centres"),
+    Rule("seat", "a seat (planar, or a shared mating surface)",
+         "nothing: it holds the normal shift and both tilts", "none", "-", "-"),
+    Rule("pin_in_bore", "pin_in_bore, clearance or transition_fit",
+         "the pin's axis in the bore", "axis_tube",
+         "the largest diametral clearance, bore max less pin min, zero if negative",
+         "the engaged length"),
+    Rule("press_fit", "press_fit", "nothing", "none", "-", "-"),
+    Rule("spherical", "spherical", "the ball's centre in its race", "ball",
+         "the bearing's radial play from its sheet, else a gap", "nothing"),
+    Rule("fastener_pattern", "fastener_pattern",
+         "the part's turn about the pattern's axis", "turn",
+         "half the largest diametral clearance over the pattern's radius",
+         "the pattern's radius"),
+    Rule("cylindrical_slide", "cylindrical_slide (the plate on its two guide rings)",
+         "the slide's axis", "axis_tube", "the largest diametral clearance",
+         "the span of the two rings"),
+)
+
+RULE_IDS = tuple(rule.id for rule in RULES)
+
+
+def rule(rule_id: str) -> Rule:
+    """The row named ``rule_id``."""
+    for row in RULES:
+        if row.id == rule_id:
+            return row
+    raise KeyError(f"no rule {rule_id!r}; expected one of {RULE_IDS}")
+
+
+# ---------------------------------------------------------------------------
+# The callout reader
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Statement:
+    """One thing a callout states.
+
+    ``value`` is the number the statement is sized by: a geometric
+    characteristic's zone width, a general note's width, a basic's nominal, a
+    size's or a ``±``'s nominal. ``plus`` and ``minus`` are a band's two sides,
+    both positive magnitudes (``+0.015/0.000`` is ``0.015`` and ``0.0``).
+    ``diametral``: the zone is a diameter (``Ø``). ``segment`` is ``lower`` for
+    the lower segment of a composite frame (``over Ø0.1 A``).
+    """
+
+    kind: str
+    text: str
+    value: Optional[float] = None
+    plus: Optional[float] = None
+    minus: Optional[float] = None
+    diametral: bool = False
+    modifier: Optional[str] = None
+    datums: Tuple[str, ...] = ()
+    count: Optional[int] = None
+    segment: Optional[str] = None
+    note_number: Optional[int] = None
+    from_datum: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if self.kind not in CALLOUT_KINDS:
+            raise ValueError(f"statement kind {self.kind!r}; expected one of {CALLOUT_KINDS}")
+
+    def as_dict(self) -> Dict[str, Any]:
+        out = {"kind": self.kind, "text": self.text}
+        for name in ("value", "plus", "minus", "modifier", "count", "segment",
+                     "note_number", "from_datum"):
+            if getattr(self, name) is not None:
+                out[name] = getattr(self, name)
+        if self.diametral:
+            out["diametral"] = True
+        if self.datums:
+            out["datums"] = list(self.datums)
+        return out
+
+
+@dataclass(frozen=True)
+class Reading:
+    """What :func:`read_callout` made of a text: its statements, and what it
+    could not read (``unread``, the leftover quoted), if anything."""
+
+    text: Optional[str]
+    statements: Tuple[Statement, ...]
+    unread: Optional[str] = None
+    source: str = "text"
+
+    @property
+    def read(self) -> bool:
+        return self.unread is None and bool(self.statements)
+
+
+_NUM = r"(?:\d+\.\d*|\.\d+|\d+)"
+_SYM = "[" + "".join(GDT_SYMBOLS) + "]"
+_MOD = "[" + "".join(MODIFIERS) + "]"
+_DATUMS = r"(?P<datums>(?:\s+[A-Z](?![A-Za-z]))*)"
+
+#: The patterns the reader knows, tried in this order; each match is masked
+#: before the next pattern runs, so an earlier, more specific one wins.
+CALLOUT_PATTERNS: Tuple[Tuple[str, str], ...] = (
+    ("inch_mm", rf"{_NUM}\s*in\s*/\s*(?P<nom>{_NUM})\s*mm,\s*\+{_NUM}\s*/\s*-{_NUM}\s*in\s*"
+                rf"\(\+(?P<plus>{_NUM})\s*/\s*-(?P<minus>{_NUM})\s*mm\)"),
+    ("general_block", rf"(?P<nom>{_NUM})\s*\(no tolerance printed\);\s*sheet\s*\d+\s*"
+                      rf"general-tolerance block\s*X\.XX\s*=\s*±\s*(?P<pm>{_NUM})"),
+    ("general_note", rf"(?P<note>\d+)\.\s*(?P<sym>[⌓⌒])\s*(?P<val>{_NUM})\s*"
+                     rf"UNLESS OTHERWISE SPECIFIED\.?"),
+    ("composite", rf"over\s+(?P<dia>Ø)?\s*(?P<val>{_NUM})(?:\s*(?P<mod>{_MOD}))?{_DATUMS}"),
+    ("frame", rf"(?P<sym>{_SYM})\s*(?P<dia>Ø)?\s*(?P<val>{_NUM})(?:\s*(?P<mod>{_MOD}))?{_DATUMS}"),
+    ("size", rf"(?:(?P<count>\d+)X\s+)?Ø\s*(?P<nom>{_NUM})\s*(?:±\s*(?P<pm>{_NUM})|"
+             rf"\+(?P<plus>{_NUM})\s*/\s*-?(?P<minus>{_NUM}))"),
+    ("basic", rf"(?P<nom>{_NUM})\s*(?:\(basic(?:,\s*boxed)?\)|basic)"
+              rf"(?:\s+from\s+datum\s+(?P<from>[A-Z])(?![A-Za-z]))?"),
+    ("plus_minus", rf"(?:(?P<count>\d+)X\s+)?(?P<nom>{_NUM})\s*±\s*(?P<pm>{_NUM})"),
+    ("datum", r"datum\s+(?P<letter>[A-Z])(?![A-Za-z])"),
+)
+
+#: Words that join statements and say nothing a zone reads: a count with
+#: ``INDIVIDUALLY``, ``(CF)`` (a continuous feature), and the joining words.
+FILLER = re.compile(r"\b(?:with|over|on|INDIVIDUALLY|\d+X)\b|\(CF\)|[,;.]")
+
+
+def _f(text: Optional[str]) -> Optional[float]:
+    return None if text is None else float(text)
+
+
+def _statement(name: str, m: "re.Match[str]", previous: Optional[Statement]) -> Statement:
+    g = m.groupdict()
+    text = m.group(0).strip()
+    count = int(g["count"]) if g.get("count") else None
+    if name in ("inch_mm",):
+        return Statement("plus_minus", text, value=_f(g["nom"]), plus=_f(g["plus"]),
+                         minus=_f(g["minus"]))
+    if name == "general_block":
+        pm = _f(g["pm"])
+        return Statement("plus_minus", text, value=_f(g["nom"]), plus=pm, minus=pm)
+    if name == "general_note":
+        return Statement("general_profile", text, value=_f(g["val"]),
+                         note_number=int(g["note"]))
+    datums = tuple(g.get("datums", "").split()) if g.get("datums") else ()
+    modifier = MODIFIERS.get(g["mod"]) if g.get("mod") else None
+    if name == "composite":
+        kind = previous.kind if previous is not None and previous.kind in GDT_SYMBOLS.values() \
+            else "position"
+        return Statement(kind, text, value=_f(g["val"]), diametral=bool(g["dia"]),
+                         modifier=modifier, datums=datums, segment="lower")
+    if name == "frame":
+        return Statement(GDT_SYMBOLS[g["sym"]], text, value=_f(g["val"]),
+                         diametral=bool(g["dia"]), modifier=modifier, datums=datums)
+    if name == "size":
+        if g.get("pm"):
+            plus = minus = _f(g["pm"])
+        else:
+            plus, minus = _f(g["plus"]), _f(g["minus"])
+        return Statement("size", text, value=_f(g["nom"]), plus=plus, minus=minus,
+                         diametral=True, count=count)
+    if name == "basic":
+        return Statement("basic", text, value=_f(g["nom"]), from_datum=g.get("from"))
+    if name == "plus_minus":
+        pm = _f(g["pm"])
+        return Statement("plus_minus", text, value=_f(g["nom"]), plus=pm, minus=pm,
+                         count=count)
+    return Statement("datum", text, datums=(g["letter"],))
+
+
+def read_callout(text: Optional[str], note_number: Optional[int] = None) -> Reading:
+    """Every statement ``text`` makes, in reading order, or what it could not read.
+
+    ``note_number`` is the citation's own field (``source_ref.note_number``):
+    where it is set the kind is a general profile note whatever the text says,
+    and the text is read only for the note's width.
+    """
+    if text is None or not text.strip():
+        return Reading(text, (), unread="the citation quotes no callout")
+    work = text.replace("+/-", "±")
+    found: List[Tuple[int, str, "re.Match[str]"]] = []
+    masked = work
+    for name, pattern in CALLOUT_PATTERNS:
+        for m in re.finditer(pattern, masked):
+            found.append((m.start(), name, m))
+        masked = re.sub(pattern, lambda m: " " * len(m.group(0)), masked)
+    found.sort(key=lambda item: item[0])
+    statements: List[Statement] = []
+    for _, name, m in found:
+        statements.append(_statement(name, m, statements[-1] if statements else None))
+    leftover = " ".join(FILLER.sub(" ", masked).split())
+    source = "text"
+    if note_number is not None:
+        source = "field"
+        widths = [s for s in statements if s.kind == "general_profile"]
+        statements = [Statement("general_profile", text.strip(),
+                                value=widths[0].value if widths else None,
+                                note_number=note_number)]
+        if widths:
+            leftover = ""
+    if leftover:
+        return Reading(text, tuple(statements), unread=leftover, source=source)
+    if not statements:
+        return Reading(text, (), unread=text.strip(), source=source)
+    return Reading(text, tuple(statements), source=source)
+
+
+# ---------------------------------------------------------------------------
+# The compound joint
+# ---------------------------------------------------------------------------
+
+#: A joint member's role: what one interface between two parts is to the joint.
+#: ``other`` is any interface that is none of the three.
+JOINT_ROLES = ("seat", "pilot", "pattern", "other")
+
+#: The interface word -> its role. A shared node that states no word is a seat.
+ROLE_OF_INTERFACE: Dict[Optional[str], str] = {
+    None: "seat",
+    "planar": "seat",
+    "pin_in_bore": "pilot",
+    "transition_fit": "pilot",
+    "fastener_pattern": "pattern",
+}
+
+#: The joints this module recognises, as the set of roles present, and the
+#: freedoms each member's zone keeps (in its own frame: the seat's normal, the
+#: pilot's axis and the pattern's axis are one direction). Anything else is
+#: returned unreduced and flagged.
+JOINT_SHAPES: Dict[frozenset, Dict[str, Tuple[str, ...]]] = {
+    frozenset({"seat", "pilot", "pattern"}): {
+        "seat": ("shift_n", "tilt_1", "tilt_2"),
+        "pilot": ("shift_1", "shift_2"),
+        "pattern": ("turn_n",),
+    },
+    frozenset({"seat", "pilot"}): {
+        "seat": ("shift_n", "tilt_1", "tilt_2"),
+        "pilot": ("shift_1", "shift_2"),
+    },
+    frozenset({"seat", "pattern"}): {
+        "seat": ("shift_n", "tilt_1", "tilt_2"),
+        "pattern": ("shift_1", "shift_2", "turn_n"),
+    },
+}
+
+
+@dataclass(frozen=True)
+class Joint:
+    """How two parts meet: each interface between them and its role, and what
+    :func:`reduce_joint` made of the set."""
+
+    parts: Tuple[str, str]
+    members: Tuple[Tuple[str, str], ...]      # (role, the node or edge id)
+    keeps: Optional[Dict[str, Tuple[str, ...]]]
+    free: Tuple[str, ...] = ()
+
+    @property
+    def roles(self) -> frozenset:
+        return frozenset(role for role, _ in self.members)
+
+    @property
+    def compound(self) -> bool:
+        return len(self.members) > 1
+
+    @property
+    def recognised(self) -> bool:
+        return self.keeps is not None
+
+
+def reduce_joint(roles: Iterable[str]) -> Tuple[Optional[Dict[str, Tuple[str, ...]]], Tuple[str, ...]]:
+    """The freedoms each member of a joint keeps, and those nothing holds.
+
+    ``roles`` is the set of interfaces between two parts by role
+    (:data:`JOINT_ROLES`). A shape in :data:`JOINT_SHAPES` returns each role's
+    freedoms; any other set returns ``None`` -- unreduced -- and the caller
+    flags the joint.
+    """
+    roles = frozenset(roles)
+    stray = sorted(roles - set(JOINT_ROLES))
+    if stray:
+        raise ValueError(f"unknown joint role {stray}; expected among {JOINT_ROLES}")
+    keeps = JOINT_SHAPES.get(roles)
+    if keeps is None:
+        return None, ()
+    held = {f for freedoms in keeps.values() for f in freedoms}
+    free = tuple(f for f in fd.FREEDOM_LABELS if f not in held)
+    return dict(keeps), free
+
+
+def joint_between(topology: Topology, part_a: str, part_b: str) -> Joint:
+    """Every interface between ``part_a`` and ``part_b`` in ``topology``: a node
+    the two share, and a gap edge from a node of one to a node of the other."""
+    pair = frozenset((part_a, part_b))
+    members: List[Tuple[str, str]] = []
+    for node in topology.nodes:
+        if frozenset(node.parts) == pair:
+            members.append((ROLE_OF_INTERFACE.get(node.interface, "other"), node.id))
+    for edge in topology.edges:
+        if edge.kind != "gap":
+            continue
+        ends = (topology.node(edge.from_node).parts, topology.node(edge.to_node).parts)
+        if len(ends[0]) == 1 and len(ends[1]) == 1 and frozenset((ends[0][0], ends[1][0])) == pair:
+            members.append((ROLE_OF_INTERFACE.get(edge.interface, "other"), edge.id))
+    keeps, free = reduce_joint(role for role, _ in members) if len(members) > 1 else (None, ())
+    return Joint((part_a, part_b), tuple(members), keeps, free)
+
+
+# ---------------------------------------------------------------------------
+# The model, and the frames projection's records
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Model:
+    """Every topology by id, and each one's raw nodes and edges: a node's
+    ``size`` (a fit end's cited diameter) and every citation are read off the
+    document as written, since the loader keeps neither."""
+
+    topologies: Dict[str, Topology]
+    raw_nodes: Dict[str, Dict[str, Dict[str, Any]]]
+    raw_edges: Dict[str, Dict[str, Dict[str, Any]]]
+
+    def token(self, topology_id: str, part: str, node: str) -> str:
+        """The feature's key as the frames projection spells it:
+        ``<topology>:<part>@<node>``, under the model the feature is keyed to."""
+        model, key_part = feature_identity_key(self.topologies[topology_id], part, node,
+                                               self.topologies)
+        return f"{model}:{key_part}@{node}"
+
+    def raw_node(self, topology_id: str, node_id: str) -> Dict[str, Any]:
+        topology = self.topologies[topology_id]
+        node = self.raw_nodes[topology_id].get(node_id)
+        if node is None and topology.ids_from:
+            node = self.raw_nodes.get(topology.ids_from, {}).get(node_id)
+        return node or {}
+
+
+def load_model(topologies_dir: str | Path) -> Model:
+    """Every ``topology_*.json`` under ``topologies_dir``, loaded and raw."""
+    topologies: Dict[str, Topology] = {}
+    raw_nodes: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    raw_edges: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for path in sorted(Path(topologies_dir).glob("topology_*.json")):
+        topology = load_topology(path)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        topologies[topology.id] = topology
+        raw_nodes[topology.id] = {n["id"]: n for n in data.get("nodes", [])}
+        raw_edges[topology.id] = {e["id"]: e for e in data.get("edges", [])}
+    return Model(topologies, raw_nodes, raw_edges)
+
+
+def index_frames(projection: Mapping[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """The frames projection's records by feature token: the first record per
+    token (one occurrence; the zone is the same at every occurrence, its frame
+    is not, so a caller wanting another occurrence passes that record)."""
+    out: Dict[str, Dict[str, Any]] = {}
+    for record in projection.get("frames", []):
+        out.setdefault(record["token"], record)
+    return out
+
+
+def study_edges(model: Model, study_path: str | Path,
+                chains_dir: Optional[str | Path] = None) -> List[Tuple[str, str]]:
+    """``(topology id, edge id)`` of every edge a kinematic study names: its
+    contributors', and the chain of every chain study a contributor's
+    ``study_ref`` or a stop's ``axial_stack`` refers to, walked by
+    :func:`~tolerance_stack.topology.traverse`. A declared gap ref adds nothing.
+    """
+    study_path = Path(study_path)
+    data = json.loads(study_path.read_text(encoding="utf-8"))
+    named: List[Tuple[str, str]] = []
+    refs: List[Dict[str, Any]] = []
+    for contributor in data.get("contributors") or []:
+        if "study_ref" in contributor:
+            refs.append(contributor)
+        else:
+            named.append((data["topology"], contributor["edge"]))
+    for stop in data.get("stops") or []:
+        refs.extend(stop.get("axial_stack") or [])
+    chains: Dict[str, Path] = {}
+    for path in sorted(Path(chains_dir or study_path.parent).glob("study_*.json")):
+        chains[json.loads(path.read_text(encoding="utf-8")).get("id")] = path
+    seen = set()
+    for raw in refs:
+        ref = raw["study_ref"]
+        if raw.get("gap") or ref["study_id"] in seen:
+            continue
+        seen.add(ref["study_id"])
+        chain = traverse(model.topologies[ref["topology"]], load_study(chains[ref["study_id"]]))
+        named.extend((ref["topology"], c.edge.id) for c in chain)
+    return named
+
+
+# ---------------------------------------------------------------------------
+# The result
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class EdgeZone:
+    """One statement of one edge, as a zone, a gap or nothing on this edge.
+
+    ``feature`` is the bounded feature's token, ``frame`` the
+    :class:`~tolerance_stack.feature_dof.Frame` the zone is written in.
+    ``held_from`` says what the zone is relative to: a node (``{"node": id}``),
+    a datum frame (``{"datums": [...]}``) or the other end of a fit.
+    ``citation`` is every ``source_ref`` the size was read from, as the
+    document writes it. ``size`` and ``needed`` say, in words with the
+    numbers, how the size was read and what the frame supplied.
+    """
+
+    topology_id: str
+    edge: str
+    status: str
+    rule: Optional[str] = None
+    statement: Optional[Statement] = None
+    feature: Optional[str] = None
+    feature_class: Optional[str] = None
+    zone: Optional[fd.Zone] = None
+    frame: Optional[fd.Frame] = None
+    held_from: Dict[str, Any] = field(default_factory=dict)
+    size: str = ""
+    needed: str = ""
+    citation: Tuple[Dict[str, Any], ...] = ()
+    confidence: Optional[str] = None
+    modifier: Optional[str] = None
+    reason: Optional[str] = None
+    detail: str = ""
+    notes: Tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.status not in RESULT_STATUSES:
+            raise ValueError(f"status {self.status!r}; expected one of {RESULT_STATUSES}")
+        if (self.status == "gap") != (self.reason is not None):
+            raise ValueError("a gap, and only a gap, carries a reason")
+        if self.reason is not None and self.reason not in GAP_REASONS:
+            raise ValueError(f"gap reason {self.reason!r}; expected one of {GAP_REASONS}")
+        if (self.status == "zone") != (self.zone is not None and self.frame is not None):
+            raise ValueError("a zone, and only a zone, carries a zone and its frame")
+
+    def as_dict(self) -> Dict[str, Any]:
+        out: Dict[str, Any] = {"topology_id": self.topology_id, "edge": self.edge,
+                               "status": self.status, "rule": self.rule,
+                               "feature": self.feature, "feature_class": self.feature_class}
+        if self.statement is not None:
+            out["statement"] = self.statement.as_dict()
+        if self.zone is not None:
+            out["zone"] = {"kind": self.zone.kind, "freedoms": list(self.zone.freedoms),
+                           **zone_size(self.zone)}
+        if self.frame is not None:
+            out["frame"] = {"origin": list(self.frame.origin),
+                            "direction": list(self.frame.direction),
+                            "first": list(self.frame.first), "second": list(self.frame.second)}
+        for name in ("held_from", "size", "needed", "confidence", "modifier", "reason",
+                     "detail"):
+            value = getattr(self, name)
+            if value:
+                out[name] = value
+        out["citation"] = list(self.citation)
+        out["notes"] = list(self.notes)
+        return out
+
+
+def zone_size(zone: fd.Zone) -> Dict[str, Any]:
+    """A zone's own parameters, by name, for printing."""
+    out: Dict[str, Any] = {}
+    for name in ("tolerance", "width", "diameter", "length", "radius", "half_width",
+                 "half_angle"):
+        if hasattr(zone, name):
+            out[name] = getattr(zone, name)
+    footprint = getattr(zone, "footprint", None)
+    if footprint is not None:
+        out["footprint"] = {"shape": footprint.shape, "half_1": footprint.half_1,
+                            "half_2": footprint.half_2}
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Reading a feature's frame off its record
+# ---------------------------------------------------------------------------
+
+
+def _frame(record: Optional[Mapping[str, Any]]) -> Optional[fd.Frame]:
+    """The record's frame; a sphere's centre has no direction, so its frame is
+    the base axes at the centre (its three shifts are the same in any triad)."""
+    if not record or record.get("origin") is None:
+        return None
+    if record.get("direction") is None:
+        if record.get("class") != "sphere":
+            return None
+        return fd.Frame(record["origin"], (0.0, 0.0, 1.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+    toward = (record.get("in_plane") or [None])[0] or _across(record["direction"])
+    return fd.Frame.from_directions(record["origin"], record["direction"], toward)
+
+
+def _across(direction: Sequence[float]) -> Tuple[float, float, float]:
+    """A base axis well away from ``direction``, to complete a triad from."""
+    n = math.sqrt(math.fsum(c * c for c in direction))
+    return (1.0, 0.0, 0.0) if abs(direction[0]) < 0.9 * n else (0.0, 1.0, 0.0)
+
+
+def _why_no_frame(record: Optional[Mapping[str, Any]]) -> str:
+    if not record:
+        return "the frames projection has no record of it"
+    return record.get("note") or record.get("reason") or f"its frame's source is {record.get('source')!r}"
+
+
+def _footprint(record: Mapping[str, Any]) -> Tuple[Optional[fd.Footprint], str, Tuple[str, ...]]:
+    size = record.get("size") or {}
+    if size.get("round") and size.get("outer_radius"):
+        r = size["outer_radius"]
+        return fd.Footprint.round(r), f"a round footprint, outer radius {r:.4g}", ()
+    halves = size.get("half_extents")
+    if halves and len(halves) == 2:
+        footprint = fd.Footprint.rectangle(halves[0], halves[1])
+        return (footprint, f"a rectangle {halves[0]:.4g} x {halves[1]:.4g} (half-extents)",
+                ("the footprint is the face's bounding rectangle, not its corners: a face that "
+                 "does not fill it tilts further than this zone says",))
+    return None, record.get("size_absent") or "no footprint measured", ()
+
+
+def _length(record: Mapping[str, Any]) -> Tuple[Optional[float], str]:
+    size = record.get("size") or {}
+    length = size.get("length")
+    if length and length > 0:
+        return float(length), f"its length {length:.4g}"
+    return None, record.get("size_absent") or "no length measured"
+
+
+def _span(record: Mapping[str, Any], origin: Sequence[float],
+          direction: Sequence[float]) -> Optional[Tuple[float, float]]:
+    ends = (record.get("size") or {}).get("ends")
+    if not ends or len(ends) != 2:
+        return None
+    s = sorted(math.fsum((p[i] - origin[i]) * direction[i] for i in range(3)) for p in ends)
+    return s[0], s[1]
+
+
+# ---------------------------------------------------------------------------
+# The one function
+# ---------------------------------------------------------------------------
+
+
+def _confidence(refs: Sequence[Mapping[str, Any]], derived: bool = False) -> Optional[str]:
+    words = [r.get("confidence") for r in refs if r]
+    if not words or any(w not in CONFIDENCES for w in words):
+        return None
+    weakest = max(words, key=CONFIDENCES.index)
+    if derived and weakest == "traced":
+        return "inferred"
+    return weakest
+
+
+def _raw_dimension(model: Model, topology_id: str, edge_id: str) -> Dict[str, Any]:
+    return (model.raw_edges[topology_id].get(edge_id) or {}).get("dimension") or {}
+
+
+def edge_zones(model: Model, topology_id: str, edge_id: str,
+               records: Mapping[str, Mapping[str, Any]]) -> List[EdgeZone]:
+    """The zone, or zones, an edge is -- or a gap and its reason.
+
+    ``records`` maps a feature token (:meth:`Model.token`) to its frames
+    projection record (:func:`index_frames`). One result per statement for a
+    structural edge; one for a fit.
+    """
+    topology = model.topologies[topology_id]
+    edge = topology.edge(edge_id)
+    base = {"topology_id": topology_id, "edge": edge_id}
+    if edge.kind == "gap":
+        return [_fit(model, topology, edge, records, base)]
+    return _structural(model, topology, edge, records, base)
+
+
+def _ends(model: Model, topology: Topology, edge: Edge) -> Tuple[str, str]:
+    near = model.token(topology.id, *end_feature(topology, edge, "from"))
+    far = model.token(topology.id, *end_feature(topology, edge, "to"))
+    return near, far
+
+
+def _structural(model: Model, topology: Topology, edge: Edge,
+                records: Mapping[str, Mapping[str, Any]], base: Dict[str, Any]) -> List[EdgeZone]:
+    dimension: Optional[Dimension] = edge.dimension
+    raw = _raw_dimension(model, topology.id, edge.id)
+    ref = dict(raw.get("source_ref") or {})
+    near, far = _ends(model, topology, edge)
+    if dimension is None:
+        return [EdgeZone(**base, status="gap", reason="no_value", feature=far,
+                         detail="the edge carries no band")]
+    citation = (ref,) if ref else ()
+    common = dict(base, citation=citation, confidence=_confidence(citation))
+    if _is_link_length(topology, edge):
+        return [_link_length(dimension, records, near, far, common)]
+    reading = read_callout(ref.get("callout"), ref.get("note_number"))
+    if not reading.statements:
+        reason = "no_callout_text" if ref.get("callout") is None else "unread_callout"
+        return [EdgeZone(**common, status="gap", reason=reason, feature=far,
+                         detail=reading.unread or "")]
+    results = [_statement_zone(model, s, dimension, records, near, far, common)
+               for s in reading.statements]
+    if reading.unread:
+        results.append(EdgeZone(**common, status="gap", reason="unread_callout", feature=far,
+                                detail=f"the reader could not read {reading.unread!r}"))
+    return _flag_shared_features(results)
+
+
+def _flag_shared_features(results: List[EdgeZone]) -> List[EdgeZone]:
+    zones = [r for r in results if r.status == "zone"]
+    out = []
+    for r in results:
+        others = [o for o in zones if o is not r and o.feature == r.feature]
+        if r.status == "zone" and others:
+            names = ", ".join(f"{o.zone.kind} ({o.statement.text})" for o in others)
+            r = replace(r, notes=r.notes + (
+                f"intersects {names} on the same feature: the two bound one deviation, "
+                f"so they are not added",))
+        out.append(r)
+    return out
+
+
+def _is_link_length(topology: Topology, edge: Edge) -> bool:
+    """A dimension inside a ``link`` body between two of its joint nodes."""
+    body_id = topology.edge_body(edge)
+    if body_id is None or topology.body(body_id).kind != "link":
+        return False
+    joints = topology.joint_nodes(body_id)
+    return edge.from_node in joints and edge.to_node in joints
+
+
+def _link_length(dimension: Dimension, records: Mapping[str, Mapping[str, Any]],
+                 near: str, far: str, common: Dict[str, Any]) -> EdgeZone:
+    half = dimension.half_range
+    size = f"the band's half-width {half:.4g}"
+    a, b = records.get(near) or {}, records.get(far) or {}
+    out = dict(common, rule="link_length", feature=far, feature_class="sphere",
+               held_from={"node": near}, size=size)
+    if a.get("origin") is None or b.get("origin") is None:
+        missing = near if a.get("origin") is None else far
+        return EdgeZone(**out, status="gap", reason="no_frame",
+                        detail=f"{missing}: {_why_no_frame(records.get(missing))}")
+    line = tuple(b["origin"][i] - a["origin"][i] for i in range(3))
+    frame = fd.Frame.from_directions(b["origin"], line, _across(line))
+    if half <= 0:
+        return EdgeZone(**out, status="gap", reason="no_value", detail="the band has no width")
+    return EdgeZone(**out, status="zone", zone=fd.Band(half, "shift_n"), frame=frame,
+                    needed="the line between the two centres (shift_n is along it)")
+
+
+def _statement_zone(model: Model, s: Statement, dimension: Dimension,
+                    records: Mapping[str, Mapping[str, Any]], near: str, far: str,
+                    common: Dict[str, Any]) -> EdgeZone:
+    record = records.get(far) or {}
+    cls = record.get("class")
+    out = dict(common, statement=s, feature=far, feature_class=cls, modifier=s.modifier)
+    if s.kind == "size":
+        return EdgeZone(**out, status="no_zone",
+                        detail="a diameter's band: the fit at this feature reads it")
+    if s.kind in ("basic", "datum"):
+        return EdgeZone(**out, status="no_zone",
+                        detail="a basic is the nominal a zone is about" if s.kind == "basic"
+                        else "names the feature a datum")
+    if s.kind in ("plus_minus", "general_profile"):
+        row = "general_profile" if s.kind == "general_profile" else "plus_minus"
+        if s.kind == "general_profile":
+            if s.value is None:
+                return EdgeZone(**out, rule=row, status="gap", reason="unread_callout",
+                                detail="the general note's width is not in the text")
+            half = s.value / 2.0
+            size = f"half the note's width {s.value:.4g}: {half:.4g}"
+        else:
+            half = (s.plus + s.minus) / 2.0
+            size = f"the band's half-width {half:.4g}"
+            authored = dimension.half_range
+            lopsided = (f"the band (+{s.plus:g}/-{s.minus:g}) is not symmetric about its "
+                        f"nominal: the slab is about the band's middle"
+                        if s.plus != s.minus else None)
+            elsewhere = (f"the edge's own band is +/-{authored:.4g}, read from another "
+                         f"statement of the callout; this one is +/-{half:.4g}"
+                         if abs(authored - half) > BAND_AGREEMENT else None)
+            out = dict(out, notes=tuple(n for n in (lopsided, elsewhere) if n))
+        near_cls = (records.get(near) or {}).get("class")
+        if near_cls is not None and near_cls != "plane":
+            return EdgeZone(**out, rule=row, size=size, status="gap", reason="class_mismatch",
+                            detail=f"the {row} row runs from one face to another; this edge "
+                                   f"runs from a {near_cls}, so the band is a size of a "
+                                   f"feature the edge does not span")
+        return _slab(row, half, size, record, cls, dict(out, held_from={"node": near}))
+    if s.kind == "position":
+        if s.segment == "lower":
+            return _axis_orientation(s, record, cls, dict(out, held_from={"datums": list(s.datums)}),
+                                     note="the lower segment of a composite frame, read as "
+                                          "orienting the axis to its datum and placing nothing")
+        return _position(s, record, cls, dict(out, held_from={"datums": list(s.datums)}))
+    if s.kind in ORIENTATION_KINDS:
+        held = dict(out, held_from={"datums": list(s.datums)})
+        if cls == "cylinder":
+            return _axis_orientation(s, record, cls, held)
+        return _face_orientation(s, record, cls, held)
+    if s.kind == "flatness":
+        return _flatness(s, record, cls, dict(out, held_from={"node": near}))
+    return EdgeZone(**out, status="gap", reason="no_rule",
+                    detail=f"the table has no row for a {s.kind} callout")
+
+
+def _slab(row: str, half: float, size: str, record: Mapping[str, Any], cls: Optional[str],
+          out: Dict[str, Any]) -> EdgeZone:
+    out = dict(out, rule=row, size=size)
+    if cls is not None and cls != "plane":
+        return EdgeZone(**out, status="gap", reason="class_mismatch",
+                        detail=f"the far feature is a {cls}; the {row} row bounds a face")
+    frame = _frame(record)
+    if frame is None:
+        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+    footprint, said, notes = _footprint(record)
+    if footprint is None:
+        return EdgeZone(**out, status="gap", reason="no_footprint", detail=said)
+    if half <= 0:
+        return EdgeZone(**out, status="gap", reason="no_value", detail="the band has no width")
+    notes = out.pop("notes", ()) + notes
+    return EdgeZone(**out, status="zone", zone=fd.Slab(half, footprint), frame=frame,
+                    needed=said, notes=notes)
+
+
+def _position(s: Statement, record: Mapping[str, Any], cls: Optional[str],
+              out: Dict[str, Any]) -> EdgeZone:
+    out = dict(out, rule="position")
+    if s.value is None:
+        return EdgeZone(**out, status="gap", reason="unread_callout", detail="no zone width")
+    out["size"] = f"the callout's diameter {s.value:.4g}"
+    if not s.diametral:
+        return EdgeZone(**out, status="gap", reason="no_rule",
+                        detail="a position with no Ø bounds a centre plane; the table has no row for it")
+    if s.modifier:
+        out["notes"] = (f"{s.modifier.upper()} modifier: the zone at its stated size, no bonus "
+                        f"(scope row O2)",)
+    if cls != "cylinder":
+        return EdgeZone(**out, status="gap", reason="class_mismatch",
+                        detail=f"the feature is a {cls}; the position row bounds an axis")
+    return _axis_zone(fd.AxisTube, s.value, record, out)
+
+
+def _axis_orientation(s: Statement, record: Mapping[str, Any], cls: Optional[str],
+                      out: Dict[str, Any], note: Optional[str] = None) -> EdgeZone:
+    out = dict(out, rule="axis_orientation")
+    if note:
+        out["notes"] = out.get("notes", ()) + (note,)
+    if s.value is None:
+        return EdgeZone(**out, status="gap", reason="unread_callout", detail="no zone width")
+    out["size"] = f"the callout's diameter {s.value:.4g}"
+    if not s.diametral:
+        return EdgeZone(**out, status="gap", reason="no_rule",
+                        detail="an axis held between two planes has no closed form here")
+    if cls != "cylinder":
+        return EdgeZone(**out, status="gap", reason="class_mismatch",
+                        detail=f"the feature is a {cls}; the row bounds an axis")
+    return _axis_zone(fd.AxisOrientation, s.value, record, out)
+
+
+def _axis_zone(kind: type, diameter: float, record: Mapping[str, Any],
+               out: Dict[str, Any]) -> EdgeZone:
+    frame = _frame(record)
+    if frame is None:
+        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+    length, said = _length(record)
+    if length is None:
+        return EdgeZone(**out, status="gap", reason="no_length", detail=said)
+    return EdgeZone(**out, status="zone", zone=kind(diameter, length), frame=frame, needed=said)
+
+
+def _face_orientation(s: Statement, record: Mapping[str, Any], cls: Optional[str],
+                      out: Dict[str, Any]) -> EdgeZone:
+    out = dict(out, rule="face_orientation")
+    if s.value is None:
+        return EdgeZone(**out, status="gap", reason="unread_callout", detail="no zone width")
+    out["size"] = f"the callout's width {s.value:.4g}"
+    if cls != "plane":
+        return EdgeZone(**out, status="gap", reason="class_mismatch",
+                        detail=f"the feature is a {cls}; the row bounds a face")
+    frame = _frame(record)
+    if frame is None:
+        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+    footprint, said, notes = _footprint(record)
+    if footprint is None:
+        return EdgeZone(**out, status="gap", reason="no_footprint", detail=said)
+    notes = out.pop("notes", ()) + notes
+    return EdgeZone(**out, status="zone", zone=fd.Orientation(s.value, footprint), frame=frame,
+                    needed=said, notes=notes)
+
+
+def _flatness(s: Statement, record: Mapping[str, Any], cls: Optional[str],
+              out: Dict[str, Any]) -> EdgeZone:
+    out = dict(out, rule="flatness",
+               notes=("decision: flatness on a seat enters as a normal shift of half its "
+                      "value and does not tilt (scope, 'Decisions the first night takes')",))
+    if s.value is None:
+        return EdgeZone(**out, status="gap", reason="unread_callout", detail="no zone width")
+    half = s.value / 2.0
+    out["size"] = f"half the callout {s.value:.4g}: {half:.4g}"
+    if cls is not None and cls != "plane":
+        return EdgeZone(**out, status="gap", reason="class_mismatch",
+                        detail=f"the feature is a {cls}; flatness bounds a face")
+    frame = _frame(record)
+    if frame is None:
+        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+    return EdgeZone(**out, status="zone", zone=fd.Band(half, "shift_n"), frame=frame,
+                    needed="nothing")
+
+
+# --- fits --------------------------------------------------------------------
+
+
+def _role(node_id: str) -> Optional[str]:
+    if any(mark in node_id for mark in PIN_MARKS):
+        return "pin"
+    if any(mark in node_id for mark in HOLE_MARKS):
+        return "hole"
+    return None
+
+
+@dataclass(frozen=True)
+class _Size:
+    dimension: Optional[Dimension]
+    citation: Dict[str, Any]
+    gap: str
+
+
+def _node_size(model: Model, topology_id: str, node_id: str) -> _Size:
+    raw = model.raw_node(topology_id, node_id)
+    size = raw.get("size")
+    if not size:
+        return _Size(None, {}, raw.get("size_gap") or "no diameter is cited on the node")
+    return _Size(Dimension.from_dict(size), dict(size.get("source_ref") or {}), "")
+
+
+def largest_clearance(bore: Dimension, pin: Dimension) -> float:
+    """Bore max less pin min: the worst-case maximum of the two-term fold
+    ``bore - pin``. Negative is an interference."""
+    return fold([Term(bore, 1), Term(pin, -1)]).max
+
+
+def _fit(model: Model, topology: Topology, edge: Edge,
+         records: Mapping[str, Mapping[str, Any]], base: Dict[str, Any]) -> EdgeZone:
+    row_id = FIT_RULES.get(edge.interface) if edge.interface else None
+    near, far = _ends(model, topology, edge)
+    if row_id is None:
+        return EdgeZone(**base, status="gap", reason="no_rule", feature=far,
+                        detail=f"the table has no row for a {edge.interface or 'unstated'} joint")
+    out: Dict[str, Any] = dict(base, rule=row_id)
+    part_a = topology.node(edge.from_node).parts[0]
+    part_b = topology.node(edge.to_node).parts[0]
+    joint = joint_between(topology, part_a, part_b)
+    notes: Tuple[str, ...] = ()
+    if joint.compound and not joint.recognised and row_id in REDUCIBLE_RULES:
+        notes = (f"the joint between {part_a} and {part_b} is "
+                 f"{sorted(role for role, _ in joint.members)}, not a shape the reduction "
+                 f"knows: its zones are unreduced",)
+    out["notes"] = notes
+    if row_id == "seat":
+        frame = _frame(records.get(far))
+        out.update(feature=far, feature_class="plane", held_from={"node": near})
+        if frame is None:
+            return EdgeZone(**out, status="gap", reason="no_frame",
+                            detail=_why_no_frame(records.get(far)))
+        return EdgeZone(**out, status="zone", frame=frame,
+                        zone=fd.Held(("shift_n", "tilt_1", "tilt_2")), size="-", needed="-")
+    if row_id == "spherical":
+        return _spherical(model, topology, edge, records, near, far, out)
+    roles = {_role(edge.from_node): near, _role(edge.to_node): far}
+    if set(roles) != {"pin", "hole"}:
+        what = [r or "neither" for r in (_role(edge.from_node), _role(edge.to_node))]
+        reason_detail = (f"the ends read as {what[0]} and {what[1]}: "
+                         + ("the part through the two holes (a fastener, a screw) is not in "
+                            "the model"
+                            if what == ["hole", "hole"] else "a fit needs a pin and a hole"))
+        return EdgeZone(**out, status="gap", reason="no_pin", feature=far, detail=reason_detail)
+    pin, hole = roles["pin"], roles["hole"]
+    pin_node = edge.from_node if roles["pin"] == near else edge.to_node
+    hole_node = edge.to_node if pin_node == edge.from_node else edge.from_node
+    out.update(feature=pin, feature_class="cylinder", held_from={"node": hole})
+    pin_size, hole_size = (_node_size(model, topology.id, pin_node),
+                           _node_size(model, topology.id, hole_node))
+    citation = tuple(s.citation for s in (hole_size, pin_size) if s.citation)
+    out.update(citation=citation, confidence=_confidence(citation, derived=True))
+    if row_id == "press_fit":
+        return _press_fit(pin_size, hole_size, records, pin, out)
+    missing = [f"{node}: {s.gap}" for node, s in ((hole_node, hole_size), (pin_node, pin_size))
+               if s.dimension is None]
+    if missing:
+        return EdgeZone(**out, status="gap", reason="no_diameter", detail="; ".join(missing))
+    clearance = largest_clearance(hole_size.dimension, pin_size.dimension)
+    said = (f"bore max {hole_size.dimension.max:.4g} less pin min "
+            f"{pin_size.dimension.min:.4g}: {clearance:.4g}")
+    if row_id == "fastener_pattern":
+        return _pattern(clearance, said, records, pin, hole, out)
+    out["size"] = said if clearance > 0 else said + ", an interference, so zero"
+    pilot = joint.recognised and "pilot" in joint.keeps and row_id == "pin_in_bore"
+    frame = _frame(records.get(hole)) or _frame(records.get(pin))
+    if frame is None:
+        return EdgeZone(**out, status="gap", reason="no_frame",
+                        detail=_why_no_frame(records.get(pin)))
+    if clearance <= 0:
+        return EdgeZone(**out, status="zone", frame=frame,
+                        zone=fd.Held(fd.FREEDOMS_BY_CLASS["cylinder"]),
+                        needed="nothing: the bands never clear")
+    if pilot:
+        out["notes"] = out["notes"] + (f"a pilot in a {' + '.join(sorted(joint.roles))} "
+                                       f"joint keeps its two shifts only",)
+        return EdgeZone(**out, status="zone", frame=frame,
+                        zone=fd.Disk(clearance / 2.0, ("shift_1", "shift_2")),
+                        needed="nothing: the seat in the same joint holds the tilts")
+    if row_id == "cylindrical_slide":
+        return _slide(clearance, records.get(hole) or {}, frame, out)
+    return _engaged_tube(clearance, records.get(pin) or {}, records.get(hole) or {}, frame, out)
+
+
+def _press_fit(pin_size: _Size, hole_size: _Size, records: Mapping[str, Mapping[str, Any]],
+               pin: str, out: Dict[str, Any]) -> EdgeZone:
+    notes = out["notes"]
+    if pin_size.dimension is not None and hole_size.dimension is not None:
+        clearance = largest_clearance(hole_size.dimension, pin_size.dimension)
+        if clearance > 0:
+            notes = notes + (f"the cited bands allow up to {clearance:.4g} of clearance; "
+                             f"held as a press fit by the rule",)
+    out = dict(out, notes=notes, size="-", needed="-")
+    frame = _frame(records.get(pin))
+    if frame is None:
+        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(records.get(pin)))
+    return EdgeZone(**out, status="zone", frame=frame,
+                    zone=fd.Held(fd.FREEDOMS_BY_CLASS["cylinder"]))
+
+
+def _engaged_tube(clearance: float, pin: Mapping[str, Any], hole: Mapping[str, Any],
+                  frame: fd.Frame, out: Dict[str, Any]) -> EdgeZone:
+    spans = [_span(r, frame.origin, frame.direction) for r in (pin, hole)]
+    if None in spans:
+        which = [name for name, s, r in (("pin", spans[0], pin), ("hole", spans[1], hole)) if s is None]
+        record = pin if which[0] == "pin" else hole
+        return EdgeZone(**out, status="gap", reason="no_length",
+                        detail=f"the {which[0]}'s span is not measured: "
+                               f"{record.get('size_absent') or _why_no_frame(record)}")
+    low, high = max(spans[0][0], spans[1][0]), min(spans[0][1], spans[1][1])
+    if high <= low:
+        return EdgeZone(**out, status="gap", reason="no_engagement",
+                        detail="the two measured spans do not overlap")
+    middle = tuple(frame.origin[i] + (low + high) / 2.0 * frame.direction[i] for i in range(3))
+    framed = fd.Frame(middle, frame.direction, frame.first, frame.second)
+    return EdgeZone(**out, status="zone", frame=framed,
+                    zone=fd.AxisTube(clearance, high - low),
+                    needed=f"the engaged length {high - low:.4g}, the overlap of the two spans; "
+                           f"the origin is its middle")
+
+
+def _slide(clearance: float, hole: Mapping[str, Any], frame: fd.Frame,
+           out: Dict[str, Any]) -> EdgeZone:
+    size = hole.get("size") or {}
+    pieces = size.get("piece_lengths") or []
+    ends = size.get("ends")
+    if len(pieces) < 2 or not ends:
+        return EdgeZone(**out, status="gap", reason="no_ring_span",
+                        detail=f"the bore is measured as {len(pieces)} piece(s); the span of two "
+                               f"rings needs two")
+    span = math.dist(ends[0], ends[1])
+    return EdgeZone(**out, status="zone", frame=frame, zone=fd.AxisTube(clearance, span),
+                    needed=f"the span of the two rings, outer face to outer face, {span:.4g}")
+
+
+def _pattern(clearance: float, said: str, records: Mapping[str, Mapping[str, Any]],
+             pin: str, hole: str, out: Dict[str, Any]) -> EdgeZone:
+    record = records.get(hole) or {}
+    radius = (record.get("size") or {}).get("pattern_radius")
+    out = dict(out, feature=hole, feature_class="pattern", held_from={"node": pin})
+    if not radius:
+        return EdgeZone(**out, status="gap", reason="no_pattern_radius", size=said,
+                        detail=_why_no_frame(record) if record.get("class") != "pattern"
+                        else "no pattern radius measured")
+    frame = _frame(record)
+    if frame is None:
+        return EdgeZone(**out, status="gap", reason="no_frame", size=said,
+                        detail=_why_no_frame(record))
+    if clearance <= 0:
+        return EdgeZone(**out, status="zone", frame=frame, zone=fd.Held(("turn_n",)),
+                        size=said + ", an interference, so zero", needed=f"radius {radius:.4g}")
+    half_angle = clearance / 2.0 / radius
+    return EdgeZone(**out, status="zone", frame=frame, zone=fd.Turn(half_angle),
+                    size=f"half of {said} over the radius {radius:.4g}: {half_angle:.4g} rad",
+                    needed=f"the pattern's radius {radius:.4g}")
+
+
+def _spherical(model: Model, topology: Topology, edge: Edge,
+               records: Mapping[str, Mapping[str, Any]], near: str, far: str,
+               out: Dict[str, Any]) -> EdgeZone:
+    out = dict(out, feature=near, feature_class="sphere", held_from={"node": far})
+    raw = _raw_dimension(model, topology.id, edge.id)
+    if edge.dimension is None:
+        return EdgeZone(**out, status="gap", reason="no_play",
+                        detail="no radial play is cited on the joint")
+    citation = (dict(raw.get("source_ref") or {}),)
+    radius = edge.dimension.half_range
+    out.update(citation=citation, confidence=_confidence(citation),
+               size=f"the radial play's half-width {radius:.4g}")
+    frame = _frame(records.get(near))
+    if frame is None:
+        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(records.get(near)))
+    if radius <= 0:
+        return EdgeZone(**out, status="zone", frame=frame, zone=fd.Held(fd.FREEDOMS_BY_CLASS["sphere"]),
+                        needed="nothing")
+    return EdgeZone(**out, status="zone", frame=frame, zone=fd.Ball(radius), needed="nothing")

@@ -1769,6 +1769,77 @@ nothing up. `apps/viewer/README.md`, "Kinematic studies — a section of their
 own", is where the page is described; `apps/viewer/views/kinematic.js` is the
 page.
 
+## A callout is a zone
+
+Since 2026-12-01 (handoff `a_callout_or_a_fit_is_a_zone_on_a_features_freedoms`;
+rows S4, S5 and S6 of `docs/SCOPE_end_stop_feature_solver.md`),
+`tolerance_stack/zone_rules.py` reads what an edge says and returns the zone it
+is on one feature's freedoms (`tolerance_stack/feature_dof.py`): on which
+feature, held from what (a node, a datum frame, the other end of a fit), sized,
+in the feature's frame from the frames projection, with its citation carried
+through unchanged and its confidence. Or it returns a gap and its reason. It
+writes nothing and adds nothing up; the propagation reads it.
+
+`zone_rules.RULES` is the definition and `tests/test_zone_rules.py` pairs this
+table against it, row for row:
+
+| Rule | The edge is | Bounds | Zone | Size | Needs |
+|---|---|---|---|---|---|
+| `plus_minus` | a ± dimension from one face to another on one part | the far face, from the near one | `slab` | the band's half-width | the far face's footprint |
+| `general_profile` | a general profile note standing in for a ± | the far face, from the near one | `slab` | half the note's width | the far face's footprint |
+| `position` | a position callout on a bore or a boss | its axis, from the datum frame | `axis_tube` | the callout's diameter | the feature's length |
+| `face_orientation` | perpendicularity or parallelism of a face | the face's tilts | `orientation` | the callout's width | the face's footprint |
+| `axis_orientation` | perpendicularity or parallelism of an axis; the lower segment of a composite position | the axis's tilts | `axis_orientation` | the callout's diameter | the feature's length |
+| `flatness` | flatness of a seat | the face, along its normal | `band` | half the callout | nothing: it does not tilt (a decision, printed on the row) |
+| `link_length` | a centre-to-centre length of a link | the length, along the line between the centres | `band` | the band's half-width | the two centres |
+| `seat` | a seat: `planar`, or a shared mating surface | nothing: it holds the normal shift and both tilts | `none` | — | — |
+| `pin_in_bore` | `pin_in_bore`, `clearance`, `transition_fit` | the pin's axis in the bore | `axis_tube` | the largest diametral clearance, bore max less pin min, from the two cited diameters; held if that is not positive | the engaged length |
+| `press_fit` | `press_fit` | nothing | `none` | — | — |
+| `spherical` | `spherical` | the ball's centre in its race | `ball` | the bearing's radial play from its sheet, else a gap | nothing |
+| `fastener_pattern` | `fastener_pattern` | the part's turn about the pattern's axis | `turn` | half the largest diametral clearance over the pattern's radius | the pattern's radius |
+| `cylindrical_slide` | `cylindrical_slide` (the plate on its two guide rings) | the slide's axis | `axis_tube` | the largest diametral clearance | the span of the two rings, outer face to outer face: the bushing tipping term |
+
+**What an edge says.** A structural edge's kind comes from a field where one
+exists (`source_ref.note_number` makes it a general profile note) and otherwise
+from its `source_ref.callout` text, by the explicit patterns in
+`zone_rules.CALLOUT_PATTERNS`. The reader returns every statement the text makes
+— the number, the band's two sides, `Ø`, the modifier, the datum letters, the
+segment of a composite frame — or quotes what it could not read.
+`kind` on a callout statement is one of `size | plus_minus | general_profile | basic | datum | position | perpendicularity | parallelism | flatness | profile | angularity | straightness | circularity | cylindricity | concentricity | symmetry | runout`.
+A callout that states two things yields two statements. A diameter's own band
+(`size`), a basic and a datum label bound nothing on the edge (`no_zone`); the
+fit at that feature reads the diameter. Two zones on one feature (a position and
+its composite lower segment, a ± and an orientation of one face) bound one
+deviation: both are returned, each flagged with the other, and they are never
+added.
+
+**What a fit says.** A gap edge's `interface` picks its row. Its two diameters
+are each end node's `size`, a dimension with its own citation; the clearance is
+a two-term `fold()`. Which end is the pin is read off the node's id
+(`zone_rules.PIN_MARKS`, `HOLE_MARKS`): two holes means the part between them
+is not in the model, a gap. An engaged length is the overlap of the two
+cylinders' measured spans along the hole's axis, and the tube's origin is the
+overlap's middle; a side with no measured span is a gap, never a stand-in. A
+press fit whose two cited bands could clear says so on its row.
+
+**A compound joint gives each fit the freedoms it holds.** Where two parts meet
+at a seat, a pilot and a fastener pattern (`zone_rules.JOINT_SHAPES`), the seat
+holds the normal shift and both tilts, the pilot the two shifts across its
+axis, and the pattern the turn about the seat's normal. The pilot is then a
+`disk`, its tube with the tilts held, and needs no engaged length. A seat and a
+pilot, or a seat and a pattern, reduce the same way. Any other set of
+interfaces between two parts is returned unreduced and flagged on the fit.
+
+A gap's reason is one of `no_value | no_callout_text | unread_callout | no_rule | class_mismatch | no_frame | no_footprint | no_length | no_diameter | no_pin | no_engagement | no_play | no_pattern_radius | no_ring_span`.
+
+**Out, by name** (the scope's O1 to O3, each Jeff's to pull in). A datum
+feature's own form error moving the frame the other callouts hang from: the
+datum letters are carried on the zone and nothing more is read from them,
+beyond the seat, pilot and pattern order above. Bonus tolerance from Ⓜ or Ⓛ:
+the zone is the stated size and the modifier is printed on the row. Profile of
+a surface that is not a plane, a cylinder or a sphere, and any profile frame
+that is not a general note standing in for a ±: a gap (`no_rule`).
+
 ---
 
 ## What v0 cannot do

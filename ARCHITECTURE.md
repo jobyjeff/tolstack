@@ -71,6 +71,15 @@ tolerance_stack/
                     tests/test_feature_dof.py. stdlib only. Added 2026-12-01.
                     Reads no file and knows no part number; first order, and
                     it combines no element values -- see its docstring.
+  zone_rules.py     the rule table from what an edge says to the zone it is:
+                    a callout reader (the field, else the callout text, as
+                    statements), a row per callout and fit kind, and the
+                    compound joint (seat, pilot, fastener pattern) that says
+                    which freedoms a fit holds. Returns a zone sized in its
+                    feature's frame, held from what, with its citation -- or a
+                    gap and its reason. stdlib only. Added 2026-12-01. Writes
+                    no file; a fit's clearance is a fold() of its diameters --
+                    see docs/DAG_TOPOLOGY.md, "A callout is a zone".
 scripts/
   build_viewer_projection.py   fold() -> data/projections/viewer/results.json
   build_viewer_crops.py        source_ref -> a crop PNG + crops.json (needs PyMuPDF)
