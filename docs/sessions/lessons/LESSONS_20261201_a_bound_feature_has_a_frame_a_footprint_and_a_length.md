@@ -124,10 +124,27 @@ The two traps, both filed in
 | | files | digest |
 |---|---:|---|
 | before (session start) | 119 | `9576cfa5b9a3eb251f7e619d59b33b46eb5657e100d7dd5c46c6521b0d12eab7` |
-| after | AFTER_COUNT | `AFTER_DIGEST` |
+| after (before the hand-back) | 119 | `9576cfa5b9a3eb251f7e619d59b33b46eb5657e100d7dd5c46c6521b0d12eab7` |
 
 ## Projections I rebuilt in the main checkout
 
 `bindings.json` (it predated events 0116–0118), `fits.json` (now with the
 size keys — additions only; linkage reads it) and `frames.json`, all from
 this branch through the provenance gate.
+
+## Verification record
+
+- Default tier, in this worktree:
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+  — **1 failed, 2746 passed, 1 skipped, 4 deselected in 544.6 s**. The one
+  failure is `tests/test_viewer_js_suite.py`, the deliberate worktree red (the
+  viewer's `[real]` tier has no projection here). The skip is
+  `test_fit_bound_features.py:433` (a 2026-10-01 re-extraction not installed).
+  The `[real]` tests in `tests/test_feature_frames.py` ran against the main
+  checkout's `data/` by absolute path. Recorded on the suite-time ledger
+  (inside budget).
+- `node apps/viewer/run_tests.cjs`: 521/521, `[real]` tier skipped (no
+  projection in a worktree). `node apps/annotate/run_tests.cjs`: 335/335.
+- Witness runner, `--repo C:/workspace/tolstack` with `--only` for the five
+  new python specs: 5/5 witnessed, 39 s.
+- No browser suite was added or changed (`apps/` is untouched).
