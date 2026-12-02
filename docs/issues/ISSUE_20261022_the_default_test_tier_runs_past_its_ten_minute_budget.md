@@ -302,3 +302,15 @@ rebuilt, single process: **618 s** (pytest's own 616.69 s), budget 600 s,
 deselected. `node apps/annotate/run_tests.cjs` ran beside it for 60 s of that
 window; the box was shared with other sweep workers. No `--durations` on this
 run.
+
+## Measurement 2026-12-01 (tactical, the_browser_runners_say_why_they_stopped_and_name_the_tree_they_ran)
+
+`venv-win/Scripts/python.exe -m pytest -q --durations=5` from the handoff worktree: 886 s (14m46s),
+2730 passed, 1 skipped, 1 failed (`test_viewer_js_suite_is_green`, the documented worktree-only red:
+no projection). Run beside this session's own witness run and other agents' browser runs, so the slot
+queue is part of it. Top: 216 s `test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same`,
+45 s `test_mutation_witnesses.py` setup, 44 s `test_annotate_js_suite_is_green`, 31 s
+`test_topology_projection.py::test_installing_a_mesh_flips_exactly_that_parts_fact`, 23 s
+`test_mutation_witnesses.py::test_closing_the_concatenation_seam_is_load_bearing`.
+One earlier `-x` run (concurrent with the witness run) failed `test_a_runner_that_ends_leaves_no_chrome[throw-True]`;
+alone it passed 3/3, so a load flake in a test this change did not touch.
