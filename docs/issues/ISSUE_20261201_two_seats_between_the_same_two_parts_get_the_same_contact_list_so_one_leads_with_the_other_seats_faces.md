@@ -42,3 +42,17 @@ parts, say so on both rows, or tell them apart by what their other edge ends
 say (the near seat is the end of `pitch_arm_datum_a_to_tab_slot`, which
 starts at datum A). Either way, the fix wants a test that plants two seats
 between one pair of parts.
+
+## Addendum 2026-12-02 — the same class on a gap edge: the clocking holes get the boss
+
+Found by handoff `every_unbound_surface_of_the_end_stop_study_has_a_proposal_or_a_reason`.
+The pitch arm and the blade root share two v2 gap edges: `blade_root_boss_in_pitch_arm_bore`
+(pin in bore) and `pitch_arm_clocking_fastener_clearance` (fastener pattern). Both pair
+cylinder in cylinder, and both rows of `contact_suggestions.json` carry the same rank-1
+candidate: the arm's bore (faces 253, 254) on the blade root's boss (1060, 1061, 6439,
+6440, 6666, 6667), clearance 0.0149 mm. The clocking edge's own holes (the arm's 266,
+267, 271, 272, now bound; the blade root's r 3.175 holes 6403 to 6406, 6572 to 6575 and
+4558 to 4561) are never offered. The proposal for the blade root's clocking holes was
+written from the model's note and the hole geometry instead. Same shape as the seats
+above: an edge's ends name what they ask for (a hole of the pattern), and the engine
+ranks every cylinder pair between the two parts the same way for both edges.

@@ -194,3 +194,29 @@ sized by `Dimension.half_range` from a band that is a range of a magnitude".
   the tier's existing over-budget issue, with the slowest suites listed.
 
 Verdict stands: **APPROVE**.
+
+## Integration moved again before landing
+
+`integration` advanced to `fe8c8078`, landing `every_fit_in_the_end_stop_study_cites_its_two_diameters`
+(node `size`s on the v2 topology) and `every_unbound_surface_of_the_end_stop_study_has_a_proposal_or_a_reason`.
+I merged it into this branch.
+
+- **One conflict, in `docs/prompts/REVIEW_AGENT.md`.** Both sides had appended
+  a new entry at the end of "Recurring bugs to check": mine is the
+  `half_range` entry, and integration's are the loader-drops-a-new-key entry
+  and the one-tick-ratifies-both entry. These are independent checklist items,
+  so the resolution keeps all three, mine first. A grep for markers comes back
+  clean.
+- **Re-run on the re-merged tree.** The risky subset (`test_zone_rules test_topology test_feature_frames test_architecture_inventory test_claims_registry test_tolerance_stack test_provenance test_mutation_witnesses test_spec_library test_kinematic`)
+  gave **717 passed**. After the resolution, the prose row plus
+  `test_zone_rules` gave **282 passed**. The `[real]` callout pins survive the
+  fits topology, as predicted above.
+- **The walk on this tree**, which now carries the fits, gives `no_frame` 19,
+  `no_diameter` 4, and otherwise the same counts: exactly the lesson's "fits
+  branch's models" column. Both columns of the lesson's count table are now
+  verified on a real tree.
+- The browser tier and the scratch root above were measured before the fits
+  merge. The fits review ran its own merge tiers on its tree. Neither this
+  handoff's files nor the fits handoff's change what the other's browser
+  suites read, so the batch merge's tree comparison decides whether the whole
+  tier runs again.
