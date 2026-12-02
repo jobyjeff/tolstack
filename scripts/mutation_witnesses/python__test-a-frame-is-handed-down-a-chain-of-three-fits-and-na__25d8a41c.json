@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_frames.py",
+  "expect_red": "test_a_frame_is_handed_down_a_chain_of_three_fits_and_names_it",
+  "mutations": [
+    {
+      "contract": "A frame inherited across a fit inherits no size: an engaged length needs both sides' sizes.",
+      "issue": "docs/sessions/lessons/LESSONS_20261201_a_bound_feature_has_a_frame_a_footprint_and_a_length.md",
+      "note": "Copies the source's size onto the inherited record.",
+      "file": "scripts/build_feature_frames.py",
+      "find": "\"in_plane\": r[\"in_plane\"], \"size\": None, \"size_absent\": NO_OWN_SIZE,",
+      "replace": "\"in_plane\": r[\"in_plane\"], \"size\": r[\"size\"], \"size_absent\": NO_OWN_SIZE,"
+    }
+  ]
+}

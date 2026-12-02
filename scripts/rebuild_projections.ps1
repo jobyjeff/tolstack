@@ -12,8 +12,9 @@
       4. <drawing-checker's venv> scripts\build_viewer_crops.py
       5. venv-win\Scripts\python.exe scripts\build_feature_identity_projection.py
       6. venv-win\Scripts\python.exe scripts\fit_bound_features.py
-      7. venv-win\Scripts\python.exe scripts\build_contact_suggestions.py
-      8. venv-win\Scripts\python.exe scripts\build_kinematic_projection.py
+      7. venv-win\Scripts\python.exe scripts\build_feature_frames.py
+      8. venv-win\Scripts\python.exe scripts\build_contact_suggestions.py
+      9. venv-win\Scripts\python.exe scripts\build_kinematic_projection.py
     (PyMuPDF lives only in drawing-checker's venv -- build_viewer_crops.py's own
     docstring says so, and that fallback stays intact here.)
 
@@ -35,13 +36,19 @@
     candidate_inputs. An empty build over a non-empty log prints a `warning:`
     line (exit stays 0).
 
-    Step 7 is the contact suggestions
+    Step 7 is the feature frames (data\projections\feature-geometry\frames.json):
+    a frame for every feature of the end-stop study -- its own fit's, its
+    mate's across a fit, or none with the reason -- and the coverage table of
+    what is left to bind, which it prints. AFTER the feature fits, which it
+    reads (handoff a_bound_feature_has_a_frame_a_footprint_and_a_length).
+
+    Step 8 is the contact suggestions
     (data\projections\feature-identity\contact_suggestions.json): which faces
     could be each gap edge's interface, read off the installed meshes. BEFORE
     the kinematic step, because that step copies it into the annotator's served
     read set, as it does the part names.
 
-    Step 8 is the kinematic studies' projection
+    Step 9 is the kinematic studies' projection
     (data\projections\viewer\kinematic\, read by apps/viewer/views/kinematic.js
     since 2026-10-20). LAST because it is the one leg that reads a gitignored
     input the others do not -- the linkage sweeps under
@@ -187,6 +194,11 @@ Invoke-Step -Name "feature fits" -Exe $TolstackPython -Arguments @(
     "--data-root", (Join-Path $RepoRoot "data")
 )
 
+Invoke-Step -Name "feature frames" -Exe $TolstackPython -Arguments @(
+    (Join-Path $ScriptsDir "build_feature_frames.py"),
+    "--data-root", (Join-Path $RepoRoot "data")
+)
+
 Invoke-Step -Name "contact suggestions" -Exe $TolstackPython -Arguments @(
     (Join-Path $ScriptsDir "build_contact_suggestions.py")
 )
@@ -200,7 +212,7 @@ Invoke-Step -Name "kinematic projection" -Exe $TolstackPython -Arguments @(
 $ProjDir = Join-Path $RepoRoot "data\projections\viewer"
 $Projections = @("topologies.json", "results.json", "crops.json",
     "kinematic\kinematic_studies.json", "..\feature-identity\bindings.json",
-    "..\feature-geometry\fits.json")
+    "..\feature-geometry\fits.json", "..\feature-geometry\frames.json")
 
 Write-Host ""
 Write-Host "==> provenance stamps"

@@ -650,3 +650,16 @@ feature's form 176.8 s; topology http 166.3 s; topology file:// 124.2 s. The
 HTTP-mount suite alone is now over half the budget.
 
 Round 2 of the same review, merge tree `37ad73f6` (`350b66f8`): **3148 s**, 983 checks, 50/51 (ledger row by the runner).
+
+## Measurement 2026-12-02 (review of a_bound_feature_has_a_frame_a_footprint_and_a_length)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_frames_1202`
+on the review merge `89695b4d` (tree `4df6c9fb`): **3075 s** against the
+1800 s merge budget, 983 checks, 51/51 suites green (ledger row by the runner,
+2026-12-02T09:41:33Z). The diff touched no `apps/` file. Top suites: the annotate
+pane's browser check 359.0 s; the right-click menus 248.7 s; the model drawn
+alone 234.6 s; a feature's form 187.0 s; 3D pane follows the selection 167.3 s;
+topology http 158.9 s; topology file:// 129.6 s. The scene pane over HTTP was
+64.8 s this time. Possibly contended: the ledger holds a sibling review's
+`partial` browser row (ended 09:22:10Z, 2767 s) that overlaps this run, both
+with `slot_wait_s: 0`.

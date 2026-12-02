@@ -111,6 +111,16 @@ edge-end event, and are absent where it stands on a feature-keyed one. A
 feature whose faces disagree is not fitted: it is ``unresolved`` with reason
 ``disagreement`` until a human keeps one.
 
+Since 2026-12-01 (handoff ``a_bound_feature_has_a_frame_a_footprint_and_a_length``)
+a fit carries its SIZE beside its place
+(:func:`tolerance_stack.feature_geometry.feature_size`): a plane's
+``footprint_centre``, ``footprint_axes``, ``half_extents`` and, when it reads as
+round, ``outer_radius``/``inner_radius``; a cylinder's ``length``, ``ends`` and
+its ``piece_ends``/``piece_lengths``/``piece_gaps``; a pattern's
+``pattern_centre``, ``pattern_radius``, ``hole_lengths`` and ``hole_ends``.
+Added keys, in ``local.geometry`` and in every occurrence's, placed like the
+rest. ``scripts/build_feature_frames.py`` reads them into a frame per feature.
+
 Gated like every shared projection writer here
 (``scripts/projection_provenance.py``): it refuses to overwrite a file built
 from a tree this one does not contain, exit 3, unless ``--allow-older-tree``.
@@ -311,12 +321,17 @@ def occurrences_for(provenance: Dict[str, Any]) -> List[Dict[str, Any]]:
 #: the loop, because the one mistake this file can make that still looks right
 #: is translating an axis direction: the result is a unit-ish vector pointing
 #: somewhere believable, and nothing downstream can tell.
-PLACED_POINTS = ("centre", "point", "axis_point", "circle_centre")
+PLACED_POINTS = ("centre", "point", "axis_point", "circle_centre",
+                 "footprint_centre", "pattern_centre")
 #: Fields that are a LIST of points: a hole pattern's hole centres
 #: (:func:`tolerance_stack.feature_geometry.hole_pattern`), each moved like
-#: one of the points above.
-PLACED_POINT_LISTS = ("centres",)
+#: one of the points above -- and, since 2026-12-01, a feature's size
+#: (:func:`tolerance_stack.feature_geometry.feature_size`): a cylinder's two
+#: ends and its pieces' ends, each hole's two ends.
+PLACED_POINT_LISTS = ("centres", "ends", "piece_ends", "hole_ends")
 PLACED_DIRECTIONS = ("axis", "normal")
+#: Fields that are a LIST of directions: a plane's two footprint axes.
+PLACED_DIRECTION_LISTS = ("footprint_axes",)
 
 #: Fields that mean something only in the frame they were fitted in, and are
 #: therefore NOT carried into an assembly-frame row. ``offset`` is
@@ -344,6 +359,8 @@ def place_geometry(geometry: Dict[str, Any],
             out[key] = [list(fg.apply_placement(placement, point)) for point in value]
         elif key in PLACED_DIRECTIONS:
             out[key] = list(fg.rotate_direction(placement, value))
+        elif key in PLACED_DIRECTION_LISTS:
+            out[key] = [list(fg.rotate_direction(placement, d)) for d in value]
         else:
             out[key] = value
     return out
@@ -417,6 +434,9 @@ def fit_one_feature(record, meshes_dir: Path, rotorkit_root: Path,
         fit = fg.fit_face_set(mesh, [f.face_id for f in faces])
     except fg.MeshError as exc:
         return None, dict(base, reason="no_face", note=str(exc))
+    # Its size beside its place (2026-12-01): added keys only, so every field
+    # linkage reads keeps its meaning.
+    fit.geometry.update(fg.feature_size(mesh, [f.face_id for f in faces], fit))
 
     base["mesh"] = {
         "sha256": sha,

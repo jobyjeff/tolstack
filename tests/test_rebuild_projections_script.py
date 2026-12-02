@@ -205,3 +205,20 @@ def test_the_feature_fits_are_built_on_this_rail_after_the_bindings():
     assert names.index("feature fits") < names.index("kinematic projection")
     stamps = re.search(r"\$Projections = @\(([^)]*)\)", text)
     assert stamps and r"feature-geometry\fits.json" in stamps.group(1)
+
+
+def test_the_feature_frames_are_built_on_this_rail_after_the_fits():
+    """``build_feature_frames.py`` reads ``fits.json``, so it runs after the
+    fits, with tolstack's own interpreter and ahead of the kinematic leg, and
+    its file is among the stamps (handoff
+    ``a_bound_feature_has_a_frame_a_footprint_and_a_length``)."""
+    text = SCRIPT.read_text(encoding="utf-8")
+    steps = re.findall(r'Invoke-Step -Name "([^"]+)" -Exe (\$\w+) -Arguments @\(\s*'
+                       r'\(Join-Path \$ScriptsDir "([^"]+)"\)', text)
+    built = [(name, exe) for name, exe, script in steps if script == "build_feature_frames.py"]
+    assert built == [("feature frames", "$TolstackPython")], steps
+    names = [name for name, _, _ in steps]
+    assert names.index("feature fits") < names.index("feature frames")
+    assert names.index("feature frames") < names.index("kinematic projection")
+    stamps = re.search(r"\$Projections = @\(([^)]*)\)", text)
+    assert stamps and r"feature-geometry\frames.json" in stamps.group(1)
