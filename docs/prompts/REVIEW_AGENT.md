@@ -518,6 +518,18 @@ problem as an unrecorded full suite one step later.
 - **A CSS rule in either app** → `pytest -q tests/test_app_type_scale.py` (the
   two apps' `:root` scales are paired against each other there), plus the browser
   tier as above.
+- **Feature fits and frames: `tolerance_stack/feature_geometry.py`,
+  `scripts/fit_bound_features.py` or `scripts/build_feature_frames.py`**
+  (added 2026-12-02) → `pytest -q tests/test_feature_frames.py
+  tests/test_fit_bound_features.py tests/test_feature_geometry.py
+  tests/test_js_vocabulary_is_generated.py`. `feature_geometry.py` is an
+  input in **every** viewer projection's stamp, so any edit to it makes
+  `run_tests.cjs --repo C:/workspace/tolstack` refuse the main checkout's
+  projections (`SKIP node-fs tier`): the `[real]` and browser tiers need a
+  scratch root built from the merged tree, nine builders, frames included.
+  Re-derive the coverage counts the lesson quotes with `build()` into a
+  scratch out dir (`coverage.by_source`, `coverage.proposed` -- the latter
+  counts proposed ends of every source, not only `none`).
 - **The contact engine: `tolerance_stack/interface_contact.py` or
   `scripts/build_contact_suggestions.py`** (added 2026-11-23) → `pytest -q
   tests/test_interface_contact.py tests/test_contact_suggestions.py
