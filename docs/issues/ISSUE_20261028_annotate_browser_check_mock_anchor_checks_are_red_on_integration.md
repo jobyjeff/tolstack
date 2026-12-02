@@ -1,12 +1,12 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: apps/annotate (model layer anchors, browser check)
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261028_the_scene_pane_is_one_flyout_that_reads_over_http.md
 class: decayed_witness
-resolution: triage 2026-10-29: med beyond the budget (3 staged), deferred 14 days | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail) | woke 2026-12-01: still red on 11-30 per the run_browser_check inventory although b814590a re-derived both checks on 11-03; staged the_annotate_browser_check_is_green_and_a_tier_runs_it
+resolution: triage 2026-10-29: med beyond the budget (3 staged), deferred 14 days | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail) | woke 2026-12-01: still red on 11-30 per the run_browser_check inventory although b814590a re-derived both checks on 11-03; staged the_annotate_browser_check_is_green_and_a_tier_runs_it -- handoff completed 2026-12-02 -- closed automatically by dispatch when handoff `the_annotate_browser_check_is_green_and_a_tier_runs_it` moved to completed/; not independently verified.
 handoff: docs/sessions/HANDOFF_20261201_the_annotate_browser_check_is_green_and_a_tier_runs_it.md
 ---
 
