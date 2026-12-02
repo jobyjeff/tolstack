@@ -302,3 +302,10 @@ rebuilt, single process: **618 s** (pytest's own 616.69 s), budget 600 s,
 deselected. `node apps/annotate/run_tests.cjs` ran beside it for 60 s of that
 window; the box was shared with other sweep workers. No `--durations` on this
 run.
+
+## Addendum 2026-12-01 (tactical, the_answered_folder_suite_sets_its_own_fetch_order)
+
+Default tier in the worktree, serial (`pytest -n` is refused here): 1042 s
+(17m22s), 2720 passed / 1 failed / 1 skipped; the one red is the documented
+worktree-only `test_viewer_js_suite` (no projections). Over budget by 7m22s.
+Not a `--durations` run; no new pareto.

@@ -12194,12 +12194,56 @@ async function testAnsweredFolderReadsTheInbox(browser, label, topologies) {
       await out.close();
       return (await navigator.storage.getDirectory()).queryPermission({ mode: "readwrite" });
     }, { id: EVENT_ID, edge }).catch((e) => "error: " + e.message);
+    // The order is set here, not waited for (2026-12-01): the browser's answer
+    // is held until the served log's response has come back, then given --
+    // `granted`, as the folder's own record above says it is. Left to race,
+    // the answer (instant for an origin-private handle) could beat the served
+    // fetch under whole-tier load. A pane that awaited the look before its
+    // reads would never fetch the served copy, so the wait is bounded and the
+    // premise reports it instead of the run hanging.
+    await page.addInitScript(() => {
+      const proto = window.FileSystemHandle && window.FileSystemHandle.prototype;
+      if (!proto) return;
+      let release;
+      const held = new Promise((resolve) => { release = resolve; });
+      window.__releasePermission = (word) => release(word);
+      // Both stamps are the page's own clock, so the order they prove cannot
+      // be moved by the machine's load: the look is asked, and the served
+      // log's fetch starts, and the pane's wait on the look is bounded.
+      window.__lookAskedAt = null;
+      window.__servedLogFetchedAt = null;
+      proto.queryPermission = function () {
+        if (window.__lookAskedAt === null) window.__lookAskedAt = performance.now();
+        return held;
+      };
+      proto.requestPermission = proto.queryPermission;
+      const realFetch = window.fetch;
+      window.fetch = function (input) {
+        const u = typeof input === "string" ? input : (input && input.url) || "";
+        if (/\/feature-identity\/log\.json/.test(u) && window.__servedLogFetchedAt === null) {
+          window.__servedLogFetchedAt = performance.now();
+        }
+        return realFetch.apply(this, arguments);
+      };
+    });
+    const servedResponse = page.waitForResponse((r) => r.url().endsWith("/feature-identity/log.json"),
+      { timeout: 30000 }).then(() => true, () => false);
     await page.goto(local + "/apps/annotate/index.html?embedded=1", { waitUntil: "load" });
+    const servedFirst = await servedResponse;
+    // The served fetch started while the pane's look was still inside its
+    // bounded wait -- a pane that awaited the look first starts it after.
+    const beside = await page.evaluate(() => {
+      const wait = window.AnnotateApp && window.AnnotateApp.FsaAdapter.PERMISSION_WAIT_MS.query;
+      const ok = window.__lookAskedAt !== null && window.__servedLogFetchedAt !== null && !!wait &&
+        window.__servedLogFetchedAt - window.__lookAskedAt < wait;
+      window.__releasePermission("granted");
+      return ok;
+    });
     const read = await page.waitForFunction((id) => {
       const m = window.__shellMessages && window.__shellMessages["annotate:identity"];
       return !!m && Array.isArray(m.eventIds) && m.eventIds.indexOf(id) !== -1;
     }, EVENT_ID, { timeout: 60000 }).then(() => true, () => false);
-    const served = fetched.some((p) => p.endsWith("/feature-identity/log.json"));
+    const served = servedFirst && beside && fetched.some((p) => p.endsWith("/feature-identity/log.json"));
     const state = await page.evaluate(() => document.body.classList.contains("an--served"));
     console.log(`      [${label}] saved ${saved}, the folder's own answer ${JSON.stringify(planted)}, ` +
       `served page ${state}, served log fetched ${served}, inbox event folded ${read}`);
