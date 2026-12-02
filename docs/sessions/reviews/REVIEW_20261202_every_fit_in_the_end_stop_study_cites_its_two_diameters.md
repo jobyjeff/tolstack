@@ -274,3 +274,23 @@ All of these ran in the review worktree on the merged tree, with
   writes.
 
 The verdict stays **APPROVE**.
+
+## Landing: integration moved before the fast-forward
+
+`integration` moved from `23649275` to `3edb07a2` before I could land. Two
+handoffs merged in that window: `a_feature_deviates_in_its_own_freedoms_and_a_zone_bounds_them`
+and `a_bound_feature_has_a_frame_a_footprint_and_a_length`. I merged
+`integration` into this branch with no conflicts. Neither handoff touches the
+v2 topology, the spec library or `hardware_entries.json`. The "size" those
+handoffs work with is a mesh-measured fit size, not this branch's node `size`
+key.
+
+I re-ran the risky subset on the merged tree, with both new test files and the
+witness pairing added. **827 passed, 1 skipped** (241 s).
+
+The full suite and the browser tier above measured the tree before this merge.
+Both other handoffs passed their own reviews' tiers, and the batch merge
+re-runs the default tier over the whole batch.
+
+`git push origin integration` was refused by the session's permission
+classifier. The fast-forward is local only, and the operator pushes.
