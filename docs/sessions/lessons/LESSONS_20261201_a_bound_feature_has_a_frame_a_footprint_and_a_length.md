@@ -24,6 +24,13 @@ INSIDE the node's part (a race in its link), which count once per part.
 | none | 34 |
 | of which hold a proposal | 5 |
 
+> **Correction, 2026-12-02 (review).** The five proposed ends are not all
+> among the 34 `none`: four are, and the fifth -- the lower piston head's lower
+> face on the mount's end-stop surface, "the main datum" -- is a `mate` row
+> (framed from `gas_spring_mount_213668_002@endstop_feather_contact`). The
+> builder's `coverage.proposed` counts every end holding a proposal, whatever
+> its source. Re-derived from a scratch build of the merged tree.
+
 20 bound, not 19: Jeff bound `tan_link_upper_outer_race_od` (event 0116) at
 17:29 local, after the strategy session's count. The `[real]` test asserts
 every fitted end is `bound` and that there are at least 19.

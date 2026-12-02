@@ -64,3 +64,20 @@ as all four fitted instances; only the azimuth differs, and not by a uniform
   1's root), or rotate a sibling's frame about the spindle by a measured
   azimuth. Recommendation: bind blade 1's own; a rotation is a second
   arithmetic nobody can check against a face.
+
+## Addendum 2026-12-02 (review): one `mate` crosses two bodies through the end-stop contact
+
+The propagation has a third thing to know, of the same kind as the two above.
+`vpa_pitch_linkage:piston_head_lower_214699_002@endstop_feather_contact` (the
+study's "main datum" end) is `source: mate`, `body: pitch_plate`, and takes its
+plane from `gas_spring_mount_213668_002@endstop_feather_contact`, a part on a
+different body, across the seat `endstop_feather_contact` (`MATE_INTERFACES`
+reads a shared node with no joint word as `coincident`). The two faces coincide
+at the as-modelled pose because the model rests the heads on the mount at 72
+degrees (the topology's own note on `endstop_feather_contact`), so the frame is
+right where `frames.json` says it is measured. It is not a frame that moves with
+`pitch_plate` away from that pose: it is the mount's face. A propagation that
+poses a `mate` record by its `body` should treat a coincident mate whose two ends
+sit on different bodies as valid at the modelled pose only. Nothing in the
+record says the two ends are on different bodies today; `mate.chain` names the
+source, and its body is the source record's `occurrence.body`.
