@@ -36,13 +36,35 @@ What it refuses, before anything is written
 
 * **no such key** -- the topology or the edge does not exist;
 * **unknown sha** -- no installed mesh by that sha, or no such face on it;
-* **wrong part** -- the face's mesh is not the part the end's interface names;
+* **wrong part** -- the face's mesh is not the part the end's interface names,
+  or, at a node two parts share, not the part whose feature this end is;
 * **wrong shape** -- the end asks for a surface class (the annotator's own
   suggestion rule, ``tolerance_stack.feature_geometry.end_surface_class``) and
-  the face is another (``fit_face``): a diameter on a flat face;
-* **rejected before** -- a human turned this face down for this feature;
-* **already there** -- the feature is already bound, or the same face is
-  already proposed for it.
+  a face is another (``fit_face``): a diameter on a flat face; or the faces of
+  a set are not one feature (below);
+* **rejected before** -- a human turned one of these faces down for this
+  feature;
+* **already there** -- the feature is already bound, or every face of the
+  proposal is already in one open proposal for it.
+
+A proposal names the whole feature (2026-12-02)
+-----------------------------------------------
+
+Handoff ``every_unbound_surface_of_the_end_stop_study_has_a_proposal_or_a_reason``.
+A feature may be several faces (Jeff, 2026-11-10): a bore the STEP split into
+two halves, both seats of an interrupted bore, a pattern of holes. Until then
+a proposal named one face, so an agent could offer half of a split bore and
+leave Jeff to find the other. A row now names every face of the feature
+(``face_ids``; ``face_id`` alone is a set of one), all on one mesh, each of
+the shape the end asks for, and together one surface or one pattern of like
+holes (``feature_geometry.fit_face_set``) -- anything else is ``wrong_shape``.
+The event carries one ``geometry_key`` per face, which is what the
+annotator's form already reads and what the fold already ratifies (an accept
+binds the proposed faces, or more).
+
+A set that adds a face to an open proposal is a new proposal, not a repeat:
+the old one names part of the feature, and the form's tick ratifies both. A
+set no larger than an open one is ``already_there``.
 
 ``--from-report`` is all-or-nothing: every row is checked, against the log and
 against the rows before it, and one refusal writes none.
@@ -57,7 +79,8 @@ Usage -- from a worktree the inbox is the MAIN checkout's::
     ... --actor agent:<slug> --from-report proposals.json [--dry-run]
 
 A report is ``{"proposals": [{"topology", "edge", "direction", "sha256",
-"face_id", "confidence", "basis", "contact_rank"?, "note"?}, ...]}``.
+"face_ids" (or "face_id"), "confidence", "basis", "contact_rank"?, "note"?},
+...]}``; ``--face`` takes one face id or several.
 
 Stdlib only.
 """
@@ -71,7 +94,7 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
@@ -117,15 +140,24 @@ class Proposal:
     basis: str
     contact_rank: Optional[int] = None
     note: Optional[str] = None
+    #: The feature's other faces, after ``face_id`` (2026-12-02): a split
+    #: bore's other half, a pattern's other holes.
+    more_face_ids: Tuple[int, ...] = ()
+
+    @property
+    def face_ids(self) -> Tuple[int, ...]:
+        """Every face the proposal names, ``face_id`` first, each once."""
+        return tuple(dict.fromkeys((int(self.face_id),) + tuple(int(f) for f in self.more_face_ids)))
 
     @classmethod
     def from_dict(cls, d: Dict[str, Any]) -> "Proposal":
+        faces = [int(f) for f in d["face_ids"]] if d.get("face_ids") else [int(d["face_id"])]
         return cls(
             topology=d["topology"], edge=d["edge"], direction=d["direction"],
-            sha256=d["sha256"], face_id=int(d["face_id"]), confidence=d["confidence"],
+            sha256=d["sha256"], face_id=faces[0], confidence=d["confidence"],
             basis=d["basis"],
             contact_rank=int(d["contact_rank"]) if d.get("contact_rank") is not None else None,
-            note=d.get("note"),
+            note=d.get("note"), more_face_ids=tuple(faces[1:]),
         )
 
 
@@ -155,17 +187,24 @@ class Context:
                                     if path.is_file() else None)
         return self._manifests[sha]
 
-    def surface_class(self, sha: str, face_id: int) -> str:
+    def mesh(self, sha: str) -> fg.Mesh:
         if sha not in self._meshes:
             self._meshes[sha] = fg.read_mesh(self.meshes_dir / sha)
-        return fg.fit_face(self._meshes[sha], face_id).surface
+        return self._meshes[sha]
+
+    def surface_class(self, sha: str, face_id: int) -> str:
+        return fg.fit_face(self.mesh(sha), face_id).surface
+
+    def set_fit(self, sha: str, face_ids: Sequence[int]) -> fg.FaceFit:
+        """One fit through a set of faces: one surface, a pattern, or ``other``."""
+        return fg.fit_face_set(self.mesh(sha), face_ids)
 
 
 def check(proposal: Proposal, ctx: Context, planned: Sequence[fi.FeatureIdentityEvent] = ()) -> Dict[str, Any]:
     """Everything a proposal must pass, or :class:`Refused` naming the rule.
 
-    Returns what the event needs that the row does not carry: the face's
-    fingerprint and surface class, and the rule that judged its shape.
+    Returns what the event needs that the row does not carry: each face's
+    fingerprint, their surface class, and the rule that judged their shape.
     """
     topology = ctx.topologies.get(proposal.topology)
     if topology is None:
@@ -181,9 +220,14 @@ def check(proposal: Proposal, ctx: Context, planned: Sequence[fi.FeatureIdentity
     manifest = ctx.manifest(proposal.sha256)
     if manifest is None:
         raise Refused("unknown_sha", f"no installed mesh {proposal.sha256!r}")
-    face = next((f for f in manifest.get("faces", []) if int(f["face_id"]) == proposal.face_id), None)
-    if face is None:
-        raise Refused("unknown_sha", f"mesh {proposal.sha256[:12]} has no face {proposal.face_id}")
+    by_id = {int(f["face_id"]): f for f in manifest.get("faces", [])}
+    face_ids = proposal.face_ids
+    missing = [f for f in face_ids if f not in by_id]
+    if missing:
+        raise Refused("unknown_sha", f"mesh {proposal.sha256[:12]} has no face {missing[0]}")
+    faces = [by_id[f] for f in face_ids]
+    named_faces = (f"face {face_ids[0]} is" if len(face_ids) == 1
+                   else "faces " + ", ".join(map(str, face_ids)) + " are")
 
     # A declared face names the one part it is on; otherwise any part the
     # interface names will do.
@@ -191,34 +235,48 @@ def check(proposal: Proposal, ctx: Context, planned: Sequence[fi.FeatureIdentity
     meshes_for_end = {m["sha256"] for m in (btp.resolve_mesh(ctx.meshes, part, ctx.aliases)
                                             for part in end_parts) if m}
     if proposal.sha256 not in meshes_for_end:
-        raise Refused("wrong_part", f"face {proposal.face_id} is on mesh {proposal.sha256[:12]}, and "
+        raise Refused("wrong_part", f"{named_faces} on mesh {proposal.sha256[:12]}, and "
                       f"{node_id!r}'s face is on {end_parts}")
 
-    surface = ctx.surface_class(proposal.sha256, proposal.face_id)
+    surfaces = [ctx.surface_class(proposal.sha256, f) for f in face_ids]
+    surface = surfaces[0]
     rule = fg.end_surface_class(edge.name or edge.id, node.name or node.id, node.face_surface,
                                 node.interface)
-    if rule and surface != rule["surface"]:
-        why = (f"its joint kind {rule['word']!r}" if rule["where"] == "joint"
-               else f"the word {rule['word']!r}" if rule["word"] else "its declared face")
-        raise Refused("wrong_shape", f"{node_id!r} asks for a {rule['surface']} face "
-                      f"({why}), and face {proposal.face_id} is {surface}")
+    for face_id, each in zip(face_ids, surfaces):
+        if rule and each != rule["surface"]:
+            why = (f"its joint kind {rule['word']!r}" if rule["where"] == "joint"
+                   else f"the word {rule['word']!r}" if rule["word"] else "its declared face")
+            raise Refused("wrong_shape", f"{node_id!r} asks for a {rule['surface']} face "
+                          f"({why}), and face {face_id} is {each}")
+    if len(face_ids) > 1:
+        fit = ctx.set_fit(proposal.sha256, face_ids)
+        if fit.surface == "other":
+            raise Refused("wrong_shape", f"{named_faces} not one feature: {fit.why}")
 
     # The end's feature, keyed under the model whose ids it is
     # (docs/DAG_TOPOLOGY.md, "Models"): proposed under v2, written under v1.
     end_key = fi.StackKey(kind="topology_edge", edge_id=proposal.edge, topology_id=topology.id)
     key, _reason = fi.edge_end_feature(ctx.topologies, end_key, proposal.direction)
+    # A node two parts share is a feature on each (2026-12-02): the end names
+    # one of them, and a face on the other part's mesh is not that feature's.
+    feature_meshes = {m["sha256"] for m in [btp.resolve_mesh(ctx.meshes, key.part, ctx.aliases)] if m}
+    if len(end_parts) > 1 and proposal.sha256 not in feature_meshes:
+        raise Refused("wrong_part", f"{named_faces} on mesh {proposal.sha256[:12]}, and this end of "
+                      f"{proposal.edge!r} is {key.part!r}'s {node_id!r}")
     record = ctx.projection.for_feature(key)
-    face_key = (proposal.sha256, proposal.face_id)
+    face_keys = {(proposal.sha256, f) for f in face_ids}
     named = f"{key.part}@{key.node}"
-    if record and face_key in {f.as_key() for e in record.rejected_proposals for f in e.faces}:
-        raise Refused("rejected_before", f"face {proposal.face_id} was rejected for {named!r}")
+    rejected = face_keys & {f.as_key() for e in (record.rejected_proposals if record else ())
+                            for f in e.faces}
+    if rejected:
+        raise Refused("rejected_before", f"face {sorted(rejected)[0][1]} was rejected for {named!r}")
     if record and record.state == "bound":
         raise Refused("already_there", f"{named!r} is already bound")
     open_proposals = (list(record.proposals) if record else []) + [
         p for p in planned if p.feature_key == key]
-    if any(face_key in {f.as_key() for f in p.faces} for p in open_proposals):
-        raise Refused("already_there", f"face {proposal.face_id} is already proposed for {named!r}")
-    return {"key": key, "face": face, "surface": surface, "rule": rule}
+    if any(face_keys <= {f.as_key() for f in p.faces} for p in open_proposals):
+        raise Refused("already_there", f"{named_faces} already proposed for {named!r}")
+    return {"key": key, "faces": faces, "surface": surface, "rule": rule}
 
 
 def _next_numbers(ctx: Context, planned: int) -> tuple:
@@ -247,10 +305,11 @@ def build_event(proposal: Proposal, ctx: Context, actor: str,
         stack_key=None,
         feature_key=key,
         verdict="proposed",
-        geometry_keys=(fi.GeometryKey(
-            source_step_sha256=proposal.sha256, face_id=proposal.face_id,
-            area_native2=float(found["face"]["area_native2"]),
-            centroid_native=tuple(float(c) for c in found["face"]["centroid_native"])),),
+        geometry_keys=tuple(fi.GeometryKey(
+            source_step_sha256=proposal.sha256, face_id=int(face["face_id"]),
+            area_native2=float(face["area_native2"]),
+            centroid_native=tuple(float(c) for c in face["centroid_native"]))
+            for face in found["faces"]),
         confidence=proposal.confidence,
         basis=proposal.basis,
         surface_class=found["surface"],
@@ -295,7 +354,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--edge")
     ap.add_argument("--direction", choices=fi.DIRECTIONS)
     ap.add_argument("--sha")
-    ap.add_argument("--face", type=int)
+    ap.add_argument("--face", type=int, nargs="+",
+                    help="the feature's face id, or every face id of it")
     ap.add_argument("--confidence", choices=fi.PROPOSAL_CONFIDENCES)
     ap.add_argument("--basis")
     ap.add_argument("--contact-rank", type=int)
@@ -313,8 +373,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         missing = [n for n in needed if getattr(args, n) is None]
         if missing:
             ap.error("a single proposal needs --" + ", --".join(missing) + " (or use --from-report)")
-        proposals = [Proposal(args.topology, args.edge, args.direction, args.sha, args.face,
-                              args.confidence, args.basis, args.contact_rank, args.note)]
+        proposals = [Proposal(args.topology, args.edge, args.direction, args.sha, args.face[0],
+                              args.confidence, args.basis, args.contact_rank, args.note,
+                              more_face_ids=tuple(args.face[1:]))]
 
     try:
         ctx = Context(Path(args.data_root), Path(args.topologies_dir))
@@ -324,8 +385,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
     verb = "would write" if args.dry_run else "wrote"
     for filename, event in written:
-        print(f"{verb} {filename}: {event.feature_key.part}@{event.feature_key.node} face "
-              f"{event.faces[0].face_id} ({event.surface_class}, {event.confidence})")
+        ids = ", ".join(str(f.face_id) for f in event.faces)
+        print(f"{verb} {filename}: {event.feature_key.part}@{event.feature_key.node} "
+              f"face{'s' if len(event.faces) > 1 else ''} {ids} ({event.surface_class}, {event.confidence})")
     print(f"{len(written)} proposal(s); nothing is bound until a human accepts one in the annotator")
     return 0
 
