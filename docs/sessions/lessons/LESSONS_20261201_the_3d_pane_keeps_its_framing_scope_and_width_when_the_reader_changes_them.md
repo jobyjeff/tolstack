@@ -131,3 +131,21 @@ not asked about:
 - Wrapping `w.AnnotateApp.exec` from a browser probe does not catch posted
   commands. The message handler holds its own `AA` binding. Wrap a scene
   method instead.
+
+## What was run (from the runs' own output)
+
+- Browser, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack --only "the 3D pane keeps its framing"`
+  from this worktree (a `node_modules` junction to the main checkout's): 7/7 sub-checks, PASS, about 90 s.
+- Witness, one invocation with eight `--only` (the seven new specs, plus the
+  re-anchored `browser__real-the-pitch-link-isolated-by-its-own-id-is-its-machin__7850cda9`,
+  whose anchor this change moved): 8/8 witnessed, 8/8 reached, in 20m10s.
+- Fast tiers: `node apps/annotate/run_tests.cjs` 335/335;
+  `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` 622/622.
+- Default pytest (`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`),
+  in this worktree, serially: 2 failed, 2729 passed, 1 skipped, 506 s (recorded, inside budget).
+  One failure was the rotted anchor above, fixed after that run (`tests/test_mutation_witnesses.py` 49/49 since).
+  The other was `tests/test_viewer_js_suite.py`, the worktree's deliberate red on the node-fs skip;
+  the same tier is green with `--repo` (above).
+- Not run: the whole browser tier and the witness `--changed-since` gate (the review's).
+  `aspect`-aware `_frameBox` moves every portrait-pane framing, so suites that
+  read a camera after a frame are the ones to watch in the review's whole-tier run.
