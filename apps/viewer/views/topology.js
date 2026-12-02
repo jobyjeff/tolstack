@@ -760,6 +760,26 @@
     }, px);
   };
 
+  // A feature's form takes the tree's place in the same column, under the
+  // same divider, and keeps a width of its own (Jeff, 2026-12-01: a drag
+  // while the form was open went to the hidden tree, so the form stayed
+  // narrow and the tree came back wide). The nav's clamp, its own key: what a
+  // drag sets while a form is open is the width every later form opens at,
+  // and the tree's width is left as it was.
+  VA.FORM_WIDTH_KEY = "tolstack.viewer.formWidth";
+
+  VA.readStoredFormWidth = function (store) {
+    return readStoredWidth(store, VA.FORM_WIDTH_KEY, function (n) {
+      return VA.clampNavWidth(n, 0);
+    });
+  };
+
+  VA.writeStoredFormWidth = function (store, px) {
+    writeStoredWidth(store, VA.FORM_WIDTH_KEY, function (n) {
+      return VA.clampNavWidth(n, 0);
+    }, px);
+  };
+
   // --- the annotator flyout's width (Jeff, 2026-09-16) ----------------------
   //
   // "I actually want the 3d flyout on the left side, adjacent to the DAG. It

@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the binding form keeps its width, the view stays put and one instance glows (a drag in each state, the camera with the option off and on, the lit occurrences on hover)",
+  "expect_red": "[real] with Frame the part being bound off (the default), opening a form, clicking a face and the X leave the camera exactly where it was",
+  "mutations": [
+    {
+      "contract": "Framing the part being bound is off unless the reader turns it on.",
+      "issue": "docs/sessions/lessons/LESSONS_20261201_the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows.md",
+      "note": "Declared with the guard by handoff the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows (2026-12-01). On by default: the form's opening moves the camera, as Jeff found it.",
+      "file": "apps/annotate/commands.js",
+      "find": "  AA.DEFAULT_BIND_FRAMING = false;",
+      "replace": "  AA.DEFAULT_BIND_FRAMING = true;"
+    }
+  ]
+}

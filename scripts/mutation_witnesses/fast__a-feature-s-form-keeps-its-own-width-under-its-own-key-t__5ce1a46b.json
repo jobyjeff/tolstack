@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a feature's form keeps its own width under its own key, the nav's clamp, and the tree's width is not touched by it",
+  "mutations": [
+    {
+      "contract": "The form's width has a key of its own.",
+      "issue": "docs/sessions/lessons/LESSONS_20261201_the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows.md",
+      "note": "Declared with the guard by handoff the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows (2026-12-01). The form shares the tree's key, so one width serves both.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "  VA.FORM_WIDTH_KEY = \"tolstack.viewer.formWidth\";",
+      "replace": "  VA.FORM_WIDTH_KEY = \"tolstack.viewer.navWidth\";"
+    }
+  ]
+}

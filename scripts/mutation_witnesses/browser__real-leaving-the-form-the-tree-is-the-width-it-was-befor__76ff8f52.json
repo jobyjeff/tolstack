@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the binding form keeps its width, the view stays put and one instance glows (a drag in each state, the camera with the option off and on, the lit occurrences on hover)",
+  "expect_red": "[real] leaving the form, the tree is the width it was before the form opened, and the form's width is remembered for the next form",
+  "mutations": [
+    {
+      "contract": "The form's width is remembered at the end of its drag.",
+      "issue": "docs/sessions/lessons/LESSONS_20261201_the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows.md",
+      "note": "Declared with the guard by handoff the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows (2026-12-01). The drag sizes the form but nothing remembers it.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "      VA.writeStoredFormWidth(widthStore(), state.formWidth);",
+      "replace": "      void state.formWidth;"
+    }
+  ]
+}

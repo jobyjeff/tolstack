@@ -1,0 +1,87 @@
+{
+ "tag": "walk",
+ "vp": "2560x1300",
+ "walk": [
+  {
+   "fid": "hub@hub_spindle_bore_axis",
+   "before": "-5,-703,248",
+   "opened": "-5,-703,248",
+   "picked": "-301,-680,325",
+   "left": "-301,-680,325",
+   "widths": [
+    300,
+    300,
+    380,
+    300,
+    260
+   ],
+   "face": 1736,
+   "lines": 0
+  },
+  {
+   "fid": "tan_link_mount_215175_002@tan_link_mount_hub_face",
+   "before": "-117,-722,363",
+   "opened": "-117,-722,363",
+   "picked": "-286,-645,436",
+   "left": "-286,-645,436",
+   "widths": [
+    260,
+    380,
+    320,
+    260,
+    300
+   ],
+   "face": 1188,
+   "lines": 0
+  },
+  {
+   "fid": "gas_spring_mount_213668_002@tan_link_mount_gas_spring_seat",
+   "before": "-111,-679,472",
+   "opened": "-111,-679,472",
+   "picked": "-170,-627,540",
+   "left": "-170,-627,540",
+   "widths": [
+    300,
+    320,
+    400,
+    300,
+    260
+   ],
+   "face": 541,
+   "lines": 0
+  },
+  {
+   "fid": "piston_cover_214958_002@piston_cover_mount_flange_seat",
+   "before": "-5,-626,573",
+   "opened": "-5,-626,573",
+   "picked": "24,-577,635",
+   "left": "24,-577,635",
+   "widths": [
+    260,
+    400,
+    340,
+    260,
+    300
+   ],
+   "face": 96,
+   "lines": 0
+  },
+  {
+   "fid": "sealed_bushing_214723_002@tan_link_mount_sealed_bushing_od",
+   "before": "162,-525,664",
+   "opened": "162,-525,664",
+   "picked": "237,-430,718",
+   "left": "237,-430,718",
+   "widths": [
+    300,
+    340,
+    420,
+    300,
+    260
+   ],
+   "face": 26,
+   "lines": 0
+  }
+ ],
+ "errors": []
+}

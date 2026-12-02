@@ -5754,6 +5754,31 @@
         VA.writeStoredNavWidth(hostile, 400);       // must not throw
       });
 
+    await test("a feature's form keeps its own width under its own key, the " +
+      "nav's clamp, and the tree's width is not touched by it", function () {
+        var store = {
+          data: {},
+          getItem: function (k) {
+            return Object.prototype.hasOwnProperty.call(this.data, k)
+              ? this.data[k] : null;
+          },
+          setItem: function (k, v) { this.data[k] = String(v); },
+        };
+        ok([VA.NAV_WIDTH_KEY, VA.PANE_WIDTH_KEY, VA.FLYOUT_WIDTH_KEY, VA.PANE_VIEW_KEY,
+          VA.PREVIEW_HEIGHT_KEY].indexOf(VA.FORM_WIDTH_KEY) === -1, "one key per control");
+        VA.writeStoredNavWidth(store, 320);
+        eq(VA.readStoredFormWidth(store), null);
+        VA.writeStoredFormWidth(store, 520);
+        eq(store.data[VA.FORM_WIDTH_KEY], "520");
+        eq(VA.readStoredFormWidth(store), 520);
+        eq(VA.readStoredNavWidth(store), 320);
+        VA.writeStoredFormWidth(store, 10);
+        eq(VA.readStoredFormWidth(store), VA.NAV_WIDTH.min);
+        store.data[VA.FORM_WIDTH_KEY] = "garbage";
+        eq(VA.readStoredFormWidth(store), null);
+        eq(VA.readStoredFormWidth({ getItem: function () { throw new Error("no"); } }), null);
+      });
+
     // --- the annotator flyout's width (flyout_resize_annotator_filter_and_
     // deselect, deliverable 1) ------------------------------------------------
     //

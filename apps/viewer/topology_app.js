@@ -132,6 +132,11 @@
     // a_face_is_picked_the_way_cad_picks_it: the scene's tree is drawn in the
     // nav and its names were clipped at the stylesheet's width).
     navWidth: null,
+    // How wide a feature's form is, in px, or null for the stylesheet's --
+    // the same contract over VA.FORM_WIDTH_KEY. The form has the column
+    // while it is open, so the nav's divider drags this one then, and the
+    // tree keeps its own.
+    formWidth: null,
     // { kind: "node" | "edge", id } — what the preview pane is showing, in
     // topology mode: `focus.selected` as the element the DAG and the grid
     // draw (VA.focusElementOf), written by setSelected and read everywhere
@@ -277,6 +282,8 @@
       VA.readStoredPaneView(widthStore()) || VA.DEFAULT_PANE_VIEW;
     state.navWidth = VA.readStoredNavWidth(widthStore());
     applyNavWidth();
+    state.formWidth = VA.readStoredFormWidth(widthStore());
+    applyFormWidth();
     wireDivider(nodes.navDivider, { kind: "nav" });
 
     // The remembered width is the reader's PREFERENCE, kept as chosen (only
@@ -3146,6 +3153,21 @@
     return VA.NAV_WIDTH.min;
   }
 
+  // The form's width onto the form, the nav's way. Written whether or not a
+  // form is open, so the next one opens at it.
+  function applyFormWidth() {
+    if (!nodes.navform || state.formWidth === null) return;
+    var room = (typeof window !== "undefined" && window.innerWidth) || 0;
+    nodes.navform.style.width = VA.clampNavWidth(state.formWidth, room) + "px";
+  }
+
+  function formWidthNow() {
+    var measured = nodes.navform && nodes.navform.offsetWidth;
+    if (typeof measured === "number" && measured > 0) return measured;
+    if (state.formWidth !== null) return state.formWidth;
+    return VA.NAV_WIDTH.min;
+  }
+
   // What a drag on the divider measures FROM. In a browser the pane's own
   // laid-out width, which is what makes the first drag continuous with
   // whatever the stylesheet declared; the remembered width where there is one;
@@ -3251,6 +3273,11 @@
     if (spec && spec.kind === "flyout") {
       return { kind: "flyout", width: flyoutWidthNow() };
     }
+    // The nav's divider sizes whichever of the tree and the form has the
+    // column (navColumn): never the hidden one.
+    if (spec && spec.kind === "nav" && form) {
+      return { kind: "form", width: formWidthNow() };
+    }
     if (spec && spec.kind === "nav") {
       return { kind: "nav", width: navWidthNow() };
     }
@@ -3293,6 +3320,11 @@
       state.navWidth = VA.navWidthAfterDrag(from.width, dx,
         (typeof window !== "undefined" && window.innerWidth) || 0);
       applyNavWidth();
+    } else if (from.kind === "form") {
+      // The same column, the same sign.
+      state.formWidth = VA.navWidthAfterDrag(from.width, dx,
+        (typeof window !== "undefined" && window.innerWidth) || 0);
+      applyFormWidth();
     }
   }
 
@@ -3323,7 +3355,9 @@
       document.removeEventListener("pointercancel", end);
       document.body.classList.remove("tv-resizing");
       document.body.classList.remove("tv-resizing-row");
-      rememberWidth(spec);
+      // What the drag resized (`from`), which for the nav's divider is the
+      // form while one is open.
+      rememberWidth(from);
     };
     document.addEventListener("pointermove", move);
     document.addEventListener("pointerup", end);
@@ -3344,9 +3378,10 @@
   // exactly this (and for a test to find them by what they resize rather than
   // by their position in the header).
   function onResizeNudge(spec, dx) {
-    applyResize(resizeFrom(spec), dx);
+    var from = resizeFrom(spec);
+    applyResize(from, dx);
     if (resizeRepaints(spec.kind)) render();
-    rememberWidth(spec);
+    rememberWidth(from);
     // The dividers are static markup and survive a render, so each keeps its
     // own focus and needs none of what follows -- which exists because
     // render() rebuilds the column header and destroys the grip the keydown
@@ -3368,6 +3403,8 @@
       VA.writeStoredPreviewHeight(widthStore(), state.previewHeight);
     } else if (spec.kind === "nav" && state.navWidth !== null) {
       VA.writeStoredNavWidth(widthStore(), state.navWidth);
+    } else if (spec.kind === "form" && state.formWidth !== null) {
+      VA.writeStoredFormWidth(widthStore(), state.formWidth);
     } else if (spec.kind === "flyout" && state.flyoutWidth !== null) {
       flyoutWanted = state.flyoutWidth;
       VA.writeStoredFlyoutWidth(widthStore(), state.flyoutWidth,

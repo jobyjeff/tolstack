@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the binding form keeps its width, the view stays put and one instance glows (a drag in each state, the camera with the option off and on, the lit occurrences on hover)",
+  "expect_red": "[real] a drag of the nav's divider while a feature's form is open widens the form as the pointer moves, and the tree's width is left alone",
+  "mutations": [
+    {
+      "contract": "While a form has the column, the nav's divider sizes the form.",
+      "issue": "docs/sessions/lessons/LESSONS_20261201_the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows.md",
+      "note": "Declared with the guard by handoff the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows (2026-12-01). The drag goes to the hidden tree again: the defect Jeff hit.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "    if (spec && spec.kind === \"nav\" && form) {",
+      "replace": "    if (spec && spec.kind === \"nav\" && false) {"
+    }
+  ]
+}

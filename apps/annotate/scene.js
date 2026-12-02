@@ -1424,25 +1424,34 @@ export class AnnotateScene {
     return this.preselected();
   }
 
+  // `occurrence`: the drawn node it is lit on, or null where it is lit on
+  // every one (a face named by hand, with no pointer to say which).
   preselected() {
     const p = this._preselect;
-    return p ? { sha256: p.sha256, faceId: p.faceId,
+    return p ? { sha256: p.sha256, faceId: p.faceId, occurrence: p.occurrence,
       overlays: p.meshes.filter((m) => m.parent).length } : null;
   }
 
   _applyPreselect(face) {
     const was = this._preselect;
-    const same = was && face && was.sha256 === face.sha256 && was.faceId === face.faceId;
+    const at = face && typeof face.occurrence === "number" ? face.occurrence : null;
+    const same = was && face && was.sha256 === face.sha256 && was.faceId === face.faceId &&
+      was.occurrence === at;
     if (same) return;
     this._disposePreselect();
     this.renderer.domElement.style.cursor = face ? "crosshair" : "";
-    if (face) this._drawPreselect(face.sha256, face.faceId);
+    if (face) this._drawPreselect(face.sha256, face.faceId, at);
     this.requestRender();
     if (was || face) this.onPreselect(face || null);
   }
 
-  _drawPreselect(sha256, faceId) {
-    this._preselect = this._drawWash(sha256, faceId);
+  // The pointer's pre-selection lights the face on the occurrence under it
+  // alone (Jeff, 2026-12-01: the glow lit the same face on every instance
+  // of the part). What a pick binds is still the part's face, and a bound
+  // face is still marked on every occurrence (markFace).
+  _drawPreselect(sha256, faceId, occurrence) {
+    const drawn = this._drawWash(sha256, faceId, occurrence);
+    this._preselect = drawn ? Object.assign(drawn, { occurrence }) : null;
   }
 
   // A candidate row's hover (handoff a_joint_end_lists_its_candidate_faces_
@@ -1491,10 +1500,11 @@ export class AnnotateScene {
     this._wash = null;
   }
 
-  // The wash and outline for one face, on every drawn occurrence of its part,
-  // or null when the part has no such face. Pre-selection and a candidate
-  // row's hover both draw with this.
-  _drawWash(sha256, faceId) {
+  // The wash and outline for one face, on every drawn occurrence of its part
+  // -- or on the one numbered `occurrence` (pick()'s) -- or null when the
+  // part has no such face. Pre-selection and a candidate row's hover both
+  // draw with this; a row names no occurrence, so it lights them all.
+  _drawWash(sha256, faceId, occurrence) {
     const parent = this.parts.get(sha256);
     const range = parent && parent.userData.faceRanges[faceId];
     if (!range) return null;
@@ -1522,7 +1532,9 @@ export class AnnotateScene {
     });
     const lineMaterial = new THREE.LineBasicMaterial({ color: PRESELECT_COLOR, depthTest: false });
     const meshes = [];
+    const one = typeof occurrence === "number";
     for (const node of this._occurrenceNodes(sha256)) {
+      if (one && (node.userData.occurrence || 0) !== occurrence) continue;
       const wash = new THREE.Mesh(fill, fillMaterial);
       wash.renderOrder = HOVER_RENDER_ORDER + 1;
       const line = new THREE.LineSegments(outline, lineMaterial);
