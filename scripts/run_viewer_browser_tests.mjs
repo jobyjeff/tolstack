@@ -12333,6 +12333,226 @@ async function testGridHandleInEveryView(browser, label) {
   }
 }
 
+// --- the 3D pane keeps its framing, scope and width (2026-12-01) ------------
+//
+// Four ways the pane lost its state across a reader's own gesture (handoff
+// the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them):
+// a middle-click read as a face click and no way to reset the orbit point
+// (Jeff, 2026-11-09); two framings at one width, the one a reader saw
+// depending on whether the handle had been touched; `isolate off` dropping
+// the page's part scope; a grid width remembered at 2560 running past a 1440
+// window. On the drawing-checker mount the walk read it on, with the end-stop
+// model in the 3D view at 2560 x 1300.
+async function testPaneKeepsFramingScopeAndWidth(browser, label, topologies) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const model = topologies && (topologies.topologies || []).find((t) => t.id === MODEL_ALONE_TOPOLOGY);
+  const index = await realDataIndexForTheAnnotator();
+  if (!model || !index.meshes.length) {
+    push("[real] the 3D pane keeps its framing, scope and width (skipped: the end-stop model or the " +
+      "meshes are not on disk -- build them, or pass --repo <a root built from this tree>)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const server = await startDrawingCheckerMountServer();
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 2560, height: 1300 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const { inPane, until } = paneWaits(page, label, 120000);
+  const camera = () => inPane((w) => w.__scene.cameraState());
+  // Within 0.01 mm and a thousandth of a millimetre of target: the same fit
+  // recomputed, never a second framing.
+  const near = (a, b, tol = 0.01) => !!a && !!b && [].concat(a.position, a.target)
+    .every((v, i) => Math.abs(v - [].concat(b.position, b.target)[i]) <= tol);
+  const show = (c) => c ? `(${c.position.map((v) => Math.round(v)).join(", ")}) -> ` +
+    `(${c.target.map((v) => Math.round(v)).join(", ")})${c.fit ? " fitted" : ""}` : "none";
+  const drag = async (dx) => {
+    const b = await page.locator("#side-divider").boundingBox();
+    if (!b) return false;
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y, { steps: 8 });
+    await page.mouse.up();
+    // Two frames for the scene's ResizeObserver, then the camera settles.
+    await page.waitForTimeout(400);
+    return true;
+  };
+  // A pane-canvas point (fractions of its box) in the page's own pixels.
+  const canvasAt = (fx, fy) => page.evaluate(({ fx, fy }) => {
+    const frame = document.querySelector("#annotate-flyout iframe");
+    const f = frame.getBoundingClientRect();
+    const c = frame.contentWindow.__scene.renderer.domElement.getBoundingClientRect();
+    return { x: f.left + c.left + c.width * fx, y: f.top + c.top + c.height * fy,
+      ndc: [fx * 2 - 1, -(fy * 2 - 1)] };
+  }, { fx, fy });
+  const gridRight = () => page.evaluate(() => {
+    const main = document.querySelector(".tv__main");
+    return { right: Math.round(main.getBoundingClientRect().right), window: document.documentElement.clientWidth };
+  });
+  try {
+    await page.goto(url + "/tolstack/viewer/topology.html?topology=" + MODEL_ALONE_TOPOLOGY + "&view=3d",
+      { waitUntil: "load" });
+    await page.waitForSelector("#topopane svg", { timeout: 30000 }).catch(() => {});
+    await openPaneReported(page, label);
+    // Every part loaded and the scope framed, or two minutes.
+    await until((w) => w.__scene && w.__scene.parts.size >= 10 && !w.__scene._loading.size &&
+      w.__scene.isFitted(), null, 120000);
+    await page.waitForTimeout(1500);
+    await until((w) => !w.__scene._loading.size, null, 60000);
+    const atLoad = await camera();
+
+    // --- one framing per width --------------------------------------------
+    await drag(-300);
+    const dragged = await camera();
+    await inPane((w) => w.AnnotateApp.exec(["camera", "reset"]));
+    const resetThere = await camera();
+    await drag(300);
+    const back = await camera();
+    console.log(`      [${label}] at load ${show(atLoad)}; dragged 300 left ${show(dragged)}, ` +
+      `reset there ${show(resetThere)}; dragged back ${show(back)}`);
+    push("[real] at 2560 x 1300 a 300 px drag of the grid's handle refits the scope's framing at the new " +
+      "width (the same camera Reset view gives there), and a drag back puts the camera at load back",
+      atLoad.fit && near(dragged, resetThere) && near(back, atLoad) && dragged.fit && back.fit);
+
+    // --- a reader's own framing is kept -----------------------------------
+    const mid = await canvasAt(0.5, 0.5);
+    await page.mouse.move(mid.x, mid.y);
+    await page.mouse.down();
+    await page.mouse.move(mid.x + 120, mid.y + 40, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    const orbited = await camera();
+    await drag(-300);
+    const orbitedDragged = await camera();
+    await drag(300);
+    console.log(`      [${label}] orbited ${show(orbited)}; after a handle drag ${show(orbitedDragged)}`);
+    push("[real] an orbit before the drag is kept: the camera after it is the reader's, not a refit",
+      !near(orbited, atLoad, 1) && !orbited.fit && near(orbitedDragged, orbited));
+
+    // --- Reset view, the button and its key -------------------------------
+    // Quiet until hovered: read with the pointer on the canvas, then clicked.
+    const resetLooks = await page.frameLocator("#annotate-flyout iframe").locator("#view-reset")
+      .evaluate((b) => ({ text: b.textContent.trim(), title: b.title, opacity: getComputedStyle(b).opacity }))
+      .catch(() => null);
+    await page.frameLocator("#annotate-flyout iframe").locator("#view-reset").click({ timeout: 10000 })
+      .catch(() => {});
+    await page.waitForTimeout(300);
+    const resetByButton = await camera();
+    // ...and by its key, after another orbit, with the pane focused.
+    await page.mouse.move(mid.x, mid.y);
+    await page.mouse.down();
+    await page.mouse.move(mid.x - 90, mid.y + 30, { steps: 6 });
+    await page.mouse.up();
+    await page.keyboard.press("f");
+    await page.waitForTimeout(300);
+    const resetByKey = await camera();
+    console.log(`      [${label}] Reset view ${JSON.stringify(resetLooks)}: ${show(resetByButton)}; ` +
+      `its key: ${show(resetByKey)}`);
+    push("[real] the pane's quiet Reset view control frames the scope: the camera at load, and its key " +
+      "(F, named in its tooltip) does the same",
+      near(resetByButton, atLoad) && resetByButton.fit && near(resetByKey, atLoad) &&
+      !!resetLooks && /F/.test(resetLooks.title) && Number(resetLooks.opacity) < 1);
+
+    // --- a middle-click sets the orbit point and picks nothing ------------
+    // A canvas point over a drawn surface, found by the scene's own ray.
+    let over = null;
+    for (const [fx, fy] of [[0.5, 0.5], [0.45, 0.5], [0.55, 0.5], [0.5, 0.45], [0.5, 0.55], [0.4, 0.5],
+      [0.6, 0.5], [0.5, 0.4], [0.5, 0.6], [0.35, 0.5], [0.65, 0.5]]) {
+      const at = await canvasAt(fx, fy);
+      const hit = await inPane((w, ndc) => w.__scene.pick(ndc[0], ndc[1], { all: true }), at.ndc);
+      if (hit) { over = { at, point: hit.point }; break; }
+    }
+    await inPane((w) => {
+      w.__picks = 0;
+      const onPick = w.__scene.onPick;
+      w.__scene.onPick = function () { w.__picks++; return onPick.apply(this, arguments); };
+      const onContext = w.__scene.onContextPick;
+      w.__scene.onContextPick = function () { w.__picks++; return onContext.apply(this, arguments); };
+    });
+    const notice = () => inPane((w) => (w.document.querySelector("#notice-text") || {}).textContent || "");
+    const noticeBefore = await notice();
+    const beforeMiddle = await camera();
+    if (over) await page.mouse.click(over.at.x, over.at.y, { button: "middle" });
+    await page.waitForTimeout(300);
+    const afterMiddle = await camera();
+    const pickState = await inPane((w) => ({ picks: w.__picks, notice: (w.document.querySelector("#notice-text") || {}).textContent || "" }));
+    const dist = (c) => Math.hypot(...c.position.map((v, i) => v - c.target[i]));
+    console.log(`      [${label}] middle-click over ${over ? over.point.map((v) => Math.round(v)) : "nothing found"}: ` +
+      `${show(beforeMiddle)} -> ${show(afterMiddle)}; orbit distance ${Math.round(dist(beforeMiddle))} -> ` +
+      `${Math.round(dist(afterMiddle))}; picks ${pickState.picks}; notice ${JSON.stringify(pickState.notice)}`);
+    push("[real] a middle-click on a surface moves the orbit point onto it, the camera stays where it was, " +
+      "and nothing is picked or written",
+      !!over && afterMiddle.target.every((v, i) => Math.abs(v - over.point[i]) < 0.01) &&
+      afterMiddle.position.every((v, i) => Math.abs(v - beforeMiddle.position[i]) < 0.01) &&
+      !afterMiddle.fit && pickState.picks === 0 && pickState.notice === noticeBefore);
+    // ...and over empty space (a corner of the pane) it leaves the target alone.
+    const corner = await canvasAt(0.02, 0.98);
+    const empty = await inPane((w, ndc) => w.__scene.pick(ndc[0], ndc[1], { all: true }), corner.ndc);
+    await page.mouse.click(corner.x, corner.y, { button: "middle" });
+    await page.waitForTimeout(300);
+    const afterEmpty = await camera();
+    const picksAfterEmpty = await inPane((w) => w.__picks);
+    push("[real] a middle-click over empty space leaves the orbit point where it was and picks nothing",
+      !empty && near(afterEmpty, afterMiddle) && picksAfterEmpty === 0);
+    await inPane((w) => w.AnnotateApp.exec(["camera", "reset"]));
+
+    // --- isolate off puts back the scope it found -------------------------
+    // The page's scope, as the page posts one for a study: a subset of the
+    // model, so its parts and the rest look different.
+    const scopeParts = ["gas_spring_mount_213668_002", "gas_spring_piston_214700_002", "hub"];
+    const view = () => inPane((w) => w.AnnotateApp.exec(["scene-view"]).map((r) =>
+      [r.sha256.slice(0, 12), r.visible, r.ghost, r.look, Math.round(r.opacity * 100)].join(" ")).sort());
+    await inPane((w, ids) => w.AnnotateApp.exec(["isolate", "parts", ...ids]), scopeParts);
+    await until((w) => !w.__scene._loading.size, null, 60000);
+    await page.waitForTimeout(300);
+    const scoped = await view();
+    await inPane((w) => w.AnnotateApp.exec(["isolate", "pitch_link_213861_002"]));
+    const isolated = await view();
+    await inPane((w) => w.AnnotateApp.exec(["isolate", "off"]));
+    await page.waitForTimeout(300);
+    const restored = await view();
+    const looks = (v) => Array.from(new Set(v.map((r) => r.split(" ").slice(3).join(" "))));
+    console.log(`      [${label}] scoped ${scoped.length} parts, looks ${JSON.stringify(looks(scoped))}; isolated ` +
+      `${JSON.stringify(looks(isolated))}; after isolate off ${JSON.stringify(looks(restored))}` +
+      (JSON.stringify(restored) === JSON.stringify(scoped) ? "" :
+        `; differs: ${JSON.stringify(restored.filter((r) => scoped.indexOf(r) === -1))}`));
+    push("[real] isolate a part then isolate off: the scope's parts and looks are what they were before the isolate",
+      scoped.length > 0 && looks(scoped).length > 1 && JSON.stringify(isolated) !== JSON.stringify(scoped) &&
+      JSON.stringify(restored) === JSON.stringify(scoped));
+
+    // --- the grid stays in the window -------------------------------------
+    // The width the 3D view's grid takes at 2560 (nothing dragged), remembered,
+    // then a 1440 x 900 window: resized live, then reloaded with it.
+    const remembered = await page.evaluate(() => Math.round(document.querySelector(".tv__main")
+      .getBoundingClientRect().width));
+    await page.evaluate(({ key, w }) => window.localStorage.setItem(key, String(w)),
+      { key: await page.evaluate(() => window.ViewerApp.PANE_WIDTH_KEY), w: remembered });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const resized = await gridRight();
+    await page.reload({ waitUntil: "load" });
+    await page.waitForSelector("#topopane svg", { timeout: 30000 }).catch(() => {});
+    await page.waitForSelector("#annotate-flyout[open]", { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const reloaded = await gridRight();
+    const kept = await page.evaluate(() => window.localStorage.getItem(window.ViewerApp.PANE_WIDTH_KEY));
+    console.log(`      [${label}] remembered ${remembered}px at 2560; at 1440 the grid ends at ${JSON.stringify(resized)} ` +
+      `live and ${JSON.stringify(reloaded)} reloaded; still remembered ${kept}`);
+    push("[real] at 1440 x 900 with a width remembered at 2560 the grid's right edge is at or inside the window, " +
+      "live and after a reload, and the remembered width is kept for a wider window",
+      remembered > 1000 && resized.right <= resized.window && reloaded.right <= reloaded.window &&
+      Number(kept) === remembered);
+    return reportSuite(label, checks, errors);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    await page.close();
+    server.closeAllConnections();
+    server.close();
+  }
+}
+
 async function testAnnotateHostedPosture(browser, label, topologies) {
   const checks = [];
   const push = (name, cond) => checks.push({ name, cond: !!cond });
@@ -15622,6 +15842,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         (label) => testTreeHoldsStill(browser, label, topologies)],
       ["a window resize re-clamps the pane and the map (5120 to 1920, no reload)",
         (label) => testWindowResizeReclamps(browser, label, topologies)],
+      ["the 3D pane keeps its framing, scope and width (a middle-click orbit point, the reset, a width change, isolate off, the grid in the window)",
+        (label) => testPaneKeepsFramingScopeAndWidth(browser, label, topologies)],
     ];
     const chosen = ONLY === null
       ? SUITES : SUITES.filter(([suiteLabel]) => suiteLabel.includes(ONLY));

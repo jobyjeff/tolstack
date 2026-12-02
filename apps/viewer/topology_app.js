@@ -257,6 +257,13 @@
     applyPalette();
     state.sideWidth = VA.readStoredPaneWidth(widthStore());
     applyPaneWidth();
+    // ...and again whenever the tree or the pane beside the grid changes
+    // size: the pane's floor in the 3D view is its head line's, which is
+    // only known once the pane has drawn it (keepGridInWindow).
+    if (typeof ResizeObserver === "function") {
+      var gridNeighbours = new ResizeObserver(function () { applyPaneWidth(); });
+      [nodes.left, nodes.flyout].forEach(function (n) { if (n) gridNeighbours.observe(n); });
+    }
     wireDivider(nodes.sideDivider, { kind: "pane" });
     state.previewHeight = VA.readStoredPreviewHeight(widthStore());
     applyPreviewHeight();
@@ -2776,6 +2783,8 @@
     var open = !!(nodes.flyout && nodes.flyout.open);
     nodes.shell.classList.toggle("tv--view-3d", open && state.paneView === "3d");
     nodes.shell.classList.toggle("tv--view-dag", open && state.paneView === "dag");
+    // A view takes its floor from different neighbours: the grid re-fitted.
+    applyPaneWidth();
   }
 
   function setPaneView(id) {
@@ -3050,6 +3059,27 @@
       if (room > 0) w = Math.min(w, Math.max(PANE_DEFAULT_MIN, room - MIDDLE_KEEPS));
     }
     nodes.main.style.width = w + "px";
+    keepGridInWindow();
+  }
+
+  // The grid's right edge never leaves the window (ISSUE_20261201_a_grid_
+  // width_remembered_from_a_wider_window_runs_past_a_narrower_one): a width
+  // remembered at 2560 is wider than a 1440 window leaves once the tree and
+  // the 3D pane's floor have theirs, and the stylesheet's cap cannot know
+  // either. So the overrun is MEASURED, off the laid-out row, and taken off the
+  // grid -- never written back, so a wider window gets the remembered width
+  // again. Run on read, on every window resize and on every view change
+  // (applyPaneView). Taken off the width as laid out, which the stylesheet's
+  // cap may already have cut below the one written. Nothing to measure (the
+  // DOM shim): nothing done.
+  function keepGridInWindow() {
+    if (!nodes.main.getBoundingClientRect || typeof document === "undefined" ||
+        !document.documentElement) return;
+    var edge = document.documentElement.clientWidth;
+    var box = nodes.main.getBoundingClientRect();
+    var over = box.right - edge;
+    if (!(edge > 0) || !(over > 0)) return;
+    nodes.main.style.width = Math.max(0, Math.floor(box.width - over)) + "px";
   }
   // The grid region's vertical scrollbar, beside the table it scrolls.
   var GRID_GUTTER = 16;

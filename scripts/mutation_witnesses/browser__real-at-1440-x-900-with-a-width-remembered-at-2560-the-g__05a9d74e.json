@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the 3D pane keeps its framing, scope and width (a middle-click orbit point, the reset, a width change, isolate off, the grid in the window)",
+  "expect_red": "[real] at 1440 x 900 with a width remembered at 2560 the grid's right edge is at or inside the window, live and after a reload, and the remembered width is kept for a wider window",
+  "mutations": [
+    {
+      "contract": "The grid's width is cut by what the laid-out row overruns the window by.",
+      "issue": "docs/issues/ISSUE_20261201_a_grid_width_remembered_from_a_wider_window_runs_past_a_narrower_one.md",
+      "note": "The rule before 2026-12-01: the stylesheet's cap alone.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "    if (!(edge > 0) || !(over > 0)) return;",
+      "replace": "    if (true) return;"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the 3D pane keeps its framing, scope and width (a middle-click orbit point, the reset, a width change, isolate off, the grid in the window)",
+  "expect_red": "[real] an orbit before the drag is kept: the camera after it is the reader's, not a refit",
+  "mutations": [
+    {
+      "contract": "A reader's orbit, pan or zoom ends the fit, so a width change keeps the reader's framing.",
+      "issue": "docs/issues/ISSUE_20261130_the_3d_view_keeps_the_side_by_side_framing_so_the_model_sits_in_a_corner.md",
+      "note": "The reader's gesture no longer ends the fit: every width change refits.",
+      "file": "apps/annotate/scene.js",
+      "find": "    this.controls.addEventListener(\"change\", () => { if (this._readerGesture) this._fitBox = null; });",
+      "replace": "    this.controls.addEventListener(\"change\", () => { if (false) this._fitBox = null; });"
+    }
+  ]
+}
