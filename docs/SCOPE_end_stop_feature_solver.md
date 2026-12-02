@@ -1,0 +1,90 @@
+# Scope — the feature solver under "Blade pitch at the end stops"
+
+Written 2026-12-01 by the strategy session, after Jeff found that the solver he
+was told about on 2026-10-16 had never been built. **This file is the scope of
+record.** A handoff may change a row's Status. Only Jeff, through a strategy
+session, changes what is In or Out. Every review page of this effort reprints
+the ledger below with its Status column as measured that day, so nothing leaves
+scope without him seeing it.
+
+## What is being built
+
+A deterministic solver. Its inputs are the model (parts, features, dimensions,
+fits), the drawings' callouts, the bound CAD surfaces, and linkage's published
+sweep. Nothing in the chain from a callout to a degree of blade pitch is
+attached by hand.
+
+1. **Every feature has a frame**, read from its bound faces: where it is, which
+   way it points, and how big it is (a plane's footprint, a bore's axial
+   length), in the assembly frame.
+2. **Every feature deviates only in its own freedoms**, in its own frame: a
+   plane in 3 (one translation along its normal, two tilts), a cylinder's axis
+   in 4 (two translations across it, two tilts), a sphere's centre in 3.
+3. **A callout or a fit is a zone on those freedoms.** A tilt is bounded by the
+   tolerance over the footprint or the length, so a small face tilts further
+   than a large one under the same callout.
+4. **A feature's deviation is carried to every joint it locates** by rigid-body
+   arithmetic: a translation moves the joint, a tilt moves it by the lever arm
+   between the feature and the joint, and turns the joint's axis.
+5. **linkage's sweep turns a joint's movement into blade pitch.** Its sweep
+   already publishes the sensitivity of pitch to every joint centre and joint
+   axis (60 parameters).
+6. **Worst case and RSS are closed form** over each zone. No azimuth is swept
+   and no corner is enumerated.
+
+What exists today (the "first cut", 2026-10-16) is step 5 and a stand-in for the
+rest: each tolerance is attached by hand to one solver parameter, as a band on
+one base-frame coordinate (22 rows of the v2 study), a ball at a joint centre
+(18) or a disk (1). It has no tilt and no lever arm, and reads no bound face.
+The first cut keeps printing beside the new solver until Jeff retires it.
+
+## The ledger
+
+Status words: `not started`, `staged`, `built`, `on the page` (Jeff can see it
+at 127.0.0.1:8000), `checked` (a hand case or a re-solve agrees).
+
+| # | In scope | Status 2026-12-01 | Night |
+|---|---|---|---|
+| S1 | A frame for every bound feature: origin, direction, footprint or axial length, per occurrence in the assembly | fits carry centre, axis, radius and one extent number; no footprint, no length | 1 |
+| S2 | A feature with no binding takes its frame from its mate where the fit makes them coaxial or coincident, and says so | not started | 1 |
+| S3 | Freedoms by feature class: plane 3, cylinder axis 4, sphere centre 3, hole pattern (axis, two translations, clocking) | not started | 1 |
+| S4 | Callout to zone: a ± dimension between two faces, position of an axis, perpendicularity, parallelism, flatness, a general profile note | not started | 1 |
+| S5 | Fit to zone: seat, pin in bore (clearance over engagement length), press fit, spherical, fastener pattern clocking, the plate's slide in its two rings (tipping) | not started; the first cut has 20 fit rows with no rule | 1 |
+| S6 | A compound joint (seat, pilot, clocking fasteners) gives each fit the freedoms it holds | not started | 1 |
+| S7 | A feature's deviation reaches every joint on its body through lever arms; a link resolves to its length | not started | 1 |
+| S8 | The study is composed from S1 to S7 and the sweep; no row is attached by hand | not started | 2 |
+| S9 | Each stop is a contact between two faces: axial position plus tilt over the contact's radius | first cut: axial chain only | 2 |
+| S10 | The hub's chain from the blade bores to the tangential link mount (today a declared gap) | not started | 2 |
+| S11 | Every fit and callout the study needs is cited or is a named gap | 6 of 41 rows valued in the first cut; 20 fits have no diameters | 1 to 3 |
+| S12 | Every surface the study needs is bound, proposed for Jeff, or framed from its mate | 19 of 58 feature ends bound, 3 proposed, 36 neither | 1 to 3 |
+| S13 | Checked two ways: hand cases for each zone, and linkage re-solving a moved geometry against the linear answer | linkage has a finite-difference check of its own Jacobian only | 1 to 2 |
+| S14 | On the page: a row opens to its translation and tilt parts and says where its direction came from; one sheet Jeff can send | not started | 2 to 3 |
+
+## Out of scope, by name (each is Jeff's to pull in)
+
+| # | Out | Why | What the study does instead |
+|---|---|---|---|
+| O1 | A datum feature's own form error moving the frame every other callout hangs from (beyond the seat, pilot, clocking order of S6) | the hard part of datum reference frames; named as deferred on 10-16 | a gap row naming the callout |
+| O2 | MMC and LMC bonus tolerance | zone size depends on actual size | the zone at the stated size; the modifier is printed on the row |
+| O3 | Profile of a surface that is not a plane, cylinder or sphere | no study surface needs it today | a gap row |
+| O4 | Temperature | needs per-body expansion in linkage | named as excluded on the verdict |
+| O5 | Deflection under the gas spring's load (the travel limit) | needs a load case and a source for stiffness | named as excluded on the verdict |
+| O6 | Monte Carlo and as-built distributions | follows the linear model | worst case and RSS |
+| O7 | Any new page, map or binding feature that S12 and S14 do not need | the effort that displaced the solver | not staged |
+
+## Decisions the first night takes without Jeff (each reversible, each printed on the review page)
+
+- Zones are closed forms, each pinned against a brute-force check in its test.
+- Flatness on a seat enters as a normal translation of half its value; it does
+  not tilt.
+- A fit whose two diameters are not both cited is a gap, never an estimate.
+- A proposal is the only thing an agent writes into the binding log's folder.
+  Accepting or rejecting one is Jeff's click.
+
+## The nights
+
+| Night | Lanes that run side by side | Ends on |
+|---|---|---|
+| 1 (12-01) | freedoms and zones → fit and callout rules → propagation; frames → proposals; binding form fixes; fit diameters cited; linkage re-solve verb | `REVIEW_20261202_one_joint_by_hand.md`: the plate's link lug worked by hand and by the code, the ledger, the surfaces left to bind |
+| 2 | the study composed from the feature layer, beside the first cut; stops as contacts; the hub chain; callouts read as kinds; the re-solve check | the first end-stop numbers from the solver, row by row against the first cut |
+| 3 | the row on the page and the sheet; what night 2's review turned up; the last citations and bindings | the study Jeff can send |
