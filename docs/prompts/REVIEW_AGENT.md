@@ -638,6 +638,11 @@ Both measured; both have cost real sessions.
   The `--data-root` recipe above needs no repo of its own: the builders run
   from your worktree and stamp its sha, which `run_tests.cjs --repo` pairs
   (2026-11-17: 721/721 with `[real]`, paired at the merge sha).
+  A root seeded by copying the main checkout's non-viewer projections carries
+  another tree's stamps, so **every** builder needs `--allow-older-tree`,
+  `build_feature_identity_projection.py` included: without it that one exits 3
+  and the rest pass (2026-12-02; fits and contacts read the inbox log, not its
+  output, so re-running it alone afterwards is enough).
 
 ### Where the one full suite runs
 
