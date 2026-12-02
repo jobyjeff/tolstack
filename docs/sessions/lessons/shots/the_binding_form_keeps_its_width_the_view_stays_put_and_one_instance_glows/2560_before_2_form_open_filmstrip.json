@@ -1,0 +1,114 @@
+[
+ {
+  "t": 0,
+  "form": null,
+  "position": [
+   -5,
+   -703,
+   248
+  ],
+  "target": [
+   -5,
+   0,
+   130
+  ]
+ },
+ {
+  "t": 1285,
+  "form": "tan_link_mount_215175_002@tan_link_mount_pilot_bore",
+  "position": [
+   -5,
+   -481,
+   118
+  ],
+  "target": [
+   -5,
+   0,
+   95
+  ]
+ },
+ {
+  "t": 13165,
+  "form": "tan_link_mount_215175_002@tan_link_mount_pilot_bore",
+  "position": [
+   -5,
+   -481,
+   118
+  ],
+  "target": [
+   -5,
+   0,
+   95
+  ]
+ },
+ {
+  "t": 16205,
+  "form": "tan_link_mount_215175_002@tan_link_mount_pilot_bore",
+  "position": [
+   -5,
+   -481,
+   118
+  ],
+  "target": [
+   -5,
+   0,
+   95
+  ]
+ },
+ {
+  "t": 19715,
+  "form": "tan_link_mount_215175_002@tan_link_mount_pilot_bore",
+  "position": [
+   -5,
+   -481,
+   118
+  ],
+  "target": [
+   -5,
+   0,
+   95
+  ]
+ },
+ {
+  "t": 23232,
+  "form": "tan_link_mount_215175_002@tan_link_mount_pilot_bore",
+  "position": [
+   -5,
+   -481,
+   118
+  ],
+  "target": [
+   -5,
+   0,
+   95
+  ]
+ },
+ {
+  "t": 26910,
+  "form": "tan_link_mount_215175_002@tan_link_mount_pilot_bore",
+  "position": [
+   -5,
+   -481,
+   118
+  ],
+  "target": [
+   -5,
+   0,
+   95
+  ]
+ },
+ {
+  "t": 30489,
+  "form": "tan_link_mount_215175_002@tan_link_mount_pilot_bore",
+  "position": [
+   -5,
+   -481,
+   118
+  ],
+  "target": [
+   -5,
+   0,
+   95
+  ]
+ }
+]

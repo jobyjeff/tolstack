@@ -105,3 +105,78 @@ still lights every occurrence. `preselected()` now reports `occurrence`.
   reproduction reports all seven checks.
 - The node edit scripts must normalise CRLF: `app.js`, `scene.js` and the
   runner are CRLF in the working tree, and a needle with `\n` matches nothing.
+
+## Before and after on the merged page (shots/the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows/)
+
+The page was served on the drawing-checker mount's layout, from the
+`integration` export (`before`) and from this branch (`after`), at
+2560 × 1300 and 3840 × 2160. The measurements are in `<size>_<tag>_facts.json`
+beside the shots. Both sizes agree:
+
+| | before | after |
+|---|---|---|
+| a 220 px drag with the form open (`1_form_dragged`) | form 300, hidden tree set to 480px | form 520, tree untouched |
+| after the X (`1_tree_after_x`) | tree 480 | tree 300 |
+| camera on open, v2 | (−5, −703, 248) → (−5, −481, 118) at 2560; → (−5, −436, 118) at 3840 | unchanged at both |
+| pitch arm hovered, v1 (`3_glow`) | 5 of 5 occurrences lit (five yellow rings) | 1 of 5 (one ring) |
+
+Item 2's filmstrips (`<size>_<tag>_2_form_open_filmstrip.png`, the probe
+per frame in the `.json`) were filmed in real time. The jump is one frame,
+not an animation, and a stepped clock would freeze the pane's own loads.
+The frames came out about 3 s apart at 2560 and 7 s apart at 3840, not the
+250 ms asked, because each screenshot took that long on a busy box. Before
+the change the camera changes between frames 1 and 2 and holds. After it,
+all 8 frames carry the same camera. The 3840 `before` strip timed out once
+while the witness run was starting and passed on a rerun.
+
+## The exploratory click-around (`2560_walk_walk_<n>_form|tree.png`, `2560_walk_facts.json`)
+
+Five forms on v2, one per part: hub, tangential link mount, gas-spring
+mount, piston cover, sealed bushing. Each was opened, the bar dragged with
+the form open, an orbit made, a face clicked, the X pressed, the bar
+dragged with the tree showing, and an orbit made before the next. Every
+form opened at the width the last form was dragged to: 300 → 380, then 380
+→ 320 → 400 → 340 → 420. The tree kept its own width, 300 and 260 by turns.
+The camera was the same before and after every open. Every orbit made in a
+form was still there after the X. No page errors.
+
+Noticed, and not asked about:
+
+- At the tree's 260 px floor, long part and feature names wrap onto two
+  lines (`walk_5_tree`). They stay readable, and the floor predates this
+  change.
+- The banner "Data is older than the latest code — needs a rebuild" is on
+  every shot. The main checkout's projections were built from an older tree.
+  That is not this change.
+
+## What was run (from the runs' own output)
+
+- Fast tiers: `node apps/annotate/run_tests.cjs` 335/335;
+  `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` 623/623.
+- Browser, from this worktree (`--repo C:/workspace/tolstack`, a
+  `node_modules` junction), one `--only` each, all PASS:
+  - the new suite: 7/7. The same suite on the `integration` export was 0/7.
+  - "annotate armed pick": 18/18.
+  - "annotate rail holds still": 9/9.
+  - "a feature's form": 14/14.
+  - "the right-click menus": 12/12.
+  - "the tree holds still": 5/5.
+  - "the annotate pane's browser check": 1/1, 362 s.
+- Witness, one invocation with ten `--only`: the seven new specs, the
+  re-keyed hover spec, the two re-anchored arm specs and the fast spec. 9/10
+  witnessed, 10/10 reached, in 23m12s. **The fast spec was NOT WITNESSED,
+  "red before the mutation"**, because `--repo` at the main checkout
+  reddens every fast entry (the memory note on paired roots). I witnessed it
+  by hand instead: with the mutation applied, `node apps/viewer/run_tests.cjs
+  --repo C:/workspace/tolstack` printed `FAIL  a feature's form keeps its own
+  width under its own key, …`. Reverted, it passed again (below).
+- Default pytest, in this worktree, serially: 2 failed, 2729 passed,
+  1 skipped, 534 s (recorded, inside budget). Both failures are this
+  worktree's own and match the previous lesson:
+  - `test_viewer_js_suite`'s node-fs skip. The same tier is green with
+    `--repo`.
+  - `test_the_issue_each_mutation_cites_is_in_the_tree`. Integration's spec
+    `…mock-browser-check-passes-in-full-ev__43e290e5` cites an issue whose
+    path runs past `MAX_PATH` under this worktree's long name.
+- Not run: the whole browser tier and the witness `--changed-since` gate
+  (both the review's).
