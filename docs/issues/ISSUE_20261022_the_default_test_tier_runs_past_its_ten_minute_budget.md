@@ -314,3 +314,10 @@ queue is part of it. Top: 216 s `test_feature_geometry.py::test_real_both_reader
 `test_mutation_witnesses.py::test_closing_the_concatenation_seam_is_load_bearing`.
 One earlier `-x` run (concurrent with the witness run) failed `test_a_runner_that_ends_leaves_no_chrome[throw-True]`;
 alone it passed 3/3, so a load flake in a test this change did not touch.
+
+## Addendum 2026-12-01 (tactical, the_answered_folder_suite_sets_its_own_fetch_order)
+
+Default tier in the worktree, serial (`pytest -n` is refused here): 1042 s
+(17m22s), 2720 passed / 1 failed / 1 skipped; the one red is the documented
+worktree-only `test_viewer_js_suite` (no projections). Over budget by 7m22s.
+Not a `--durations` run; no new pareto.

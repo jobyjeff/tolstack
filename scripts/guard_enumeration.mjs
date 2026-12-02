@@ -857,11 +857,14 @@ export const DECLARED_GUARDS = {
   // 2026-11-30 (what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_
   // the_preview): +1 -- no menu, form or pane control offers Flip, owner-not-in-set
   // or a binding's optional fields. It carries a spec.
+  // 2026-12-01 (the_annotate_browser_check_is_green_and_a_tier_runs_it): +1 -- the
+  // annotate pane's own browser check runs as one suite of the whole tier. It carries
+  // a spec.
   // 2026-12-01 (the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them):
-  // +8 -- one new suite: a width change refits, an orbit is kept, Reset view, a
+  // +8 (on 793 from the line above) -- one new suite: a width change refits, an orbit is kept, Reset view, a
   // middle-click on a surface and over nothing, isolate off, the grid in a 1440
   // window. Every check carries a spec but the suite's `(skipped: ...)` push.
-  browser: { declared: 800, enrollable: 773, names: "2e0617fe6424" },
+  browser: { declared: 801, enrollable: 774, names: "1ae4e7654fbb" },
 };
 
 

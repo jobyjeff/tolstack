@@ -474,7 +474,9 @@ This does not contradict "browser automation is not run on this machine" above:
 that rule is about driving **Jeff's own live session**, which a headful run
 hijacks, and nothing here touches one.
 
-The default pass runs against `?mock=1` and needs nothing. `--real <run-id>`
+The default pass runs against `?mock=1` and needs nothing; it is one suite of the
+whole browser tier (`scripts/run_viewer_browser_tests.mjs`, since 2026-12-01).
+`--real <run-id>` stays hand-run:
 runs the same page against a published run and the real mesh store; that
 pass swaps the in-memory adapter's *read* methods for fetches over the test
 server — a harness, not a transport, and it proves nothing about FSA. (It
