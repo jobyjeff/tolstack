@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tests/browser
 reporter: agent
 class: premise_won_from_a_race
 found_by: docs/sessions/HANDOFF_20261130_the_mount_carries_its_sealed_bushing_pressed_into_its_bore.md
 handoff: docs/sessions/HANDOFF_20261201_the_answered_folder_suite_sets_its_own_fetch_order.md
+resolution: fixed 2026-12-01 by the_answered_folder_suite_sets_its_own_fetch_order -- the suite holds the browser answer until the served log has been fetched; whole-tier run (ledger 2026-12-02T00:50:05Z, tree 548d8cb6) had this suite 2/2, and five --only runs were 2/2 each
 ---
 
 # "The inbox replaces the served log" loses its premise race in a whole-tier run
