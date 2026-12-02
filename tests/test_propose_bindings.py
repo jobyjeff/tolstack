@@ -33,6 +33,8 @@ PLATE = "b" * 64
 SHANK_FACE = 0          # the bolt's one round face
 BOLT_FLAT_FACE = 1      # a flat face of the bolt's box
 PLATE_TOP_FACE = 1      # +Z face of the plate's box (box_faces' order: -Z, +Z, ...)
+SHANK_TAIL_FACE = 7     # the shank's other segment, past the box: one surface with face 0
+COLLAR_FACE = 8         # a wider round face on the same axis: not one surface with the shank
 
 
 def _with_centroids(mesh):
@@ -49,7 +51,9 @@ def _with_centroids(mesh):
 def store(tmp_path):
     data = tmp_path / "data"
     meshes = data / "meshes"
-    bolt = _with_centroids(make_mesh([cylinder_face(3.0, 0, 20, convex=True)] + box_faces(-4, 4, -4, 4, 20, 24)))
+    bolt = _with_centroids(make_mesh([cylinder_face(3.0, 0, 20, convex=True)] + box_faces(-4, 4, -4, 4, 20, 24)
+                                     + [cylinder_face(3.0, 24, 30, convex=True),
+                                        cylinder_face(5.0, 30, 34, convex=True)]))
     plate = _with_centroids(make_mesh(box_faces(-20, 20, -20, 20, 0, 5)))
     write_mesh(meshes, BOLT, "bolt_part", bolt, [instance("bolt.1", translate(0, 0, 0))])
     write_mesh(meshes, PLATE, "plate_part", plate, [instance("plate.1", translate(0, 0, 0))])
@@ -238,6 +242,73 @@ def test_an_end_already_bound_is_not_proposed_for(store):
     ((_, proposal),) = pb.propose_all([row()], ctx(store), ACTOR)
     _human_answer(store, "bound", proposal, 2, "0002_shank_in_hole_bound.json")
     assert refusal_of(store, row()) == "already_there"
+
+
+# ---------------------------------------------------------------------------
+# a proposal names the whole feature (2026-12-02)
+# ---------------------------------------------------------------------------
+
+
+def test_a_proposal_names_every_face_of_a_split_feature_in_one_event(store):
+    ((filename, event),) = pb.propose_all([row(more_face_ids=(SHANK_TAIL_FACE,))], ctx(store), ACTOR)
+    assert [f.face_id for f in event.faces] == [SHANK_FACE, SHANK_TAIL_FACE]
+    data, _ = store
+    loaded = fi.FeatureIdentityEvent.from_dict(json.loads(
+        (data / "inbox" / "feature-identity" / filename).read_text(encoding="utf-8")))
+    manifest = json.loads((data / "meshes" / BOLT / "manifest.json").read_text(encoding="utf-8"))
+    assert [(k.face_id, k.area_native2) for k in loaded.faces] == [
+        (f, pytest.approx(manifest["faces"][f]["area_native2"])) for f in (SHANK_FACE, SHANK_TAIL_FACE)]
+    assert loaded.surface_class == "cylindrical"
+
+
+def test_a_report_row_and_the_cli_take_several_faces(store, tmp_path):
+    data, topologies = store
+    (proposal,) = [pb.Proposal.from_dict(dict(topology="fixture", edge="shank_in_hole", direction="from",
+                                              sha256=BOLT, face_ids=[SHANK_FACE, SHANK_TAIL_FACE],
+                                              confidence="high", basis="both segments"))]
+    assert proposal.face_ids == (SHANK_FACE, SHANK_TAIL_FACE)
+    assert pb.main(["--data-root", str(data), "--actor", ACTOR, "--topologies-dir", str(topologies),
+                    "--topology", "fixture", "--edge", "shank_in_hole", "--direction", "from",
+                    "--sha", BOLT, "--face", str(SHANK_FACE), str(SHANK_TAIL_FACE),
+                    "--confidence", "high", "--basis", "both segments"]) == 0
+    (name,) = events_in(store)
+    on_disk = json.loads((data / "inbox" / "feature-identity" / name).read_text(encoding="utf-8"))
+    assert [k["face_id"] for k in on_disk["geometry_keys"]] == [SHANK_FACE, SHANK_TAIL_FACE]
+
+
+def test_faces_that_are_not_one_feature_are_refused(store):
+    # Each face is round, as a diameter asks; together they are two cylinders.
+    assert refusal_of(store, row(more_face_ids=(COLLAR_FACE,))) == "wrong_shape"
+    # ...and one flat face in a round set is refused face by face.
+    assert refusal_of(store, row(more_face_ids=(BOLT_FLAT_FACE,))) == "wrong_shape"
+
+
+def test_a_set_that_adds_a_face_to_an_open_proposal_is_new_and_a_smaller_one_is_not(store):
+    pb.propose_all([row()], ctx(store), ACTOR)
+    ((_, wider),) = pb.propose_all([row(more_face_ids=(SHANK_TAIL_FACE,))], ctx(store), ACTOR)
+    assert [f.face_id for f in wider.faces] == [SHANK_FACE, SHANK_TAIL_FACE]
+    assert refusal_of(store, row(face_id=SHANK_TAIL_FACE)) == "already_there"
+    assert refusal_of(store, row(more_face_ids=(SHANK_TAIL_FACE,))) == "already_there"
+
+
+def test_a_set_holding_a_rejected_face_is_never_proposed(store):
+    ((_, proposal),) = pb.propose_all([row()], ctx(store), ACTOR)
+    _human_answer(store, "rejected", proposal, 2, "0002_shank_in_hole_rejected.json")
+    assert refusal_of(store, row(face_id=SHANK_TAIL_FACE, more_face_ids=(SHANK_FACE,))) == "rejected_before"
+
+
+def test_an_accept_of_a_set_binds_the_whole_set_and_the_fitter_fits_one_cylinder(store, tmp_path):
+    data, topologies = store
+    ((_, proposal),) = pb.propose_all([row(more_face_ids=(SHANK_TAIL_FACE,))], ctx(store), ACTOR)
+    _human_answer(store, "bound", proposal, 2, "0002_shank_in_hole_bound.json")
+    events = fi.load_events(data / "inbox" / "feature-identity")
+    record = pb.Context(data, topologies).projection.for_feature(proposal.feature_key)
+    assert record.state == "bound" and len(events) == 2
+    _out, fits = fbf.build(data / "inbox" / "feature-identity", data / "meshes", tmp_path / "fits",
+                           topologies_dir=topologies)
+    (fit,) = fits["fits"]
+    assert fit["local"]["surface"] == "cylindrical"
+    assert fit["local"]["geometry"]["radius"] == pytest.approx(3.0, abs=1e-3)
 
 
 def test_a_report_is_all_or_nothing(store, tmp_path):
