@@ -81,3 +81,14 @@ poses a `mate` record by its `body` should treat a coincident mate whose two end
 sit on different bodies as valid at the modelled pose only. Nothing in the
 record says the two ends are on different bodies today; `mate.chain` names the
 source, and its body is the source record's `occurrence.body`.
+
+> **Addendum 2026-12-02 (handoff `a_features_deviation_reaches_every_joint_on_its_body`).**
+> Trap 1 is handled: `tolerance_stack/body_propagation.py` reads each body's map
+> from its own frame to the as-modelled one off the sweep (the blade's comes out
+> as a turn about X by 72.0006 deg, the pitch of the sweep point where the
+> blade's pose is the identity), so blade parameters are never read as if they
+> were at the as-modelled pose. Trap 2 is refused, not handled: a blade-body zone
+> whose frame record is not the swept occurrence (`occurrence.which` neither
+> `only` nor `declared`) is a gap, `other_occurrence`. No blade-body edge has a
+> zone tonight, so nothing in `sensitivities.json` hits it yet; the first that
+> does needs the sibling's placement relative to blade 1, which no record carries.

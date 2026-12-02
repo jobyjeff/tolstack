@@ -56,3 +56,13 @@ is now the open question
 `ISSUE_20261118_which_part_the_pitch_plates_attachment_bores_sit_on.md` (D6 on
 the 11-18 review page). The machined-plate face named in the ask is that
 issue's option (b).
+
+> **Addendum 2026-12-02 (handoff `a_features_deviation_reaches_every_joint_on_its_body`).**
+> This one binding is now the whole of what stands between
+> `pitch_plate_link_flanged_bushing_height` and a derived row: the propagation
+> carries the bore's deviation to `pitch_link.point_a` through the bushing, the
+> bolt and the inner race by dominance, which needs no frame on any of them, and
+> the ball centre's position comes from the sweep. The proposal is event 0128 in
+> the binding log, unanswered. Accepting it (on blade 1's lug, at the nominal
+> above) turns `tests/test_body_propagation.py::test_real_the_lug_waits_on_its_binding`
+> red, which is the cue to move the lesson's hand case to the lug.
