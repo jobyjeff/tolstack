@@ -530,6 +530,16 @@ problem as an unrecorded full suite one step later.
   Re-derive the coverage counts the lesson quotes with `build()` into a
   scratch out dir (`coverage.by_source`, `coverage.proposed` -- the latter
   counts proposed ends of every source, not only `none`).
+- **Body propagation: `tolerance_stack/body_propagation.py` or
+  `scripts/build_feature_sensitivities.py`** (added 2026-12-02) → `pytest -q
+  tests/test_body_propagation.py tests/test_zone_rules.py
+  tests/test_feature_dof.py tests/test_rebuild_projections_script.py`. Its
+  `[real]` tests build into a tmp dir from the main checkout's frames and sweep,
+  so they run from a worktree. The module is an input in every viewer
+  projection's stamp, so the viewer `[real]` tier needs a scratch root (as for
+  `feature_geometry.py` above). Re-derive the lesson's counts from
+  `summary` and read each `derived` row's `notes`: a `derived` 0 can mean
+  "locates no joint" (`ISSUE_20261202_eight_of_the_eleven_derived_…`).
 - **The contact engine: `tolerance_stack/interface_contact.py` or
   `scripts/build_contact_suggestions.py`** (added 2026-11-23) → `pytest -q
   tests/test_interface_contact.py tests/test_contact_suggestions.py
@@ -6554,6 +6564,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       yourself (`sha256sum <files> | sha256sum`, excluding the new numbers).
       Fit each new event's face set with `feature_geometry.fit_face_set` to
       check the radii the list quotes.
+- [ ] **A `derived` status whose number the next reader must not fold.** New
+      2026-12-02 (`a_features_deviation_reaches_every_joint_on_its_body`).
+      `sensitivities.json` reported 11 `derived` edges. Four were `none`-zone
+      press fits (0 by construction) and three located no joint (0, where the
+      first cut gives 0.17 deg through the stop position). One more was past
+      first order on a known-wrong frame. Only the prose `notes` said so. When
+      a projection's status vocabulary feeds a later fold, count the rows that
+      are usable as a contribution and ask what machine field says which they are
+      (`ISSUE_20261202_eight_of_the_eleven_derived_sensitivity_rows_are_zeros_or_past_first_order_and_the_status_does_not_say_so.md`).
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since

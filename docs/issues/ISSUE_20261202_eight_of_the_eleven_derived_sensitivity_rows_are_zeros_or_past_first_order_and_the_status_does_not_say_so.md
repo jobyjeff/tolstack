@@ -1,0 +1,47 @@
+---
+type: bug
+priority: med
+status: open
+area: tolerance_stack/body_propagation
+reporter: agent
+audience: strategy
+found_by: docs/sessions/HANDOFF_20261201_a_features_deviation_reaches_every_joint_on_its_body.md
+---
+
+# Seven of the eleven `derived` sensitivity rows are zeros, and one more is past first order; the status does not say so
+
+Found in the review of `a_features_deviation_reaches_every_joint_on_its_body`
+(`docs/sessions/reviews/REVIEW_20261202_a_features_deviation_reaches_every_joint_on_its_body.md`).
+
+`data/projections/feature-geometry/sensitivities.json` reports
+`summary.by_status = {derived: 11, gap: 39}`. Of the 11 `derived` edges:
+
+- **4 are press fits** whose zone is `none` (`_held_result`): worst case 0 by
+  construction, never propagated.
+- **3 are stop faces** (`gas_spring_mount_datum_a_to_end_stop`,
+  `gas_spring_mount_flange_to_end_stop`, `piston_cover_flange_to_end_stop`)
+  whose feature "locates no joint on its body", so the gradient is 0. The first
+  cut gives them **0.173 / 0.125 deg** each, through `actuator.value` (the
+  stop's position, S9). The derived 0 is the right answer to "what does this
+  do to the joints", and the wrong answer to "what does this edge contribute".
+- **1 is past first order**: `tan_link_mount_height`, worst 1.496 / 2.344 deg
+  against the first cut's 0.017 / 0.024. Its worst tilt is 0.579 rad on a
+  0.30 mm frame that is the wrong bore
+  (`ISSUE_20261130_the_mount_end_bushing_stack_leaves_three_questions.md`).
+
+All of this is in each row's `notes`, in prose. Nothing a machine reads tells a
+consumer which `derived` rows are usable as a contribution. The next link (S8,
+composing the study from S1–S7) reads this projection. If it takes `derived` +
+`worst_case` at face value, it folds three zeros where the first cut has
+0.17 deg, and 1.5 deg from a frame nobody believes.
+
+**The risk is at the reader.** Nothing reads the file yet ("No page reads it
+yet", `scripts/rebuild_projections.ps1`, step 10).
+
+**Options.** (a) A machine-readable qualifier on a derived row, from a
+module-level vocabulary: `held` (a `none` zone), `locates_no_joint`,
+`past_first_order`. `summary.by_status` would then count by it. (b) Make
+`locates_no_joint` and `past_first_order` gaps. That is simpler, but a
+derived zero is a true statement about the joints, and S9 will want it beside
+the stop's contact row. **(a) is the recommendation.** S8 should take it before
+it reads the rows.

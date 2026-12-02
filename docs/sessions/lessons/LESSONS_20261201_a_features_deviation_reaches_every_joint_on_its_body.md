@@ -46,6 +46,13 @@ The 11 derived, at −7 / +72 (worst case, deg):
 | the four press fits | none | 0 / 0 | gap rows |
 | `gas_spring_mount_datum_a_to_end_stop`, `gas_spring_mount_flange_to_end_stop`, `piston_cover_flange_to_end_stop` | slabs on the stop faces | 0 / 0: they locate no joint | `actuator.value` (stop position) |
 
+> **Review correction, 2026-12-02.** `128.1 × 123.1` are the footprint's
+> **half**-extents (`zone.footprint.half_1/half_2`; the projection's `needed`
+> says "(half-extents)"). The rectangle is 256.2 × 246.2. Also: 7 of the 11
+> derived rows are 0 by construction (four `none` press fits, three that locate
+> no joint). Only their `notes` say so, and `ISSUE_20261202_eight_of_the_eleven_derived_sensitivity_rows_are_zeros_or_past_first_order_and_the_status_does_not_say_so.md`
+> carries that to S8.
+
 (That is four press fits: the two outer races of the tangential link, the pitch
 link's lower outer race, and the sealed bushing in the mount -- 2 + 1 + 4 + 1 + 3
 = 11 rows.) The three stop faces and `tan_link_mount_overall_height` reach the
