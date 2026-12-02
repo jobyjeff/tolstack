@@ -126,3 +126,22 @@ them are safe to delete after the review.
 ## Blocked actions
 
 None.
+
+## Test record
+
+Every run was in this worktree, on `515d7e7a` (the page, the lesson, the
+issues and the scope's Status column). The diff is `docs/` only. No suite,
+guard or spec changed, so neither the browser runner nor the witness runner
+was run.
+
+- **`node apps/annotate/run_tests.cjs`:** 335/335.
+- **`node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/walk1202`:**
+  623/623, with `[real]` armed against this tree's rebuilt projection.
+- **Default tier:**
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`
+  gave **1 failed, 2875 passed, 1 skipped, 4 deselected in 490.94 s**,
+  single process. It is on the ledger (492 s, inside budget).
+  - The failure is `tests/test_viewer_js_suite.py::test_viewer_js_suite_is_green`,
+    the documented worktree red. Its tier was run armed (above).
+  - The skip is `test_fit_bound_features.py:433`, the re-extraction that is
+    not installed.
