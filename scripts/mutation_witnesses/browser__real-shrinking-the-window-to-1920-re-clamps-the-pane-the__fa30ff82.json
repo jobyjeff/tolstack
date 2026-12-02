@@ -10,6 +10,14 @@
       "file": "apps/viewer/topology_app.js",
       "find": "        if (nodes.flyout && nodes.flyout.open) refitPane();\n",
       "replace": "        /* mutated */\n"
+    },
+    {
+      "contract": "The grid's window clamp runs in the 3D view alone; in side by side the pane gives way after it, so a shrink never cuts the grid by the pane's stale width.",
+      "issue": "docs/sessions/active/HANDOFF_20261201_the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them.md",
+      "note": "Declared by the rework of handoff the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them (2026-12-01, review blocker 1). The clamp runs in side by side too: measured before refitPane, it takes the pane's stale overrun off the grid and the map's region is 155 px, not a fresh load's 485.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "    if (!nodes.shell || !nodes.shell.classList || !nodes.shell.classList.contains(\"tv--view-3d\")) return;\n",
+      "replace": "    /* mutated */\n"
     }
   ]
 }

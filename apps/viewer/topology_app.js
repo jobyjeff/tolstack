@@ -259,9 +259,13 @@
     applyPaneWidth();
     // ...and again whenever the tree or the pane beside the grid changes
     // size: the pane's floor in the 3D view is its head line's, which is
-    // only known once the pane has drawn it (keepGridInWindow).
+    // only known once the pane has drawn it (keepGridInWindow). The 3D view's
+    // alone, as the clamp is: in side by side the nav's rebuilds resize the
+    // tree several times a second and nothing here has anything to do.
     if (typeof ResizeObserver === "function") {
-      var gridNeighbours = new ResizeObserver(function () { applyPaneWidth(); });
+      var gridNeighbours = new ResizeObserver(function () {
+        if (nodes.shell && nodes.shell.classList && nodes.shell.classList.contains("tv--view-3d")) applyPaneWidth();
+      });
       [nodes.left, nodes.flyout].forEach(function (n) { if (n) gridNeighbours.observe(n); });
     }
     wireDivider(nodes.sideDivider, { kind: "pane" });
