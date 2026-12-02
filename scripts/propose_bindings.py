@@ -64,7 +64,7 @@ binds the proposed faces, or more).
 
 A set that adds a face to an open proposal is a new proposal, not a repeat:
 the old one names part of the feature, and the form's tick ratifies both. A
-set no larger than an open one is ``already_there``.
+set whose every face is already in one open proposal is ``already_there``.
 
 ``--from-report`` is all-or-nothing: every row is checked, against the log and
 against the rows before it, and one refusal writes none.
