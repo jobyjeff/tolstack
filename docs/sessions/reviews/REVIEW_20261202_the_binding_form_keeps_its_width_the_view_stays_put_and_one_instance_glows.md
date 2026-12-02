@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261201_the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows.md
 reviewer: agent
 date: 2026-12-02
-verdict: REQUEST CHANGES
-blockers: 1
+verdict: APPROVE
+blockers: 0
 ---
 
 # Review — the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows
@@ -211,3 +211,56 @@ the change.
 - Integration moved twice in this review, both times with Python and docs only. The browser
   results from `ec6bfd44` stand for `d4baaefa`, because `git diff --stat ec6bfd44 d4baaefa --
   apps scripts/*.mjs scripts/mutation_witnesses` is empty.
+
+## Round 2 (2026-12-02): APPROVE
+
+Round 1 above was **REQUEST CHANGES** with one blocker. The frontmatter now carries
+round 2's verdict.
+
+The fix is on the handoff branch at `a1a51590`: two commits, `ae304344` (harness) and
+`a1a51590` (lesson). It was merged into the review branch as `a698bd64`, and integration
+`9c4a7cab` was then merged in as `32779ece`. Both merges were clean. Integration had not moved
+again when the chain ended.
+
+**The fix, read.** The held-press check in "the tree holds still"
+(`scripts/run_viewer_browser_tests.mjs`, ~line 15000) used to read the fold a fixed 450 ms after
+the second release. It now waits up to 6 s for the part's rows to go, and records `shutLateMs`
+in its DIAG. The guard keeps its name and its pass condition
+(`p1 && p2 && afterFirst === 1 && afterSecond === 0`).
+
+**Does the wait weaken the guard?** No. A click lost to a redraw (the 2026-11-25 defect)
+never changes the fold, so the rows never go, and the wait times out red. The spec's mutation
+(`…__03eb325e`, `navHeld()` → `false`) loses clicks, so it stays red however long the check
+waits. The tactical's `--only` witness run covered it and `437ddf2a` together: 2/2 witnessed.
+That also closes round 1's finding 2.
+
+**The cause.** The lesson's account fits the round-1 DIAG and does not contradict my pair. The
+press landed and only the 140 ms close ease drew late: it runs on animation frames on the
+thread where the pane's first-seconds load runs in tasks of up to ~3.5 s.
+
+The lesson is also honest about what it did not settle:
+- Side by side, it measured the branch red 1/7 and `23649275` red 0/8, which does not
+  reproduce round 1's 2/2 against 5/5.
+- It names no mechanism in the diff.
+
+I accept the harness fix on that basis. The pass condition still requires both clicks to land,
+and the reader-visible part, a close that draws late while the pane loads, is the same on the
+baseline. **Filed:** `ISSUE_20261202_the_panes_first_seconds_load_holds_the_shells_thread_and_a_tree_close_lands_late.md`
+(low). Before filing I searched the worktree, `integration` and `master` for an existing
+issue; the nearest is `ISSUE_20261119_a_hover_waits_behind_…`, which is about the command
+queue, not CPU.
+
+**Post-merge tiers on `32779ece`.** The scratch root `data/scratch/rv_bind_r2` was built from
+the merged tree by all ten builders, including integration's new `build_feature_sensitivities.py`.
+All ten exited 0.
+
+| Run | Result |
+|---|---|
+| default pytest, serial | 2 failed, 2874 passed, 1 skipped, 560 s (recorded, inside budget). The two failures are the same worktree-only pair as round 1 |
+| annotate fast tier | 335/335 |
+| viewer fast tier `--repo rv_bind_r2` | 623/623 |
+| **whole browser tier** `--repo rv_bind_r2` | **52/52**, 990 checks, 3222 s (ledger 2026-12-02T15:39:04Z, over the 1800 s merge budget, as every whole tier this week). "the tree holds still" 5/5, and this handoff's suite 7/7 |
+| witness gate `--changed-since integration --budget-min 10` | **exit 0**, 6/6 witnessed, 6/34 reached, 28 left to the sweep (ledger 15:48:39Z) |
+
+Round 1's findings 2 and 3 stand as written: the lesson corrected, and the filmstrip deviation
+accepted. **No blockers remain. APPROVE, landing on `integration`.**
