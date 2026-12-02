@@ -1,0 +1,335 @@
+"""A bound feature's size, and the frames projection built from it.
+
+Handoff ``a_bound_feature_has_a_frame_a_footprint_and_a_length`` (2026-12-01):
+``tolerance_stack.feature_geometry.feature_size`` gives a plane its footprint
+and a cylinder its axial span; ``scripts/build_feature_frames.py`` turns every
+fit into a frame and hands a frame across a fit to a feature with no faces of
+its own. Each synthetic case below has its answer by construction.
+"""
+
+from __future__ import annotations
+
+import array
+import importlib.util
+import json
+import math
+from pathlib import Path
+
+import pytest
+
+from tolerance_stack import feature_geometry as fg
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+def _script(name):
+    spec = importlib.util.spec_from_file_location(name, REPO / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+bff = _script("build_feature_frames")
+fbf = _script("fit_bound_features")
+
+
+# --- a mesh built by hand --------------------------------------------------------
+
+
+def _mesh(faces):
+    positions, indices, face_ids, manifest = [], [], [], []
+    base = 0
+    for fid, (points, triangles) in enumerate(faces):
+        area = 0.0
+        for a, b, c in triangles:
+            area += 0.5 * fg._norm(fg._cross(fg._sub(points[b], points[a]), fg._sub(points[c], points[a])))
+            indices.extend((base + a, base + b, base + c))
+            face_ids.append(fid)
+        positions.extend(c for p in points for c in p)
+        manifest.append({"face_id": fid, "n_vertices": len(points), "n_triangles": len(triangles),
+                         "area_native2": area})
+        base += len(points)
+    return fg.Mesh(sha256="0" * 64, directory=Path("."), manifest={"faces": manifest},
+                   positions=array.array("f", positions), indices=array.array("I", indices),
+                   face_ids=array.array("I", face_ids))
+
+
+def _grid(corner, e1, e2, n1, n2, s1, s2):
+    """A flat grid of quads: ``n1`` by ``n2`` nodes spanning ``s1`` by ``s2``."""
+    points = [tuple(corner[k] + e1[k] * s1 * i / (n1 - 1) + e2[k] * s2 * j / (n2 - 1) for k in range(3))
+              for j in range(n2) for i in range(n1)]
+    triangles = []
+    for j in range(n2 - 1):
+        for i in range(n1 - 1):
+            a, b, c, d = j * n1 + i, j * n1 + i + 1, (j + 1) * n1 + i, (j + 1) * n1 + i + 1
+            triangles += [(a, b, d), (a, d, c)]
+    return points, triangles
+
+
+def _ring(outer, inner, z=0.0, segments=72, centre=(0.0, 0.0)):
+    """A flat annulus (``inner`` > 0) or a disc fan (``inner`` == 0) in z."""
+    points, triangles = [], []
+    for s in range(segments):
+        t = 2 * math.pi * s / segments
+        points.append((centre[0] + outer * math.cos(t), centre[1] + outer * math.sin(t), z))
+    if inner > 0:
+        for s in range(segments):
+            t = 2 * math.pi * s / segments
+            points.append((centre[0] + inner * math.cos(t), centre[1] + inner * math.sin(t), z))
+        for s in range(segments):
+            a, b = s, (s + 1) % segments
+            c, d = segments + s, segments + (s + 1) % segments
+            triangles += [(a, b, d), (a, d, c)]
+    else:
+        points.append((centre[0], centre[1], z))
+        for s in range(segments):
+            triangles.append((s, (s + 1) % segments, segments))
+    return points, triangles
+
+
+def _band(radius, z0, z1, a0, a1, rows=3, segments=24, centre=(0.0, 0.0)):
+    """A cylindrical band about z from angle ``a0`` to ``a1`` degrees."""
+    points, triangles = [], []
+    for r in range(rows):
+        z = z0 + (z1 - z0) * r / (rows - 1)
+        for s in range(segments + 1):
+            t = math.radians(a0 + (a1 - a0) * s / segments)
+            points.append((centre[0] + radius * math.cos(t), centre[1] + radius * math.sin(t), z))
+    w = segments + 1
+    for r in range(rows - 1):
+        for s in range(segments):
+            a, b, c, d = r * w + s, r * w + s + 1, (r + 1) * w + s, (r + 1) * w + s + 1
+            triangles += [(a, b, d), (a, d, c)]
+    return points, triangles
+
+
+def _size(faces, ids=None):
+    mesh = _mesh(faces)
+    ids = list(ids if ids is not None else range(len(faces)))
+    fit = fg.fit_face_set(mesh, ids)
+    return fit, fg.feature_size(mesh, ids, fit)
+
+
+# --- a plane's footprint -----------------------------------------------------------
+
+
+def test_a_rectangle_has_its_sides_as_axes_and_its_half_sizes():
+    """A 10 by 4 rectangle turned 30 degrees in its plane: half-extents 5 and
+    2 along its own sides, centred on its middle, and not round."""
+    t = math.radians(30)
+    e1, e2 = (math.cos(t), math.sin(t), 0.0), (-math.sin(t), math.cos(t), 0.0)
+    fit, size = _size([_grid((1.0, 2.0, 3.0), e1, e2, 6, 3, 10.0, 4.0)])
+    assert fit.surface == "planar"
+    assert size["half_extents"] == pytest.approx([5.0, 2.0], abs=1e-5)
+    assert size["round"] is False and "outer_radius" not in size
+    assert abs(fg._dot(size["footprint_axes"][0], e1)) == pytest.approx(1.0, abs=1e-6)
+    assert abs(fg._dot(size["footprint_axes"][1], e2)) == pytest.approx(1.0, abs=1e-6)
+    middle = [(1.0, 2.0, 3.0)[k] + 5 * e1[k] + 2 * e2[k] for k in range(3)]
+    assert size["footprint_centre"] == pytest.approx(middle, abs=1e-5)
+
+
+def test_an_annulus_is_round_with_both_radii():
+    fit, size = _size([_ring(10.0, 6.0, z=2.0, centre=(3.0, -1.0))])
+    assert fit.surface == "planar"
+    assert size["round"] is True
+    assert size["outer_radius"] == pytest.approx(10.0, rel=1e-5)
+    assert size["inner_radius"] == pytest.approx(6.0, rel=1e-5)
+    assert size["footprint_centre"] == pytest.approx([3.0, -1.0, 2.0], abs=1e-5)
+
+
+def test_a_disc_is_round_with_no_inner_radius():
+    _fit, size = _size([_ring(8.0, 0.0)])
+    assert size["round"] is True
+    assert size["outer_radius"] == pytest.approx(8.0, rel=1e-5)
+    assert size["inner_radius"] is None
+
+
+def test_a_square_whose_corners_lie_on_one_circle_is_not_round():
+    """The load-bearing case of the gap rule: a square's four corners are on
+    one circle exactly, 90 degrees apart."""
+    _fit, size = _size([_grid((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 5, 5, 6.0, 6.0)])
+    assert size["round"] is False
+    assert size["half_extents"] == pytest.approx([3.0, 3.0], abs=1e-5)
+
+
+# --- a cylinder's axial span -------------------------------------------------------
+
+
+def test_a_split_cylinder_is_one_piece_spanning_both_halves():
+    """Two halves of one bore over the same 2..8: one piece, length 6, its ends
+    on the axis at 2 and 8."""
+    fit, size = _size([_band(5.0, 2.0, 8.0, 0, 180), _band(5.0, 2.0, 8.0, 180, 360)])
+    assert fit.surface == "cylindrical"
+    assert size["length"] == pytest.approx(6.0, abs=1e-5)
+    assert size["piece_lengths"] == pytest.approx([6.0], abs=1e-5)
+    assert size["piece_gaps"] == []
+    zs = sorted(e[2] for e in size["ends"])
+    assert zs == pytest.approx([2.0, 8.0], abs=1e-5)
+    assert [c for e in size["ends"] for c in e[:2]] == pytest.approx([0.0] * 4, abs=1e-4)
+
+
+def test_two_coaxial_seats_apart_are_two_pieces_and_say_how_far_apart():
+    """Seats at 0..2 and 7..10 of one bore: the span is 10, the pieces 2 and 3,
+    and the relief between them 5."""
+    fit, size = _size([_band(5.0, 0.0, 2.0, 0, 360), _band(5.0, 7.0, 10.0, 0, 360)])
+    assert fit.surface == "cylindrical"
+    assert size["length"] == pytest.approx(10.0, abs=1e-5)
+    lengths = size["piece_lengths"]
+    gaps = size["piece_gaps"]
+    if size["ends"][0][2] > size["ends"][1][2]:  # the fitted axis may point down
+        lengths = lengths[::-1]
+    assert sorted(lengths) == pytest.approx([2.0, 3.0], abs=1e-5)
+    assert gaps == pytest.approx([5.0], abs=1e-5)
+    assert len(size["piece_ends"]) == 4
+
+
+def test_a_pattern_gives_its_centre_radius_and_each_holes_length():
+    faces = []
+    for k in range(4):
+        t = math.radians(90 * k)
+        centre = (20 * math.cos(t), 20 * math.sin(t))
+        faces += [_band(1.5, 0.0, 4.0, 0, 180, centre=centre), _band(1.5, 0.0, 4.0, 180, 360, centre=centre)]
+    fit, size = _size(faces)
+    assert fit.surface == fg.PATTERN_SURFACE, fit.why
+    assert size["pattern_radius"] == pytest.approx(20.0, rel=1e-5)
+    assert size["pattern_centre"] == pytest.approx([0.0, 0.0, 2.0], abs=1e-4)
+    assert size["hole_lengths"] == pytest.approx([4.0] * 4, abs=1e-5)
+    assert len(size["hole_ends"]) == 8
+
+
+def test_a_placement_moves_the_size_points_and_turns_its_directions():
+    quarter = [0, -1, 0, 10, 1, 0, 0, 20, 0, 0, 1, 30]
+    placed = fbf.place_geometry({
+        "normal": [0, 0, 1], "point": [0, 0, 0], "footprint_centre": [1, 0, 0],
+        "footprint_axes": [[1, 0, 0], [0, 1, 0]], "half_extents": [5, 2],
+        "ends": [[0, 0, 0], [0, 0, 4]], "piece_ends": [[0, 0, 0], [0, 0, 4]],
+        "pattern_centre": [1, 0, 0], "hole_ends": [[1, 0, 0]], "length": 4,
+    }, quarter)
+    assert placed["footprint_centre"] == [10, 21, 30]
+    assert placed["pattern_centre"] == [10, 21, 30]
+    assert placed["footprint_axes"] == [pytest.approx([0, 1, 0]), pytest.approx([-1, 0, 0])]
+    assert placed["ends"] == [[10, 20, 30], [10, 20, 34]]
+    assert placed["piece_ends"] == [[10, 20, 30], [10, 20, 34]]
+    assert placed["hole_ends"] == [[10, 21, 30]]
+    assert placed["half_extents"] == [5, 2] and placed["length"] == 4
+
+
+# --- frames -------------------------------------------------------------------------
+
+
+def test_a_frame_sits_at_the_features_middle():
+    fit, size = _size([_band(5.0, 2.0, 8.0, 0, 360)])
+    frame = bff.frame_from_geometry(fit.surface, dict(fit.geometry, **size))
+    assert frame["class"] == "cylinder"
+    assert frame["origin"] == pytest.approx([0.0, 0.0, 5.0], abs=1e-4)
+    assert frame["size"]["length"] == pytest.approx(6.0, abs=1e-5)
+    across = frame["in_plane"]
+    assert abs(fg._dot(across[0], frame["direction"])) < 1e-9
+    assert abs(fg._dot(across[1], frame["direction"])) < 1e-9
+    assert bff.frame_from_geometry("spherical", {"centre": [1, 2, 3], "radius": 4.0}) == {
+        "class": "sphere", "origin": [1, 2, 3], "direction": None, "in_plane": None,
+        "size": {"radius": 4.0}}
+
+
+def _bound(cls, origin, direction):
+    return [{"class": cls, "origin": origin, "direction": direction, "in_plane": None,
+             "size": {"length": 6.0}, "source": "bound",
+             "occurrence": {"instance_path": ["a", "b"], "instance_name": "b",
+                            "which": "only", "body": "base"}}]
+
+
+def _link(ident, a, b, kind):
+    return {"id": ident, "topology_id": "m", "kind": kind,
+            "relation": bff.MATE_INTERFACES[kind], "ends": [a, b]}
+
+
+BORE = ("m", "bushing", "bushing_bore")
+SHANK_AT_BUSHING = ("m", "bolt", "shank_at_bushing")
+SHANK_AT_RACE = ("m", "bolt", "shank_at_race")
+RACE_BORE = ("m", "race", "race_bore")
+BALL = ("m", "race", "ball_centre")
+
+
+def test_a_frame_is_handed_down_a_chain_of_three_fits_and_names_it():
+    """A bushing's bore is bound; the bolt's shank is coaxial with it, the
+    bolt's shank at the race is the same shank (a seat), and the race's bore
+    sits on that. Each takes the bore's axis, names the interface and the
+    feature it came from, carries the whole chain back to the bound one, and
+    inherits no size."""
+    links = [
+        _link("bolt_in_bushing", SHANK_AT_BUSHING, BORE, "pin_in_bore"),
+        _link("shank_is_one_shank", SHANK_AT_BUSHING, SHANK_AT_RACE, bff.mv.CONTACT_KIND),
+        _link("race_on_bolt", RACE_BORE, SHANK_AT_RACE, "transition_fit"),
+    ]
+    framed = {BORE: _bound("cylinder", [0, 0, 5], [0, 0, 1])}
+    got = bff.propagate(framed, links, body_of=lambda key: f"body of {key[1]}")
+    assert set(got) == {SHANK_AT_BUSHING, SHANK_AT_RACE, RACE_BORE}
+    race = got[RACE_BORE][0]
+    assert race["source"] == "mate" and race["class"] == "cylinder"
+    assert race["origin"] == [0, 0, 5] and race["direction"] == [0, 0, 1]
+    assert race["size"] is None and race["size_absent"]
+    assert race["mate"]["interface"] == "race_on_bolt"
+    assert race["mate"]["relation"] == "coaxial"
+    assert race["mate"]["from"] == bff.token(SHANK_AT_RACE)
+    assert race["mate"]["chain"] == [bff.token(k) for k in (SHANK_AT_RACE, SHANK_AT_BUSHING, BORE)]
+    assert race["occurrence"]["of"] == bff.token(BORE)
+    assert race["occurrence"]["body"] == "body of race"
+    assert BORE not in got, "a bound feature is never overwritten"
+
+
+def test_a_mate_hands_on_only_what_its_relation_carries_and_its_end_accepts():
+    """A ball joint is concentric: it hands a sphere's centre on and never a
+    bore's axis, and a bore never takes a ball centre's frame."""
+    links = [_link("ball_joint", BALL, ("m", "link", "link_ball"), "spherical")]
+    assert bff.propagate({BALL: _bound("cylinder", [0, 0, 0], [0, 0, 1])}, links) == {}
+    sphere = {BALL: _bound("sphere", [1, 1, 1], None)}
+    assert set(bff.propagate(sphere, links)) == {("m", "link", "link_ball")}
+    refused = bff.propagate(sphere, links, expected=lambda key: "cylinder")
+    assert refused == {}
+    assert "clearance" not in bff.MATE_INTERFACES and "planar" not in bff.MATE_INTERFACES,         "two faces across a gap are not mates"
+
+
+def test_the_nearest_meshed_feature_up_the_chain_is_the_one_to_bind():
+    links = [
+        _link("bolt_in_bushing", SHANK_AT_BUSHING, BORE, "pin_in_bore"),
+        _link("race_on_bolt", RACE_BORE, SHANK_AT_BUSHING, "transition_fit"),
+    ]
+    meshed = {BORE, RACE_BORE}
+    found = bff.nearest_meshed(SHANK_AT_BUSHING, links, lambda key: key in meshed)
+    assert found == (BORE, ["bolt_in_bushing"])
+    assert bff.nearest_meshed(BORE, links, lambda key: key in meshed) == (BORE, [])
+    assert bff.nearest_meshed(SHANK_AT_BUSHING, links, lambda key: False) is None
+
+
+# --- [real]: the main checkout's data ----------------------------------------------
+
+DATA = Path("C:/workspace/tolstack/data")
+REAL_INPUTS = [DATA / "meshes", DATA / "inbox" / "feature-identity", DATA / "inbox" / "linkage-sweeps"]
+
+
+@pytest.mark.skipif(not all(p.is_dir() for p in REAL_INPUTS),
+                    reason="the meshes, the binding log or the sweeps are not installed "
+                           "(data/ is gitignored, main checkout only)")
+def test_real_every_bound_end_of_the_study_has_a_bound_frame(tmp_path):
+    """[real] Every end of the end-stop study that the binding log holds as a
+    fitted feature has a frame of its own (``bound``), on every one of the
+    study's ends a record exists, and on 2026-12-01 that was at least the 19
+    ends the strategy session counted."""
+    fbf.build(DATA / "inbox" / "feature-identity", DATA / "meshes", tmp_path / "fits")
+    fits_path = tmp_path / "fits" / fbf.PROJECTION_NAME
+    _out, data = bff.build(DATA, tmp_path / "frames", fits_path=fits_path)
+    fits = json.loads(fits_path.read_text(encoding="utf-8"))
+    fitted = {bff.token((r["feature"]["topology_id"], r["feature"]["part"], r["feature"]["node"]))
+              for r in fits["fits"]}
+    rows = {r["feature"]: r for r in data["coverage"]["rows"]}
+    assert len(rows) == data["coverage"]["ends"]
+    bound_ends = [t for t in rows if t in fitted]
+    assert len(bound_ends) >= 19
+    assert all(rows[t]["source"] == "bound" for t in bound_ends), \
+        [t for t in bound_ends if rows[t]["source"] != "bound"]
+    tokens = {f["token"] for f in data["frames"]}
+    assert set(rows) <= tokens
+    for frame in data["frames"]:
+        if frame["source"] == "bound":
+            assert frame["class"] in bff.FRAME_CLASSES and frame["origin"] is not None
+            assert frame["size"], frame["token"]
