@@ -200,3 +200,7 @@ not asked about:
     above and `test_viewer_js_suite`'s node-fs skip.
   - Both scratch exports (`rw3dmerge`, and the review's `rv3dbase`) are
     deleted, each junction removed first.
+  - The annotate browser check the review asked to pair (since `62c19b3a` a
+    suite of the whole tier): `--only "the annotate pane's browser check"` on
+    this merge, 1/1 PASS in 366 s. The aspect-aware framing does not redden
+    its mock passes.
