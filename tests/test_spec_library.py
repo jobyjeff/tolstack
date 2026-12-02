@@ -50,6 +50,7 @@ ALL_EVENT_FILES = [
     "0009_rbc_aerospace_plain_bearings_2008_agent_manual_v0_hw_correction.json",
     "0010_trelleborg_aerospace_2011_agent_manual_v0_gr04wb328at11.json",
     "0011_sae_as4716_rev_c_agent_manual_v0.json",
+    "0012_rbc_aerospace_plain_bearings_2008_agent_manual_v0_play_and_torque.json",
 ]
 
 
@@ -81,6 +82,7 @@ def test_the_library_rebuilds_from_the_event_log(library):
         "20261122-rbc-aerospace-plain-bearings-2008-agentmanual-v0-hw-correction",
         "20261201-trelleborg-aerospace-2011-agentmanual-v0-gr04wb328at11",
         "20261201-sae-as4716-revc-agentmanual-v0",
+        "20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque",
     ]
     assert set(library.subjects) == {
         "NAS6403 thru NAS6420",
@@ -1103,3 +1105,22 @@ def test_the_rbc_h_and_w_columns_were_swapped_for_ms14101_3_and_the_log_says_so(
     w3 = library.value("MS14103-3", "ball_width_W")
     assert (w3.value.nominal, w3.value.min, w3.value.max) == (11.10, 11.05, 11.10)
     assert library.value("MS14103-3", "width_H").value.nominal == 8.31
+
+
+def test_the_rbc_bearings_print_a_breakaway_torque_and_no_radial_play(library):
+    """Pages 21 and 22's LOAD RATINGS tables, read for the end-stop study's
+    four ball joints (2026-12-01): a no-load torque, the Standard column for a
+    part number with no K, and the play recorded as an absence. Event 0012 is a
+    correction that only adds names, so 0009's displaced H and W stay on the
+    superseded lists."""
+    for pn, page in (("MS14101-3", 21), ("MS14103-3", 22)):
+        torque = library.value(pn, "breakaway_torque_no_load")
+        assert (torque.value.min, torque.value.max, torque.value.units) == (0.25, 5, "in-lb"), pn
+        assert (torque.value.at.pdf_page, torque.value.at.table) == (page, "LOAD RATINGS"), pn
+        assert torque.event_id.endswith("play-and-torque"), pn
+        assert [a["name"] for a in library.subject(pn).absences] == ["radial_play"], pn
+    for family in ("MS14101", "MS14103"):
+        fit = library.value(family, "housing_fit_self_lubricating").value
+        assert "0.0002 in. tight to 0.0008 in. loose" in fit.text and fit.at.pdf_page == 17
+    assert [s["value"]["nominal"] for s in library.value("MS14101-3", "width_H").superseded] == [7.14]
+    assert library.value("MS14101-3", "bore_B").value.max == 4.826

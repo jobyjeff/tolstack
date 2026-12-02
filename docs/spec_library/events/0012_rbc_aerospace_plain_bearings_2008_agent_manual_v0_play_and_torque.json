@@ -1,0 +1,121 @@
+{
+  "schema": "joby.tolstack/spec-parse/v0",
+  "event_id": "20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque",
+  "seq": 12,
+  "mode": "correction",
+  "supersedes": "20261122-rbc-aerospace-plain-bearings-2008-agentmanual-v0-hw-correction",
+  "reason": "Nothing earlier was wrong: this event adds what events 0006 and 0009 did not read on the same pages. The end-stop study's four ball joints need the bearings' radial play, so pages 21 and 22 were read again for it: each page's LOAD RATINGS table prints a no-load rotational breakaway torque and no play, and page 17 (BEARING INSTALLATION) prints the recommended housing fit. A full event would restate both earlier events and drop 0009's displaced H and W from the fold; a correction overlays the new names only and keeps that history, so the mode is the overlay, used to add.",
+  "document": "RBC_Aerospace_Plain_Bearings_Web.pdf",
+  "parsed_at": "2026-12-01",
+  "parser": {
+    "name": "agent-manual",
+    "version": "v0",
+    "agent": "handoff every_fit_in_the_end_stop_study_cites_its_two_diameters",
+    "recipe": "Searched the whole text layer for 'radial', 'play', 'torque', 'clearance' and 'looseness' with PyMuPDF from drawing-checker's venv; read the LOAD RATINGS tables on pages 21 and 22 off the text layer and confirmed each column on a 2.5x render of the table (the header block 'Weight Max. Ref.' and 'No Load Rotational Breakaway Torque' come out of the text layer as one block, so the columns were placed on the render); read page 17's BEARING INSTALLATION paragraphs off the text layer."
+  },
+  "document_meta": {
+    "title": "Plain Bearings -- Spherical Bearings, Rod End Bearings, Journal Bearings, Links and Assemblies",
+    "issuer": "RBC Bearings Incorporated",
+    "sheets_read_this_event": [
+      17,
+      21,
+      22
+    ]
+  },
+  "entries": [
+    {
+      "subject": "MS14101",
+      "subject_kind": "family",
+      "values": {
+        "housing_fit_self_lubricating": {
+          "text": "Housing fit for a self-lubricating spherical bearing is recommended to be from 0.0002 in. tight to 0.0008 in. loose or 0.005mm tight to 0.020mm loose for a metric bearing. ... Where tighter than recommended fits are used, the bearing will become radialy pre-loaded. This will result in increased bearing starting torque. The recommended fit is applicable for bearings with outside diameters up to 2.500 in. (63.5mm).",
+          "at": {
+            "pdf_page": 17,
+            "sheet": 17,
+            "section": "BEARING INSTALLATION",
+            "note": "second paragraph, left column; printed page 15"
+          },
+          "confidence": "traced",
+          "note": "Catalogue-wide engineering guidance, recorded on each family it applies to (MS14101 and MS14103 are both self-lubricating, AS81820). The links' drawings install the bearings by swaging (213862-002-A and 212956-005-A note 2), so this is the catalogue's recommendation for the housing, not the drawing's."
+        }
+      }
+    },
+    {
+      "subject": "MS14103",
+      "subject_kind": "family",
+      "values": {
+        "housing_fit_self_lubricating": {
+          "text": "Housing fit for a self-lubricating spherical bearing is recommended to be from 0.0002 in. tight to 0.0008 in. loose or 0.005mm tight to 0.020mm loose for a metric bearing. ... Where tighter than recommended fits are used, the bearing will become radialy pre-loaded. This will result in increased bearing starting torque. The recommended fit is applicable for bearings with outside diameters up to 2.500 in. (63.5mm).",
+          "at": {
+            "pdf_page": 17,
+            "sheet": 17,
+            "section": "BEARING INSTALLATION",
+            "note": "second paragraph, left column; printed page 15"
+          },
+          "confidence": "traced",
+          "note": "The same paragraph as MS14101's housing_fit_self_lubricating."
+        }
+      }
+    },
+    {
+      "subject": "MS14101-3",
+      "subject_kind": "part_number",
+      "values": {
+        "breakaway_torque_no_load": {
+          "min": 0.25,
+          "max": 5,
+          "units": "in-lb",
+          "text": "Standard: .25-5 in.-lbs. (.03-.56 N-m). \"K\" Type: 0-0.5 in.-lbs. (0-.06 N-m).",
+          "at": {
+            "pdf_page": 21,
+            "sheet": 21,
+            "table": "LOAD RATINGS",
+            "row": "-03 / 3",
+            "column": "No Load Rotational Breakaway Torque, Standard"
+          },
+          "confidence": "traced",
+          "note": "MS14101-3 carries no K suffix (212956-005-A and 213862-002-A call it out bare), so the Standard column is its row; the K column is quoted for completeness. A torque, not a play: it says how hard the ball turns, not how far it moves."
+        }
+      },
+      "absences": [
+        {
+          "name": "radial_play",
+          "why": "Page 21 prints two tables for MS14101/MS14104, DIMENSIONS — TOLERANCES (B, D, H, W, A, C, P, X°) and LOAD RATINGS (oscillating radial, radial limit and axial limit load ratings, no-load breakaway torque, weight), and neither has a radial play, radial clearance or internal looseness column or note. Page 17 names a metal-to-metal bearing's 'initial radial clearance' and a self-lubricating bearing becoming 'radialy pre-loaded' in a tight housing, and gives no number for either.",
+          "closed_by": "AS81820, the standard page 21 cites; not in data/inbox/specs/, unconfirmed that it states one"
+        }
+      ]
+    },
+    {
+      "subject": "MS14103-3",
+      "subject_kind": "part_number",
+      "values": {
+        "breakaway_torque_no_load": {
+          "min": 0.25,
+          "max": 5,
+          "units": "in-lb",
+          "text": "Standard: .25-5 in.-lbs. (.03-.56 N-m). \"K\" Type: 0.05 in.-lbs. (0-.06 N-m), as printed.",
+          "at": {
+            "pdf_page": 22,
+            "sheet": 22,
+            "table": "LOAD RATINGS",
+            "row": "-03 / 3",
+            "column": "No Load Rotational Breakaway Torque, Standard"
+          },
+          "confidence": "traced",
+          "note": "MS14103-3 carries no K suffix, so the Standard column is its row. The K cell prints 0.05 in.-lbs. where page 21 prints 0-0.5 and its own N-m cell 0-.06; quoted as printed and not used."
+        }
+      },
+      "absences": [
+        {
+          "name": "radial_play",
+          "why": "Page 22 prints the same two tables as page 21 for MS14102/MS14103, and neither has a radial play, radial clearance or internal looseness column or note. Page 17 gives no number for either the clearance of a metal-to-metal bearing or the pre-load of a self-lubricating one.",
+          "closed_by": "AS81820, the standard page 22 cites; not in data/inbox/specs/, unconfirmed that it states one"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Three outcomes kept apart: four values (two torques, the housing-fit paragraph on each family), two absences (the play), no unreadable.",
+    "Only pages 17, 21 and 22 were read. No claim is made about the rest of the catalogue."
+  ]
+}
