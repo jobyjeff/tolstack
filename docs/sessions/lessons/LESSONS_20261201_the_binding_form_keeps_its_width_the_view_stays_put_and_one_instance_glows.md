@@ -180,3 +180,14 @@ Noticed, and not asked about:
     path runs past `MAX_PATH` under this worktree's long name.
 - Not run: the whole browser tier and the witness `--changed-since` gate
   (both the review's).
+- **The shared projection moved under this session.** After the runs above,
+  `data/projections/viewer` was rebuilt from another tree (`7dbab637`),
+  presumably by another session. Its inputs differ from this branch's in two
+  files that this change does not touch: `docs/tolerance_stacks/hardware_entries.json`
+  and `docs/topologies/topology_vpa_end_stop_v2.json`. So the last
+  `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack`
+  (the hand witness's revert run) reads `522/523, 1 TIER SKIPPED`. The `[real]`
+  tier refuses the projection instead of passing on it. The 623/623 above
+  ran against a paired projection, earlier in the session. I did not rebuild
+  shared data from this worktree. The review's run, after its merge and a
+  rebuild in the main checkout, is the one that counts here.
