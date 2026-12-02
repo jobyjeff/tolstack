@@ -395,3 +395,137 @@ def test_the_stop_wait_outlasts_the_runners_kill_bound():
     src = (REPO_ROOT / "scripts" / "browser_runner.mjs").read_text(encoding="utf-8-sig")
     bound_ms = int(re.search(r"export const KILL_WAIT_BOUND_MS = (\d+);", src)[1])
     assert STOP_S * 1000 > bound_ms + 30_000
+
+
+# --------------------------------------------------------------------------- #
+# a run that stops says why, and its row names the tree it ran                 #
+# --------------------------------------------------------------------------- #
+
+RUN_END_FIXTURE = REPO_ROOT / "tests" / "run_end_fixture.mjs"
+EARLY = "RUN ENDED EARLY -- "
+
+
+def _git(root: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                          capture_output=True, text=True, encoding="utf-8", check=True).stdout.strip()
+
+
+def _fixture_root(tmp_path: Path) -> Path:
+    root = tmp_path / "checkout"
+    root.mkdir()
+    _git(root, "init", "-q")
+    _git(root, "commit", "-q", "--allow-empty", "-m", "the tree the run starts on")
+    return root
+
+
+def _run_fixture(tmp_path: Path, how: str, *, signal_it: bool = False) -> dict:
+    """Runs the fixture ``how``; returns its stderr, exit code, ledger rows and sentinel."""
+    node = shutil.which("node")
+    assert node, "node is not on PATH, so no runner was started -- not a pass"
+    root = _fixture_root(tmp_path)
+    ledger = tmp_path / "suite_times.jsonl"
+    sentinel = tmp_path / "run.state"
+    proc = subprocess.Popen(
+        [node, str(RUN_END_FIXTURE), how], cwd=str(REPO_ROOT),
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, encoding="utf-8", errors="replace",
+        env={**os.environ, "DISPATCH_SUITE_TIMES": str(ledger), "FIXTURE_ROOT": str(root),
+             "TOLSTACK_BROWSER_RUN_SENTINEL": str(sentinel)},
+        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0)
+    try:
+        if signal_it:
+            assert proc.stdout.readline().strip() == "READY", "the fixture never began its run"
+            os.kill(proc.pid, signal.CTRL_BREAK_EVENT if sys.platform == "win32" else signal.SIGINT)
+        out, err = proc.communicate(timeout=60)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+    rows = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()
+            if line.strip()] if ledger.exists() else []
+    return {"code": proc.returncode, "stdout": out, "stderr": err, "rows": rows,
+            "root": root, "sentinel": sentinel.read_text(encoding="utf-8") if sentinel.exists() else None}
+
+
+def _early_line(seen: dict) -> str:
+    lines = [ln for ln in seen["stderr"].splitlines() if ln.startswith(EARLY)]
+    assert len(lines) == 1, f"expected exactly one {EARLY!r} line:\n{seen['stderr']}"
+    return lines[0]
+
+
+@pytest.mark.parametrize("how, code, why", [
+    ("throw", 1, "uncaught exception: boom in B"),
+    ("reject", 1, "unhandled rejection: nobody awaited this"),
+    ("exit", 3, "the process exited with code 3 before the run finished"),
+    ("noted", 1, "an error outside any suite's own catch: the page closed"),
+])
+def test_a_run_that_ends_early_says_why_where_and_what_it_never_reached(tmp_path, how, code, why):
+    seen = _run_fixture(tmp_path, how)
+    assert seen["code"] == code, seen["stderr"]
+    line = _early_line(seen)
+    assert why in line
+    assert 'it was in "B"' in line
+    assert '1 never reached: "C"' in line
+    (row,) = seen["rows"]
+    # `partial`, never a tier dispatch's report would count as a whole run.
+    assert row["tier"] == "partial" and row["over"] is False
+    assert row["ended"] == why and row["in_unit"] == "B" and row["never_reached"] == ["C"]
+    assert row["units"] == [{"suite": "A", "checks": 2, "seconds": 0.1}]
+    assert row["slot_wait_s"] == 7 and row["scope"] == "fixture"
+    assert row["sha"] == _git(seen["root"], "rev-parse", "HEAD")
+    assert seen["sentinel"] == "ended", "the run said why itself, so its wrapper has nothing to add"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Ctrl-Break is Windows-native")
+def test_a_signal_is_named_in_the_line_and_the_row(tmp_path):
+    seen = _run_fixture(tmp_path, "signal", signal_it=True)
+    assert seen["code"] == 128 + 21, seen["stderr"]
+    assert "SIGBREAK" in _early_line(seen)
+    (row,) = seen["rows"]
+    assert row["tier"] == "partial" and row["ended"] == "SIGBREAK"
+
+
+def test_a_hard_kill_cannot_be_reported_so_the_sentinel_is_what_the_wrapper_reads(tmp_path):
+    seen = _run_fixture(tmp_path, "kill")
+    assert EARLY not in seen["stderr"] and seen["rows"] == []
+    assert seen["sentinel"] == "started", (
+        "a run killed outright runs no handler, so its sentinel still says `started`: "
+        "that is how the wrapper that queued it knows to say it was ended from outside")
+    src = (REPO_ROOT / "scripts" / "browser_runner.mjs").read_text(encoding="utf-8-sig")
+    assert 'state === "started" && run.status !== 0' in src
+
+
+def test_a_run_that_finishes_says_nothing_and_writes_no_partial_row(tmp_path):
+    seen = _run_fixture(tmp_path, "finish")
+    assert seen["code"] == 0 and EARLY not in seen["stderr"] and seen["rows"] == []
+    assert seen["sentinel"] == "ended"
+
+
+def test_a_row_names_the_tree_the_run_started_on_and_where_head_went(tmp_path):
+    seen = _run_fixture(tmp_path, "moved")
+    assert seen["code"] == 0, seen["stderr"]
+    (row,) = seen["rows"]
+    root = seen["root"]
+    started = _git(root, "rev-parse", "HEAD~1")
+    assert row["tier"] == "merge"
+    assert row["sha"] == started and row["tree"] == _git(root, "rev-parse", "HEAD~1^{tree}")
+    assert row["moved_to"] == _git(root, "rev-parse", "HEAD") != started
+    assert "the tree moved during the run" in seen["stdout"]
+    assert started[:8] in seen["stdout"]
+
+
+def test_a_row_for_a_tree_that_did_not_move_carries_no_moved_to(tmp_path):
+    seen = _run_fixture(tmp_path, "exit")
+    (row,) = seen["rows"]
+    assert "moved_to" not in row
+    assert "the tree moved" not in seen["stderr"]
+
+
+def test_the_witness_runner_writes_a_whole_run_row_with_the_slot_wait_apart():
+    """A whole witness run is recorded by the runner, as the browser tier is: the shell's
+    wall time counted the queue for the slot (2050 s recorded for 29m04s of running)."""
+    src = (REPO_ROOT / "scripts" / "run_mutation_witness_tests.mjs").read_text(encoding="utf-8-sig")
+    assert 'tier: ONLY !== null ? "partial" : FULL ? "sweep" : "merge"' in src
+    assert "slot_wait_s: slotWait" in src and "identity: run.identity" in src
+    viewer = (REPO_ROOT / "scripts" / "run_viewer_browser_tests.mjs").read_text(encoding="utf-8-sig")
+    assert "const seconds = runSeconds;" in viewer and "slot_wait_s: Math.round(SLOT_WAIT_S)" in viewer
+    assert viewer.count("identity: run.identity") == 2

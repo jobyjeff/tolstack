@@ -108,7 +108,7 @@ import { createRequire } from "node:module";
 import { dirname, join, normalize } from "node:path";
 import { census, censusReport, pinsMoved, specFileName, SPEC_DIR }
   from "./guard_enumeration.mjs";
-import { takeTheBrowserSlot, appendLedgerRow, NO_LEDGER_ENV } from "./browser_runner.mjs";
+import { takeTheBrowserSlot, appendLedgerRow, beginRun, slotWaitMs, NO_LEDGER_ENV } from "./browser_runner.mjs";
 import { onlyValues, resolveOnly, selectOnly, unmatchedOnly, matchesOnly, resolveBudgetMin,
   orderForBudget, runWithBudget, summaryLine, leftLine,
          formatWall, slowest, exitCodeFor } from "./witness_budget.mjs";
@@ -1170,7 +1170,14 @@ function anchorHits(mutation) {
     return;
   }
 
+  const startsBrowser = (tier) => Boolean((TIER_HARNESS[tier] || {}).startsBrowser);
+  const ordered = FULL ? chosen : orderForBudget(chosen, startsBrowser);
   const runStarted = performance.now();
+  const COMMAND = `node scripts/run_mutation_witness_tests.mjs ${process.argv.slice(2).join(" ")}`;
+  // From here any way out that is not the normal end says why and writes a `partial`
+  // row for the entries that ran; a finished run writes its own, naming this tree.
+  const run = beginRun({ command: COMMAND, planned: ordered.map((m) => m.id),
+    extra: { scope: "witness", ...(ONLY !== null ? { only: ONLY } : {}) } });
   console.log(`building the shadow tree at ${SHADOW}`);
   buildShadow();
 
@@ -1259,39 +1266,46 @@ function anchorHits(mutation) {
     return { witnessed: false };
   }
 
-  const startsBrowser = (tier) => Boolean((TIER_HARNESS[tier] || {}).startsBrowser);
-  const ordered = FULL ? chosen : orderForBudget(chosen, startsBrowser);
   const { results, left, wallSec } = await runWithBudget(ordered, {
     budgetMin: BUDGET_MIN,
     now: () => performance.now() / 1000,
     runEntry: async (mutation) => {
       const before = misses.length;
       const entryStart = performance.now();
+      run.enter(mutation.id);
       const outcome = await runEntry(mutation);
       const why = misses.length > before ? misses[misses.length - 1].why : null;
       console.log(`  => ${outcome.witnessed ? "WITNESSED" : `NOT WITNESSED (${why})`}` +
         ` in ${formatWall((performance.now() - entryStart) / 1000)}`);
+      run.leave({ entry: mutation.id, witnessed: outcome.witnessed,
+        seconds: Math.round((performance.now() - entryStart) / 100) / 10 });
       return outcome;
     },
   });
   for (const entry of left) console.log(leftLine(entry));
-  // An `--only` run is a partial row, so a tactical session's loop is on the
-  // ledger without being mistaken for a whole run (dispatch's report ignores the
-  // tier); a whole-tier run is still recorded by whoever ran it.
-  if (ONLY !== null) {
-    try {
-      appendLedgerRow({
-        tier: "partial", seconds: (performance.now() - runStarted) / 1000,
-        command: `node scripts/run_mutation_witness_tests.mjs ${process.argv.slice(2).join(" ")}`,
-        extra: { scope: "witness", only: ONLY, specs: results.length,
-          suite_count: new Set(results.map((r) => `${r.entry.tier}|${r.entry.suite || ""}`)).size },
-      });
-    } catch (err) {
-      console.log(`(timing ledger not written: ${err.message})`);
-    }
-  }
-
   const witnessed = results.length - misses.length;
+  // The run's own row, so nobody records it by hand with the shell's wall time (which
+  // counts the wait for the browser slot): `seconds` is the run alone and `slot_wait_s`
+  // sits beside it. An `--only` run is a `partial` row, so a tactical session's loop is
+  // on the ledger without being mistaken for a whole run (dispatch's report ignores
+  // the tier); a whole run is `merge`, or `sweep` for `--full`.
+  run.finish();
+  try {
+    const slotWait = Math.round(slotWaitMs() / 1000);
+    appendLedgerRow({
+      tier: ONLY !== null ? "partial" : FULL ? "sweep" : "merge",
+      seconds: (performance.now() - runStarted) / 1000, command: COMMAND, identity: run.identity,
+      extra: ONLY !== null
+        ? { slot_wait_s: slotWait, scope: "witness", only: ONLY, specs: results.length,
+            suite_count: new Set(results.map((r) => `${r.entry.tier}|${r.entry.suite || ""}`)).size }
+        : { slot_wait_s: slotWait, scope: "witness", selected: chosen.length,
+            reached: results.length, witnessed, left: left.length,
+            ...(CHANGED_SINCE !== null ? { changed_since: CHANGED_SINCE } : {}),
+            ...(FULL ? { full: true } : { budget_min: BUDGET_MIN }) },
+    });
+  } catch (err) {
+    console.log(`(timing ledger not written: ${err.message})`);
+  }
   console.log("\nslowest entries:");
   for (const { entry, seconds } of slowest(results)) {
     console.log(`  ${formatWall(seconds).padStart(7)}  ${entry.id}`);

@@ -21,7 +21,8 @@
 // somebody has to have read: a human at a terminal gets the same queue and the
 // same bound as an agent.
 import childProcess, { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, writeSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -61,6 +62,10 @@ const WRAPPER_POLL_MS = 2000;
 // When the wrapper began queueing (ms since the epoch): the run under the slot
 // reads it to say how long it waited, apart from how long it ran.
 const QUEUED_AT_ENV = "TOLSTACK_BROWSER_SLOT_QUEUED_AT";
+// A file the run under the slot writes `started` to when it begins a run and
+// `ended` to from its exit handler, so the wrapper can tell a run that said why it
+// stopped from one that was ended from outside (a hard kill runs no handler).
+const SENTINEL_ENV = "TOLSTACK_BROWSER_RUN_SENTINEL";
 
 /** Milliseconds this run spent queued for the browser slot; 0 when it never queued. */
 export function slotWaitMs(startedAt = Date.now()) {
@@ -88,11 +93,18 @@ export function takeTheBrowserSlot() {
     return;
   }
   const argv = [...process.execArgv, ...process.argv.slice(1)];
+  const sentinel = join(tmpdir(), `tolstack-browser-run-${process.pid}.state`);
   const run = spawnSync(DISPATCH_PYTHON,
     ["-m", "dispatch.cli", "slot", "run", "--class", SLOT_CLASS, "--",
      process.execPath, ...argv],
     { stdio: "inherit", env: { ...process.env, [WRAPPER_ENV]: String(process.pid),
-      [QUEUED_AT_ENV]: String(Date.now()) } });
+      [QUEUED_AT_ENV]: String(Date.now()), [SENTINEL_ENV]: sentinel } });
+  const state = readText(sentinel);
+  rmSync(sentinel, { force: true });
+  if (state === "started" && run.status !== 0 && run.status !== SLOT_GAVE_UP) {
+    console.error(`browser slot: the run under the slot exited ${run.status} without saying why ` +
+      "-- it was ended from outside (a kill or the slot), so no summary and no ledger row exist");
+  }
   if (run.error) {
     console.error(`browser slot: could not start dispatch (${run.error.message}); running unqueued`);
     return;
@@ -104,6 +116,10 @@ export function takeTheBrowserSlot() {
   process.exit(run.status === null ? 1 : run.status);
 }
 
+function readText(path) {
+  try { return readFileSync(path, "utf8"); } catch { return null; }
+}
+
 function watchTheWrapper() {
   const wrapper = Number(process.env[WRAPPER_ENV]);
   if (!wrapper) return;
@@ -112,6 +128,7 @@ function watchTheWrapper() {
       process.kill(wrapper, 0);
     } catch (err) {
       if (err.code === "EPERM") return;        // alive, just not ours to signal
+      noteEndReason(`the run that queued this one (pid ${wrapper}) is gone`);
       console.error(`browser slot: the run that queued this one (pid ${wrapper}) is gone; stopping`);
       closeEveryBrowser().finally(() => process.exit(1));
     }
@@ -402,9 +419,15 @@ export function treeIdentity(root = REPO) {
  * whole run and `partial` for an `--only` run, which dispatch's report ignores;
  * `extra` carries what only the caller knows (suites, scope, counts). The budget
  * is the last row's for that tier, so a budget change in dispatch is followed.
+ *
+ * `identity` is `treeIdentity()` taken when the run STARTED: node loads every suite
+ * then, so that is the tree the run measured. If `HEAD` has moved by now the row
+ * still names the start tree and adds `moved_to`, and `say` prints that it moved.
+ * Without `identity` the row reads the tree now (a caller with no run to speak of).
  */
 export function appendLedgerRow({ tier, seconds, command, extra = {}, root = REPO,
-                                  ledger = LEDGER_PATH, env = process.env }) {
+                                  ledger = LEDGER_PATH, env = process.env,
+                                  identity = null, say = console.log }) {
   if (env[NO_LEDGER_ENV]) return null;
   let budget = LEDGER_FALLBACK_BUDGET_S[tier] || 0;
   try {
@@ -414,12 +437,120 @@ export function appendLedgerRow({ tier, seconds, command, extra = {}, root = REP
     if (last) budget = last.budget_s;
   } catch { /* no ledger yet */ }
   const rounded = Math.round(seconds);
+  const named = identity || treeIdentity(root);
+  const nowAt = identity ? treeIdentity(root).sha : null;
   const row = {
     ts: new Date().toISOString().replace(/\.\d+Z$/, "Z"), repo: "tolstack", tier,
     seconds: rounded, budget_s: budget, over: budget > 0 && rounded > budget, command,
-    ...treeIdentity(root), ...extra,
+    ...named, ...(nowAt && named.sha && nowAt !== named.sha ? { moved_to: nowAt } : {}), ...extra,
   };
+  if (row.moved_to) {
+    say(`the tree moved during the run: it ran ${named.sha.slice(0, 8)} and HEAD is now ` +
+      `${row.moved_to.slice(0, 8)}; the ledger row names ${named.sha.slice(0, 8)} ` +
+      `(moved_to ${row.moved_to.slice(0, 8)})`);
+  }
   mkdirSync(dirname(ledger), { recursive: true });
   appendFileSync(ledger, JSON.stringify(row) + "\n", "utf8");
   return row;
+}
+
+// --- a run that stops says why ----------------------------------------------
+//
+// A runner that dies outside a suite's own try/catch used to print nothing that
+// said it had died: the 2026-11-30 whole-tier run exited 1 mid-suite with no suite
+// line, no FAIL, no TIMING and no ledger row, and the reader had to work out which
+// suites never ran (ISSUE_20261130_the_whole_browser_tier_exited_1_mid_suite_...).
+//
+// `beginRun` is called when the units (suites, witness entries) are about to
+// start. It takes the tree identity once, and from then until `finish()` any way
+// out of the process -- an uncaught throw, an unhandled rejection, a signal,
+// process.exit() from anywhere, the wrapper going away, an error a runner's own
+// catch noted -- prints ONE line naming why, the unit it was in and the units it
+// never reached, and appends a `partial` row for what did run. `partial`, never
+// `merge`: dispatch's report counts only default|merge|sweep, so an aborted run
+// cannot pass for a whole one.
+//
+// What no process can report on itself is a hard kill (TerminateProcess: a job
+// closing, `taskkill /F`): no handler runs. The wrapper that queued the run sees
+// the exit code and the sentinel file, and says so (takeTheBrowserSlot).
+let endReason = null;
+
+/** Records why this process is ending, if nothing has said so already. */
+export function noteEndReason(reason) {
+  if (endReason === null) endReason = reason;
+}
+
+function writeSentinel(path, text) {
+  if (!path) return;
+  try { writeFileSync(path, text, "utf8"); } catch { /* the wrapper's line is a courtesy */ }
+}
+
+/** Synchronous, so a line written from the `exit` event survives. */
+function sayNow(text) {
+  try { writeSync(2, text + "\n"); } catch { /* a closed stderr: nothing to tell */ }
+}
+
+/**
+ * Starts watching a run. `planned` is every unit it means to run, in order; call
+ * `enter(name)` / `leave(row)` around each and `finish()` once they are all done.
+ * `extra` describes the `partial` row an aborted run appends; a run that finishes
+ * writes its own row, with the returned `identity`.
+ */
+export function beginRun({ command, planned = [], extra = {}, slotWaitS = slotWaitMs() / 1000,
+                           root = REPO, ledger = LEDGER_PATH, env = process.env }) {
+  const identity = treeIdentity(root);
+  const startedAt = Date.now();
+  const done = [];
+  const entered = new Set();
+  let current = null;
+  let finished = false;
+  // Taken out of the environment so a run this one spawns (the witness runner's
+  // browser runs) does not write the file its own wrapper is watching.
+  const sentinel = process.env[SENTINEL_ENV];
+  delete process.env[SENTINEL_ENV];
+  writeSentinel(sentinel, "started");
+
+  process.on("uncaughtExceptionMonitor", (err, origin) => {
+    noteEndReason(`${origin === "unhandledRejection" ? "unhandled rejection" : "uncaught exception"}: ` +
+      `${(err && err.message) || err}`);
+  });
+  for (const [signal, number] of Object.entries(SIGNALS)) {
+    try {
+      process.on(signal, () => {
+        noteEndReason(signal);
+        // A listener replaces the default ending. When the browser helper's handler
+        // is also listening it closes Chrome and exits; with none, this one exits.
+        if (process.listenerCount(signal) === 1) process.exit(128 + number);
+      });
+    } catch (_) { /* a signal this platform cannot listen for */ }
+  }
+  process.on("exit", (code) => {
+    writeSentinel(sentinel, "ended");
+    if (finished) return;
+    const reason = endReason || `the process exited with code ${code} before the run finished`;
+    const inUnit = current ? current.name : null;
+    const never = planned.filter((name) => !entered.has(name));
+    sayNow(`RUN ENDED EARLY -- ${reason}; ` +
+      (inUnit ? `it was in ${JSON.stringify(inUnit)}; ` : "it was between units; ") +
+      `${never.length} never reached` +
+      (never.length ? ": " + never.map((n) => JSON.stringify(n)).join(", ") : ""));
+    try {
+      appendLedgerRow({
+        tier: "partial", seconds: (Date.now() - startedAt) / 1000, command, root, ledger, env,
+        identity, say: sayNow,
+        extra: { slot_wait_s: Math.round(slotWaitS), ...extra, ended: reason, in_unit: inUnit,
+          never_reached: never, units: done },
+      });
+    } catch (err) {
+      sayNow(`(timing ledger not written: ${err.message})`);
+    }
+  });
+
+  return {
+    identity,
+    startedAt,
+    enter(name) { entered.add(name); current = { name }; },
+    leave(row) { done.push(row); current = null; },
+    finish() { finished = true; },
+  };
 }
