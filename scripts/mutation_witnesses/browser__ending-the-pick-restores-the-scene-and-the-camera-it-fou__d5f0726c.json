@@ -6,10 +6,10 @@
     {
       "contract": "Ending the pick puts the camera back.",
       "issue": "docs/sessions/lessons/LESSONS_20261029_a_face_is_picked_the_way_cad_picks_it.md",
-      "note": "Declared with the guard by handoff a_face_is_picked_the_way_cad_picks_it (2026-10-29). A pick that leaves the view moved strands the reader.",
+      "note": "Declared with the guard by handoff a_face_is_picked_the_way_cad_picks_it (2026-10-29). A pick that leaves the view moved strands the reader. Re-anchored 2026-12-01 (the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows): the camera goes back only after an arm that framed (bind-framing on).",
       "file": "apps/annotate/app.js",
-      "find": "  state.scene.setCameraState(a.restore.camera);",
-      "replace": "  void a.restore.camera;"
+      "find": "  if (a.framed) state.scene.setCameraState(a.restore.camera);",
+      "replace": "  if (a.framed) void a.restore.camera;"
     }
   ]
 }

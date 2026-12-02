@@ -8302,6 +8302,9 @@ async function testAnnotateArmedPick(browser, label) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.addInitScript(() => {
+    // The arm's framing and its camera restore are what this suite reads, and
+    // since 2026-12-01 they are a setting, off by default: on here.
+    try { window.localStorage.setItem("tolstack.annotate.bindFraming", "on"); } catch (err) { /* checked below */ }
     const AA = window.AnnotateApp = window.AnnotateApp || {};
     let fixtures;
     Object.defineProperty(AA, "FIXTURES", {
@@ -8436,9 +8439,9 @@ async function testAnnotateArmedPick(browser, label) {
     await page.mouse.move(face1.x, face1.y, { steps: 3 });
     await page.waitForFunction(() => window.__scene.preselected(), null, { timeout: 3000 }).catch(() => {});
     const hover = await scene();
-    push("a hover over the armed part's face pre-selects it: a tint and an outline on every " +
-      "occurrence, the crosshair, and the state line names the face",
-      hover.preselected && hover.preselected.faceId === 1 && hover.preselected.overlays >= 2 &&
+    push("a hover over the armed part's face pre-selects it: a tint and an outline on the occurrence " +
+      "under the pointer, the crosshair, and the state line names the face",
+      hover.preselected && hover.preselected.faceId === 1 && hover.preselected.overlays === 2 &&
       hover.cursor === "crosshair" && /^face 1( · |$)/.test(hover.line || ""));
     const away = await page.evaluate(() => {
       const r = window.__scene.renderer.domElement.getBoundingClientRect();
@@ -8826,6 +8829,8 @@ async function testAnnotateRailHoldsStill(browser, label, topologies) {
       jointWords && jointWords.lengths === 0);
 
     // --- the camera frames the occurrence the run poses -------------------
+    // With the arm's framing on (off by default since 2026-12-01).
+    await inPane((w) => w.AnnotateApp.exec(["bind-framing", "on"]));
     await inPane((w) => { w.AnnotateApp.exec(["arm", "pitch_link_length", "to"]); });
     const armed = await until(() => {
       const w = document.querySelector("#annotate-flyout iframe").contentWindow;
@@ -12646,6 +12651,317 @@ async function testPaneKeepsFramingScopeAndWidth(browser, label, topologies) {
   }
 }
 
+// --- the binding form keeps its width, the view stays put, one instance glows
+// (2026-12-01) ----------------------------------------------------------------
+//
+// Three defects Jeff hit binding on the merged page (handoff the_binding_form_
+// keeps_its_width_the_view_stays_put_and_one_instance_glows): a drag of the
+// nav's divider while a feature's form was open resized the hidden tree, so
+// the form stayed narrow and the tree came back wide; opening a form, picking
+// and leaving moved the camera; the hover's glow lit the face on every drawn
+// occurrence of the part. On model v2 at 2560 x 1300, writes mocked.
+async function testBindingFormWidthViewAndGlow(browser, label, topologies) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const ids = (topologies && topologies.topologies || []).map((t) => t.id);
+  const index = await realDataIndexForTheAnnotator();
+  if (ids.indexOf(MODEL_ALONE_TOPOLOGY) === -1 || !index.meshes.length) {
+    push("[real] the binding form's width, the camera and the glow (skipped: model v2 or the meshes are " +
+      "not on disk -- build them, or pass --repo <main checkout>)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const server = await startRepoRootServer();
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 2560, height: 1300 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await installRealAnnotatorReads(page, { meshes: index.meshes, runs: index.runs, aliases: index.aliases,
+    binding: "real", contact: true });
+  const { inPane, until } = paneWaits(page, label, 120000);
+  const row = (fid) => `#navtree [data-nav-kind="feature"][data-nav-id="${fid}"]`;
+  const showRow = async (fid) => {
+    if (await page.locator(row(fid)).count()) return;
+    await page.evaluate((key) => {
+      const b = document.querySelector(`#navtree [data-nav-twisty="${key}"][aria-expanded="false"]`);
+      if (b) b.click();
+    }, "p:" + fid.split("@")[0]);
+    await page.waitForSelector(row(fid), { timeout: 10000 }).catch(() => {});
+  };
+  const formReady = (fid) => page.waitForFunction((fid) => {
+    const f = document.querySelector("#navform .navform");
+    return !!f && f.getAttribute("data-form-feature") === fid && !f.getAttribute("data-form-waiting");
+  }, fid, { timeout: 120000 }).then(() => true).catch(() => false);
+  const open = async (fid) => {
+    await showRow(fid);
+    await page.evaluate((fid) => {
+      const b = document.querySelector(`#navtree [data-nav-edit="${fid}"]`);
+      if (b) b.click();
+    }, fid);
+    const ready = await formReady(fid);
+    await until((w) => w.__embedTree && w.__embedTree.edit && w.__embedTree.edit.read, null, 120000);
+    // A part the arm opened, and the frame that load would have asked for.
+    await until((w) => !w.__scene._loading.size, null, 60000);
+    await page.waitForTimeout(400);
+    return ready;
+  };
+  const cancel = async () => {
+    await page.locator('#navform [data-form-act="cancel"]').first().click({ timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector("#navform").style.display === "none",
+      null, { timeout: 30000 }).catch(() => {});
+    await until((w) => w.__embedTree && !w.__embedTree.armed && !w.__embedTree.edit, null, 30000);
+    await page.waitForTimeout(300);
+  };
+  const widths = () => page.evaluate(() => {
+    const VA = window.ViewerApp;
+    const tree = document.getElementById("navtree");
+    const form = document.getElementById("navform");
+    return { tree: tree.offsetWidth, treeStyle: tree.style.width, form: form.offsetWidth,
+      formStyle: form.style.width,
+      storedTree: window.localStorage.getItem(VA.NAV_WIDTH_KEY),
+      storedForm: window.localStorage.getItem(VA.FORM_WIDTH_KEY) };
+  });
+  // A drag of the nav's divider, with the column's widths read half way.
+  const drag = async (dx) => {
+    const b = await page.locator("#nav-divider").boundingBox();
+    if (!b) return null;
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx / 2, y, { steps: 6 });
+    const mid = await widths();
+    await page.mouse.move(x + dx, y, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    return mid;
+  };
+  const camera = () => inPane((w) => w.__scene.cameraState());
+  const near = (a, b, tol = 0.01) => !!a && !!b && [].concat(a.position, a.target)
+    .every((v, i) => Math.abs(v - [].concat(b.position, b.target)[i]) <= tol);
+  const show = (c) => c ? `(${c.position.map((v) => Math.round(v)).join(", ")}) -> ` +
+    `(${c.target.map((v) => Math.round(v)).join(", ")})` : "none";
+  // The pane's setting, or null where the pane has no such verb (the tree
+  // before 2026-12-01, which this suite reproduces the three defects on).
+  const framing = (v) => inPane((w, v) => {
+    try { return w.AnnotateApp.exec(["bind-framing", v]); } catch (err) { return null; }
+  }, v);
+  const canvasAt = (fx, fy) => page.evaluate(({ fx, fy }) => {
+    const frame = document.querySelector("#annotate-flyout iframe");
+    const f = frame.getBoundingClientRect();
+    const c = frame.contentWindow.__scene.renderer.domElement.getBoundingClientRect();
+    return { x: f.left + c.left + c.width * fx, y: f.top + c.top + c.height * fy,
+      ndc: [fx * 2 - 1, -(fy * 2 - 1)] };
+  }, { fx, fy });
+  const orbit = async (dx, dy) => {
+    const mid = await canvasAt(0.5, 0.5);
+    await page.mouse.move(mid.x, mid.y);
+    await page.mouse.down();
+    await page.mouse.move(mid.x + dx, mid.y + dy, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+  };
+  // Every part's row open, one click at a time: a click redraws the tree, and
+  // a press on a row being redrawn is lost.
+  const openEveryPart = async () => {
+    for (let i = 0; i < 80; i += 1) {
+      const clicked = await page.evaluate(() => {
+        const b = document.querySelector('#navtree [data-nav-twisty^="p:"][aria-expanded="false"]');
+        if (b) b.click();
+        return !!b;
+      });
+      if (!clicked) break;
+      await page.waitForTimeout(150);
+    }
+    await page.waitForTimeout(800);
+  };
+  try {
+    await page.goto(url + "/apps/viewer/topology.html?topology=" + MODEL_ALONE_TOPOLOGY + "&view=3d",
+      { waitUntil: "load" });
+    // Each width from the stylesheet: nothing remembered from an earlier suite.
+    await page.evaluate(() => {
+      const VA = window.ViewerApp;
+      [VA.NAV_WIDTH_KEY, VA.FORM_WIDTH_KEY].forEach((k) => window.localStorage.removeItem(k));
+      window.localStorage.removeItem("tolstack.annotate.bindFraming");
+    });
+    await page.reload({ waitUntil: "load" });
+    await page.waitForSelector("#topopane svg", { timeout: 30000 }).catch(() => {});
+    await openPaneReported(page, label);
+    await until((w) => w.__embedTree && w.__scene && w.__scene.parts.size >= 10 && !w.__scene._loading.size,
+      null, 120000);
+    await page.waitForTimeout(3000);
+    await until((w) => !w.__scene._loading.size, null, 60000);
+    // Every part's row open, so every feature row with a pencil can be read.
+    await openEveryPart();
+    // The features a form opens on, and which of them sit on a part the
+    // scene draws more than once: the glow's premise, read off the model.
+    const editable = async () => {
+      const fids = await page.evaluate(() => Array.from(document.querySelectorAll("#navtree [data-nav-edit]"))
+        .map((b) => b.getAttribute("data-nav-edit")));
+      const drawn = await inPane((w, { fids, meshes, aliases }) => fids.map((fid) => {
+        const m = w.AnnotateApp.resolveMeshIdentifier(meshes, fid.split("@")[0], aliases);
+        return m ? w.__scene.drawnPlacements(m.sha256).length : 0;
+      }), { fids, meshes: index.meshes, aliases: index.aliases.aliases || index.aliases });
+      return { fids, repeated: fids.filter((f, i) => drawn[i] > 1) };
+    };
+    const features = (await editable()).fids;
+    console.log(`      [${label}] ${features.length} editable features on ${MODEL_ALONE_TOPOLOGY}`);
+    const F1 = features[0];
+    const F2 = features.find((f) => f !== F1 && f.split("@")[0] !== F1.split("@")[0]) || features[1];
+
+    // --- 1. the form and the tree each keep their own width ----------------
+    const rest = await widths();
+    let opened = await open(F1);
+    const formAt = await widths();
+    const mid = await drag(200);
+    const dragged = await widths();
+    await cancel();
+    const back = await widths();
+    opened = (await open(F2)) && opened;
+    const next = await widths();
+    await cancel();
+    await drag(-30);
+    const treeDragged = await widths();
+    await open(F1);
+    const formAgain = await widths();
+    await cancel();
+    console.log(`      [${label}] widths: rest ${JSON.stringify(rest)}; form open ${JSON.stringify(formAt)}; ` +
+      `half way ${JSON.stringify(mid)}; dragged ${JSON.stringify(dragged)}; back ${JSON.stringify(back)}; ` +
+      `next form ${JSON.stringify(next)}; tree dragged ${JSON.stringify(treeDragged)}; form again ${JSON.stringify(formAgain)}`);
+    push("[real] a drag of the nav's divider while a feature's form is open widens the form as the pointer " +
+      "moves, and the tree's width is left alone",
+      opened && !!mid && Math.abs(mid.form - (formAt.form + 100)) <= 2 &&
+      Math.abs(dragged.form - (formAt.form + 200)) <= 2 && dragged.treeStyle === rest.treeStyle);
+    push("[real] leaving the form, the tree is the width it was before the form opened, and the form's width " +
+      "is remembered for the next form",
+      back.tree === rest.tree && back.storedTree === rest.storedTree &&
+      Number(back.storedForm) === dragged.form && Math.abs(next.form - dragged.form) <= 1);
+    push("[real] a drag with the tree showing resizes the tree alone: the next form opens at its own width",
+      Math.abs(treeDragged.tree - (rest.tree - 30)) <= 2 && Number(treeDragged.storedForm) === dragged.form &&
+      Math.abs(formAgain.form - dragged.form) <= 1);
+
+    // --- 2. the camera stays where the reader put it ------------------------
+    await framing("off");
+    await orbit(140, 50);
+    const c0 = await camera();
+    await open(F1);
+    const c1 = await camera();
+    // A face of the armed part, clicked: in the set, nothing written.
+    const armed = await inPane((w) => w.__scene.pickFilter());
+    const someFace = await inPane((w, sha) => {
+      const mesh = sha && w.__scene.parts.get(sha);
+      const ids = mesh ? Object.keys(mesh.userData.faceRanges) : [];
+      return ids.length ? Number(ids[0]) : null;
+    }, armed && armed[0]);
+    if (someFace !== null) {
+      await inPane((w, a) => { w.__scene.onPick({ sha256: a.sha, faceId: a.face }, null, null, {}); return true; },
+        { sha: armed[0], face: someFace });
+      await page.waitForTimeout(500);
+    }
+    const c2 = await camera();
+    await cancel();
+    const c3 = await camera();
+    await open(F2);
+    await orbit(-90, 30);
+    const o1 = await camera();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector("#navform").style.display === "none",
+      null, { timeout: 30000 }).catch(() => {});
+    await until((w) => w.__embedTree && !w.__embedTree.edit, null, 30000);
+    await page.waitForTimeout(300);
+    const o2 = await camera();
+    console.log(`      [${label}] option off: before ${show(c0)}; form open ${show(c1)}; face clicked ${show(c2)}; ` +
+      `X ${show(c3)}; orbited in a form ${show(o1)}, ticked ${show(o2)}`);
+    push("[real] with Frame the part being bound off (the default), opening a form, clicking a face and the X " +
+      "leave the camera exactly where it was",
+      someFace !== null && near(c1, c0) && near(c2, c0) && near(c3, c0));
+    push("[real] with it off, an orbit made while a form is open is kept when the form is ticked",
+      !near(o1, c3, 1) && near(o2, o1));
+    // On: the camera turns to the part, and goes back on the X. Remembered.
+    await framing("on");
+    const stored = await inPane((w) => w.localStorage.getItem(w.AnnotateApp.PREF_KEYS.bindFraming));
+    const p0 = await camera();
+    await open(F1);
+    const p1 = await camera();
+    await cancel();
+    const p2 = await camera();
+    await inPane((w) => w.AnnotateApp.exec(["help", "on"]));
+    const box = await inPane((w) => Array.from(w.document.querySelectorAll("#hint-panel label"))
+      .filter((l) => l.textContent.indexOf(w.AnnotateApp.BIND_FRAMING_SETTING_LABEL) !== -1)
+      .map((l) => l.querySelector("input").checked));
+    await inPane((w) => w.AnnotateApp.exec(["help", "off"]));
+    await framing("off");
+    console.log(`      [${label}] option on (stored ${stored}, box ${JSON.stringify(box)}): before ${show(p0)}; ` +
+      `form open ${show(p1)}; X ${show(p2)}`);
+    push("[real] Frame the part being bound, a box in the pane's Display settings, turned on and remembered: " +
+      "the form's opening turns the camera to the part, and the X puts it back",
+      stored === "on" && box.length === 1 && box[0] === true && !near(p1, p0, 1) && near(p2, p0));
+
+    // --- 3. the glow lights the occurrence under the pointer ----------------
+    // On model v1, whose pitch arms and links are drawn once per blade.
+    await page.goto(url + "/apps/viewer/topology.html?topology=vpa_pitch_linkage&view=3d", { waitUntil: "load" });
+    await page.waitForSelector("#topopane svg", { timeout: 30000 }).catch(() => {});
+    await openPaneReported(page, label);
+    await until((w) => w.__embedTree && w.__scene && w.__scene.parts.size >= 10 && !w.__scene._loading.size,
+      null, 120000);
+    await page.waitForTimeout(3000);
+    await until((w) => !w.__scene._loading.size, null, 60000);
+    await openEveryPart();
+    // The pitch arm (one per blade) first: big enough on screen to hover.
+    const repeated = (await editable()).repeated.sort((a, b) => (b.indexOf("pitch_arm@") === 0) - (a.indexOf("pitch_arm@") === 0));
+    console.log(`      [${label}] on vpa_pitch_linkage, ${repeated.length} editable features on a part drawn more than once`);
+    let glow = null;
+    if (repeated.length) {
+      // Framed, so the part is under the pointer somewhere; the glow is read
+      // off the scene's nodes, on- or off-screen.
+      await framing("on");
+      await open(repeated[0]);
+      const sha = (await inPane((w) => w.__scene.pickFilter()) || [])[0];
+      // A canvas point over the armed part, found by the scene's own ray.
+      let at = null;
+      for (let gy = 1; gy < 24 && !at; gy += 1) {
+        for (let gx = 1; gx < 40 && !at; gx += 1) {
+          const p = await canvasAt(gx / 40, gy / 24);
+          const hit = await inPane((w, ndc) => w.__scene.pick(ndc[0], ndc[1]), p.ndc);
+          if (hit && hit.sha256 === sha) at = { p, hit };
+        }
+      }
+      if (at) {
+        await page.mouse.move(at.p.x, at.p.y, { steps: 3 });
+        await until((w) => !!w.__scene.preselected(), null, 5000);
+        glow = await inPane((w, sha) => {
+          const pre = w.__scene._preselect;
+          return {
+            drawn: w.__scene.drawnPlacements(sha).length,
+            lit: pre ? new Set(pre.meshes.filter((m) => m.parent).map((m) => m.parent)).size : 0,
+            on: pre ? pre.meshes.filter((m) => m.parent).map((m) => m.parent.userData.occurrence || 0) : [],
+            // A standing binding on any part drawn more than once: marked on every occurrence.
+            bound: w.__scene._marks.filter((m) => m.role === "bound" && w.__scene.drawnPlacements(m.sha256).length > 1)
+              .map((m) => [m.meshes.filter((x) => x.parent).length, w.__scene.drawnPlacements(m.sha256).length]),
+          };
+        }, sha);
+        glow.hit = at.hit.occurrence;
+      }
+      await page.mouse.move(4, 4);
+      await cancel();
+      await framing("off");
+    }
+    console.log(`      [${label}] the glow on ${repeated[0] || "no repeated part"}: ${JSON.stringify(glow && {
+      ...glow, bound: glow.bound.length + " bound marks, " +
+        glow.bound.filter(([a, b]) => a === b).length + " on every occurrence" })}`);
+    push("[real] hovering a face of a part drawn more than once lights that face on the one occurrence under " +
+      "the pointer, and a bound face is still marked on every occurrence of its part",
+      !!glow && glow.drawn > 1 && glow.lit === 1 && glow.on.every((o) => o === glow.hit) &&
+      glow.bound.length > 0 && glow.bound.every(([a, b]) => a === b));
+    if (errors.length) console.log(`      [${label}] errors: ${errors.join(" | ").slice(0, 600)}`);
+    return reportSuite(label, checks, errors);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    await page.close();
+    server.closeAllConnections();
+    server.close();
+  }
+}
+
 async function testAnnotateHostedPosture(browser, label, topologies) {
   const checks = [];
   const push = (name, cond) => checks.push({ name, cond: !!cond });
@@ -15985,6 +16301,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         (label) => testWindowResizeReclamps(browser, label, topologies)],
       ["the 3D pane keeps its framing, scope and width (a middle-click orbit point, the reset, a width change, isolate off, the grid in the window)",
         (label) => testPaneKeepsFramingScopeAndWidth(browser, label, topologies)],
+      ["the binding form keeps its width, the view stays put and one instance glows (a drag in each state, the camera with the option off and on, the lit occurrences on hover)",
+        (label) => testBindingFormWidthViewAndGlow(browser, label, topologies)],
       ["the annotate pane's browser check (the mock passes of apps/annotate/run_browser_check.mjs)",
         (label) => testAnnotateBrowserCheck(label)],
     ];
