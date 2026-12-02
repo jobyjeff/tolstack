@@ -134,6 +134,12 @@ SYNTHETIC = {
                    band("concentric", 0.0, 0.1, cite("◎ Ø0.2 A"))),
         structural("link_length", "link", "link_centre_a", "link_centre_b",
                    band("link_length", 100.0, 0.05, cite("100.00 ±0.05"))),
+        structural("lopsided", "block", "block_base", "block_top",
+                   {"id": "lopsided", "name": "lopsided", "nominal": 1.575, "min": 1.445,
+                    "max": 1.575, "source_ref": cite(
+                        ".062 in / 1.575 mm, +.000/-.005 in (+.00/-.13 mm)")}),
+        structural("two_bands", "block", "block_base", "block_top",
+                   band("two_bands", 0.0, 0.025, cite("10.00 ±0.10 with ⊥ 0.05 A"))),
         structural("pm_from_bore", "block", "block_bore", "block_top",
                    band("pm_from_bore", 4.06, 0.08, cite("3X 4.06 ±0.08"))),
         gap("seat", "planar", "plate_face", "block_top"),
@@ -379,6 +385,20 @@ def test_a_composite_frame_gives_two_zones_on_one_axis_each_flagged_with_the_oth
 def test_a_callout_kind_the_table_has_no_row_for_is_a_gap_naming_it(syn):
     r = only(zones(syn, "concentric"), "gap")
     assert (r.reason, r.detail) == ("no_rule", "the table has no row for a concentricity callout")
+
+
+def test_a_plus_minus_reads_its_own_band_and_says_when_it_is_lopsided(syn):
+    r = only(zones(syn, "lopsided"))
+    assert r.zone.tolerance == pytest.approx(0.065)
+    assert any("not symmetric" in n for n in r.notes)
+
+
+def test_a_plus_minus_beside_another_statement_reads_its_own_band_not_the_edges(syn):
+    slab, tilt = [r for r in zones(syn, "two_bands") if r.status == "zone"]
+    assert (slab.zone.kind, slab.zone.tolerance) == ("slab", pytest.approx(0.1))
+    assert any("the edge's own band is +/-0.025" in n for n in slab.notes)
+    assert any("intersects orientation" in n for n in slab.notes)
+    assert (tilt.zone.kind, tilt.zone.width) == ("orientation", pytest.approx(0.05))
 
 
 def test_a_plus_minus_on_an_edge_from_an_axis_is_not_the_slab_row(syn):

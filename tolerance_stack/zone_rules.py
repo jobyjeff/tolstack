@@ -173,6 +173,10 @@ HOLE_MARKS = ("bore", "holes")
 #: unrecognised only on these (a press fit holds its freedoms whatever else is there).
 REDUCIBLE_RULES = ("seat", "pin_in_bore", "fastener_pattern")
 
+#: How far a ± statement's own half-width may sit from its edge's authored band
+#: before the result says the two differ.
+BAND_AGREEMENT = 1e-9
+
 #: What each fit word is held by: the rule row a gap edge's ``interface`` reads.
 #: ``revolute`` and ``thread`` have no row: a journal turns, a thread is not a
 #: zone this table sizes.
@@ -893,8 +897,16 @@ def _statement_zone(model: Model, s: Statement, dimension: Dimension,
             half = s.value / 2.0
             size = f"half the note's width {s.value:.4g}: {half:.4g}"
         else:
-            half = dimension.half_range
+            half = (s.plus + s.minus) / 2.0
             size = f"the band's half-width {half:.4g}"
+            authored = dimension.half_range
+            lopsided = (f"the band (+{s.plus:g}/-{s.minus:g}) is not symmetric about its "
+                        f"nominal: the slab is about the band's middle"
+                        if s.plus != s.minus else None)
+            elsewhere = (f"the edge's own band is +/-{authored:.4g}, read from another "
+                         f"statement of the callout; this one is +/-{half:.4g}"
+                         if abs(authored - half) > BAND_AGREEMENT else None)
+            out = dict(out, notes=tuple(n for n in (lopsided, elsewhere) if n))
         near_cls = (records.get(near) or {}).get("class")
         if near_cls is not None and near_cls != "plane":
             return EdgeZone(**out, rule=row, size=size, status="gap", reason="class_mismatch",
@@ -933,6 +945,7 @@ def _slab(row: str, half: float, size: str, record: Mapping[str, Any], cls: Opti
         return EdgeZone(**out, status="gap", reason="no_footprint", detail=said)
     if half <= 0:
         return EdgeZone(**out, status="gap", reason="no_value", detail="the band has no width")
+    notes = out.pop("notes", ()) + notes
     return EdgeZone(**out, status="zone", zone=fd.Slab(half, footprint), frame=frame,
                     needed=said, notes=notes)
 
@@ -998,6 +1011,7 @@ def _face_orientation(s: Statement, record: Mapping[str, Any], cls: Optional[str
     footprint, said, notes = _footprint(record)
     if footprint is None:
         return EdgeZone(**out, status="gap", reason="no_footprint", detail=said)
+    notes = out.pop("notes", ()) + notes
     return EdgeZone(**out, status="zone", zone=fd.Orientation(s.value, footprint), frame=frame,
                     needed=said, notes=notes)
 
