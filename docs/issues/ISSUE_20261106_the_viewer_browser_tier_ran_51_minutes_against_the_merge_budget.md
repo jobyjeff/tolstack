@@ -648,3 +648,5 @@ no lapsed wait, so the time is not attributed); the right-click menus 248.9 s;
 3D pane follows the selection 227.4 s; the model drawn alone 222.2 s; a
 feature's form 176.8 s; topology http 166.3 s; topology file:// 124.2 s. The
 HTTP-mount suite alone is now over half the budget.
+
+Round 2 of the same review, merge tree `37ad73f6` (`350b66f8`): **3148 s**, 983 checks, 50/51 (ledger row by the runner).

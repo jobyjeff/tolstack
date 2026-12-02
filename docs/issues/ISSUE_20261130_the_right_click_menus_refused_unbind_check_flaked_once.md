@@ -24,3 +24,11 @@ unknown. The check waits up to 60 s for `#navform .navform__failed` and
 then reads the pending marks with no wait, so a mark that lands after the
 text is the likeliest cause. The suite's console line should print
 `unbindMarked`/`okMarked`/the write count, so the next red says which one.
+
+## Addendum 2026-12-01 — four more sightings, on both trees (review round 2 of the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them)
+
+- Whole tier on the review merge (tree `37ad73f6`, `350b66f8`): 11/12, the refused-Unbind sub-check.
+- `--only "the right-click menus"` on a `git archive` export of `integration` `62c19b3a`: 10/12, the refused-Unbind sub-check **and** "a feature with one suggestion and nothing bound offers Bind the suggested faces …". Then 12/12 on a second run.
+- `--only` on the merge: 11/12, the Bind-the-suggested-faces sub-check alone. Then 12/12 on a second run.
+
+So it is no longer "flaked once": two sub-checks fail, apparently at random, on a tree without the change under review. Neither run's console line said which condition failed.

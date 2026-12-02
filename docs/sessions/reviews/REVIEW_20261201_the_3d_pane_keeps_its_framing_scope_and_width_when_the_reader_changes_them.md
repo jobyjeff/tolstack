@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261201_the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them.md
 reviewer: agent
 date: 2026-12-01
-verdict: REQUEST CHANGES
-blockers: 2
+verdict: APPROVE (round 2)
+blockers: 0
 ---
 
 # Review: the 3D pane keeps its framing, scope and width when the reader changes them
@@ -167,3 +167,79 @@ None. Both blockers change designed behaviour and need a test to prove the fix.
 - The overlay gained an entry for blocker 1's class (a width clamp that
   measures the row before a neighbour re-clamps), and its `isolate off` entry
   now points at the follow-on issue.
+
+## Re-run 2026-12-01 (round 2)
+
+Round 1 was REQUEST CHANGES with 2 blockers; both are closed below.
+
+Reviewed the handoff tip `221b734b`. On top of round 1 it has:
+- the fix `2e55f04b` plus `5b36942b`;
+- a merge of `integration` `62c19b3a` (`f0d40890`), which brought in
+  `the_annotate_browser_check_is_green_and_a_tier_runs_it`;
+- the lesson `221b734b`.
+
+I merged it into `review/…` as `350b66f8` (tree `37ad73f6`), with no conflict.
+The merged tree differs from the handoff tip only by this review's own
+artifacts. (Merging `integration` into the review branch separately first
+conflicted on `DECLARED_GUARDS` and the suite registry. I aborted that,
+because the handoff tip already contains `integration`.)
+
+### Blocker 1: closed
+
+`keepGridInWindow` now returns unless the shell is `tv--view-3d`, and the
+ResizeObserver re-applies the grid width only in the 3D view. In side by side
+the pane is again the one that gives way: `refitPane` runs after the grid on a
+window resize. That is the ordering defect named in round 1, fixed at its
+cause. The fix is witnessed as a second mutation on the resize suite's
+existing spec (`…shrinking-the-window-to-1920-re-clamps-the-pane-the__fa30ff82`).
+Whole tier on the merge: `region 1841 (3D 1829) → 485 (3D 473)`, equal to a
+fresh load's 485, so 3/3. The handoff's own suite is still 7/7, so the 3D
+view's clamp still works (1440/1440 live and reloaded).
+
+### Blocker 2: closed, with an honest caveat
+
+"3D pane follows the selection" is **32/32** in the whole tier on the
+round-2 merge. The author could not reproduce my round-1 29/32 on any tree,
+including my own merge tree `ce50aca1`. I did not establish what reddened it
+twice in round 1. Both of my round-1 runs came right after a 63-minute whole
+tier and the witness batch, which matches the author's contention guess, but
+that is not a measurement. The fix also removed the one candidate that ran in
+side by side (the observer re-applying the grid width on every nav rebuild).
+So I take 32/32 on the merged tree as closing it.
+
+### Tests run (round 2, all on the merge `350b66f8`)
+
+| What | Result |
+|---|---|
+| default `pytest -q -p no:cacheprovider`, serial, review worktree | **2 failed, 2729 passed, 1 skipped, 533 s** (inside budget, recorded). Both failures are worktree-only: (1) `test_viewer_js_suite_is_green`'s node-fs skip; (2) `test_the_issue_each_mutation_cites_is_in_the_tree`. The cited issue exists, but its path here is 268 characters, past `MAX_PATH`. That spec is `integration`'s, already filed on `integration` as `ISSUE_20261201_a_long_handoff_slug_puts_a_cited_lesson_past_max_path_in_the_worktree_suite.md`. |
+| `node apps/annotate/run_tests.cjs` | **335/335** |
+| `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` | **622/622** |
+| whole browser tier, `--repo C:/workspace/tolstack` | **50/51, 3148 s, over budget** (ledger 2026-12-02T05:07:19Z, recorded by the runner; appended to `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`). It now includes the annotate browser check as a suite, and that suite passed. The one red is "the right-click menus", 11/12: see below. |
+| witness gate `--changed-since integration --budget-min 10` | **10/10 witnessed, 10/26 reached, exit 0**, 955 s. The tactical's round-2 `--only` row (4/4 witnessed: the changed resize spec and the two re-anchored specs) covers what the budget left. |
+| `--only "the right-click menus"`, twice each, `integration` `62c19b3a` export / merge | run 1: **baseline 10/12**, merge 11/12; run 2: **12/12 / 12/12**. |
+
+**The right-click red is `integration`'s flake, not this diff.** On the
+baseline export (without this change) the same refused-Unbind sub-check failed,
+plus a second one. Both trees are green on a second run, and the diff touches
+nothing in the Unbind or form path. It is already filed as
+`ISSUE_20261130_the_right_click_menus_refused_unbind_check_flaked_once.md`
+(deferred, `flaky_browser_suite`), and the four sightings are appended there.
+
+Round 1's nit (comment placement) is fixed: the Reset view wiring now sits
+above the transport keys' comment.
+
+### Lesson audit
+
+The rework section's claims re-derive against the tree and my runs:
+- the clamp and the observer are 3D-only (`topology_app.js`);
+- the second mutation is in `…fa30ff82`;
+- the `MAX_PATH` arithmetic matches what I measured here (268 characters for
+  this worktree's longer name);
+- the scratch exports it names are gone from `data/scratch/`.
+
+Its blocker-2 paragraph says plainly that the cause was not established, which
+is right.
+
+### Verdict
+
+**APPROVE (round 2).** I am fast-forwarding `integration` to the review branch.
