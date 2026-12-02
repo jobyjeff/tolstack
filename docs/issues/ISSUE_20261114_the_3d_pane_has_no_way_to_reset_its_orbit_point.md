@@ -1,11 +1,11 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: annotate/camera
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261112_the_walk_reads_the_merged_page_against_jeffs_november_notes.md
-resolution: deferred 2026-11-15 (triage) -- med beyond budget; the 11-12 chain rule allows one viewer handoff at a time, and most of these are inputs to the strategy session's map handoff (REVIEW_20261112_the_merged_page.md) | woke 2026-12-01: still live (scene.js special-cases only button 2; camera reset is a console verb); staged the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them
+resolution: deferred 2026-11-15 (triage) -- med beyond budget; the 11-12 chain rule allows one viewer handoff at a time, and most of these are inputs to the strategy session's map handoff (REVIEW_20261112_the_merged_page.md) | woke 2026-12-01: still live (scene.js special-cases only button 2; camera reset is a console verb); staged the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them -- handoff completed 2026-12-01 -- closed automatically by dispatch when handoff `the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them` moved to completed/; not independently verified.
 class: pane_state_lost_across_a_reader_gesture
 handoff: docs/sessions/HANDOFF_20261201_the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them.md
 ---
