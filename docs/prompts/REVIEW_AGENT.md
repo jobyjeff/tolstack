@@ -6018,6 +6018,18 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       calls -- any suite with reads and no call is either red or vacuous.
       Re-run those suites `--only` with the call added; a red then is the
       product's.
+- [ ] **A whole-tier red that is green `--only` on BOTH trees is split by a
+      whole-tier baseline, not by an `--only` pair.** New 2026-12-02
+      (`the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows`,
+      blocking): "the tree holds still"'s held-press check failed 2/2 merge
+      whole tiers with an identical DIAG. It passed `--only` 2/2 on the merge,
+      the integration baseline's whole tier, and three other reviews' whole
+      tiers that day. An `--only` pair would have read it as a flake. Suites run
+      serially in fresh `newPage()` contexts, so look for what an earlier
+      suite leaves at process or served-root level. When the DIAG repeats
+      exactly, run the baseline's whole tier (about 50 min) before you call it
+      noise. Build that baseline root from a `git worktree add --detach`, never
+      from an export under the main checkout, which stamps master's HEAD.
 - [ ] **A reviewer's `git checkout <branch> -- .` lands the other branch's
       tree in the working copy, not a merge.** Self-inflicted 2026-11-12: run
       to read the handoff tree in place, it staged every file of the handoff
