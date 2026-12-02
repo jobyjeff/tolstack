@@ -14997,9 +14997,19 @@ async function testTreeHoldsStill(browser, label, topologies) {
     const afterFirst = await page.locator(underPart).count();
     const p2 = await heldPress();
     await page.waitForTimeout(450);
+    // A close takes effect when its ease ends (easeShut), and the ease is
+    // driven by animation frames on the thread the pane's first seconds load
+    // on, in tasks of up to 3.5 s. Measured 2026-12-02 (the lesson of handoff
+    // the_binding_form_keeps_its_width_..., "The tree's held press"): the press landed in every run, and in the runs this check failed the
+    // rows went 0.5-1.6 s past the 450 ms. So the close is waited for, a few
+    // seconds at most; a lost click never opens the part in the first place.
+    const shutAt = Date.now();
+    await page.waitForFunction((s) => !document.querySelector(s), underPart, { timeout: 6000, polling: 100 })
+      .catch(() => {});
+    const shutLateMs = Date.now() - shutAt;
     const afterSecond = await page.locator(underPart).count();
     const redrawn = await page.evaluate(() => window.__navRedraws);
-    Object.assign(diag, { heldPresses: [p1, p2, redraws], afterFirst, afterSecond, redrawn });
+    Object.assign(diag, { heldPresses: [p1, p2, redraws], afterFirst, afterSecond, shutLateMs, redrawn });
     push("[real] two presses 450 ms apart in the pane's first seconds, each held while the pane redraws the " +
       "column, both land: the part opens, then closes", p1 && p2 && afterFirst === 1 && afterSecond === 0);
     const partSel = rowSel("part", PART);
