@@ -8,8 +8,8 @@
       "issue": "docs/sessions/HANDOFF_20261130_an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d.md",
       "note": "Declared by handoff an_assembly_across_bodies_folds_with_a_mark_and_draws_once_in_3d (2026-11-30). isolate resolves the assembly's id to its own mesh, which then draws the link alone and hides its members.",
       "file": "apps/annotate/app.js",
-      "find": "  state.partScope = null;\n  const resolved = identifiers.map((id) => ({ id, meshes: drawnMeshes(id) }));",
-      "replace": "  state.partScope = null;\n  const resolved = identifiers.map((id) => ({ id, meshes: [AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases)].filter(Boolean) }));"
+      "find": "  if (identifiers.length === 1 && identifiers[0] === AA.ON_OFF[1]) return restoreIsolation();\n  const resolved = identifiers.map((id) => ({ id, meshes: drawnMeshes(id) }));",
+      "replace": "  if (identifiers.length === 1 && identifiers[0] === AA.ON_OFF[1]) return restoreIsolation();\n  const resolved = identifiers.map((id) => ({ id, meshes: [AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases)].filter(Boolean) }));"
     }
   ]
 }
