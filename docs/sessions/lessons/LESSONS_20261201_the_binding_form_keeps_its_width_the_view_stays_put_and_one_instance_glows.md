@@ -170,6 +170,15 @@ Noticed, and not asked about:
   by hand instead: with the mutation applied, `node apps/viewer/run_tests.cjs
   --repo C:/workspace/tolstack` printed `FAIL  a feature's form keeps its own
   width under its own key, …`. Reverted, it passed again (below).
+
+  > **Review correction (2026-12-02).** The list above names eleven specs
+  > (7 + 1 + 2 + 1), and the run had ten `--only`. The run's own ledger row
+  > (`suite_times.jsonl`, 2026-12-02T08:49:30Z, tier `partial`) names them:
+  > the two re-anchored arm specs, the seven new browser specs and the fast
+  > spec. The re-keyed hover spec
+  > (`browser__a-hover-over-the-armed-part-s-face-pre-selects-it-a-tint__437ddf2a`)
+  > was not in it. Its mutation is unchanged by the re-key (only `expect_red`
+  > and the note moved). The review's record says what checked it.
 - Default pytest, in this worktree, serially: 2 failed, 2729 passed,
   1 skipped, 534 s (recorded, inside budget). Both failures are this
   worktree's own and match the previous lesson:
