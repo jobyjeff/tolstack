@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: apps/viewer layout, side divider
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_the_walk_reads_the_v2_grid_and_the_pane_on_the_merged_page.md
 handoff: docs/sessions/HANDOFF_20261201_the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them.md
 class: pane_state_lost_across_a_reader_gesture
-resolution: triage 2026-12-01: staged the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them
+resolution: triage 2026-12-01: staged the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them -- handoff completed 2026-12-01 -- closed automatically by dispatch when handoff `the_3d_pane_keeps_its_framing_scope_and_width_when_the_reader_changes_them` moved to completed/; not independently verified.
 ---
 
 # A grid width remembered from a wider window runs past a narrower one
