@@ -6528,6 +6528,17 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       read the key (here the fit rule) named in that issue. Mutate one value
       to confirm the raw-file test fires.
       (`REVIEW_20261202_every_fit_in_the_end_stop_study_cites_its_two_diameters.md`.)
+- [ ] **A proposal pass with two open proposals on one feature claims "one
+      tick ratifies both".** New 2026-12-02
+      (`every_unbound_surface_of_the_end_stop_study_has_a_proposal_or_a_reason`).
+      The form's tick (`AA.planEditCommit`) writes one `bound` per proposal
+      the set holds. A pick at that end (`AA.planAnswer("pick")`) accepts one
+      and **rejects** the others, which puts their faces on the never-again
+      list for that key. Check which gesture Jeff's list tells him to use.
+      Verify a proposal pass's log claim by hashing the pre-existing files
+      yourself (`sha256sum <files> | sha256sum`, excluding the new numbers).
+      Fit each new event's face set with `feature_geometry.fit_face_set` to
+      check the radii the list quotes.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
