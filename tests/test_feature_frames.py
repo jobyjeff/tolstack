@@ -347,3 +347,28 @@ def test_real_the_study_names_the_edges_the_kinematic_loader_folds():
     loaded = [(study.topology, c.edge) for c in study.contributors]
     loaded += [(ref.topology, t.edge) for ref in study.study_refs for t in ref.terms]
     assert bff.study_edges(bff.DEFAULT_STUDY, bff.TOPOLOGIES_DIR) == loaded
+
+
+@pytest.mark.skipif(not all(p.is_dir() for p in REAL_INPUTS),
+                    reason="the meshes, the binding log or the sweeps are not installed "
+                           "(data/ is gitignored, main checkout only)")
+def test_real_a_record_names_its_body_only_where_the_model_says_which_occurrence(tmp_path):
+    """[real] The tangential link declares its occurrence (``…/prd-e-03438709.1``),
+    and its bearing's races sit under that path: one record each, ``declared``,
+    with the body. The pitch link declares ``…/213862-002.1``, the instrumented
+    link no bound mesh records, so its sphere centres are fits of sibling
+    blades: listed, no body, the declared path named as absent."""
+    fbf.build(DATA / "inbox" / "feature-identity", DATA / "meshes", tmp_path / "fits")
+    _out, data = bff.build(DATA, tmp_path / "frames", fits_path=tmp_path / "fits" / fbf.PROJECTION_NAME)
+    by = {}
+    for frame in data["frames"]:
+        by.setdefault(frame["token"], []).append(frame)
+    tan = by["vpa_pitch_linkage:tan_link_212956_005@tan_link_lower_sphere_centre"]
+    assert [(f["occurrence"]["which"], f["occurrence"]["body"]) for f in tan] == [("declared", "tan_link")]
+    race = by["vpa_end_stop_v2:tan_link_lower_inner_race@tan_link_lower_ball_centre"]
+    assert len(race) == 1 and race[0]["occurrence"]["which"] == "declared"
+    pitch = by["vpa_pitch_linkage:pitch_link@pitch_link_upper_sphere_centre"]
+    assert len(pitch) > 1
+    assert all(f["occurrence"]["which"] is None and f["occurrence"]["body"] is None for f in pitch)
+    assert {f["occurrence"]["declared_absent"] for f in pitch} == {
+        "217755-001/prd-e-03478612.1/213862-002.1"}

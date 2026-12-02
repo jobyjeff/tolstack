@@ -153,6 +153,11 @@ RELATION_CARRIES: Dict[str, Tuple[str, ...]] = {
     "concentric": ("sphere",),
 }
 
+#: How a record's occurrence is known to be the model's part
+#: (:func:`bound_records`): ``declared`` by the model, or the ``only`` one the
+#: mesh records. A record known neither way says ``None`` and names no body.
+OCCURRENCE_WHICH = ("declared", "only")
+
 #: Why a feature has no frame. **This tuple is the definition.**
 #:
 #: ``unresolved``  it is bound, and the fit did not resolve (``fits.json``'s
@@ -355,34 +360,75 @@ def _occurrence_path(occurrence: Dict[str, Any]) -> str:
     return "/".join(occurrence.get("instance_path") or [])
 
 
+def _views(models: Dict[str, Topology], key: Tuple[str, str, str],
+           study_model: Optional[str]) -> List[Topology]:
+    """The models that state the feature's part: the study's own first (v2
+    declares occurrences and bodies for parts it keys under v1), then the
+    model the feature is keyed under."""
+    out = []
+    for model_id in (study_model, key[0]):
+        model = models.get(model_id) if model_id else None
+        if model is not None and model not in out and key[1] in model._parts:
+            out.append(model)
+    return out
+
+
+def declared_occurrence(models: Dict[str, Topology], key: Tuple[str, str, str],
+                        study_model: Optional[str] = None) -> Optional[str]:
+    """The instance path the model draws the feature's part at: the part's own
+    ``occurrence``, else the nearest enclosing assembly's (a race pressed into
+    a declared link is under that link's path). ``None`` when no model says."""
+    for model in _views(models, key, study_model):
+        part = model._parts.get(key[1])
+        while part is not None:
+            if part.occurrence:
+                return part.occurrence
+            part = model._parts.get(part.parent) if part.parent else None
+    return None
+
+
 def bound_records(key: Tuple[str, str, str], row: Dict[str, Any],
-                  models: Dict[str, Topology]) -> List[Dict[str, Any]]:
-    """One ``bound`` record per occurrence of a fitted feature. When the part
-    declares its occurrence, only that one is the part's; otherwise every
-    occurrence is listed, and the body is named only where there is one."""
-    part = models[key[0]]._parts.get(key[1])
-    body = part_body(models, key)
+                  models: Dict[str, Topology],
+                  study_model: Optional[str] = None) -> List[Dict[str, Any]]:
+    """One ``bound`` record per occurrence of a fitted feature.
+
+    ``occurrence.which`` says how the record's occurrence is known to be the
+    model's part (:data:`OCCURRENCE_WHICH`): ``declared`` -- the model names
+    it (:func:`declared_occurrence`; the mesh's path is that path or under
+    it), and only those records are kept; ``only`` -- nothing is declared and
+    the mesh has one occurrence. Otherwise every occurrence is listed with
+    ``which`` ``None`` and no body -- and where the model declares a path the
+    mesh does not record, ``declared_absent`` names it: the fit is of a
+    sibling instance, not of the part the model draws."""
+    body = part_body(models, key, study_model)
     occurrences = list(row.get("occurrences") or [])
-    declared = part.occurrence if part is not None else None
+    declared = declared_occurrence(models, key, study_model)
+    which = None
+    absent = None
     if declared:
-        mine = [o for o in occurrences if _occurrence_path(o) == declared]
-        occurrences = mine or occurrences
-        declared = declared if mine else None
-    which = "declared" if declared else ("only" if len(occurrences) == 1 else None)
+        mine = [o for o in occurrences
+                if _occurrence_path(o) == declared or _occurrence_path(o).startswith(declared + "/")]
+        if mine:
+            occurrences, which = mine, OCCURRENCE_WHICH[0]
+        else:
+            absent = declared
+    elif len(occurrences) == 1:
+        which = OCCURRENCE_WHICH[1]
     surface = row["local"]["surface"]
     out = []
     for occurrence in occurrences:
         frame = frame_from_geometry(surface, occurrence["geometry"])
         if frame is None:
             continue
-        out.append(dict(frame, source="bound", occurrence={
-            "instance_path": occurrence["instance_path"],
-            "instance_name": occurrence["instance_name"],
-            "which": which,
-            "body": body if which else None,
-        }, fit={"event_ids": row["event_ids"], "mesh": row["mesh"]["sha256"],
-                "faces": [g["face_id"] for g in row["geometry_keys"]],
-                "units": row.get("units")}))
+        place = {"instance_path": occurrence["instance_path"],
+                 "instance_name": occurrence["instance_name"],
+                 "which": which, "body": body if which else None}
+        if absent:
+            place["declared_absent"] = absent
+        out.append(dict(frame, source="bound", occurrence=place,
+                        fit={"event_ids": row["event_ids"], "mesh": row["mesh"]["sha256"],
+                             "faces": [g["face_id"] for g in row["geometry_keys"]],
+                             "units": row.get("units")}))
     return out
 
 
@@ -483,13 +529,15 @@ def _label(models: Dict[str, Topology], key: Tuple[str, str, str]) -> Tuple[str,
     return (mv.part_label(part) if part else key[1], node.name if node else key[2])
 
 
-def part_body(models: Dict[str, Topology], key: Tuple[str, str, str]) -> Optional[str]:
-    """The body the model says a feature's part moves with, or ``None``."""
-    topology = models.get(key[0])
-    if topology is None or key[1] not in topology._parts:
-        return None
-    body = topology.body_of(key[1])
-    return body.id if body is not None else None
+def part_body(models: Dict[str, Topology], key: Tuple[str, str, str],
+              study_model: Optional[str] = None) -> Optional[str]:
+    """The body the model says a feature's part moves with, or ``None`` --
+    the study's model asked first (:func:`_views`)."""
+    for model in _views(models, key, study_model):
+        body = model.body_of(key[1])
+        if body is not None:
+            return body.id
+    return None
 
 
 def expected_class(models: Dict[str, Topology], key: Tuple[str, str, str]) -> Optional[str]:
@@ -547,14 +595,14 @@ def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_D
     for row in fits["fits"]:
         f = row["feature"]
         key = (f["topology_id"], f["part"], f["node"])
-        records = bound_records(key, row, models)
+        records = bound_records(key, row, models, study["topology"])
         if records:
             framed[key] = records
     unresolved = {(r["feature"]["topology_id"], r["feature"]["part"], r["feature"]["node"]): r
                   for r in fits["unresolved"]}
     links = interfaces(models)
     inherited = propagate(framed, links, lambda key: expected_class(models, key),
-                          lambda key: part_body(models, key))
+                          lambda key: part_body(models, key, study["topology"]))
 
     frames: List[Dict[str, Any]] = []
     coverage_rows: List[Dict[str, Any]] = []
