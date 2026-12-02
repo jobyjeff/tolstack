@@ -1278,6 +1278,9 @@ V2_LEFT_OPEN_BY_THE_SLYDRING_CATALOGUE = {"pitch_plate_slide_bushings_to_piston_
 #: widths (MS14101-3, MS14103-3) and the bushings' flange thicknesses (NAS77).
 V2_CITE_THEIR_SPEC_SHEETS = {
     "pitch_link_upper_inner_race_width", "tan_link_upper_inner_race_width",
+    # 2026-12-01 (every_fit_in_the_end_stop_study_cites_its_two_diameters):
+    # the arm end's race, the same MS14101-3 (213862-002-A item 2, qty 2)
+    "pitch_link_lower_inner_race_width",
     "pitch_link_flanged_bushing_flange_thickness",
     "tan_link_flanged_bushing_flange_thickness",
 }
@@ -1292,7 +1295,18 @@ V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET = {
         "lower_inner_race_bore_to_ball", "upper_inner_race_bore_to_ball",
         "upper_inner_race_face_to_ball", "flanged_bushing_wall",
         "flanged_bushing_bore_to_flange", "bolt_shank_straight_to_race",
-        "bolt_shank_race_to_flanged")} | {"pitch_link_lower_inner_race_face_to_ball"}
+        "bolt_shank_race_to_flanged")} | {"pitch_link_lower_inner_race_face_to_ball"} | {
+    # 2026-12-01: the four ball joints, whose sheets print a breakaway torque
+    # and no radial play (spec library event 0012)
+    f"{k}_{end}_ball_joint" for k in ("pitch_link", "tan_link") for end in ("lower", "upper")}
+
+#: The study's seven press fits (2026-12-01, handoff
+#: every_fit_in_the_end_stop_study_cites_its_two_diameters): each note opens
+#: "Press fit: " and quotes the drawing note that makes it one.
+V2_PRESS_FITS_CITE_WHAT_MAKES_THEM_ONE = {
+    f"{k}_{end}_outer_race_press_fit" for k in ("pitch_link", "tan_link") for end in ("lower", "upper")} | {
+    "pitch_link_flanged_bushing_press_fit", "tan_link_flanged_bushing_press_fit",
+    "tan_link_mount_sealed_bushing_press_fit"}
 
 
 def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
@@ -1343,6 +1357,10 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
             continue
         if edge.id in V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET | V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND:
             assert (edge.note or "").startswith("Open. "), edge.id
+            continue
+        if edge.id in V2_PRESS_FITS_CITE_WHAT_MAKES_THEM_ONE:
+            assert (edge.note or "").startswith("Press fit: "), edge.id
+            assert "JPS00078" in edge.note, edge.id
             continue
         assert "Value to come" in (edge.note or ""), edge.id
     assert "hub_to_pitch_plate_spindle_coaxiality" not in {e.id for e in v2.edges}
@@ -3453,6 +3471,115 @@ def test_model_v2_each_links_plate_end_reaches_the_plate_through_race_bolt_and_b
         assert {v2.body_of(p).id for p in parts} == {"pitch_plate"}
 
 
+#: What a node a fit ends on says about its own size (2026-12-01, handoff
+#: every_fit_in_the_end_stop_study_cites_its_two_diameters): ``size`` is a
+#: dimension of the feature itself, a bore's or a shank's diameter, and
+#: ``size_gap`` is the reason none is cited. Exactly one of the two on every end
+#: of :data:`V2_STUDY_FITS`. The loader does not carry either yet, so this reads
+#: the file (the topology's last note).
+V2_NODE_SIZE_KEYS = ("size", "size_gap")
+
+#: The blade-pitch study's nine clearance fits and seven press fits.
+V2_STUDY_FITS = {
+    "blade_root_boss_in_pitch_arm_bore", "pitch_arm_bolt_in_link_bore",
+    "pitch_link_lower_inner_race_on_bolt", "pitch_link_bolt_in_flanged_bushing",
+    "pitch_link_upper_inner_race_on_bolt", "tan_link_lower_inner_race_on_mount",
+    "tan_link_bolt_in_flanged_bushing", "tan_link_upper_inner_race_on_bolt",
+    "pitch_arm_clocking_fastener_clearance",
+} | V2_PRESS_FITS_CITE_WHAT_MAKES_THEM_ONE
+
+#: Each fit end whose diameter is a spec library value: (subject, field).
+V2_FIT_END_SPEC_SIZES = {
+    "pitch_link_lower_inner_race_bore": ("MS14101-3", "bore_B"),
+    "pitch_link_upper_inner_race_bore": ("MS14101-3", "bore_B"),
+    "tan_link_lower_inner_race_bore": ("MS14101-3", "bore_B"),
+    "tan_link_upper_inner_race_bore": ("MS14103-3", "bore_B"),
+    "pitch_link_lower_outer_race_od": ("MS14101-3", "od_D"),
+    "pitch_link_upper_outer_race_od": ("MS14101-3", "od_D"),
+    "tan_link_lower_outer_race_od": ("MS14101-3", "od_D"),
+    "tan_link_upper_outer_race_od": ("MS14103-3", "od_D"),
+    "pitch_link_flanged_bushing_bore": ("NAS77A3-015A", "bore_B"),
+    "tan_link_flanged_bushing_bore": ("NAS77A3-015A", "bore_B"),
+    "pitch_link_flanged_bushing_od": ("NAS77A3-015A", "od_D"),
+    "tan_link_flanged_bushing_od": ("NAS77A3-015A", "od_D"),
+    "pitch_link_bolt_shank_at_flanged": ("NAS6403U11D", "shank_dia"),
+    "pitch_link_bolt_shank_at_race": ("NAS6403U11D", "shank_dia"),
+    "tan_link_bolt_shank_at_flanged": ("NAS6403U14D", "shank_dia"),
+    "tan_link_bolt_shank_at_race": ("NAS6403U14D", "shank_dia"),
+}
+
+#: Each fit end whose diameter is a drawing callout, value by value as the
+#: sheet prints it: (document, sheet, nominal, min, max).
+V2_FIT_END_DRAWING_SIZES = {
+    "pitch_arm_blade_root_bore": ("215071-C", 2, 64.03, 64.03, 64.06),
+    "pitch_arm_link_bore": ("215071-C", 2, 4.826, 4.816, 4.836),
+    "pitch_arm_clocking_holes": ("215071-C", 2, 6.35, 6.34, 6.36),
+    "blade_root_pitch_arm_clocking_holes": ("216332", 4, 6.35, 6.35, 6.365),
+    "tan_link_mount_sealed_bushing_bore": ("214723-002", 1, 4.83, 4.815, 4.845),
+    "tan_link_mount_sealed_bushing_od": ("214723-002", 1, 12.32, 12.305, 12.335),
+    "tan_link_mount_bore": ("215198-A", 2, 12.29, 12.28, 12.3),
+    "pitch_link_lower_race_bore": ("213861-002", 1, 14.288, 14.282, 14.294),
+    "pitch_link_upper_race_bore": ("213861-002", 1, 14.288, 14.282, 14.294),
+    "tan_link_lower_race_bore": ("213863-004-A", 1, 14.288, 14.282, 14.294),
+    "tan_link_upper_race_bore": ("213863-004-A", 1, 15.876, 15.87, 15.882),
+    "pitch_plate_link_flanged_bushing_bore": ("215735-A", 2, 7.95, 7.95, 7.965),
+    "pitch_plate_tan_link_flanged_bushing_bore": ("215735-A", 2, 7.95, 7.95, 7.965),
+}
+
+#: The fit ends with no size, and the document their reason names.
+V2_FIT_END_SIZE_GAPS = {
+    "blade_root_pitch_arm_locating_boss": "216332",
+    "pitch_arm_bolt_shank_at_link_bore": "NAS8703",
+    "pitch_arm_bolt_shank_at_race": "NAS8703",
+}
+
+
+def test_v2_each_fit_end_cites_its_own_diameter_or_names_its_gap():
+    """S11 (docs/SCOPE_end_stop_feature_solver.md): the fit rule reads bore max
+    minus pin min off a fit's two ends, so each end carries its own diameter,
+    cited, or the reason it has none; the fit edge carries no clearance."""
+    from tolerance_stack import build_library, load_events
+    library = build_library(load_events(
+        Path(__file__).resolve().parent.parent / "docs" / "spec_library" / "events"))
+    raw = json.loads(MODEL_V2.read_text(encoding="utf-8"))
+    nodes = {n["id"]: n for n in raw["nodes"]}
+    v2 = load_topology(MODEL_V2)
+    ends = set()
+    for fit in V2_STUDY_FITS:
+        edge = v2.edge(fit)
+        assert (edge.kind, edge.dimension) == ("gap", None), fit
+        ends |= {edge.from_node, edge.to_node}
+    assert ends == set(V2_FIT_END_SPEC_SIZES) | set(V2_FIT_END_DRAWING_SIZES) | set(V2_FIT_END_SIZE_GAPS)
+    for node_id in ends:
+        held = [k for k in V2_NODE_SIZE_KEYS if k in nodes[node_id]]
+        assert len(held) == 1, (node_id, held)
+    for node_id, (subject, field) in V2_FIT_END_SPEC_SIZES.items():
+        size = nodes[node_id]["size"]
+        dim = Dimension.from_dict(size)
+        assert dim.id == f"{node_id}_diameter", node_id
+        resolved = library.value(subject, field)
+        lib = resolved.value
+        scale = 25.4 if lib.units == "in" else 1.0
+        assert (dim.min, dim.max) == (round(lib.min * scale, 4), round(lib.max * scale, 4)), node_id
+        assert size["library"] == {"subject": subject, "field": field}, node_id
+        ref = dim.source_ref
+        assert (ref.kind, ref.confidence, ref.document) == ("spec", "traced", resolved.document), node_id
+        assert resolved.event_id in ref.note, node_id
+    for node_id, (document, sheet, nominal, lo, hi) in V2_FIT_END_DRAWING_SIZES.items():
+        dim = Dimension.from_dict(nodes[node_id]["size"])
+        assert (dim.nominal, dim.min, dim.max) == (nominal, lo, hi), node_id
+        ref = dim.source_ref
+        assert (ref.kind, ref.confidence, ref.document, ref.sheet) == (
+            "drawing", "traced", document, sheet), node_id
+        assert ref.export.status == "established" and ref.export.sha256, node_id
+    for node_id, document in V2_FIT_END_SIZE_GAPS.items():
+        assert document in nodes[node_id]["size_gap"], node_id
+    # the shank is the pin: in each bolt fit it is the smaller of the two bands
+    shank = nodes["pitch_link_bolt_shank_at_flanged"]["size"]
+    bore = nodes["pitch_link_flanged_bushing_bore"]["size"]
+    assert (shank["max"], bore["min"]) == (4.8133, 4.826)
+
+
 def test_v2_standard_part_edges_cite_the_library_value_they_name():
     """Each valued edge's band is the library's, value for value, and its
     citation names the sheet the library read it from."""
@@ -3463,6 +3590,7 @@ def test_v2_standard_part_edges_cite_the_library_value_they_name():
     pins = {
         "pitch_link_upper_inner_race_width": ("MS14101-3", "ball_width_W", 21),
         "tan_link_upper_inner_race_width": ("MS14103-3", "ball_width_W", 22),
+        "pitch_link_lower_inner_race_width": ("MS14101-3", "ball_width_W", 21),
         "pitch_link_flanged_bushing_flange_thickness": ("NAS77A3-015A", "flange_thickness_F", 1),
         "tan_link_flanged_bushing_flange_thickness": ("NAS77A3-015A", "flange_thickness_F", 1),
     }
