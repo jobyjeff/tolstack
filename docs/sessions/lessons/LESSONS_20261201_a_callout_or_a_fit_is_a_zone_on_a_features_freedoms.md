@@ -209,3 +209,16 @@ Each is printed on the row it affects and each is reversible.
 - **Writing a Python edit script in a Bash heredoc** that itself holds triple
   quotes breaks the shell. Write the script with the Write tool (the memory
   note says so too).
+
+## Verification record
+
+- Default tier, in this worktree, on `1dad4f34` (the final code):
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider --durations=15`
+  gave **1 failed, 2826 passed, 1 skipped, 4 deselected**, in 548 s, inside budget (recorded).
+  The one failure is `tests/test_viewer_js_suite.py`, which is red by design in a
+  worktree: the viewer's `[real]` tier reads `data/projections/` and
+  reports a skip. That tier belongs to the review, after the merge and the rebuild.
+- `node apps/viewer/run_tests.cjs`: 521/521 passed, 1 tier skipped (the same `[real]` tier).
+  `node apps/annotate/run_tests.cjs`: 335/335 passed.
+- Not run, nothing to run: no browser suite and no mutation spec was added or
+  changed. The new tests are pytest, which the witness census does not cover.
