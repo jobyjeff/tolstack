@@ -1,0 +1,647 @@
+"""``tolerance_stack/zone_rules.py``: the rule table, the callout reader, the compound joint.
+
+* **One test per rule row**, each on a synthetic edge in a synthetic model
+  whose answer is read off the construction: the zone's kind, its size and
+  what it needed from the frame.
+* **The callout reader on every distinct callout text** of the end-stop
+  study's edges and its two axial stacks, value by value (``[real]``: the
+  texts are the committed model's, so a re-worded citation reddens here).
+* **The compound joint** on the three shapes it recognises, and on the three
+  real joints of the model that are a seat, a pilot and a fastener pattern
+  (hub to mount, mount to mount, arm to blade root).
+* The table is paired against ``docs/DAG_TOPOLOGY.md``, "A callout is a zone",
+  and the module is held to the one-fold rule by the walker that holds
+  ``thermal.py`` to it.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from pathlib import Path
+
+import pytest
+
+from tests.test_thermal_exception_list import combining_sites, element_value_fields
+from tolerance_stack import feature_dof as fd
+from tolerance_stack import zone_rules as zr
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ZONE_RULES_PY = REPO_ROOT / "tolerance_stack" / "zone_rules.py"
+TOPOLOGIES = REPO_ROOT / "docs" / "topologies"
+DOC = REPO_ROOT / "docs" / "DAG_TOPOLOGY.md"
+STUDY = TOPOLOGIES / "kinematic_study_vpa_end_stop_v2_blade_pitch_at_the_stops.json"
+FRAMES = Path(r"C:\workspace\tolstack\data\projections\feature-geometry\frames.json")
+
+# --------------------------------------------------------------------------- #
+# A synthetic model                                                           #
+# --------------------------------------------------------------------------- #
+
+EXPORT = {"status": "established", "pdf": "C:/nowhere/synthetic.pdf", "sha256": "0" * 64,
+          "runs": [], "note": "synthetic"}
+
+
+def cite(callout, **more):
+    return {"kind": "drawing", "document": "SYN-001", "revision": "A", "sheet": 1,
+            "callout": callout, "export": EXPORT, "confidence": "traced", **more}
+
+
+def band(edge_id, nominal, half, ref):
+    return {"id": edge_id, "name": edge_id, "nominal": nominal, "min": nominal - half,
+            "max": nominal + half, "source_ref": ref}
+
+
+def diameter(node_id, nominal, lo, hi):
+    return {"id": f"{node_id}_diameter", "name": "diameter", "nominal": nominal, "min": lo,
+            "max": hi, "source_ref": cite(f"Ø {nominal} +{hi - nominal:.3f}/-{nominal - lo:.3f}")}
+
+
+def node(node_id, *parts, **more):
+    return {"id": node_id, "name": node_id.replace("_", " "), "parts": list(parts),
+            "kind": "mating_surface" if len(parts) == 2 else "datum_feature", **more}
+
+
+def structural(edge_id, part, a, b, dimension):
+    return {"id": edge_id, "name": edge_id, "kind": "structural", "part": part, "from": a,
+            "to": b, "dimension": dimension}
+
+
+def gap(edge_id, interface, a, b, dimension=None):
+    out = {"id": edge_id, "name": edge_id, "kind": "gap", "interface": interface,
+           "from": a, "to": b}
+    if dimension:
+        out["dimension"] = dimension
+    return out
+
+
+PARTS = ["block", "plate", "pin", "ground", "link", "cap"]
+
+SYNTHETIC = {
+    "schema": "joby.tolerance_stack/topology/v0",
+    "id": "syn",
+    "title": "synthetic",
+    "units": "mm",
+    "parts": [{"id": p, "name": p} for p in PARTS],
+    "bodies": [
+        {"id": "rigid", "name": "rigid", "kind": "body", "parts": ["block", "plate", "pin", "ground", "cap"]},
+        {"id": "the_link", "name": "the link", "kind": "link", "parts": ["link"]},
+    ],
+    "nodes": [
+        node("block_base", "block"),
+        node("block_top", "block"),
+        node("block_bore", "block"),
+        node("block_side", "block"),
+        node("block_holes", "block", size=diameter("block_holes", 6.2, 6.2, 6.3)),
+        node("block_guide_bore", "block", size=diameter("block_guide_bore", 20.0, 20.0, 20.04)),
+        node("block_fit_bore", "block", size=diameter("block_fit_bore", 8.0, 8.0, 8.02)),
+        node("block_tight_bore", "block", size=diameter("block_tight_bore", 7.98, 7.97, 7.985)),
+        node("block_press_bore", "block", size=diameter("block_press_bore", 8.0, 8.0, 8.015)),
+        node("pin_od", "pin", size=diameter("pin_od", 8.0, 7.99, 8.0)),
+        node("pin_shank", "pin", size=diameter("pin_shank", 6.0, 5.98, 6.0)),
+        node("pin_press_od", "pin", size=diameter("pin_press_od", 8.01, 8.005, 8.02)),
+        node("pin_guide_od", "pin", size=diameter("pin_guide_od", 20.0, 19.97, 19.99)),
+        node("pin_bare_od", "pin"),
+        node("plate_face", "plate"),
+        node("cap_seat", "cap", "block"),
+        node("cap_clocking", "cap", "block", interface="fastener_pattern"),
+        node("cap_boss", "cap", size=diameter("cap_boss", 30.0, 29.98, 30.0)),
+        node("block_pilot_bore", "block", size=diameter("block_pilot_bore", 30.0, 30.0, 30.03)),
+        node("ground_ball_a", "ground"),
+        node("ground_ball_b", "ground"),
+        node("link_centre_a", "link"),
+        node("link_centre_b", "link"),
+    ],
+    "edges": [
+        structural("pm", "block", "block_base", "block_top",
+                   band("pm", 10.0, 0.1, cite("10.00 ±0.10"))),
+        structural("profile", "block", "block_base", "block_top",
+                   band("profile", 10.0, 0.25, cite(
+                       "6. ⌓0.5 UNLESS OTHERWISE SPECIFIED.", note_number=6,
+                       note="general profile note, not a dimension; the drawing should "
+                            "carry an explicit tolerance. Synthetic."))),
+        structural("pos", "block", "block_base", "block_bore",
+                   band("pos", 0.0, 0.1, cite("Ø 8.000 +0.020/0.000 with ⌖ Ø0.2Ⓜ A B"))),
+        structural("perp_face", "block", "block_base", "block_side",
+                   band("perp_face", 0.0, 0.025, cite("⊥ 0.05 A"))),
+        structural("perp_axis", "block", "block_base", "block_bore",
+                   band("perp_axis", 0.0, 0.025, cite("⊥ Ø0.05 A"))),
+        structural("flat", "block", "block_base", "block_top",
+                   band("flat", 0.0, 0.025, cite("⏥0.05"))),
+        structural("composite", "block", "block_base", "block_bore",
+                   band("composite", 0.0, 0.1, cite("Ø 8.000 ±0.010 with ⌖ Ø0.2 A B C over Ø0.1 A"))),
+        structural("concentric", "block", "block_base", "block_bore",
+                   band("concentric", 0.0, 0.1, cite("◎ Ø0.2 A"))),
+        structural("link_length", "link", "link_centre_a", "link_centre_b",
+                   band("link_length", 100.0, 0.05, cite("100.00 ±0.05"))),
+        structural("pm_from_bore", "block", "block_bore", "block_top",
+                   band("pm_from_bore", 4.06, 0.08, cite("3X 4.06 ±0.08"))),
+        gap("seat", "planar", "plate_face", "block_top"),
+        gap("cap_pilot", "pin_in_bore", "cap_boss", "block_pilot_bore"),
+        gap("pin_fit", "pin_in_bore", "pin_od", "block_fit_bore"),
+        gap("pin_tight", "transition_fit", "pin_od", "block_tight_bore"),
+        gap("pin_bare", "pin_in_bore", "pin_bare_od", "block_fit_bore"),
+        gap("press", "press_fit", "pin_press_od", "block_press_bore"),
+        gap("pattern", "fastener_pattern", "pin_shank", "block_holes"),
+        gap("slide", "cylindrical_slide", "block_guide_bore", "pin_guide_od"),
+        gap("ball_a", "spherical", "ground_ball_a", "link_centre_a",
+            band("ball_a", 0.0, 0.01, cite("radial play 0.02"))),
+        gap("ball_b", "spherical", "ground_ball_b", "link_centre_b"),
+    ],
+}
+
+Z = (0.0, 0.0, 1.0)
+X = (1.0, 0.0, 0.0)
+Y = (0.0, 1.0, 0.0)
+
+
+def plane(origin, half=(20.0, 10.0), round_radius=None, direction=Z, first=X):
+    size = ({"half_extents": [round_radius, round_radius], "round": True,
+             "outer_radius": round_radius} if round_radius
+            else {"half_extents": list(half), "round": False})
+    second = fd.Frame.from_directions(origin, direction, first).second
+    return {"class": "plane", "origin": list(origin), "direction": list(direction),
+            "in_plane": [list(first), list(second)], "size": size, "source": "bound"}
+
+
+def cylinder(origin, z0, z1, radius=4.0, pieces=None):
+    size = {"radius": radius, "length": z1 - z0,
+            "ends": [[origin[0], origin[1], z0], [origin[0], origin[1], z1]],
+            "piece_lengths": pieces or [z1 - z0], "piece_gaps": []}
+    return {"class": "cylinder", "origin": [origin[0], origin[1], (z0 + z1) / 2.0],
+            "direction": list(Z), "in_plane": [list(X), list(Y)], "size": size,
+            "source": "bound"}
+
+
+def sphere(origin):
+    return {"class": "sphere", "origin": list(origin), "direction": None, "in_plane": None,
+            "size": {"radius": 5.0}, "source": "bound"}
+
+
+RECORDS = {
+    "syn:block@block_base": plane((0.0, 0.0, 0.0)),
+    "syn:block@block_top": plane((0.0, 0.0, 10.0)),
+    "syn:block@block_side": plane((0.0, 0.0, 5.0), round_radius=6.0, direction=X, first=Y),
+    "syn:block@block_bore": cylinder((30.0, 0.0), 0.0, 12.0),
+    "syn:block@block_fit_bore": cylinder((0.0, 0.0), 0.0, 10.0),
+    "syn:block@block_tight_bore": cylinder((0.0, 0.0), 0.0, 10.0),
+    "syn:block@block_press_bore": cylinder((0.0, 0.0), 0.0, 10.0),
+    "syn:block@block_guide_bore": cylinder((0.0, 0.0), 0.0, 60.0, radius=10.0, pieces=[6.0, 6.0]),
+    "syn:block@block_holes": {"class": "pattern", "origin": [0.0, 0.0, 10.0], "direction": list(Z),
+                              "in_plane": [list(X), list(Y)], "source": "bound",
+                              "size": {"holes": 4, "hole_radius": 3.1, "pattern_radius": 40.0}},
+    "syn:pin@pin_od": cylinder((0.0, 0.0), 4.0, 30.0),
+    "syn:pin@pin_bare_od": {"class": "cylinder", "origin": [0.0, 0.0, 5.0], "direction": list(Z),
+                            "in_plane": [list(X), list(Y)], "size": None, "source": "mate",
+                            "size_absent": "its frame is its mate's"},
+    "syn:pin@pin_press_od": cylinder((0.0, 0.0), 0.0, 10.0),
+    "syn:pin@pin_shank": cylinder((40.0, 0.0), 0.0, 20.0, radius=3.0),
+    "syn:pin@pin_guide_od": cylinder((0.0, 0.0), -10.0, 80.0, radius=10.0),
+    "syn:plate@plate_face": plane((0.0, 0.0, 10.0)),
+    "syn:cap@cap_boss": {"class": "cylinder", "origin": [0.0, 0.0, 12.0], "direction": list(Z),
+                         "in_plane": [list(X), list(Y)], "size": None, "source": "mate",
+                         "size_absent": "its frame is its mate's"},
+    "syn:ground@ground_ball_a": sphere((0.0, 0.0, 0.0)),
+    "syn:link@link_centre_a": sphere((0.0, 0.0, 0.0)),
+    "syn:link@link_centre_b": sphere((100.0, 0.0, 0.0)),
+}
+
+
+@pytest.fixture(scope="module")
+def syn(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("syn")
+    (folder / "topology_syn.json").write_text(json.dumps(SYNTHETIC, ensure_ascii=False),
+                                              encoding="utf-8")
+    return zr.load_model(folder)
+
+
+def zones(model, edge_id, records=RECORDS):
+    return zr.edge_zones(model, "syn", edge_id, records)
+
+
+def only(results, status="zone"):
+    picked = [r for r in results if r.status == status]
+    assert len(picked) == 1, [r.as_dict() for r in results]
+    return picked[0]
+
+
+# --------------------------------------------------------------------------- #
+# One test per rule row                                                       #
+# --------------------------------------------------------------------------- #
+
+
+def test_rule_plus_minus_is_a_slab_on_the_far_face_with_its_footprint(syn):
+    r = only(zones(syn, "pm"))
+    assert (r.rule, r.zone.kind, r.feature) == ("plus_minus", "slab", "syn:block@block_top")
+    assert r.zone.tolerance == pytest.approx(0.1)
+    assert (r.zone.footprint.shape, r.zone.footprint.half_1, r.zone.footprint.half_2) == \
+        ("rectangle", 20.0, 10.0)
+    assert r.held_from == {"node": "syn:block@block_base"}
+    assert r.frame.origin == (0.0, 0.0, 10.0)
+    assert r.confidence == "traced" and r.citation[0]["callout"] == "10.00 ±0.10"
+    assert any("bounding rectangle" in n for n in r.notes)
+
+
+def test_rule_general_profile_is_a_slab_of_half_the_notes_width_read_from_the_field(syn):
+    r = only(zones(syn, "profile"))
+    assert (r.rule, r.zone.kind) == ("general_profile", "slab")
+    assert r.zone.tolerance == pytest.approx(0.25)
+    assert r.statement.note_number == 6
+
+
+def test_rule_position_is_an_axis_tube_of_the_callouts_diameter_over_the_bore_length(syn):
+    results = zones(syn, "pos")
+    assert [r.status for r in results] == ["no_zone", "zone"]
+    assert results[0].statement.kind == "size"
+    r = results[1]
+    assert (r.rule, r.zone.kind, r.feature) == ("position", "axis_tube", "syn:block@block_bore")
+    assert (r.zone.diameter, r.zone.length) == (pytest.approx(0.2), pytest.approx(12.0))
+    assert r.held_from == {"datums": ["A", "B"]}
+    assert r.modifier == "mmc" and any("no bonus" in n for n in r.notes)
+
+
+def test_rule_face_orientation_bounds_a_faces_tilts_over_its_footprint(syn):
+    r = only(zones(syn, "perp_face"))
+    assert (r.rule, r.zone.kind) == ("face_orientation", "orientation")
+    assert r.zone.width == pytest.approx(0.05)
+    assert (r.zone.footprint.shape, r.zone.footprint.half_1) == ("round", 6.0)
+    assert r.zone.freedoms == ("tilt_1", "tilt_2")
+    assert r.notes == ()
+
+
+def test_rule_axis_orientation_bounds_an_axis_tilts_over_its_length(syn):
+    r = only(zones(syn, "perp_axis"))
+    assert (r.rule, r.zone.kind) == ("axis_orientation", "axis_orientation")
+    assert (r.zone.diameter, r.zone.length) == (pytest.approx(0.05), pytest.approx(12.0))
+
+
+def test_rule_flatness_is_a_band_of_half_the_callout_on_the_normal_and_says_so(syn):
+    r = only(zones(syn, "flat"))
+    assert (r.rule, r.zone.kind, r.zone.freedoms) == ("flatness", "band", ("shift_n",))
+    assert r.zone.half_width == pytest.approx(0.025)
+    assert any(n.startswith("decision:") for n in r.notes)
+
+
+def test_rule_link_length_is_a_band_along_the_line_between_the_centres(syn):
+    r = only(zones(syn, "link_length"))
+    assert (r.rule, r.zone.kind, r.zone.freedoms) == ("link_length", "band", ("shift_n",))
+    assert r.zone.half_width == pytest.approx(0.05)
+    assert r.frame.direction == pytest.approx(X)
+    assert r.frame.origin == (100.0, 0.0, 0.0)
+
+
+def test_rule_seat_holds_the_normal_shift_and_both_tilts(syn):
+    r = only(zones(syn, "seat"))
+    assert (r.rule, r.zone.kind) == ("seat", "none")
+    assert r.zone.freedoms == ("shift_n", "tilt_1", "tilt_2")
+    assert r.zone.worst_case({"shift_n": 1.0, "tilt_1": 1.0}) == 0.0
+
+
+def test_rule_pin_in_bore_is_a_tube_of_the_largest_clearance_over_the_engaged_length(syn):
+    r = only(zones(syn, "pin_fit"))
+    assert (r.rule, r.zone.kind, r.feature) == ("pin_in_bore", "axis_tube", "syn:pin@pin_od")
+    # bore 8.000/8.020, pin 7.990/8.000: bore max less pin min.
+    assert r.zone.diameter == pytest.approx(8.02 - 7.99)
+    # pin spans z 4..30, bore 0..10: engaged 4..10, so 6 long, centred at z 7.
+    assert r.zone.length == pytest.approx(6.0)
+    assert r.frame.origin == pytest.approx((0.0, 0.0, 7.0))
+    assert r.held_from == {"node": "syn:block@block_fit_bore"}
+    assert r.confidence == "inferred" and len(r.citation) == 2
+
+
+def test_rule_pin_in_bore_an_interference_holds_the_axis(syn):
+    r = only(zones(syn, "pin_tight"))
+    assert (r.rule, r.zone.kind) == ("pin_in_bore", "none")
+    assert r.zone.freedoms == fd.FREEDOMS_BY_CLASS["cylinder"]
+    assert "interference" in r.size
+
+
+def test_rule_pin_in_bore_a_pin_with_no_cited_diameter_is_a_gap(syn):
+    r = only(zones(syn, "pin_bare"), "gap")
+    assert r.reason == "no_diameter" and "syn" not in r.detail.split(":")[0]
+    assert "pin_bare_od" in r.detail
+
+
+def test_rule_press_fit_holds_everything_and_prints_a_clearance_the_bands_allow(syn):
+    r = only(zones(syn, "press"))
+    assert (r.rule, r.zone.kind) == ("press_fit", "none")
+    # bore 8.000/8.015, pin 8.005/8.020: up to 0.010 loose.
+    assert any("0.01 of clearance" in n for n in r.notes)
+
+
+def test_rule_spherical_is_a_ball_of_the_cited_play_else_a_gap(syn):
+    r = only(zones(syn, "ball_a"))
+    assert (r.rule, r.zone.kind, r.zone.radius) == ("spherical", "ball", pytest.approx(0.01))
+    assert r.feature == "syn:ground@ground_ball_a"
+    g = only(zones(syn, "ball_b"), "gap")
+    assert g.reason == "no_play"
+
+
+def test_rule_fastener_pattern_is_a_turn_of_half_the_clearance_over_the_radius(syn):
+    r = only(zones(syn, "pattern"))
+    assert (r.rule, r.zone.kind, r.feature) == ("fastener_pattern", "turn", "syn:block@block_holes")
+    # holes 6.20/6.30, shank 5.98/6.00: clearance 0.32, half of it over a radius of 40.
+    assert r.zone.half_angle == pytest.approx(0.32 / 2.0 / 40.0)
+    assert r.held_from == {"node": "syn:pin@pin_shank"}
+
+
+def test_rule_cylindrical_slide_is_a_tube_over_the_span_of_its_two_rings(syn):
+    r = only(zones(syn, "slide"))
+    assert (r.rule, r.zone.kind, r.feature) == ("cylindrical_slide", "axis_tube",
+                                                 "syn:pin@pin_guide_od")
+    assert r.zone.diameter == pytest.approx(20.04 - 19.97)
+    assert r.zone.length == pytest.approx(60.0)
+
+
+def test_every_rule_row_has_a_synthetic_test():
+    names = {n for n in globals() if n.startswith("test_rule_")}
+    for row in zr.RULES:
+        assert any(n.startswith(f"test_rule_{row.id}_") for n in names), row.id
+
+
+# --------------------------------------------------------------------------- #
+# What the rows refuse                                                        #
+# --------------------------------------------------------------------------- #
+
+
+def test_a_composite_frame_gives_two_zones_on_one_axis_each_flagged_with_the_other(syn):
+    results = zones(syn, "composite")
+    assert [(r.status, r.rule) for r in results] == [
+        ("no_zone", None), ("zone", "position"), ("zone", "axis_orientation")]
+    tube, tilt = results[1], results[2]
+    assert (tube.zone.kind, tube.zone.diameter) == ("axis_tube", pytest.approx(0.2))
+    assert (tilt.zone.kind, tilt.zone.diameter) == ("axis_orientation", pytest.approx(0.1))
+    assert tilt.statement.segment == "lower" and tilt.held_from == {"datums": ["A"]}
+    assert any("intersects axis_orientation" in n for n in tube.notes)
+    assert any("intersects axis_tube" in n for n in tilt.notes)
+
+
+def test_a_callout_kind_the_table_has_no_row_for_is_a_gap_naming_it(syn):
+    r = only(zones(syn, "concentric"), "gap")
+    assert (r.reason, r.detail) == ("no_rule", "the table has no row for a concentricity callout")
+
+
+def test_a_plus_minus_on_an_edge_from_an_axis_is_not_the_slab_row(syn):
+    r = only(zones(syn, "pm_from_bore"), "gap")
+    assert (r.rule, r.reason) == ("plus_minus", "class_mismatch")
+
+
+def test_a_feature_with_no_record_is_a_gap_never_a_guess(syn):
+    r = only(zones(syn, "pm", records={}), "gap")
+    assert r.reason == "no_frame" and r.size == "the band's half-width 0.1"
+    r = only(zones(syn, "pin_bare", records={}), "gap")
+    assert r.reason == "no_diameter"
+
+
+def test_an_engaged_length_needs_both_spans(syn):
+    records = dict(RECORDS)
+    records["syn:pin@pin_od"] = {**RECORDS["syn:pin@pin_od"], "size": None,
+                                 "size_absent": "its frame is its mate's"}
+    r = only(zones(syn, "pin_fit", records), "gap")
+    assert r.reason == "no_length" and "pin's span" in r.detail
+
+
+def test_which_end_of_a_fit_is_the_pin_is_read_off_the_node_id():
+    assert zr._role("tan_link_mount_sealed_bushing_bore") == "hole"
+    assert zr._role("pitch_arm_bolt_shank_at_link_bore") == "pin"
+    assert zr._role("blade_root_pitch_arm_clocking_holes") == "hole"
+    assert zr._role("pitch_link_lower_ball_centre") is None
+
+
+# --------------------------------------------------------------------------- #
+# The compound joint                                                          #
+# --------------------------------------------------------------------------- #
+
+
+def test_the_three_shapes_reduce_and_say_what_nothing_holds():
+    keeps, free = zr.reduce_joint({"seat", "pilot", "pattern"})
+    assert keeps == {"seat": ("shift_n", "tilt_1", "tilt_2"), "pilot": ("shift_1", "shift_2"),
+                     "pattern": ("turn_n",)}
+    assert free == ()
+    keeps, free = zr.reduce_joint({"seat", "pilot"})
+    assert keeps["pilot"] == ("shift_1", "shift_2") and free == ("turn_n",)
+    keeps, free = zr.reduce_joint({"seat", "pattern"})
+    assert keeps["pattern"] == ("shift_1", "shift_2", "turn_n") and free == ()
+
+
+def test_a_set_that_is_not_a_shape_is_unreduced():
+    assert zr.reduce_joint({"pilot", "pattern"}) == (None, ())
+    assert zr.reduce_joint({"seat", "other"}) == (None, ())
+    with pytest.raises(ValueError, match="unknown joint role"):
+        zr.reduce_joint({"seat", "glue"})
+
+
+def test_every_freedom_a_shape_keeps_is_kept_once():
+    for roles, keeps in zr.JOINT_SHAPES.items():
+        held = [f for freedoms in keeps.values() for f in freedoms]
+        assert len(held) == len(set(held)), roles
+        assert set(keeps) == set(roles)
+
+
+def test_a_pilot_in_a_seat_pilot_pattern_joint_is_a_disk_with_its_tilts_held(syn):
+    r = only(zones(syn, "cap_pilot"))
+    assert (r.rule, r.zone.kind, r.zone.freedoms) == ("pin_in_bore", "disk", ("shift_1", "shift_2"))
+    assert r.zone.radius == pytest.approx((30.03 - 29.98) / 2.0)
+    assert r.needed.startswith("nothing")
+    assert any("keeps its two shifts only" in n for n in r.notes)
+
+
+@pytest.fixture(scope="module")
+def model():
+    return zr.load_model(TOPOLOGIES)
+
+
+@pytest.mark.parametrize("parts", [
+    ("hub", "tan_link_mount_215175_002"),
+    ("tan_link_mount_215175_002", "gas_spring_mount_213668_002"),
+    ("blade_root", "pitch_arm"),
+], ids=["hub to mount", "mount to mount", "arm to blade root"])
+def test_the_models_seat_pilot_pattern_joints_reduce(model, parts):
+    joint = zr.joint_between(model.topologies["vpa_end_stop_v2"], *parts)
+    assert joint.roles == frozenset({"seat", "pilot", "pattern"})
+    assert joint.keeps == zr.JOINT_SHAPES[frozenset({"seat", "pilot", "pattern"})]
+    assert joint.free == ()
+
+
+def test_a_joint_the_reduction_does_not_know_is_flagged_on_its_fit(model):
+    joint = zr.joint_between(model.topologies["vpa_end_stop_v2"],
+                             "piston_head_upper_214698_002", "gas_spring_piston_214700_002")
+    assert joint.roles == frozenset({"pilot", "pattern"}) and not joint.recognised
+    r, = zr.edge_zones(model, "vpa_end_stop_v2", "piston_body_boss_in_upper_head_pilot", {})
+    assert any("not a shape the reduction knows" in n for n in r.notes)
+
+
+# --------------------------------------------------------------------------- #
+# The callout reader                                                          #
+# --------------------------------------------------------------------------- #
+
+
+def statements(text, note_number=None):
+    reading = zr.read_callout(text, note_number)
+    assert reading.unread is None, reading.unread
+    out = []
+    for s in reading.statements:
+        d = s.as_dict()
+        d.pop("text")
+        out.append((d.pop("kind"), d.pop("value", None), d))
+    return out
+
+
+def test_the_reader_says_what_it_could_not_read():
+    reading = zr.read_callout("⌖ Ø0.2 A B mystery words")
+    assert reading.unread == "mystery words" and not reading.read
+    assert zr.read_callout(None).unread == "the citation quotes no callout"
+    assert zr.read_callout("see note").unread == "see note"
+
+
+def test_the_reader_takes_the_kind_from_the_field_where_there_is_one():
+    reading = zr.read_callout("6. ⌓0.5 UNLESS OTHERWISE SPECIFIED.", 6)
+    assert reading.source == "field"
+    assert [(s.kind, s.value, s.note_number) for s in reading.statements] == [
+        ("general_profile", 0.5, 6)]
+
+
+def test_a_modifier_and_a_composite_segment_are_read():
+    assert statements("⌖ Ø0.2Ⓜ A B C over Ø0.1 A") == [
+        ("position", 0.2, {"modifier": "mmc", "diametral": True, "datums": ["A", "B", "C"]}),
+        ("position", 0.1, {"segment": "lower", "diametral": True, "datums": ["A"]}),
+    ]
+
+
+# [real] -- every distinct callout text the end-stop study's edges cite, value by
+# value. The texts are the committed model's; a re-worded citation reddens here.
+REAL_CALLOUTS = [
+    ("Ø 4.826 ±0.010 (CF) with ⌖ Ø0.13Ⓛ A B C, 50.00 basic from datum B", None, [
+        ("size", 4.826, {"plus": 0.01, "minus": 0.01, "diametral": True}),
+        ("position", 0.13, {"modifier": "lmc", "diametral": True, "datums": ["A", "B", "C"]}),
+        ("basic", 50.0, {"from_datum": "B"})]),
+    ("2X Ø 6.35 ±0.01 with ⌖ Ø0.03Ⓛ A B, datum C", None, [
+        ("size", 6.35, {"plus": 0.01, "minus": 0.01, "count": 2, "diametral": True}),
+        ("position", 0.03, {"modifier": "lmc", "diametral": True, "datums": ["A", "B"]}),
+        ("datum", None, {"datums": ["C"]})]),
+    ("5X Ø 7.950 +0.015/0.000 with ⌖ Ø0.2 A B C over Ø0.1 A", None, [
+        ("size", 7.95, {"plus": 0.015, "minus": 0.0, "count": 5, "diametral": True}),
+        ("position", 0.2, {"diametral": True, "datums": ["A", "B", "C"]}),
+        ("position", 0.1, {"segment": "lower", "diametral": True, "datums": ["A"]})]),
+    ("61.40 (basic, boxed) with ⌖Ø0.1 B on Ø 14.288 +/-0.006", None, [
+        ("basic", 61.4, {}),
+        ("position", 0.1, {"diametral": True, "datums": ["B"]}),
+        ("size", 14.288, {"plus": 0.006, "minus": 0.006, "diametral": True})]),
+    ("Ø 12.290 ±0.010 with ⌖ Ø0.2 A B, datum C, INDIVIDUALLY", None, [
+        ("size", 12.29, {"plus": 0.01, "minus": 0.01, "diametral": True}),
+        ("position", 0.2, {"diametral": True, "datums": ["A", "B"]}),
+        ("datum", None, {"datums": ["C"]})]),
+    ("Ø 4.830 ±0.015 (CF) with ⌖ Ø0.03 A B", None, [
+        ("size", 4.83, {"plus": 0.015, "minus": 0.015, "diametral": True}),
+        ("position", 0.03, {"diametral": True, "datums": ["A", "B"]})]),
+    ("3X Ø 7.950 +0.015/0.000 with ⌖ Ø0.2 A B, datum C", None, [
+        ("size", 7.95, {"plus": 0.015, "minus": 0.0, "count": 3, "diametral": True}),
+        ("position", 0.2, {"diametral": True, "datums": ["A", "B"]}),
+        ("datum", None, {"datums": ["C"]})]),
+    ("3X 4.06 ±0.08 with ⌖ 0.2 A B C over ⊥ 0.05 F, 3X INDIVIDUALLY", None, [
+        ("plus_minus", 4.06, {"plus": 0.08, "minus": 0.08, "count": 3}),
+        ("position", 0.2, {"datums": ["A", "B", "C"]}),
+        ("perpendicularity", 0.05, {"datums": ["F"]})]),
+    (".062 in / 1.575 mm, +.000/-.005 in (+.00/-.13 mm)", None, [
+        ("plus_minus", 1.575, {"plus": 0.0, "minus": 0.13})]),
+    ("79.00 ±0.10", None, [("plus_minus", 79.0, {"plus": 0.1, "minus": 0.1})]),
+    ("76.86 ±0.10", None, [("plus_minus", 76.86, {"plus": 0.1, "minus": 0.1})]),
+    ("⏥0.05", None, [("flatness", 0.05, {})]),
+    ("5.00 ±0.05", None, [("plus_minus", 5.0, {"plus": 0.05, "minus": 0.05})]),
+    ("113.67 (no tolerance printed); sheet 1 general-tolerance block X.XX = ±0.10", None, [
+        ("plus_minus", 113.67, {"plus": 0.1, "minus": 0.1})]),
+    ("6. ⌓0.5 UNLESS OTHERWISE SPECIFIED.", 6, [("general_profile", 0.5, {"note_number": 6})]),
+    ("2.491 ±0.050", None, [("plus_minus", 2.491, {"plus": 0.05, "minus": 0.05})]),
+    ("12. ⌓ 1 UNLESS OTHERWISE SPECIFIED.", 12, [("general_profile", 1.0, {"note_number": 12})]),
+    ("82.154 ±0.020", None, [("plus_minus", 82.154, {"plus": 0.02, "minus": 0.02})]),
+]
+
+
+@pytest.fixture(scope="module")
+def study_callouts(model):
+    out = {}
+    for topology_id, edge_id in zr.study_edges(model, STUDY):
+        ref = zr._raw_dimension(model, topology_id, edge_id).get("source_ref") or {}
+        if ref.get("callout") is not None:
+            out.setdefault(ref["callout"], ref.get("note_number"))
+    return out
+
+
+def test_real_the_pinned_texts_are_every_distinct_callout_the_study_cites(study_callouts):
+    assert [text for text, _, _ in REAL_CALLOUTS] == list(study_callouts)
+
+
+@pytest.mark.parametrize("text, note_number, expected", REAL_CALLOUTS,
+                         ids=[t[:40] for t, _, _ in REAL_CALLOUTS])
+def test_real_the_reader_on_each_callout_the_study_cites(study_callouts, text, note_number,
+                                                          expected):
+    assert study_callouts[text] == note_number
+    got = statements(text, note_number)
+    assert [(k, v) for k, v, _ in got] == [(k, pytest.approx(v)) if v is not None else (k, v)
+                                           for k, v, _ in expected]
+    for (_, _, have), (_, _, want) in zip(got, expected):
+        assert set(have) == set(want)
+        for key, value in want.items():
+            assert have[key] == (pytest.approx(value) if isinstance(value, float) else value), key
+
+
+def test_real_every_study_edge_returns_a_zone_or_a_gap(model):
+    if not FRAMES.exists():
+        pytest.skip(f"[real] no frames projection at {FRAMES}")
+    projection = json.loads(FRAMES.read_text(encoding="utf-8"))
+    records = zr.index_frames(projection)
+    edges = zr.study_edges(model, STUDY)
+    assert set(edges) == {(e["topology_id"], e["edge"]) for e in projection["edges"]}
+    for topology_id, edge_id in edges:
+        results = zr.edge_zones(model, topology_id, edge_id, records)
+        assert any(r.status in ("zone", "gap") for r in results), edge_id
+        for r in results:
+            json.dumps(r.as_dict())
+
+
+# --------------------------------------------------------------------------- #
+# Paired against the document; held to the one-fold rule                      #
+# --------------------------------------------------------------------------- #
+
+
+def doc_section(heading):
+    text = DOC.read_text(encoding="utf-8")
+    at = text.index(f"\n## {heading}\n")
+    end = text.find("\n## ", at + 1)
+    return text[at:end if end > 0 else len(text)]
+
+
+def test_the_doc_carries_the_rule_table_row_for_row():
+    section = doc_section("A callout is a zone")
+    rows = re.findall(r"^\| `([a-z_]+)` \|[^|]*\|[^|]*\| `([a-z_]+)` \|[^|]*\|[^|]*\|$",
+                      section, re.M)
+    assert rows == [(r.id, r.zone) for r in zr.RULES], (
+        "docs/DAG_TOPOLOGY.md, 'A callout is a zone', and zone_rules.RULES disagree: "
+        "the constant is the definition; the doc's table is what a reader reads")
+
+
+@pytest.mark.parametrize("anchor, constant", [
+    ("`kind` on a callout statement is one of ", zr.CALLOUT_KINDS),
+    ("A gap's reason is one of ", zr.GAP_REASONS),
+], ids=["callout kinds", "gap reasons"])
+def test_the_doc_spells_the_vocabularies(anchor, constant):
+    section = doc_section("A callout is a zone")
+    at = section.index(anchor) + len(anchor)
+    start = section.index("`", at)
+    words = tuple(w.strip() for w in re.sub(
+        r"\s+", " ", section[start + 1:section.index("`", start + 1)]).split("|"))
+    assert words == constant, anchor
+
+
+def test_zone_rules_combines_no_element_values_outside_fold():
+    fields = element_value_fields()
+    source = ZONE_RULES_PY.read_text(encoding="utf-8")
+    assert combining_sites(source, fields) == ()
+    planted = source + "\n\ndef planted(a, b):\n    return a.max - b.min\n"
+    assert [s.function for s in combining_sites(planted, fields)] == ["planted"]
+
+
+def test_every_rule_names_a_zone_with_a_closed_form_and_every_fit_word_a_rule():
+    assert all(r.zone in fd.ZONE_KINDS for r in zr.RULES)
+    assert set(zr.FIT_RULES.values()) <= set(zr.RULE_IDS)
+    assert set(zr.REDUCIBLE_RULES) <= set(zr.RULE_IDS)
