@@ -7,6 +7,7 @@ reporter: agent
 needs: jeff
 ask: Re-pick the pitch link's arm-end race bore in the 3D pane: it is bound to the outside of the eye
 found_by: docs/sessions/HANDOFF_20261201_every_unbound_surface_of_the_end_stop_study_has_a_proposal_or_a_reason.md
+todo: 20261202T141418_mt6pts
 ---
 
 # The pitch link's arm-end race bore is bound to the outside of the eye
