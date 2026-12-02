@@ -1148,6 +1148,7 @@
     sweepRowKinds: "tolstack.annotate.sweepRowKinds",
     armOthers: "tolstack.annotate.armOthers",
     boundFaces: "tolstack.annotate.boundFaces",
+    bindFraming: "tolstack.annotate.bindFraming",
   });
 
   // Translucent by default: a scope entry is transparent by Jeff's own
@@ -1241,6 +1242,22 @@
 
   AA.writeStoredBoundFaces = function (store, on) {
     AA.writeStoredOnOff(store, AA.PREF_KEYS.boundFaces, on);
+  };
+
+  // Framing the part a feature is bound on (Jeff, 2026-12-01: "very jarring
+  // and not helpful ... disable by default for now"). Off: opening a form,
+  // picking and leaving it keep the camera where the reader put it. On: the
+  // camera turns to the part as the form opens and goes back as it closes.
+  AA.DEFAULT_BIND_FRAMING = false;
+  AA.BIND_FRAMING_SETTING_LABEL = "Frame the part being bound";
+  AA.BIND_FRAMING_SETTING_HINT = "turns the camera to the part when a feature's form opens, and back when it closes";
+
+  AA.readStoredBindFraming = function (store) {
+    return AA.readStoredOnOff(store, AA.PREF_KEYS.bindFraming, AA.DEFAULT_BIND_FRAMING);
+  };
+
+  AA.writeStoredBindFraming = function (store, on) {
+    AA.writeStoredOnOff(store, AA.PREF_KEYS.bindFraming, on);
   };
 
   // The verbs that write a feature-identity event, one at a time (app.js's

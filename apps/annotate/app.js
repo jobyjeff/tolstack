@@ -79,6 +79,9 @@ const state = {
   // Whether every standing binding of an open part is marked green
   // (paintBoundMarks; the top bar's Bound faces box). Persists.
   boundFaces: AA.readStoredBoundFaces(prefStore()),
+  // Whether a feature's form turns the camera to its part as it opens and
+  // back as it closes (the Display panel's box). Off by default. Persists.
+  bindFraming: AA.readStoredBindFraming(prefStore()),
   // The bind form's interface choice: {edgeId, sha256, faceId, direction}, or
   // null. Keyed to the element and the face it was made on (bindContext), so
   // it can never outlive either.
@@ -3435,11 +3438,18 @@ async function cmdArm(what, direction, topologyId, partId) {
       ghost: state.scene.isGhosted(sha), look: state.scene.lookOf(sha) })),
     opened: [],
   };
-  for (const t of targets) {
-    if (state.scene.listOpenParts().indexOf(t.sha256) !== -1) continue;
-    await state.scene.loadPart(t.sha256);
-    restore.opened.push(t.sha256);
-  }
+  // Off (the default), nothing here moves the camera: a part opened for the
+  // pick does not frame the scene, and leaving puts no camera back.
+  const framed = !!state.bindFraming;
+  const openTargets = async () => {
+    for (const t of targets) {
+      if (state.scene.listOpenParts().indexOf(t.sha256) !== -1) continue;
+      await state.scene.loadPart(t.sha256);
+      restore.opened.push(t.sha256);
+    }
+  };
+  if (framed) await openTargets();
+  else await state.scene.withoutFraming(openTargets);
   const names = AA.edgeEndNames(topology, edge);
   // The neighbours an armed pick keeps in view (ghost, not faint): the end's
   // other part, and the parts at the edge's other end -- what the face being
@@ -3457,13 +3467,14 @@ async function cmdArm(what, direction, topologyId, partId) {
     line: "",
     flash: false,
     restore,
+    framed,
   };
   state.armed.line = armedIdleLine(state.armed);
   state.armed.edit = openEdit(state.armed);
   if (sweep) sweep.lastBound = null;
   applyArmDisplay();
   state.scene.setPickFilter(state.armed.shas);
-  state.scene.frameOccurrences(anchoredOccurrences([targets[0]]));
+  if (framed) state.scene.frameOccurrences(anchoredOccurrences([targets[0]]));
   // With the other side of the interface bound, the faces that mate with it
   // are ranked, listed under the armed end and pre-lit (AA.rankMatingFaces);
   // the pick still takes any face of the part. Read after the arm returns:
@@ -3689,7 +3700,7 @@ function switchArmedPart(i) {
   state.scene.preselect(null);
   applyArmDisplay();
   state.scene.setPickFilter(a.shas);
-  state.scene.frameOccurrences(anchoredOccurrences([t]));
+  if (a.framed) state.scene.frameOccurrences(anchoredOccurrences([t]));
   a.line = armedIdleLine(a);
   a.flash = false;
   a.edit = openEdit(a);
@@ -3758,7 +3769,7 @@ function disarmPick(reason) {
   if (!sweep) for (const entry of a.restore.parts) if (entry.look) state.scene.setLook(entry.sha, entry.look);
   // Back to rest -- or to whatever action is still in view under the arm.
   applyLooks();
-  state.scene.setCameraState(a.restore.camera);
+  if (a.framed) state.scene.setCameraState(a.restore.camera);
   renderSweepRail();
   renderDetail();
   postEmbedTree(false);
@@ -5904,6 +5915,7 @@ commands.register("drop-face", oneWriteAtATime(cmdDropFace, "drop-face"));
 commands.register("edit", cmdEdit);
 commands.register("flip", oneWriteAtATime(cmdFlip, "flip"));
 commands.register("bound-faces", cmdBoundFaces);
+commands.register("bind-framing", cmdBindFraming);
 AA.exec = (input) => commands.exec(input);
 
 // The last arrival, run again -- what ticking an auto-setup box back on does.
@@ -6459,6 +6471,7 @@ function renderHintPanel() {
       (on) => AA.exec(["transparency", AA.onOff(on)])));
     display.appendChild(settingCheckbox(AA.BOUND_FACES_SETTING_LABEL, state.boundFaces,
       AA.BOUND_FACES_SETTING_HINT, (on) => AA.exec(["bound-faces", AA.onOff(on)])));
+    display.appendChild(bindFramingCheckbox());
     el.hintPanel.appendChild(display);
     return;
   }
@@ -6472,7 +6485,13 @@ function renderHintPanel() {
     SWEEP_LAYER_HINTS.model, (on) => AA.exec(["layer", "model", AA.onOff(on)])));
   display.appendChild(settingCheckbox(AA.BOUND_FACES_SETTING_LABEL, state.boundFaces,
     AA.BOUND_FACES_SETTING_HINT, (on) => AA.exec(["bound-faces", AA.onOff(on)])));
+  display.appendChild(bindFramingCheckbox());
   el.hintPanel.appendChild(display);
+}
+
+function bindFramingCheckbox() {
+  return settingCheckbox(AA.BIND_FRAMING_SETTING_LABEL, state.bindFraming,
+    AA.BIND_FRAMING_SETTING_HINT, (on) => AA.exec(["bind-framing", AA.onOff(on)]));
 }
 
 // One labelled checkbox that drives a command. `onSet` may throw or reject --
@@ -6776,6 +6795,15 @@ function paintBoundMarks() {
 function scheduleBoundMarks() {
   if (boundMarksTimer !== null) return;
   boundMarksTimer = setTimeout(() => { boundMarksTimer = null; paintBoundMarks(); }, 0);
+}
+
+// bind-framing [on|off] -- whether a feature's form frames its part; no
+// argument toggles. Read when a form opens, so an open one keeps its camera.
+function cmdBindFraming(value) {
+  state.bindFraming = value === undefined ? !state.bindFraming : AA.parseOnOff(value);
+  AA.writeStoredBindFraming(prefStore(), state.bindFraming);
+  renderHintPanel();
+  return state.bindFraming;
 }
 
 // bound-faces [on|off] -- show or hide the bound marks; no argument toggles.
