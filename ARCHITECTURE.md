@@ -60,6 +60,14 @@ tolerance_stack/
                     for a part's label. stdlib only. Added 2026-11-10. Pure
                     and valueless: it never folds -- see docs/DAG_TOPOLOGY.md,
                     "The model view".
+  feature_dof.py    a feature's freedoms by class (plane, cylinder axis, sphere
+                    centre, hole pattern), its frame, the lever arm that carries
+                    a deviation to a point or a direction, and the zones a
+                    callout or a fit bounds the freedoms to: worst case and the RSS
+                    term in closed form, pinned against brute force in
+                    tests/test_feature_dof.py. stdlib only. Added 2026-12-01.
+                    Reads no file and knows no part number; first order, and
+                    it combines no element values -- see its docstring.
 scripts/
   build_viewer_projection.py   fold() -> data/projections/viewer/results.json
   build_viewer_crops.py        source_ref -> a crop PNG + crops.json (needs PyMuPDF)
