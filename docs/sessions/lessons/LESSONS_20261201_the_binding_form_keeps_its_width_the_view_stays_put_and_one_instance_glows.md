@@ -191,3 +191,63 @@ Noticed, and not asked about:
   ran against a paired projection, earlier in the session. I did not rebuild
   shared data from this worktree. The review's run, after its merge and a
   rebuild in the main checkout, is the one that counts here.
+
+## The fix round (2026-12-02): the tree's held press
+
+The review (`REVIEW_20261202_…`, REQUEST CHANGES) found the merged tree's
+whole browser tier red twice on one check of "the tree holds still": "[real]
+two presses 450 ms apart in the pane's first seconds, … both land". Its DIAG
+read `afterFirst 1, afterSecond 1`: the second press did not seem to close
+the part.
+
+**Cause:** the check read the fold a fixed 450 ms after the second release.
+A close takes effect only when its 140 ms ease ends (`easeShut`, driven by
+animation frames). That ease runs on the thread the pane's first-seconds load
+uses, in tasks of up to 3.5 s: mesh normals, face classification,
+`AA.faceSubGeometry` for the marks. When one of those tasks starts just after
+the release, the rows are still there at 450 ms. **The press was never lost.**
+In every failing run the twisty read `aria-expanded="false"`, and the rows
+went 0.5–1.6 s past the 450 ms. Nothing in this diff runs in that window.
+
+**How it was found** (a scratch copy of the runner, never committed, the
+suites picked by name, on a root built from this branch,
+`data/scratch/bfw1202`). It recorded the long tasks on the page's thread, each
+release's time and when the rows went:
+
+- The changed suites (armed pick, rail holds still, the form, the menus)
+  followed by the tree suite: red. The tree suite alone: also red. **So suite
+  order is not the cause.** Those were the first two runs on the newly built
+  root, read with a cold disk cache.
+- Alternating with a detached worktree of `23649275` on the same root: this
+  branch red in 1 of 7 (it also had one 1/2 run whose log was not kept), and
+  `23649275` red in 0 of 8. Both trees show the same two ~3.5 s long tasks.
+  The releases land 7–8 s apart, not 450 ms, because every step waits on that
+  thread. A CPU profile of the 3 s after the second press is the pane's load
+  in both trees.
+- The first messages from the pane (`annotate:tree`, `annotate:identity`)
+  arrive 6–12 s in on either tree, varying by run with no side earlier.
+
+The review's 2-of-2 against 5-of-5 is a rate I could not reproduce
+side by side (1/7 against 0/8). I name no mechanism in this diff, because
+none was found.
+
+**Fix, in the harness:** the check waits for the rows to go, at most 6 s,
+before it reads `afterSecond`, and records `shutLateMs` in its DIAG. The
+guard's name is unchanged. Its mutation (`navHeld()` → `false`) loses the
+click, so the part never opens (`afterFirst 0`) however long the check waits.
+The witness still holds.
+
+**Run, from each run's output:**
+
+- `--only "the tree holds still"` ×2 on `bfw1202`: 5/5, 5/5.
+- The witness runner, once, with `--only` for `…__03eb325e` (this guard) and
+  `…__437ddf2a` (the re-keyed hover spec, the review's finding 2): **2/2
+  witnessed**, 2/2 reached, 2m41s.
+- Both fast tiers: 335/335, and 623/623 with `--repo` at `bfw1202`.
+- pytest for the four files that read the runner (`test_mutation_witnesses`,
+  `test_browser_runner`, `test_architecture_inventory`,
+  `test_app_type_scale`): 94 passed. The 1 failure is the known worktree
+  MAX_PATH case.
+- **Not run:** the whole browser tier, which the review asked for. The
+  permission classifier refused it from this session, and `CLAUDE.md`'s table
+  gives that tier to the review. It is still owed on the merge.
