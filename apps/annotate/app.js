@@ -384,6 +384,8 @@ async function scopeToParts(identifiers) {
   const missing = resolved.filter((r) => !r.meshes.length).map((r) => r.id);
   const targets = Array.from(new Set(resolved.flatMap((r) => r.meshes.map((m) => m.sha256))));
   state.partScope = { targets, missing };
+  // A new scope supersedes a reader's isolate over the old one.
+  if (state.isolation && state.isolation.scope) state.isolation = state.isolation.outer;
   if (!targets.length) {
     setSceneEmptyState(null, AA.EMBED_NO_MODEL_WORDS);
     postEmbedState();
@@ -399,10 +401,18 @@ async function scopeToParts(identifiers) {
   state.isolation.targets = targets;
   state.isolation.ghost = false;
   const open = state.scene.listOpenParts();
-  for (const sha of targets) if (open.indexOf(sha) === -1) await state.scene.loadPart(sha);
+  // Loaded with each part's own framing held: until 2026-12-01 every load
+  // framed every open part, so for the half-minute a cold model takes the
+  // camera hopped once per part to a box over all of them and only then to
+  // the scope's (the "two framings" of ISSUE_20261130_the_3d_view_keeps_the_
+  // side_by_side_framing_so_the_model_sits_in_a_corner).
+  await state.scene.withoutFraming(async () => {
+    for (const sha of targets) if (open.indexOf(sha) === -1) await state.scene.loadPart(sha);
+  });
   setSceneEmptyState(null);
   applyPartScope();
-  await AA.exec(["camera", "frame", ...targets]);
+  if (state.sweep) await AA.exec(["camera", "frame", ...targets]);
+  else fitScope();
   // The rest is loaded as faint context: the rest of the store, or -- under a
   // model drawn alone, whose context is listed and not drawn -- the rest of
   // its own parts (a bearing no lit edge names is still the model's).
@@ -410,14 +420,27 @@ async function scopeToParts(identifiers) {
   const rest = (alone || state.meshList.map((m) => m.sha256))
     .filter((sha) => targets.indexOf(sha) === -1);
   const loaded = state.scene.listOpenParts();
-  await Promise.all(rest.filter((sha) => loaded.indexOf(sha) === -1)
-    .map((sha) => state.scene.loadPart(sha).catch(() => null)));
+  await state.scene.withoutFraming(() => Promise.all(rest.filter((sha) => loaded.indexOf(sha) === -1)
+    .map((sha) => state.scene.loadPart(sha).catch(() => null))));
   applyPartScope();
-  // Each load framed every open part; a model drawn alone is framed on its
-  // mechanism once all of it is drawn.
-  if (alone && !state.sweep) state.scene.frameMechanism(alone);
+  // ...and framed again once all of it is drawn, unless the reader has moved
+  // the camera since (the refit rule, scene.js).
+  if (!state.sweep && state.scene.isFitted()) fitScope();
   postEmbedState();
   return { opened: targets, missing };
+}
+
+// THE SCOPE'S FRAMING, the one answer to what the pane frames at rest: a
+// model drawn alone on its mechanism (frameMechanism), a study's scope on its
+// parts, nothing scoped on every part drawn; sweep mode its own. A scope's
+// arrival frames with it, and so does `camera reset` (the pane's Reset view).
+function fitScope() {
+  if (state.sweep) { state.scene.frameSweepScene(); return; }
+  const scope = state.partScope;
+  const alone = aloneShas();
+  if (scope && scope.targets.length && alone) { state.scene.frameMechanism(alone); return; }
+  if (scope && scope.targets.length) { state.scene.frameParts(scope.targets); return; }
+  state.scene.frameParts(state.scene.listOpenParts().filter((sha) => state.scene.isVisible(sha)));
 }
 
 // scene-view -- read-only: every part open in the scene and how it is drawn,
@@ -616,16 +639,24 @@ async function cmdGhost(...identifiers) {
 // `isolate off` / `ghost off`: the view as it was before the first isolate or
 // ghost of the run. Isolating a second part first, or toggling it from the
 // panel, never overwrites that snapshot -- it is taken once.
+//
+// The page's part scope is put back with it (2026-12-01): the scope is the
+// page's (`isolate parts`, posted only when it changes), so a reader's isolate
+// keeps the scope it found in its snapshot, and undoing the isolate restores
+// that scope and the scope's own snapshot beneath it. An `isolate off` with
+// only the scope standing is the page lifting it, and clears it.
 function restoreIsolation() {
   const isolation = state.isolation;
-  state.isolation = null;
-  state.partScope = null;
+  const scope = isolation && isolation.scope;
+  state.isolation = scope ? isolation.outer : null;
+  state.partScope = scope || null;
   if (isolation) {
     AA.planViewRestore(isolation.restore, state.scene.listOpenParts()).forEach((r) => {
       state.scene.setVisible(r.sha, r.visible);
       state.scene.setGhost(r.sha, r.ghost);
     });
   }
+  if (scope) applyPartScope();
   renderPartsPanel();
   setSceneEmptyState(null);
   return { restored: !!isolation };
@@ -634,20 +665,23 @@ function restoreIsolation() {
 async function isolateOrGhost(verb, ghost, identifiers) {
   if (!identifiers.length) throw new Error(verb + " needs at least one part identifier");
   if (identifiers.length === 1 && identifiers[0] === AA.ON_OFF[1]) return restoreIsolation();
-  state.partScope = null;
   const resolved = identifiers.map((id) => ({ id, meshes: drawnMeshes(id) }));
   const missing = resolved.filter((r) => !r.meshes.length).map((r) => r.id);
   const targets = Array.from(new Set(resolved.flatMap((r) => r.meshes.map((m) => m.sha256))));
 
   const plan = AA.planIsolate(state.scene.listOpenParts(), targets);
-  if (targets.length && !state.isolation) {
+  // The first isolate over the page's scope snapshots the scoped view and
+  // the scope itself, above the scope's own snapshot (restoreIsolation).
+  const scope = state.partScope;
+  if (targets.length && (!state.isolation || scope)) {
     state.isolation = {
       restore: state.scene.listOpenParts().map((sha) => ({
         sha, visible: state.scene.isVisible(sha), ghost: state.scene.isGhosted(sha) })),
-      targets: [], ghost,
+      targets: [], ghost, scope: scope || null, outer: scope ? state.isolation : null,
     };
   }
   if (targets.length) {
+    state.partScope = null;
     state.isolation.targets = targets;
     state.isolation.ghost = ghost;
   }
@@ -867,7 +901,7 @@ function keptTopologyNote(arrival, topologyId) {
 
 function cmdCamera(mode, ...rest) {
   if (mode === "reset") {
-    state.scene.frameParts(state.scene.listOpenParts().filter((sha) => state.scene.isVisible(sha)));
+    fitScope();
     return "reset";
   }
   if (mode === "frame") {
@@ -7636,7 +7670,19 @@ async function main() {
   // and each one is the verb the button beside it runs. Ignored while the
   // reader is typing into the command box, and while a control that uses the
   // same keys (the scrubber itself) has focus.
+  // Reset view: the scope framed again, from the button or its key (F),
+  // in either mode, never while typing.
+  const viewReset = document.getElementById("view-reset");
+  if (viewReset) {
+    viewReset.onclick = () => Promise.resolve().then(() => AA.exec(["camera", "reset"])).catch((err) => setBanner(err.message, "error"));
+  }
   window.addEventListener("keydown", (ev) => {
+    const field = ev.target && ["INPUT", "SELECT", "TEXTAREA"].indexOf(ev.target.tagName) !== -1;
+    if ((ev.key === "f" || ev.key === "F") && !field && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      ev.preventDefault();
+      Promise.resolve().then(() => AA.exec(["camera", "reset"])).catch((err) => setBanner(err.message, "error"));
+      return;
+    }
     // Esc cancels an armed pick, wherever focus is -- the CAD gesture, in
     // either mode.
     if (ev.key === "Escape" && state.armed && !state.sweep) {

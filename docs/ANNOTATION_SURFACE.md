@@ -842,7 +842,9 @@ being edited, and the tick or the X drops back to the tree.
 | **Unbind** | lets the feature go now (`unbind`, one `retracted`), and closes the form. A refusal (busy behind another write, a log error) leaves the form open with "not written" and the reason under its head, the Unbind marked; a row menu's Unbind runs through this form, so it says the same |
 | ▶, a step, the scrubber or Space (sweep mode) | held while a feature's form is open: disabled with the reason on hover, and the verbs refuse in the same words. A move of the pose closes the arm, so it would drop the set unwritten; leave the form (✓ or ✕) first |
 | leaving, any way | the tree comes back with the same row at the same place on screen, wearing its new mark |
-| drag | orbits (a right-drag pans); nothing is picked and no menu opens |
+| drag | orbits (a right-drag pans, a middle-drag zooms); nothing is picked and no menu opens |
+| middle-click, any mode | moves the orbit point to the surface under the pointer (none under it: it stays); the camera keeps its place, nothing is picked or written (`scene.orbitAt`, 2026-12-01) |
+| **Reset view** (top right of the scene) or **F** | frames the scope again (`camera reset`): a model drawn alone on its mechanism, a study on its parts. Until the reader orbits, pans, zooms or sets the orbit point, the scene refits when its width changes; after that it keeps the reader's view (scene.js, "the refit rule") |
 | right-click a face of the part, the form open | **Add to *feature*** or **Take out of *feature*** — a left click on it, as a menu item (`edit click <face>`) — then the part's **Isolate *part*** and **Hide *part*** |
 | right-click a face, no form open | **Bind to *feature*** when the selected feature is on that part: its form opens with that surface in the set, nothing written until the tick; then **Isolate** and **Hide** |
 | right-click empty space | **Show everything**, while anything is hidden |

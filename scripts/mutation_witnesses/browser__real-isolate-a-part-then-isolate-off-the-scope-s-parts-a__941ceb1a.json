@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the 3D pane keeps its framing, scope and width (a middle-click orbit point, the reset, a width change, isolate off, the grid in the window)",
+  "expect_red": "[real] isolate a part then isolate off: the scope's parts and looks are what they were before the isolate",
+  "mutations": [
+    {
+      "contract": "Undoing a reader's isolate puts back the page's part scope it found.",
+      "issue": "docs/issues/ISSUE_20261201_isolate_off_drops_the_pages_part_scope_and_the_page_never_reposts_it.md",
+      "note": "The rule before 2026-12-01: isolate off clears the scope.",
+      "file": "apps/annotate/app.js",
+      "find": "  state.partScope = scope || null;",
+      "replace": "  state.partScope = null;"
+    }
+  ]
+}

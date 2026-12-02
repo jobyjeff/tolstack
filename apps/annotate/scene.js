@@ -255,6 +255,20 @@ export class AnnotateScene {
     // the controls permanently orbiting around the old (default Y) axis.
     this.camera.up.copy(UP_AXIS);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    // THE REFIT RULE (handoff the_3d_pane_keeps_its_framing_scope_and_width_
+    // when_the_reader_changes_them): the box the camera was last fitted to,
+    // or null once the reader has orbited, panned, zoomed or set the orbit
+    // point since. A width change refits to it (resize), so a pane has one
+    // framing per width and never two; a reader's own framing is kept.
+    this._fitBox = null;
+    this._readerGesture = false;
+    this.controls.addEventListener("start", () => { this._readerGesture = true; });
+    this.controls.addEventListener("end", () => { this._readerGesture = false; });
+    this.controls.addEventListener("change", () => { if (this._readerGesture) this._fitBox = null; });
+    this._width = hostEl.clientWidth;
+    // While held (withoutFraming), an opened part does not frame the scene:
+    // the caller frames once when its loads are done.
+    this._frameHold = 0;
 
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x222233, 1.2));
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
@@ -273,6 +287,8 @@ export class AnnotateScene {
     const pointersDown = new Set();
     this._press = null;
     canvas.addEventListener("pointerdown", (ev) => {
+      // The browser's own middle-button autoscroll never starts over the scene.
+      if (ev.button === 1) ev.preventDefault();
       pointersDown.add(ev.pointerId);
       this._press = pointersDown.size === 1
         ? { x: ev.clientX, y: ev.clientY, pointerId: ev.pointerId, button: ev.button } : null;
@@ -297,6 +313,9 @@ export class AnnotateScene {
       if (!at) return;
       const ndcX = ((at.x - rect.left) / rect.width) * 2 - 1;
       const ndcY = -((at.y - rect.top) / rect.height) * 2 + 1;
+      // A MIDDLE-click that did not travel sets the orbit point (CATIA's
+      // gesture, Jeff 2026-11-09) and is never a pick; a middle-drag zooms.
+      if (press.button === 1) { this.orbitAt(ndcX, ndcY); return; }
       // A RIGHT-click that did not travel is a context menu, never a pick
       // (handoff right_click_offers_what_the_form_does_and_the_bar_over_the_
       // canvas_only_plays): the face under it -- on the armed part while a
@@ -476,11 +495,43 @@ export class AnnotateScene {
     const width = this.hostEl.clientWidth;
     const height = this.hostEl.clientHeight;
     if (!width || !height) return false;
+    const widthChanged = width !== this._width;
+    this._width = width;
     this.renderer.setSize(width, height);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    // A new width refits the last fit, unless the reader has moved the camera
+    // since (the refit rule, constructor). Hidden is not a width: a zero box
+    // returned above, so the camera a hidden pane had is the one it shows.
+    // Sweep mode frames itself (frameSweepScene) and keeps its framing.
+    if (widthChanged && this._fitBox && !this._sweep) this._frameBox(this._fitBox);
     this.requestRender();
     return true;
+  }
+
+  // Whether the camera is where the last fit put it (no reader move since).
+  isFitted() { return !!this._fitBox; }
+
+  // Runs `fn` (async) with an opened part's own framing held, so a run of
+  // loads does not move the camera once per part; the caller frames after.
+  async withoutFraming(fn) {
+    this._frameHold++;
+    try { return await fn(); } finally { this._frameHold--; }
+  }
+
+  // The orbit point onto the drawn surface under (ndcX, ndcY): the camera
+  // stays where it is and turns to it, so orbit, pan and zoom work about that
+  // point and at its distance. Nothing under the pointer leaves the target
+  // alone. Writes nothing. The point as [x, y, z], or null.
+  orbitAt(ndcX, ndcY) {
+    const hit = this.pick(ndcX, ndcY, { all: true });
+    if (!hit) return null;
+    this.controls.target.fromArray(hit.point);
+    this.camera.lookAt(this.controls.target);
+    this.controls.update();
+    this._fitBox = null;
+    this.requestRender();
+    return hit.point;
   }
 
   // Lazy-load: fetches geometry only when a part is actually opened, not the
@@ -596,7 +647,7 @@ export class AnnotateScene {
     // linkage -- which is how the first screenshot pass came out edge-on to a
     // planar mechanism. A part opened during a sweep is opened to be anchored,
     // not to be looked at on its own.
-    if (!this._sweep) this.frameParts();
+    if (!this._sweep && !this._frameHold) this.frameParts();
     return mesh;
   }
 
@@ -1225,16 +1276,27 @@ export class AnnotateScene {
     this._frameBox(new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max)));
   }
 
+  // A pane narrower than it is tall stands back by its aspect, so the box
+  // fits across as well as up: the field of view is vertical, and a
+  // side-by-side pane is often half as wide as it is tall. A pane at least as
+  // wide as it is tall is framed as it always was.
   _frameBox(overall) {
     const center = overall.getCenter(new THREE.Vector3());
     const size = overall.getSize(new THREE.Vector3());
-    const dist = Math.max(size.x, size.y, size.z) * 1.5 + 50;
+    const aspect = this.camera.aspect > 0 ? this.camera.aspect : 1;
+    const dist = (Math.max(size.x, size.y, size.z) * 1.5 + 50) / Math.min(1, aspect);
     this.camera.position.copy(center)
       .addScaledVector(UP_AXIS, size.dot(UP_AXIS) * 0.3)
       .addScaledVector(BACK_AXIS, dist);
     this.camera.lookAt(center);
     this.controls.target.copy(center);
+    // A fit landing mid-gesture is still a fit: the change it dispatches is
+    // not the reader's.
+    const gesture = this._readerGesture;
+    this._readerGesture = false;
     this.controls.update();
+    this._readerGesture = gesture;
+    this._fitBox = overall.clone();
     this.requestRender();
   }
 
@@ -1316,6 +1378,8 @@ export class AnnotateScene {
       // The recorded occurrence it landed on (null where none is named):
       // how a pick finds its body in the sweep rail.
       key: hit.object.userData.key == null ? null : hit.object.userData.key,
+      // Where on the surface, in the assembly frame (the orbit point's).
+      point: hit.point.toArray(),
     };
   }
 
@@ -1499,8 +1563,11 @@ export class AnnotateScene {
   }
 
   // The camera, as numbers -- what an armed pick puts back when it ends.
+  // ...with the fit it stands at (null once the reader has moved it), so a
+  // camera put back keeps or drops the refit rule as it had it.
   cameraState() {
-    return { position: this.camera.position.toArray(), target: this.controls.target.toArray() };
+    return { position: this.camera.position.toArray(), target: this.controls.target.toArray(),
+      fit: this._fitBox ? [this._fitBox.min.toArray(), this._fitBox.max.toArray()] : null };
   }
 
   setCameraState(s) {
@@ -1509,6 +1576,7 @@ export class AnnotateScene {
     this.controls.target.fromArray(s.target);
     this.camera.lookAt(this.controls.target);
     this.controls.update();
+    this._fitBox = s.fit ? new THREE.Box3(new THREE.Vector3(...s.fit[0]), new THREE.Vector3(...s.fit[1])) : null;
     this.requestRender();
   }
 
@@ -2682,6 +2750,8 @@ export class AnnotateScene {
     this.camera.lookAt(centre);
     this.controls.target.copy(centre);
     this.controls.update();
+    // Not a fit the refit rule redoes: sweep mode keeps its framing (resize).
+    this._fitBox = null;
     this.requestRender();
     return true;
   }

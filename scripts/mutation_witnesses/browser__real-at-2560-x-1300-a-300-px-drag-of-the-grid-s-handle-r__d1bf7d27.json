@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the 3D pane keeps its framing, scope and width (a middle-click orbit point, the reset, a width change, isolate off, the grid in the window)",
+  "expect_red": "[real] at 2560 x 1300 a 300 px drag of the grid's handle refits the scope's framing at the new width (the same camera Reset view gives there), and a drag back puts the camera at load back",
+  "mutations": [
+    {
+      "contract": "A width change refits the last fit unless the reader has moved the camera since.",
+      "issue": "docs/issues/ISSUE_20261130_the_3d_view_keeps_the_side_by_side_framing_so_the_model_sits_in_a_corner.md",
+      "note": "The rule before 2026-12-01: a width change re-sizes the canvas and never refits.",
+      "file": "apps/annotate/scene.js",
+      "find": "    if (widthChanged && this._fitBox && !this._sweep) this._frameBox(this._fitBox);",
+      "replace": "    if (false && widthChanged && this._fitBox && !this._sweep) this._frameBox(this._fitBox);"
+    }
+  ]
+}

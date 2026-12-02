@@ -200,6 +200,15 @@ body {
 .an__scene { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .an__stage { position: relative; flex: 1; min-height: 0; }
 .an__canvas-host { position: absolute; inset: 0 0 92px 0; }
+/* Quiet until hovered or focused: a control on the canvas, not a label. */
+.an__view-reset {
+  position: absolute; top: 8px; right: 8px; z-index: 1;
+  background: transparent; border: 1px solid transparent; color: #9aa1ab;
+  opacity: 0.6;
+}
+.an__view-reset:hover, .an__view-reset:focus-visible {
+  opacity: 1; color: #e6e8eb; border-color: #33383f; background: #24282e;
+}
 
 /* deliverable 3: "never a blank scene" -- an isolate that matched no
    installed mesh at all shows this over the canvas instead of empty space. */
