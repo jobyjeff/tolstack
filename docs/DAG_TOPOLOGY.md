@@ -72,6 +72,25 @@ The DAG is topology, bookkeeping and navigation. If a future layer wants to
 *propose* which path binds, it sits above this module and writes a study
 document a human then owns.
 
+### The fence moved: composing a cited sensitivity is not solving (2026-12-01)
+
+Handoff `a_features_deviation_reaches_every_joint_on_its_body` (row S7 of
+`docs/SCOPE_end_stop_feature_solver.md`) moves this fence, in writing.
+tolstack **still never solves or differentiates a mechanism**. linkage does:
+its sweep is the solved assembly at every point and the implicit-function
+sensitivity of the measure to every joint centre, joint axis and link length,
+and tolstack cites it. What tolstack now does on top of that citation is
+**rigid-body arithmetic inside one body**: a feature's deviation moves the
+joints located through it -- a translation by itself, a tilt by the lever arm to
+the joint, an axis by turning it -- and those motions times the cited
+sensitivities are the measure per unit of each of the feature's freedoms
+(`tolerance_stack/body_propagation.py`, the section "A deviation reaches every
+joint on its body" below). It chooses no load path: which fit holds which
+freedom is the compound-joint reduction's, and a loop that reduction does not
+resolve is a gap naming its interfaces, never a guess. **The one-fold rule
+stands**: the module produces coefficients, one per zone, and never adds two
+contributors together.
+
 ### The other half of the rule: it will not add unlike things
 
 `summarize()` refuses to sum contributions whose transforms land in different
@@ -1839,6 +1858,60 @@ beyond the seat, pilot and pattern order above. Bonus tolerance from Ⓜ or Ⓛ:
 the zone is the stated size and the modifier is printed on the row. Profile of
 a surface that is not a plane, a cylinder or a sphere, and any profile frame
 that is not a general note standing in for a ±: a gap (`no_rule`).
+
+## A deviation reaches every joint on its body
+
+Since 2026-12-01 (handoff `a_features_deviation_reaches_every_joint_on_its_body`;
+row S7 and the first half of S13 of `docs/SCOPE_end_stop_feature_solver.md`),
+`tolerance_stack/body_propagation.py` takes each zone the rule table gives and
+derives the measure per unit of each of the feature's freedoms, and
+`scripts/build_feature_sensitivities.py` writes them, per edge of the end-stop
+study and its axial stacks and per stop, to
+`data/projections/feature-geometry/sensitivities.json`, beside the first cut's
+hand-attached coefficient for the same edge. The rows are not folded into a
+total; the study composed from them is the next link.
+
+**The joints of a body** are the sweep's own parameters (`geometry.features[]`):
+each names its joint, its body and the model node it is. A ball joint's body
+side is the ball at the far end of the `spherical` fit from the sphere centre
+linkage names. The parameters are in each body's own frame -- the blade's is the
+assembly frame at 0 degrees pitch -- and the frames projection is at the
+as-modelled pose, so each body's map from one to the other is read off the
+sweep (a joint's own value against its world position carried back through its
+body's pose), never typed in.
+
+**Which joints an edge moves.** Inside a body, features are nodes and the
+edges inside it (dimensions, fits, shared seats) connect them. Each body has a
+root; the edge's end farther from it moves, by the zone's deviation or, where
+the root lies on the bounded feature's side, by its inverse. What moves with
+that end is what it dominates: everything no path from the root reaches
+without passing through it. A loop wholly beyond it moves as one. A part
+reached from both the moved and the still side moves by what holds it to the
+still side: through a seat, a pilot and a fastener pattern, the deviation
+projected onto the freedoms its moved members hold, at the point where the
+pilot's axis crosses the seat's plane. An axial stack's edge borrowed from v1
+is propagated in v2's graph where v2 carries the same edge between the same
+features.
+
+**The roots are a decision, and the sweep says where it matters.** Moving every
+joint of one body by one rigid motion changes the measure by nothing --
+except the turn about the assembly X axis on the base and on the blade, worth a
+degree per degree, because blade pitch is the blade's turn about that axis read
+against the base. So the base's root is the hub's spindle axis (the assembly
+frame) and the blade's the blade root's bearing bore; the pitch plate's is
+immaterial. The residuals are written into the projection per body per stop.
+
+**A link is its length.** A feature on a link moves one of its ball centres;
+only the motion along the line between the centres counts, through the sweep's
+`<joint>.length` sensitivity. A ball's radial play enters the same way, as the
+ball's offset along that line.
+
+A propagation gap's reason is one of `no_body | other_occurrence | unresolved_loop | no_joint_frame | no_link_end | held_by_the_feature`;
+a zone's own gap keeps its word from the table above.
+
+Past the zone, the arithmetic claims first order and nothing more: a zone whose
+worst tilt exceeds `body_propagation.FIRST_ORDER_TILT` radians says so on its
+row rather than printing its number as if it were good.
 
 ---
 
