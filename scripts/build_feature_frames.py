@@ -86,11 +86,12 @@ import projection_provenance as prov  # noqa: E402
 
 from tolerance_stack import feature_geometry as fg  # noqa: E402
 from tolerance_stack import model_view as mv  # noqa: E402
-from tolerance_stack.kinematic import load_kinematic_study  # noqa: E402
 from tolerance_stack.topology import (  # noqa: E402
     Topology,
     feature_identity_key,
+    load_study,
     load_topology,
+    traverse,
 )
 
 SCHEMA = "joby.tolerance_stack/feature-frames-projection/v0"
@@ -103,6 +104,8 @@ TOPOLOGIES_DIR = REPO_ROOT / "docs" / "topologies"
 #: a second one is a flag, not an edit.
 DEFAULT_STUDY = "vpa_end_stop_v2_blade_pitch_at_the_stops"
 KINEMATIC_STUDY_FILE = "kinematic_study_{study_id}.json"
+#: The chain studies a ``study_ref`` names, found by their ``id``.
+CHAIN_STUDY_GLOB = "study_*.json"
 
 #: What a frame is the frame of. One word per fitted surface; ``other`` has no
 #: frame, so it has no word here.
@@ -277,18 +280,49 @@ def interfaces(models: Dict[str, Topology]) -> List[Dict[str, Any]]:
     return out
 
 
-def study_ends(study_id: str, topologies_dir: Path, data_root: Path,
+def study_edges(study_id: str, topologies_dir: Path) -> List[Tuple[str, str]]:
+    """``(topology id, edge id)`` of every edge the kinematic study names: its
+    contributors', and the chain of every chain study it refers to (a
+    contributor's ``study_ref``, a stop's ``axial_stack``), walked as that
+    study's own fold walks it (:func:`tolerance_stack.topology.traverse`).
+    A declared gap ref names no chain and adds nothing.
+
+    Read off the documents, not through ``tolerance_stack.kinematic``'s loader:
+    that binds the study to its sweep, and this builder reads no sweep (the
+    rebuild rail's kinematic leg is the one that does)."""
+    data = json.loads((Path(topologies_dir) / KINEMATIC_STUDY_FILE.format(study_id=study_id))
+                      .read_text(encoding="utf-8"))
+    named: List[Tuple[str, str]] = []
+    refs: List[Dict[str, Any]] = []
+    for contributor in data.get("contributors") or []:
+        if "study_ref" in contributor:
+            refs.append(contributor)
+        else:
+            named.append((data["topology"], contributor["edge"]))
+    for stop in data.get("stops") or []:
+        refs.extend(stop.get("axial_stack") or [])
+    chains: Dict[str, Path] = {}
+    for path in sorted(Path(topologies_dir).glob(CHAIN_STUDY_GLOB)):
+        chains[json.loads(path.read_text(encoding="utf-8")).get("id")] = path
+    models = load_models(topologies_dir)
+    seen = set()
+    for raw in refs:
+        ref = raw["study_ref"]
+        if raw.get("gap") or ref["study_id"] in seen:
+            continue
+        seen.add(ref["study_id"])
+        chain = traverse(models[ref["topology"]], load_study(chains[ref["study_id"]]))
+        named.extend((ref["topology"], c.edge.id) for c in chain)
+    return named
+
+
+def study_ends(study_id: str, topologies_dir: Path,
                models: Dict[str, Topology]) -> Tuple[List[Dict[str, Any]], List[Tuple[str, str, str]]]:
-    """``(edges, ends)``: every edge the study names -- its contributors' and
-    the terms of the chain studies it refers to -- and the distinct features
-    at their ends, in first-seen order."""
-    path = Path(topologies_dir) / KINEMATIC_STUDY_FILE.format(study_id=study_id)
-    study, _sweep = load_kinematic_study(path, data_root, topologies_dir)
-    named = [(study.topology, c.edge) for c in study.contributors]
-    named += [(ref.topology, term.edge) for ref in study.study_refs for term in ref.terms]
+    """``(edges, ends)``: every edge the study names (:func:`study_edges`) and
+    the distinct features at their ends, in first-seen order."""
     edges: List[Dict[str, Any]] = []
     ends: List[Tuple[str, str, str]] = []
-    for topology_id, edge_id in named:
+    for topology_id, edge_id in study_edges(study_id, topologies_dir):
         topology = models[topology_id]
         edge = topology.edge(edge_id)
         row = {"topology_id": topology_id, "edge": edge_id, "kind": edge.kind, "ends": []}
@@ -499,7 +533,7 @@ def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_D
     models = load_models(topologies_dir)
     study = json.loads((Path(topologies_dir) / KINEMATIC_STUDY_FILE.format(study_id=study_id))
                        .read_text(encoding="utf-8"))
-    edges, ends = study_ends(study_id, topologies_dir, data_root, models)
+    edges, ends = study_ends(study_id, topologies_dir, models)
     universe = list(model_features(models[study["topology"]], models))
     universe += [k for k in ends if k not in universe]
 
