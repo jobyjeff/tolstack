@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the annotate pane's browser check (the mock passes of apps/annotate/run_browser_check.mjs)",
+  "expect_red": "the annotate pane's mock browser check passes in full: every pass ran to its summary line, and none of its checks failed",
+  "mutations": [
+    {
+      "contract": "The annotate pane's own browser check is part of the whole browser tier, so a red in it stops a landing instead of waiting for someone to run it by hand.",
+      "issue": "docs/issues/ISSUE_20261130_the_annotate_run_browser_check_mock_passes_fail_on_text_the_app_has_moved_past_and_two_real_suites_still_read_live_log_state.md",
+      "note": "The same mutation the annotate rail suite's placement guard is witnessed on: the scene asked placementsFor once per part and getting null draws every part once at its own origin. The file's mockPlacementPass is the check that goes red on it, so a red here proves the wrapper reads the child's failure through its exit code and summary line rather than only that the child ran.",
+      "file": "apps/annotate/app.js",
+      "find": "    return rest.placements.length ? { placements: rest.placements, keys: rest.keys } : null;",
+      "replace": "    return null;"
+    }
+  ]
+}

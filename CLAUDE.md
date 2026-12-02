@@ -197,8 +197,8 @@ Know these before you write code; each has a test standing on it.
 
   | Who | Runs |
   |---|---|
-  | tactical session | default pytest once; the two fast node tiers; the browser runner with `--only "<suite>"` for each suite it added or changed; the witness runner **once**, with a repeated `--only "<guard>"` for every spec it added or changed |
-  | review, after the merge | the whole browser tier once, unless a whole-tier green for the same `tree` is already on the ledger (cite it); the witness gate `--changed-since <ref> --budget-min 10`; a diff that touches nothing outside `docs/` runs the two fast tiers only |
+  | tactical session | default pytest once; the two fast node tiers; the browser runner with `--only "<suite>"` for each suite it added or changed (a change to `apps/annotate/` scene wiring adds `--only "the annotate pane's browser check"`); the witness runner **once**, with a repeated `--only "<guard>"` for every spec it added or changed |
+  | review, after the merge | the whole browser tier once (it runs `apps/annotate/run_browser_check.mjs`'s mock passes as one suite; that file's `--real <run>` passes stay hand-run, for a change to real-geometry placement or the pick rule), unless a whole-tier green for the same `tree` is already on the ledger (cite it); the witness gate `--changed-since <ref> --budget-min 10`; a diff that touches nothing outside `docs/` runs the two fast tiers only |
   | batch merge | the default tier, the two fast tiers and the witness gate at the 30-minute cap over the whole batch's diff; the whole browser tier only when `git diff --quiet <tree the last review tested> <merged tree> -- . ":(exclude)docs/sessions" ":(exclude)docs/issues"` says the trees differ, otherwise it cites the review's ledger row (timestamp and seconds) |
 
   **Rebuild the projections BEFORE those four, never after**

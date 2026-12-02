@@ -857,7 +857,10 @@ export const DECLARED_GUARDS = {
   // 2026-11-30 (what_the_bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_
   // the_preview): +1 -- no menu, form or pane control offers Flip, owner-not-in-set
   // or a binding's optional fields. It carries a spec.
-  browser: { declared: 792, enrollable: 765, names: "2ccffff6c401" },
+  // 2026-12-01 (the_annotate_browser_check_is_green_and_a_tier_runs_it): +1 -- the
+  // annotate pane's own browser check runs as one suite of the whole tier. It carries
+  // a spec.
+  browser: { declared: 793, enrollable: 766, names: "2630ca624d6d" },
 };
 
 
