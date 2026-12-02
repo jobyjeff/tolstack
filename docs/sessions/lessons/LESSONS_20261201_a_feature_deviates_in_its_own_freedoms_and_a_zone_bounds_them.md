@@ -74,3 +74,9 @@ too would count the seat's tilt twice.
   mutation `2.0 -> 1.0` "survived" because pytest imported the bytecode of the
   previous run; in-process it was caught at once. Delete the module's
   `__pycache__` entry and run `python -B` between mutations.
+- **A new `tolerance_stack/` module unpairs the viewer's `[real]` tier from a
+  worktree, even though no builder imports it.** The projection-provenance check
+  counts the file as an input ("1 of its input file(s) differ in this tree:
+  tolerance_stack/feature_dof.py"), and the only legal rebuild is in the main
+  checkout, which does not have the branch. So the `[real]` tier is the
+  review's to run, after the merge and the rebuild.
