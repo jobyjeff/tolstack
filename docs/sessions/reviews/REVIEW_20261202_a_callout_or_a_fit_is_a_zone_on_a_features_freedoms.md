@@ -172,3 +172,25 @@ There are two edits to `docs/prompts/REVIEW_AGENT.md`. One adds a
 second-sighting line to "A gap edge renamed … reddens a PYTEST `[real]` test
 that has no freshness gate". The other is a new recurring-bug entry, "A zone
 sized by `Dimension.half_range` from a band that is a range of a magnitude".
+
+## Merge-tier results (appended once they finished)
+
+- **Witness gate**: `node scripts/run_mutation_witness_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_zr1202 --changed-since integration --budget-min 10`
+  printed `0 of 1015 entries can be reached by this diff against integration`
+  and exited 0. That is expected, because the diff adds Python only and the
+  python tier is outside the census.
+- **The whole browser tier**: `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_zr1202`
+  finished at 3153 s with 983 checks, 48 of 49 suites PASS, and exited 1. The
+  runner recorded the ledger row itself (`2026-12-02T11:07:44Z`, sha
+  `922b9edc`, moved_to `55e18143`, the report commit). The one red was **the
+  right-click menus**, 11/12: "a refused unbind from the row: said null". Run
+  alone on the same tree and root (`--only "the right-click menus"`), it passed
+  **12/12** in 266 s (ledger row recorded). That flake is already filed as
+  `ISSUE_20261130_the_right_click_menus_refused_unbind_check_flaked_once.md`
+  (on integration), so I filed nothing new. The suite reads only the annotate
+  pane and the feature-identity log, neither of which this diff touches.
+- **Over budget** (3153 s against 1800): I added a measurement to
+  `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`,
+  the tier's existing over-budget issue, with the slowest suites listed.
+
+Verdict stands: **APPROVE**.
