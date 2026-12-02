@@ -15,6 +15,7 @@
       7. venv-win\Scripts\python.exe scripts\build_feature_frames.py
       8. venv-win\Scripts\python.exe scripts\build_contact_suggestions.py
       9. venv-win\Scripts\python.exe scripts\build_kinematic_projection.py
+     10. venv-win\Scripts\python.exe scripts\build_feature_sensitivities.py
     (PyMuPDF lives only in drawing-checker's venv -- build_viewer_crops.py's own
     docstring says so, and that fallback stays intact here.)
 
@@ -54,6 +55,14 @@
     input the others do not -- the linkage sweeps under
     data\inbox\linkage-sweeps\ -- and a refusal or a missing sweep there must
     not leave the projections the whole page needs half-built.
+
+    Step 10 is the feature sensitivities
+    (data\projections\feature-geometry\sensitivities.json): blade pitch per
+    unit of each freedom of every feature the end-stop study names, derived
+    from the frames, the models and the sweep, with the first cut's row beside
+    each edge. AFTER the kinematic step, whose projection it reads for that
+    first cut (handoff a_features_deviation_reaches_every_joint_on_its_body).
+    No page reads it yet.
 
     Step 0 is unlike the three below it in one way worth knowing. It writes a
     TRACKED file -- apps/viewer/vocab.gen.js, which both web apps read their
@@ -207,12 +216,18 @@ Invoke-Step -Name "kinematic projection" -Exe $TolstackPython -Arguments @(
     (Join-Path $ScriptsDir "build_kinematic_projection.py")
 )
 
+Invoke-Step -Name "feature sensitivities" -Exe $TolstackPython -Arguments @(
+    (Join-Path $ScriptsDir "build_feature_sensitivities.py"),
+    "--data-root", (Join-Path $RepoRoot "data")
+)
+
 # --- provenance stamps, so a caller can see at a glance whether they agree --
 
 $ProjDir = Join-Path $RepoRoot "data\projections\viewer"
 $Projections = @("topologies.json", "results.json", "crops.json",
     "kinematic\kinematic_studies.json", "..\feature-identity\bindings.json",
-    "..\feature-geometry\fits.json", "..\feature-geometry\frames.json")
+    "..\feature-geometry\fits.json", "..\feature-geometry\frames.json",
+    "..\feature-geometry\sensitivities.json")
 
 Write-Host ""
 Write-Host "==> provenance stamps"

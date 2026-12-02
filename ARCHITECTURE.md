@@ -80,6 +80,16 @@ tolerance_stack/
                     gap and its reason. stdlib only. Added 2026-12-01. Writes
                     no file; a fit's clearance is a fold() of its diameters --
                     see docs/DAG_TOPOLOGY.md, "A callout is a zone".
+  body_propagation.py a zone carried to the joints on its body: the sweep's
+                    joints and a body's frame map read off the sweep, the
+                    body's graph, what the moving end dominates, a compound
+                    joint's projection where a part is held from the moved and
+                    the still side, and the gradient -- blade pitch per unit of
+                    a freedom -- with its lever arms; a link through its length.
+                    Composes a cited sensitivity, never solves a mechanism, and
+                    adds no contributors together. stdlib only. Added
+                    2026-12-01 -- see docs/DAG_TOPOLOGY.md, "A deviation
+                    reaches every joint on its body".
 scripts/
   build_viewer_projection.py   fold() -> data/projections/viewer/results.json
   build_viewer_crops.py        source_ref -> a crop PNG + crops.json (needs PyMuPDF)
@@ -107,10 +117,11 @@ scripts/
                                and still uncited.
   projection_provenance.py     which tree built a projection, + the ancestry gate
                                that refuses an older tree's rebuild. Added
-                               2026-08-10; stdlib only. Imported by all eleven
+                               2026-08-10; stdlib only. Imported by all twelve
                                projection writers (the three above and
                                `scripts/build_part_names_projection.py`, 2026-10-20,
                                `scripts/build_feature_frames.py`, 2026-12-01,
+                               `scripts/build_feature_sensitivities.py`, 2026-12-01,
                                `tolerance_stack/spec_library.py`, 2026-08-12,
                                `scripts/build_kinematic_projection.py`, 2026-10-16,
                                `tolerance_stack/feature_identity.py`, 2026-09-06,
@@ -187,6 +198,16 @@ scripts/
                                feature_geometry, model_view, topology,
                                fit_bound_features, build_topology_projection
                                and projection_provenance.
+  build_feature_sensitivities.py the end-stop study's zones, propagated ->
+                               data/projections/feature-geometry/sensitivities.json:
+                               per edge and stop the gradient on the feature's
+                               freedoms, split into translation and tilt with its
+                               lever arms, the worst case and the RSS term,
+                               or the gap and its reason; the first cut's row
+                               beside it; the body roots and the rigid-motion
+                               residuals. Added 2026-12-01; stdlib plus
+                               body_propagation, zone_rules, kinematic and
+                               projection_provenance.
   build_contact_suggestions.py which faces could be a gap edge's interface ->
                                data/projections/feature-identity/contact_suggestions.json:
                                the ranked face pairs with their evidence and the

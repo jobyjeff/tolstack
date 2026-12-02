@@ -1,0 +1,1275 @@
+"""How a feature's deviation reaches **every joint on its body**, and through linkage's sweep, the measure.
+
+Added 2026-12-01 by handoff ``a_features_deviation_reaches_every_joint_on_its_body``:
+row S7 and the first half of S13 of ``docs/SCOPE_end_stop_feature_solver.md``.
+The rule table (:mod:`tolerance_stack.zone_rules`) says which zone an edge is on
+which feature; this module says, for that zone, how much blade pitch each of the
+feature's freedoms is worth -- **derived**, from the model's graph, the frames
+projection and linkage's published sweep. Nothing is attached by hand.
+
+tolstack still never solves or differentiates a mechanism. linkage does, and its
+sweep is cited: ``sensitivity.by_measure`` is the measure per unit of every joint
+centre's coordinates, every joint axis's components and each link's length. What
+this module adds is rigid-body arithmetic **inside one body**: a deviation of a
+feature moves the joints located through it, a translation by itself and a tilt
+by the lever arm between the feature and the joint, and turns a joint's axis.
+
+The joints of a body
+--------------------
+
+:func:`load_sweep_geometry` reads the sweep's ``geometry.features[]``: each
+parameter label (``pitch_link.point_a[2]``) names its joint, its attribute
+(``point_a``, ``axis_b``, ``u_a`` ...), its component, the body it rides on and
+the model node it is. A joint's three components are one :class:`JointParameter`.
+A link's ``length`` is its own parameter. The node linkage names for a ball
+joint is the link's own sphere centre; the body-side node is the ball centre at
+the other end of the ``spherical`` fit (:func:`body_side_node`).
+
+The parameters are written in each body's **own** frame. For the base and the
+pitch plate that is the assembly frame at the as-modelled pose; for the blade it
+is the assembly frame at 0 degrees pitch (linkage's ``build_mechanism_p1``). The
+frames projection is at the as-modelled pose throughout, so
+:func:`load_sweep_geometry` derives, per body, the rigid map from its own frame
+to the as-modelled one (:attr:`SweepGeometry.to_model`) from the sweep itself:
+a joint point's own value, and its world position at a sweep point carried back
+through that body's pose. Nothing about the 72 degrees is typed in.
+
+Which joints an edge moves
+--------------------------
+
+Inside a body the parts' features form a graph: dimensions inside a part,
+fits and shared mating surfaces between parts (:func:`body_graph`). Each body
+has a **root** -- the feature everything else is held from. The edge's zone is
+a deviation of one feature (the zone's ``feature``) relative to the other end;
+the end farther from the root moves (:func:`moving_end`), so where the root sits
+on the bounded feature's side the other end moves by the inverse.
+
+What moves with it is what the moving end **dominates**: every feature no path
+from the root reaches without passing through it (:func:`dominated`). A loop
+entirely beyond the moving end (a bushing pressed into a bore and seated on a
+face located from that bore) moves as one with it; nothing needs resolving.
+
+A loop that straddles the boundary is a part reached from the moved region and
+from the still region at once. A part is rigid, so it cannot be split; it moves
+by what its attachment to the still region allows. Where that attachment is a
+compound joint :func:`~tolerance_stack.zone_rules.reduce_joint` recognises -- a
+seat, a pilot, a fastener pattern -- each member holds its own freedoms, so the
+part moves by the deviation **projected onto the freedoms its moved members
+hold**, expressed at the joint's origin (the pilot's axis where it crosses the
+seat's plane). Anything else is a gap, ``unresolved_loop``, naming the
+interfaces (:data:`PROPAGATION_GAP_REASONS`). The edge's own part is the one part
+allowed to come apart: its dimension is the deviation.
+
+The root does not matter where nothing references a body: moving every joint of
+one body by one rigid motion must change the measure by nothing
+(:func:`rigid_motion_residuals`). The sweep says that holds for the pitch plate,
+and for the base and the blade in every translation and every turn but one: the
+turn about the blade's pitch axis, worth exactly a degree per degree, because
+blade pitch is the blade's turn about that axis read against the base. There
+the root is a decision, and it is the measure's own reference: the hub for the
+base, the blade root for the blade (``scripts/build_feature_sensitivities.py``,
+``BODY_ROOTS``).
+
+The matrix
+----------
+
+For each freedom ``f`` of the zone, the gradient is
+
+    g_f = sum over moved joint points   (sweep sensitivity) . (motion of the point per unit f)
+        + sum over moved joint axes     (sweep sensitivity) . (turn of the axis per unit f)
+
+with the motion read off the twist :func:`~tolerance_stack.feature_dof.carry_point`
+and :func:`~tolerance_stack.feature_dof.carry_direction` describe, in the
+as-modelled frame. That is a **coefficient**: blade pitch per unit of one
+freedom. The zone's closed forms (:mod:`tolerance_stack.feature_dof`) turn it
+into the worst case and the RSS half-range over the zone. Nothing here adds two
+contributors together: a row is one zone, and folding the rows is the next
+link's (``fold()``'s).
+
+A link is its length
+--------------------
+
+A link (``kind: link``) is posed by its two ball centres, so the only thing a
+feature on it can do to the mechanism is move one centre along the line between
+them: the centre's motion dotted with that line, times the sweep's
+``<joint>.length`` sensitivity (:func:`link_gradient`). A ball's play
+(``spherical``) enters the same way, as the ball's centre offset along the line
+(:func:`ball_gradient`).
+
+```claim
+metric: one_fold_rule
+exceptions: workbook_corner
+```
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections import deque
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
+
+from . import feature_dof as fd
+from . import zone_rules as zr
+from .kinematic import load_sweep
+from .topology import Edge, Topology
+
+Vector = Tuple[float, float, float]
+Matrix3 = Tuple[Vector, Vector, Vector]
+
+# ---------------------------------------------------------------------------
+# Vocabularies
+# ---------------------------------------------------------------------------
+
+#: What one zone's propagated result is.
+RESULT_STATUSES = ("derived", "gap")
+
+#: Why the propagation, past a zone the rule table gave, cannot derive a
+#: sensitivity. A zone's own gap keeps :data:`zone_rules.GAP_REASONS
+#: <tolerance_stack.zone_rules.GAP_REASONS>`' word.
+PROPAGATION_GAP_REASONS = (
+    "no_body",            # the feature's part moves with no body the sweep poses
+    "other_occurrence",   # the frame is another occurrence's than the one the sweep poses
+    "unresolved_loop",    # a part is reached two ways the reduction does not resolve
+    "no_joint_frame",     # a compound joint's projection needs a frame its members lack
+    "no_link_end",        # a link's centre has no frame on the feature's occurrence
+    "held_by_the_feature",  # the bounded feature is how its own part is held to the root's
+)
+
+#: Every word a gap's ``reason`` may be.
+GAP_REASONS = zr.GAP_REASONS + PROPAGATION_GAP_REASONS
+
+#: The frames projection's ``occurrence.which`` words that name the occurrence
+#: linkage's sweep poses (the part has one, or the model declares it).
+SWEPT_OCCURRENCES = ("only", "declared")
+
+#: How a joint parameter is read: a point (moved by a twist) or a direction
+#: (turned by one). The sweep's attribute names, by kind.
+POINT_ATTRIBUTES = ("point_a", "point_b")
+DIRECTION_ATTRIBUTES = ("axis_a", "axis_b", "u_a", "w_a", "u_b", "w_b")
+
+#: A twist's three translations and three turns about the base axes, the order
+#: :func:`rigid_motion_residuals` reports them in.
+RIGID_MOTIONS = ("shift_x", "shift_y", "shift_z", "turn_x", "turn_y", "turn_z")
+
+#: Above this many radians a zone's worst tilt is past first order, which is all
+#: the carry matrices claim; the result says so rather than printing a number as
+#: if it were good.
+FIRST_ORDER_TILT = 0.01
+
+#: How far a body's frame map may miss a joint the sweep records, in mm and in
+#: a unit direction's components, before :func:`load_sweep_geometry` refuses it.
+FRAME_MAP_TOLERANCE = 1e-6
+
+_LABEL = re.compile(r"^(?P<joint>[^.]+)\.(?P<attribute>[^\[]+)(?:\[(?P<index>\d)\])?$")
+
+# ---------------------------------------------------------------------------
+# Small vector arithmetic (three components, stdlib only)
+# ---------------------------------------------------------------------------
+
+
+def _v(values: Sequence[float]) -> Vector:
+    x, y, z = (float(c) for c in values)
+    return (x, y, z)
+
+
+def _add(a: Vector, b: Vector) -> Vector:
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
+def _sub(a: Vector, b: Vector) -> Vector:
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def _scale(k: float, a: Vector) -> Vector:
+    return (k * a[0], k * a[1], k * a[2])
+
+
+def _dot(a: Sequence[float], b: Sequence[float]) -> float:
+    return math.fsum(x * y for x, y in zip(a, b))
+
+
+def _cross(a: Vector, b: Vector) -> Vector:
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _norm(a: Sequence[float]) -> float:
+    return math.sqrt(math.fsum(c * c for c in a))
+
+
+def _unit(a: Vector) -> Vector:
+    n = _norm(a)
+    if n == 0.0:
+        raise ValueError("a zero vector has no direction")
+    return _scale(1.0 / n, a)
+
+
+def _apply(m: Matrix3, a: Vector) -> Vector:
+    return (_dot(m[0], a), _dot(m[1], a), _dot(m[2], a))
+
+
+def _transpose(m: Matrix3) -> Matrix3:
+    return ((m[0][0], m[1][0], m[2][0]), (m[0][1], m[1][1], m[2][1]),
+            (m[0][2], m[1][2], m[2][2]))
+
+
+def _matmul(a: Matrix3, b: Matrix3) -> Matrix3:
+    bt = _transpose(b)
+    return tuple(tuple(_dot(row, col) for col in bt) for row in a)  # type: ignore[return-value]
+
+
+def rotation_from_rotvec(rotvec: Sequence[float]) -> Matrix3:
+    """Rodrigues: the rotation of ``|rotvec|`` radians about ``rotvec`` (linkage's pose)."""
+    r = _v(rotvec)
+    angle = _norm(r)
+    if angle == 0.0:
+        return ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+    k = _scale(1.0 / angle, r)
+    c, s, t = math.cos(angle), math.sin(angle), 1.0 - math.cos(angle)
+    x, y, z = k
+    return ((t * x * x + c, t * x * y - s * z, t * x * z + s * y),
+            (t * x * y + s * z, t * y * y + c, t * y * z - s * x),
+            (t * x * z - s * y, t * y * z + s * x, t * z * z + c))
+
+
+def _triad(a: Vector, b: Vector) -> Matrix3:
+    """Columns: ``a`` normalised, the part of ``b`` across it, their cross."""
+    e1 = _unit(a)
+    e2 = _unit(_sub(b, _scale(_dot(b, e1), e1)))
+    e3 = _cross(e1, e2)
+    return _transpose((e1, e2, e3))
+
+
+# ---------------------------------------------------------------------------
+# The sweep's joints
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class JointParameter:
+    """One joint attribute the sweep differentiates by: three labels, or one for a length.
+
+    ``kind`` is ``point``, ``direction`` or ``length``; ``node`` the model node
+    linkage names for it (in ``topology``), ``body`` the body it rides on.
+    """
+
+    joint: str
+    attribute: str
+    kind: str
+    labels: Tuple[str, ...]
+    body: Optional[str]
+    node: Optional[str]
+    topology: Optional[str]
+    value: Tuple[float, ...]
+
+    @property
+    def name(self) -> str:
+        return f"{self.joint}.{self.attribute}"
+
+
+@dataclass(frozen=True)
+class BodyMap:
+    """A body's own frame to the as-modelled assembly frame: ``x_model = rotation x + translation``.
+
+    ``residual`` is the largest miss over every joint point and axis the map
+    was checked against, at both points it was derived at.
+    """
+
+    body: str
+    rotation: Matrix3
+    translation: Vector
+    residual: float
+    checked: Tuple[str, ...]
+
+    def point(self, p: Sequence[float]) -> Vector:
+        return _add(_apply(self.rotation, _v(p)), self.translation)
+
+    def direction(self, a: Sequence[float]) -> Vector:
+        return _apply(self.rotation, _v(a))
+
+
+@dataclass
+class SweepGeometry:
+    """What this module reads of one ``linkage-sweep/v1`` artifact."""
+
+    path: Path
+    run_id: str
+    parameters: Tuple[str, ...]
+    jacobian: Dict[str, List[List[float]]]
+    measure_values: Dict[str, Tuple[float, ...]]
+    joints: Dict[str, JointParameter]
+    bodies: Tuple[str, ...]
+    links: Dict[str, Tuple[str, ...]]
+    to_model: Dict[str, BodyMap]
+    world: List[Dict[str, Any]]
+
+    def sensitivity(self, measure: str, labels: Sequence[str], point: int) -> Vector:
+        rows = self.jacobian[measure]
+        return tuple(float(rows[self.parameters.index(label)][point])  # type: ignore[return-value]
+                     for label in labels)
+
+    def on_body(self, body: str) -> List[JointParameter]:
+        return [p for p in self.joints.values() if p.body == body and p.kind != "length"]
+
+    def length(self, joint: str) -> JointParameter:
+        return self.joints[f"{joint}.length"]
+
+    def model_point(self, param: JointParameter) -> Vector:
+        """A joint point where the frames projection would put it (the as-modelled pose)."""
+        return self.to_model[param.body].point(param.value)
+
+    def model_direction(self, param: JointParameter) -> Vector:
+        return self.to_model[param.body].direction(param.value)
+
+    def model_sensitivity(self, measure: str, param: JointParameter, point: int) -> Vector:
+        """The measure per unit of the parameter, moved in the as-modelled frame:
+        ``R g`` for a parameter written in its body's own frame ``R`` maps out of."""
+        g = self.sensitivity(measure, param.labels, point)
+        return self.to_model[param.body].direction(g)
+
+
+def _parse_label(label: str) -> Tuple[str, str, Optional[int]]:
+    m = _LABEL.match(label)
+    if not m:
+        raise ValueError(f"sweep parameter {label!r} is not <joint>.<attribute>[i]")
+    index = m.group("index")
+    return m.group("joint"), m.group("attribute"), int(index) if index is not None else None
+
+
+def load_sweep_geometry(path: str | Path, map_points: Sequence[int] = (0, -1)) -> SweepGeometry:
+    """The sweep's joints, its Jacobian and each body's frame map.
+
+    The map is derived at the sweep points ``map_points`` (the first and the
+    last by default) and must agree with every joint the sweep records to
+    :data:`FRAME_MAP_TOLERANCE` at both, or it is refused.
+    """
+    path = Path(path)
+    sweep = load_sweep(path)
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    names = list((raw.get("geometry") or {}).get("names") or ())
+    values = list((raw.get("geometry") or {}).get("values") or ())
+    features = sweep.features or {}
+    grouped: Dict[Tuple[str, str], List[Tuple[Optional[int], str, float]]] = {}
+    for name, value in zip(names, values):
+        joint, attribute, index = _parse_label(name)
+        grouped.setdefault((joint, attribute), []).append((index, name, float(value)))
+    joints: Dict[str, JointParameter] = {}
+    for (joint, attribute), items in grouped.items():
+        items.sort(key=lambda item: -1 if item[0] is None else item[0])
+        first = features.get(items[0][1], {})
+        if attribute in POINT_ATTRIBUTES:
+            kind = "point"
+        elif attribute in DIRECTION_ATTRIBUTES:
+            kind = "direction"
+        elif attribute == "length":
+            kind = "length"
+        else:
+            continue  # the driver: not a geometry parameter a feature moves
+        joints[f"{joint}.{attribute}"] = JointParameter(
+            joint=joint, attribute=attribute, kind=kind,
+            labels=tuple(item[1] for item in items), body=first.get("body"),
+            node=first.get("node"), topology=first.get("topology"),
+            value=tuple(item[2] for item in items))
+    bodies = tuple(b["name"] for b in raw.get("bodies") or ())
+    links = {l["joint"]: tuple(l.get("parts") or ()) for l in raw.get("links") or ()}
+    points = raw.get("points") or []
+    picks = sorted({i % len(points) for i in map_points})
+    to_model = {body: _body_map(body, joints, points, picks) for body in bodies}
+    return SweepGeometry(path=path, run_id=sweep.run_id, parameters=sweep.parameters,
+                         jacobian=sweep.jacobian, measure_values=sweep.measure_values,
+                         joints=joints, bodies=bodies, links=links, to_model=to_model,
+                         world=points)
+
+
+def _body_map(body: str, joints: Mapping[str, JointParameter], points: Sequence[Mapping[str, Any]],
+              picks: Sequence[int]) -> BodyMap:
+    """Fit ``local -> as-modelled`` for ``body`` from its joint points and axes,
+    each carried back to the as-modelled pose through the body's pose."""
+    pairs_p: List[Tuple[str, Vector, Vector]] = []
+    pairs_a: List[Tuple[str, Vector, Vector]] = []
+    maps: List[BodyMap] = []
+    for i in picks:
+        pose = (points[i].get("poses") or {}).get(body)
+        if pose is None:
+            raise ValueError(f"sweep point {i} carries no pose for body {body!r}")
+        r_inv = _transpose(rotation_from_rotvec(pose["rotvec"]))
+        t = _v(pose["translation"])
+        pairs_p, pairs_a = [], []
+        for param in joints.values():
+            if param.body != body:
+                continue
+            world = (points[i].get("joints") or {}).get(param.joint) or {}
+            if param.kind == "point":
+                at = world.get(f"{param.attribute}_world")
+                if at is not None:
+                    pairs_p.append((param.name, _v(param.value), _apply(r_inv, _sub(_v(at), t))))
+            elif param.kind == "direction" and param.attribute.startswith("axis"):
+                at = world.get("axis_world")
+                if at is not None:
+                    pairs_a.append((param.name, _v(param.value), _apply(r_inv, _v(at))))
+        if not pairs_p:
+            raise ValueError(f"body {body!r} has no joint point the sweep records in the world")
+        origin_local, origin_model = pairs_p[0][1], pairs_p[0][2]
+        vectors = [(_sub(p, origin_local), _sub(q, origin_model)) for _, p, q in pairs_p[1:]]
+        vectors += [(p, q) for _, p, q in pairs_a]
+        vectors = [(p, q) for p, q in vectors if _norm(p) > FRAME_MAP_TOLERANCE]
+        best = None
+        for j in range(len(vectors)):
+            for k in range(j + 1, len(vectors)):
+                spread = _norm(_cross(_unit(vectors[j][0]), _unit(vectors[k][0])))
+                if best is None or spread > best[0]:
+                    best = (spread, j, k)
+        if best is None or best[0] < 1e-3:
+            raise ValueError(f"body {body!r}: its joints do not span two directions, so no "
+                             f"frame map can be read off them")
+        _, j, k = best
+        rotation = _matmul(_triad(vectors[j][1], vectors[k][1]),
+                           _transpose(_triad(vectors[j][0], vectors[k][0])))
+        translation = _sub(origin_model, _apply(rotation, origin_local))
+        miss = max([_norm(_sub(_add(_apply(rotation, p), translation), q)) for _, p, q in pairs_p]
+                   + [_norm(_sub(_apply(rotation, p), q)) for _, p, q in pairs_a])
+        maps.append(BodyMap(body, rotation, translation, miss,
+                            tuple(n for n, _, _ in pairs_p + pairs_a)))
+    first = maps[0]
+    residual = max(m.residual for m in maps)
+    for other in maps[1:]:
+        for name, p, _ in pairs_p:
+            residual = max(residual, _norm(_sub(first.point(p), other.point(p))))
+    if residual > FRAME_MAP_TOLERANCE:
+        raise ValueError(f"body {body!r}: the frame map misses the sweep's own joints by "
+                         f"{residual:.3g} -- the body is not rigid in the artifact, or a "
+                         f"joint is assigned to the wrong body")
+    return BodyMap(body, first.rotation, first.translation, residual, first.checked)
+
+
+def stop_points(sweep: SweepGeometry, measure: str, targets: Mapping[str, float]) -> Dict[str, int]:
+    """The sweep point whose measure is nearest each stop's target -- by value,
+    as :func:`tolerance_stack.kinematic.stop_index` finds it."""
+    values = sweep.measure_values[measure]
+    return {stop: min(range(len(values)), key=lambda i: abs(values[i] - target))
+            for stop, target in targets.items()}
+
+
+def rigid_motion_residuals(sweep: SweepGeometry, measure: str, body: str,
+                           point: int) -> Dict[str, float]:
+    """The measure's change when **every** joint of ``body`` moves by one rigid
+    motion: a unit shift along, or a unit turn (radians) about, each axis of the
+    body's own frame, about its origin. Zero for a body the measure does not
+    reference (moving all of a body's joints together is a relabelling of the
+    body, which the solved pose absorbs)."""
+    out: Dict[str, float] = {}
+    params = sweep.on_body(body)
+    for k, motion in enumerate(RIGID_MOTIONS):
+        e = [0.0, 0.0, 0.0]
+        e[k % 3] = 1.0
+        axis = _v(e)
+        terms = []
+        for p in params:
+            g = sweep.sensitivity(measure, p.labels, point)
+            if k < 3:
+                moved = axis if p.kind == "point" else (0.0, 0.0, 0.0)
+            else:
+                moved = _cross(axis, _v(p.value))
+            terms.append(_dot(g, moved))
+        out[motion] = math.fsum(terms)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# A body's graph
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class BodyGraph:
+    """The nodes of one body and the edges inside it (both ends on the body)."""
+
+    topology: str
+    body: str
+    nodes: Tuple[str, ...]
+    edges: Tuple[Tuple[str, str, str], ...]   # (edge id, a, b)
+
+    def adjacency(self, without_nodes: Iterable[str] = (), without_edges: Iterable[str] = ()
+                  ) -> Dict[str, Set[str]]:
+        skip_n, skip_e = set(without_nodes), set(without_edges)
+        adj: Dict[str, Set[str]] = {n: set() for n in self.nodes if n not in skip_n}
+        for edge_id, a, b in self.edges:
+            if edge_id in skip_e or a in skip_n or b in skip_n:
+                continue
+            adj[a].add(b)
+            adj[b].add(a)
+        return adj
+
+
+def body_graph(topology: Topology, body_id: str) -> BodyGraph:
+    nodes = tuple(n.id for n in topology.nodes if body_id in topology.node_bodies(n.id))
+    keep = set(nodes)
+    edges = tuple((e.id, e.from_node, e.to_node) for e in topology.edges
+                  if e.from_node in keep and e.to_node in keep)
+    return BodyGraph(topology.id, body_id, nodes, edges)
+
+
+def distances(adj: Mapping[str, Set[str]], root: str) -> Dict[str, int]:
+    out = {root: 0} if root in adj else {}
+    queue = deque(out)
+    while queue:
+        here = queue.popleft()
+        for there in sorted(adj[here]):
+            if there not in out:
+                out[there] = out[here] + 1
+                queue.append(there)
+    return out
+
+
+def dominated(graph: BodyGraph, root: str, node: str) -> Set[str]:
+    """``node`` and every node no path from ``root`` reaches without passing through it."""
+    if node == root:
+        return set(graph.nodes)
+    reach = distances(graph.adjacency(without_nodes=(node,)), root)
+    return {n for n in graph.nodes if n not in reach}
+
+
+def moving_end(graph: BodyGraph, root: str, edge_id: str, feature: str, held: str
+               ) -> Tuple[str, int]:
+    """``(node, sign)``: the end of the edge farther from the root, and ``+1`` if
+    it is the zone's feature or ``-1`` if the root sits on that feature's side
+    (the held-from end then moves by the inverse). Distances are counted with
+    the edge itself removed; a tie moves the zone's feature."""
+    reach = distances(graph.adjacency(without_edges=(edge_id,)), root)
+    far = math.inf
+    d_feature, d_held = reach.get(feature, far), reach.get(held, far)
+    if d_held > d_feature:
+        return held, -1
+    return feature, 1
+
+
+# ---------------------------------------------------------------------------
+# A twist, per freedom
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Twist:
+    """A small rigid motion: translation ``d`` of the point ``ref``, rotation ``theta``."""
+
+    ref: Vector
+    d: Vector
+    theta: Vector
+
+    def at(self, point: Sequence[float]) -> Vector:
+        return _add(self.d, _cross(self.theta, _sub(_v(point), self.ref)))
+
+    def turn(self, direction: Sequence[float]) -> Vector:
+        return _cross(self.theta, _v(direction))
+
+    def about(self, origin: Sequence[float]) -> "Twist":
+        o = _v(origin)
+        return Twist(o, self.at(o), self.theta)
+
+    def scaled(self, k: float) -> "Twist":
+        return Twist(self.ref, _scale(k, self.d), _scale(k, self.theta))
+
+    def held_by(self, frame: fd.Frame, keeps: Iterable[str]) -> "Twist":
+        """This twist at the frame's origin, keeping only the freedoms ``keeps``
+        names in that frame (a seat's ``shift_n``, a pilot's ``shift_1``...)."""
+        at = self.about(frame.origin)
+        d: Vector = (0.0, 0.0, 0.0)
+        theta: Vector = (0.0, 0.0, 0.0)
+        for freedom in keeps:
+            axis = frame.axis(freedom)
+            if freedom in fd.TRANSLATION_FREEDOMS:
+                d = _add(d, _scale(_dot(at.d, axis), axis))
+            else:
+                theta = _add(theta, _scale(_dot(at.theta, axis), axis))
+        return Twist(at.ref, d, theta)
+
+
+def freedom_twists(feature_class: str, frame: fd.Frame, sign: int = 1) -> Dict[str, Twist]:
+    """One twist per freedom of the class: unit along or about the frame's axis, at its origin."""
+    out = {}
+    for freedom in fd.FREEDOMS_BY_CLASS[feature_class]:
+        axis = frame.axis(freedom)
+        if freedom in fd.TRANSLATION_FREEDOMS:
+            out[freedom] = Twist(frame.origin, _scale(sign, axis), (0.0, 0.0, 0.0))
+        else:
+            out[freedom] = Twist(frame.origin, (0.0, 0.0, 0.0), _scale(sign, axis))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Which nodes move, and how
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Motion:
+    """How each moved node of a body moves, per freedom of the zone's feature.
+
+    ``by_node[node]`` is ``{freedom: Twist}``; a node absent from it does not
+    move. ``held`` lists, per part that moved through a compound joint, the
+    joint's members and which of them moved. ``gap`` is a reason from
+    :data:`PROPAGATION_GAP_REASONS` and ``detail`` its particulars.
+    """
+
+    moving: str
+    sign: int
+    by_node: Dict[str, Dict[str, Twist]] = field(default_factory=dict)
+    held: List[Dict[str, Any]] = field(default_factory=list)
+    gap: Optional[str] = None
+    detail: str = ""
+
+
+def _parts_of(topology: Topology, graph: BodyGraph) -> Dict[str, Set[str]]:
+    out: Dict[str, Set[str]] = {}
+    for node_id in graph.nodes:
+        for part in topology.node(node_id).parts:
+            out.setdefault(part, set()).add(node_id)
+    return out
+
+
+def _partners(topology: Topology, graph: BodyGraph, part: str) -> List[str]:
+    """The parts of the body that share a node with ``part`` or meet it across a fit."""
+    out: List[str] = []
+    for node_id in graph.nodes:
+        parts = topology.node(node_id).parts
+        if part in parts:
+            out.extend(p for p in parts if p != part and p not in out)
+    for edge_id, a, b in graph.edges:
+        edge = topology.edge(edge_id)
+        if edge.kind != "gap":
+            continue
+        pa, pb = topology.node(a).parts, topology.node(b).parts
+        if len(pa) == 1 and len(pb) == 1 and part in (pa[0], pb[0]) and pa[0] != pb[0]:
+            other = pb[0] if pa[0] == part else pa[0]
+            if other not in out:
+                out.append(other)
+    return out
+
+
+def _member_moved(topology: Topology, member_id: str, partner: str, moved: Set[str],
+                  deviation_edge: str) -> bool:
+    """Whether a joint member moved: a shared node in the moved set, or a fit
+    whose ``partner``-side end did -- or the deviation's own edge."""
+    if member_id == deviation_edge:
+        return True
+    try:
+        node = topology.node(member_id)
+        return node.id in moved
+    except KeyError:
+        pass
+    edge = topology.edge(member_id)
+    for end in (edge.from_node, edge.to_node):
+        if partner in topology.node(end).parts:
+            return end in moved
+    return False
+
+
+def joint_frame(topology: Topology, joint: zr.Joint, frame_of) -> Optional[fd.Frame]:
+    """The frame a compound joint's members hold their freedoms in.
+
+    Its direction is the seat's normal, else the pilot's axis, else the
+    pattern's; its origin is where the pilot's (else the pattern's) axis
+    crosses the seat's plane, else the framed member's own origin.
+    ``frame_of(node_id)`` returns a member end's frame, or ``None``.
+    """
+    seat = pilot = pattern = None
+    for role, member_id in joint.members:
+        if role == "seat":
+            seat = seat or frame_of(member_id)
+        elif role in ("pilot", "pattern"):
+            try:
+                ends = [member_id] if topology.node(member_id) else []
+            except KeyError:
+                edge = topology.edge(member_id)
+                ends = [edge.from_node, edge.to_node]
+            framed = next((f for f in (frame_of(e) for e in ends) if f is not None), None)
+            if role == "pilot":
+                pilot = pilot or framed
+            else:
+                pattern = pattern or framed
+    axis_frame = pilot or pattern
+    if seat is None and axis_frame is None:
+        return None
+    if seat is None:
+        return axis_frame
+    origin = seat.origin
+    if axis_frame is not None:
+        along = _dot(axis_frame.direction, seat.direction)
+        if abs(along) > 1e-9:
+            s = _dot(_sub(seat.origin, axis_frame.origin), seat.direction) / along
+            origin = _add(axis_frame.origin, _scale(s, axis_frame.direction))
+    return fd.Frame(origin, seat.direction, seat.first, seat.second)
+
+
+def _member_twist(topology: Topology, motion: Motion, flags, partner: str,
+                  edge: Edge) -> Dict[str, Twist]:
+    """The twist a moved member carries: its node's, or its moved end's."""
+    for role, member_id, moved in flags:
+        if not moved:
+            continue
+        try:
+            ends = [topology.node(member_id).id]
+        except KeyError:
+            fit = topology.edge(member_id)
+            ends = [fit.from_node, fit.to_node]
+        for end in ends:
+            if end in motion.by_node:
+                return motion.by_node[end]
+    raise ValueError(f"no moved member of the joint with {partner} carries a twist")
+
+
+def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
+              feature_node: str, held_node: str, twists: Mapping[str, Twist], frame_of
+              ) -> Motion:
+    """Every node of the body the deviation moves, and its twist per freedom.
+
+    ``twists`` is the zone feature's unit twist per freedom (:func:`freedom_twists`);
+    ``frame_of(node_id)`` a node's frame, for a compound joint's projection.
+    """
+    moving, sign = moving_end(graph, root, edge.id, feature_node, held_node)
+    own = set()
+    if edge.kind == "structural":
+        own = set(topology.dimension_ends(edge))
+    moved = dominated(graph, root, moving)
+    base = {f: t.scaled(sign) for f, t in twists.items()}
+    motion = Motion(moving=moving, sign=sign, by_node={n: dict(base) for n in moved})
+    parts = _parts_of(topology, graph)
+    order = distances(graph.adjacency(), root)
+
+    def first_reach(part: str) -> float:
+        return min(order.get(n, math.inf) for n in parts[part])
+
+    root_parts = set(topology.node(root).parts)
+    pending = sorted((p for p in parts if p not in own), key=first_reach)
+    for part in pending:
+        nodes = parts[part]
+        current = set(motion.by_node)
+        if nodes <= current:
+            continue
+        partners = _partners(topology, graph, part)
+        joints = {r: zr.joint_between(topology, part, r) for r in partners}
+        flags = {r: [(role, mid, _member_moved(topology, mid, r, current, edge.id))
+                     for role, mid in j.members] for r, j in joints.items()}
+        if not (nodes & current) and not any(m for f in flags.values() for _, _, m in f):
+            continue
+        if part in root_parts:
+            motion.gap = "held_by_the_feature"
+            motion.detail = (f"the deviation reaches {part}, the body's root part, through "
+                             + "; ".join(f"{role} {mid}" for f in flags.values()
+                                         for role, mid, m in f if m)
+                             + ": the bounded feature is how its own part is held, so that "
+                               "part moves by the inverse through its other members")
+            return motion
+        reach = distances(graph.adjacency(without_nodes=nodes), root)
+        upstream = [r for r in partners if any(n in reach for n in parts.get(r, ()))]
+        moved_joints = [r for r in upstream if any(m for _, _, m in flags[r])]
+        record = {"part": part, "held_by": upstream,
+                  "members": [{"partner": r, "role": role, "member": mid, "moved": m}
+                              for r in upstream for role, mid, m in flags[r]]}
+        motion.held.append(record)
+        words = "; ".join(f"{role} {mid} ({'moved' if m else 'still'})"
+                          for r in upstream for role, mid, m in flags[r])
+        if len(upstream) != 1 or len(moved_joints) != 1:
+            motion.gap = "unresolved_loop"
+            motion.detail = (f"{part} is held by {upstream or 'nothing upstream'}, and the "
+                             f"deviation reaches it through {moved_joints or 'its own nodes'}: "
+                             + words)
+            return motion
+        partner = upstream[0]
+        joint, f = joints[partner], flags[partner]
+        source = _member_twist(topology, motion, f, partner, edge)
+        if all(m for _, _, m in f):
+            twist_of = dict(source)   # every attachment moved with it: the part moves as one
+        else:
+            if not joint.recognised:
+                motion.gap = "unresolved_loop"
+                motion.detail = (f"{part} meets {partner} at {words}: not a joint the "
+                                 f"reduction knows, and only some of its members moved")
+                return motion
+            frame = joint_frame(topology, joint, frame_of)
+            if frame is None:
+                motion.gap = "no_joint_frame"
+                motion.detail = (f"the joint between {part} and {partner} has no framed "
+                                 f"member to project the motion in")
+                return motion
+            keeps = sorted({k for role, mid, m in f if m for k in joint.keeps[role]},
+                           key=fd.FREEDOM_LABELS.index)
+            record.update(keeps=keeps, origin=list(frame.origin), direction=list(frame.direction))
+            twist_of = {fr: t.held_by(frame, keeps) for fr, t in source.items()}
+        beyond = {n for n in graph.nodes if n not in reach}
+        for n in beyond | nodes:
+            motion.by_node[n] = dict(twist_of)
+    return motion
+
+
+# ---------------------------------------------------------------------------
+# The gradient
+# ---------------------------------------------------------------------------
+
+
+def body_side_node(topology: Topology, body: str, node: Optional[str]) -> Optional[str]:
+    """The node of ``body`` a sweep joint parameter is: the node itself when it is
+    on the body, else the far end of a ``spherical`` fit from it (linkage names
+    a link's own sphere centre; the body carries the ball)."""
+    if node is None:
+        return None
+    try:
+        topology.node(node)
+    except KeyError:
+        return None
+    if body in topology.node_bodies(node):
+        return node
+    for edge in topology.incident(node):
+        if edge.kind == "gap" and edge.interface == "spherical":
+            other = edge.other_end(node)
+            if body in topology.node_bodies(other):
+                return other
+    return None
+
+
+@dataclass(frozen=True)
+class Lever:
+    """One moved joint parameter and the arm its motion was read across."""
+
+    parameter: str
+    node: str
+    kind: str
+    at: Vector             # the joint's point, or its axis, in the as-modelled frame
+    arm: Vector            # from the twist's reference point to the joint point
+    reference: Vector
+
+
+def gradient(sweep: SweepGeometry, measure: str, point: int, topology: Topology, body: str,
+             motion: Motion, freedoms: Sequence[str]) -> Tuple[Dict[str, float], List[Lever]]:
+    """The measure per unit of each freedom, and the levers it was read across."""
+    sums: Dict[str, List[float]] = {f: [] for f in freedoms}
+    levers: List[Lever] = []
+    for param in sweep.on_body(body):
+        node = body_side_node(topology, body, param.node)
+        if node is None or node not in motion.by_node:
+            continue
+        twists = motion.by_node[node]
+        g = sweep.model_sensitivity(measure, param, point)
+        if param.kind == "point":
+            p = sweep.model_point(param)
+            ref = next(iter(twists.values())).ref
+            levers.append(Lever(param.name, node, "point", p, _sub(p, ref), ref))
+            for f in freedoms:
+                sums[f].append(_dot(g, twists[f].at(p)))
+        else:
+            a = sweep.model_direction(param)
+            ref = next(iter(twists.values())).ref
+            levers.append(Lever(param.name, node, "direction", a, (0.0, 0.0, 0.0), ref))
+            for f in freedoms:
+                sums[f].append(_dot(g, twists[f].turn(a)))
+    return {f: math.fsum(v) for f, v in sums.items()}, levers
+
+
+def link_gradient(sweep: SweepGeometry, measure: str, point: int, joint: str,
+                  centre_a: Vector, centre_b: Vector, moved_b: Mapping[str, Twist],
+                  freedoms: Sequence[str]) -> Dict[str, float]:
+    """A link's feature: how far its ``B`` centre moves along the line ``A -> B``
+    per unit of each freedom, times the sweep's ``<joint>.length`` sensitivity.
+    The centres are the link's own (one occurrence); ``A`` is the link's root."""
+    (s_len,) = sweep.sensitivity(measure, sweep.length(joint).labels, point)
+    u = _unit(_sub(centre_b, centre_a))
+    return {f: s_len * _dot(u, moved_b[f].at(centre_b)) for f in freedoms}
+
+
+def ball_gradient(sweep: SweepGeometry, measure: str, point: int, joint: str,
+                  line: Vector, at_b: bool) -> Dict[str, float]:
+    """A ball's centre offset in its race (the sphere frame's base axes), read
+    along the link's line: ``+u`` at the link's ``B`` end, ``-u`` at its ``A``."""
+    (s_len,) = sweep.sensitivity(measure, sweep.length(joint).labels, point)
+    u = _scale(1.0 if at_b else -1.0, _unit(line))
+    return {f: s_len * u[i] for i, f in enumerate(fd.FREEDOMS_BY_CLASS["sphere"])}
+
+
+# ---------------------------------------------------------------------------
+# One edge's results
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class StopResult:
+    """One zone's numbers at one stop."""
+
+    index: int
+    measure_value: float
+    gradient: Dict[str, float]
+    worst_case: float
+    rss_half_range: float
+    worst_deviation: Dict[str, float]
+    translation_part: float
+    tilt_part: float
+    levers: List[Lever] = field(default_factory=list)
+
+    def as_dict(self) -> Dict[str, Any]:
+        def split(names):
+            return {f: v for f, v in self.gradient.items() if f in names}
+        return {
+            "index": self.index, "measure": self.measure_value,
+            "gradient": dict(self.gradient),
+            "translation": split(fd.TRANSLATION_FREEDOMS),
+            "tilt": split(fd.ROTATION_FREEDOMS),
+            "worst_case": self.worst_case, "rss_half_range": self.rss_half_range,
+            "worst_deviation": dict(self.worst_deviation),
+            "translation_part": self.translation_part, "tilt_part": self.tilt_part,
+            "levers": [{"parameter": l.parameter, "node": l.node, "kind": l.kind,
+                        "at": list(l.at), "arm": list(l.arm), "from": list(l.reference)}
+                       for l in self.levers],
+        }
+
+
+@dataclass
+class EdgeResult:
+    """One zone statement of one edge, propagated -- or a gap and its reason."""
+
+    topology_id: str
+    edge: str
+    zone: zr.EdgeZone
+    status: str
+    body: Optional[str] = None
+    frame_source: Optional[str] = None
+    moves: Tuple[str, ...] = ()
+    stops: Dict[str, StopResult] = field(default_factory=dict)
+    reason: Optional[str] = None
+    detail: str = ""
+    notes: Tuple[str, ...] = ()
+    held: List[Dict[str, Any]] = field(default_factory=list)
+    sign: int = 1
+    moving: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if self.status not in RESULT_STATUSES:
+            raise ValueError(f"status {self.status!r}; expected one of {RESULT_STATUSES}")
+        if (self.status == "gap") != (self.reason is not None):
+            raise ValueError("a gap, and only a gap, carries a reason")
+        if self.reason is not None and self.reason not in GAP_REASONS:
+            raise ValueError(f"gap reason {self.reason!r}; expected one of {GAP_REASONS}")
+
+    def as_dict(self) -> Dict[str, Any]:
+        z = self.zone
+        out: Dict[str, Any] = {
+            "topology_id": self.topology_id, "edge": self.edge, "status": self.status,
+            "rule": z.rule, "statement": z.statement.text if z.statement else None,
+            "feature": z.feature, "feature_class": z.feature_class,
+            "frame_source": self.frame_source, "body": self.body,
+            "held_from": z.held_from, "citation": list(z.citation),
+            "confidence": z.confidence, "modifier": z.modifier,
+        }
+        if z.zone is not None:
+            out["zone"] = {"kind": z.zone.kind, "freedoms": list(z.zone.freedoms),
+                           **zr.zone_size(z.zone), "size": z.size, "needed": z.needed}
+        if z.frame is not None:
+            out["frame"] = {"origin": list(z.frame.origin), "direction": list(z.frame.direction),
+                            "first": list(z.frame.first), "second": list(z.frame.second)}
+        if self.status == "derived":
+            out.update(moving_end=self.moving, sign=self.sign, moves=list(self.moves),
+                       stops={k: v.as_dict() for k, v in self.stops.items()})
+        else:
+            out.update(reason=self.reason, detail=self.detail)
+        if self.held:
+            out["held_through"] = self.held
+        out["notes"] = list(z.notes) + list(self.notes)
+        return out
+
+
+def _token_node(token: Optional[str]) -> Optional[str]:
+    return token.split("@", 1)[1] if token and "@" in token else None
+
+
+def _held_node(topology: Topology, edge: Edge, feature_node: str) -> str:
+    return edge.to_node if edge.from_node == feature_node else edge.from_node
+
+
+def _stop_result(zone: fd.Zone, g: Dict[str, float], index: int, value: float,
+                 levers: List[Lever]) -> StopResult:
+    x = zone.worst_deviation(g)
+    trans = math.fsum(g.get(f, 0.0) * v for f, v in x.items() if f in fd.TRANSLATION_FREEDOMS)
+    tilt = math.fsum(g.get(f, 0.0) * v for f, v in x.items() if f in fd.ROTATION_FREEDOMS)
+    zg = {f: g.get(f, 0.0) for f in zone.freedoms}
+    return StopResult(index=index, measure_value=value, gradient=dict(g),
+                      worst_case=zone.worst_case(zg), rss_half_range=zone.rss_half_range(zg),
+                      worst_deviation=x, translation_part=trans, tilt_part=tilt, levers=levers)
+
+
+def _first_order_notes(results: Iterable[StopResult]) -> Tuple[str, ...]:
+    worst = 0.0
+    for r in results:
+        worst = max([worst] + [abs(v) for f, v in r.worst_deviation.items()
+                               if f in fd.ROTATION_FREEDOMS])
+    if worst > FIRST_ORDER_TILT:
+        return (f"the zone's worst tilt is {worst:.3g} rad, past first order "
+                f"({FIRST_ORDER_TILT} rad): the carry matrices claim nothing there",)
+    return ()
+
+
+@dataclass
+class Context:
+    """What :func:`edge_results` reads: the models, the frames, the sweep, the roots and the stops."""
+
+    model: zr.Model
+    records: Mapping[str, Mapping[str, Any]]
+    sweep: SweepGeometry
+    measure: str
+    stops: Mapping[str, int]
+    roots: Mapping[str, str]
+    study_topology: Optional[str] = None
+
+    def frame_of(self, topology: Topology):
+        def frame_of(node_id: str) -> Optional[fd.Frame]:
+            for part in topology.node(node_id).parts:
+                record = self.records.get(self.model.token(topology.id, part, node_id))
+                frame = zr._frame(record)
+                if frame is not None:
+                    return frame
+            return None
+        return frame_of
+
+
+def link_joint(sweep: SweepGeometry, topology: Topology, body: str) -> Optional[Tuple[str, str, str]]:
+    """``(joint, A node, B node)`` of the sweep's distance joint a link body is."""
+    for param in sweep.joints.values():
+        if param.kind == "point" and param.attribute == "point_a" and param.node:
+            try:
+                if body in topology.node_bodies(param.node):
+                    b = sweep.joints.get(f"{param.joint}.point_b")
+                    if b is not None and b.node:
+                        return param.joint, param.node, b.node
+            except KeyError:
+                continue
+    return None
+
+
+def edge_results(ctx: Context, topology_id: str, edge_id: str) -> List[EdgeResult]:
+    """Every zone statement of the edge, propagated; a gap with its reason where not."""
+    topology = ctx.model.topologies[topology_id]
+    edge = topology.edge(edge_id)
+    out: List[EdgeResult] = []
+    for z in zr.edge_zones(ctx.model, topology_id, edge_id, ctx.records):
+        if z.status == "no_zone":
+            continue
+        base = dict(topology_id=topology_id, edge=edge_id, zone=z)
+        record = ctx.records.get(z.feature or "") or {}
+        source = record.get("source")
+        if z.status == "gap":
+            out.append(EdgeResult(**base, status="gap", reason=z.reason, detail=z.detail,
+                                  frame_source=source))
+            continue
+        out.append(_propagate_zone(ctx, topology, edge, z, record, source))
+    return out
+
+
+def _gap(z: zr.EdgeZone, topology: Topology, edge: Edge, reason: str, detail: str,
+         body: Optional[str], source: Optional[str], **more) -> EdgeResult:
+    return EdgeResult(topology_id=z.topology_id, edge=edge.id, zone=z, status="gap",
+                      reason=reason, detail=detail, body=body, frame_source=source, **more)
+
+
+def graph_model(ctx: Context, topology: Topology, edge: Edge) -> Tuple[Topology, Edge]:
+    """The model an edge is propagated in: the study's own, where it carries the
+    same edge between the same nodes (an axial stack borrows the edge from the
+    model the study's ids come from), else the edge's own."""
+    study = ctx.model.topologies.get(ctx.study_topology or "")
+    if study is None or study.id == topology.id:
+        return topology, edge
+    try:
+        twin = study.edge(edge.id)
+    except KeyError:
+        return topology, edge
+    if (twin.from_node, twin.to_node) != (edge.from_node, edge.to_node):
+        return topology, edge
+    return study, twin
+
+
+def _held_result(topology_id: str, edge: Edge, z: zr.EdgeZone, ctx: Context,
+                 source: Optional[str], body: Optional[str]) -> EdgeResult:
+    stops = {stop: StopResult(index=index, measure_value=ctx.sweep.measure_values[ctx.measure][index],
+                              gradient={}, worst_case=0.0, rss_half_range=0.0,
+                              worst_deviation={f: 0.0 for f in z.zone.freedoms},
+                              translation_part=0.0, tilt_part=0.0)
+             for stop, index in ctx.stops.items()}
+    return EdgeResult(topology_id=topology_id, edge=edge.id, zone=z, status="derived",
+                      body=body, frame_source=source, stops=stops,
+                      notes=("the fit holds every freedom it bounds: whatever it reaches, it "
+                             "moves nothing",))
+
+
+def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone,
+                    record: Mapping[str, Any], source: Optional[str]) -> EdgeResult:
+    own_id = topology.id
+    topology, edge = graph_model(ctx, topology, edge)
+    feature_node = _token_node(z.feature)
+    part = z.feature.split(":", 1)[1].split("@", 1)[0] if z.feature else None
+    body = topology.edge_body(edge)
+    if z.zone.kind == "none":
+        return _held_result(own_id, edge, z, ctx, source, body)
+    if edge.kind == "gap" and edge.interface == "spherical":
+        return _ball(ctx, topology, edge, z, source)
+    if body is None and part is not None:
+        found = topology.body_of(part) if part in {p.id for p in topology.parts} else None
+        body = found.id if found is not None else None
+    if body is None:
+        return _gap(z, topology, edge, "no_body", "the feature's part moves with no body",
+                    None, source)
+    kind = topology.body(body).kind
+    if kind == "link":
+        return _link(ctx, topology, edge, z, body, feature_node, source)
+    if body not in ctx.sweep.bodies:
+        return _gap(z, topology, edge, "no_body",
+                    f"body {body!r} is not one the sweep poses ({', '.join(ctx.sweep.bodies)})",
+                    body, source)
+    which = (record.get("occurrence") or {}).get("which")
+    if which not in SWEPT_OCCURRENCES:
+        occurrence = record.get("occurrence") or {}
+        return _gap(z, topology, edge, "other_occurrence",
+                    f"the frame is {occurrence.get('instance_name')!r}'s, and the sweep poses "
+                    f"{occurrence.get('declared_absent') or 'another occurrence'}", body, source)
+    graph = body_graph(topology, body)
+    root = ctx.roots.get(body)
+    if root is None or root not in graph.nodes:
+        return _gap(z, topology, edge, "no_body", f"body {body!r} has no root in {topology.id}",
+                    body, source)
+    twists = freedom_twists(z.feature_class, z.frame) if z.feature_class in fd.FREEDOMS_BY_CLASS \
+        else None
+    if twists is None:
+        return _gap(z, topology, edge, "no_body", f"no freedoms for a {z.feature_class}",
+                    body, source)
+    twists = {f: t for f, t in twists.items() if f in z.zone.freedoms}
+    motion = propagate(topology, graph, root, edge, feature_node,
+                       _held_node(topology, edge, feature_node), twists,
+                       ctx.frame_of(topology))
+    if motion.gap:
+        return _gap(z, topology, edge, motion.gap, motion.detail, body, source, held=motion.held)
+    stops: Dict[str, StopResult] = {}
+    moves: Tuple[str, ...] = ()
+    for stop, index in ctx.stops.items():
+        g, levers = gradient(ctx.sweep, ctx.measure, index, topology, body, motion,
+                             list(twists))
+        moves = tuple(l.parameter for l in levers)
+        stops[stop] = _stop_result(z.zone, g, index, ctx.sweep.measure_values[ctx.measure][index],
+                                   levers)
+    notes = _first_order_notes(stops.values())
+    if topology.id != own_id:
+        notes += (f"propagated in {topology.id}'s graph, which carries the same edge "
+                  f"between the same features",)
+    if not moves:
+        notes += ("the feature locates no joint on its body: it moves nothing the sweep "
+                  "differentiates by",)
+    if motion.sign < 0:
+        notes += (f"the root ({ctx.roots[body]}) is on the bounded feature's side: "
+                  f"{motion.moving} moves by the inverse",)
+    return EdgeResult(topology_id=own_id, edge=edge.id, zone=z, status="derived",
+                      body=body, frame_source=source, moves=moves, stops=stops,
+                      notes=notes, held=motion.held, sign=motion.sign, moving=motion.moving)
+
+
+def _centre_record(ctx: Context, topology: Topology, node: str) -> Optional[Mapping[str, Any]]:
+    for part in topology.node(node).parts:
+        record = ctx.records.get(ctx.model.token(topology.id, part, node))
+        if record and record.get("origin") is not None:
+            return record
+    return None
+
+
+def _same_occurrence(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
+    """Two records of one link occurrence: one's instance path is a prefix of the
+    other's, or they share every element but the last (sibling parts of one assembly)."""
+    pa = tuple((a.get("occurrence") or {}).get("instance_path") or ())
+    pb = tuple((b.get("occurrence") or {}).get("instance_path") or ())
+    if not pa or not pb:
+        return False
+    n = min(len(pa), len(pb))
+    return pa[:n] == pb[:n] or pa[:-1] == pb[:-1]
+
+
+def _link(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone, body: str,
+          feature_node: str, source: Optional[str]) -> EdgeResult:
+    found = link_joint(ctx.sweep, topology, body)
+    if found is None:
+        return _gap(z, topology, edge, "no_body", f"no distance joint of the sweep is link {body!r}",
+                    body, source)
+    joint, a_node, b_node = found
+    rec_a, rec_b = _centre_record(ctx, topology, a_node), _centre_record(ctx, topology, b_node)
+    feature_record = ctx.records.get(z.feature or "") or {}
+    for name, rec in (("A", rec_a), ("B", rec_b)):
+        if rec is None or not _same_occurrence(rec, feature_record):
+            return _gap(z, topology, edge, "no_link_end",
+                        f"the link's {name} centre has no frame on the feature's occurrence",
+                        body, source)
+    graph = body_graph(topology, body)
+    twists = {f: t for f, t in freedom_twists(z.feature_class, z.frame).items()
+              if f in z.zone.freedoms}
+    motion = propagate(topology, graph, a_node, edge, feature_node,
+                       _held_node(topology, edge, feature_node), twists, ctx.frame_of(topology))
+    if motion.gap:
+        return _gap(z, topology, edge, motion.gap, motion.detail, body, source, held=motion.held)
+    centre_a, centre_b = _v(rec_a["origin"]), _v(rec_b["origin"])
+    stops: Dict[str, StopResult] = {}
+    moved_b = motion.by_node.get(b_node)
+    for stop, index in ctx.stops.items():
+        if moved_b is None:
+            g = {f: 0.0 for f in twists}
+            levers: List[Lever] = []
+        else:
+            g = link_gradient(ctx.sweep, ctx.measure, index, joint, centre_a, centre_b,
+                              moved_b, list(twists))
+            ref = next(iter(moved_b.values())).ref
+            levers = [Lever(f"{joint}.length", b_node, "length", centre_b,
+                            _sub(centre_b, ref), ref)]
+        stops[stop] = _stop_result(z.zone, g, index, ctx.sweep.measure_values[ctx.measure][index],
+                                   levers)
+    notes = ("a link is its length: only the motion of its B centre along the line "
+             "between its centres counts, through the sweep's length sensitivity",)
+    if moved_b is None:
+        notes += ("the feature moves neither of the link's centres",)
+    return EdgeResult(topology_id=z.topology_id, edge=edge.id, zone=z, status="derived",
+                      body=body, frame_source=source,
+                      moves=(f"{joint}.length",) if moved_b is not None else (),
+                      stops=stops, notes=notes + _first_order_notes(stops.values()),
+                      sign=motion.sign, moving=motion.moving)
+
+
+def _ball(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone,
+          source: Optional[str]) -> EdgeResult:
+    ball = _token_node(z.feature)
+    centre = edge.other_end(ball)
+    link_bodies = [b for b in topology.node_bodies(centre) if topology.body(b).kind == "link"]
+    found = link_joint(ctx.sweep, topology, link_bodies[0]) if link_bodies else None
+    if found is None:
+        return _gap(z, topology, edge, "no_body", "the ball's race is on no link the sweep poses",
+                    None, source)
+    joint, a_node, b_node = found
+    a, b = ctx.sweep.joints[f"{joint}.point_a"], ctx.sweep.joints[f"{joint}.point_b"]
+    line = _sub(ctx.sweep.model_point(b), ctx.sweep.model_point(a))
+    stops = {}
+    for stop, index in ctx.stops.items():
+        g = ball_gradient(ctx.sweep, ctx.measure, index, joint, line, centre == b_node)
+        stops[stop] = _stop_result(z.zone, g, index, ctx.sweep.measure_values[ctx.measure][index],
+                                   [])
+    return EdgeResult(topology_id=z.topology_id, edge=edge.id, zone=z, status="derived",
+                      body=link_bodies[0], frame_source=source, moves=(f"{joint}.length",),
+                      stops=stops, notes=("a ball's play enters as its centre's offset along "
+                                          "the link's line, through the length sensitivity",))
+
+
+# ---------------------------------------------------------------------------
+# Choosing the frame records
+# ---------------------------------------------------------------------------
+
+
+def choose_records(projection: Mapping[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """One frames record per token: the occurrence the sweep poses where the
+    projection names it (:data:`SWEPT_OCCURRENCES`), else the first."""
+    out: Dict[str, Dict[str, Any]] = {}
+    for record in projection.get("frames", []):
+        token = record["token"]
+        swept = (record.get("occurrence") or {}).get("which") in SWEPT_OCCURRENCES
+        if token not in out or (swept and (out[token].get("occurrence") or {}).get("which")
+                                not in SWEPT_OCCURRENCES):
+            out[token] = record
+    return out
