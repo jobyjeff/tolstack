@@ -340,10 +340,6 @@
     return VA.STANDING_CONFIDENCES.indexOf(newest.confidence) !== -1 ? open : null;
   };
 
-  // A binding an agent's proposal holds, nobody having checked it: the
-  // feature's `standing` event, as it reaches an end or a record's bindings.
-  VA.isUncheckedBinding = function (b) { return !!b && b.verdict === "proposed"; };
-
   // feature_identity._fold_features, over the records the per-subject fold
   // made: `v0Rows` (edge-end records), `v1Rows` (feature records), `rt` the
   // read-through, `pos` {event id: log position}, `byId` {event id: event}.
