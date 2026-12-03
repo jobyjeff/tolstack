@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_dof.py",
+  "expect_red": "test_the_lugs_two_zones_at_once_are_the_strategy_sessions_hand_value",
+  "mutations": [
+    {
+      "contract": "The lug's two zones at once print the strategy session's hand value, 0.425025 at -7.",
+      "issue": "docs/issues/ISSUE_20261201_feature_zones_leave_three_rules_to_the_next_link.md",
+      "note": "Swaps the two diameters intersect() pairs, so the lug reads as a 0.1 tube under a 0.2 orientation and its hand value moves.",
+      "file": "tolerance_stack/feature_dof.py",
+      "find": "    return AxisTubeAndOrientation(a.diameter, b.diameter, a.length)",
+      "replace": "    return AxisTubeAndOrientation(b.diameter, a.diameter, a.length)"
+    }
+  ]
+}

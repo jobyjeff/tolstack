@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_frames.py",
+  "expect_red": "test_a_footprint_says_whether_the_face_reaches_its_rectangles_corners",
+  "mutations": [
+    {
+      "contract": "A face's rectangle is a footprint only where the face reaches its four corners.",
+      "issue": "docs/issues/ISSUE_20261201_feature_zones_leave_three_rules_to_the_next_link.md",
+      "note": "Reads every rectangle as reached, the bounding box the rule retired.",
+      "file": "tolerance_stack/feature_geometry.py",
+      "find": "        \"corners_reached\": corner_miss <= tol[\"corner_fraction\"] * math.hypot(h1, h2),",
+      "replace": "        \"corners_reached\": True,"
+    }
+  ]
+}
