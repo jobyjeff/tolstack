@@ -15792,10 +15792,16 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
     const baseLayer = baseLight && baseLight.layers.find((l) => l.role === "select" && l.tier === "own");
     const baseLooks = await sceneLooks();
     const baseParts = (view.bodies || []).find((b) => b.id === "base").parts;
+    // A part with no installed mesh has nothing to overlay (since 2026-12-02
+    // the base's NAS1153E14D screw and 214936-002 countersunk bushing, which no
+    // extraction run has tessellated): the overlays are counted against the
+    // parts the scene can draw, as `meshless` counts the poses above.
+    const baseDrawn = baseParts.filter((p) => !meshless(p));
     const basePartners = ghostedPartners(baseParts);
     const baseLookWrong = await looksOffRule(baseLooks, baseParts, basePartners);
     console.log(`      [${label}] base selected: tree on ${uniq(baseSel.treeOn).length} rows, on-touching ` +
-      `${JSON.stringify(uniq(baseSel.treeOnTouching))}; containers ${JSON.stringify(baseSel.containersSelected)}; pane ` +
+      `${JSON.stringify(uniq(baseSel.treeOnTouching))}; containers ${JSON.stringify(baseSel.containersSelected)}; ` +
+      `${baseDrawn.length} of ${baseParts.length} parts drawn; pane ` +
       `${JSON.stringify(baseLight && baseLight.layers)}; opaque ${baseLooks.filter((r) => r.opacity >= 1).length}; ` +
       `ghosted partners ${JSON.stringify(basePartners)}; parts off their look ${JSON.stringify(baseLookWrong)}`);
     push("[real] a body selected lights every part it holds and the joints inside it, the joints to other bodies " +
@@ -15804,7 +15810,7 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
       baseParts.every((p) => baseSel.treeOn.indexOf(p) !== -1) && baseSel.treeOn.indexOf("base") !== -1 &&
       baseSel.treeOn.indexOf(HUB + "@" + BASE_FACE) !== -1 && baseSel.treeOn.indexOf(MOUNT + "@" + BASE_FACE) !== -1 &&
       baseSel.containersSelected.indexOf("base") !== -1 && baseParts.every((p) => baseSel.containersSelected.indexOf(p) !== -1) &&
-      !!baseLayer && baseLayer.partOverlays >= baseParts.length && baseLooks.every((r) => r.opacity < 1) &&
+      !!baseLayer && baseLayer.partOverlays >= baseDrawn.length && baseLooks.every((r) => r.opacity < 1) &&
       !!boundTokens && lookOf(baseLooks, hubSha).look === "ghost" && !!lookOf(baseLooks, linkSha).look &&
       baseLookWrong.length === 0);
 
@@ -15871,7 +15877,7 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
       !!fieldPoint && fieldPoint.onScreen && Array.isArray(fieldTargets) &&
       fieldTargets.some((e) => /^mouseup:rect\.map__districthit/.test(e)) && fieldTargets.some((e) => /^click:rect\.map__districthit/.test(e)) &&
       baseParts.every((p) => fieldSel.treeOn.indexOf(p) !== -1) && fieldSel.treeOn.indexOf("base") !== -1 &&
-      fieldSel.containersSelected.indexOf("base") !== -1 && !!fieldLayer && fieldLayer.partOverlays >= baseParts.length);
+      fieldSel.containersSelected.indexOf("base") !== -1 && !!fieldLayer && fieldLayer.partOverlays >= baseDrawn.length);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(600);
 
