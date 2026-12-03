@@ -38,6 +38,37 @@ not on the sheet, record a gap. Nothing is entered from this file alone.
 | 6 | Race ball centre: "without numbers we should assume zero eccentricity" | the seven rows of ruling 6 | Option (b): zero-width identities, ruling recorded. |
 | 7 | Flanged bushing wall: "model as zero" | `pitch_link_flanged_bushing_wall`, `tan_link_flanged_bushing_wall` | Zero band by ruling. |
 
+## Decided by the strategy session's burndown, 2026-12-02 (each reversible, each named in your lesson)
+
+- **The mount end's other cheek.** `ISSUE_20261130_the_mount_end_bushing_stack_leaves_three_questions.md`,
+  question 1, option A: the NAS1153E14D screw runs through three bores, not
+  two: the sealed bushing 214723-002, the race, and the 214936-002
+  countersunk bushing in the mount's other cheek (mesh
+  `asm217755_214936_002`). Author the 214936-002 in the mount's other bore and
+  the race's other face against it, the way the plate ends' bolt stacks were
+  authored. Skip the nut, the cotter pin and the grip length. Question 2 of
+  that issue: the mount is not split (option A). Question 3: Jeff re-bound
+  0112 on 2026-12-02; 0106 is his to re-pick and is on his list, so leave
+  `tan_link_mount_bore` as it is.
+- **Pitch arm questions 2 and 4**
+  (`ISSUE_20261201_the_pitch_arm_stack_leaves_five_questions_for_jeff.md`),
+  taken on their recommendations: the stop's blade pitch is read with the
+  shoulder gap open, the CAD pose the sweep was solved on; the tabs' flex onto
+  the race is never a stack term. Record each on its node's note with the
+  date. Question 5 needs no linkage column: the two-support handoff carries
+  the arm's turn on the blade root through the feature layer.
+- **`ISSUE_20261201_v2s_standard_part_rows_wait_on_rulings_the_sheets_cannot_give.md`**:
+  the ball-centre and bushing-wall classes are rulings 6 and 7 above. Cite
+  `pitch_link_lower_inner_race_width` from MS14101-3's W, as the plate-end
+  race of the same part number already does. The bolt-straightness rows and
+  the two pitch-arm rows (`pitch_arm_link_bore_to_countersink`,
+  `pitch_arm_datum_a_to_tab_slot`) stay open: no study row reads them.
+
+**When you finish, set `status: resolved` with a one-line `resolution:`** on
+the tipping-band issue and the NAS8703 issue's remainder, and add a dated
+line to the mount-end, pitch-arm and standard-part issues saying what landed
+and what is still open in each.
+
 A ruled value is its own confidence word if the SOP has none for it: check
 `docs/SOP_TOLERANCE_STACK.md` first, and if a ruling needs a new word, add it
 as the constant, the generated vocabulary and the SOP row in this change. It
