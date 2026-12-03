@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_stop_faces_shift_moves_the_driver_by_the_shift_at_its_own_stop",
+  "mutations": [
+    {
+      "contract": "A stop face's shift closes the contact's centre and moves the driver by it.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Zeroes the closure, so a stop face's shift reaches the stop only through its rim.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "        closure[f] = _dot(rel.d, d)",
+      "replace": "        closure[f] = 0.0 * _dot(rel.d, d)"
+    }
+  ]
+}

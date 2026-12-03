@@ -6644,6 +6644,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       `t.standing[0]` as `target`). It throws "only a binding can be taken
       back" and writes nothing. For any new reader of `record.bindings`, run
       `git grep -n "\.bindings\|standing\[0\]" -- apps/annotate`.
+- [ ] **A `[real]` row test that `continue`s past a gap.** New 2026-12-03
+      (`each_stop_is_a_contact_between_two_faces`).
+      `test_real_each_stop_row_moves_…` accepts any `GAP_REASONS` word for its
+      six rows. With `_contact_stop_result` forced to raise, all six became
+      `contact_no_closed_form` and the test stayed green. For a new `[real]`
+      loop over named rows, grep it for `continue` / `if … "gap"`, and mutate
+      the computation on a `git archive HEAD` copy. Run it through
+      `data/scratch/stop1203/run_real.py <copy> <scratch data root> <-k>`
+      (`ISSUE_20261203_the_stop_contact_rows_real_test_passes_…`).
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since

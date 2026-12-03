@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_stop_row_that_slides_the_plate_past_first_order_says_so",
+  "mutations": [
+    {
+      "contract": "A stop row that slides the plate along its driver past the measured threshold says it is past first order.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Raises the driver threshold past any row, so a far-sliding stop reads as first order.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "FIRST_ORDER_DRIVER = 0.5",
+      "replace": "FIRST_ORDER_DRIVER = 5.0"
+    }
+  ]
+}

@@ -29,6 +29,17 @@ axis -- the assembly frame -- and the blade's the blade root's bearing bore; the
 pitch plate's (its spindle bore, the actuator's plate end) is immaterial, which
 the same residuals show.
 
+The stops
+---------
+
+Each stop's contact -- a face of the base against a face of the plate -- is read
+off the study's axial stacks (``tolerance_stack.body_propagation.stop_contacts``)
+and written into the projection under ``contacts``, with the sweep's driver and
+slide under ``drive``. A row whose deviation reaches a contact carries, per stop,
+a ``contact`` block: the closure and relative tilt per freedom, the driver's
+sensitivity, how far the plate slides, and the rim point where the faces meet
+first.
+
 Usage -- from the MAIN checkout, where ``data/`` is::
 
     venv-win/Scripts/python.exe scripts/build_feature_sensitivities.py
@@ -157,8 +168,12 @@ def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_D
     targets = {s["id"]: float(s["target"]) for s in study["stops"]}
     stops = bp.stop_points(sweep, study["measure"], targets)
     roots = dict(BODY_ROOTS if roots is None else roots)
+    drive = bp.drive_of(sweep)
+    contacts, contact_gaps = (bp.stop_contacts(model, study_file, records, drive)
+                              if drive is not None else ({}, {}))
     ctx = bp.Context(model=model, records=records, sweep=sweep, measure=study["measure"],
-                     stops=stops, roots=roots, study_topology=study["topology"])
+                     stops=stops, roots=roots, study_topology=study["topology"],
+                     drive=drive, contacts=contacts, contact_gaps=contact_gaps)
     cut, cut_absent = first_cut(Path(first_cut_path) if first_cut_path
                                 else data_root / FIRST_CUT, study_id)
 
@@ -191,6 +206,11 @@ def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_D
                          "measure": sweep.measure_values[study["measure"]][index]}
                   for stop, index in stops.items()},
         "roots": roots,
+        "drive": ({"driver": drive.joint, "value": drive.value_label, "base": drive.base,
+                   "plate": drive.plate, "slide": drive.slide} if drive is not None else None),
+        "contacts": {stop: (contacts[stop].as_dict() if stop in contacts
+                            else {"reason": contact_gaps.get(stop, "no driver in the sweep")})
+                     for stop in stops},
         "body_maps": {body: {"rotation": [list(r) for r in m.rotation],
                              "translation": list(m.translation), "residual": m.residual,
                              "checked": list(m.checked)}

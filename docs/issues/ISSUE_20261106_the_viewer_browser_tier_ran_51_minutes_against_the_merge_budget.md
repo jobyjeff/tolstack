@@ -691,3 +691,13 @@ outside `docs/` is byte-identical to `32779ece`, where review round 2 of
 `the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows`
 measured 52/52 in 3222 s. No new over-budget issue was filed from this
 contended reading.
+
+## Measurement 2026-12-03 (review each_stop_is_a_contact_between_two_faces)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_stop1203`,
+tree `6ab10364`: 51/52 suites, 990 checks, **3242 s** against the 1800 s
+budget. The runner recorded its own ledger row (2026-12-03T22:21:29Z). That is
+the same order as `32779ece`'s 3222 s, so the tier is flat and over budget. Top
+suites: the annotate pane's browser check 399 s, the right-click menus 369 s,
+the model drawn alone 223 s, a feature's form 191 s. The one red is
+`ISSUE_20261203_the_right_click_menus_tree_accept_check_is_red_on_the_live_log_the_premise_keeps_a_high_proposal.md`.

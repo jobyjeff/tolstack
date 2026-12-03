@@ -1992,9 +1992,28 @@ freedom that the deviation moves apart, saying which parts hold what. A
 dimension to a feature that is how its own part is held -- the pitch arm's
 clocking holes, its pattern on the blade root -- leaves the feature where its
 holders put it and moves the part by the inverse, in the freedoms that member
-keeps. An axial stack's edge borrowed from v1
+keeps, and every part that part holds -- wholly, or through one member of
+several, as the upper piston head seats on the lower and is located on the
+body -- moves by its own holding. An axial stack's edge borrowed from v1
 is propagated in v2's graph where v2 carries the same edge between the same
-features.
+features; where neither model's graph reaches the feature from its body's root
+(v1 draws the piston body with no interface to the plate), the row says so.
+
+**Each stop is a contact between two faces** (2026-12-03, scope row S9). At a
+stop the plate is held along its slide by the contact, not by the driver: a
+face of the base and a face of the plate, read off the study (the last chain of
+the stop's axial stack that meets the two bodies: the gap it closes, or the
+node where it crosses from one to the other). A deviation that moves either
+face, or the slide, closes the ring's centre along the plate's approach by its
+shift, and tilts one face against the other; the faces then meet first at the
+outer rim of the two rings' overlap, on the side the tilt raises, so the plate
+moves by the closure less the radius times the relative tilt, and the measure
+by the driver's sensitivity times that. The slide re-poses the plate: a tilt
+the two faces share through it (the mount tilting the rings and the stop face
+together) closes the ring by its shift alone. The worst case over the zone is
+a closed form (`feature_dof.contact_worst_case`), pinned against a brute force
+over the ring; on a face no larger than the ring it meets, a slab's shift
+reaches further than its tilt, so the stop rows read the first cut's numbers.
 
 **The roots are a decision, and the sweep says where it matters.** Moving every
 joint of one body by one rigid motion changes the measure by nothing --
@@ -2009,7 +2028,7 @@ only the motion along the line between the centres counts, through the sweep's
 `<joint>.length` sensitivity. A ball's radial play enters the same way, as the
 ball's offset along that line.
 
-A propagation gap's reason is one of `no_body | other_occurrence | unresolved_loop | no_joint_frame | no_link_end | held_by_the_feature | second_pilot | faces_disagree | unframed_support`;
+A propagation gap's reason is one of `no_body | other_occurrence | unresolved_loop | no_joint_frame | no_link_end | held_by_the_feature | second_pilot | faces_disagree | unframed_support | unreached | unframed_contact | contact_no_closed_form`;
 a zone's own gap keeps its word from the table above.
 
 Past the zone, the arithmetic claims first order and nothing more. What breaks
@@ -2021,7 +2040,7 @@ rows (the constant's comment says what it was measured on).
 
 A derived row's qualifier is one of `held | locates_no_joint | past_first_order | first_order`:
 a fit that allows nothing, a feature that moves no joint the sweep
-differentiates by (a stop face's contribution is its stop's), a number past
+differentiates by, nor either face of a stop or the slide it is held along, a number past
 first order, or one the composed study may fold. The projection's summary
 counts the derived edges by it.
 

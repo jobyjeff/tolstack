@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_dof.py",
+  "expect_red": "test_a_contacts_closed_form_is_its_brute_force_over_the_ring",
+  "mutations": [
+    {
+      "contract": "A stop's worst case under a contact is its brute force over the ring and the zone: the rim's reach counts in full.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Halves the contact's rim term, so a tilted contact reads short of what the ring gives.",
+      "file": "tolerance_stack/feature_dof.py",
+      "find": "    return math.fsum(g.get(f, 0.0) * v for f, v in x.items()) + reach * _norm(_tilt_of(tilt, x))",
+      "replace": "    return math.fsum(g.get(f, 0.0) * v for f, v in x.items()) + 0.5 * reach * _norm(_tilt_of(tilt, x))"
+    }
+  ]
+}

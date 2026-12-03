@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_dof.py",
+  "expect_red": "test_a_contact_refuses_an_uneven_rim_and_a_zone_it_has_no_form_for",
+  "mutations": [
+    {
+      "contract": "A round rim tilted unevenly across the contact's normal has no closed form and is refused, never approximated.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Widens the roundness tolerance past any tilt, so an uneven rim passes as round.",
+      "file": "tolerance_stack/feature_dof.py",
+      "find": "CONTACT_ROUND_TOLERANCE = 1e-9",
+      "replace": "CONTACT_ROUND_TOLERANCE = 1e9"
+    }
+  ]
+}
