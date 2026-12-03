@@ -1635,6 +1635,16 @@ def drawings_read_uncited(edges: Sequence[Dict[str, Any]]) -> List[Dict[str, Any
     return sorted(rows.values(), key=lambda r: (-r["waiting"], r["drawing"]))
 
 
+def node_size(node: Node) -> Optional[Dict[str, Any]]:
+    """``node.size`` as JSON, its ``library`` row inside as the document wrote it."""
+    if node.size is None:
+        return None
+    row = as_plain(node.size)
+    if node.size_library is not None:
+        row["library"] = dict(node.size_library)
+    return row
+
+
 def project_node(topology: Topology, node: Node, branch_nodes: Sequence[str]
                  ) -> Dict[str, Any]:
     return {
@@ -1650,6 +1660,17 @@ def project_node(topology: Topology, node: Node, branch_nodes: Sequence[str]
         "note": node.note,
         "source_ref": as_plain(node.source_ref),
         "confidence": node.source_ref.confidence if node.source_ref else None,
+        # The feature's own size (docs/DAG_TOPOLOGY.md, "A node's own size"):
+        # the dimension with its spec-library row inside, and the reason when
+        # none is cited. `null` on a node that says neither.
+        "size": node_size(node),
+        "size_gap": node.size_gap,
+        # Where this size's crop is in `crops.json`'s `by_topology_node`
+        # (`scripts/build_viewer_crops.py`), `null` when its citation could
+        # never be cropped.
+        "size_crop_key": ({"topology": topology.id, "node": node.id}
+                          if node.size is not None and _croppable(node.size.source_ref)
+                          else None),
         "degree": len(topology.incident(node.id)),
         "branch": node.id in branch_nodes,
     }

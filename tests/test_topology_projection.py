@@ -1544,3 +1544,37 @@ def test_the_gap_list_names_an_unstated_contact_and_an_unfolded_form():
     topology.edges[1].interface = "clearance"
     assert all(r["kind"] != "contact_kind_not_stated"
                for r in B.topology_gaps(topology, [], {"entries": []}))
+
+
+def test_a_node_row_carries_its_size_and_its_gap():
+    """``size`` (its spec-library row inside) and ``size_gap`` reach the node
+    row, and a node that says neither projects both as ``null``."""
+    from tolerance_stack.topology import Node, Part, Topology
+
+    base = {"id": "bore", "name": "bore", "parts": ["a"], "kind": "datum_feature"}
+    size = {"id": "bore_d", "name": "diameter", "nominal": 5.0, "min": 4.9, "max": 5.1,
+            "library": {"subject": "S", "field": "bore_B"}}
+    nodes = [Node.from_dict({**base, "size": size}),
+             Node.from_dict({**base, "id": "gap", "size_gap": "no sheet"}),
+             Node.from_dict({**base, "id": "bare"})]
+    topology = Topology(id="t", title="t", units="mm",
+                        parts=[Part(id="a", name="a")], nodes=nodes, edges=[])
+    rows = {n.id: B.project_node(topology, n, []) for n in nodes}
+    assert rows["bore"]["size"]["library"] == {"subject": "S", "field": "bore_B"}
+    assert (rows["bore"]["size"]["min"], rows["bore"]["size"]["max"]) == (4.9, 5.1)
+    assert rows["bore"]["size_gap"] is None and rows["bore"]["size_crop_key"] is None
+    assert rows["gap"]["size"] is None and rows["gap"]["size_gap"] == "no sheet"
+    assert rows["bare"]["size"] is None and rows["bare"]["size_gap"] is None
+
+
+def test_v2_projection_carries_every_size_and_gap_the_loader_reads(projection):
+    row = projected(projection, "vpa_end_stop_v2")
+    v2 = load_topology(TOPOLOGIES_DIR / "topology_vpa_end_stop_v2.json")
+    sized = {n["id"] for n in row["nodes"] if n["size"]}
+    assert sized == {n.id for n in v2.nodes if n.size is not None}
+    assert len(sized) == 29
+    assert sum(1 for n in row["nodes"] if n["size_gap"]) == 3
+    assert sum(1 for n in row["nodes"] if n["size"] and n["size"].get("library")) == 16
+    keyed = [n for n in row["nodes"] if n["size_crop_key"]]
+    assert all(n["size_crop_key"] == {"topology": "vpa_end_stop_v2", "node": n["id"]}
+               for n in keyed)
