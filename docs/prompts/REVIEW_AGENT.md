@@ -43,7 +43,9 @@ ones that pass. "Not mentioned" is not "checked".
 
 For **every** element value, verify:
 
-- a `source_ref` exists, with `confidence` ∈ `traced | inferred | untraced`;
+- a `source_ref` exists, with `confidence` ∈ `traced | inferred | ruled | untraced`
+  (`ruled` since 2026-12-02: `kind: "assumed"`, `document` = Jeff's forge note,
+  his words quoted verbatim in `note` -- open the note and check the quote);
 - the `document` named actually **exists** — a file in `data/inbox/specs/`, a
   drawing in a drawing-checker run, or the source workbook. Open it. A citation
   to a document that is not there is worse than no citation, because it reads as
@@ -737,6 +739,14 @@ deliberately absent here). Recipe and the resolution-ceiling trick are in
 
 Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
 
+- [ ] **A new word in `tolerance_stack/stack.py`'s `CONFIDENCES` reaches every
+      stream that imports it, not only the one the handoff meant.** `ruled`
+      (2026-12-02) was meant for topology edges and stacks. It also entered the
+      spec library (`spec_library.CONFIDENCES = STACK_CONFIDENCES`, whose comment
+      still said "needs no fourth word"), and no rule ties it to `kind: "assumed"`
+      (`ISSUE_20261202_the_ruled_confidence_word_is_paired_with_nothing_...`).
+      Run `git grep -n "CONFIDENCES" -- tolerance_stack scripts tests` and ask each
+      hit whether the word means anything there.
 - [ ] **A boot `await` dropped so the page stops waiting also drops the order
       later reads relied on.** When a diff turns `await x.init()` into a
       fire-and-forget beside `loadAll()`, grep every reader of the state that
