@@ -771,11 +771,26 @@ def test_real_the_mount_bore_reaches_the_tangential_links_ball(real_projection):
     """[real] ⌖ Ø0.2 A B on the mount's attachment bore, carried to
     ``tan_link.point_a``: the shift across the bore that lies along -Z is the
     first cut's own Z coefficient. Its numbers follow Jeff's binding (rebound
-    2026-12-02, events 0178 and 0179), so they are not pinned here."""
+    2026-12-02, events 0178 and 0179), so they are not pinned here.
+
+    Since 2026-12-02 (the_december_2_rulings_are_entered, the burndown's option
+    A) the NAS1153E14D screw runs through the sealed bushing in this bore and
+    the 214936-002 countersunk bushing in the mount's other cheek: a shaft held
+    at two places by two parts, so the bore is one support and its position is
+    that support's shift (``support_shift``, a ``disk`` of half the Ø0.2), no
+    longer an ``axis_tube``. The disk does not say the screw cannot tilt: its
+    axis is the line through the two supports' middles, one each side of the
+    race's ball, so a support's shift tilts it by the shift over that span, and
+    the propagation carries that tilt. What drops out is the bore's own tilt
+    over its 3.4 mm length: a screw held at a second place, in the other
+    cheek, does not follow it. The shift across the bore along -Z is the
+    first cut's coefficient either way."""
     row = _edge(real_projection, MOUNT_EDGE)
     (r,) = [r for r in row["results"] if r["status"] == "derived"]
-    assert r["moves"] == ["tan_link.point_a"] and r["zone"]["kind"] == "axis_tube"
-    assert r["zone"]["diameter"] == pytest.approx(0.2)
+    assert (r["rule"], r["zone"]["kind"], r["moves"]) == ("support_shift", "disk",
+                                                          ["tan_link.point_a"])
+    assert r["zone"]["radius"] == pytest.approx(0.1)
+    assert any("screw_nas1153e14d" in note for note in r.get("notes", ())), r.get("notes")
     cut = row["first_cut"]["minus7"]
     assert -r["stops"]["minus7"]["gradient"]["shift_2"] == pytest.approx(cut["coefficient"],
                                                                          rel=1e-5)
@@ -819,8 +834,15 @@ def test_real_the_clocking_holes_turn_the_arm_one_degree_of_pitch_per_degree(rea
     pitch axis, and the turn reaches blade pitch through ``pitch_link.point_b``
     at a degree per degree -- what a rigid arm on the blade must give."""
     row = _edge(real_projection, "pitch_arm_bore_to_clocking_holes")
-    if row["status"] == "gap":
+    # Only a frame waiting on a binding (live data Jeff alone moves) skips. Any
+    # other gap is the model's, and fails: since 2026-12-02 the two NAS6304U10D
+    # bolts are a part, and before the arm's clocking joint on the root was
+    # authored beside their two fits (`pitch_arm_clocking_holes_on_blade_root`)
+    # this row was an `unresolved_loop` and the test skipped it -- a red no run
+    # could see (review of the_december_2_rulings_are_entered, 2026-12-03).
+    if row["status"] == "gap" and row.get("reason") == "no_frame":
         pytest.skip(f"[real] the clocking holes have no frame: {row.get('detail')}")
+    assert row["status"] == "derived", (row.get("reason"), row.get("detail"))
     (r,) = [r for r in row["results"] if r["status"] == "derived"]
     assert (r["rule"], r["zone"]["kind"], r["moves"]) == ("two_supports", "axis_two_points",
                                                           ["pitch_link.point_b"])

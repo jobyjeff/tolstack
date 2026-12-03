@@ -3655,6 +3655,15 @@
       "note": "Open. NAS6304U10D's sheet (NAS6303-NAS6320 Rev 4, library NAS6304U10D) gives the one shank diameter (.2495/.2490 in) and straightness 'Within \"BB\" values TIR per inch of length' (note (e)). That is a rate; the sheet does not say over which length, and this span's length is not the sheet's to give, so no band is cited."
     },
     {
+      "id": "pitch_arm_clocking_holes_on_blade_root",
+      "name": "clocking holes on the blade root's",
+      "kind": "gap",
+      "interface": "fastener_pattern",
+      "from": "blade_root_pitch_arm_clocking_holes",
+      "to": "pitch_arm_clocking_holes",
+      "note": "The arm's two clocking holes on the blade root's, the two NAS6304U10D bolts through both: the clocking joint, which with the shoulder (`pitch_arm_on_blade_root_shoulder`) and the boss (`blade_root_boss_in_pitch_arm_bore`) is how the arm is held on the root -- a seat, a pilot and a fastener pattern on one part (zone_rules' `seat_pilot_pattern`), so the clocking holes' position turns the arm. No value of its own: the joint's play is the bolts' two clearances, `pitch_arm_clocking_fastener_clearance` (in the arm's holes) and `blade_root_clocking_fastener_clearance` (in the root's), and the kinematic study folds those two; this edge is no row of the study, so nothing is counted twice. Without it the bolts, a part held by a pattern on each of two parts, are in no shape the two-support rules know, and the arm, held by the shoulder and the boss alone, does not turn (review of the_december_2_rulings_are_entered, 2026-12-03, blocker 1)."
+    },
+    {
       "id": "blade_root_bearing_to_pitch_arm_boss",
       "name": "blade 1 root bearing bore to pitch arm locating boss",
       "kind": "structural",
