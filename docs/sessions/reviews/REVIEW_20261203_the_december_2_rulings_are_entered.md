@@ -158,7 +158,7 @@ It is filed twice, once on each side. I appended a pointer to the twin, `ISSUE_2
 **Whole browser tier: 51/52, 990 checks, 3303 s.** The ledger row is at 2026-12-03T21:46:56Z, with 0 s of slot wait. That is over the 30-minute budget, and the measurement is appended to `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`.
 - The red is "the right-click menus", sub-check "[real] a feature with one suggestion and nothing bound offers Bind the suggested faces…". The tree's accept wrote `[]`; the form's tick wrote one `bound` event that ratifies `proposal-0030-piston_head_upper_thickness-to`.
 - Re-run alone on the merge, it is red again in the same way, so it is not a flake.
-- The baseline on integration is in "The right-click red" below.
+- On integration alone it is red the same way, so it is integration's ("Not this branch's: the right-click red", under Findings).
 
 **Witness gate.** The command was `--changed-since integration --budget-min 10 --repo C:/workspace/tolstack/data/scratch/rvd2`.
 - Ran 672 s, after 677 s of slot wait.
@@ -203,7 +203,11 @@ The author should state that reasoning on the row or in the test.
 
 ### Not this branch's: the right-click red
 
-See "The right-click red" below. It is recorded here so the rework does not chase it.
+- **On integration alone it is red the same way.** The baseline was integration `3ea8d2ed` in a detached scratch worktree, `data/scratch/rvd2_base`. Its projections were rebuilt there and its input data was copied from the merge's root. Running `--only "the right-click menus …"` there gave 11/12, the same sub-check failing, and the same `accept from the tree []`.
+- **The branch does not touch it.** It touches neither the feature (`piston_head_upper_step_face`) nor the tree, nor anything about proposals.
+- **Likely cause, not verified:** integration's `9ae998bc`. A `high` proposal now stands as an unchecked binding, so the suite's "nothing bound" premise no longer holds.
+- **Filed as** `docs/issues/ISSUE_20261203_the_right_click_menus_trees_accept_writes_nothing_on_integration.md`.
+- **The rework does not need to fix it.**
 
 ### Nits (already filed, not blocking)
 
