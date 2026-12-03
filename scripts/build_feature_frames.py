@@ -199,6 +199,30 @@ def _across(direction: Sequence[float], toward: Optional[Sequence[float]] = None
     return [list(first), list(second)]
 
 
+def plane_size(g: Dict[str, Any]) -> Dict[str, Any]:
+    """A plane's footprint is the points the face reaches (2026-12-02): a disc
+    or a ring is ``round`` with its outer radius; a rectangle is written only
+    where the face reaches its four corners
+    (``feature_geometry.FOOTPRINT_TOLERANCES``, ``corner_fraction``); any other
+    face has no footprint, and ``size_absent`` says why -- the zone on it is a
+    ``no_footprint`` gap, never a bounding box that understates its tilt.
+    A face with no footprint keeps its rectangle as ``bounding_half_extents``,
+    for a reader that draws it."""
+    if g["round"]:
+        return {"size": {"half_extents": g["half_extents"], "round": True,
+                         "outer_radius": g["outer_radius"], "inner_radius": g["inner_radius"]}}
+    if g.get("corners_reached"):
+        return {"size": {"half_extents": g["half_extents"], "round": False}}
+    h1, h2 = g["half_extents"]
+    if "corner_miss" not in g:
+        why = "its fit predates the corner check, so it is not known whether the face fills its rectangle"
+    else:
+        why = (f"the face is neither round nor a rectangle it fills: a corner of its "
+               f"{2 * h1:.4g} x {2 * h2:.4g} bounding rectangle is {g['corner_miss']:.4g} off the face")
+    return {"size": {"round": False, "bounding_half_extents": g["half_extents"]},
+            "size_absent": f"no footprint: {why}"}
+
+
 def frame_from_geometry(surface: str, g: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """``{class, origin, direction, in_plane, size}`` of one fitted geometry,
     in whichever frame ``g`` is in -- or ``None`` when the fit carries no size
@@ -212,11 +236,9 @@ def frame_from_geometry(surface: str, g: Dict[str, Any]) -> Optional[Dict[str, A
     """
     cls = FIT_CLASSES.get(surface)
     if cls == "plane" and "footprint_centre" in g:
-        size = {"half_extents": g["half_extents"], "round": g["round"]}
-        if g["round"]:
-            size.update(outer_radius=g["outer_radius"], inner_radius=g["inner_radius"])
-        return {"class": cls, "origin": g["footprint_centre"], "direction": g["normal"],
-                "in_plane": g["footprint_axes"], "size": size}
+        frame = {"class": cls, "origin": g["footprint_centre"], "direction": g["normal"],
+                 "in_plane": g["footprint_axes"]}
+        return dict(frame, **plane_size(g))
     if cls == "cylinder" and "ends" in g:
         return {"class": cls, "origin": _mid(*g["ends"]), "direction": g["axis"],
                 "in_plane": _across(g["axis"]),

@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_dof.py",
+  "expect_red": "test_a_tube_and_an_orientation_is_one_end_swept_and_the_other_exact",
+  "mutations": [
+    {
+      "contract": "A composite position's tube and orientation on one axis bound one deviation: the worst case is over their intersection, pinned against an end-swept brute force.",
+      "issue": "docs/issues/ISSUE_20261201_feature_zones_leave_three_rules_to_the_next_link.md",
+      "note": "Sets the weighted Fermat point's origin weight as if the orientation were no tighter than the tube (k = 2), so the zone answers the tube's worst case and the brute force over the intersection disagrees.",
+      "file": "tolerance_stack/feature_dof.py",
+      "find": "                                            (1.0, 1.0, self.orientation / radius))",
+      "replace": "                                            (1.0, 1.0, 2.0))"
+    }
+  ]
+}
