@@ -225,9 +225,46 @@ seat is bound.
 `tests/debug_december_2_rulings_20261202.mjs` (hand-run, takes the browser
 slot) serves this tree's `apps/` over a scratch data root,
 `C:\workspace\tolstack\data\scratch\dec2\data`, which every builder rebuilt from
-this branch. The shared projection was not rebuilt. Shots are in
+this branch. The shared projection was not rebuilt. The scratch root was deleted at the end (it is about 400 MB, and the command lines below rebuild it). Shots are in
 `docs/sessions/lessons/shots/the_december_2_rulings_are_entered/`.
+
+- `01_grid_rows_the_rulings_changed.png`: the v2 map and grid, rebuilt.
+- `02_ruled_ball_joint.png`: `pitch_link_lower_ball_joint` selected. Its chip
+  reads `ruled`, the min and max read 0, and the Preview quotes Jeff's words.
+  The "no tolerance recorded" badge is gone: the projection's `zero_width` and
+  its gap list both exempt a ruled zero now. The first build still drew that
+  badge, so the badge was a site this fact reached and a test did not.
+- `03_inboard_race_from_the_fillet.png`, `04_ring_spacing_under_note_12.png`:
+  the two new cited rows open to their 211395-007 and 213668-002 crops.
+- The page's "data is older than the code" banner is the contact-suggestions
+  leg. It took 17 minutes and ran on a commit that docs changes later moved
+  past, so it was not rebuilt a third time. The banner is about that leg only.
+
+## Also changed under `apps/`, beyond the two vocabulary lines
+
+These are pinned real-data expectations in the viewer's tier, and the model
+change moves every one of them:
+
+- `apps/viewer/tests.js` lists the base's parts and joints: the screw, the
+  countersunk bushing and their joints. Its v2 study check now counts 19 rows
+  that read v2's own edges: the six contributors and the 13 ruled rows.
+- `apps/viewer/README.md` and a comment in `apps/viewer/views/topology.js`
+  state the hover-divergence counts: 130 of 180 nodes, 102 as a set, 28
+  reordered. A test pairs both against the live projection.
+
+None of these touch how the page renders.
 
 ## Verification record
 
-(filled in below when the runs finish)
+| what | where | result |
+|---|---|---|
+| default pytest (`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`) | worktree, one commit before the tip (the tip adds only that PROVENANCE row and this lesson) | **2969 passed, 4 failed, 1 skipped, 4 deselected**, 559 s, inside budget, ledger row recorded. The four failures: `test_viewer_js_suite_is_green`, the known worktree red, whose tier ran below instead. `test_provenance`, fixed in the next commit by the `tests/test_tolerance_stack.py` row (that file alone, 10/10 after). Two `[real]` checks that read the main checkout's shared projections, which were built before this branch: `test_zone_rules.py::test_real_every_study_edge_returns_a_zone_or_a_gap` (frames) and `test_contact_suggestions.py::test_real_v2s_seats_and_patterns_have_faces_but_the_two_named`. I checked both assertions by hand against the scratch projections built from this branch, and both hold. They go green once the merge rebuilds the shared projections. The skip is `test_fit_bound_features.py:433` (the re-extraction is not installed) |
+| `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/dec2` | worktree, scratch root built from this branch plus a `git archive HEAD docs` | **621/623**. The two reds are fixture drift from the size handoff (`by_topology_node`, `size`, `size_crop_key` missing from `fixtures.js` and `topology_fixtures.js`). This branch adds no projection key; filed as `ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_keys_the_size_handoff_added.md`. Without `--repo`: 522/522, `[real]` skipped |
+| `node apps/annotate/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/dec2` | same | 335/335 |
+| projections | all ten builders, `--data-root C:/workspace/tolstack/data/scratch/dec2/data --allow-older-tree` (only that copy) | all exit 0; v2 study ±2.434 / ±1.039 at −7 and ±0.861 / ±0.299 at +72 (unchanged), 26 gap rows (35 before); 41 of 41 node size citations crop |
+| drawing-checker read-only | `scripts/snapshot_drawing_checker.py` before and after | diff **EMPTY** |
+| browser tier and witness | not run | no browser suite or guard added; the probe above is hand-run |
+
+## Blocked actions
+
+None.
