@@ -160,6 +160,8 @@ NODE_KINDS = ("mating_surface", "datum_feature")
 #: Optional; where it is declared, it -- not the name -- answers both
 #: questions (``docs/DAG_TOPOLOGY.md``, "Which face an end is").
 NODE_FACE_FIELDS = ("part", "surface")
+#: The two keys a node's ``size.library`` carries: the spec-library row the size is.
+NODE_SIZE_LIBRARY_FIELDS = ("subject", "field")
 
 #: What an edge is, and it is **checkable, not declarative**:
 #:
@@ -470,8 +472,32 @@ class Node:
     #: :data:`SHARED_NODE_INTERFACES`), or ``None``: a seat, two faces
     #: together. Refused on a one-part node, which joins nothing.
     interface: Optional[str] = None
+    #: A dimension of the feature itself (a bore's or a shank's diameter): the
+    #: size the fit rule reads off each end of a fit. Loaded as a
+    #: :class:`Dimension`; ``docs/DAG_TOPOLOGY.md``, "A node's own size".
+    size: Optional["Dimension"] = None
+    #: Which spec-library row the size is, ``{subject, field}``
+    #: (:data:`NODE_SIZE_LIBRARY_FIELDS`), or ``None`` for a drawing value.
+    #: ``Dimension`` has no such field, so it rides beside the size.
+    size_library: Optional[Dict[str, str]] = None
+    #: The reason no size is cited. Refused together with ``size``.
+    size_gap: Optional[str] = None
 
     def __post_init__(self) -> None:
+        if self.size is not None and self.size_gap is not None:
+            raise TopologyError(
+                f"node {self.id!r}: carries both size and size_gap. A size is "
+                f"cited or its absence is explained, never both")
+        if self.size_library is not None:
+            if self.size is None:
+                raise TopologyError(
+                    f"node {self.id!r}: size_library without a size")
+            lib = self.size_library
+            if not isinstance(lib, dict) or sorted(lib) != sorted(NODE_SIZE_LIBRARY_FIELDS):
+                raise TopologyError(
+                    f"node {self.id!r}: size.library must carry exactly "
+                    f"{list(NODE_SIZE_LIBRARY_FIELDS)}, got {lib!r}")
+            object.__setattr__(self, "size_library", dict(lib))
         if self.kind not in NODE_KINDS:
             raise TopologyError(
                 f"node {self.id!r}: kind must be one of {NODE_KINDS}, got "
@@ -542,8 +568,16 @@ class Node:
     def from_dict(cls, d: Dict[str, Any]) -> "Node":
         d = dict(d)
         src = d.pop("source_ref", None)
+        size = d.pop("size", None)
+        library = None
+        if size is not None:
+            size = dict(size)
+            library = size.pop("library", None)
+        d.pop("size_library", None)
         known = {k: v for k, v in d.items() if k in cls.__dataclass_fields__}
-        return cls(source_ref=SourceRef.from_dict(src) if src else None, **known)
+        return cls(source_ref=SourceRef.from_dict(src) if src else None,
+                   size=Dimension.from_dict(size) if size is not None else None,
+                   size_library=library, **known)
 
 
 @dataclass(frozen=True)

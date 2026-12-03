@@ -1551,3 +1551,31 @@ def test_the_cited_find_number_is_read_from_the_callout_by_a_named_pattern():
         assert int(match.group(1)) == expected
     # A callout stating none is not a match -- it is the refusal case above.
     assert bvc.CALLOUT_FIND_NO_RE.search("214820-002  BUSHING, PLAIN") is None
+
+
+def test_the_node_size_space_rides_beside_the_edge_space_never_inside_it():
+    """A node's size citation is addressed ``{topology, node}`` in its own
+    ``by_topology_node``: a node id may equal an edge id, so it never lands in
+    ``by_topology``. A caller naming none gets empty keys, not absent ones."""
+    stamp = {"schema": "x", "built_at": "t", "built_by": "b"}
+    summary = bvc.resolution_summary([], [])
+    bare = bvc.build_index(stamp, Path("dc"), True, summary, {}, [])
+    assert bare["by_topology_node"] == {} and bare["unresolved_topology_node"] == []
+    index = bvc.build_index(
+        stamp, Path("dc"), True, summary, {}, [],
+        by_topology={"t": {"same_id": {"status": "resolved"}}},
+        by_topology_node={"t": {"same_id": {"status": "unresolvable"}}},
+        unresolved_topology_node=[{"topology": "t", "node": "same_id", "reason": "x"}])
+    assert index["by_topology"]["t"]["same_id"]["status"] == "resolved"
+    assert index["by_topology_node"]["t"]["same_id"]["status"] == "unresolvable"
+
+
+def test_crop_topology_node_consults_the_same_join_as_an_edge(tmp_path, pile, fake_fitz):
+    entry = bvc.crop_topology_node(
+        "a_topology", "a_node",
+        {"hardware_ref": "NAS6403U13H", "source_ref": dict(PILE_CITATION)},
+        pile, tmp_path / "dc", [tmp_path], tmp_path / "crops", {}, crop_args(),
+        scr.CropRegionRegistry(regions=(a_region(),)),
+    )
+    assert entry["located_by"] == "declared_region"
+    assert (tmp_path / "crops").exists()

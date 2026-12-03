@@ -3475,8 +3475,8 @@ def test_model_v2_each_links_plate_end_reaches_the_plate_through_race_bolt_and_b
 #: every_fit_in_the_end_stop_study_cites_its_two_diameters): ``size`` is a
 #: dimension of the feature itself, a bore's or a shank's diameter, and
 #: ``size_gap`` is the reason none is cited. Exactly one of the two on every end
-#: of :data:`V2_STUDY_FITS`. The loader does not carry either yet, so this reads
-#: the file (the topology's last note).
+#: of :data:`V2_STUDY_FITS`. The loader carries both (``Node.size``,
+#: ``Node.size_gap``, since 2026-12-02), and the test reads them there.
 V2_NODE_SIZE_KEYS = ("size", "size_gap")
 
 #: The blade-pitch study's nine clearance fits and seven press fits.
@@ -3541,9 +3541,8 @@ def test_v2_each_fit_end_cites_its_own_diameter_or_names_its_gap():
     from tolerance_stack import build_library, load_events
     library = build_library(load_events(
         Path(__file__).resolve().parent.parent / "docs" / "spec_library" / "events"))
-    raw = json.loads(MODEL_V2.read_text(encoding="utf-8"))
-    nodes = {n["id"]: n for n in raw["nodes"]}
     v2 = load_topology(MODEL_V2)
+    nodes = {n.id: n for n in v2.nodes}
     ends = set()
     for fit in V2_STUDY_FITS:
         edge = v2.edge(fit)
@@ -3551,33 +3550,55 @@ def test_v2_each_fit_end_cites_its_own_diameter_or_names_its_gap():
         ends |= {edge.from_node, edge.to_node}
     assert ends == set(V2_FIT_END_SPEC_SIZES) | set(V2_FIT_END_DRAWING_SIZES) | set(V2_FIT_END_SIZE_GAPS)
     for node_id in ends:
-        held = [k for k in V2_NODE_SIZE_KEYS if k in nodes[node_id]]
+        held = [k for k in V2_NODE_SIZE_KEYS if getattr(nodes[node_id], k) is not None]
         assert len(held) == 1, (node_id, held)
     for node_id, (subject, field) in V2_FIT_END_SPEC_SIZES.items():
-        size = nodes[node_id]["size"]
-        dim = Dimension.from_dict(size)
+        dim = nodes[node_id].size
         assert dim.id == f"{node_id}_diameter", node_id
         resolved = library.value(subject, field)
         lib = resolved.value
         scale = 25.4 if lib.units == "in" else 1.0
         assert (dim.min, dim.max) == (round(lib.min * scale, 4), round(lib.max * scale, 4)), node_id
-        assert size["library"] == {"subject": subject, "field": field}, node_id
+        assert nodes[node_id].size_library == {"subject": subject, "field": field}, node_id
         ref = dim.source_ref
         assert (ref.kind, ref.confidence, ref.document) == ("spec", "traced", resolved.document), node_id
         assert resolved.event_id in ref.note, node_id
     for node_id, (document, sheet, nominal, lo, hi) in V2_FIT_END_DRAWING_SIZES.items():
-        dim = Dimension.from_dict(nodes[node_id]["size"])
+        dim = nodes[node_id].size
         assert (dim.nominal, dim.min, dim.max) == (nominal, lo, hi), node_id
         ref = dim.source_ref
         assert (ref.kind, ref.confidence, ref.document, ref.sheet) == (
             "drawing", "traced", document, sheet), node_id
         assert ref.export.status == "established" and ref.export.sha256, node_id
     for node_id, document in V2_FIT_END_SIZE_GAPS.items():
-        assert document in nodes[node_id]["size_gap"], node_id
+        assert document in nodes[node_id].size_gap, node_id
     # the shank is the pin: in each bolt fit it is the smaller of the two bands
-    shank = nodes["pitch_link_bolt_shank_at_flanged"]["size"]
-    bore = nodes["pitch_link_flanged_bushing_bore"]["size"]
-    assert (shank["max"], bore["min"]) == (4.8133, 4.826)
+    shank = nodes["pitch_link_bolt_shank_at_flanged"].size
+    bore = nodes["pitch_link_flanged_bushing_bore"].size
+    assert (shank.max, bore.min) == (4.8133, 4.826)
+
+
+def test_a_node_loads_its_size_and_its_gap_and_refuses_both():
+    """``size`` becomes a ``Dimension`` (its ``library`` row beside it),
+    ``size_gap`` a string, and a node carrying both is refused by name."""
+    base = {"id": "bore", "name": "bore", "parts": ["a"], "kind": "datum_feature"}
+    size = {"id": "bore_d", "name": "diameter", "nominal": 5.0, "min": 4.9, "max": 5.1,
+            "library": {"subject": "S", "field": "bore_B"}}
+    node = Node.from_dict({**base, "size": size})
+    assert (node.size.min, node.size.max) == (4.9, 5.1)
+    assert node.size_library == {"subject": "S", "field": "bore_B"} and node.size_gap is None
+    assert Node.from_dict({**base, "size_gap": "no sheet"}).size_gap == "no sheet"
+    assert Node.from_dict(base).size is None
+    with pytest.raises(TopologyError, match="bore.*both size and size_gap"):
+        Node.from_dict({**base, "size": size, "size_gap": "no sheet"})
+    with pytest.raises(TopologyError, match="size.library"):
+        Node.from_dict({**base, "size": {**size, "library": {"subject": "S"}}})
+
+
+def test_v2_loads_every_cited_size_and_every_named_gap():
+    v2 = load_topology(MODEL_V2)
+    assert sum(n.size is not None for n in v2.nodes) == 29
+    assert sum(n.size_gap is not None for n in v2.nodes) == 3
 
 
 def test_v2_standard_part_edges_cite_the_library_value_they_name():

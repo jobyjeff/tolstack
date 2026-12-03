@@ -453,6 +453,27 @@ pilot *boss*.
 - Both fields reach the topology projection's node rows. The annotator does
   not read them yet.
 
+## A node's own size (2026-12-02)
+
+A node may carry `size`, a dimension of the feature itself (a bore's or a
+shank's diameter): `id`, `name`, `nominal`, `min`, `max`, a `source_ref`, and,
+for a spec-library value, `library`: `{subject, field}`
+(`NODE_SIZE_LIBRARY_FIELDS`). Or it carries `size_gap`, the reason no size is
+cited. Added 2026-12-01, carried by the loader since 2026-12-02 (handoff
+`a_features_size_is_a_field_the_loader_reads_and_the_projection_carries`).
+
+- **The fit rule reads it.** A fit edge carries no clearance of its own: the
+  largest diametral clearance is bore max less pin min, read off the fit's two
+  end nodes (`docs/SCOPE_end_stop_feature_solver.md`, S5).
+- **A node carries one or the other.** Both on one node is a `TopologyError`
+  naming the node; neither is allowed, and says nothing.
+- **The loader reads it as a `Dimension`** (`Node.size`); `library` rides on
+  `Node.size_library`, since `Dimension` has no such field.
+- **The projection carries both** on the node row (`size` with its `library`
+  inside, `size_gap`), `null` where absent. The crops builder scans each
+  `size.source_ref` into `crops.json`'s `by_topology_node`, keyed
+  `{topology, node}`.
+
 ## Tags
 
 A body and a study may carry `tags`: `{axis: value}`, one value per axis, on the
