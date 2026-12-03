@@ -15,8 +15,10 @@
   own recomputation). The tangential link mount's bore, rebound by Jeff on
   2026-12-02, keeps its structural checks.
 * **A synthetic lug**: the press, the clamped race, the bolt held at two
-  places and the clamp whose faces move apart, each on the shape the model's
-  own plate lug is.
+  places (the line through its two supports, 2026-12-02) and the clamp whose
+  faces move apart, each on the shape the model's own plate lug is.
+* **A feature that holds its own part**: the lever's clocking holes, a
+  cross-bore in two pieces, turn the arm by the inverse of their position.
 * **[real] the projection**: every edge of the study is derived or a gap with a
   reason, and the link lengths agree with the first cut's coefficients.
 * The module is held to the one-fold rule by the walker that holds
@@ -349,25 +351,34 @@ def lug(tmp_path_factory):
     return zr.load_model(folder)
 
 
-def lug_results(model, edge_id):
-    sweep = one_joint_sweep((1.0, 0.0, 0.0), at=(0.0, 0.0, 15.0), node_id="race_ball",
-                            body="plate_body")
-    ctx = bp.Context(model=model, records=LUG_RECORDS, sweep=sweep, measure="m",
-                     stops={"low": 0}, roots={"plate_body": "plate_datum"})
+def lug_results(model, edge_id, records=LUG_RECORDS, joint=("race_ball", (0.0, 0.0, 15.0))):
+    sweep = one_joint_sweep((1.0, 0.0, 0.0), at=joint[1], node_id=joint[0], body="plate_body")
+    ctx = bp.Context(model=model, records=records, sweep=sweep, measure="m",
+                     stops={"low": 0}, roots={"plate_body": "plate_datum"},
+                     study_topology="lug")
     return [r for r in bp.edge_results(ctx, "lug", edge_id)]
 
 
 def test_the_lugs_parts_are_each_held_by_their_own_shape(lug):
     """Read before any deviation: the bushing by its press; the race clamped
     between the flange and the straight bushing and located by the bolt; the
-    bolt and the straight bushing each at two places (a second pilot), the
-    race's seat and pilot being the race's, not theirs."""
+    bolt at two places, the pin of both bushings (two supports, 2026-12-02);
+    the race's seat and pilot being the race's and the bolt's fit in the
+    straight bushing the bolt's, the straight bushing is left with its own fit
+    in the plate, no shape."""
     topology = lug.topologies["lug"]
     holds = bp.holdings(topology, bp.body_graph(topology, "plate_body"), "plate_datum")
     assert {part: (h.shape.id if h.shape else h.flag) for part, h in holds.items()} == {
-        "bushing": "press", "race": "clamped", "bolt": "second_pilot", "spacer": "second_pilot"}
+        "bushing": "press", "race": "clamped", "bolt": "two_supports", "spacer": "no_shape"}
     assert {m for _, _, m, _ in holds["bolt"].members} == {"bolt_in_bushing", "bolt_in_spacer"}
-    assert {m for _, _, m, _ in holds["spacer"].members} == {"spacer_fit", "bolt_in_spacer"}
+    assert {m for _, _, m, _ in holds["spacer"].members} == {"spacer_fit"}
+    assert bp.two_support_shafts(topology, holds) == {"bolt": {
+        "bolt_in_bushing": ["bushing_bore", "plate_bore"],
+        "bolt_in_spacer": ["spacer_bore", "plate_spacer_bore"]}}
+    supports = bp.two_support_map(lug, topology, holds)
+    assert supports == {"bolt_in_bushing": "bolt", "bolt_in_spacer": "bolt",
+                        "lug:bushing@bushing_bore": "bolt", "lug:plate@plate_bore": "bolt",
+                        "lug:spacer@spacer_bore": "bolt", "lug:plate@plate_spacer_bore": "bolt"}
 
 
 def test_a_race_on_its_bolt_moves_on_the_bolt_by_the_two_shifts_its_clamp_leaves(lug):
@@ -387,10 +398,41 @@ def test_a_race_on_its_bolt_moves_on_the_bolt_by_the_two_shifts_its_clamp_leaves
     assert any("the fit holds race" in n for n in r.as_dict()["notes"])
 
 
-def test_a_bolt_held_at_two_places_stops_and_says_so(lug):
+def test_a_fit_at_one_support_turns_the_bolt_about_the_other(lug):
+    """``bolt_in_bushing``: the bolt's point at the bushing (its bore's middle,
+    z = 6) moves within half the clearance, 0.02; its point at the straight
+    bushing (z = 24) stays. The ball on the race at z = 15 is halfway along the
+    18 between them, so it moves half as far: 0.01 -- where the fit's own tube
+    over its 12 would have tipped the bolt by its clearance over 12."""
     (r,) = lug_results(lug, "bolt_in_bushing")
-    assert (r.status, r.reason) == ("gap", "second_pilot")
-    assert "bolt is held by ['bushing', 'spacer'] at two places" in r.detail
+    assert (r.status, r.zone.rule, r.zone.zone.kind) == ("derived", "support_shift", "disk")
+    assert r.zone.zone.radius == pytest.approx(0.02)
+    g = r.stops["low"].gradient
+    assert g["shift_1"] == pytest.approx(0.5) and g["shift_2"] == pytest.approx(0.0)
+    assert r.stops["low"].worst_case == pytest.approx(0.01)
+    bolt = next(h for h in r.held if h["part"] == "bolt")
+    assert bolt["shape"] == "two_supports" and bolt["span"] == pytest.approx(18.0)
+    assert bolt["supports"] == [pytest.approx([0.0, 0.0, 6.0]), pytest.approx([0.0, 0.0, 24.0])]
+    assert {m["member"]: m["moved"] for m in bolt["members"]} == {
+        "bolt_in_bushing": True, "bolt_in_spacer": False}
+
+
+def test_a_joint_overhung_past_a_support_moves_by_the_lever_of_the_overhang(lug):
+    """A joint on the bolt itself at z = -3, half a span outside the bushing's
+    support: at fraction -0.5 of the span, it moves 1.5 times the bushing's
+    point. (The race does not: it is clamped, and reads the bolt midway between
+    its two faces.)"""
+    (r,) = lug_results(lug, "bolt_in_bushing", joint=("bolt_shank_at_race", (0.0, 0.0, -3.0)))
+    assert r.stops["low"].gradient["shift_1"] == pytest.approx(1.5)
+    assert r.stops["low"].worst_case == pytest.approx(0.03)
+
+
+def test_a_support_with_no_frame_stops_the_row_naming_what_is_not_bound(lug):
+    records = {k: v for k, v in LUG_RECORDS.items()
+               if k not in ("lug:spacer@spacer_bore", "lug:plate@plate_spacer_bore")}
+    (r,) = lug_results(lug, "bolt_in_bushing", records)
+    assert (r.status, r.reason) == ("gap", "unframed_support")
+    assert "spacer_bore, plate_spacer_bore are not bound" in r.detail
 
 
 def test_a_clamp_whose_two_faces_move_apart_stops_naming_both(lug):
@@ -403,11 +445,71 @@ def test_a_clamp_whose_two_faces_move_apart_stops_naming_both(lug):
 
 def test_a_press_fit_carries_its_bore_in_every_freedom(lug):
     """The plate bore's position moves the pressed bushing with it whole (the
-    press holds everything); the bolt beyond it is the two-support shape."""
+    press holds everything). The bore carries one support of the bolt, so its
+    zone is its shift alone, 0.1; the bolt turns about its other support and
+    the ball, halfway, moves 0.05."""
     (r,) = lug_results(lug, "bore_pos")
-    assert (r.status, r.reason) == ("gap", "second_pilot")
+    assert (r.status, r.zone.rule, r.zone.zone) == ("derived", "support_shift", fd.Disk(0.1))
     bushing = next(h for h in r.held if h["part"] == "bushing")
     assert bushing["shape"] == "press" and [m["moved"] for m in bushing["members"]] == [True]
+    assert next(h for h in r.held if h["part"] == "bolt")["shape"] == "two_supports"
+    assert r.stops["low"].worst_case == pytest.approx(0.05)
+
+
+def test_a_far_bore_located_from_the_near_one_moves_with_its_shift(tmp_path):
+    """The model's own lugs: the straight bushing's bore is positioned to the
+    flanged bushing's (215735-A, ⌖ Ø0.03 to G), so it follows the near bore's
+    shift and the bolt moves across whole: the ball moves the full 0.1. (The
+    bushing's seat is dimensioned from its bore too, as the model's is.)"""
+    model = lug_model()
+    for e in model["edges"]:
+        if e["id"] in ("spacer_bore_pos", "datum_to_seat"):
+            e["from"] = "plate_bore"
+    (tmp_path / "topology_lug.json").write_text(json.dumps(model), encoding="utf-8")
+    (r,) = lug_results(zr.load_model(tmp_path), "bore_pos")
+    assert r.status == "derived" and r.stops["low"].worst_case == pytest.approx(0.1)
+
+
+def clocking_model():
+    """The compound lever, its arm clocked by a cross-bore through its boss --
+    two holes on one line through the pilot's axis -- positioned from the boss:
+    the pitch arm's clocking holes on the blade root."""
+    model = lever_model(True)
+    for e in model["edges"]:
+        if e["id"] == "boss_to_clocking":
+            e["dimension"] = band("boss_to_clocking", 0.015, "2X Ø 6.35 ±0.01 with ⌖ Ø0.03 A B")
+    return model
+
+
+CLOCKING_RECORDS = dict(RECORDS)
+CLOCKING_RECORDS["lev:arm@arm_clocking"] = {
+    "class": "cylinder", "origin": [0.0, 0.0, 2.0], "direction": list(Y),
+    "in_plane": [list(Z), list(X)], "source": "bound", "occurrence": {"which": "only"},
+    "size": {"radius": 3.175, "length": 40.0, "ends": [[0.0, -20.0, 2.0], [0.0, 20.0, 2.0]],
+             "piece_lengths": [3.0, 3.0], "piece_gaps": [34.0]}}
+
+
+def test_a_feature_that_holds_its_own_part_turns_the_part_by_its_inverse(tmp_path):
+    """The clocking holes' middles are at y = -18.5 and +18.5, 37 apart, each
+    within 0.015 of nominal: the line through them turns about the seat's
+    normal by at most 0.03 / 37. The holes are the arm's pattern member -- the
+    fasteners put them where they are -- so the arm turns by the inverse, about
+    where the pilot's axis crosses the seat (the origin), and the ball at
+    x = 100 moves sideways by 100 times the turn."""
+    (tmp_path / "topology_lev.json").write_text(json.dumps(clocking_model()), encoding="utf-8")
+    model = zr.load_model(tmp_path)
+    ctx = bp.Context(model=model, records=CLOCKING_RECORDS, sweep=one_joint_sweep((0.0, 1.0, 0.0)),
+                     measure="m", stops={"low": 0}, roots={"frame": "ground_datum"},
+                     study_topology="lev")
+    (r,) = bp.edge_results(ctx, "lev", "boss_to_clocking")
+    assert (r.status, r.zone.rule, r.zone.zone.kind) == ("derived", "two_supports",
+                                                         "axis_two_points")
+    assert r.zone.zone.span == pytest.approx(37.0)
+    assert r.stops["low"].worst_case == pytest.approx(100.0 * 0.03 / 37.0)
+    (held,) = r.held
+    assert (held["part"], held["role"], held["keeps"]) == ("arm", "pattern", ["turn_n"])
+    assert held["origin"] == pytest.approx([0.0, 0.0, 0.0])
+    assert any("the feature is how arm is held" in n for n in r.as_dict()["notes"])
 
 
 def stop(worst_deviation, travel):

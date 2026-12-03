@@ -1691,6 +1691,80 @@ def hole_pattern(records: Sequence[Dict[str, Any]],
     return out
 
 
+#: When whole holes of one mesh are ONE axis in pieces -- a cross-bore broken
+#: by what sits between, a pin's two tabs -- rather than holes side by side
+#: (2026-12-02, handoff ``a_shaft_held_at_two_places_takes_its_axis_from_both``,
+#: item 6). The holes share a radius and a direction, each hole's axis point is
+#: on the first hole's axis, and their spans along it do not overlap (a fact,
+#: not a threshold: two holes on one plane are a pattern's).
+#:
+#: Measured 2026-12-02 over every pair of whole holes of equal radius (to 1e-3)
+#: and parallel axes (to 1 degree) in the 49 meshes of ``data/meshes/`` that
+#: read (the table is in
+#: ``docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md``):
+#:
+#: * ``axis_distance_fraction`` (one hole's axis point off the other's axis, of
+#:   the radius): the six pairs whose spans do not overlap are <= 0.0128 off --
+#:   the pitch arm's two clocking holes, the largest; the five others coaxial to
+#:   float32. The nearest same-radius parallel hole that is not on the line is
+#:   4.24 radii off (a pattern's neighbour). 0.1: x7.8 above the one, x42 below
+#:   the other.
+#: * ``axis_deg``: the six are parallel to <= 0.0063 degrees.
+#:   ``SAME_SURFACE_TOLERANCES``' 0.2.
+#: * ``radius_fraction``: ``PATTERN_TOLERANCES``' 1e-3, the same holes' measure.
+#: * ``whole_arc_deg``: ``PATTERN_TOLERANCES``' 300 -- each hole goes round.
+COAXIAL_TOLERANCES: Dict[str, float] = {
+    "axis_distance_fraction": 0.1,
+    "axis_deg": 0.2,
+    "radius_fraction": PATTERN_TOLERANCES["radius_fraction"],
+    "whole_arc_deg": PATTERN_TOLERANCES["whole_arc_deg"],
+}
+
+#: The word a face set's fit carries in ``geometry["pieces_of"]`` when it is
+#: whole holes on one axis: still a ``cylindrical`` surface (one axis, one
+#: radius), whose :func:`axial_span` has a piece per hole.
+COAXIAL_HOLES = "coaxial_holes"
+
+
+def coaxial_holes(mesh: Mesh, records: Sequence[Dict[str, Any]], face_ids: Sequence[int],
+                  tolerances: Optional[Dict[str, float]] = None) -> Optional[int]:
+    """How many holes a set of cylindrical faces is when every hole is whole and
+    all of them are on ONE axis, spaced along it (:data:`COAXIAL_TOLERANCES`);
+    ``None`` otherwise. ``records`` are the faces' :func:`surface_record`\\ s in
+    ``face_ids`` order."""
+    tol = dict(COAXIAL_TOLERANCES)
+    tol.update(tolerances or {})
+    if len(records) < 2 or any(not r or r.get("surface") != "cylindrical" for r in records):
+        return None
+    by_id = {id(r): fid for r, fid in zip(records, face_ids)}
+    holes = surface_groups(list(records))
+    if len(holes) < 2:
+        return None
+    if any(sum(r.get("arc_deg", 0.0) for r in h) < tol["whole_arc_deg"] for h in holes):
+        return None
+    first = holes[0][0]
+    axis, point = _unit(first["axis"]), first["axis_point"]
+    radius = first["radius"]
+    spans = []
+    for h in holes:
+        for r in h:
+            if abs(r["radius"] - radius) > tol["radius_fraction"] * max(r["radius"], radius):
+                return None
+            angle = _angle_between_deg(axis, r["axis"])
+            if min(angle, 180.0 - angle) > tol["axis_deg"]:
+                return None
+            delta = _sub(r["axis_point"], point)
+            off = _norm(_sub(delta, _scale(axis, _dot(delta, axis))))
+            if off > tol["axis_distance_fraction"] * radius:
+                return None
+        ts = [_dot(_sub(p, point), axis) for r in h for p in face_vertices(mesh, by_id[id(r)])]
+        spans.append((min(ts), max(ts)))
+    spans.sort()
+    if any(spans[i + 1][0] <= spans[i][1] for i in range(len(spans) - 1)):
+        return None
+    return len(holes)
+
+
 def fit_face_set(mesh: Mesh, face_ids: Sequence[int],
                  tolerances: Optional[Dict[str, float]] = None) -> FaceFit:
     """ONE nominal through several faces of one feature: one cylinder through
@@ -1735,18 +1809,23 @@ def fit_face_set(mesh: Mesh, face_ids: Sequence[int],
     combined.extent = centroid_extent[1]
     kind = first.surface
     records = [surface_record(s) for s in singles]
+    pieces_of = None
     if len(surface_groups(records)) > 1:
-        # Faces of more than one surface: a hole pattern says what it is; any
-        # other mix is no one shape, and one surface through it would be a
-        # plausible number about nothing (the 2026-11-13 issue's refusal).
+        # Faces of more than one surface: a hole pattern says what it is, and
+        # so do whole holes on one axis (one cylinder in pieces); any other mix
+        # is no one shape, and one surface through it would be a plausible
+        # number about nothing (the 2026-11-13 issue's refusal).
         pattern = hole_pattern(records) if kind == "cylindrical" else None
-        if not pattern:
+        if not pattern and kind == "cylindrical" and coaxial_holes(mesh, records, ids, tolerances):
+            pieces_of = COAXIAL_HOLES
+        elif not pattern:
             combined.why = (f"the faces are not one {kind} surface"
                             + (" and not one pattern of like holes" if kind == "cylindrical" else ""))
             return combined
-        combined.surface = PATTERN_SURFACE
-        combined.geometry = pattern
-        return combined
+        else:
+            combined.surface = PATTERN_SURFACE
+            combined.geometry = pattern
+            return combined
     if kind == "planar":
         weighted = [0.0, 0.0, 0.0]
         for s in singles:
@@ -1763,6 +1842,8 @@ def fit_face_set(mesh: Mesh, face_ids: Sequence[int],
     combined.fits = {kind: fit}
     combined.surface = kind
     combined.geometry = {k: v for k, v in fit.items() if k not in ("surface", "rms", "max_residual", "extent")}
+    if pieces_of:
+        combined.geometry["pieces_of"] = pieces_of
     return combined
 
 

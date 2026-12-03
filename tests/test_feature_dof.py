@@ -446,6 +446,79 @@ def test_no_point_of_an_axis_tube_beats_its_closed_form():
         assert max(dot(gv, x) for x in rays) <= z.worst_case(g) * (1 + 1e-9)
 
 
+def two_point_member(z, frame, x):
+    """Each support's point -- ``a`` at ``-span/2``, ``b`` at ``+span/2`` along the
+    axis -- within its own radius across the axis; nothing else is bounded."""
+    a, b = axis_points(frame, z.span, samples=2)
+    return (norm(across(frame, moved(frame, x, a))) <= z.radius_a + MEMBER
+            and norm(across(frame, moved(frame, x, b))) <= z.radius_b + MEMBER)
+
+
+def brute_two_points(z, frame, gs, n=160):
+    """Both supports on their own circle (a support of radius 0 held at its
+    nominal): solve for the freedoms that put them there, take the best ``g . x``."""
+    freedoms, cols = end_columns(frame, z.span)
+    a = [[c[0] for c in cols[+1]], [c[1] for c in cols[+1]],
+         [c[0] for c in cols[-1]], [c[1] for c in cols[-1]]]
+    at_b = [(z.radius_b * c, z.radius_b * s) for c, s in circle(n)]
+    at_a = [(z.radius_a * c, z.radius_a * s) for c, s in circle(n)]
+    xs = [solve(a, [p[0], p[1], q[0], q[1]]) for p in at_b for q in at_a]
+    return [max(dot([g.get(f, 0.0) for f in freedoms], x) for x in xs) for g in gs]
+
+
+@pytest.mark.parametrize("radius_a, radius_b, span", [
+    (0.1, 0.1, 9.24), (0.0325, 0.1, 12.9), (0.015, 0.0, 66.8), (0.0, 0.089, 28.06)],
+    ids=["equal", "unequal", "only a", "only b"])
+def test_a_two_point_axis_is_its_two_supports_on_their_circles(radius_a, radius_b, span):
+    rng = random.Random(f"two-points-{radius_a}-{radius_b}")
+    frame = random_frame(rng)
+    z = fd.AxisTwoPoints(radius_a, radius_b, span)
+    gs = functionals(rng, ("shift_1", "shift_2"), ("tilt_1", "tilt_2"), span)
+    brute = dict(zip(map(id, gs), brute_two_points(z, frame, gs)))
+    worst = pin(z, gs, lambda g: brute[id(g)], lambda x: two_point_member(z, frame, x), SAMPLED)
+    assert any(abs(x["tilt_1"]) + abs(x["tilt_2"]) > 1e-9 for x in worst)
+
+
+def test_a_two_point_axis_with_equal_radii_is_a_tube_over_its_span():
+    """A tube of diameter ``t`` over ``L`` is its two ends each within ``t / 2``:
+    the same set, so the same worst case for every functional."""
+    rng = random.Random("two-points-tube")
+    for span in (2.2, 9.24, 66.8):
+        gs = functionals(rng, ("shift_1", "shift_2"), ("tilt_1", "tilt_2"), span)
+        for g in gs:
+            assert fd.AxisTwoPoints(0.065, 0.065, span).worst_case(g) == pytest.approx(
+                AxisTube(0.13, span).worst_case(g), rel=1e-12)
+
+
+def test_no_point_of_a_two_point_axis_beats_its_closed_form():
+    """Rays in all four freedoms, each stopped where the first support reaches
+    its circle (a support of radius 0 refuses any motion across the axis)."""
+    rng = random.Random("two-points-rays")
+    frame = random_frame(rng)
+    z = fd.AxisTwoPoints(0.04, 0.1, 12.9)
+    ends = axis_points(frame, z.span, samples=2)
+    gs = functionals(rng, ("shift_1", "shift_2"), ("tilt_1", "tilt_2"), 12.9)
+    rays = []
+    for _ in range(3000):
+        u = random_unit(rng, 4)
+        x = dict(zip(z.freedoms, u))
+        reach = max(norm(across(frame, moved(frame, x, ends[0]))) / z.radius_a,
+                    norm(across(frame, moved(frame, x, ends[1]))) / z.radius_b)
+        rays.append([c / reach for c in u])
+    for g in gs:
+        gv = [g.get(f, 0.0) for f in z.freedoms]
+        assert max(dot(gv, x) for x in rays) <= z.worst_case(g) * (1 + 1e-9)
+
+
+def test_a_two_point_axis_refuses_what_it_cannot_bound():
+    with pytest.raises(ValueError, match="at least one of its supports"):
+        fd.AxisTwoPoints(0.0, 0.0, 10.0)
+    with pytest.raises(ValueError, match="negative"):
+        fd.AxisTwoPoints(-0.1, 0.1, 10.0)
+    with pytest.raises(ValueError, match="positive"):
+        fd.AxisTwoPoints(0.1, 0.1, 0.0)
+
+
 def test_an_axis_orientation_is_its_sampled_boundary():
     rng = random.Random("axis-orient")
     frame = random_frame(rng)
@@ -872,3 +945,54 @@ def test_hand_case_the_same_bore_40_long_holds_the_point_to_015():
     assert x["shift_1"] == pytest.approx(0.0, abs=1e-15)
     assert x["tilt_2"] == pytest.approx(0.005)
     assert AxisTube(0.2, 8.0).worst_case(along_x) / z.worst_case(along_x) == pytest.approx(5.0)
+
+
+# --------------------------------------------------------------------------- #
+# The two hand cases of a shaft held at two places (Jeff, 2026-12-02)         #
+# --------------------------------------------------------------------------- #
+
+def test_hand_case_a_ball_midway_between_two_tabs_moves_by_the_shift_alone():
+    """A pin through two tabs 10 apart, each bore positioned in a diameter 0.2
+    zone: each tab's middle, at ``z = -5`` and ``z = +5``, moves within 0.1 of
+    nominal across the axis. A ball on the pin midway, at the origin.
+
+    The ball moves by the mean of the two tabs' motions, so its worst is both
+    tabs 0.1 the same way: **0.1 times the shift gradient**. A tilt moves the
+    origin nowhere, so there is no tilt term -- where one bore's own tube over
+    its own 2 mm would have tipped the pin by ``0.2 / 2`` rad.
+    """
+    z = fd.AxisTwoPoints(0.1, 0.1, 10.0)
+    m = carry_point("cylinder", HAND, (0.0, 0.0, 0.0))
+    along_x = freedom_sensitivity("cylinder", m, (1.0, 0.0, 0.0))
+    assert along_x == pytest.approx({"shift_1": 1.0, "shift_2": 0.0, "tilt_1": 0.0, "tilt_2": 0.0})
+    assert z.worst_case(along_x) == pytest.approx(0.1 * 1.0)
+    x = z.worst_deviation(along_x)
+    assert x["shift_1"] == pytest.approx(0.1)
+    assert x["tilt_1"] == pytest.approx(0.0, abs=1e-15)
+    assert x["tilt_2"] == pytest.approx(0.0, abs=1e-15)
+    # A sweep that weighs the ball's two directions, 3 and 4: 0.1 x 5.
+    g = freedom_sensitivity("cylinder", m, (3.0, 4.0, 0.0))
+    assert z.worst_case(g) == pytest.approx(0.5)
+
+
+def test_hand_case_a_joint_overhung_half_a_span_past_the_second_support():
+    """The same two tabs, ``a`` at ``z = -5`` and ``b`` at ``z = +5``, a joint at
+    ``z = +10``: half a span past ``b``, at fraction ``s = 1.5`` along the span.
+
+    The joint moves by ``(1 - s) a + s b = -0.5 a + 1.5 b``. Its worst is ``b``
+    0.1 one way and ``a`` 0.1 the other: ``1.5 x 0.1 + 0.5 x 0.1 = 0.2`` -- twice
+    a tab's own motion, the lever of an overhang. The pin turns by
+    ``0.2 / 10 = 0.02`` rad.
+    """
+    z = fd.AxisTwoPoints(0.1, 0.1, 10.0)
+    m = carry_point("cylinder", HAND, (0.0, 0.0, 10.0))
+    along_x = freedom_sensitivity("cylinder", m, (1.0, 0.0, 0.0))
+    assert along_x == pytest.approx({"shift_1": 1.0, "shift_2": 0.0, "tilt_1": 0.0, "tilt_2": 10.0})
+    assert z.worst_case(along_x) == pytest.approx(1.5 * 0.1 + 0.5 * 0.1)
+    x = z.worst_deviation(along_x)
+    assert x["tilt_2"] == pytest.approx(0.02)
+    a, b = axis_points(HAND, 10.0, samples=2)
+    assert moved(HAND, x, b)[0] == pytest.approx(0.1)
+    assert moved(HAND, x, a)[0] == pytest.approx(-0.1)
+    # Only b moving (its own row, a held): 1.5 x 0.1.
+    assert fd.AxisTwoPoints(0.0, 0.1, 10.0).worst_case(along_x) == pytest.approx(0.15)
