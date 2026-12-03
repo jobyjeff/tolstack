@@ -76,12 +76,14 @@ def v1_view():
 
 MODEL_V2_COUNTS = {
     "bodies": 5, "parts": 38, "features": 126, "dimensions": 98,
-    "interfaces": 62, "contacts": 25, "gaps": 37,
-    "between_bodies": 8, "within_bodies": 54, "joints": 46,
+    "interfaces": 63, "contacts": 25, "gaps": 38,
+    "between_bodies": 8, "within_bodies": 55, "joints": 46,
     # Since 2026-12-02 (the_december_2_rulings_are_entered): the mount end's
     # screw and countersunk bushing and the two clocking bolts, three parts;
     # thirteen features; ten dimensions (the ruled zeros are on edges that
-    # were already there, so they add none); four gap edges more.
+    # were already there, so they add none); four gap edges more, and a fifth
+    # since its review (the arm's clocking joint on the root, beside the
+    # bolts' two fits).
     # The pilot of a_part_may_contain_parts (2026-11-14): the pitch link
     # assembly holds its bearing, the 212956-005 assembly its two; since
     # 2026-11-18 (the_pitch_plate_is_an_assembly_with_its_bushings) 215177
@@ -152,8 +154,10 @@ MODEL_V2_COUNTS = {
 #: two seats and its bolt pin, and the bolt in the link bore and the countersink.
 #: Since 2026-12-02 ground has 17 (the screw's three fits, the countersunk
 #: bushing's fit and the race's face on it) and the blade 9 (the clocking
-#: bolts' two pattern fits where one hole-to-hole edge was).
-MODEL_V2_WITHIN = {"base": 17, "pitch_plate": 24, "blade": 9, "tan_link": 2, "pitch_link": 2}
+#: bolts' two pattern fits where one hole-to-hole edge was); the blade 10 since
+#: the 2026-12-03 review, the hole-to-hole edge back beside them as the arm's
+#: clocking joint (`pitch_arm_clocking_holes_on_blade_root`).
+MODEL_V2_WITHIN = {"base": 17, "pitch_plate": 24, "blade": 10, "tan_link": 2, "pitch_link": 2}
 
 
 def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
@@ -164,7 +168,7 @@ def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
     assert sum(1 for f in v2_view["features"] if f["shared"]) == 50, \
         "25 nodes on two parts are 50 shared features, two each"
     assert len(v2_view["dimensions"]) == MODEL_V2_COUNTS["dimensions"]
-    assert len(v2_view["interfaces"]) == 62
+    assert len(v2_view["interfaces"]) == 63
 
 
 #: The base's parts, (features, dimensions) each, since the gas-spring mount
@@ -239,9 +243,12 @@ MODEL_V2_INNER_JOINTS = {
     # between the arm's tabs on the NAS8703DU8 bolt, whose flat head rides in
     # the arm's countersink.
     # Since 2026-12-02 the clocking runs through the NAS6304U10D bolts, a part
-    # of their own, so the arm meets the root by the seat and the boss.
+    # of their own; the arm's clocking pattern on the root stays beside their
+    # two fits (since the 2026-12-03 review), so the arm meets the root by the
+    # seat, the boss and the pattern.
     ("blade_root", "pitch_arm"): {
-        "pitch_arm_on_blade_root_shoulder", "blade_root_boss_in_pitch_arm_bore"},
+        "pitch_arm_on_blade_root_shoulder", "blade_root_boss_in_pitch_arm_bore",
+        "pitch_arm_clocking_holes_on_blade_root"},
     ("bolt_nas8703du8", "pitch_arm"): {
         "pitch_arm_bolt_head_seat", "pitch_arm_bolt_in_link_bore"},
     ("pitch_arm", "pitch_link_lower_inner_race"): {
