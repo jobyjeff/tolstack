@@ -105,6 +105,38 @@ scratch root.
 the r 6.145 correction first as "suggested · medium" · 06 the gas-spring bushing
 bores' form.
 
+## Test record
+
+- **Default tier, worktree:** `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfE`,
+  run after the last code change. Result: **2 failed, 2876 passed, 15 skipped,
+  4 deselected, 558 s**. The time is recorded on the ledger, inside budget.
+  - The 2 failures are `test_viewer_js_suite_is_green` and
+    `test_annotate_js_suite_is_green`. Both are red because the main checkout's
+    projections were built from `151443f7`, and this tree changes
+    `feature_identity.py`, which is a projection input.
+  - The 15 skips are `[real]` checks skipped for that same stale-projection
+    reason.
+  - Both JS tiers were run in full against a root built from this tree (next two bullets).
+- **Viewer fast tier:** `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/hc1202`.
+  Result: **622/624**. The two red checks are fixture-shape drift from
+  `3a802fc1`; they are not this change, and they are filed as
+  `ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md`.
+  From the worktree, the fast tier alone passes 523/523.
+- **Annotate fast tier:** `node C:/workspace/tolstack/data/scratch/hc1202/apps/annotate/run_tests.cjs`
+  (the `git archive HEAD` export inside the scratch root; this tier reads the
+  `data/` beside its own file). Result: **335/335**, both `[real]` checks run.
+- **Browser:** `node scripts/run_viewer_browser_tests.mjs --only "the annotate pane's browser check" --repo C:/workspace/tolstack/data/scratch/hc1202`.
+  Result: **79/79**, 350 s. No browser suite file changed.
+- **Witness:** one runner pass, `--repo` the scratch root, `--only` for each
+  of the five specs added or re-pointed.
+  - It witnessed the 3 annotate and browser entries.
+  - It proved none of the 10 fast entries: they came back "red before the
+    mutation", because of the fixture drift above.
+  - I witnessed those 10 by hand instead (`witness_by_hand.py` in the
+    scratchpad): apply each mutation, run `node apps/viewer/run_tests.cjs`
+    from the worktree (fast tier green), see the guard FAIL, and restore the
+    file byte for byte. **10/10 witnessed.**
+
 ## Found on arrival
 
 Nothing. The worktree was clean.
