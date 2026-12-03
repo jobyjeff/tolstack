@@ -447,3 +447,18 @@ its projections were deleted and rebuilt from that commit with
 | `node apps/annotate/run_tests.cjs`, scratch | `003ae7d5` | 335/335 |
 | browser `--only` the map | `003ae7d5` | 32/32 |
 | witness | not run | No guard was added or changed: the three edited tests have no mutation spec |
+
+**Integration moved again during the rework.** `each_stop_is_a_contact_between_two_faces`
+landed, and it rewrote much of `body_propagation.py`. I merged it cleanly
+(`b056ed84`), moved the scratch checkout to the merge and rebuilt there.
+
+| what | tree | result |
+|---|---|---|
+| default pytest, scratch checkout | `b056ed84` | **1 failed, 3048 passed, 12 skipped**, in 661 s. The fail is `test_viewer_js_suite` (the fixture drift) |
+| the two `[real]` modules, re-pointed | `b056ed84` | **129 passed, 0 skipped** |
+| topology, zone, propagation, kinematic, model-view, map, claims and feature-dof tests, worktree | `b056ed84` | 1842 passed, 11 skipped |
+| viewer fast tier / annotate fast tier, scratch | `b056ed84` | 622/624 (the same two) / 335/335 |
+
+The scratch checkout `C:\workspace\tolstack\data\scratch\d2rw` is left in place
+for the re-review, as the review left `rvd2`. It is a detached worktree and
+`git worktree remove` takes it.
