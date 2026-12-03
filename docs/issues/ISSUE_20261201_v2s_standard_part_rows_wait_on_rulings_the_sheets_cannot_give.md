@@ -49,3 +49,18 @@ written for numbers nobody reads yet.
 MS14101-3's W, which the plate-end race of the same part number already cites
 (`pitch_link_upper_inner_race_width`, 7.14 / 7.09 in the grid). The pitch-arm
 handoff left it open as a judgement call. Citing it moves the count to 45.
+
+## 2026-12-02 — what landed (handoff `the_december_2_rulings_are_entered`)
+
+- **Ball centre, all twelve rows** (from D, from B and from a face, both links):
+  zero by Jeff's ruling ("without numbers we should assume zero eccentricity"),
+  `assumed` / `ruled`. The ruling's seven study rows and the five others of
+  the same class.
+- **Flanged bushing wall, both:** zero by ruling ("model as zero").
+- **Four ball joints:** zero play by ruling ("yes, model with zero play").
+- `pitch_link_lower_inner_race_width` was already cited (2026-12-01).
+- **Still open:** the bushings' bore-to-flange squareness (two rows), the
+  bolts' shank straightness (now eight rows with the two new fasteners, all a
+  per-inch rate), `pitch_arm_link_bore_to_countersink` and
+  `pitch_arm_datum_a_to_tab_slot`: no study row reads the squareness or the arm
+  rows; the straightness rows on the study's routes are listed as gaps there.

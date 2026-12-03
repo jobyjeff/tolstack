@@ -71,3 +71,20 @@ Each question below can be answered in a sentence.
    between the arm and the blade), so these rows can fold? Recommendation:
    yes; the term is then the zone over the holes' radius, which the solver,
    not this repo, would supply.
+
+## 2026-12-02 — what landed (handoff `the_december_2_rulings_are_entered`)
+
+- **Question 1:** Jeff: "Yes NAS6304U10D are the clocking fasteners." The two
+  bolts are one part, `clocking_bolts_nas6304u10d` (the holes are one 2X node on
+  each side, and a pattern fits a pattern), with two fastener-pattern fits,
+  arm side and root side, both ends cited (spec event 0014). No mesh (see
+  `ISSUE_20261202_three_fasteners_jeff_named_have_no_mesh_because_no_extraction_run_asked_for_them.md`).
+- **Question 2:** taken on its recommendation (the strategy burndown): the stop's
+  pitch is read with the shoulder gap open; recorded on `pitch_arm_datum_a`.
+- **Question 3:** closed, NAS8703 read (event 0013).
+- **Question 4:** taken on its recommendation: the tabs' flex is never a stack
+  term; recorded on `pitch_link_lower_inner_race_near_tab_seat`.
+- **Question 5:** still open, and needs no linkage column per the burndown: the
+  two-support handoff carries the arm's turn on the blade root through the
+  feature layer.
+- The sixth (a mesh for NAS8703DU8): still open, in the no-mesh issue above.
