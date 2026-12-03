@@ -633,11 +633,14 @@ def test_the_models_seat_pilot_pattern_joints_reduce(model, parts):
 
 def test_the_arm_sits_on_the_blade_root_by_seat_and_pilot_and_is_clocked_through_its_bolts(model):
     """Since 2026-12-02 the clocking fasteners are a part (Jeff: 'Yes NAS6304U10D
-    are the clocking fasteners'), so the pattern is the bolts' with each side and
-    the arm meets the root by a seat and a pilot, a shape the reduction knows."""
+    are the clocking fasteners'), with a pattern fit on each side. The arm still
+    meets the root by a seat, a pilot and its clocking pattern
+    (`pitch_arm_clocking_holes_on_blade_root`): without the pattern the arm is
+    held by the shoulder and the boss alone and its clocking holes' position
+    turns nothing (review of 2026-12-03, blocker 1)."""
     topology = model.topologies["vpa_end_stop_v2"]
     joint = zr.joint_between(topology, "blade_root", "pitch_arm")
-    assert joint.roles == frozenset({"seat", "pilot"}) and joint.recognised
+    assert joint.roles == frozenset({"seat", "pilot", "pattern"}) and joint.recognised
     for part in ("pitch_arm", "blade_root"):
         bolts = zr.joint_between(topology, part, "clocking_bolts_nas6304u10d")
         assert bolts.roles == frozenset({"pattern"}), part

@@ -1412,8 +1412,8 @@ counts components rather than assuming one either way.
 Handoff `model_v2_is_the_end_stop_linkage_in_five_bodies_and_the_nav_switches_models`
 (2026-11-08): the first rung of the reset in
 `dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md`.
-The graph: 38 parts, 101 interfaces, 135 edges, 46 branch points, 35 grounded
-loops, 37 gap edges. No edge carried a dimension at founding, and each said what
+The graph: 38 parts, 101 interfaces, 136 edges, 48 branch points, 36 grounded
+loops, 38 gap edges. No edge carried a dimension at founding, and each said what
 would close it. Its one study is the blade-pitch kinematic study on borrowed bands
 (2026-11-22, "A kinematic study on a model that reuses another's ids", below);
 for it the plate gained `pitch_plate_link_flanged_bushing_height`, datum A to
@@ -1622,6 +1622,17 @@ and another under the inner race, which replaces the stand-in, and the race's
 two faces on the two tabs' inner faces (two nodes on both parts; the slot is
 215071-C's 7.14 +0.05/0.00). The washer and nut on the far tab and the plastic
 217970-001 washer outside the race are not authored.
+
+Since 2026-12-02 (handoff `the_december_2_rulings_are_entered`; Jeff: *"Yes
+NAS6304U10D are the clocking fasteners"*) the two clocking bolts are one part
+of the blade body, `clocking_bolts_nas6304u10d`, with a `fastener_pattern`
+fit in the arm's holes and another in the root's -- the two clearances the
+study folds. The arm's own pattern on the root's,
+`pitch_arm_clocking_holes_on_blade_root`, stays beside them with no value of
+its own: it is the joint by which the arm is held (seat, pilot and pattern on
+one part), so the clocking holes' position turns the arm. Without it the arm
+is held by the shoulder and the boss alone, and the bolts, held by a pattern
+on each of two parts, are in no shape `zone_rules.HELD_SHAPES` knows.
 
 ---
 

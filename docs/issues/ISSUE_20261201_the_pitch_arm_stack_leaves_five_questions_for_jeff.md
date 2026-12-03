@@ -89,7 +89,11 @@ Each question below can be answered in a sentence.
   term; recorded on `pitch_link_lower_inner_race_near_tab_seat`.
 - **Question 5:** still open, and needs no linkage column per the burndown: the
   two-support handoff carries the arm's turn on the blade root through the
-  feature layer.
+  feature layer. *(2026-12-03: answered by the addendum below. Authoring the
+  bolts as a part had broken it -- the arm was no longer held by its clocking
+  pattern, so the row was a gap -- and the review's rework restored the arm's
+  clocking joint on the root, `pitch_arm_clocking_holes_on_blade_root`, beside
+  the bolts' two fits; the row derives at 57.2958 deg/rad again.)*
 - The sixth (a mesh for NAS8703DU8): still open, in the no-mesh issue above.
 
 > **Addendum 2026-12-02 (`a_shaft_held_at_two_places_takes_its_axis_from_both`), question 5.**
