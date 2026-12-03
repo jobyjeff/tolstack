@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_hole_pattern.py",
+  "expect_red": "test_whole_holes_on_one_axis_fit_as_one_cylinder_in_pieces",
+  "mutations": [
+    {
+      "contract": "Whole holes on one axis, 1.3% of a radius off it, are one cylinder in pieces (the pitch arm's clocking holes).",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Tightens 'on one axis' below the clocking holes' own measured offset, so they are refused again.",
+      "file": "tolerance_stack/feature_geometry.py",
+      "find": "    \"axis_distance_fraction\": 0.1,",
+      "replace": "    \"axis_distance_fraction\": 0.001,"
+    }
+  ]
+}

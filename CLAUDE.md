@@ -76,10 +76,13 @@ traced ratio" — never restate the rule elsewhere).
   gap edge's two parts are compared too, in the assembly frame — the faces
   that touch, ranked with their evidence, behind the same fence
   (`docs/ANNOTATION_SURFACE.md`, "Contact suggestions"). Since 2026-10-28 an
-  agent may *propose* a face, through `scripts/propose_bindings.py` only and
-  never as a binding: the annotator shows the proposal apart, and Jeff's
-  Accept or Reject is the event that counts (`docs/ANNOTATION_SURFACE.md`,
-  "Proposals"). Since 2026-10-29 a joint end's Pick in sweep mode arms a
+  agent may *propose* a face, through `scripts/propose_bindings.py` only: the
+  annotator shows the proposal apart, and Jeff's Accept or Reject is the event
+  that counts (`docs/ANNOTATION_SURFACE.md`, "Proposals"). Since 2026-12-02 a
+  `high` proposal on a feature he has not written on stands as its binding,
+  marked `unchecked` until his tick; one on a feature he bound is a suggested
+  correction, never used (same section, "A high proposal stands until Jeff
+  says otherwise"). Since 2026-10-29 a joint end's Pick in sweep mode arms a
   CAD-style pick — isolate, filter, pre-select, click
   (`docs/ANNOTATION_SURFACE.md`, "Picking a face — how it began"). Since
   2026-11-03 every end with a proposal or contact faces opens to that list,

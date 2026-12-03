@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_rule_support_shift_a_position_on_a_bore_carrying_one_support_is_its_shift_alone",
+  "mutations": [
+    {
+      "contract": "A position on a bore that carries one support of a shaft held at two places is its shift alone; its tilt is not used.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Ignores the supports, so the lug's bore tips the bolt over its own length again.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "    if shaft is not None and cls == \"cylinder\" and (s.kind == \"position\"",
+      "replace": "    if False and cls == \"cylinder\" and (s.kind == \"position\""
+    }
+  ]
+}

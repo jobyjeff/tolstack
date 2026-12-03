@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_fit_at_one_support_turns_the_bolt_about_the_other",
+  "mutations": [
+    {
+      "contract": "A shaft held at two supports moves by the line through them: one support moved, the shaft turns about the other.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Drops the turn, so the shaft translates by the moved support's motion.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "                                          _scale(1.0 / span, _cross(n, _sub(at[1], at[0]))))",
+      "replace": "                                          (0.0, 0.0, 0.0))"
+    }
+  ]
+}

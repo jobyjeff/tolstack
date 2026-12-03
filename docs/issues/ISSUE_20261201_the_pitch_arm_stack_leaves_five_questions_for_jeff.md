@@ -91,3 +91,12 @@ Each question below can be answered in a sentence.
   two-support handoff carries the arm's turn on the blade root through the
   feature layer.
 - The sixth (a mesh for NAS8703DU8): still open, in the no-mesh issue above.
+
+> **Addendum 2026-12-02 (`a_shaft_held_at_two_places_takes_its_axis_from_both`), question 5.**
+> Measured: the clocking holes' position turns the arm, and the arm's turn
+> reaches blade pitch at 57.2958 deg/rad at both stops (−7 and +72), through
+> `pitch_link.point_b` alone -- one degree of pitch per degree of arm turn, what
+> a rigid arm on the blade must give. No linkage column was needed. The row is
+> 0.02573 deg for ⌖ Ø0.03 over the holes' 66.81 mm span; `linkage.resolve`
+> agrees within 0.02 % (`docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md`).
+

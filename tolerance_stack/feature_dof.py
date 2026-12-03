@@ -84,8 +84,9 @@ freedoms (a mapping label -> coefficient, unnamed labels reading ``0``):
 The closed forms, each derived in its class's docstring and each pinned against
 a brute-force maximum in ``tests/test_feature_dof.py``, are the kinds in
 :data:`ZONE_KINDS`: ``slab``, ``orientation``, ``axis_tube``,
-``axis_orientation``, ``axis_tube_and_orientation``, ``ball``, ``disk``,
-``band``, ``turn`` and ``none``. A shape this module has no pinned closed form
+``axis_orientation``, ``axis_tube_and_orientation``, ``axis_two_points``
+(a shaft held at two places, 2026-12-02), ``ball``, ``disk``, ``band``,
+``turn`` and ``none``. A shape this module has no pinned closed form
 for raises, naming itself; it is never approximated.
 
 Two zones on one feature bound one deviation: :func:`intersect` returns the one
@@ -145,7 +146,8 @@ FOOTPRINT_SHAPES = ("rectangle", "round")
 
 #: The zones that have a pinned closed form.
 ZONE_KINDS = ("slab", "orientation", "axis_tube", "axis_orientation",
-              "axis_tube_and_orientation", "ball", "disk", "band", "turn", "none")
+              "axis_tube_and_orientation", "axis_two_points", "ball", "disk", "band",
+              "turn", "none")
 
 #: How far a frame's triad may be from orthonormal and right-handed.
 FRAME_TOLERANCE = 1e-9
@@ -745,6 +747,64 @@ class AxisTubeAndOrientation(Zone):
         return d + _axis_tilts(phi, self.length)
 
 
+@dataclass(frozen=True)
+class AxisTwoPoints(Zone):
+    """A shaft held at two places: its axis is the line through two points, one
+    at the middle of each support, and each point moves across the axis within
+    its own disk (2026-12-02, Jeff's note on the double-shear joints).
+
+    The frame's origin is midway between the two points and its ``direction``
+    runs from support ``a`` to support ``b``, ``span`` apart. Each radius is
+    what bounds that support's point: half a position zone's diameter (its
+    shift only), or half a fit's diametral clearance; ``0`` where this zone
+    does not move that support. A support's own tilt is not a freedom here --
+    the line through the two points is the shaft's axis, whatever each bore's
+    axis does over its own length.
+
+    Derivation. With :class:`AxisTube`'s notation the point at ``z direction``
+    moves across the axis by ``d + (2 z / span) phi``, so support ``a``
+    (``z = -span/2``) moves by ``q = d - phi`` and support ``b`` by
+    ``p = d + phi``: ``d = (p + q) / 2``, ``phi = (p - q) / 2``. Then
+    ``g_d . d + g_phi . phi = ((g_d + g_phi) / 2) . p + ((g_d - g_phi) / 2) . q``
+    with ``p`` and ``q`` independent in disks of ``radius_b`` and ``radius_a``,
+    so the support is ``radius_b ||g_d + g_phi|| / 2 + radius_a ||g_d - g_phi|| / 2``:
+    the sum over the two points of the radius times the norm of that point's
+    gradient. A joint at fraction ``s`` along the span (``0`` at ``a``, ``1`` at
+    ``b``, outside ``[0, 1]`` overhung) moves by ``(1 - s) q + s p``, so its
+    worst case is ``|1 - s| radius_a + |s| radius_b`` times its gradient's
+    norm. Equal radii ``t / 2`` are :class:`AxisTube`'s ``(t, span)``: a tube
+    over a length is the same two disks at its ends.
+    """
+
+    kind: ClassVar[str] = "axis_two_points"
+    radius_a: float
+    radius_b: float
+    span: float
+
+    def __post_init__(self) -> None:
+        for name in ("radius_a", "radius_b"):
+            value = float(getattr(self, name))
+            if value < 0.0:
+                raise ValueError(f"a support's {name} cannot be negative, got {value}")
+            object.__setattr__(self, name, value)
+        if self.radius_a == 0.0 and self.radius_b == 0.0:
+            raise ValueError("a two-point axis moves at least one of its supports")
+        object.__setattr__(self, "span", _positive(self.span, "the span between two supports"))
+
+    @property
+    def freedoms(self) -> Tuple[str, ...]:
+        return FREEDOMS_BY_CLASS["cylinder"]
+
+    def _deviation(self, g: Tuple[float, ...]) -> Tuple[float, ...]:
+        g_s1, g_s2, g_t1, g_t2 = g
+        g_phi = _axis_phi_g(g_t1, g_t2, self.span)
+        p = _along((g_s1 + g_phi[0], g_s2 + g_phi[1]), self.radius_b)
+        q = _along((g_s1 - g_phi[0], g_s2 - g_phi[1]), self.radius_a)
+        d = ((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0)
+        phi = ((p[0] - q[0]) / 2.0, (p[1] - q[1]) / 2.0)
+        return d + _axis_tilts(phi, self.span)
+
+
 #: The pairs of zones on one feature whose intersection has a pinned closed
 #: form, and the zone it is. Any other pair stays two rows, each flagged with
 #: the other (:func:`intersect` refuses it).
@@ -891,6 +951,7 @@ ZONE_CLASSES: Dict[str, type] = {
     "axis_tube": AxisTube,
     "axis_orientation": AxisOrientation,
     "axis_tube_and_orientation": AxisTubeAndOrientation,
+    "axis_two_points": AxisTwoPoints,
     "ball": Ball,
     "disk": Disk,
     "band": Band,

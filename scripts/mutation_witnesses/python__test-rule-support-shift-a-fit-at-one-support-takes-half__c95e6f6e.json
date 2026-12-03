@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_rule_support_shift_a_fit_at_one_support_takes_half_its_clearance_across_the_axis",
+  "mutations": [
+    {
+      "contract": "A fit at one support of a shaft held at two places is half its clearance across the axis.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Ignores the support, so the fit is a tube over its own engaged length.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "    if shaft is not None and row_id == \"pin_in_bore\":",
+      "replace": "    if False and row_id == \"pin_in_bore\":"
+    }
+  ]
+}

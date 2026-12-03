@@ -172,9 +172,13 @@ def plane(origin, half=(20.0, 10.0), round_radius=None, direction=Z, first=X):
 
 
 def cylinder(origin, z0, z1, radius=4.0, pieces=None):
+    """A bore along Z from ``z0`` to ``z1``; ``pieces`` its pieces' lengths, the
+    first at ``z0`` and the last ending at ``z1``, the gaps shared evenly."""
+    pieces = pieces or [z1 - z0]
+    gap = (z1 - z0 - sum(pieces)) / (len(pieces) - 1) if len(pieces) > 1 else 0.0
     size = {"radius": radius, "length": z1 - z0,
             "ends": [[origin[0], origin[1], z0], [origin[0], origin[1], z1]],
-            "piece_lengths": pieces or [z1 - z0], "piece_gaps": []}
+            "piece_lengths": pieces, "piece_gaps": [gap] * (len(pieces) - 1)}
     return {"class": "cylinder", "origin": [origin[0], origin[1], (z0 + z1) / 2.0],
             "direction": list(Z), "in_plane": [list(X), list(Y)], "size": size,
             "source": "bound"}
@@ -222,8 +226,8 @@ def syn(tmp_path_factory):
     return zr.load_model(folder)
 
 
-def zones(model, edge_id, records=RECORDS):
-    return zr.edge_zones(model, "syn", edge_id, records)
+def zones(model, edge_id, records=RECORDS, supports=None):
+    return zr.edge_zones(model, "syn", edge_id, records, supports)
 
 
 def only(results, status="zone"):
@@ -364,12 +368,113 @@ def test_rule_fastener_pattern_is_a_turn_of_half_the_clearance_over_the_radius(s
     assert r.held_from == {"node": "syn:pin@pin_shank"}
 
 
-def test_rule_cylindrical_slide_is_a_tube_over_the_span_of_its_two_rings(syn):
+def test_rule_cylindrical_slide_is_the_line_through_its_two_rings_middles(syn):
+    """The rings are 6 long at 0..6 and 54..60: their middles at 3 and 57, 54
+    apart -- not the 60 between their outer faces (until 2026-12-02)."""
     r = only(zones(syn, "slide"))
-    assert (r.rule, r.zone.kind, r.feature) == ("cylindrical_slide", "axis_tube",
+    assert (r.rule, r.zone.kind, r.feature) == ("cylindrical_slide", "axis_two_points",
                                                  "syn:pin@pin_guide_od")
-    assert r.zone.diameter == pytest.approx(20.04 - 19.97)
-    assert r.zone.length == pytest.approx(60.0)
+    half = (20.04 - 19.97) / 2.0
+    assert (r.zone.radius_a, r.zone.radius_b) == (pytest.approx(half), pytest.approx(half))
+    assert r.zone.span == pytest.approx(54.0)
+    assert r.frame.origin == pytest.approx((0.0, 0.0, 30.0))
+    assert "each ring's own tilt is not used" in r.needed
+
+
+def test_the_plates_slide_tilts_by_the_rings_clearance_over_their_spacing(syn, tmp_path):
+    """Item 4 of the handoff, on a fixture: the issue's inputs -- the rings'
+    middles 28.06 apart, a clearance up to 0.178 diametral -- tilt the slide's
+    axis by at most 0.178 / 28.06 = 0.00634 rad, the scratch figure of
+    ``ISSUE_20261201_the_bushing_tipping_band_needs_a_ruling_on_the_rings_spacing_and_the_reference_only_wall.md``
+    (±0.00635). The model's own row waits on the rulings handoff's inputs."""
+    model = json.loads(json.dumps(SYNTHETIC))
+    for n in model["nodes"]:
+        if n["id"] == "block_guide_bore":
+            n["size"] = diameter("block_guide_bore", 47.70, 47.68, 47.701)
+        if n["id"] == "pin_guide_od":
+            n["size"] = diameter("pin_guide_od", 47.574, 47.523, 47.574)
+    folder = tmp_path
+    (folder / "topology_syn.json").write_text(json.dumps(model, ensure_ascii=False), encoding="utf-8")
+    records = dict(RECORDS)
+    records["syn:block@block_guide_bore"] = cylinder((0.0, 0.0), 0.0, 34.86, radius=23.85,
+                                                     pieces=[6.8, 6.8])
+    r = only(zones(zr.load_model(folder), "slide", records))
+    assert r.zone.span == pytest.approx(28.06)
+    assert r.zone.radius_a == pytest.approx(0.178 / 2.0)
+    tilt = r.zone.worst_case({"tilt_1": 1.0})
+    assert tilt == pytest.approx(0.178 / 28.06) and round(tilt, 5) == 0.00634
+    # At P2's sensitivities to the slide's axis (the issue's 144.7 and 106.9 deg/rad).
+    assert round(144.7 * tilt, 3) == 0.918 and round(106.9 * tilt, 3) == 0.678
+
+
+def two_piece_bore(pieces=(2.2, 2.0)):
+    """The block's bore as a pin's two tabs: 0..12 along Z in two pieces."""
+    records = dict(RECORDS)
+    records["syn:block@block_bore"] = {**cylinder((30.0, 0.0), 0.0, 12.0, pieces=list(pieces)),
+                                       "in_plane": [list(X), list(Y)]}
+    return records
+
+
+def test_rule_two_supports_a_position_on_a_bore_in_two_pieces_is_the_line_through_their_middles(syn):
+    """The pitch arm's link bore through both tabs (2.2 and 2.0 long): each
+    piece's middle -- 1.1 and 11.0 -- within half the callout across the axis,
+    the span 9.9 between them, never each piece tipping over its own length."""
+    r = only(zones(syn, "pos", two_piece_bore()))
+    assert (r.rule, r.zone.kind) == ("two_supports", "axis_two_points")
+    assert (r.zone.radius_a, r.zone.radius_b) == (pytest.approx(0.1), pytest.approx(0.1))
+    assert r.zone.span == pytest.approx(11.0 - 1.1)
+    assert r.frame.origin == pytest.approx((30.0, 0.0, (1.1 + 11.0) / 2.0))
+    assert r.frame.direction == pytest.approx(Z)
+    assert any("each piece's own tilt is not used" in n for n in r.notes)
+
+
+def test_rule_two_supports_a_fit_in_a_bore_of_two_pieces_takes_half_its_clearance_at_each(syn):
+    records = dict(RECORDS)
+    records["syn:block@block_fit_bore"] = cylinder((0.0, 0.0), 0.0, 10.0, pieces=[2.0, 2.0])
+    r = only(zones(syn, "pin_fit", records))
+    assert (r.rule, r.zone.kind) == ("two_supports", "axis_two_points")
+    assert r.zone.radius_a == pytest.approx((8.02 - 7.99) / 2.0) == r.zone.radius_b
+    assert r.zone.span == pytest.approx(8.0)
+
+
+def test_the_three_support_points_jeff_named_are_read_off_the_pieces():
+    record = two_piece_bore()["syn:block@block_bore"]
+    assert zr.SUPPORT_POINT == "middle" and zr.SUPPORT_POINTS == ("middle", "near_edge", "far_edge")
+    spans = {at: math.dist(*zr.two_support_points(record, at)) for at in zr.SUPPORT_POINTS}
+    assert spans == {"middle": pytest.approx(9.9), "near_edge": pytest.approx(7.8),
+                     "far_edge": pytest.approx(12.0)}
+    assert zr.two_support_points(RECORDS["syn:block@block_bore"]) is None
+    with pytest.raises(ValueError, match="support point"):
+        zr.two_support_points(record, "ends")
+
+
+def test_rule_support_shift_a_position_on_a_bore_carrying_one_support_is_its_shift_alone(syn):
+    """The plate's lug: the bore a shaft held at two places passes through on one
+    side. Its shift moves the support's point; its tilt is not used -- not the
+    tube's over its own 12, and not a composite's lower segment either."""
+    supports = {"syn:block@block_bore": "pin"}
+    r = only(zones(syn, "pos", supports=supports))
+    assert (r.rule, r.zone.kind, r.zone.freedoms) == ("support_shift", "disk",
+                                                      ("shift_1", "shift_2"))
+    assert r.zone.radius == pytest.approx(0.1)
+    assert r.modifier == "mmc"
+    assert any("one support of pin" in n for n in r.notes)
+    results = zones(syn, "composite", supports=supports)
+    results = [x for x in results if x.statement.kind == "position"]
+    assert [(x.status, x.rule) for x in results] == [("zone", "support_shift"),
+                                                       ("no_zone", "support_shift")]
+    assert results[0].zone == fd.Disk(0.1)
+    assert "own tilt is not used" in results[1].detail
+    (perp,) = zones(syn, "perp_axis", supports=supports)
+    assert perp.status == "no_zone"
+
+
+def test_rule_support_shift_a_fit_at_one_support_takes_half_its_clearance_across_the_axis(syn):
+    r = only(zones(syn, "pin_fit", supports={"pin_fit": "pin"}))
+    assert (r.rule, r.zone.kind) == ("support_shift", "disk")
+    assert r.zone.radius == pytest.approx((8.02 - 7.99) / 2.0)
+    assert r.frame.origin == pytest.approx((0.0, 0.0, 5.0))      # the bore's middle
+    assert "the propagation draws the line" in r.needed
 
 
 def test_every_rule_row_has_a_synthetic_test():
@@ -793,12 +898,19 @@ def test_held_a_seat_on_one_part_and_a_pilot_and_pattern_on_another_hold_togethe
         "pattern": ("gas_spring_piston_214700_002", ("turn_n",))}
 
 
-def test_held_a_shaft_held_at_two_places_is_flagged_never_reduced(model):
+def test_held_a_shaft_held_at_two_places_is_two_supports_when_it_is_the_pin_of_both(model):
     """The pitch link's bolt passes the flanged bushing and the straight bushing
-    (the race it carries is held by it): two pilots, the two-support shape,
-    which is the next handoff's. Flagged, with every candidate listed."""
-    h = zr.hold_part("bolt_nas6403u11d", held_candidates(
-        model, "bolt_nas6403u11d", ["flanged_bushing_nas77a3_015a", "bushing_214820_002"]))
+    (the race it carries is held by it): two pilots on two parts, the bolt the
+    pin of both -- a shaft held at two places (2026-12-02). Each keeps the two
+    shifts across the axis at its own support; the line through the two is the
+    propagation's. Without the pins named it is still flagged."""
+    candidates = held_candidates(model, "bolt_nas6403u11d",
+                                 ["flanged_bushing_nas77a3_015a", "bushing_214820_002"])
+    pins = {"pitch_link_bolt_in_flanged_bushing", "pitch_link_bolt_in_straight_bushing"}
+    h = zr.hold_part("bolt_nas6403u11d", candidates, pins)
+    assert h.shape.id == "two_supports"
+    assert {m: keeps for _, _, m, keeps in h.members} == {m: zr.PILOT_KEEPS for m in pins}
+    h = zr.hold_part("bolt_nas6403u11d", candidates)
     assert (h.shape, h.flag) == (None, "second_pilot")
     assert "pilot pitch_link_bolt_in_flanged_bushing (flanged_bushing_nas77a3_015a)" in h.words()
 
@@ -806,6 +918,13 @@ def test_held_a_shaft_held_at_two_places_is_flagged_never_reduced(model):
 def test_held_a_set_no_shape_names_is_flagged_and_says_what_it_is():
     h = zr.hold_part("x", [("a", "seat", "s1"), ("b", "pattern", "p1")])
     assert (h.shape, h.flag) == (None, "no_shape")
+    # A bushing in a bore with a bolt through it: two pilots, the pin of one.
+    h = zr.hold_part("x", [("a", "pilot", "od_in_bore"), ("b", "pilot", "bolt_in_bore")],
+                     {"od_in_bore"})
+    assert h.flag == "second_pilot"
+    # Two pilots on one part are not two supports either.
+    h = zr.hold_part("x", [("a", "pilot", "p1"), ("a", "pilot", "p2")], {"p1", "p2"})
+    assert h.flag == "second_pilot"
     h = zr.hold_part("x", [("a", "seat", "s1"), ("a", "pilot", "p1"), ("b", "seat", "s2"),
                            ("b", "pilot", "p2")])
     assert h.flag == "second_pilot"
