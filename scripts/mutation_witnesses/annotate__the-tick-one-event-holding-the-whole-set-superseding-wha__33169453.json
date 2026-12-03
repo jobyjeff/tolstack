@@ -8,7 +8,7 @@
       "issue": "docs/sessions/lessons/LESSONS_20261122_editing_a_feature_opens_its_form_where_the_tree_was.md",
       "note": "Declared with the guard by handoff editing_a_feature_opens_its_form_where_the_tree_was (2026-11-23). Writes an event for every tick, changed or not.",
       "file": "apps/annotate/binding_state.js",
-      "find": "    if (same && !answers.length) return out;",
+      "find": "    if (same && !answers.length && !(unchecked.length && !faces.length)) return out;",
       "replace": "    if (false) return out;"
     },
     {
