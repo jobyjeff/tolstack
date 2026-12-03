@@ -92,6 +92,8 @@
     filterUnbound: "Unbound",
     filterTitle: "show only the features not bound to a face yet, and their parts",
     filterCountTitle: "features in this model not bound to a face",
+    filterUnchecked: "Unchecked",
+    filterUncheckedTitle: "show only the features an agent chose that you have not checked",
     // The grouping (handoff the_tree_sits_beside_the_3d_canvas_and_holds_
     // still, deliverable 7): one at a time, each thing once.
     byPart: "By part",
@@ -115,12 +117,29 @@
   // What the Parts filter can show (`state.navFilter`, the page's): every
   // part and feature, or only the features not bound and the parts holding
   // one. It filters the tree and nothing else.
-  VA.NAV_FILTERS = Object.freeze(["all", "unbound"]);
+  // Since 2026-12-02 a third: the features bound on an agent's choice
+  // nobody has checked (VA.BINDING_CHECKS.unchecked).
+  VA.NAV_FILTERS = Object.freeze(["all", "unbound", "unchecked"]);
 
   // A feature the filter keeps: anything not bound (a suggestion, a
   // disagreement and nothing at all among them).
   function unbound(model, fid) {
     return model.status(fid) !== VA.FEATURE_STATUSES.bound;
+  }
+
+  function unchecked(model, fid) {
+    return !!model.checkOf && model.checkOf(fid) === VA.BINDING_CHECKS.unchecked;
+  }
+
+  // How many of the model's features stand on an agent's choice nobody checked.
+  VA.uncheckedFeatureCount = function (model) {
+    return ((model && model.features) || []).filter(function (f) { return unchecked(model, f.id); }).length;
+  };
+
+  // The feature test the page's filter applies.
+  function kept(model, fid, state) {
+    if (state.navFilter === VA.NAV_FILTERS[2]) return unchecked(model, fid);
+    return unbound(model, fid);
   }
 
   // How many of the model's features are not bound -- the number beside the
@@ -130,20 +149,20 @@
   };
 
   function filtering(state) {
-    return !!state && state.navFilter === VA.NAV_FILTERS[1];
+    return !!state && !!state.navFilter && state.navFilter !== VA.NAV_FILTERS[0];
   }
 
-  // Under the filter, a part is listed while it or a part inside it holds an
-  // unbound feature.
+  // Under a filter, a part is listed while it or a part inside it holds a
+  // feature the filter keeps.
   function partShown(model, partId, state) {
     if (!filtering(state)) return true;
     return model.subtreeOf(partId).some(function (pid) {
-      return (model.part(pid) || { features: [] }).features.some(function (fid) { return unbound(model, fid); });
+      return (model.part(pid) || { features: [] }).features.some(function (fid) { return kept(model, fid, state); });
     });
   }
 
   function featureShown(model, fid, state) {
-    return !filtering(state) || unbound(model, fid);
+    return !filtering(state) || kept(model, fid, state);
   }
 
   function tooltip(description, hint) {
@@ -217,10 +236,17 @@
   // The one mark a feature wears (VA.FEATURE_STATUSES), the same shape
   // wherever a feature is listed: an empty ring (open), a blue ring
   // (suggested), a green dot (bound). The stylesheet draws all three.
-  function mark(status) {
+  // A bound feature's mark also says who stands behind it (`check`,
+  // VA.BINDING_CHECKS): a ring in the bound colour for an agent's choice
+  // nobody checked, the dot for one checked; the word is its title.
+  function mark(status, check) {
     var span = VA.el("span", "navtree__mark");
     span.setAttribute("data-status", status);
     span.setAttribute("aria-hidden", "true");
+    if (check) {
+      span.setAttribute("data-check", check);
+      span.setAttribute("title", check);
+    }
     return span;
   }
 
@@ -268,19 +294,31 @@
     var W = VA.NAV_WORDS;
     var strip = VA.el("div", "navtree__tags navtree__filter");
     strip.setAttribute("title", W.filterTitle);
-    [[VA.NAV_FILTERS[0], W.filterAll], [VA.NAV_FILTERS[1], W.filterUnbound]].forEach(function (pair) {
-      var on = (state.navFilter || VA.NAV_FILTERS[0]) === pair[0];
-      var chip = VA.el("button", "navtree__tag" + (on ? " navtree__tag--on" : ""), pair[1]);
-      chip.setAttribute("type", "button");
-      chip.setAttribute("aria-pressed", on ? "true" : "false");
-      chip.setAttribute("data-nav-filter", pair[0]);
-      chip.onclick = function () { handlers.onNavFilter(pair[0]); };
-      strip.appendChild(chip);
-    });
+    var chip = function (value, text, title) {
+      var on = (state.navFilter || VA.NAV_FILTERS[0]) === value;
+      var b = VA.el("button", "navtree__tag" + (on ? " navtree__tag--on" : ""), text);
+      b.setAttribute("type", "button");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.setAttribute("data-nav-filter", value);
+      if (title) b.setAttribute("title", title);
+      b.onclick = function () { handlers.onNavFilter(value); };
+      strip.appendChild(b);
+    };
+    chip(VA.NAV_FILTERS[0], W.filterAll);
+    chip(VA.NAV_FILTERS[1], W.filterUnbound);
     var n = count(String(VA.unboundFeatureCount(model)));
     n.setAttribute("title", W.filterCountTitle);
     n.setAttribute("data-nav-filter-count", "true");
     strip.appendChild(n);
+    // Unchecked, while there is something unchecked (or it is the filter on).
+    var m = VA.uncheckedFeatureCount(model);
+    if (m || state.navFilter === VA.NAV_FILTERS[2]) {
+      chip(VA.NAV_FILTERS[2], W.filterUnchecked, W.filterUncheckedTitle);
+      var u = count(String(m));
+      u.setAttribute("title", W.filterUncheckedTitle);
+      u.setAttribute("data-nav-filter-count", VA.NAV_FILTERS[2]);
+      strip.appendChild(u);
+    }
     return strip;
   }
 
@@ -576,11 +614,19 @@
     row.setAttribute("data-nav-id", fid);
     row.setAttribute("data-node-id", feature.node);
     row.appendChild(leafGap());
-    row.appendChild(mark(model.status(fid)));
+    var check = model.checkOf ? model.checkOf(fid) : null;
+    row.appendChild(mark(model.status(fid), check));
     var text = withPart ? model.label(feature.part) + " · " + feature.name : feature.name;
     var name = label(text, null, null);
     name.setAttribute("title", text);
     row.appendChild(name);
+    // An agent's choice nobody checked says so on the row; a checked one is
+    // the ordinary case, and its mark's title carries the word.
+    if (check === VA.BINDING_CHECKS.unchecked) {
+      var word = VA.el("span", "navtree__check", check);
+      word.setAttribute("data-nav-check", check);
+      row.appendChild(word);
+    }
     var note = sharedNote(model, fid);
     if (note) row.appendChild(note);
     // The click itself is handed on: its timeStamp is when the reader
@@ -1192,6 +1238,7 @@
         return fill(W.matesWith, { feature: (p ? p.name + " " : "") + f.name });
       }),
       ready: ready,
+      check: model.checkOf ? model.checkOf(fid) : null,
       sha256: ready ? edit.sha256 : null,
       lines: ready ? edit.lines : [],
       suggestions: ready ? edit.suggestions : [],
@@ -1216,6 +1263,11 @@
     var name = VA.el("span", "navform__name", plan.name);
     name.setAttribute("title", plan.name);
     head.appendChild(name);
+    if (plan.check) {
+      var check = VA.el("span", "navform__check", plan.check);
+      check.setAttribute("data-form-check", plan.check);
+      head.appendChild(check);
+    }
     var writing = write && write.state === VA.WRITE_PRESS_STATES[0];
     var button = function (cls, text, title, act, attr) {
       var b = VA.el("button", cls, text);

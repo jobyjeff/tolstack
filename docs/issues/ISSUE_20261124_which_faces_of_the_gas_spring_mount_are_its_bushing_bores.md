@@ -14,6 +14,8 @@ resolution: triage 2026-12-01: escalation refused the ask as a decision, not a t
 
 # Which faces of the gas-spring mount are its "bushing bores"
 
+> **2026-12-02 (`a_high_confidence_proposal_stands_until_jeff_says_otherwise`).** Proposed: event 0181, both seat grooves (faces 53, 610, 109, 628, one r 25.387 cylinder), high, basis in Jeff's words. It is a suggested correction of his binding (face 53), so it is not used until he ticks it; second on `docs/sessions/lessons/BIND_20261202_suggested_corrections.md`. Resolve this issue once his tick is in the log.
+
 > **Burndown #7, 2026-12-02 (strategy).** Kept as Jeff's tick. He answered 2026-11-30 (the two Slydring seat grooves); his log still holds one face. Staged: `a_high_confidence_proposal_stands_until_jeff_says_otherwise` proposes both grooves (faces 53 and 610, 109 and 628) as a suggested correction, second on the morning list. The guide rings' spacing does not wait on it: the rulings handoff measures it from the model (his ruling A, 2026-12-02).
 
 > **Burndown #6, 2026-11-30 (strategy).** Answered by Jeff (2026-11-30): yes, the bushing bores are the two Slydring seat grooves (r 25.387). What is left is the binding itself.

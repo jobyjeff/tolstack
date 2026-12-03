@@ -650,8 +650,10 @@
 
   // The hollow markers: an agent's proposed point per node, beside the anchor
   // the node actually has -- {node id: {subject, point}}. A node anchored at
-  // a solver joint or at a binding already has its answer and gets none; a
-  // proposal NEVER replaces an anchor (the scene moves only on an accept).
+  // a solver joint or at a binding already has its answer and gets none; an
+  // open proposal NEVER replaces an anchor -- one standing on its feature
+  // (an agent's high one nobody has answered, 2026-12-02) is that feature's
+  // binding, and anchors as one.
   // `proposedPoints` is {node id: [x, y, z]}, read from open proposals exactly
   // as `bound` is read from bindings.
   AA.modelProposedAnchors = function (anchors, proposedPoints) {
