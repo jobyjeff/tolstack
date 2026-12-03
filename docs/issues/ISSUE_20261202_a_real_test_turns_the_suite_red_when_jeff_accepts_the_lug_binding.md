@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tests
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261201_a_features_deviation_reaches_every_joint_on_its_body.md
 handoff: docs/sessions/HANDOFF_20261202_a_real_test_asks_which_tree_built_its_projection_and_never_waits_on_jeffs_click.md
 class: checkout_dependent_red
-resolution: triaged 2026-12-02 (triage): one class-scoped handoff for the four [real] readers of the shared projections
+resolution: triaged 2026-12-02 (triage): one class-scoped handoff for the four [real] readers of the shared projections -- handoff completed 2026-12-02 -- closed automatically by dispatch when handoff `a_real_test_asks_which_tree_built_its_projection_and_never_waits_on_jeffs_click` moved to completed/; not independently verified.
 ---
 
 # A `[real]` test turns the suite red when Jeff accepts the lug's binding
