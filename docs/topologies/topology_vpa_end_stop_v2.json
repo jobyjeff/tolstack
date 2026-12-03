@@ -166,9 +166,9 @@
     },
     {
       "id": "clocking_bolts_nas6304u10d",
-      "name": "2X NAS6304U10D hex-head bolt",
-      "display_name": "2X NAS6304U10D clocking bolts, pitch arm",
-      "naming_note": "Two bolts, one part: the two holes they pass through are one node on each side (2X Ø 6.35 on 215071-C, 2X Ø 6.350 on 216332), and a fastener pattern fits a pattern of shanks to a pattern of holes, so the two shanks are one feature here too.",
+      "name": "NAS6304U10D hex-head bolts",
+      "display_name": "NAS6304U10D clocking bolts, pitch arm",
+      "naming_note": "Two bolts, one part. The two holes they pass through are one node on each side (2X Ø 6.35 on 215071-C, 2X Ø 6.350 on 216332), and a fastener pattern fits a pattern of shanks to a pattern of holes, so the two shanks are one feature here too.",
       "note": "The two clocking fasteners through the pitch arm's radial holes into the blade root's (Jeff: 'Yes NAS6304U10D are the clocking fasteners'). The 217755-001 A.1 STEP lists them in two 'BLADE ROOT FASTENER COLLECTOR' groups (P2-211587-001.1 and .2) beside each blade's pitch arm collector, each an NAS6304U10D (.250\"-28 X .625\" grip) with an MS21299C4K countersunk washer, an NAS620C416L washer, an MS9363-10 nut and a cotter pin; the washers, nuts and pins are not authored. No mesh: no extraction run of the STEP has requested NAS6304U10D, so the part declares no occurrence and the 3D pane does not draw it. Spec library NAS6304U10D (NAS6303-NAS6320 Rev 4.pdf)."
     },
     {

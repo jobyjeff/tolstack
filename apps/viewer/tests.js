@@ -15661,8 +15661,9 @@
             eq(base.own.slice(0, 2), ["body:base", "part:hub"]);
             eq(base.own.filter(function (k) { return k.indexOf("part:") === 0; }),
                ["part:hub", "part:" + MOUNT, "part:gas_spring_mount_213668_002", "part:piston_cover_214958_002",
+                "part:countersunk_bushing_214936_002", "part:screw_nas1153e14d",
                 "part:sealed_bushing_214723_002", "part:tan_link_lower_inner_race"],
-               "the base's parts, the mount's sealed bushing (2026-11-30) and the tangential link's mount-end inner race (2026-11-19)");
+               "the base's parts, the mount's sealed bushing (2026-11-30), the tangential link's mount-end inner race (2026-11-19), and its screw and countersunk bushing (2026-12-02)");
             eq(base.own.filter(function (k) { return k.indexOf("joint:") === 0; }),
                ["joint:hub+" + MOUNT, "joint:sealed_bushing_214723_002+" + MOUNT,
                 "joint:gas_spring_mount_213668_002+" + MOUNT,
@@ -17520,7 +17521,9 @@
             // Since 2026-11-23 (v2_reads_the_pitch_plate_the_pitch_arm_and_the_
             // tangential_link_sheets) every contributor reads v2's own edge.
             eq(Object.keys(kinds).sort(), ["none", "this_model"]);
-            eq(kinds.this_model, 6, "the six contributors read v2's own edges");
+            // Since 2026-12-02 (the_december_2_rulings_are_entered) the 13 rows
+            // Jeff ruled zero read v2's own edges too.
+            eq(kinds.this_model, 19, "the six contributors and the 13 ruled rows read v2's own edges");
             var topo = VA.findTopology(realKinTopologies, "vpa_end_stop_v2");
             var lit = VA.kinematicLitSet(v2Study, topo);
             v2Study.stops[0].rows.forEach(function (r) {
