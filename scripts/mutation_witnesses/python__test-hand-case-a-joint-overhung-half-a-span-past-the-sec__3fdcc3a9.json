@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_dof.py",
+  "expect_red": "test_hand_case_a_joint_overhung_half_a_span_past_the_second_support",
+  "mutations": [
+    {
+      "contract": "A joint overhung past a support moves by the lever of the overhang: the line through the two points turns.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Drops the tilt from the two-point axis, so the shaft only translates and an overhung joint moves no more than a support.",
+      "file": "tolerance_stack/feature_dof.py",
+      "find": "        g_phi = _axis_phi_g(g_t1, g_t2, self.span)",
+      "replace": "        g_phi = (0.0, 0.0)"
+    }
+  ]
+}

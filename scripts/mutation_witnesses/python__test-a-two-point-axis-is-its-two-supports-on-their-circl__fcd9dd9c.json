@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_dof.py",
+  "expect_red": "test_a_two_point_axis_is_its_two_supports_on_their_circles",
+  "mutations": [
+    {
+      "contract": "A two-point axis bounds each support's point by its own radius: radius_b at the +span/2 end, radius_a at the other.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Swaps the two radii, so an unequal pair bounds each support by the other's.",
+      "file": "tolerance_stack/feature_dof.py",
+      "find": "        p = _along((g_s1 + g_phi[0], g_s2 + g_phi[1]), self.radius_b)",
+      "replace": "        p = _along((g_s1 + g_phi[0], g_s2 + g_phi[1]), self.radius_a)"
+    }
+  ]
+}

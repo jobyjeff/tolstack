@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_held_a_shaft_held_at_two_places_is_two_supports_when_it_is_the_pin_of_both",
+  "mutations": [
+    {
+      "contract": "Two pilots are a shaft's two supports only where the part is the pin of both (never a bushing between a bore and a bolt).",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Drops the pin test, so any two pilots on two parts read as two supports.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "                and all(m in pins for _, _, m in candidates):",
+      "replace": "                :"
+    }
+  ]
+}

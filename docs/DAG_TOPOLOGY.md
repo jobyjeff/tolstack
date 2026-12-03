@@ -1837,7 +1837,9 @@ table against it, row for row:
 | `press_fit` | `press_fit` | nothing | `none` | — | — |
 | `spherical` | `spherical` | the ball's centre in its race | `ball` | the bearing's radial play from its sheet, else a gap | nothing |
 | `fastener_pattern` | `fastener_pattern` | the part's turn about the pattern's axis | `turn` | half the largest diametral clearance over the pattern's radius | the pattern's radius |
-| `cylindrical_slide` | `cylindrical_slide` (the plate on its two guide rings) | the slide's axis | `axis_tube` | the largest diametral clearance | the span of the two rings, outer face to outer face: the bushing tipping term |
+| `cylindrical_slide` | `cylindrical_slide` (the plate on its two guide rings) | the slide's axis: the line through the two rings' middles | `axis_two_points` | half the largest diametral clearance at each ring | the span between the two rings' middles: the bushing tipping term |
+| `two_supports` | a position or a fit on a bore in two coaxial pieces (a shaft held at two places by one part) | the shaft's axis: the line through the two pieces' middles | `axis_two_points` | half the callout's diameter, or half the largest diametral clearance, at each piece | the span between the two pieces' middles |
+| `support_shift` | a position on a bore, or a fit, at one support of a shaft held at two places by two parts | the support's point across the shaft's axis; the propagation draws the line through the two supports | `disk` | half the callout's diameter, or half the largest diametral clearance | nothing: the support's own tilt is not used |
 
 **What an edge says.** A structural edge's kind comes from a field where one
 exists (`source_ref.note_number` makes it a general profile note) and otherwise
@@ -1856,6 +1858,28 @@ axis, since 2026-12-02) the position's row is the one zone both are at once,
 naming it. Its worst case is a weighted Fermat point, solved exactly and pinned
 against a brute force (`tests/test_feature_dof.py`). Any other pair (a ± and an
 orientation of one face) is returned as two rows, each flagged with the other.
+
+**A shaft held at two places takes its axis from both** (2026-12-02, Jeff's
+note on the double-shear joints: "model the pin/shaft/blade root axis as a line
+passing through two points"). A pin through two tabs, a bolt through a lug's
+two bushings, a plate on its two guide rings: the shaft's axis is the line
+through one point at each support, and each support's own tilt over its own
+short length is not used. Each point moves across the axis within half the
+support's position zone (its shift alone) or half the fit's diametral
+clearance there (`feature_dof.AxisTwoPoints`); a joint at fraction `s` of the
+span moves by `(1 - s)` of the first point's motion and `s` of the second's,
+so a joint between the supports moves less than either and one overhung past
+them more. Each edge is its own row on the points it moves -- a position zone
+is one row, a fit's clearance another -- and `fold()` sums them, so the worst
+case is the handoff's sum over the two points of radius times that point's
+gradient. Where the two supports are one bore in two pieces (the pitch arm's
+link bore through both tabs, its clocking holes) the row is `two_supports`.
+Where they are two parts (a lug's flanged bushing and the straight bushing
+across from it) the bore and the fit at each are `support_shift`, and the
+propagation draws the line. The point is the middle of each support
+(`zone_rules.SUPPORT_POINT`); Jeff also named the supports' edges, and
+`zone_rules.two_support_points` reads all three. Whole holes of one mesh on
+one axis are one cylinder in pieces (`feature_geometry.COAXIAL_TOLERANCES`).
 
 **A footprint is the points the face reaches** (2026-12-02). The frames
 projection writes a disc or a ring as round, with its outer radius, and a
@@ -1898,11 +1922,13 @@ with the parts nearer the root and in this order:
 | `seat_pilot_pattern`, `seat_pilot`, `seat_pattern` | a compound joint with one part; its other interfaces are it holding others | as above |
 | `clamped` | two faces it is clamped between, and a pilot on a third part (its bolt) | each face the normal shift and both tilts, the pilot the two shifts |
 | `seated_and_located` | a seat on one part, and a pilot and a pattern on another | as above |
+| `two_supports` | two pilots on two parts, the part the pin of both: a shaft held at two places | each pilot the two shifts across the axis at its own support |
 
 An interface one part's shape takes as holding it does not hold the part on its
 other side: a race clamped on its bolt is held by the bolt, never the bolt by
 the race. A part whose interfaces are none of these is not reduced; two pilots
-(a shaft held at two places) are flagged as such.
+that are not a shaft's two supports (a bushing in a bore with a bolt through
+it) are flagged as such.
 
 A gap's reason is one of `no_value | no_callout_text | unread_callout | no_rule | class_mismatch | no_frame | no_footprint | no_length | no_diameter | no_pin | no_engagement | no_play | no_pattern_radius | no_ring_span`.
 
@@ -1945,9 +1971,17 @@ no path from the root reaches without passing through it. A loop wholly beyond
 it moves as one. A part reached from both the moved and the still side moves
 by what holds it (the shapes above), holders first: the deviation projected
 onto the freedoms its moved holding members keep, at the point where the
-pilot's axis crosses the seat's plane. A part held at two places, or by two
-members of one freedom that the deviation moves apart, stops the row and
-says which parts hold what. An axial stack's edge borrowed from v1
+pilot's axis crosses the seat's plane (midway between the two faces of a
+clamp). A shaft held at two supports moves by the line through them: each
+support's point by its own member's motion across the axis, still where that
+member did not move, and the shaft turns by their difference over the span.
+A support with no frame stops the row naming what is not bound, and so does a
+part held by two pilots that are not one line's, or by two members of one
+freedom that the deviation moves apart, saying which parts hold what. A
+dimension to a feature that is how its own part is held -- the pitch arm's
+clocking holes, its pattern on the blade root -- leaves the feature where its
+holders put it and moves the part by the inverse, in the freedoms that member
+keeps. An axial stack's edge borrowed from v1
 is propagated in v2's graph where v2 carries the same edge between the same
 features.
 
@@ -1964,7 +1998,7 @@ only the motion along the line between the centres counts, through the sweep's
 `<joint>.length` sensitivity. A ball's radial play enters the same way, as the
 ball's offset along that line.
 
-A propagation gap's reason is one of `no_body | other_occurrence | unresolved_loop | no_joint_frame | no_link_end | held_by_the_feature | second_pilot | faces_disagree`;
+A propagation gap's reason is one of `no_body | other_occurrence | unresolved_loop | no_joint_frame | no_link_end | held_by_the_feature | second_pilot | faces_disagree | unframed_support`;
 a zone's own gap keeps its word from the table above.
 
 Past the zone, the arithmetic claims first order and nothing more. What breaks

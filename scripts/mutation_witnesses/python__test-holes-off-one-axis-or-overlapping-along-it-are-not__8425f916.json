@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_hole_pattern.py",
+  "expect_red": "test_holes_off_one_axis_or_overlapping_along_it_are_not_one_cylinder",
+  "mutations": [
+    {
+      "contract": "Two holes whose spans overlap along the axis are side by side, never one axis in pieces.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Drops the overlap test, so holes side by side on one line read as one cylinder.",
+      "file": "tolerance_stack/feature_geometry.py",
+      "find": "    if any(spans[i + 1][0] <= spans[i][1] for i in range(len(spans) - 1)):",
+      "replace": "    if False and any(spans[i + 1][0] <= spans[i][1] for i in range(len(spans) - 1)):"
+    }
+  ]
+}
