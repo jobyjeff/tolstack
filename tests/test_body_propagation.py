@@ -706,15 +706,15 @@ def test_real_the_body_maps_are_read_off_the_sweep_and_the_blades_is_its_as_mode
 
 HAND_EDGE = "pitch_plate_link_flanged_bushing_height"
 #: The review's hand arithmetic for the lug (``REVIEW_20261202_one_joint_by_hand.md``,
-#: part 3b), to the digits printed there, and the worst case of both zones at
-#: once as the strategy session recomputed it (the handoff
-#: ``a_part_held_by_several_resolves_and_two_zones_intersect``): 0.4250 / 0.4165
-#: to four places, the definition of done's own precision.
+#: part 3b): its shift gradients, to the digits printed there. Since 2026-12-02
+#: (``a_shaft_held_at_two_places_takes_its_axis_from_both``) the lug's bore is one
+#: support of the bolt held at two places, so its zone is its shift alone -- a
+#: disk of 0.1 -- and its tilt over its own 3.26 is not used: the worst case is
+#: 0.1 times the shift gradient's norm, 0.1574 / 0.1542, where both zones at
+#: once over that length gave 0.4250 / 0.4165.
 HAND = {
-    "minus7": {"shift_1": 0.238744, "shift_2": 1.555469, "tilt_1": -11.160052,
-               "tilt_2": 1.712920, "worst_case": 0.425025},
-    "plus72": {"shift_1": 0.399454, "shift_2": 1.489313, "tilt_1": -10.685397,
-               "tilt_2": 2.865967, "worst_case": 0.416455},
+    "minus7": {"shift_1": 0.238744, "shift_2": 1.555469, "worst_case": 0.157368},
+    "plus72": {"shift_1": 0.399454, "shift_2": 1.489313, "worst_case": 0.154195},
 }
 MOUNT_EDGE = "tan_link_mount_height"
 
@@ -743,22 +743,22 @@ def _edge(data, edge_id):
 @needs_real
 def test_real_the_lug_reaches_the_pitch_links_ball_value_by_value(real_projection):
     """[real] The hand-worked joint: ⌖ Ø0.2 A B C over Ø0.1 A on the plate's
-    link lug, one zone for both segments, carried across a 7.17 mm lever to
-    ``pitch_link.point_a``. Value by value against the review's arithmetic, one
-    number for both zones, and the shift along -Z is the first cut's own
-    coefficient. Skipped, never red, while the lug waits on its binding."""
+    link lug, one support of the bolt held at two places: its shift alone,
+    carried to ``pitch_link.point_a``. Value by value against the review's
+    arithmetic, and the shift along -Z is the first cut's own coefficient.
+    Skipped, never red, while the lug waits on its binding."""
     row = _edge(real_projection, HAND_EDGE)
     if row["status"] == "gap":
         pytest.skip(f"[real] the lug has no frame: {row.get('detail')}")
     (r,) = [r for r in row["results"] if r["status"] == "derived"]
     assert r["moves"] == ["pitch_link.point_a"]
-    assert (r["zone"]["kind"], r["zone"]["diameter"], r["zone"]["orientation"]) == \
-        ("axis_tube_and_orientation", pytest.approx(0.2), pytest.approx(0.1))
+    assert (r["rule"], r["zone"]["kind"], r["zone"]["radius"]) == \
+        ("support_shift", "disk", pytest.approx(0.1))
     lever = r["stops"]["minus7"]["levers"][0]
     assert lever["arm"] == pytest.approx([7.17177, -0.20549, -0.00014], abs=1e-4)
     for stop, expected in HAND.items():
         got = r["stops"][stop]
-        for f in ("shift_1", "shift_2", "tilt_1", "tilt_2"):
+        for f in ("shift_1", "shift_2"):
             assert got["gradient"][f] == pytest.approx(expected[f], abs=5e-6), (stop, f)
         assert got["worst_case"] == pytest.approx(expected["worst_case"], abs=5e-5), stop
     assert r["stops"]["minus7"]["gradient"]["shift_2"] == pytest.approx(
@@ -810,6 +810,41 @@ def test_real_every_edge_of_the_study_is_derived_or_a_gap_with_a_reason(real_pro
     for row in real_projection["edges"]:
         assert (row.get("qualifier") in bp.DERIVED_QUALIFIERS) == (row["status"] == "derived")
     assert set(real_projection["rigid_motion"]) == {"base", "pitch_plate", "blade"}
+
+
+@needs_real
+def test_real_the_clocking_holes_turn_the_arm_one_degree_of_pitch_per_degree(real_projection):
+    """[real] Item 6 of ``a_shaft_held_at_two_places_takes_its_axis_from_both``:
+    the arm's clocking holes, one axis in two pieces, turn the arm about the
+    pitch axis, and the turn reaches blade pitch through ``pitch_link.point_b``
+    at a degree per degree -- what a rigid arm on the blade must give."""
+    row = _edge(real_projection, "pitch_arm_bore_to_clocking_holes")
+    if row["status"] == "gap":
+        pytest.skip(f"[real] the clocking holes have no frame: {row.get('detail')}")
+    (r,) = [r for r in row["results"] if r["status"] == "derived"]
+    assert (r["rule"], r["zone"]["kind"], r["moves"]) == ("two_supports", "axis_two_points",
+                                                          ["pitch_link.point_b"])
+    for stop in ("minus7", "plus72"):
+        g = r["stops"][stop]["gradient"]
+        assert math.hypot(g["tilt_1"], g["tilt_2"]) == pytest.approx(DEGREES_PER_RADIAN, rel=1e-6)
+        assert math.hypot(g["shift_1"], g["shift_2"]) == pytest.approx(0.0, abs=1e-9)
+
+
+@needs_real
+@pytest.mark.parametrize("edge_id", ["pitch_link_bolt_in_flanged_bushing",
+                                     "tan_link_bolt_in_flanged_bushing"])
+def test_real_a_lug_bolt_is_held_at_two_supports(real_projection, edge_id):
+    """[real] Each lug bolt is the pin of the flanged bushing and the straight
+    bushing: two supports, never a second pilot. Until the far wall is bound
+    the row says which support has no frame; once it is, it is derived."""
+    row = _edge(real_projection, edge_id)
+    (r,) = row["results"]
+    assert r["rule"] == "support_shift"
+    if row["status"] == "gap":
+        assert row["reason"] == "unframed_support", row["reason"]
+    else:
+        bolt = next(h for h in r["held_through"] if h["shape"] == "two_supports")
+        assert bolt["span"] > 0
 
 
 LUG_EDGE = "pitch_plate_link_flanged_bushing_height"

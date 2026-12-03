@@ -846,14 +846,13 @@ def _part_end(topology: Topology, member_id: str, part: str) -> Optional[str]:
     return None
 
 
-def _pin_fits_out(topology: Topology, part: str, skip: Iterable[str] = ()) -> List[Tuple[str, str]]:
+def _pin_fits_out(topology: Topology, part: str) -> List[Tuple[str, str]]:
     """``(edge id, the other end)`` of every fit in which ``part`` is the pin
     (:data:`zone_rules.PIN_MARKS <tolerance_stack.zone_rules.PIN_MARKS>`) and the
     hole is another part's: how a bushing sits in the bore that carries it."""
     out = []
-    skip = set(skip)
     for edge in topology.edges:
-        if edge.kind != "gap" or edge.id in skip:
+        if edge.kind != "gap":
             continue
         ends = (edge.from_node, edge.to_node)
         for mine, other in (ends, ends[::-1]):
@@ -1057,8 +1056,8 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         if holding.shape is None:
             motion.gap = "second_pilot" if holding.flag == "second_pilot" else "unresolved_loop"
             motion.detail = (f"{part} is held by {record['held_by'] or 'nothing upstream'}"
-                             + (" at two places (two pilots): a shaft held at more than one "
-                                "place is not reduced as the first"
+                             + (" by two pilots that are not a shaft's two supports (it is "
+                                "not the pin of both): not reduced as the first"
                                 if holding.flag == "second_pilot"
                                 else ", in no shape the rules know")
                              + f", and the deviation reaches it: {words}")
@@ -1151,7 +1150,7 @@ def _support_line(topology: Topology, holding: zr.Holding, frame_of
         return "not one line: the two supports' points coincide"
     n = _scale(1.0 / span, line)
     tol = TWO_SUPPORT_TOLERANCES
-    for frame, point, other in ((frames[0], points[0], points[1]), (frames[1], points[1], points[0])):
+    for frame in frames:
         angle = math.degrees(math.acos(min(1.0, abs(_dot(frame.direction, n)))))
         if angle > tol["axis_deg"]:
             return (f"not one line: a support's axis is {angle:.3g} degrees off the line "
