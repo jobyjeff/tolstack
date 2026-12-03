@@ -122,8 +122,11 @@
       },
       "zone": "band",
       "route_of": "pitch_link_length",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The arm end's outer race, its outside diameter to its ball seat's centre: radial, so it moves the sphere centre along the link."
+      "note": "The arm end's outer race, its outside diameter to its ball seat's centre: radial, so it moves the sphere centre along the link. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "pitch_link_lower_outer_race_od_to_centre"
+      }
     },
     {
       "edge": "pitch_link_lower_outer_race_press_fit",
@@ -138,7 +141,7 @@
       },
       "zone": "band",
       "route_of": "pitch_link_length",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a press fit by Jeff's ruling of 2026-12-02: the fit rule holds it, and this first cut folds bands only",
       "note": "The arm end's outer race pressed into the link's eye: where the race's axis sits in the bore, along the link."
     },
     {
@@ -154,7 +157,7 @@
       },
       "zone": "band",
       "route_of": "pitch_link_length",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a press fit by Jeff's ruling of 2026-12-02: the fit rule holds it, and this first cut folds bands only",
       "note": "The plate end's outer race pressed into the link's eye, as at the arm end."
     },
     {
@@ -170,8 +173,11 @@
       },
       "zone": "band",
       "route_of": "pitch_link_length",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The plate end's outer race, outside diameter to centre, as at the arm end."
+      "note": "The plate end's outer race, outside diameter to centre, as at the arm end. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "pitch_link_upper_outer_race_od_to_centre"
+      }
     },
     {
       "edge": "pitch_arm_bore_to_link_bore",
@@ -214,7 +220,7 @@
       },
       "zone": "sphere",
       "route_of": "pitch_arm_bore_to_link_bore",
-      "gap": "a fit between two diameters: no rule for its value yet",
+      "gap": "a fit between two cited diameters: its zone is the fit rule's, and this first cut folds bands only",
       "note": "The arm's bore on the blade root's boss: the clearance lets the arm move across the pitch axis, and the joint centre moves with it."
     },
     {
@@ -256,8 +262,50 @@
       },
       "zone": "sphere",
       "route_of": "pitch_arm_bore_to_link_bore",
-      "gap": "a fit between two diameters, and it turns the arm: no value and no sweep column for it",
+      "gap": "a fit between two cited diameters, and it turns the arm: no sweep column for it",
       "note": "The clocking fasteners' clearance in the arm's and the blade root's holes: it lets the arm turn on the blade root (Jeff). The sensitivity shown is the joint centre's, not this row's."
+    },
+    {
+      "edge": "pitch_arm_clocking_bolt_shank_root_to_arm",
+      "parameters": [
+        "pitch_link.point_b[0]",
+        "pitch_link.point_b[1]",
+        "pitch_link.point_b[2]"
+      ],
+      "geometry": [
+        "pitch_link.point_b[0]",
+        "pitch_link.point_b[1]",
+        "pitch_link.point_b[2]"
+      ],
+      "feature": {
+        "node": "pitch_link_lower_sphere_centre",
+        "body": "blade"
+      },
+      "zone": "sphere",
+      "route_of": "pitch_arm_bore_to_link_bore",
+      "gap": "NAS6304U10D's sheet gives a straightness per inch of length, a rate and not a band",
+      "note": "The clocking bolts' shanks, from the blade root's holes to the arm's."
+    },
+    {
+      "edge": "blade_root_clocking_fastener_clearance",
+      "parameters": [
+        "pitch_link.point_b[0]",
+        "pitch_link.point_b[1]",
+        "pitch_link.point_b[2]"
+      ],
+      "geometry": [
+        "pitch_link.point_b[0]",
+        "pitch_link.point_b[1]",
+        "pitch_link.point_b[2]"
+      ],
+      "feature": {
+        "node": "pitch_link_lower_sphere_centre",
+        "body": "blade"
+      },
+      "zone": "sphere",
+      "route_of": "pitch_arm_bore_to_link_bore",
+      "gap": "a fit between two cited diameters, and it turns the arm: no sweep column for it",
+      "note": "The clocking bolts in the blade root's holes, the other side of the arm's clocking (Jeff, 2026-12-02: 'Yes NAS6304U10D are the clocking fasteners')."
     },
     {
       "edge": "pitch_arm_bolt_in_link_bore",
@@ -277,7 +325,7 @@
       },
       "zone": "sphere",
       "route_of": "pitch_arm_bore_to_link_bore",
-      "gap": "a fit between two diameters: no rule for its value yet",
+      "gap": "a fit between two cited diameters: its zone is the fit rule's, and this first cut folds bands only",
       "note": "The bolt's shank in the arm's link bore, through both tabs."
     },
     {
@@ -298,7 +346,7 @@
       },
       "zone": "sphere",
       "route_of": "pitch_arm_bore_to_link_bore",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "NAS8703DU8's sheet gives a straightness per inch of length, a rate and not a band",
       "note": "The bolt's shank from the tabs to the race between them."
     },
     {
@@ -319,7 +367,7 @@
       },
       "zone": "sphere",
       "route_of": "pitch_arm_bore_to_link_bore",
-      "gap": "a fit between two diameters: no rule for its value yet",
+      "gap": "a fit between two cited diameters: its zone is the fit rule's, and this first cut folds bands only",
       "note": "The arm end's inner race on the bolt."
     },
     {
@@ -340,8 +388,11 @@
       },
       "zone": "sphere",
       "route_of": "pitch_arm_bore_to_link_bore",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The arm end's inner race, its bore to its ball's centre."
+      "note": "The arm end's inner race, its bore to its ball's centre. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "pitch_link_lower_inner_race_bore_to_ball"
+      }
     },
     {
       "edge": "pitch_link_lower_ball_joint",
@@ -361,8 +412,11 @@
       },
       "zone": "sphere",
       "route_of": "pitch_arm_bore_to_link_bore",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The arm end's ball in its outer race: the solver's one joint point is both."
+      "note": "The arm end's ball in its outer race: the solver's one joint point is both. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "pitch_link_lower_ball_joint"
+      }
     },
     {
       "edge": "pitch_plate_link_flanged_bushing_height",
@@ -399,7 +453,7 @@
       },
       "zone": "band",
       "route_of": "pitch_plate_link_flanged_bushing_height",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a press fit by Jeff's ruling of 2026-12-02: the fit rule holds it, and this first cut folds bands only",
       "note": "The flanged bushing pressed into the plate's lug bore: where its axis sits."
     },
     {
@@ -417,8 +471,11 @@
       },
       "zone": "band",
       "route_of": "pitch_plate_link_flanged_bushing_height",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The flanged bushing's wall, outside diameter to bore."
+      "note": "The flanged bushing's wall, outside diameter to bore. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "pitch_link_flanged_bushing_wall"
+      }
     },
     {
       "edge": "pitch_link_bolt_in_flanged_bushing",
@@ -435,7 +492,7 @@
       },
       "zone": "band",
       "route_of": "pitch_plate_link_flanged_bushing_height",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a fit between two cited diameters: its zone is the fit rule's, and this first cut folds bands only",
       "note": "The bolt's shank in the flanged bushing's bore."
     },
     {
@@ -453,7 +510,7 @@
       },
       "zone": "band",
       "route_of": "pitch_plate_link_flanged_bushing_height",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a fit between two cited diameters: its zone is the fit rule's, and this first cut folds bands only",
       "note": "The plate end's inner race on the bolt."
     },
     {
@@ -471,8 +528,11 @@
       },
       "zone": "band",
       "route_of": "pitch_plate_link_flanged_bushing_height",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The plate end's ball in its outer race: the solver's one joint point is both."
+      "note": "The plate end's ball in its outer race: the solver's one joint point is both. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "pitch_link_upper_ball_joint"
+      }
     },
     {
       "edge": "tan_link_length",
@@ -538,8 +598,11 @@
       },
       "zone": "band",
       "route_of": "tan_link_length",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The mount end's outer race, its outside diameter to its ball seat's centre: radial, so it moves the sphere centre along the link."
+      "note": "The mount end's outer race, its outside diameter to its ball seat's centre: radial, so it moves the sphere centre along the link. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "tan_link_lower_outer_race_od_to_centre"
+      }
     },
     {
       "edge": "tan_link_lower_outer_race_press_fit",
@@ -554,7 +617,7 @@
       },
       "zone": "band",
       "route_of": "tan_link_length",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a press fit by Jeff's ruling of 2026-12-02: the fit rule holds it, and this first cut folds bands only",
       "note": "The mount end's outer race pressed into the link's eye: where the race's axis sits in the bore, along the link."
     },
     {
@@ -570,7 +633,7 @@
       },
       "zone": "band",
       "route_of": "tan_link_length",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a press fit by Jeff's ruling of 2026-12-02: the fit rule holds it, and this first cut folds bands only",
       "note": "The plate end's outer race pressed into the link's eye, as at the mount end."
     },
     {
@@ -586,8 +649,11 @@
       },
       "zone": "band",
       "route_of": "tan_link_length",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The plate end's outer race, outside diameter to centre, as at the mount end."
+      "note": "The plate end's outer race, outside diameter to centre, as at the mount end. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "tan_link_upper_outer_race_od_to_centre"
+      }
     },
     {
       "edge": "tan_link_mount_height",
@@ -624,7 +690,7 @@
       },
       "zone": "band",
       "route_of": "tan_link_mount_height",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a press fit (215175-A note 3): the fit rule holds it, and this first cut folds bands only",
       "note": "The sealed bushing pressed into the mount's attachment bore: where the bushing's axis sits in the bore."
     },
     {
@@ -646,6 +712,42 @@
       "note": "The sealed bushing, its outer cylinder to its bore."
     },
     {
+      "edge": "tan_link_mount_screw_in_sealed_bushing",
+      "parameters": [
+        "tan_link.point_a[2]"
+      ],
+      "geometry": [
+        "tan_link.point_a[2]"
+      ],
+      "feature": {
+        "node": "tan_link_lower_sphere_centre",
+        "component": "z",
+        "body": "base"
+      },
+      "zone": "band",
+      "route_of": "tan_link_mount_height",
+      "gap": "a fit between two cited diameters: its zone is the fit rule's, and this first cut folds bands only",
+      "note": "The NAS1153E14D screw in the sealed bushing's bore, the pin the mount-end race stands on (Jeff, 2026-12-02): along the mount's height, as its neighbours."
+    },
+    {
+      "edge": "tan_link_mount_screw_shank_sealed_to_race",
+      "parameters": [
+        "tan_link.point_a[2]"
+      ],
+      "geometry": [
+        "tan_link.point_a[2]"
+      ],
+      "feature": {
+        "node": "tan_link_lower_sphere_centre",
+        "component": "z",
+        "body": "base"
+      },
+      "zone": "band",
+      "route_of": "tan_link_mount_height",
+      "gap": "NAS1153E14D's sheet gives a straightness per inch of length, a rate and not a band",
+      "note": "The screw's one shank, from the sealed bushing to the race."
+    },
+    {
       "edge": "tan_link_lower_inner_race_on_mount",
       "parameters": [
         "tan_link.point_a[2]"
@@ -660,7 +762,7 @@
       },
       "zone": "band",
       "route_of": "tan_link_mount_height",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a fit between two cited diameters: its zone is the fit rule's, and this first cut folds bands only",
       "note": "The stand-in pin: the mount end's inner race on the sealed bushing's bore, for the screw through both that nothing draws."
     },
     {
@@ -678,8 +780,11 @@
       },
       "zone": "band",
       "route_of": "tan_link_mount_height",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The mount end's inner race, its bore to its ball's centre."
+      "note": "The mount end's inner race, its bore to its ball's centre. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "tan_link_lower_inner_race_bore_to_ball"
+      }
     },
     {
       "edge": "tan_link_lower_ball_joint",
@@ -696,8 +801,11 @@
       },
       "zone": "band",
       "route_of": "tan_link_mount_height",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The mount end's ball in its outer race: the solver's one joint point is both."
+      "note": "The mount end's ball in its outer race: the solver's one joint point is both. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "tan_link_lower_ball_joint"
+      }
     },
     {
       "edge": "pitch_plate_tan_link_flanged_bushing_radius",
@@ -740,7 +848,7 @@
       },
       "zone": "sphere",
       "route_of": "pitch_plate_tan_link_flanged_bushing_radius",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a press fit by Jeff's ruling of 2026-12-02: the fit rule holds it, and this first cut folds bands only",
       "note": "The flanged bushing pressed into the plate's lug bore: where its axis sits."
     },
     {
@@ -761,8 +869,11 @@
       },
       "zone": "sphere",
       "route_of": "pitch_plate_tan_link_flanged_bushing_radius",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The flanged bushing's wall, outside diameter to bore."
+      "note": "The flanged bushing's wall, outside diameter to bore. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "tan_link_flanged_bushing_wall"
+      }
     },
     {
       "edge": "tan_link_bolt_in_flanged_bushing",
@@ -782,7 +893,7 @@
       },
       "zone": "sphere",
       "route_of": "pitch_plate_tan_link_flanged_bushing_radius",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a fit between two cited diameters: its zone is the fit rule's, and this first cut folds bands only",
       "note": "The bolt's shank in the flanged bushing's bore."
     },
     {
@@ -803,7 +914,7 @@
       },
       "zone": "sphere",
       "route_of": "pitch_plate_tan_link_flanged_bushing_radius",
-      "gap": "not yet read from its drawing or datasheet",
+      "gap": "a fit between two cited diameters: its zone is the fit rule's, and this first cut folds bands only",
       "note": "The plate end's inner race on the bolt."
     },
     {
@@ -866,8 +977,11 @@
       },
       "zone": "sphere",
       "route_of": "pitch_plate_tan_link_flanged_bushing_radius",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "Along the bolt: the inner race's located face to its ball's centre."
+      "note": "Along the bolt: the inner race's located face to its ball's centre. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "tan_link_upper_inner_race_face_to_ball"
+      }
     },
     {
       "edge": "tan_link_upper_ball_joint",
@@ -887,8 +1001,11 @@
       },
       "zone": "sphere",
       "route_of": "pitch_plate_tan_link_flanged_bushing_radius",
-      "gap": "not yet read from its drawing or datasheet",
-      "note": "The plate end's ball in its outer race: the solver's one joint point is both."
+      "note": "The plate end's ball in its outer race: the solver's one joint point is both. Zero by Jeff's ruling of 2026-12-02, so a term of zero width.",
+      "dimension_ref": {
+        "topology": "vpa_end_stop_v2",
+        "edge": "tan_link_upper_ball_joint"
+      }
     },
     {
       "edge": "pitch_plate_slide_bushings_to_piston_body",
@@ -905,7 +1022,7 @@
         "body": "base"
       },
       "zone": "disk",
-      "gap": "the ring's bore is printed nowhere, and no drawing places the two rings apart",
+      "gap": "the inputs are cited (2026-12-02): its tilt is the two-support rule's, which this first cut does not fold",
       "note": "The piston body tipping in the mount's two GR04WB328AT11 rings: a tilt of the slide's axis, a disk over its two cross components, its band the clearance over the rings' spacing, in rad. P2 carries the sensitivity. The band does not exist yet. The clearance is the ring's bore (213668-002's groove less two walls) against 214700-002's outer cylinder. The Slydring catalogue prints the wall only as a maximum and a reference-only tolerance, and no bore. The spacing is not dimensioned on 213668-002 (sheet 2 gives each groove's width, 2X 6.80, and not where they sit) or on 217755 (DETAIL W balloons the rings): the model places them. The sweep tilts this axis about plate_slide.point_a, which is not between the rings, so the column is the tilt's sensitivity plus a small radial shift's. The same clearance also lets the plate shift sideways (plate_slide.point_a[0], [1]); P2's sensitivity to that is about 0.05 deg per mm and the row is not drawn."
     }
   ],
@@ -941,7 +1058,7 @@
       },
       "complete": false,
       "excluded_terms": [
-        "gas-spring bushing tipping -- the gap row pitch_plate_slide_bushings_to_piston_body, a disk on the plate slide's axis components with P2's sensitivity: the Slydring catalogue prints the ring's wall (reference only) and no bore, so the clearance has no band, and no drawing places the two rings apart, so nothing turns a clearance into a tilt",
+        "gas-spring bushing tipping -- the gap row pitch_plate_slide_bushings_to_piston_body, a disk on the plate slide's axis components with P2's sensitivity: its inputs are cited since 2026-12-02 (the rings' bore, groove less two Slydring walls; the body's outer cylinder; the rings' spacing, the model's 28.06 under 213668-002's note 12, on Jeff's ruling), and the tilt they make is the two-support rule's, not folded here",
         "temperature",
         "every geometric callout (position, profile, runout) on the linkage's parts -- none is read into either topology",
         "pitch_plate_attach_height's second in-plane component -- 215735-A's ⌖Ø0.2 A B C on the plate's link hole is a disk of radius 0.1 normal to the hole's axis, and only the axial (CAD Z) component is folded, as a band, because neither topology states the hole's axis; closed by a bore-axis fit of the plate's link hole bound in the annotator, or by 215735-A's own views naming the hole's direction",
@@ -979,7 +1096,7 @@
       },
       "complete": false,
       "excluded_terms": [
-        "gas-spring bushing tipping -- the gap row pitch_plate_slide_bushings_to_piston_body, a disk on the plate slide's axis components with P2's sensitivity: the Slydring catalogue prints the ring's wall (reference only) and no bore, so the clearance has no band, and no drawing places the two rings apart, so nothing turns a clearance into a tilt",
+        "gas-spring bushing tipping -- the gap row pitch_plate_slide_bushings_to_piston_body, a disk on the plate slide's axis components with P2's sensitivity: its inputs are cited since 2026-12-02 (the rings' bore, groove less two Slydring walls; the body's outer cylinder; the rings' spacing, the model's 28.06 under 213668-002's note 12, on Jeff's ruling), and the tilt they make is the two-support rule's, not folded here",
         "temperature",
         "every geometric callout (position, profile, runout) on the linkage's parts -- none is read into either topology",
         "pitch_plate_attach_height's second in-plane component -- 215735-A's ⌖Ø0.2 A B C on the plate's link hole is a disk of radius 0.1 normal to the hole's axis, and only the axial (CAD Z) component is folded, as a band, because neither topology states the hole's axis; closed by a bore-axis fit of the plate's link hole bound in the annotator, or by 215735-A's own views naming the hole's direction",
@@ -992,7 +1109,8 @@
     "sweep": "The same P2 run as v1's study. Its geometry.features[] name v1's topology; v2 declares ids_from vpa_pitch_linkage and has every node and edge the run names under the same id, so the run is read on v2 (docs/DAG_TOPOLOGY.md, \"Models\").",
     "bands": "Each of the six contributors reads a band from v2's own edges: four were copied from v1 on 2026-11-23 (handoff v2_carries_the_ten_citations_v1_already_has_and_its_own_stop_stacks), and the two plate lugs' and the tangential link body's were read off 215735-A and 213863-004-A the same day (handoff v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets). The pitch arm's reads 215071-C's ⌖ Ø0.13Ⓛ A B C on pitch_arm_bore_to_link_bore since 2026-12-01 (handoff the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs), where v1 reads the end-stop workbook's B26, so v2's numbers part from v1's there and nowhere else; tests/test_kinematic.py folds both studies and compares them term by term.",
     "rows": "A row `route_of` a contributor is an edge of v2 on the route from that contributor's edge to the ball centre its sweep columns move: the parts v1 lumped into one step. Each reads its contributor's columns, shows that sensitivity and enters no term until it has a value. The lesson of the handoff (docs/sessions/lessons/LESSONS_20261122_the_blade_pitch_study_folds_on_v2_and_names_what_v2_adds.md) lists them, and the edges left out with why. The pitch arm's rows also carry the arm's own location on the blade root -- the bore on the boss, the clocking holes' position and the clocking fasteners' clearance (Jeff, 2026-11-30) -- and the bolt between the arm's tabs and the race (lesson LESSONS_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md). The slide row (pitch_plate_slide_bushings_to_piston_body, 2026-12-01, handoff the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets) is v2's own: v1 has no contributor on the slide, and the row is a gap until the ring's bore and the rings' spacing are cited.",
-    "stops": "The stops' axial stacks are v1's chain studies, by study_ref to v1: v2's own stop stacks come after the drawings are cited."
+    "stops": "The stops' axial stacks are v1's chain studies, by study_ref to v1: v2's own stop stacks come after the drawings are cited.",
+    "rulings": "Handoff the_december_2_rulings_are_entered, 2026-12-02 (Jeff's forge note 20261202T173820_lb9fv7): the 13 rows Jeff ruled zero (four ball joints, seven ball-centre rows, two bushing walls) read their edge's band, a zero by ruling, and enter as terms of zero width; the fit rows name the fit rule; and four rows are added for the parts now authored on two routes, the NAS1153E14D screw at the mount end and the two NAS6304U10D clocking bolts."
   },
   "notes": [
     "Variation only, as v1's: every band is about 0.0 and each stop's fold is the deviation of blade pitch from the sweep's own nominal there.",

@@ -25,10 +25,12 @@
         "tan_link_mount_215175_002",
         "gas_spring_mount_213668_002",
         "piston_cover_214958_002",
+        "countersunk_bushing_214936_002",
+        "screw_nas1153e14d",
         "sealed_bushing_214723_002",
         "tan_link_lower_inner_race"
       ],
-      "note": "The hub, the two mounts and the piston cover, as a stack: the tangential link mount seats on the hub, the gas-spring mount on the tangential link mount (`tan_link_mount_gas_spring_seat`; Jeff, 2026-11-10: 'mount on mount'), and the piston cover's flange on the gas-spring mount (`piston_cover_mount_flange_seat`). Each of the three joints is a seat, a locating boss in a bore and a fastener pattern (Jeff, 2026-11-10: 'the same datum style with a flange, central locating boss, and fastener pattern for clocking'). The sealed bushing pressed into the mount's attachment bore (Jeff, 2026-11-30) and the tangential link's mount-end inner race, whose face sits on the bushing's flange, are ground's too. linkage's base lists the first three parts alone; the difference is declared beside the pairing test."
+      "note": "The hub, the two mounts and the piston cover, as a stack: the tangential link mount seats on the hub, the gas-spring mount on the tangential link mount (`tan_link_mount_gas_spring_seat`; Jeff, 2026-11-10: 'mount on mount'), and the piston cover's flange on the gas-spring mount (`piston_cover_mount_flange_seat`). Each of the three joints is a seat, a locating boss in a bore and a fastener pattern (Jeff, 2026-11-10: 'the same datum style with a flange, central locating boss, and fastener pattern for clocking'). The sealed bushing pressed into the mount's attachment bore (Jeff, 2026-11-30) and the tangential link's mount-end inner race, whose face sits on the bushing's flange, are ground's too. linkage's base lists the first three parts alone; the difference is declared beside the pairing test. The NAS1153E14D screw and the 214936-002 countersunk bushing in the mount's other cheek are ground's too (2026-12-02)."
     },
     {
       "id": "tan_link",
@@ -93,7 +95,8 @@
         "pitch_link_lower_inner_race",
         "bolt_nas8703du8",
         "pitch_arm",
-        "blade_root"
+        "blade_root",
+        "clocking_bolts_nas6304u10d"
       ],
       "note": "Blade 1 and its pitch arm: the arm's face A sits on the blade root's shoulder, its bore on the root's boss, and its two clocking holes on the root's clocking holes, each across a clearance (Jeff, 2026-11-30); the pitch link's arm-end inner race is clamped between the arm's two tabs on the NAS8703DU8 bolt."
     }
@@ -117,6 +120,22 @@
       "display_name": "214723-002 sealed bushing, tangential link mount",
       "occurrence": "217755-001/prd-e-03300520.1/215175-001.1/prd-e-02954553.3/prd-e-02929297.1",
       "note": "215175-A's find 3, 'BUSHING, SEALED, TANGENTIAL LINK, PROPELLER', qty 3: flag note 3 installs its two O-rings (finds 2 and 4) and presses or shrinks it into the mount (Jeff, 2026-11-30: 'they are press fit into the tan link mount'). One of the three, at the attachment of the tangential link this model draws: occurrence prd-e-02954553.3 of 215175-001 (product P2-215175, the bushing and its two O-rings), coaxial with the mount-end inner race's bore and 3.55 from its ball centre, the instance placed 3.5 mm from that ball. Part of the mount's assembly, 215175-001; the mount's part here carries that assembly's features, so it cannot also be this part's parent (a part with children carries no node), and the bushing is a top-level part of ground beside it. The O-rings are not authored."
+    },
+    {
+      "id": "screw_nas1153e14d",
+      "name": "NAS1153E14D flush-head screw",
+      "display_name": "NAS1153E14D screw, tangential link mount",
+      "naming_note": "The STEP's product is NAS1153E14D; its instances there are named NAS1153E13D.2.",
+      "note": "The screw through the tangential link mount's sealed bushing, the mount-end inner race and the 214936-002 countersunk bushing in the mount's other cheek (Jeff, 2026-12-02: 'NAS1153E14D is correct'). 217755-001's parts list: find 48, NAS1153E14D 'SCREW, TENSION, MACHINE, FLAT 100° FLUSH HEAD, CLOSE TOLERANCE, SHORT THREAD, OFFSET CRUCIFORM, A286, DRILLED THREADS, .1900-32UNJF-3A X .875\" GRIP', qty 3. In the 217755-001 A.1 STEP it is in the collector P7-213456-001 'TAN LINK TO MOUNT FASTENERS' at each mount; the drawn link's is 217755-001/prd-e-03300520.1/prd-e-02954553.1/NAS1153E13D.2. No mesh: every assembly extraction run of that STEP lists the product among its 1509 (rotorkit data/runs/assembly_extract_*/products.json) and none requested it, so data/meshes/ has none and the part declares no occurrence. The nut, the washer and the cotter pin are not authored, nor the grip length. Spec library NAS1153E14D (NAS1151- NAS1158.PDF)."
+    },
+    {
+      "id": "countersunk_bushing_214936_002",
+      "name": "214936-002 countersunk bushing",
+      "display_name": "214936-002 countersunk bushing, tangential link mount",
+      "drawing": "214936-002",
+      "occurrence": "217755-001/prd-e-03300520.1/prd-e-02954553.1/NAS76A3-006P.1",
+      "naming_note": "The STEP names its instances NAS76A3-006P.1; the product is 214936-002.",
+      "note": "217755-001's parts list: find 47, 214936-002 'BUSHING, PLAIN, COUNTERSUNK, .1900\" ID X .1875\" LONG', qty 3, in the mount's other cheek, the screw's head end (the strategy burndown of 2026-12-02, ISSUE_20261130_the_mount_end_bushing_stack_leaves_three_questions question 1, option A). One of three, at the drawn link: the occurrence through prd-e-02954553.1, placed at (75.87, 62.27, 110.00) in the assembly frame, 3.6 from the mount-end ball (79.43, 62.43, 110.03); mesh `asm217755_214936_002` (one solid, three instances). No 214936-002 drawing is in either drawings inbox, so its two diameters are gaps."
     },
     {
       "id": "gas_spring_mount_213668_002",
@@ -143,7 +162,14 @@
       "name": "NAS8703DU8 flush-head shear bolt",
       "display_name": "NAS8703DU8 bolt, pitch arm",
       "naming_note": "The STEP's product is NAS8703DU8; its instance there is named NAS1581C3T8.1.",
-      "note": "The bolt through the pitch arm's two tabs and the pitch link's arm-end inner race (Jeff, 2026-11-30: 'the bolt is a flat head and rides in a countersunk hole in the pitch arm'), product NAS8703DU8 'BOLT, SHEAR, 100 DEGREE REDUCED HEAD, RIBBED CRUCIFORM RECESS, CLOSE TOLERANCE, A286, CADMIUM PLATED, SHORT THREAD, DRILLED SHANK, .1900-32 UNJF-3A X .500\" GRIP'. Listed in the 217755-001 A.1 STEP under the pitch arm's collector prd-e-03262343 ('COLLECTOR, PITCH ARM AND FASTENERS, CW, RIGID BODY'), in its 'PITCH ARM FASTENER COLLECTOR' (product prd-e-03908255, instance P1-215071-001.1) with an MS9363-09 slotted nut, an NAS1149V0332H washer, an MS24665-229 cotter pin and the 217970-001 washer; blade 1's is 217755-001/prd-e-03478612.1/prd-e-03372837.1/prd-e-03262343.1/P1-215071-001.1/NAS1581C3T8.1. No mesh: data/meshes/ has no NAS8703DU8, so the 3D pane does not draw it and the part declares no occurrence, and no spec sheet for it is in data/inbox/specs/. The NAS1149V0332H washer and the nut clamp the far tab and are not in the chain; the 217970-001 washer is plastic, sits outside the inner race against the near tab, and is left out (Jeff, 2026-11-30: 'it isn't part of the stack and can be disregarded')."
+      "note": "The bolt through the pitch arm's two tabs and the pitch link's arm-end inner race (Jeff, 2026-11-30: 'the bolt is a flat head and rides in a countersunk hole in the pitch arm'), product NAS8703DU8 'BOLT, SHEAR, 100 DEGREE REDUCED HEAD, RIBBED CRUCIFORM RECESS, CLOSE TOLERANCE, A286, CADMIUM PLATED, SHORT THREAD, DRILLED SHANK, .1900-32 UNJF-3A X .500\" GRIP'. Listed in the 217755-001 A.1 STEP under the pitch arm's collector prd-e-03262343 ('COLLECTOR, PITCH ARM AND FASTENERS, CW, RIGID BODY'), in its 'PITCH ARM FASTENER COLLECTOR' (product prd-e-03908255, instance P1-215071-001.1) with an MS9363-09 slotted nut, an NAS1149V0332H washer, an MS24665-229 cotter pin and the 217970-001 washer; blade 1's is 217755-001/prd-e-03478612.1/prd-e-03372837.1/prd-e-03262343.1/P1-215071-001.1/NAS1581C3T8.1. No mesh: data/meshes/ has no NAS8703DU8, so the 3D pane does not draw it and the part declares no occurrence,. Its sheet, NAS8702-8716.pdf, has been in data/inbox/specs/ since 2026-12-02 (spec library NAS8703DU8). The NAS1149V0332H washer and the nut clamp the far tab and are not in the chain; the 217970-001 washer is plastic, sits outside the inner race against the near tab, and is left out (Jeff, 2026-11-30: 'it isn't part of the stack and can be disregarded')."
+    },
+    {
+      "id": "clocking_bolts_nas6304u10d",
+      "name": "2X NAS6304U10D hex-head bolt",
+      "display_name": "2X NAS6304U10D clocking bolts, pitch arm",
+      "naming_note": "Two bolts, one part: the two holes they pass through are one node on each side (2X Ø 6.35 on 215071-C, 2X Ø 6.350 on 216332), and a fastener pattern fits a pattern of shanks to a pattern of holes, so the two shanks are one feature here too.",
+      "note": "The two clocking fasteners through the pitch arm's radial holes into the blade root's (Jeff, 2026-12-02: 'Yes NAS6304U10D are the clocking fasteners'). The 217755-001 A.1 STEP lists them in two 'BLADE ROOT FASTENER COLLECTOR' groups (P2-211587-001.1 and .2) beside each blade's pitch arm collector, each an NAS6304U10D (.250\"-28 X .625\" grip) with an MS21299C4K countersunk washer, an NAS620C416L washer, an MS9363-10 nut and a cotter pin; the washers, nuts and pins are not authored. No mesh: no extraction run of the STEP has requested NAS6304U10D, so the part declares no occurrence and the 3D pane does not draw it. Spec library NAS6304U10D (NAS6303-NAS6320 Rev 4.pdf)."
     },
     {
       "id": "pitch_plate_215177_001",
@@ -313,7 +339,7 @@
       "name": "MS14101-3 inner race",
       "display_name": "MS14101-3 inner race, mount end",
       "parent": "spherical_bearing_tan_link",
-      "note": "Solid 1 of `asm217755_MS14101_3_34f032f0` (10 faces): the ball (r 5.147) and the bore (r 2.41). Its bore is on the tangential link mount's hardware, so it moves with ground (Jeff's note 20261119T142516_ci28ci). One face sits on the mount's sealed bushing's flange (`tan_link_lower_inner_race_bushing_seat`); the screw through its bore has no mesh and the countersunk bushing on its other face is not authored, so its bore stands on the sealed bushing's bore (`tan_link_lower_inner_race_on_mount`)."
+      "note": "Solid 1 of `asm217755_MS14101_3_34f032f0` (10 faces): the ball (r 5.147) and the bore (r 2.41). Its bore is on the tangential link mount's hardware, so it moves with ground (Jeff's note 20261119T142516_ci28ci). One face sits on the mount's sealed bushing's flange (`tan_link_lower_inner_race_bushing_seat`) and the other against the 214936-002 countersunk bushing (`tan_link_lower_inner_race_countersunk_seat`), and its bore is on the NAS1153E14D screw (`tan_link_lower_inner_race_on_mount`), since 2026-12-02."
     },
     {
       "id": "spherical_bearing_tan_link_ms14103_3",
@@ -446,6 +472,77 @@
       }
     },
     {
+      "id": "tan_link_mount_far_cheek_bore",
+      "name": "countersunk bushing bore",
+      "parts": [
+        "tan_link_mount_215175_002"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "tan_link_mount_215175_002",
+        "surface": "cylindrical"
+      },
+      "note": "The bore in the mount's other cheek, across the clevis from the sealed bushing's, that the 214936-002 countersunk bushing sits in: 215198-A sheet 2, DETAIL B (3 PLACES), Ø 9.000 +0.015/0.000 ⌖ Ø0.03 C individually under flag 10; datum C is the sealed bushing's Ø 12.290 bore. Not bound.",
+      "size": {
+        "id": "tan_link_mount_far_cheek_bore_diameter",
+        "name": "countersunk bushing bore diameter",
+        "nominal": 9.0,
+        "min": 9.0,
+        "max": 9.015,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "215198-A",
+          "revision": "A",
+          "sheet": 2,
+          "zone": "C8",
+          "view": "DETAIL B",
+          "callout": "Ø 9.000 +0.015/0.000 with ⌖ Ø0.03 C, individually",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/215198-A.pdf",
+            "sha256": "7b35fde1488410293e1d8fccc418fc4760ff0880accfe4b719438913ef3b6e80",
+            "runs": [
+              {
+                "run_id": "20260910_154303_215198-A",
+                "ts": "2026-09-10T22:43:46.565105+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. 215198 is the machined mount inside the 215175-001 assembly (215175-A's find 1, 215198-001); 215175-A itself carries no dimension but the (79.00) reference. Sheet 1 note 5 names 215198-001 and its mirror -002, and sheet 1 shows '-001 SHOWN/-002 OPPOSITE'."
+          },
+          "confidence": "traced",
+          "note": "215198-A sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 9.000 +0.015/0.000 at bbox [574, 815, 656, 839] under flag 10, its frame ⌖ Ø0.03 C at [594, 850, 636, 861], INDIVIDUALLY. Read 2026-12-02 off the text layer and a render of DETAIL B. The size band only; its frame is tan_link_mount_bore_to_far_cheek_bore's."
+        }
+      }
+    },
+    {
+      "id": "tan_link_mount_countersunk_bushing_od",
+      "name": "outer cylinder",
+      "parts": [
+        "countersunk_bushing_214936_002"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "countersunk_bushing_214936_002",
+        "surface": "cylindrical"
+      },
+      "note": "The countersunk bushing's barrel in the mount's other cheek bore. Not bound.",
+      "size_gap": "214936-002's drawing is in neither drawings inbox (tolstack's or drawing-checker's); the parts list's '.1900\" ID X .1875\" LONG' names no outside diameter or band."
+    },
+    {
+      "id": "tan_link_mount_countersunk_bushing_bore",
+      "name": "bore",
+      "parts": [
+        "countersunk_bushing_214936_002"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "countersunk_bushing_214936_002",
+        "surface": "cylindrical"
+      },
+      "note": "The countersunk bushing's bore, the screw's head end. Not bound.",
+      "size_gap": "214936-002's drawing is in neither drawings inbox; the parts list's '.1900\" ID' is a description, not a band."
+    },
+    {
       "id": "tan_link_mount_sealed_bushing_od",
       "name": "outer cylinder",
       "parts": [
@@ -531,6 +628,129 @@
       }
     },
     {
+      "id": "tan_link_mount_screw_shank_at_sealed_bushing",
+      "name": "shank at sealed bushing",
+      "parts": [
+        "screw_nas1153e14d"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "screw_nas1153e14d",
+        "surface": "cylindrical"
+      },
+      "note": "The length of the screw's shank inside the sealed bushing's bore. The screw has no mesh, so nothing binds it.",
+      "size": {
+        "id": "tan_link_mount_screw_shank_at_sealed_bushing_diameter",
+        "name": "shank at sealed bushing diameter",
+        "nominal": 4.8133,
+        "min": 4.7879,
+        "max": 4.8133,
+        "library": {
+          "subject": "NAS1153E14D",
+          "field": "shank_diameter"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS1151- NAS1158.PDF",
+          "sheet": 1,
+          "view": "TABLE I - DIMENSIONS",
+          "cell": "row NAS1153, column ØD /2/ /9/",
+          "callout": ".1895/.1885",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS1151- NAS1158.PDF",
+            "sha256": "5b380132e5375a5e0bb8587402edca958b9532a3bb224a8509fef38d5df22983",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS1153E14D shank_diameter, event 20261202-nas1151-nas1158-2012-agentmanual-v0-nas1153e14d. The sheet prints inches, 0.1895 / 0.1885 (note /9/: one column whatever the finish); stored in mm at exactly 25.4 mm/in. It prints a band and no nominal, so the nominal is the band's first printed number, its max; the fit rule reads min and max only."
+        }
+      }
+    },
+    {
+      "id": "tan_link_mount_screw_shank_at_race",
+      "name": "shank at inner race",
+      "parts": [
+        "screw_nas1153e14d"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "screw_nas1153e14d",
+        "surface": "cylindrical"
+      },
+      "note": "The length of the screw's shank inside the mount-end inner race's bore. The screw has no mesh, so nothing binds it.",
+      "size": {
+        "id": "tan_link_mount_screw_shank_at_race_diameter",
+        "name": "shank at inner race diameter",
+        "nominal": 4.8133,
+        "min": 4.7879,
+        "max": 4.8133,
+        "library": {
+          "subject": "NAS1153E14D",
+          "field": "shank_diameter"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS1151- NAS1158.PDF",
+          "sheet": 1,
+          "view": "TABLE I - DIMENSIONS",
+          "cell": "row NAS1153, column ØD /2/ /9/",
+          "callout": ".1895/.1885",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS1151- NAS1158.PDF",
+            "sha256": "5b380132e5375a5e0bb8587402edca958b9532a3bb224a8509fef38d5df22983",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS1153E14D shank_diameter, event 20261202-nas1151-nas1158-2012-agentmanual-v0-nas1153e14d. The sheet prints inches, 0.1895 / 0.1885 (note /9/: one column whatever the finish); stored in mm at exactly 25.4 mm/in. It prints a band and no nominal, so the nominal is the band's first printed number, its max; the fit rule reads min and max only."
+        }
+      }
+    },
+    {
+      "id": "tan_link_mount_screw_shank_at_countersunk",
+      "name": "shank at countersunk bushing",
+      "parts": [
+        "screw_nas1153e14d"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "screw_nas1153e14d",
+        "surface": "cylindrical"
+      },
+      "note": "The length of the screw's shank inside the countersunk bushing's bore. The screw has no mesh, so nothing binds it.",
+      "size": {
+        "id": "tan_link_mount_screw_shank_at_countersunk_diameter",
+        "name": "shank at countersunk bushing diameter",
+        "nominal": 4.8133,
+        "min": 4.7879,
+        "max": 4.8133,
+        "library": {
+          "subject": "NAS1153E14D",
+          "field": "shank_diameter"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS1151- NAS1158.PDF",
+          "sheet": 1,
+          "view": "TABLE I - DIMENSIONS",
+          "cell": "row NAS1153, column ØD /2/ /9/",
+          "callout": ".1895/.1885",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS1151- NAS1158.PDF",
+            "sha256": "5b380132e5375a5e0bb8587402edca958b9532a3bb224a8509fef38d5df22983",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS1153E14D shank_diameter, event 20261202-nas1151-nas1158-2012-agentmanual-v0-nas1153e14d. The sheet prints inches, 0.1895 / 0.1885 (note /9/: one column whatever the finish); stored in mm at exactly 25.4 mm/in. It prints a band and no nominal, so the nominal is the band's first printed number, its max; the fit rule reads min and max only."
+        }
+      }
+    },
+    {
       "id": "tan_link_mount_sealed_bushing_seat",
       "name": "flange underside",
       "parts": [
@@ -598,7 +818,71 @@
         "part": "gas_spring_mount_213668_002",
         "surface": "cylindrical"
       },
-      "hardware_ref": "GR04WB328AT11"
+      "hardware_ref": "GR04WB328AT11",
+      "note": "The bore the plate's slide runs in: the two GR04WB328AT11 guide rings' bores, each the groove less two ring walls. 213668-002 sheet 2, SECTION A-A: the base-end groove Ø 50.77 +0.03/0.00 (datum B) and the far groove, which the sheet leaves undimensioned and the mesh makes the same diameter (`machined_213668`'s two seat grooves, r 25.387, z 174.25 to 180.55 and 202.31 to 208.61; ISSUE_20261103_the_bushing_tipping_term_needs_the_slydring_and_piston_body_bands). Their spacing is `gas_spring_mount_ring_groove_spacing`. (Jeff, 2026-12-02: 'yes fine to use your suggestion A (measure from CAD with global surface profile). Also fine to use the +0/-.002\" reference dimension for the bushing thickness.')",
+      "size": {
+        "id": "gas_spring_mount_bushing_bore_diameter",
+        "name": "guide rings' bore diameter",
+        "nominal": 47.5696,
+        "min": 47.5696,
+        "max": 47.7012,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "213668-002",
+          "revision": "A.1",
+          "sheet": 2,
+          "zone": "F12",
+          "view": "SECTION A-A",
+          "callout": "Ø 50.77 +0.03/0.00 (CF) with ⊥ Ø0.05 A, datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/213668-002 A.1 MOUNT, GAS SPRING, PROPELLER.pdf",
+            "sha256": "dea285f5e3a93929f611d6f7e16841f35537cd3f1101bf9776de9d061ce6fc76",
+            "runs": [
+              {
+                "run_id": "20261119_132629_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-11-19T21:27:04.861494+00:00"
+              },
+              {
+                "run_id": "20260714_111124_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-14T11:11:24+00:00"
+              },
+              {
+                "run_id": "20260727_145424_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-27T14:54:24+00:00"
+              },
+              {
+                "run_id": "20260730_133150_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-30T20:32:14.614196+00:00"
+              },
+              {
+                "run_id": "20260813_180536_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-08-14T01:05:58.595436+00:00"
+              },
+              {
+                "run_id": "20260819_150314_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-08-19T22:03:41.397347+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 213668-002's own; its callouts are drawn as letter-spaced characters, so each bbox is the span of a callout's characters."
+          },
+          "confidence": "inferred",
+          "note": "Inferred: the ring's installed bore is the groove less two walls, folded by fold() over three cited inputs (bore = groove - wall - wall). The groove: 213668-002 sheet 2 (PART DETAIL), SECTION A-A, Ø 50.77 +0.03/0.00 at bbox [101.6, 413.0, 136.2, 424.1], 50.77 to 50.80. The wall, twice: trelleborg_aerospace_gb_en.pdf (spec library GR04WB328AT11), Table I '1/16 Thick, Maximum .063\" / 1.59 mm Wall' (PDF page 239, radial_wall_maximum) with Figure 1's +.000\"/-.002\" 'for reference only' (PDF page 238, radial_wall_tolerance), 0.063 in = 1.6002 to 0.061 in = 1.5494 mm; taken at its reference band by Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7, option A of ISSUE_20261201_the_bushing_tipping_band_needs_a_ruling_on_the_rings_spacing_and_the_reference_only_wall). The nominal is the groove's printed 50.77 less two maximum walls; the fit rule reads min and max only. The same bore for both rings."
+        }
+      }
+    },
+    {
+      "id": "gas_spring_mount_ring_groove_far",
+      "name": "far guide ring groove",
+      "parts": [
+        "gas_spring_mount_213668_002"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "gas_spring_mount_213668_002",
+        "surface": "cylindrical"
+      },
+      "note": "The second guide ring's groove, at the bore's far end from the base face: on `machined_213668`, r 25.387, z 202.31 to 208.61 (the base-end groove is z 174.25 to 180.55). Its centre is the far support of the plate's slide; the near one is `gas_spring_mount_bushing_bore`'s base-end ring. Not bound; a measurement of a mesh, never a value."
     },
     {
       "id": "piston_cover_mount_flange_seat",
@@ -676,7 +960,7 @@
         "part": "pitch_arm",
         "surface": "planar"
       },
-      "note": "215071-C's datum A, the arm's end face that sits against the blade root's shoulder (Jeff: '215071's A datum is the face that sits against the blade root's shoulder'): sheet 2's side view, ⏥ 0.02. On the 215071-001 mesh (`asm217755_215071_001`): face 250, the ring's end face at 10.46 along the bore's axis, facing the shoulder, which is blade root face 1079 at 10.49 (0.025 apart); the arm's other end face, 296, is at -9.08 and faces away from the root. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value."
+      "note": "215071-C's datum A, the arm's end face that sits against the blade root's shoulder (Jeff: '215071's A datum is the face that sits against the blade root's shoulder'): sheet 2's side view, ⏥ 0.02. On the 215071-001 mesh (`asm217755_215071_001`): face 250, the ring's end face at 10.46 along the bore's axis, facing the shoulder, which is blade root face 1079 at 10.49 (0.025 apart); the arm's other end face, 296, is at -9.08 and faces away from the root. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value. Read with the shoulder gap open (the strategy burndown of 2026-12-02, pitch arm question 2, on its recommendation): the stop's blade pitch is read at the CAD pose the sweep was solved on, A standing off the shoulder, not with the gears loaded."
     },
     {
       "id": "blade_root_pitch_arm_shoulder",
@@ -744,8 +1028,89 @@
         "part": "blade_root",
         "surface": "cylindrical"
       },
-      "note": "The cylindrical land of the blade root's metal fitting the pitch arm's bore sits on. On the 216332-001 mesh (`asm217755_216332_001_bb3745d2`): faces 1060 and 1061 (solid 2), diameter 64.000, -8.96 to 8.00 along the axis; the mesh carries a second copy of the fitting, solid 17, whose faces 6439 and 6440 are the same boss. Named for the part it receives, as the gas-spring mount's piston cover locating boss is. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value.",
-      "size_gap": "216332 sheet 4 DETAIL A draws the boss as datum B and prints no size on it: no diameter, band or note (render read 2026-12-01). Sheet 2 note 1 makes the model 216332-001 the product definition, and no sheet-1 general tolerance names a size for a model-defined feature, so the size waits on a ruling (RULINGS_20261202_end_stop_values.md)."
+      "note": "The cylindrical land of the blade root's metal fitting the pitch arm's bore sits on. On the 216332-001 mesh (`asm217755_216332_001_bb3745d2`): faces 1060 and 1061 (solid 2), diameter 64.000, -8.96 to 8.00 along the axis; the mesh carries a second copy of the fitting, solid 17, whose faces 6439 and 6440 are the same boss. Named for the part it receives, as the gas-spring mount's piston cover locating boss is. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value. Its size is 211395-007's, the inboard root fitting (2026-12-02), where the boss is that drawing's datum B.",
+      "size": {
+        "id": "blade_root_pitch_arm_locating_boss_diameter",
+        "name": "pitch arm locating boss diameter",
+        "nominal": 64.0,
+        "min": 63.949,
+        "max": 63.975,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "211395-007",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "H8",
+          "view": "FRONT",
+          "callout": "Ø 64.000 -0.025/-0.051 with ⊥ Ø0.01 A, datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/211395-007-A.pdf",
+            "sha256": "073a4f0dfb328c1eed4a145ce699924cf1051e5378e817a4c6aa9f2be42dfbde",
+            "runs": [
+              {
+                "run_id": "20261202_164248_211395-007-A",
+                "ts": "2026-12-03T00:43:08.320103+00:00"
+              }
+            ],
+            "note": "Read 2026-12-02 off the PDF's text layer and renders of the sheet, not from the run's extraction. One sheet, ROOT FITTING, INBOARD, BLADE, PROPELLER, released 28/MAY/2025; Jeff dropped it into drawing-checker's inbox on 2026-12-02 and the run is that day's eager run (its run_meta.json and runs.jsonl both record this sha256). Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "traced",
+          "note": "211395-007-A (ROOT FITTING, INBOARD, BLADE, PROPELLER) sheet 1, FRONT view, page 1683.78 x 1190.56 pt: Ø 64.000 -0.025/-0.051 at bbox [574, 74, 663, 98], its frame ⊥ Ø0.01 A and the datum B box below it. 216332 is the bonded assembly and prints no size on this land (sheet 4, DETAIL A); 211395-007 is the metal fitting it is machined on. Jeff, 2026-12-02: 'The pitch arm seat is 64 -0.025/-0.051', which is the sheet's number. The nominal is the printed 64.000; the fit rule reads min and max only."
+        }
+      }
+    },
+    {
+      "id": "blade_root_inboard_bearing_race",
+      "name": "inboard bearing race",
+      "parts": [
+        "blade_root"
+      ],
+      "kind": "datum_feature",
+      "note": "The inboard root fitting's integral race (211395-007, the metal fitting inside 216332): the slot-loaded balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance' (Jeff, 2026-12-02). The surface is DETAIL B's fillet (R 5.31 reference). The race's own Ø 64.984 ±0.010 (CC, FRONT view, zone E11) 'doesn't enter into the stack, because the individual rolling element balls are slot loaded in, and roll up onto the large fillet radius' (Jeff), so it is not a term here: the race's centre is located by the fillet's profile to B, `blade_root_boss_to_inboard_bearing_race`. The hub's side of this bearing is the hub-chain handoff's to author. Not bound."
+    },
+    {
+      "id": "blade_root_outboard_bearing_seat",
+      "name": "outboard bearing seat",
+      "parts": [
+        "blade_root"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "blade_root",
+        "surface": "cylindrical"
+      },
+      "note": "The outboard fitting's bearing seat, 213399-016's datum B (OUTBOARD FITTING, BLADE, PROPELLER; one of the metal fittings bonded into 216332). Jeff, 2026-12-02: 'Outboard fitting 213399-016: 82.515 ±0.01, the outer bearing seat', which is the sheet's number. Jeff's binding of `hub_blade1_root_bearing_bore` fits a cylinder of radius 41.26 on this land (identity only), and 216332's ⌖ Ø0.08 A B on 'the land 88.70 ±0.15 from A' is the frame `blade_root_bearing_to_pitch_arm_boss` cites from there; the hub-chain handoff splits that one bearing node into the two supports. Not bound.",
+      "size": {
+        "id": "blade_root_outboard_bearing_seat_diameter",
+        "name": "outboard bearing seat diameter",
+        "nominal": 82.515,
+        "min": 82.505,
+        "max": 82.525,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "213399-016",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "D6",
+          "view": "SECTION A-A",
+          "callout": "Ø 82.515 ±0.010 (CF) with ⊥ Ø0.025 A, datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/213399-016-A.pdf",
+            "sha256": "e42e4e98f715965a9ef515d47bed4aecd73f6d03a1dd232db715274a142ccf8f",
+            "runs": [
+              {
+                "run_id": "20261202_164338_213399-016-A",
+                "ts": "2026-12-03T00:43:48.458284+00:00"
+              }
+            ],
+            "note": "Read 2026-12-02 off the PDF's text layer and renders of the sheet, not from the run's extraction. One sheet, OUTBOARD FITTING, BLADE, PROPELLER, released 12/JUN/2025; Jeff dropped it into drawing-checker's inbox on 2026-12-02 and the run is that day's eager run (its run_meta.json and runs.jsonl both record this sha256). Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "traced",
+          "note": "213399-016-A sheet 1, SECTION A-A, page 1190.56 x 841.89 pt: Ø 82.515 ±0.010 at bbox [346, 389, 444, 406] under the CF flag, its frame ⊥ Ø0.025 A and the datum B box below it. Datum A is the fitting's end face (DETAIL B, 15.73 ±0.20 from it to the seat's far edge); note 7 is ⌓ 0.25 UNLESS OTHERWISE SPECIFIED."
+        }
+      }
     },
     {
       "id": "pitch_arm_clocking_holes",
@@ -791,6 +1156,88 @@
       }
     },
     {
+      "id": "pitch_arm_clocking_bolt_shanks_at_root",
+      "name": "shanks at blade root clocking holes",
+      "parts": [
+        "clocking_bolts_nas6304u10d"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "clocking_bolts_nas6304u10d",
+        "surface": "cylindrical"
+      },
+      "note": "The two bolts' shanks inside the blade root's holes on the same line. The NAS6304U10D bolts have no mesh, so nothing binds them.",
+      "size": {
+        "id": "pitch_arm_clocking_bolt_shanks_at_root_diameter",
+        "name": "shanks at blade root clocking holes diameter",
+        "nominal": 6.3373,
+        "min": 6.3246,
+        "max": 6.3373,
+        "library": {
+          "subject": "NAS6304U10D",
+          "field": "shank_dia"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS6303-NAS6320 Rev 4.pdf",
+          "sheet": 1,
+          "view": "BASIC NUMBER dimensions",
+          "cell": "row NAS6304, column D Dia / Unplated",
+          "callout": ".2495 / .2490",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS6303-NAS6320 Rev 4.pdf",
+            "sha256": "571e114d6403ff7a471325d948d1ba9d027c3f958002a17d643bd57beeeb32a3",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS6304U10D shank_dia, event 20261202-nas6303-nas6320-rev4-agentmanual-v0. The sheet prints inches, 0.2495 / 0.2490; stored in mm at exactly 25.4 mm/in. It prints a band and no nominal, so the nominal is the band's first printed number, its max; the fit rule reads min and max only."
+        }
+      }
+    },
+    {
+      "id": "pitch_arm_clocking_bolt_shanks_at_arm",
+      "name": "shanks at pitch arm clocking holes",
+      "parts": [
+        "clocking_bolts_nas6304u10d"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "clocking_bolts_nas6304u10d",
+        "surface": "cylindrical"
+      },
+      "note": "The two bolts' shanks inside the pitch arm's two radial clocking holes. The NAS6304U10D bolts have no mesh, so nothing binds them.",
+      "size": {
+        "id": "pitch_arm_clocking_bolt_shanks_at_arm_diameter",
+        "name": "shanks at pitch arm clocking holes diameter",
+        "nominal": 6.3373,
+        "min": 6.3246,
+        "max": 6.3373,
+        "library": {
+          "subject": "NAS6304U10D",
+          "field": "shank_dia"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS6303-NAS6320 Rev 4.pdf",
+          "sheet": 1,
+          "view": "BASIC NUMBER dimensions",
+          "cell": "row NAS6304, column D Dia / Unplated",
+          "callout": ".2495 / .2490",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS6303-NAS6320 Rev 4.pdf",
+            "sha256": "571e114d6403ff7a471325d948d1ba9d027c3f958002a17d643bd57beeeb32a3",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS6304U10D shank_dia, event 20261202-nas6303-nas6320-rev4-agentmanual-v0. The sheet prints inches, 0.2495 / 0.2490; stored in mm at exactly 25.4 mm/in. It prints a band and no nominal, so the nominal is the band's first printed number, its max; the fit rule reads min and max only."
+        }
+      }
+    },
+    {
       "id": "blade_root_pitch_arm_clocking_holes",
       "name": "pitch arm clocking holes",
       "parts": [
@@ -801,7 +1248,7 @@
         "part": "blade_root",
         "surface": "cylindrical"
       },
-      "note": "The blade root's holes on the line of the arm's two clocking holes, which the clocking fasteners pass through. On the 216332-001 mesh (`asm217755_216332_001_bb3745d2`): solid 17 (faces 6403 to 6406), solid 19 (6572 to 6575) and the inner fitting, solid 15 (4558 to 4561), diameter 6.350; every hole axis crosses the pitch axis within 0.018. The fasteners are not authored. The 217755-001 A.1 STEP lists two 'BLADE ROOT FASTENER COLLECTOR' groups (P2-211587-001.1 and .2) beside each blade's pitch arm collector, each an NAS6304U10D hex-head bolt (.250\"-28 X .625\" grip), an MS21299C4K countersunk washer, an NAS620C416L washer, an MS9363-10 nut and an MS24665-153 cotter pin; two .250 in bolts for two 6.35 holes is the reading that makes them the clocking fasteners, since data/meshes/ has none of them to place. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value.",
+      "note": "The blade root's holes on the line of the arm's two clocking holes, which the clocking fasteners pass through. On the 216332-001 mesh (`asm217755_216332_001_bb3745d2`): solid 17 (faces 6403 to 6406), solid 19 (6572 to 6575) and the inner fitting, solid 15 (4558 to 4561), diameter 6.350; every hole axis crosses the pitch axis within 0.018. The fasteners are `clocking_bolts_nas6304u10d` (2026-12-02). The 217755-001 A.1 STEP lists two 'BLADE ROOT FASTENER COLLECTOR' groups (P2-211587-001.1 and .2) beside each blade's pitch arm collector, each an NAS6304U10D hex-head bolt (.250\"-28 X .625\" grip), an MS21299C4K countersunk washer, an NAS620C416L washer, an MS9363-10 nut and an MS24665-153 cotter pin; Jeff confirmed them as the clocking fasteners on 2026-12-02. Measured about the pitch arm's bore axis, with both parts placed at the one occurrence the blade mesh records (blade slot prd-e-03372837.2); a measurement of a mesh, never a value.",
       "size": {
         "id": "blade_root_pitch_arm_clocking_holes_diameter",
         "name": "pitch arm clocking holes diameter",
@@ -898,7 +1345,34 @@
         "surface": "cylindrical"
       },
       "note": "The lengths of the bolt's shank inside the arm's link bore, in both tabs. The bolt has no mesh, so nothing binds it.",
-      "size_gap": "NAS8703DU8's shank: no NAS8703 sheet is in data/inbox/specs/ (ISSUE_20261201_the_nas8703_bolt_standard_is_not_in_the_specs_inbox)."
+      "size": {
+        "id": "pitch_arm_bolt_shank_at_link_bore_diameter",
+        "name": "shank at pitch link bore diameter",
+        "nominal": 4.8133,
+        "min": 4.8006,
+        "max": 4.8133,
+        "library": {
+          "subject": "NAS8703DU8",
+          "field": "shank_dia"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS8702-8716.pdf",
+          "sheet": 1,
+          "view": "TABLE I – DIMENSIONS",
+          "cell": "row NAS8703, column ØD / UNPLATED",
+          "callout": ".1895 / .1890",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS8702-8716.pdf",
+            "sha256": "947b97bf30e43468c870d000763b84a6e9de5e33dbef05155e309120dcbd4865",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS8703DU8 shank_dia, event 20261202-nas8702-nas8716-rev2-agentmanual-v0. The sheet prints inches, 0.1895 / 0.1890; stored in mm at exactly 25.4 mm/in. It prints a band and no nominal, so the nominal is the band's first printed number, its max; the fit rule reads min and max only. The unplated column, which the part number's U (passivated) selects; the STEP's description of the product says cadmium plated, whose column reads .1895 / .1885."
+        }
+      }
     },
     {
       "id": "pitch_arm_bolt_shank_at_race",
@@ -912,7 +1386,34 @@
         "surface": "cylindrical"
       },
       "note": "The length of the bolt's shank inside the inner race's bore, between the tabs: -7.91 to -1.22 along the bore's axis, where the race's bore is (MS14101-3 mesh faces 30/31, solid 1, r 2.410). The bolt has no mesh, so nothing binds it.",
-      "size_gap": "NAS8703DU8's shank: no NAS8703 sheet is in data/inbox/specs/ (ISSUE_20261201_the_nas8703_bolt_standard_is_not_in_the_specs_inbox)."
+      "size": {
+        "id": "pitch_arm_bolt_shank_at_race_diameter",
+        "name": "shank at inner race diameter",
+        "nominal": 4.8133,
+        "min": 4.8006,
+        "max": 4.8133,
+        "library": {
+          "subject": "NAS8703DU8",
+          "field": "shank_dia"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS8702-8716.pdf",
+          "sheet": 1,
+          "view": "TABLE I – DIMENSIONS",
+          "cell": "row NAS8703, column ØD / UNPLATED",
+          "callout": ".1895 / .1890",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS8702-8716.pdf",
+            "sha256": "947b97bf30e43468c870d000763b84a6e9de5e33dbef05155e309120dcbd4865",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS8703DU8 shank_dia, event 20261202-nas8702-nas8716-rev2-agentmanual-v0. The sheet prints inches, 0.1895 / 0.1890; stored in mm at exactly 25.4 mm/in. It prints a band and no nominal, so the nominal is the band's first printed number, its max; the fit rule reads min and max only. The unplated column, which the part number's U (passivated) selects; the STEP's description of the product says cadmium plated, whose column reads .1895 / .1885."
+        }
+      }
     },
     {
       "id": "pitch_link_lower_inner_race_near_tab_seat",
@@ -922,7 +1423,7 @@
         "pitch_arm"
       ],
       "kind": "mating_surface",
-      "note": "The inner race's face clamped against the inner face of the arm's countersunk tab (Jeff: 'the inner race is clamped directly between the two tabs'). One node on both parts. On the MS14101-3 mesh, solid 1: face 34, at -1.08 to -0.94 along the bore's axis (the bearing sits 1 degree off square); the tab's inner face, 215071-001 mesh face 176, is at -1.00. The plastic 217970-001 washer sits outside the race on this face, -1.38 to -1.00, and is left out. Measured along the bore's axis from face 78's axis point, with every part at its recorded blade 1 occurrence; a measurement of a mesh, never a value."
+      "note": "The inner race's face clamped against the inner face of the arm's countersunk tab (Jeff: 'the inner race is clamped directly between the two tabs'). One node on both parts. On the MS14101-3 mesh, solid 1: face 34, at -1.08 to -0.94 along the bore's axis (the bearing sits 1 degree off square); the tab's inner face, 215071-001 mesh face 176, is at -1.00. The plastic 217970-001 washer sits outside the race on this face, -1.38 to -1.00, and is left out. Measured along the bore's axis from face 78's axis point, with every part at its recorded blade 1 occurrence; a measurement of a mesh, never a value. The tabs' flex onto the race is never a stack term (the strategy burndown of 2026-12-02, pitch arm question 4, on its recommendation): it is the reason the race does not move, not a variation."
     },
     {
       "id": "pitch_link_lower_inner_race_far_tab_seat",
@@ -1297,7 +1798,7 @@
         "part": "pitch_plate_215735_001",
         "surface": "cylindrical"
       },
-      "note": "The plate's other lug bore, across the bearing from the flanged one, that the pitch link straight bushing sits in: 215735-A sheet 2, SECTION A-A: 5X \u00d8 8.520 \u00b10.008, \u2316 \u00d80.03\u24c2 G\u24c2 (5X individually). On the 215735-001 mesh and solid 0 of the 215177 mesh: faces 1380 and 1381, diameter 8.520, 2.20 long; empty in the 215177 mesh, which has no straight bushing. Named for the part it receives. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value."
+      "note": "The plate's other lug bore, across the bearing from the flanged one, that the pitch link straight bushing sits in: 215735-A sheet 2, SECTION A-A: 5X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ GⓂ (5X individually). On the 215735-001 mesh and solid 0 of the 215177 mesh: faces 1380 and 1381, diameter 8.520, 2.20 long; empty in the 215177 mesh, which has no straight bushing. Named for the part it receives. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value."
     },
     {
       "id": "pitch_link_flanged_bushing_od",
@@ -1590,7 +2091,7 @@
         "part": "pitch_plate_215735_001",
         "surface": "cylindrical"
       },
-      "note": "The plate's other lug bore, across the bearing from the flanged one, that the tangential link straight bushing sits in: 215735-A sheet 2, SECTION A-A: 3X \u00d8 8.520 \u00b10.008, \u2316 \u00d80.03\u24c2 F\u24c2 (3X individually). On the 215735-001 mesh and solid 0 of the 215177 mesh: faces 1370 and 1371, diameter 8.520, 2.20 long; empty in the 215177 mesh, which has no straight bushing. Named for the part it receives. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value."
+      "note": "The plate's other lug bore, across the bearing from the flanged one, that the tangential link straight bushing sits in: 215735-A sheet 2, SECTION A-A: 3X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ FⓂ (3X individually). On the 215735-001 mesh and solid 0 of the 215177 mesh: faces 1370 and 1371, diameter 8.520, 2.20 long; empty in the 215177 mesh, which has no straight bushing. Named for the part it receives. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value."
     },
     {
       "id": "tan_link_flanged_bushing_od",
@@ -1868,6 +2369,36 @@
       "face": {
         "part": "gas_spring_piston_214700_002",
         "surface": "cylindrical"
+      },
+      "size": {
+        "id": "gas_spring_piston_body_od_diameter",
+        "name": "outer cylinder diameter",
+        "nominal": 47.574,
+        "min": 47.523,
+        "max": 47.574,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214700-002",
+          "revision": "A",
+          "sheet": 2,
+          "zone": "C5",
+          "view": "SECTION A-A",
+          "callout": "Ø 47.574 0.000/-0.051 with ⊥ Ø0.1 A, datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214700-002-A.pdf",
+            "sha256": "795b557ed1fa29123f3fb785274e19efb3a66ee580361d206bf56e970775d9f2",
+            "runs": [
+              {
+                "run_id": "20260904_181232_214700-002-A",
+                "ts": "2026-09-05T01:12:55.159701+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
+          },
+          "confidence": "traced",
+          "note": "214700-002 sheet 2 (DETAILS), page 1190.56 x 841.89 pt: Ø 47.574 0.000/-0.051 at bbox [523.4, 502.6, 625.8, 532.3], datum B, ⊥ Ø0.1 A; AS4716-328's rod (spec library AS4716-328). Read 2026-12-02 off the text layer. The size band only."
+        }
       }
     },
     {
@@ -2143,6 +2674,16 @@
       ],
       "kind": "mating_surface",
       "note": "The inner race's face on the sealed bushing's flange. One node on both parts. On the MS14101-3 mesh (`asm217755_MS14101_3_34f032f0`): face 34 of solid 1, 3.556 from the ball centre along the bore; the flange's outer face, 214723-002 mesh face 26, is 0.003 from it. The race's other face, face 35, meets the 214936-002 countersunk bushing in the mount's other cheek, which is not authored. A measurement of a mesh, never a value."
+    },
+    {
+      "id": "tan_link_lower_inner_race_countersunk_seat",
+      "name": "countersunk-bushing-side face",
+      "parts": [
+        "tan_link_lower_inner_race",
+        "countersunk_bushing_214936_002"
+      ],
+      "kind": "mating_surface",
+      "note": "The inner race's other face, against the countersunk bushing's inner end (the strategy burndown of 2026-12-02: 'the race's other face against it'). One node on both parts. Not bound."
     },
     {
       "id": "tan_link_upper_outer_race_od",
@@ -2642,6 +3183,70 @@
       "note": "The bushing bore's squareness to the base face: 213668-002's ⊥ Ø0.05 A on datum B, the Ø 50.77 groove, as +/-0.025."
     },
     {
+      "id": "gas_spring_mount_ring_groove_spacing",
+      "name": "base-end ring groove to far ring groove",
+      "kind": "structural",
+      "part": "gas_spring_mount_213668_002",
+      "from": "gas_spring_mount_bushing_bore",
+      "to": "gas_spring_mount_ring_groove_far",
+      "dimension": {
+        "id": "gas_spring_mount_ring_groove_spacing",
+        "name": "the two guide rings' spacing, groove centre to groove centre",
+        "nominal": 28.06,
+        "min": 27.56,
+        "max": 28.56,
+        "plus_minus": 0.5,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "213668-002",
+          "revision": "A.1",
+          "sheet": 1,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": "12. ⌓ 1 UNLESS OTHERWISE SPECIFIED.",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/213668-002 A.1 MOUNT, GAS SPRING, PROPELLER.pdf",
+            "sha256": "dea285f5e3a93929f611d6f7e16841f35537cd3f1101bf9776de9d061ce6fc76",
+            "runs": [
+              {
+                "run_id": "20260714_111124_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-14T11:11:24+00:00"
+              },
+              {
+                "run_id": "20260727_145424_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-27T14:54:24+00:00"
+              },
+              {
+                "run_id": "20260730_133150_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-30T20:32:14.614196+00:00"
+              },
+              {
+                "run_id": "20260813_180536_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-08-14T01:05:58.595436+00:00"
+              },
+              {
+                "run_id": "20260819_150314_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-08-19T22:03:41.397347+00:00"
+              },
+              {
+                "run_id": "20261119_132629_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-11-19T21:27:04.861494+00:00"
+              }
+            ],
+            "note": "Five runs consumed this export (a sixth, 2026-11-19, was appended by scripts/sync_export_runs.py): drawing-checker's runs.jsonl records its sha256 as the input of each (the run's own run_meta.json does too for the three from 20260730 on), and the file in drawing-checker's drawings inbox re-hashes to it (2026-10-22). The ts of the first two (backfilled) is derived from the run id by drawing-checker's reconcile_run_log.py, not a stamped instant. Read-only: nothing was written into drawing-checker."
+          },
+          "element_id": null,
+          "run_id": null,
+          "confidence": "traced",
+          "note": "general profile note, not a dimension; the drawing should carry an explicit tolerance. Jeff, forge note 20261202T173820_lb9fv7 (2026-12-02): 'yes fine to use your suggestion A (measure from CAD with global surface profile)'. 213668-002 sheet 2 gives each ring groove's width (2X 6.80 +0.06/-0.20) and diameter and not where the two sit; note 5 makes the model the product definition, and note 12 is ⌓ 1 UNLESS OTHERWISE SPECIFIED: ±0.5 bilateral about the model nominal (docs/SOP_TOLERANCE_STACK.md, 'What a term cites when its drawing does not band it'). The nominal is the model's, centre to centre: `machined_213668`'s two seat grooves, z 174.25 to 180.55 and 202.31 to 208.61 (centres 177.400 and 205.460), 28.06 apart. The issue's scratch figure was ≈28.06.",
+          "note_number": 12
+        }
+      },
+      "note": "The rings' spacing along the bore, the lever their clearance tilts the slide over: the model's 28.06 centre to centre, banded by 213668-002's note 12 (Jeff's ruling of 2026-12-02, option A). The two-support rule reads it; the tilt is not folded here."
+    },
+    {
       "id": "gas_spring_mount_datum_a_to_end_stop",
       "name": "gas-spring mount base face to feather stop face",
       "kind": "structural",
@@ -3024,12 +3629,30 @@
     },
     {
       "id": "pitch_arm_clocking_fastener_clearance",
-      "name": "clocking holes on the blade root's",
+      "name": "clocking bolts' shanks in the arm's clocking holes",
       "kind": "gap",
       "interface": "fastener_pattern",
-      "from": "blade_root_pitch_arm_clocking_holes",
+      "from": "pitch_arm_clocking_bolt_shanks_at_arm",
       "to": "pitch_arm_clocking_holes",
-      "note": "The arm's two clocking holes on the blade root's, the clocking fasteners through both: a clearance, as at the shoulder (Jeff: 'the pitch arm a datum to blade root shoulder is a gap, as is the fastener clearance'). No value recorded. Value to come from the fit rule over both holes' diameters, both cited (215071-C 2X Ø 6.35 ±0.01; 216332 Ø 6.350 +0.015/0.000), and the fasteners' shanks, which are not a node: the STEP's blade root fastener collector names NAS6304U10D, and whether those are the clocking fasteners is Jeff's question (ISSUE_20261201_the_pitch_arm_stack_leaves_five_questions_for_jeff). Their sheet, NAS6303-NAS6320 Rev 4, is in data/inbox/specs/ and not read into the spec library."
+      "note": "The two NAS6304U10D clocking bolts in the arm's two radial holes: a clearance, as at the shoulder (Jeff: 'the pitch arm a datum to blade root shoulder is a gap, as is the fastener clearance'). Value to come from the fit rule over its two ends' diameters, both cited: the holes' (215071-C 2X Ø 6.35 ±0.01) and the shanks' (NAS6303-NAS6320 Rev 4, library NAS6304U10D shank_dia; Jeff, 2026-12-02: 'Yes NAS6304U10D are the clocking fasteners'). Until 2026-12-02 this edge ran hole to hole, with the bolts unauthored."
+    },
+    {
+      "id": "blade_root_clocking_fastener_clearance",
+      "name": "clocking bolts' shanks in the blade root's clocking holes",
+      "kind": "gap",
+      "interface": "fastener_pattern",
+      "from": "pitch_arm_clocking_bolt_shanks_at_root",
+      "to": "blade_root_pitch_arm_clocking_holes",
+      "note": "The same two bolts in the blade root's holes on the line of the arm's. Value to come from the fit rule over its two ends' diameters, both cited: the holes' (216332 Ø 6.350 +0.015/0.000) and the shanks' (library NAS6304U10D shank_dia)."
+    },
+    {
+      "id": "pitch_arm_clocking_bolt_shank_root_to_arm",
+      "name": "shanks at blade root to shanks at pitch arm",
+      "kind": "structural",
+      "part": "clocking_bolts_nas6304u10d",
+      "from": "pitch_arm_clocking_bolt_shanks_at_root",
+      "to": "pitch_arm_clocking_bolt_shanks_at_arm",
+      "note": "Open. NAS6304U10D's sheet (NAS6303-NAS6320 Rev 4, library NAS6304U10D) gives the one shank diameter (.2495/.2490 in) and straightness 'Within \"BB\" values TIR per inch of length' (note (e)). That is a rate; the sheet does not say over which length, and this span's length is not the sheet's to give, so no band is cited."
     },
     {
       "id": "blade_root_bearing_to_pitch_arm_boss",
@@ -3112,13 +3735,62 @@
       "note": "The clocking hole through the boss: 216332's ⌖ Ø0.05 A B on the Ø 6.350 hole, as +/-0.025."
     },
     {
+      "id": "blade_root_boss_to_inboard_bearing_race",
+      "name": "pitch arm locating boss to inboard bearing race",
+      "kind": "structural",
+      "part": "blade_root",
+      "from": "blade_root_pitch_arm_locating_boss",
+      "to": "blade_root_inboard_bearing_race",
+      "dimension": {
+        "id": "blade_root_boss_to_inboard_bearing_race",
+        "name": "inboard race's centre from the pitch arm locating boss, radial",
+        "nominal": 0.0,
+        "min": -0.02,
+        "max": 0.02,
+        "plus_minus": 0.02,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "211395-007",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "E6",
+          "view": "DETAIL B",
+          "callout": "⌓ 0.05 B A, ⌓ 0.04 B, ⌓ 0.03 J↔K (CC)",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/211395-007-A.pdf",
+            "sha256": "073a4f0dfb328c1eed4a145ce699924cf1051e5378e817a4c6aa9f2be42dfbde",
+            "runs": [
+              {
+                "run_id": "20261202_164248_211395-007-A",
+                "ts": "2026-12-03T00:43:08.320103+00:00"
+              }
+            ],
+            "note": "Read 2026-12-02 off the PDF's text layer and renders of the sheet, not from the run's extraction. One sheet, ROOT FITTING, INBOARD, BLADE, PROPELLER, released 28/MAY/2025; Jeff dropped it into drawing-checker's inbox on 2026-12-02 and the run is that day's eager run (its run_meta.json and runs.jsonl both record this sha256). Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "inferred",
+          "note": "211395-007-A sheet 1, DETAIL B (SCALE 8:1), page 1683.78 x 1190.56 pt: the fillet's three profile frames, flagged CC, at bbox [826, 472, 927, 532]: ⌓ 0.05 B A over ⌓ 0.04 B over ⌓ 0.03 J↔K, the 0.04 at [872, 489, 913, 500]. Datum B is the Ø 64.000 boss (FRONT view), datum A the face with ▱ 0.025. The derivation, stated: a profile zone of 0.04 to B is ±0.02 normal to the fillet about its true place from B; the balls roll up onto the fillet and make radial contact (Jeff, 2026-12-02: 'The .04 can be used to derive a radial tolerance (eccentricity)... probably safe to treat it as a pure radial contact'), so the race's centre moves radially by no more than the zone's half, ±0.02 about zero. Derived from a traced callout, hence inferred. The 0.05 to B A also bounds the fillet's tilt to A and is not read here."
+        }
+      },
+      "note": "The inboard race's centre about the boss: 211395-007's ⌓ 0.04 B on the race's fillet, as a radial ±0.02 (Jeff's ruling of 2026-12-02: a pure radial contact)."
+    },
+    {
+      "id": "blade_root_boss_to_outboard_bearing_seat",
+      "name": "pitch arm locating boss to outboard bearing seat",
+      "kind": "structural",
+      "part": "blade_root",
+      "from": "blade_root_pitch_arm_locating_boss",
+      "to": "blade_root_outboard_bearing_seat",
+      "note": "Open. The seat is on 213399-016 and the boss on 211395-007: neither fitting's sheet relates the two, and 216332's ⌖ Ø0.08 A B on the outboard land is already cited from the bearing node (`blade_root_bearing_to_pitch_arm_boss`). Which of the two edges carries it when that node is split into the two supports is the hub-chain handoff's to say; citing it on both would count it twice."
+    },
+    {
       "id": "blade_root_boss_in_pitch_arm_bore",
       "name": "pitch arm locating boss in blade root bore",
       "kind": "gap",
       "interface": "pin_in_bore",
       "from": "blade_root_pitch_arm_locating_boss",
       "to": "pitch_arm_blade_root_bore",
-      "note": "The pitch arm's radial location on the blade root. Value to come from the fit rule over its two ends' diameters: the bore's is cited (215071-C, pitch_arm_blade_root_bore's size); the boss's is a gap, 216332 prints none (blade_root_pitch_arm_locating_boss's size_gap)."
+      "note": "The pitch arm's radial location on the blade root. Value to come from the fit rule over its two ends' diameters, both cited: the bore's (215071-C, pitch_arm_blade_root_bore's size, Ø 64.030 +0.030/0.000) and the boss's (211395-007-A, Ø 64.000 -0.025/-0.051, datum B)."
     },
     {
       "id": "pitch_link_length",
@@ -3684,7 +4356,7 @@
       "interface": "press_fit",
       "from": "pitch_link_lower_outer_race_od",
       "to": "pitch_link_lower_race_bore",
-      "note": "Press fit: swaged. 213862-002-A (PITCH LINK ASSEMBLY) note 2, bbox [762.5, 564.9, 1131.1, 612.6]: 'INSTALL ITEM 2 (SPHERICAL BEARING) AND PROOF LOAD PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), METHOD 100 (ANVIL SWAGING) OR METHOD 200 (ROLLER SWAGING).' The two diameters on its ends (MS14101-3 D, 14.275 to 14.288; 213861-002's bore, 14.282 to 14.294) run from 0.006 tight to 0.019 loose, so the swage, not the bands, holds the race. Whether 'press_fit' is the word for a swaged race is a ruling (RULINGS_20261202_end_stop_values.md)."
+      "note": "Press fit: swaged. 213862-002-A (PITCH LINK ASSEMBLY) note 2, bbox [762.5, 564.9, 1131.1, 612.6]: 'INSTALL ITEM 2 (SPHERICAL BEARING) AND PROOF LOAD PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), METHOD 100 (ANVIL SWAGING) OR METHOD 200 (ROLLER SWAGING).' The two diameters on its ends (MS14101-3 D, 14.275 to 14.288; 213861-002's bore, 14.282 to 14.294) run from 0.006 tight to 0.019 loose, so the swage, not the bands, holds the race. A press fit by Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), on whether a swaged race is one: 'its behavior is nearly identical. Two force member should be very insensitive to axial alignment.'"
     },
     {
       "id": "pitch_link_lower_outer_race_od_to_centre",
@@ -3693,7 +4365,31 @@
       "part": "pitch_link_lower_outer_race",
       "from": "pitch_link_lower_outer_race_od",
       "to": "pitch_link_lower_sphere_centre",
-      "note": "Open. MS14101-3's sheet gives the outside diameter D (14.288 mm, +.000/-.013; library MS14101-3 od_D) and states no offset of the ball's centre from the outer cylinder, so no band is cited."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14101-3's sheet prints the outside diameter D and no offset of the ball's centre from it, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "pitch_link_lower_outer_race_od_to_centre",
+        "name": "the ball seat's centre on the outer cylinder's axis, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14101-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the outside diameter D and no offset of the ball's centre from it.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14101-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "pitch_link_lower_ball_joint",
@@ -3702,7 +4398,31 @@
       "interface": "spherical",
       "from": "pitch_link_lower_ball_centre",
       "to": "pitch_link_lower_sphere_centre",
-      "note": "Open. RBC_Aerospace_Plain_Bearings_Web.pdf, PDF page 21 (MS14101, narrow), prints no radial play for MS14101-3: its LOAD RATINGS table gives a no-load rotational breakaway torque instead, .25-5 in-lbs (.03-.56 N-m) standard and 0-0.5 in-lbs for the 'K' type (row -03). Spec library MS14101-3 breakaway_torque_no_load and the absence radial_play, event 20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque. The fit rule's spherical row takes the play from the sheet, else a gap; this sheet has none."
+      "note": "Zero play by Jeff's ruling of 2026-12-02: 'yes, model with zero play'. RBC_Aerospace_Plain_Bearings_Web.pdf, PDF page 21, prints no radial play for MS14101-3 (a breakaway torque instead; spec library absence radial_play, event 20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque), so the value is the ruling's, not a citation. The fit rule's spherical row reads it: the ball is held.",
+      "dimension": {
+        "id": "pitch_link_lower_ball_joint",
+        "name": "the bearing's radial play, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'yes, model with zero play'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 5: the bearing is modelled with zero radial play. RBC_Aerospace_Plain_Bearings_Web.pdf, page 21, prints no radial play for MS14101-3: its LOAD RATINGS table gives a no-load rotational breakaway torque instead (spec library MS14101-3 breakaway_torque_no_load and the absence radial_play). A lined bearing with a breakaway torque is pre-loaded, not loose.",
+          "no_drawing_governs": "The bearing's play is the vendor's; MS14101-3's catalogue page prints none and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "pitch_link_lower_inner_race_bore_to_ball",
@@ -3711,7 +4431,31 @@
       "part": "pitch_link_lower_inner_race",
       "from": "pitch_link_lower_inner_race_bore",
       "to": "pitch_link_lower_ball_centre",
-      "note": "Open. MS14101-3's sheet gives the bore B (4.826 mm, +.000/-.013; library MS14101-3 bore_B) and states no concentricity of the ball to its bore, so no band is cited."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14101-3's sheet prints the bore B and no concentricity of the ball to it, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "pitch_link_lower_inner_race_bore_to_ball",
+        "name": "the ball's centre on the bore's axis, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14101-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the bore B and no concentricity of the ball to it.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14101-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "pitch_arm_bolt_in_link_bore",
@@ -3720,7 +4464,7 @@
       "interface": "pin_in_bore",
       "from": "pitch_arm_bolt_shank_at_link_bore",
       "to": "pitch_arm_link_bore",
-      "note": "The bolt in the arm's link bore, through both tabs. Value to come from the fit rule over its two ends' diameters: the bore's is cited (215071-C, pitch_arm_link_bore's size); the shank's is a gap, NAS8703DU8's shank: no NAS8703 sheet is in data/inbox/specs/ (ISSUE_20261201_the_nas8703_bolt_standard_is_not_in_the_specs_inbox)."
+      "note": "The bolt in the arm's link bore, through both tabs. Value to come from the fit rule over its two ends' diameters, both cited: the bore's (215071-C, pitch_arm_link_bore's size) and NAS8703DU8's shank (NAS8702-8716.pdf, library NAS8703DU8 shank_dia; Jeff dropped the sheet in on 2026-12-02)."
     },
     {
       "id": "pitch_link_lower_inner_race_on_bolt",
@@ -3729,7 +4473,7 @@
       "interface": "pin_in_bore",
       "from": "pitch_arm_bolt_shank_at_race",
       "to": "pitch_link_lower_inner_race_bore",
-      "note": "The inner race on the bolt. Value to come from the fit rule over its two ends' diameters: the race's bore is cited (MS14101-3 B, 213862-002-A's parts list item 2); the shank's is a gap, NAS8703DU8's shank: no NAS8703 sheet is in data/inbox/specs/ (ISSUE_20261201_the_nas8703_bolt_standard_is_not_in_the_specs_inbox)."
+      "note": "The inner race on the bolt. Value to come from the fit rule over its two ends' diameters, both cited: the race's bore (MS14101-3 B, 213862-002-A's parts list item 2) and NAS8703DU8's shank (NAS8702-8716.pdf, library NAS8703DU8 shank_dia)."
     },
     {
       "id": "pitch_arm_bolt_shank_link_bore_to_race",
@@ -3738,7 +4482,7 @@
       "part": "bolt_nas8703du8",
       "from": "pitch_arm_bolt_shank_at_link_bore",
       "to": "pitch_arm_bolt_shank_at_race",
-      "note": "The bolt's one shank, from the tabs to the race between them. Value to come from NAS8703DU8's sheet: no NAS8703 sheet is in data/inbox/specs/ (ISSUE_20261201_the_nas8703_bolt_standard_is_not_in_the_specs_inbox)."
+      "note": "Open. NAS8703DU8's sheet (NAS8702-8716.pdf, library NAS8703DU8) gives the one shank diameter (.1895/.1890 in) and straightness 'WITHIN \"Z\" FIM PER INCH OF LENGTH' (note /6/; Z .0040 in for NAS8703, library shank_straightness_Z). That is a rate; the sheet does not say over which length, and this span's length is not the sheet's to give, so no band is cited, as on the plate ends' bolts."
     },
     {
       "id": "pitch_arm_bolt_head_to_shank",
@@ -3756,7 +4500,7 @@
       "part": "pitch_arm",
       "from": "pitch_arm_link_bore",
       "to": "pitch_arm_bolt_head_seat",
-      "note": "Open. 215071-C sheet 2 calls the countersink on the link bore \u2228 \u00d8 7.74 x 100\u00b0 BACKSIDE, with no band or frame of its own."
+      "note": "Open. 215071-C sheet 2 calls the countersink on the link bore ∨ Ø 7.74 x 100° BACKSIDE, with no band or frame of its own."
     },
     {
       "id": "pitch_arm_tab_slot_width",
@@ -3792,7 +4536,7 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of sheet 2 (PART DETAILS); the run recorded no dimensions. Sheet 2 shows -002 with -001 opposite ('-002 SHOWN/-001 OPPOSITE'), and note 5 applies every tolerance to both."
           },
           "confidence": "traced",
-          "note": "215071-C sheet 2 (PART DETAILS), the view below the front view, page 1683.78 x 1190.56 pt: 7.14 +0.05/0.00 at bbox [395.8, 877.0, 463.0, 901.8] between the two tabs' inner faces, its frame ⌖ 0.2 A at [423.0, 907.6, 457.2, 918.8] and 'P <-> Q' under it, the slot's length from P to Q. The frame positions the slot's median plane from datum A and is not in this band; the tabs either side are 2.50 \u00b10.10 and 3.22 \u00b10.15, and 12.86 \u00b10.08 over both (SECTION B-B)."
+          "note": "215071-C sheet 2 (PART DETAILS), the view below the front view, page 1683.78 x 1190.56 pt: 7.14 +0.05/0.00 at bbox [395.8, 877.0, 463.0, 901.8] between the two tabs' inner faces, its frame ⌖ 0.2 A at [423.0, 907.6, 457.2, 918.8] and 'P <-> Q' under it, the slot's length from P to Q. The frame positions the slot's median plane from datum A and is not in this band; the tabs either side are 2.50 ±0.10 and 3.22 ±0.15, and 12.86 ±0.08 over both (SECTION B-B)."
         }
       },
       "note": "The slot the inner race is clamped in: 215071-C's 7.14 +0.05/0.00 between the two tabs. The tabs are long and thin and flex to clamp the race (Jeff)."
@@ -3804,7 +4548,7 @@
       "part": "pitch_arm",
       "from": "pitch_arm_datum_a",
       "to": "pitch_link_lower_inner_race_near_tab_seat",
-      "note": "Open. 215071-C sheet 2 positions the slot between the tabs from datum A by \u2316 0.2 A (P to Q): that is the slot's median plane, which is neither tab face."
+      "note": "Open. 215071-C sheet 2 positions the slot between the tabs from datum A by ⌖ 0.2 A (P to Q): that is the slot's median plane, which is neither tab face."
     },
     {
       "id": "pitch_link_lower_inner_race_width",
@@ -3846,7 +4590,31 @@
       "part": "pitch_link_lower_inner_race",
       "from": "pitch_link_lower_inner_race_near_tab_seat",
       "to": "pitch_link_lower_ball_centre",
-      "note": "Open. MS14101-3's sheet gives the ball's width (W .281 in / 7.14 mm, +.000/-.002) and states no position of its centre from a face; taking the centre at half the width would be a derivation, not a reading."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14101-3's sheet prints the ball's width W and no position of its centre from a face, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "pitch_link_lower_inner_race_face_to_ball",
+        "name": "the ball's centre from the race's face, as an offset, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14101-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the ball's width W and no position of its centre from a face.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14101-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "pitch_link_upper_outer_race_press_fit",
@@ -3855,7 +4623,7 @@
       "interface": "press_fit",
       "from": "pitch_link_upper_outer_race_od",
       "to": "pitch_link_upper_race_bore",
-      "note": "Press fit: swaged. 213862-002-A (PITCH LINK ASSEMBLY) note 2, bbox [762.5, 564.9, 1131.1, 612.6]: 'INSTALL ITEM 2 (SPHERICAL BEARING) AND PROOF LOAD PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), METHOD 100 (ANVIL SWAGING) OR METHOD 200 (ROLLER SWAGING).' The two diameters on its ends (MS14101-3 D, 14.275 to 14.288; 213861-002's bore, 14.282 to 14.294) run from 0.006 tight to 0.019 loose, so the swage, not the bands, holds the race. Whether 'press_fit' is the word for a swaged race is a ruling (RULINGS_20261202_end_stop_values.md)."
+      "note": "Press fit: swaged. 213862-002-A (PITCH LINK ASSEMBLY) note 2, bbox [762.5, 564.9, 1131.1, 612.6]: 'INSTALL ITEM 2 (SPHERICAL BEARING) AND PROOF LOAD PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), METHOD 100 (ANVIL SWAGING) OR METHOD 200 (ROLLER SWAGING).' The two diameters on its ends (MS14101-3 D, 14.275 to 14.288; 213861-002's bore, 14.282 to 14.294) run from 0.006 tight to 0.019 loose, so the swage, not the bands, holds the race. A press fit by Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), on whether a swaged race is one: 'its behavior is nearly identical. Two force member should be very insensitive to axial alignment.'"
     },
     {
       "id": "pitch_link_upper_outer_race_od_to_centre",
@@ -3864,7 +4632,31 @@
       "part": "pitch_link_upper_outer_race",
       "from": "pitch_link_upper_outer_race_od",
       "to": "pitch_link_upper_sphere_centre",
-      "note": "Open. MS14101-3's sheet gives the outside diameter D (14.288 mm, +.000/-.013; library MS14101-3 od_D) and states no offset of the ball's centre from the outer cylinder, so no band is cited."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14101-3's sheet prints the outside diameter D and no offset of the ball's centre from it, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "pitch_link_upper_outer_race_od_to_centre",
+        "name": "the ball seat's centre on the outer cylinder's axis, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14101-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the outside diameter D and no offset of the ball's centre from it.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14101-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "pitch_link_upper_ball_joint",
@@ -3873,7 +4665,31 @@
       "interface": "spherical",
       "from": "pitch_link_upper_ball_centre",
       "to": "pitch_link_upper_sphere_centre",
-      "note": "Open. RBC_Aerospace_Plain_Bearings_Web.pdf, PDF page 21 (MS14101, narrow), prints no radial play for MS14101-3: its LOAD RATINGS table gives a no-load rotational breakaway torque instead, .25-5 in-lbs (.03-.56 N-m) standard and 0-0.5 in-lbs for the 'K' type (row -03). Spec library MS14101-3 breakaway_torque_no_load and the absence radial_play, event 20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque. The fit rule's spherical row takes the play from the sheet, else a gap; this sheet has none."
+      "note": "Zero play by Jeff's ruling of 2026-12-02: 'yes, model with zero play'. RBC_Aerospace_Plain_Bearings_Web.pdf, PDF page 21, prints no radial play for MS14101-3 (a breakaway torque instead; spec library absence radial_play, event 20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque), so the value is the ruling's, not a citation. The fit rule's spherical row reads it: the ball is held.",
+      "dimension": {
+        "id": "pitch_link_upper_ball_joint",
+        "name": "the bearing's radial play, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'yes, model with zero play'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 5: the bearing is modelled with zero radial play. RBC_Aerospace_Plain_Bearings_Web.pdf, page 21, prints no radial play for MS14101-3: its LOAD RATINGS table gives a no-load rotational breakaway torque instead (spec library MS14101-3 breakaway_torque_no_load and the absence radial_play). A lined bearing with a breakaway torque is pre-loaded, not loose.",
+          "no_drawing_governs": "The bearing's play is the vendor's; MS14101-3's catalogue page prints none and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "pitch_link_upper_inner_race_bore_to_ball",
@@ -3882,7 +4698,31 @@
       "part": "pitch_link_upper_inner_race",
       "from": "pitch_link_upper_inner_race_bore",
       "to": "pitch_link_upper_ball_centre",
-      "note": "Open. MS14101-3's sheet gives the bore B (4.826 mm, +.000/-.013; library MS14101-3 bore_B) and states no concentricity of the ball to its bore, so no band is cited."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14101-3's sheet prints the bore B and no concentricity of the ball to it, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "pitch_link_upper_inner_race_bore_to_ball",
+        "name": "the ball's centre on the bore's axis, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14101-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the bore B and no concentricity of the ball to it.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14101-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "tan_link_lower_outer_race_press_fit",
@@ -3891,7 +4731,7 @@
       "interface": "press_fit",
       "from": "tan_link_lower_outer_race_od",
       "to": "tan_link_lower_race_bore",
-      "note": "Press fit: swaged. 212956-005-A (PITCH ANTI ROTATION LINK ASSEMBLY) note 2, bbox [779.5, 567.8, 1125.5, 615.4]: 'INSTALL AND PROOF LOAD SPHERICAL BEARINGS PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), METHOD 100 (ANVIL SWAGING) OR METHOD 200 (ROLLER SWAGING).' The two diameters on its ends (MS14101-3 D, 14.275 to 14.288; 213863-004's bore, 14.282 to 14.294) run from 0.006 tight to 0.019 loose, so the swage, not the bands, holds the race. Whether 'press_fit' is the word for a swaged race is a ruling (RULINGS_20261202_end_stop_values.md)."
+      "note": "Press fit: swaged. 212956-005-A (PITCH ANTI ROTATION LINK ASSEMBLY) note 2, bbox [779.5, 567.8, 1125.5, 615.4]: 'INSTALL AND PROOF LOAD SPHERICAL BEARINGS PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), METHOD 100 (ANVIL SWAGING) OR METHOD 200 (ROLLER SWAGING).' The two diameters on its ends (MS14101-3 D, 14.275 to 14.288; 213863-004's bore, 14.282 to 14.294) run from 0.006 tight to 0.019 loose, so the swage, not the bands, holds the race. A press fit by Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), on whether a swaged race is one: 'its behavior is nearly identical. Two force member should be very insensitive to axial alignment.'"
     },
     {
       "id": "tan_link_lower_outer_race_od_to_centre",
@@ -3900,7 +4740,31 @@
       "part": "tan_link_lower_outer_race",
       "from": "tan_link_lower_outer_race_od",
       "to": "tan_link_lower_sphere_centre",
-      "note": "Open. MS14101-3's sheet gives the outside diameter D (14.288 mm, +.000/-.013; library MS14101-3 od_D) and states no offset of the ball's centre from the outer cylinder, so no band is cited."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14101-3's sheet prints the outside diameter D and no offset of the ball's centre from it, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "tan_link_lower_outer_race_od_to_centre",
+        "name": "the ball seat's centre on the outer cylinder's axis, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14101-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the outside diameter D and no offset of the ball's centre from it.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14101-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "tan_link_lower_ball_joint",
@@ -3909,7 +4773,31 @@
       "interface": "spherical",
       "from": "tan_link_lower_ball_centre",
       "to": "tan_link_lower_sphere_centre",
-      "note": "Open. RBC_Aerospace_Plain_Bearings_Web.pdf, PDF page 21 (MS14101, narrow), prints no radial play for MS14101-3: its LOAD RATINGS table gives a no-load rotational breakaway torque instead, .25-5 in-lbs (.03-.56 N-m) standard and 0-0.5 in-lbs for the 'K' type (row -03). Spec library MS14101-3 breakaway_torque_no_load and the absence radial_play, event 20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque. The fit rule's spherical row takes the play from the sheet, else a gap; this sheet has none."
+      "note": "Zero play by Jeff's ruling of 2026-12-02: 'yes, model with zero play'. RBC_Aerospace_Plain_Bearings_Web.pdf, PDF page 21, prints no radial play for MS14101-3 (a breakaway torque instead; spec library absence radial_play, event 20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque), so the value is the ruling's, not a citation. The fit rule's spherical row reads it: the ball is held.",
+      "dimension": {
+        "id": "tan_link_lower_ball_joint",
+        "name": "the bearing's radial play, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'yes, model with zero play'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 5: the bearing is modelled with zero radial play. RBC_Aerospace_Plain_Bearings_Web.pdf, page 21, prints no radial play for MS14101-3: its LOAD RATINGS table gives a no-load rotational breakaway torque instead (spec library MS14101-3 breakaway_torque_no_load and the absence radial_play). A lined bearing with a breakaway torque is pre-loaded, not loose.",
+          "no_drawing_governs": "The bearing's play is the vendor's; MS14101-3's catalogue page prints none and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "tan_link_lower_inner_race_bore_to_ball",
@@ -3918,16 +4806,143 @@
       "part": "tan_link_lower_inner_race",
       "from": "tan_link_lower_inner_race_bore",
       "to": "tan_link_lower_ball_centre",
-      "note": "Open. MS14101-3's sheet gives the bore B (4.826 mm, +.000/-.013; library MS14101-3 bore_B) and states no concentricity of the ball to its bore, so no band is cited."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14101-3's sheet prints the bore B and no concentricity of the ball to it, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "tan_link_lower_inner_race_bore_to_ball",
+        "name": "the ball's centre on the bore's axis, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14101-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the bore B and no concentricity of the ball to it.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14101-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "tan_link_lower_inner_race_on_mount",
-      "name": "sealed bushing bore to bore",
+      "name": "shank in bore",
       "kind": "gap",
       "interface": "pin_in_bore",
-      "from": "tan_link_mount_sealed_bushing_bore",
+      "from": "tan_link_mount_screw_shank_at_race",
       "to": "tan_link_lower_inner_race_bore",
-      "note": "The inner race on the mount's sealed bushing, with the screw through both. Value to come from the fit rule, which needs a pin: both ends here are bores, both cited (214723-002's Ø 4.830 ±0.015 and MS14101-3's B), and the pin between them, the screw, is not in the model. The 217755-001 A.1 STEP's collector P7-213456-001, 'TAN LINK TO MOUNT FASTENERS', holds a NAS1153E14D flush-head screw (.1900-32 X .875 grip), a 214936-002 countersunk plain bushing, an MS9363-09 nut, an MS51412-21 and an MS24665-153 cotter pin; data/meshes/ has no NAS1153E14D and neither 215175-A nor the meshes show the screw. A ruling (RULINGS_20261202_end_stop_values.md)."
+      "note": "The mount-end inner race on the NAS1153E14D screw (Jeff, 2026-12-02: 'NAS1153E14D is correct'). Value to come from the fit rule over its two ends' diameters, both cited: the race's bore (MS14101-3 B) and the screw's shank (NAS1151- NAS1158.PDF, library NAS1153E14D shank_diameter). Until 2026-12-02 this edge ran from the sealed bushing's bore to the race's, a stand-in with no pin."
+    },
+    {
+      "id": "tan_link_mount_screw_in_sealed_bushing",
+      "name": "shank in bore",
+      "kind": "gap",
+      "interface": "pin_in_bore",
+      "from": "tan_link_mount_screw_shank_at_sealed_bushing",
+      "to": "tan_link_mount_sealed_bushing_bore",
+      "note": "The screw in the sealed bushing's bore. Value to come from the fit rule over its two ends' diameters, both cited: 214723-002's Ø 4.830 ±0.015 and the screw's shank (library NAS1153E14D shank_diameter)."
+    },
+    {
+      "id": "tan_link_mount_screw_in_countersunk_bushing",
+      "name": "shank in bore",
+      "kind": "gap",
+      "interface": "pin_in_bore",
+      "from": "tan_link_mount_screw_shank_at_countersunk",
+      "to": "tan_link_mount_countersunk_bushing_bore",
+      "note": "The screw in the countersunk bushing's bore. Value to come from the fit rule over its two ends' diameters: the shank's is cited (library NAS1153E14D shank_diameter); the bushing's bore is a gap, 214936-002's drawing is not in either inbox."
+    },
+    {
+      "id": "tan_link_mount_screw_shank_sealed_to_race",
+      "name": "shank at sealed bushing to shank at inner race",
+      "kind": "structural",
+      "part": "screw_nas1153e14d",
+      "from": "tan_link_mount_screw_shank_at_sealed_bushing",
+      "to": "tan_link_mount_screw_shank_at_race",
+      "note": "Open. NAS1153E14D's sheet (NAS1151- NAS1158.PDF, library NAS1153E14D) gives the one shank diameter (.1895/.1885 in) and, on sheet 1's figure, a straightness 'TOL Z/1.00' with Z .0040 for NAS1153 (TABLE II): a rate per inch, and this span's length is not the sheet's to give, so no band is cited."
+    },
+    {
+      "id": "tan_link_mount_screw_shank_race_to_countersunk",
+      "name": "shank at inner race to shank at countersunk bushing",
+      "kind": "structural",
+      "part": "screw_nas1153e14d",
+      "from": "tan_link_mount_screw_shank_at_race",
+      "to": "tan_link_mount_screw_shank_at_countersunk",
+      "note": "Open. NAS1153E14D's sheet (NAS1151- NAS1158.PDF, library NAS1153E14D) gives the one shank diameter (.1895/.1885 in) and, on sheet 1's figure, a straightness 'TOL Z/1.00' with Z .0040 for NAS1153 (TABLE II): a rate per inch, and this span's length is not the sheet's to give, so no band is cited."
+    },
+    {
+      "id": "tan_link_mount_countersunk_bushing_fit",
+      "name": "outer cylinder in countersunk bushing bore",
+      "kind": "gap",
+      "interface": "pin_in_bore",
+      "from": "tan_link_mount_countersunk_bushing_od",
+      "to": "tan_link_mount_far_cheek_bore",
+      "note": "The countersunk bushing in the mount's other cheek. Value to come from the fit rule over its two ends' diameters: the bore's is cited (215198-A Ø 9.000 +0.015/0.000); the bushing's outer cylinder is a gap, 214936-002's drawing is not in either inbox. A plain bushing listed at the top assembly (217755-001 find 47) with no press-fit note on 215198-A or 215175-A, hence pin_in_bore; a 214936-002 drawing that says otherwise changes the word."
+    },
+    {
+      "id": "tan_link_mount_bore_to_far_cheek_bore",
+      "name": "attachment bore to countersunk bushing bore",
+      "kind": "structural",
+      "part": "tan_link_mount_215175_002",
+      "from": "tan_link_mount_bore",
+      "to": "tan_link_mount_far_cheek_bore",
+      "dimension": {
+        "id": "tan_link_mount_bore_to_far_cheek_bore",
+        "name": "countersunk bushing bore's position from the attachment bore",
+        "nominal": 0.0,
+        "min": -0.015,
+        "max": 0.015,
+        "plus_minus": 0.015,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "215198-A",
+          "revision": "A",
+          "sheet": 2,
+          "zone": "C8",
+          "view": "DETAIL B",
+          "callout": "Ø 9.000 +0.015/0.000 with ⌖ Ø0.03 C, individually",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/215198-A.pdf",
+            "sha256": "7b35fde1488410293e1d8fccc418fc4760ff0880accfe4b719438913ef3b6e80",
+            "runs": [
+              {
+                "run_id": "20260910_154303_215198-A",
+                "ts": "2026-09-10T22:43:46.565105+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. 215198 is the machined mount inside the 215175-001 assembly (215175-A's find 1, 215198-001); 215175-A itself carries no dimension but the (79.00) reference. Sheet 1 note 5 names 215198-001 and its mirror -002, and sheet 1 shows '-001 SHOWN/-002 OPPOSITE'."
+          },
+          "confidence": "traced",
+          "note": "215198-A sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 9.000 +0.015/0.000 at bbox [574, 815, 656, 839] under flag 10, its frame ⌖ Ø0.03 C at [594, 850, 636, 861], INDIVIDUALLY. Datum C is the Ø 12.290 ±0.010 bore the sealed bushing is pressed into (C's flag on its ⌖ Ø0.2 A B frame, [133, 892, 139, 903]). The bore's axis lies in a Ø0.03 cylinder about C's: a radius of 0.015 about zero."
+        }
+      },
+      "note": "The other cheek's bore about the sealed bushing's: 215198-A's ⌖ Ø0.03 C on the Ø 9.000 bore, as +/-0.015."
+    },
+    {
+      "id": "tan_link_mount_countersunk_bushing_wall",
+      "name": "outer cylinder to bore",
+      "kind": "structural",
+      "part": "countersunk_bushing_214936_002",
+      "from": "tan_link_mount_countersunk_bushing_od",
+      "to": "tan_link_mount_countersunk_bushing_bore",
+      "note": "Value to come from 214936-002's drawing, which is in neither drawings inbox: the bore's position from the outer cylinder."
+    },
+    {
+      "id": "tan_link_mount_countersunk_bushing_bore_to_race_face",
+      "name": "bore to inner end",
+      "kind": "structural",
+      "part": "countersunk_bushing_214936_002",
+      "from": "tan_link_mount_countersunk_bushing_bore",
+      "to": "tan_link_lower_inner_race_countersunk_seat",
+      "note": "Value to come from 214936-002's drawing, which is in neither drawings inbox: the inner end face's squareness to the bore."
     },
     {
       "id": "tan_link_mount_sealed_bushing_press_fit",
@@ -4047,7 +5062,64 @@
       "part": "tan_link_lower_inner_race",
       "from": "tan_link_lower_inner_race_bushing_seat",
       "to": "tan_link_lower_ball_centre",
-      "note": "Value to come from MS14101-3's datasheet: the ball's centre from the race's face."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14101-3's sheet prints the ball's width W and no position of its centre from a face, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "tan_link_lower_inner_race_face_to_ball",
+        "name": "the ball's centre from the race's face, as an offset, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14101-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the ball's width W and no position of its centre from a face.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14101-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
+    },
+    {
+      "id": "tan_link_lower_inner_race_width",
+      "name": "bushing-side face to countersunk-bushing-side face",
+      "kind": "structural",
+      "part": "tan_link_lower_inner_race",
+      "from": "tan_link_lower_inner_race_bushing_seat",
+      "to": "tan_link_lower_inner_race_countersunk_seat",
+      "dimension": {
+        "id": "tan_link_lower_inner_race_width",
+        "name": "inner race width, the ball's width W",
+        "nominal": 7.14,
+        "min": 7.09,
+        "max": 7.14,
+        "source_ref": {
+          "kind": "spec",
+          "document": "RBC_Aerospace_Plain_Bearings_Web.pdf",
+          "sheet": 21,
+          "view": "MS14101 grooved dash -3, DIMENSIONS - TOLERANCES",
+          "cell": "MS14101-3 row, column W",
+          "callout": ".281 in / 7.14 mm, +.000/-.002 in (+.00/-.05 mm)",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/RBC_Aerospace_Plain_Bearings_Web.pdf",
+            "sha256": "a2bfa011d54e6c1ce632a5ad6f24e0da1694694d43cd10a099f03935456f3036",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library MS14101-3 ball_width_W, event 20261122-rbc-aerospace-plain-bearings-2008-agentmanual-v0-hw-correction (which corrects event 0006: its H and W columns were swapped for MS14101-3). The band is the column W header, printed once for every dash: +.000/-.002 in = +.00/-.05 mm, so the minimum is the sheet's mm column subtracted from its nominal. The ball is the inner race, so W is the width between its two faces. 212956-005-A's mount end bearing is MS14101-3 (spherical_bearing_tan_link)."
+        }
+      },
+      "note": "The mount-end inner race's width between its two faces, clamped between the sealed bushing's flange and the countersunk bushing: MS14101-3's ball width W, as the pitch link's races of the same part number cite it."
     },
     {
       "id": "tan_link_upper_outer_race_press_fit",
@@ -4056,7 +5128,7 @@
       "interface": "press_fit",
       "from": "tan_link_upper_outer_race_od",
       "to": "tan_link_upper_race_bore",
-      "note": "Press fit: swaged. 212956-005-A (PITCH ANTI ROTATION LINK ASSEMBLY) note 2, bbox [779.5, 567.8, 1125.5, 615.4]: 'INSTALL AND PROOF LOAD SPHERICAL BEARINGS PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), METHOD 100 (ANVIL SWAGING) OR METHOD 200 (ROLLER SWAGING).' The two diameters on its ends (MS14103-3 D, 15.862 to 15.875; 213863-004's bore, 15.870 to 15.882) run from 0.005 tight to 0.020 loose, so the swage, not the bands, holds the race. Whether 'press_fit' is the word for a swaged race is a ruling (RULINGS_20261202_end_stop_values.md)."
+      "note": "Press fit: swaged. 212956-005-A (PITCH ANTI ROTATION LINK ASSEMBLY) note 2, bbox [779.5, 567.8, 1125.5, 615.4]: 'INSTALL AND PROOF LOAD SPHERICAL BEARINGS PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), METHOD 100 (ANVIL SWAGING) OR METHOD 200 (ROLLER SWAGING).' The two diameters on its ends (MS14103-3 D, 15.862 to 15.875; 213863-004's bore, 15.870 to 15.882) run from 0.005 tight to 0.020 loose, so the swage, not the bands, holds the race. A press fit by Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), on whether a swaged race is one: 'its behavior is nearly identical. Two force member should be very insensitive to axial alignment.'"
     },
     {
       "id": "tan_link_upper_outer_race_od_to_centre",
@@ -4065,7 +5137,31 @@
       "part": "tan_link_upper_outer_race",
       "from": "tan_link_upper_outer_race_od",
       "to": "tan_link_upper_sphere_centre",
-      "note": "Open. MS14103-3's sheet gives the outside diameter D (15.875 mm, +.000/-.013; library MS14103-3 od_D) and states no offset of the ball's centre from the outer cylinder, so no band is cited."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14103-3's sheet prints the outside diameter D and no offset of the ball's centre from it, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "tan_link_upper_outer_race_od_to_centre",
+        "name": "the ball seat's centre on the outer cylinder's axis, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14103-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the outside diameter D and no offset of the ball's centre from it.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14103-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "tan_link_upper_ball_joint",
@@ -4074,7 +5170,31 @@
       "interface": "spherical",
       "from": "tan_link_upper_ball_centre",
       "to": "tan_link_upper_sphere_centre",
-      "note": "Open. RBC_Aerospace_Plain_Bearings_Web.pdf, PDF page 22 (MS14103, wide), prints no radial play for MS14103-3: its LOAD RATINGS table gives a no-load rotational breakaway torque instead, .25-5 in-lbs (.03-.56 N-m) standard and 0.05 in-lbs (as printed; its N-m column reads 0-.06) for the 'K' type (row -03). Spec library MS14103-3 breakaway_torque_no_load and the absence radial_play, event 20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque. The fit rule's spherical row takes the play from the sheet, else a gap; this sheet has none."
+      "note": "Zero play by Jeff's ruling of 2026-12-02: 'yes, model with zero play'. RBC_Aerospace_Plain_Bearings_Web.pdf, PDF page 22, prints no radial play for MS14103-3 (a breakaway torque instead; spec library absence radial_play, event 20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque), so the value is the ruling's, not a citation. The fit rule's spherical row reads it: the ball is held.",
+      "dimension": {
+        "id": "tan_link_upper_ball_joint",
+        "name": "the bearing's radial play, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'yes, model with zero play'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 5: the bearing is modelled with zero radial play. RBC_Aerospace_Plain_Bearings_Web.pdf, page 22, prints no radial play for MS14103-3: its LOAD RATINGS table gives a no-load rotational breakaway torque instead (spec library MS14103-3 breakaway_torque_no_load and the absence radial_play). A lined bearing with a breakaway torque is pre-loaded, not loose.",
+          "no_drawing_governs": "The bearing's play is the vendor's; MS14103-3's catalogue page prints none and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "tan_link_upper_inner_race_bore_to_ball",
@@ -4083,7 +5203,31 @@
       "part": "tan_link_upper_inner_race",
       "from": "tan_link_upper_inner_race_bore",
       "to": "tan_link_upper_ball_centre",
-      "note": "Open. MS14103-3's sheet gives the bore B (4.826 mm, +.000/-.013; library MS14103-3 bore_B) and states no concentricity of the ball to its bore, so no band is cited."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14103-3's sheet prints the bore B and no concentricity of the ball to it, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "tan_link_upper_inner_race_bore_to_ball",
+        "name": "the ball's centre on the bore's axis, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14103-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the bore B and no concentricity of the ball to it.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14103-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "pitch_plate_slide_bushings_to_piston_body",
@@ -4092,7 +5236,7 @@
       "interface": "cylindrical_slide",
       "from": "gas_spring_mount_bushing_bore",
       "to": "gas_spring_piston_body_od",
-      "note": "Open. trelleborg_aerospace_gb_en.pdf (spec library subject GR04WB328AT11) prints the ring's wall as .063 in maximum (Table I, PDF page 239) with a +.000/-.002 in tolerance captioned 'for reference only' (Figure 1, PDF page 238), and no bore at all: installed, the ring's bore is 213668-002's groove, Ø 50.77 +0.03/0.00 (sheet 2, SECTION A-A), less two walls. The other side is 214700-002's outer cylinder, Ø 47.574 0.000/-0.051 (sheet 2, C5), which is AS4716-328's rod (spec library subject AS4716-328). No document bands the ring's bore, so the clearance carries no value; a Trelleborg drawing of GR04WB328AT11 would close it."
+      "note": "The plate's slide in its two guide rings. Value to come from the two-support rule over its ends' inputs (Jeff's ruling of 2026-12-02, option A of ISSUE_20261201_the_bushing_tipping_band_needs_a_ruling_on_the_rings_spacing_and_the_reference_only_wall): the rings' bore on gas_spring_mount_bushing_bore (213668-002's groove less two Slydring walls, inferred), the body's outer cylinder on gas_spring_piston_body_od (214700-002, Ø 47.574 0.000/-0.051) and the spacing gas_spring_mount_ring_groove_spacing (28.06 ±0.5). Bore max less body min is 0.178; at the printed nominal limits it is a 0.004 interference."
     },
     {
       "id": "travel_between_end_stops",
@@ -4110,7 +5254,7 @@
       "interface": "press_fit",
       "from": "pitch_link_flanged_bushing_od",
       "to": "pitch_plate_link_flanged_bushing_bore",
-      "note": "Press fit: the flanged bushing pressed into the plate, part of the 215177-001 assembly. 215177-A note 3, bbox [1326.6, 946.9, 1644.9, 994.6]: 'PRESS FIT ITEMS 2 AND 3 (BUSHINGS) INTO ITEMS 1 AND 4 (PITCH PLATE) AT INDICATED LOCATIONS PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS).' Its parts list: find 2 NAS77A3-015A, 'BUSHING, FLANGED, PRESS FIT, ALUMINUM'. The two diameters on its ends (NAS77A3-015A D, 7.952 to 7.965; 215735-A's 5X bore, 7.950 to 7.965) run from 0.015 tight to 0.013 loose: the note says press fit, the bands allow a clearance. A ruling (RULINGS_20261202_end_stop_values.md)."
+      "note": "Press fit: the flanged bushing pressed into the plate, part of the 215177-001 assembly. 215177-A note 3, bbox [1326.6, 946.9, 1644.9, 994.6]: 'PRESS FIT ITEMS 2 AND 3 (BUSHINGS) INTO ITEMS 1 AND 4 (PITCH PLATE) AT INDICATED LOCATIONS PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS).' Its parts list: find 2 NAS77A3-015A, 'BUSHING, FLANGED, PRESS FIT, ALUMINUM'. The two diameters on its ends (NAS77A3-015A D, 7.952 to 7.965; 215735-A's 5X bore, 7.950 to 7.965) run from 0.015 tight to 0.013 loose: the note says press fit, the bands allow a clearance. A press fit, no play, by Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7): 'this is a drawing error on the pitch plate. Fine to model as press fit for now.' The bands' 0.013 loose is what he calls the drawing error on 215735."
     },
     {
       "id": "pitch_link_straight_bushing_transition_fit",
@@ -4119,7 +5263,7 @@
       "interface": "transition_fit",
       "from": "pitch_link_straight_bushing_od",
       "to": "pitch_plate_link_straight_bushing_bore",
-      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 5X \u00d8 8.520 \u00b10.008, \u2316 \u00d80.03\u24c2 G\u24c2 (5X individually); 214820-002's outside diameter band is a gap: its drawing is not in data/inbox/drawings/. The meshes are 8.506 in 8.520, never a value."
+      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 5X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ GⓂ (5X individually); 214820-002's outside diameter band is a gap: its drawing is not in data/inbox/drawings/. The meshes are 8.506 in 8.520, never a value."
     },
     {
       "id": "pitch_plate_link_bushing_bores_position",
@@ -4172,7 +5316,31 @@
       "part": "flanged_bushing_nas77a3_015a",
       "from": "pitch_link_flanged_bushing_od",
       "to": "pitch_link_flanged_bushing_bore",
-      "note": "Open. NAS77A3-015A's sheet (JB_NAS77.pdf, library NAS77A3-015A) bands the bore B (+.0015/-.0000 in) and the outside diameter D (starred, +.000/-.0005 in) each on its own and prints no concentricity or wall band between them; a wall would be a subtraction of two catalogue numbers. The library records it as the absence od_to_bore_concentricity (NAS77, event 20261122-jb-nas77-agentmanual-v0); both diameters are on this edge's ends as their sizes."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'model as zero'. NAS77A3-015A's sheet bands the bore and the outer cylinder each on its own and prints no concentricity between them; both diameters are on this edge's ends as their sizes.",
+      "dimension": {
+        "id": "pitch_link_flanged_bushing_wall",
+        "name": "the bore's offset from the outer cylinder, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'model as zero'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 7, on the flanged bushing's wall. NAS77A3-015A's sheet (JB_NAS77.pdf) bands the bore B and the outside diameter D each on its own and prints no concentricity between them (spec library absence od_to_bore_concentricity, event 20261122-jb-nas77-agentmanual-v0).",
+          "no_drawing_governs": "A standard part: JB_NAS77.pdf prints no concentricity of B to D and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "pitch_link_straight_bushing_wall",
@@ -4446,7 +5614,31 @@
       "part": "pitch_link_upper_inner_race",
       "from": "pitch_link_upper_inner_race_flange_seat",
       "to": "pitch_link_upper_ball_centre",
-      "note": "Open. MS14101-3's sheet gives the ball's width (W .281 in / 7.14 mm, +.000/-.002) and states no position of its centre from a face; taking the centre at half the width would be a derivation, not a reading."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14101-3's sheet prints the ball's width W and no position of its centre from a face, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "pitch_link_upper_inner_race_face_to_ball",
+        "name": "the ball's centre from the race's face, as an offset, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14101-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the ball's width W and no position of its centre from a face.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14101-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "pitch_link_bolt_in_straight_bushing",
@@ -4491,7 +5683,7 @@
       "interface": "press_fit",
       "from": "tan_link_flanged_bushing_od",
       "to": "pitch_plate_tan_link_flanged_bushing_bore",
-      "note": "Press fit: the flanged bushing pressed into the plate, part of the 215177-001 assembly. 215177-A note 3, bbox [1326.6, 946.9, 1644.9, 994.6]: 'PRESS FIT ITEMS 2 AND 3 (BUSHINGS) INTO ITEMS 1 AND 4 (PITCH PLATE) AT INDICATED LOCATIONS PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS).' Its parts list: find 2 NAS77A3-015A, 'BUSHING, FLANGED, PRESS FIT, ALUMINUM'. The two diameters on its ends (NAS77A3-015A D, 7.952 to 7.965; 215735-A's 3X bore, 7.950 to 7.965) run from 0.015 tight to 0.013 loose: the note says press fit, the bands allow a clearance. A ruling (RULINGS_20261202_end_stop_values.md)."
+      "note": "Press fit: the flanged bushing pressed into the plate, part of the 215177-001 assembly. 215177-A note 3, bbox [1326.6, 946.9, 1644.9, 994.6]: 'PRESS FIT ITEMS 2 AND 3 (BUSHINGS) INTO ITEMS 1 AND 4 (PITCH PLATE) AT INDICATED LOCATIONS PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS).' Its parts list: find 2 NAS77A3-015A, 'BUSHING, FLANGED, PRESS FIT, ALUMINUM'. The two diameters on its ends (NAS77A3-015A D, 7.952 to 7.965; 215735-A's 3X bore, 7.950 to 7.965) run from 0.015 tight to 0.013 loose: the note says press fit, the bands allow a clearance. A press fit, no play, by Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7): 'this is a drawing error on the pitch plate. Fine to model as press fit for now.' The bands' 0.013 loose is what he calls the drawing error on 215735."
     },
     {
       "id": "tan_link_straight_bushing_transition_fit",
@@ -4500,7 +5692,7 @@
       "interface": "transition_fit",
       "from": "tan_link_straight_bushing_od",
       "to": "pitch_plate_tan_link_straight_bushing_bore",
-      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 3X \u00d8 8.520 \u00b10.008, \u2316 \u00d80.03\u24c2 F\u24c2 (3X individually); 214820-002's outside diameter band is a gap: its drawing is not in data/inbox/drawings/. The meshes are 8.506 in 8.520, never a value."
+      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 3X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ FⓂ (3X individually); 214820-002's outside diameter band is a gap: its drawing is not in data/inbox/drawings/. The meshes are 8.506 in 8.520, never a value."
     },
     {
       "id": "pitch_plate_tan_link_bushing_bores_position",
@@ -4553,7 +5745,31 @@
       "part": "flanged_bushing_nas77a3_015a_tan_link",
       "from": "tan_link_flanged_bushing_od",
       "to": "tan_link_flanged_bushing_bore",
-      "note": "Open. NAS77A3-015A's sheet (JB_NAS77.pdf, library NAS77A3-015A) bands the bore B (+.0015/-.0000 in) and the outside diameter D (starred, +.000/-.0005 in) each on its own and prints no concentricity or wall band between them; a wall would be a subtraction of two catalogue numbers. The library records it as the absence od_to_bore_concentricity (NAS77, event 20261122-jb-nas77-agentmanual-v0); both diameters are on this edge's ends as their sizes."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'model as zero'. NAS77A3-015A's sheet bands the bore and the outer cylinder each on its own and prints no concentricity between them; both diameters are on this edge's ends as their sizes.",
+      "dimension": {
+        "id": "tan_link_flanged_bushing_wall",
+        "name": "the bore's offset from the outer cylinder, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'model as zero'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 7, on the flanged bushing's wall. NAS77A3-015A's sheet (JB_NAS77.pdf) bands the bore B and the outside diameter D each on its own and prints no concentricity between them (spec library absence od_to_bore_concentricity, event 20261122-jb-nas77-agentmanual-v0).",
+          "no_drawing_governs": "A standard part: JB_NAS77.pdf prints no concentricity of B to D and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "tan_link_straight_bushing_wall",
@@ -4783,7 +5999,31 @@
       "part": "tan_link_upper_inner_race",
       "from": "tan_link_upper_inner_race_flange_seat",
       "to": "tan_link_upper_ball_centre",
-      "note": "Open. MS14103-3's sheet gives the ball's width (W .437 in / 11.10 mm, +.000/-.002) and states no position of its centre from a face; taking the centre at half the width would be a derivation, not a reading."
+      "note": "Zero by Jeff's ruling of 2026-12-02: 'without numbers we should assume zero eccentricity'. MS14103-3's sheet prints the ball's width W and no position of its centre from a face, so the value is the ruling's, not a citation.",
+      "dimension": {
+        "id": "tan_link_upper_inner_race_face_to_ball",
+        "name": "the ball's centre from the race's face, as an offset, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: 'without numbers we should assume zero eccentricity'. Jeff's ruling of 2026-12-02 (forge note 20261202T173820_lb9fv7), answering RULINGS_20261202_end_stop_values.md row 6, option (b): a zero-width identity, with the play on the fit (the ball joint, ruled zero by row 5). MS14103-3's sheet (RBC_Aerospace_Plain_Bearings_Web.pdf) prints the ball's width W and no position of its centre from a face.",
+          "no_drawing_governs": "Where the ball sits in its race is the vendor's; MS14103-3's catalogue page prints no position for it and no Joby drawing states one."
+        }
+      }
     },
     {
       "id": "tan_link_bolt_in_straight_bushing",
@@ -4830,6 +6070,7 @@
     "Edge order, 2026-11-10 (handoff the_gas_spring_mount_sits_on_the_tan_link_mount_in_the_end_stop_model): the walk is authored, and the hub's edges read its joint with the tangential link mount before its blade bore, so the base reads up the stack from the hub. With the blade bore first the parts drawn as blocks crossed once more than the builder's walk.",
     "Each link, 2026-11-19 (handoff a_link_is_a_machined_part_and_two_bearings_each_two_races, 2026-11-19): a machined part and two spherical bearings, each bearing an outer race swaged into the machined part and an inner race fixed to the part the link attaches to, joined by one spherical gap edge. The link's body is the machined part and its outer races; each inner race is in its mating part's body; the link assembly and the bearings are in none. The four sphere centres keep v1's ids on the outer races; v1's four joint edges are not in this model.",
     "Each lug at the pitch plate, 2026-11-20 (handoff the_pitch_plate_carries_its_own_features_and_each_lug_is_a_bolt_stack, 2026-11-20; Jeff's note 20261119T142516_ci28ci): 215177-001 is the container and owns no feature; the plate 215735-001 carries them. At each lug the flanged bushing is pressed into the plate and seats its flange on it; the bolt's shank is a pin in the flanged bushing, the link's inner race and the straight bushing; the race is located on the flange and clamped by the straight bushing's end; the straight bushing sits in the plate's other bore. No washer, nut or grip length (Jeff: 'irrelevant to the kinematic model/end stop tolerance study'). v1's two attachment bores and their radii are not in this model.",
-    "A feature's own size, 2026-12-01 (handoff every_fit_in_the_end_stop_study_cites_its_two_diameters): a node a fit edge ends on carries `size`, a dimension of the feature itself (a bore's or a shank's diameter, with `nominal`/`min`/`max` and its `source_ref`, plus `library` {subject, field} where a spec library value is its source), or `size_gap`, the reason none is cited. The fit edge carries no typed-in clearance: the fit rule reads bore max minus pin min off its two ends. The loader (tolerance_stack/topology.py Node.from_dict) does not carry either key yet, so tests read them off this file (ISSUE_20261201_a_features_own_size_is_on_the_node_and_no_loader_carries_it)."
+    "A feature's own size, 2026-12-01 (handoff every_fit_in_the_end_stop_study_cites_its_two_diameters): a node a fit edge ends on carries `size`, a dimension of the feature itself (a bore's or a shank's diameter, with `nominal`/`min`/`max` and its `source_ref`, plus `library` {subject, field} where a spec library value is its source), or `size_gap`, the reason none is cited. The fit edge carries no typed-in clearance: the fit rule reads bore max minus pin min off its two ends. The loader carries both (Node.size, Node.size_gap; since 2026-12-02).",
+    "Rulings, 2026-12-02 (handoff the_december_2_rulings_are_entered, Jeff's forge note 20261202T173820_lb9fv7): a value no sheet prints and Jeff has ruled is `kind: assumed`, `confidence: ruled`, his words as the callout (docs/SOP_TOLERANCE_STACK.md, 'A ruling'). Zero play on the four ball joints, zero eccentricity on the twelve ball-centre rows, zero wall on the two flanged bushings; the swaged races and the plate's flanged bushings are press fits by ruling, with no value."
   ]
 }

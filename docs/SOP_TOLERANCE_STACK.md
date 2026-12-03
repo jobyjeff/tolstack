@@ -93,7 +93,7 @@ wrong number, and no way for a reader to tell. So:
 | a part number in a parts list, nominal consistent, but no tolerance band | `confidence: "inferred"` — say where the band came from in `note` |
 | a memory of what NAS6403 grip tolerance is | **STOP.** Record a gap. |
 | a number from a source workbook and nothing else | `confidence: "untraced"`, and list it as a gap |
-| no document prints the value, and Jeff has ruled what to model | `kind: "assumed"`, `confidence: "ruled"`: `document` is his forge note, `callout` his words verbatim, `no_drawing_governs` what the sheet does not print — see "A ruling" in Step 5c |
+| no document prints the value, and Jeff has ruled what to model | `kind: "assumed"`, `confidence: "ruled"`: `document` is his forge note, `note` opens with his words verbatim, `no_drawing_governs` what the sheet does not print — see "A ruling" in Step 5c |
 
 `untraced` is permitted **only** as an explicitly-listed gap. It is not a
 fallback you may use quietly to make a stack look complete — a stack of untraced
@@ -1235,10 +1235,11 @@ the quantity an edge asks for, and Jeff has ruled what to model, the value is
 answerable said it, on a date, in words a reader can re-find).
 
 - The citation is `kind: "assumed"`, `confidence: "ruled"`. `document` is the
-  forge note's id, `callout` is Jeff's words verbatim, `note` says what the
-  sheet prints instead and the date, and `no_drawing_governs` says why no
-  drawing governs the quantity (the topology refuses an `assumed` band on a
-  drawn part without it).
+  forge note's id; `callout` is `null`, because it is the text as it reads on a
+  sheet and no sheet prints this; `note` opens with Jeff's words verbatim and
+  says what the sheet prints instead and the date; and `no_drawing_governs`
+  says why no drawing governs the quantity (the topology refuses an `assumed`
+  band on a drawn part without it).
 - A ruling is a decision about *what to model*, so it is usually a zero: zero
   play, zero eccentricity, a zero wall. A zero by ruling is not a
   "no tolerance recorded" gap, and the topology's gap list does not call it one.

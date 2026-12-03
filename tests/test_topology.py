@@ -1008,13 +1008,17 @@ BODY_PARTS_LINKAGE_DOES_NOT_LIST_BY_TOPOLOGY = {
         "pitch_link": {"pitch_link_213861_002", "pitch_link_lower_outer_race",
                        "pitch_link_upper_outer_race"},
         "base": {"piston_cover_214958_002", "tan_link_lower_inner_race",
-                 "sealed_bushing_214723_002"},
+                 "sealed_bushing_214723_002",
+                 # 2026-12-02: the mount end's screw and countersunk bushing
+                 "screw_nas1153e14d", "countersunk_bushing_214936_002"},
         "pitch_plate": {"piston_head_lower_214699_002", "piston_head_upper_214698_002",
                         "pitch_plate_215735_001", "flanged_bushing_nas77a3_015a",
                         "flanged_bushing_nas77a3_015a_tan_link", "bushing_214820_002",
                         "straight_bushing_214820_002", "pitch_link_upper_inner_race",
                         "tan_link_upper_inner_race", "bolt_nas6403u11d", "bolt_nas6403u14d"},
-        "blade": {"pitch_link_lower_inner_race", "bolt_nas8703du8"},
+        "blade": {"pitch_link_lower_inner_race", "bolt_nas8703du8",
+                  # 2026-12-02: Jeff named the clocking fasteners
+                  "clocking_bolts_nas6304u10d"},
     },
 }
 
@@ -1125,8 +1129,11 @@ def test_the_pistons_heads_and_cover_ride_the_bodies_they_sit_on():
 #: before root). The page reads in this order (``walk_order``).
 MODEL_V2_BODIES = {
     "base": ["hub", "tan_link_mount_215175_002", "gas_spring_mount_213668_002",
-             "piston_cover_214958_002", "sealed_bushing_214723_002",
-             "tan_link_lower_inner_race"],
+             "piston_cover_214958_002",
+             # 2026-12-02: the mount end's other cheek and the screw, where the
+             # walk reaches them
+             "countersunk_bushing_214936_002", "screw_nas1153e14d",
+             "sealed_bushing_214723_002", "tan_link_lower_inner_race"],
     "tan_link": ["tan_link_lower_outer_race", "tan_link_213863_004", "tan_link_upper_outer_race"],
     "pitch_plate": ["tan_link_upper_inner_race",
                     "bolt_nas6403u14d",
@@ -1143,7 +1150,8 @@ MODEL_V2_BODIES = {
                     "pitch_plate_215177_001"],
     "pitch_link": ["pitch_link_upper_outer_race", "pitch_link_213861_002",
                    "pitch_link_lower_outer_race"],
-    "blade": ["pitch_link_lower_inner_race", "bolt_nas8703du8", "pitch_arm", "blade_root"],
+    "blade": ["pitch_link_lower_inner_race", "bolt_nas8703du8", "pitch_arm", "blade_root",
+              "clocking_bolts_nas6304u10d"],
 }
 # Since 2026-11-19 each link reads from the end the walk enters it by, and
 # each inner race is listed where its link enters the mating body (the
@@ -1271,7 +1279,9 @@ V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND = {
 #: The slide the pitch plate rides, read against the Slydring catalogue and left
 #: open (handoff the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets):
 #: the catalogue gives the ring's wall, reference only, and no bore.
-V2_LEFT_OPEN_BY_THE_SLYDRING_CATALOGUE = {"pitch_plate_slide_bushings_to_piston_body"}
+V2_LEFT_OPEN_BY_THE_SLYDRING_CATALOGUE: set = set()
+# 2026-12-02 (the_december_2_rulings_are_entered): the slide's inputs are on its
+# ends by Jeff's ruling (option A), so its note says the value is to come.
 
 #: v2 edges on the standard parts that cite their spec sheet (handoff
 #: v2s_standard_parts_cite_their_spec_sheets, 2026-11-22): the inner races'
@@ -1309,6 +1319,36 @@ V2_PRESS_FITS_CITE_WHAT_MAKES_THEM_ONE = {
     "tan_link_mount_sealed_bushing_press_fit"}
 
 
+#: Values Jeff ruled on 2026-12-02 where no sheet prints one (handoff
+#: the_december_2_rulings_are_entered, docs/SOP_TOLERANCE_STACK.md "A ruling"):
+#: zero play on the four ball joints (ruling 5), zero eccentricity on the twelve
+#: ball-centre rows (ruling 6, applied to the whole class), zero wall on the two
+#: flanged bushings (ruling 7). Each is `assumed` / `ruled`, zero wide.
+V2_RULED_ZERO = {
+    f"{k}_{s}" for k in ("pitch_link", "tan_link") for s in (
+        "lower_outer_race_od_to_centre", "upper_outer_race_od_to_centre",
+        "lower_inner_race_bore_to_ball", "upper_inner_race_bore_to_ball",
+        "lower_inner_race_face_to_ball", "upper_inner_race_face_to_ball",
+        "lower_ball_joint", "upper_ball_joint", "flanged_bushing_wall")}
+
+#: Read 2026-12-02 off the sheets Jeff's rulings brought in: 211395-007-A's
+#: fillet profile as a radial band, 215198-A's other cheek bore, MS14101-3's W on
+#: the mount end's race, and 213668-002's note 12 on the rings' spacing.
+V2_READ_OFF_DECEMBER_2 = {
+    "blade_root_boss_to_inboard_bearing_race", "tan_link_mount_bore_to_far_cheek_bore",
+    "tan_link_lower_inner_race_width", "gas_spring_mount_ring_groove_spacing",
+}
+
+#: Left open on 2026-12-02, each note opening "Open. ": the arm's bolt and the two
+#: new fasteners' shanks (a straightness rate), and the outboard seat's place,
+#: which 216332 already cites from the bearing node.
+V2_LEFT_OPEN_DECEMBER_2 = {
+    "pitch_arm_bolt_shank_link_bore_to_race", "pitch_arm_clocking_bolt_shank_root_to_arm",
+    "tan_link_mount_screw_shank_sealed_to_race", "tan_link_mount_screw_shank_race_to_countersunk",
+    "blade_root_boss_to_outboard_bearing_seat",
+}
+
+
 def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
     """Jeff, 2026-11-08: the mount sits on the hub's top face, is located
     radially by the hub's circular boss, and is clocked by the fasteners round
@@ -1327,7 +1367,9 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
     # ... and, since 2026-11-30, the face its sealed bushing's flange seats on.
     assert into_bore == {"tan_link_mount_hub_face", "tan_link_mount_pilot_bore",
                          "tan_link_mount_fastener_clocking",
-                         "tan_link_mount_sealed_bushing_seat"}
+                         "tan_link_mount_sealed_bushing_seat",
+                         # and, since 2026-12-02, its other cheek's bore
+                         "tan_link_mount_far_cheek_bore"}
     # Its joint with the gas-spring mount (2026-11-17) is located from the hub
     # joint's: the upper bore from the pilot bore, the upper ring from the lower.
     upper = {e.id: (e.from_node, e.to_node) for e in v2.edges
@@ -1344,7 +1386,8 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
     for edge in v2.edges:
         if edge.id in (V2_TAKEN_FROM_V1 | V2_READ_OFF_THEIR_SHEETS
                        | V2_CITE_THEIR_SPEC_SHEETS | V2_READ_OFF_215071_C
-                       | V2_READ_OFF_THE_SHEETS_IN_HAND):
+                       | V2_READ_OFF_THE_SHEETS_IN_HAND | V2_RULED_ZERO
+                       | V2_READ_OFF_DECEMBER_2):
             assert edge.dimension is not None, edge.id
             continue
         assert edge.dimension is None, edge.id
@@ -1355,7 +1398,8 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
             assert (edge.note or "").startswith(
                 "Open. trelleborg_aerospace_gb_en.pdf"), edge.id
             continue
-        if edge.id in V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET | V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND:
+        if edge.id in ((V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET - V2_RULED_ZERO)
+                       | V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND | V2_LEFT_OPEN_DECEMBER_2):
             assert (edge.note or "").startswith("Open. "), edge.id
             continue
         if edge.id in V2_PRESS_FITS_CITE_WHAT_MAKES_THEM_ONE:
@@ -3479,13 +3523,16 @@ def test_model_v2_each_links_plate_end_reaches_the_plate_through_race_bolt_and_b
 #: ``Node.size_gap``, since 2026-12-02), and the test reads them there.
 V2_NODE_SIZE_KEYS = ("size", "size_gap")
 
-#: The blade-pitch study's nine clearance fits and seven press fits.
+#: The blade-pitch study's eleven clearance fits and seven press fits (two
+#: added 2026-12-02: the mount end's screw in its sealed bushing, the clocking
+#: bolts in the blade root).
 V2_STUDY_FITS = {
     "blade_root_boss_in_pitch_arm_bore", "pitch_arm_bolt_in_link_bore",
     "pitch_link_lower_inner_race_on_bolt", "pitch_link_bolt_in_flanged_bushing",
     "pitch_link_upper_inner_race_on_bolt", "tan_link_lower_inner_race_on_mount",
     "tan_link_bolt_in_flanged_bushing", "tan_link_upper_inner_race_on_bolt",
     "pitch_arm_clocking_fastener_clearance",
+    "tan_link_mount_screw_in_sealed_bushing", "blade_root_clocking_fastener_clearance",
 } | V2_PRESS_FITS_CITE_WHAT_MAKES_THEM_ONE
 
 #: Each fit end whose diameter is a spec library value: (subject, field).
@@ -3506,6 +3553,13 @@ V2_FIT_END_SPEC_SIZES = {
     "pitch_link_bolt_shank_at_race": ("NAS6403U11D", "shank_dia"),
     "tan_link_bolt_shank_at_flanged": ("NAS6403U14D", "shank_dia"),
     "tan_link_bolt_shank_at_race": ("NAS6403U14D", "shank_dia"),
+    # 2026-12-02: the three fasteners Jeff named
+    "pitch_arm_bolt_shank_at_link_bore": ("NAS8703DU8", "shank_dia"),
+    "pitch_arm_bolt_shank_at_race": ("NAS8703DU8", "shank_dia"),
+    "pitch_arm_clocking_bolt_shanks_at_arm": ("NAS6304U10D", "shank_dia"),
+    "pitch_arm_clocking_bolt_shanks_at_root": ("NAS6304U10D", "shank_dia"),
+    "tan_link_mount_screw_shank_at_sealed_bushing": ("NAS1153E14D", "shank_diameter"),
+    "tan_link_mount_screw_shank_at_race": ("NAS1153E14D", "shank_diameter"),
 }
 
 #: Each fit end whose diameter is a drawing callout, value by value as the
@@ -3524,14 +3578,13 @@ V2_FIT_END_DRAWING_SIZES = {
     "tan_link_upper_race_bore": ("213863-004-A", 1, 15.876, 15.87, 15.882),
     "pitch_plate_link_flanged_bushing_bore": ("215735-A", 2, 7.95, 7.95, 7.965),
     "pitch_plate_tan_link_flanged_bushing_bore": ("215735-A", 2, 7.95, 7.95, 7.965),
+    # 2026-12-02: the inboard root fitting, Jeff's "64 -0.025/-0.051"
+    "blade_root_pitch_arm_locating_boss": ("211395-007", 1, 64.0, 63.949, 63.975),
 }
 
 #: The fit ends with no size, and the document their reason names.
-V2_FIT_END_SIZE_GAPS = {
-    "blade_root_pitch_arm_locating_boss": "216332",
-    "pitch_arm_bolt_shank_at_link_bore": "NAS8703",
-    "pitch_arm_bolt_shank_at_race": "NAS8703",
-}
+V2_FIT_END_SIZE_GAPS: dict = {}
+# Empty since 2026-12-02: the boss is 211395-007's and the bolt NAS8703's.
 
 
 def test_v2_each_fit_end_cites_its_own_diameter_or_names_its_gap():
@@ -3597,8 +3650,8 @@ def test_a_node_loads_its_size_and_its_gap_and_refuses_both():
 
 def test_v2_loads_every_cited_size_and_every_named_gap():
     v2 = load_topology(MODEL_V2)
-    assert sum(n.size is not None for n in v2.nodes) == 29
-    assert sum(n.size_gap is not None for n in v2.nodes) == 3
+    assert sum(n.size is not None for n in v2.nodes) == 41
+    assert sum(n.size_gap is not None for n in v2.nodes) == 2
 
 
 def test_v2_standard_part_edges_cite_the_library_value_they_name():

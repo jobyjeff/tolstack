@@ -1572,9 +1572,9 @@ def test_v2_projection_carries_every_size_and_gap_the_loader_reads(projection):
     v2 = load_topology(TOPOLOGIES_DIR / "topology_vpa_end_stop_v2.json")
     sized = {n["id"] for n in row["nodes"] if n["size"]}
     assert sized == {n.id for n in v2.nodes if n.size is not None}
-    assert len(sized) == 29
-    assert sum(1 for n in row["nodes"] if n["size_gap"]) == 3
-    assert sum(1 for n in row["nodes"] if n["size"] and n["size"].get("library")) == 16
+    assert len(sized) == 41
+    assert sum(1 for n in row["nodes"] if n["size_gap"]) == 2
+    assert sum(1 for n in row["nodes"] if n["size"] and n["size"].get("library")) == 23
     keyed = [n for n in row["nodes"] if n["size_crop_key"]]
     assert all(n["size_crop_key"] == {"topology": "vpa_end_stop_v2", "node": n["id"]}
                for n in keyed)
