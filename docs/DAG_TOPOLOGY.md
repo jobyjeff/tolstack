@@ -1848,10 +1848,21 @@ segment of a composite frame — or quotes what it could not read.
 `kind` on a callout statement is one of `size | plus_minus | general_profile | basic | datum | position | perpendicularity | parallelism | flatness | profile | angularity | straightness | circularity | cylindricity | concentricity | symmetry | runout`.
 A callout that states two things yields two statements. A diameter's own band
 (`size`), a basic and a datum label bound nothing on the edge (`no_zone`); the
-fit at that feature reads the diameter. Two zones on one feature (a position and
-its composite lower segment, a ± and an orientation of one face) bound one
-deviation: both are returned, each flagged with the other, and they are never
-added.
+fit at that feature reads the diameter. Two zones on one feature bound one
+deviation and are never added. Where the pair has a pinned intersection
+(`feature_dof.INTERSECTIONS`: a position and its composite lower segment on one
+axis, since 2026-12-02) the position's row is the one zone both are at once,
+`axis_tube_and_orientation`, and the lower segment's statement is `no_zone`
+naming it. Its worst case is a weighted Fermat point, solved exactly and pinned
+against a brute force (`tests/test_feature_dof.py`). Any other pair (a ± and an
+orientation of one face) is returned as two rows, each flagged with the other.
+
+**A footprint is the points the face reaches** (2026-12-02). The frames
+projection writes a disc or a ring as round, with its outer radius, and a
+rectangle only for a face that reaches the rectangle's four corners
+(`feature_geometry.FOOTPRINT_TOLERANCES`). Any other face has no footprint, and
+a zone on it is a `no_footprint` gap that says how far a corner is off the face,
+never the bounding box that would understate its tilt.
 
 **What a fit says.** A gap edge's `interface` picks its row. Its two diameters
 are each end node's `size`, a dimension with its own citation; the clearance is
@@ -1859,7 +1870,10 @@ a two-term `fold()`. Which end is the pin is read off the node's id
 (`zone_rules.PIN_MARKS`, `HOLE_MARKS`): two holes means the part between them
 is not in the model, a gap. An engaged length is the overlap of the two
 cylinders' measured spans along the hole's axis, and the tube's origin is the
-overlap's middle; a side with no measured span is a gap, never a stand-in. A
+overlap's middle. A pin framed from its bore across the fit itself (a bolt with
+no mesh) takes the bore's span, and the row says so: a pin is at least as long
+as the hole it passes through. Any other side with no measured span is a gap,
+never a stand-in. A
 press fit whose two cited bands could clear says so on its row.
 
 **A compound joint gives each fit the freedoms it holds.** Where two parts meet
@@ -1867,8 +1881,28 @@ at a seat, a pilot and a fastener pattern (`zone_rules.JOINT_SHAPES`), the seat
 holds the normal shift and both tilts, the pilot the two shifts across its
 axis, and the pattern the turn about the seat's normal. The pilot is then a
 `disk`, its tube with the tilts held, and needs no engaged length. A seat and a
-pilot, or a seat and a pattern, reduce the same way. Any other set of
-interfaces between two parts is returned unreduced and flagged on the fit.
+pilot, or a seat and a pattern, reduce the same way. The shapes are keyed on
+how many of each interface there are, so a second pilot is flagged and never
+reduced as the first. Any other set of interfaces between two parts is
+returned unreduced and flagged on the fit.
+
+**A part held by several** (2026-12-02, Jeff's ruling that the plate's flanged
+bushings and the swaged races are press fits). Which of a part's interfaces
+hold it, and in which freedoms, is one rule per shape (`zone_rules.HELD_SHAPES`,
+each tested on the model's part that is that shape), read over its interfaces
+with the parts nearer the root and in this order:
+
+| Shape | The part is held by | Each keeps |
+|---|---|---|
+| `press` | a press fit, whatever else is there: a seat or a clamp on the same part adds none | the press, every freedom |
+| `seat_pilot_pattern`, `seat_pilot`, `seat_pattern` | a compound joint with one part; its other interfaces are it holding others | as above |
+| `clamped` | two faces it is clamped between, and a pilot on a third part (its bolt) | each face the normal shift and both tilts, the pilot the two shifts |
+| `seated_and_located` | a seat on one part, and a pilot and a pattern on another | as above |
+
+An interface one part's shape takes as holding it does not hold the part on its
+other side: a race clamped on its bolt is held by the bolt, never the bolt by
+the race. A part whose interfaces are none of these is not reduced; two pilots
+(a shaft held at two places) are flagged as such.
 
 A gap's reason is one of `no_value | no_callout_text | unread_callout | no_rule | class_mismatch | no_frame | no_footprint | no_length | no_diameter | no_pin | no_engagement | no_play | no_pattern_radius | no_ring_span`.
 
@@ -1904,13 +1938,16 @@ body's pose), never typed in.
 **Which joints an edge moves.** Inside a body, features are nodes and the
 edges inside it (dimensions, fits, shared seats) connect them. Each body has a
 root; the edge's end farther from it moves, by the zone's deviation or, where
-the root lies on the bounded feature's side, by its inverse. What moves with
-that end is what it dominates: everything no path from the root reaches
-without passing through it. A loop wholly beyond it moves as one. A part
-reached from both the moved and the still side moves by what holds it to the
-still side: through a seat, a pilot and a fastener pattern, the deviation
-projected onto the freedoms its moved members hold, at the point where the
-pilot's axis crosses the seat's plane. An axial stack's edge borrowed from v1
+the root lies on the bounded feature's side, by its inverse. A fit's moving end
+is the one whose part the fit holds, where it holds one (a race on its bolt
+moves on the bolt). What moves with that end is what it dominates: everything
+no path from the root reaches without passing through it. A loop wholly beyond
+it moves as one. A part reached from both the moved and the still side moves
+by what holds it (the shapes above), holders first: the deviation projected
+onto the freedoms its moved holding members keep, at the point where the
+pilot's axis crosses the seat's plane. A part held at two places, or by two
+members of one freedom that the deviation moves apart, stops the row and
+says which parts hold what. An axial stack's edge borrowed from v1
 is propagated in v2's graph where v2 carries the same edge between the same
 features.
 
@@ -1927,12 +1964,21 @@ only the motion along the line between the centres counts, through the sweep's
 `<joint>.length` sensitivity. A ball's radial play enters the same way, as the
 ball's offset along that line.
 
-A propagation gap's reason is one of `no_body | other_occurrence | unresolved_loop | no_joint_frame | no_link_end | held_by_the_feature`;
+A propagation gap's reason is one of `no_body | other_occurrence | unresolved_loop | no_joint_frame | no_link_end | held_by_the_feature | second_pilot | faces_disagree`;
 a zone's own gap keeps its word from the table above.
 
-Past the zone, the arithmetic claims first order and nothing more: a zone whose
-worst tilt exceeds `body_propagation.FIRST_ORDER_TILT` radians says so on its
-row rather than printing its number as if it were good.
+Past the zone, the arithmetic claims first order and nothing more. What breaks
+it is how far the joint moves, not how far the feature tilts: a row whose worst
+deviation moves a joint more than `body_propagation.FIRST_ORDER_TRAVEL`
+millimetres says so, with the tilt's magnitude, rather than printing its number
+as if it were good. The threshold was read off linkage's re-solve of six study
+rows (the constant's comment says what it was measured on).
+
+A derived row's qualifier is one of `held | locates_no_joint | past_first_order | first_order`:
+a fit that allows nothing, a feature that moves no joint the sweep
+differentiates by (a stop face's contribution is its stop's), a number past
+first order, or one the composed study may fold. The projection's summary
+counts the derived edges by it.
 
 ---
 

@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_held_a_race_clamped_between_two_faces_is_held_by_them_and_located_by_its_bolt",
+  "mutations": [
+    {
+      "contract": "A race clamped between two faces is held by them in its normal shift and tilts, and located across them by its bolt.",
+      "issue": "docs/issues/ISSUE_20261202_five_joints_of_the_end_stop_model_are_not_a_shape_the_compound_joint_reduction_knows.md",
+      "note": "Refuses the clamp whenever its pilot's part is not also a face's, the inverse of the rule, so no race is ever clamped.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "        if counts == by_id[\"clamped\"].roles and not pilot_parts & seat_parts:",
+      "replace": "        if counts == by_id[\"clamped\"].roles and pilot_parts & seat_parts:"
+    }
+  ]
+}

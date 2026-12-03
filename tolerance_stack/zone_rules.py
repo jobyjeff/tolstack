@@ -26,10 +26,16 @@ Three parts, one function
 3. **The compound joint** (:func:`reduce_joint`): where two parts meet at a
    seat, a pilot and a fastener pattern, the seat holds the normal shift and
    both tilts, the pilot the two shifts across its axis, the pattern the turn
-   about the normal (:data:`JOINT_SHAPES`). A pilot in such a joint is
-   therefore a ``disk`` (its tube with the tilts held), not a tube. A set of
-   interfaces that is not a shape listed there is returned unreduced and
-   flagged.
+   about the normal (:data:`JOINT_SHAPES`, keyed on how many of each there
+   are). A pilot in such a joint is therefore a ``disk`` (its tube with the
+   tilts held), not a tube. A set of interfaces that is not a shape listed
+   there is returned unreduced and flagged; a second pilot is flagged as one,
+   never reduced as the first.
+4. **A part held by several** (:func:`hold_part`): where one part meets two or
+   three others, which of its interfaces hold it, and in which freedoms -- one
+   rule per shape (:data:`HELD_SHAPES`): a press fit holds it in every
+   freedom, a race clamped between two faces is held by them and located by
+   its bolt, and so on. The propagation reads it.
 
 :func:`edge_zones` is the one function the next link calls: given the model,
 an edge and the frames projection's records, it returns one :class:`EdgeZone`
@@ -47,17 +53,22 @@ result is a **gap with its reason**, never a guess. A material modifier (Ⓜ,
 Decisions this module takes, each printed on the result it affects
 -------------------------------------------------------------------
 
-* **Two zones on one feature intersect; they are never added.** A position and
-  the lower segment of a composite frame (or a ``±`` and an orientation) on one
-  face are both returned, each flagged with the other
+* **Two zones on one feature intersect; they are never added.** Where the
+  pair has a pinned intersection (:data:`feature_dof.INTERSECTIONS
+  <tolerance_stack.feature_dof.INTERSECTIONS>`: a position and the lower
+  segment of a composite frame on one axis) the two are returned as **one**
+  zone, both at once, and the lower segment's statement as ``no_zone`` naming
+  it (2026-12-02). Any other pair (a ``±`` and an orientation on one face) is
+  returned as two, each flagged with the other
   (``ISSUE_20261201_feature_zones_leave_three_rules_to_the_next_link.md``,
-  row 1). Choosing between or intersecting them is the propagation's.
+  row 1).
 * **A composite position's lower segment orients and places nothing**: it is
   read as an ``axis_orientation`` to its datum (the reading the end-stop
   model's own notes give it).
-* **A footprint that is not round is the frames projection's rectangle**, which
-  is the face's bounding rectangle, not its corners; a face that does not fill
-  its rectangle tilts further than the zone says. Flagged on every such zone.
+* **A footprint is the points the face reaches**: the frames projection
+  writes a round one for a disk or a ring and a rectangle only where the
+  face's corners are on the face (2026-12-02); a face that is neither has no
+  footprint, and its zone is a ``no_footprint`` gap.
 * **A fit's size is its largest diametral clearance**, bore max less pin min,
   folded by :func:`~tolerance_stack.stack.fold` from the two cited diameters on
   the fit's end nodes (each node's ``size``, ``docs/DAG_TOPOLOGY.md``). Its
@@ -68,7 +79,10 @@ Decisions this module takes, each printed on the result it affects
   between them is not in the model.
 * **An engaged length is the overlap of the two cylinders' measured spans**
   along the hole's axis, and the tube's origin is the overlap's middle
-  (row 3 of the issue above). A side with no measured span is a gap, never a
+  (row 3 of the issue above). A pin framed from its mate across this very fit
+  (a bolt with no mesh) takes the bore's span: a pin is at least as long as the
+  hole it passes through, and the row says the length is the bore's
+  (2026-12-02). Any other side with no measured span is a gap, never a
   stand-in.
 
 The arithmetic here weighs one cited value at a time; the one place two cited
@@ -441,8 +455,9 @@ def read_callout(text: Optional[str], note_number: Optional[int] = None) -> Read
 # ---------------------------------------------------------------------------
 
 #: A joint member's role: what one interface between two parts is to the joint.
-#: ``other`` is any interface that is none of the three.
-JOINT_ROLES = ("seat", "pilot", "pattern", "other")
+#: ``press`` is a press fit (2026-12-02); ``other`` is any interface that is
+#: none of the four.
+JOINT_ROLES = ("seat", "pilot", "pattern", "press", "other")
 
 #: The interface word -> its role. A shared node that states no word is a seat.
 ROLE_OF_INTERFACE: Dict[Optional[str], str] = {
@@ -451,24 +466,43 @@ ROLE_OF_INTERFACE: Dict[Optional[str], str] = {
     "pin_in_bore": "pilot",
     "transition_fit": "pilot",
     "fastener_pattern": "pattern",
+    "press_fit": "press",
 }
 
-#: The joints this module recognises, as the set of roles present, and the
-#: freedoms each member's zone keeps (in its own frame: the seat's normal, the
-#: pilot's axis and the pattern's axis are one direction). Anything else is
-#: returned unreduced and flagged.
-JOINT_SHAPES: Dict[frozenset, Dict[str, Tuple[str, ...]]] = {
-    frozenset({"seat", "pilot", "pattern"}): {
-        "seat": ("shift_n", "tilt_1", "tilt_2"),
-        "pilot": ("shift_1", "shift_2"),
+RoleCounts = Tuple[Tuple[str, int], ...]
+
+
+def role_counts(roles: Iterable[str]) -> RoleCounts:
+    """How many of each role: the key :data:`JOINT_SHAPES` is read by. A set
+    says nothing of a second pilot; a count does (the addendum on
+    ``ISSUE_20261202_five_joints_of_the_end_stop_model_are_not_a_shape_the_compound_joint_reduction_knows.md``)."""
+    roles = list(roles)
+    stray = sorted(set(roles) - set(JOINT_ROLES))
+    if stray:
+        raise ValueError(f"unknown joint role {stray}; expected among {JOINT_ROLES}")
+    return tuple((role, roles.count(role)) for role in JOINT_ROLES if role in roles)
+
+
+#: A seat's freedoms and a pilot's, in the joint's frame (the seat's normal,
+#: the pilot's axis and the pattern's axis are one direction).
+SEAT_KEEPS = ("shift_n", "tilt_1", "tilt_2")
+PILOT_KEEPS = ("shift_1", "shift_2")
+
+#: The joints this module recognises, by how many of each role are present, and
+#: the freedoms each member's zone keeps. Anything else -- a second pilot among
+#: them -- is returned unreduced and flagged.
+JOINT_SHAPES: Dict[RoleCounts, Dict[str, Tuple[str, ...]]] = {
+    (("seat", 1), ("pilot", 1), ("pattern", 1)): {
+        "seat": SEAT_KEEPS,
+        "pilot": PILOT_KEEPS,
         "pattern": ("turn_n",),
     },
-    frozenset({"seat", "pilot"}): {
-        "seat": ("shift_n", "tilt_1", "tilt_2"),
-        "pilot": ("shift_1", "shift_2"),
+    (("seat", 1), ("pilot", 1)): {
+        "seat": SEAT_KEEPS,
+        "pilot": PILOT_KEEPS,
     },
-    frozenset({"seat", "pattern"}): {
-        "seat": ("shift_n", "tilt_1", "tilt_2"),
+    (("seat", 1), ("pattern", 1)): {
+        "seat": SEAT_KEEPS,
         "pattern": ("shift_1", "shift_2", "turn_n"),
     },
 }
@@ -500,16 +534,12 @@ class Joint:
 def reduce_joint(roles: Iterable[str]) -> Tuple[Optional[Dict[str, Tuple[str, ...]]], Tuple[str, ...]]:
     """The freedoms each member of a joint keeps, and those nothing holds.
 
-    ``roles`` is the set of interfaces between two parts by role
-    (:data:`JOINT_ROLES`). A shape in :data:`JOINT_SHAPES` returns each role's
-    freedoms; any other set returns ``None`` -- unreduced -- and the caller
-    flags the joint.
+    ``roles`` is every interface between two parts by role
+    (:data:`JOINT_ROLES`), one entry per interface. A shape in
+    :data:`JOINT_SHAPES` returns each role's freedoms; any other count returns
+    ``None`` -- unreduced -- and the caller flags the joint.
     """
-    roles = frozenset(roles)
-    stray = sorted(roles - set(JOINT_ROLES))
-    if stray:
-        raise ValueError(f"unknown joint role {stray}; expected among {JOINT_ROLES}")
-    keeps = JOINT_SHAPES.get(roles)
+    keeps = JOINT_SHAPES.get(role_counts(roles))
     if keeps is None:
         return None, ()
     held = {f for freedoms in keeps.values() for f in freedoms}
@@ -533,6 +563,136 @@ def joint_between(topology: Topology, part_a: str, part_b: str) -> Joint:
             members.append((ROLE_OF_INTERFACE.get(edge.interface, "other"), edge.id))
     keeps, free = reduce_joint(role for role, _ in members) if len(members) > 1 else (None, ())
     return Joint((part_a, part_b), tuple(members), keeps, free)
+
+
+# ---------------------------------------------------------------------------
+# A part held by several
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class HeldShape:
+    """One way a part is held by the interfaces that reach it from the parts
+    nearer the root: which roles, how many of each, and what each keeps.
+
+    ``one_partner``: every holding member is on one part (a compound joint),
+    else they are on two or more. ``example`` is the end-stop model's part
+    that is this shape -- its test names it.
+    """
+
+    id: str
+    holds: str
+    roles: RoleCounts
+    keeps: Dict[str, Tuple[str, ...]]
+    one_partner: bool
+    example: str
+
+
+#: **The definition** of how a part held by several is held -- one rule per
+#: shape, tried in this order (2026-12-02, Jeff's ruling that the flanged
+#: bushings and the swaged races are press fits). A part whose holding
+#: interfaces are none of these is not reduced: a second pilot is flagged as
+#: one (:data:`HOLD_FLAGS`), and anything else says which parts hold what.
+HELD_SHAPES: Tuple[HeldShape, ...] = (
+    HeldShape("press", "a press fit holds the part in every freedom; a seat or a clamp on "
+              "the same part adds none", (("press", 1),),
+              {"press": fd.FREEDOM_LABELS}, True,
+              "flanged_bushing_nas77a3_015a, pressed into pitch_plate_215735_001"),
+    HeldShape("seat_pilot_pattern", "a seat, a pilot and a fastener pattern on one part",
+              (("seat", 1), ("pilot", 1), ("pattern", 1)),
+              JOINT_SHAPES[(("seat", 1), ("pilot", 1), ("pattern", 1))], True,
+              "gas_spring_mount_213668_002 on tan_link_mount_215175_002"),
+    HeldShape("seat_pilot", "a seat and a pilot on one part", (("seat", 1), ("pilot", 1)),
+              JOINT_SHAPES[(("seat", 1), ("pilot", 1))], True,
+              "bolt_nas8703du8, its head on the pitch arm and its shank in the arm's link bore"),
+    HeldShape("seat_pattern", "a seat and a fastener pattern on one part",
+              (("seat", 1), ("pattern", 1)), JOINT_SHAPES[(("seat", 1), ("pattern", 1))], True,
+              "no part of the end-stop model: the synthetic cap of tests/test_zone_rules.py"),
+    HeldShape("clamped", "clamped between two faces, which hold its normal shift and both "
+              "tilts, and located across them by a pilot on a third part (its bolt)",
+              (("seat", 2), ("pilot", 1)), {"seat": SEAT_KEEPS, "pilot": PILOT_KEEPS}, False,
+              "pitch_link_upper_inner_race, between flanged_bushing_nas77a3_015a and "
+              "bushing_214820_002 on bolt_nas6403u11d"),
+    HeldShape("seated_and_located", "seated on one part, and located on another by a pilot "
+              "and a fastener pattern", (("seat", 1), ("pilot", 1), ("pattern", 1)),
+              JOINT_SHAPES[(("seat", 1), ("pilot", 1), ("pattern", 1))], False,
+              "piston_head_upper_214698_002, on piston_head_lower_214699_002 and bolted to "
+              "gas_spring_piston_214700_002 about its boss"),
+)
+
+HELD_SHAPE_IDS = tuple(shape.id for shape in HELD_SHAPES)
+
+#: Why a part held by several is not reduced: ``second_pilot`` -- two pilots
+#: hold one part (a shaft held at two places, never reduced as the first);
+#: ``no_shape`` -- its holding interfaces are none of :data:`HELD_SHAPES`.
+HOLD_FLAGS = ("second_pilot", "no_shape")
+
+
+@dataclass(frozen=True)
+class Holding:
+    """What holds one part: its shape, and each holding member ``(partner, role,
+    member id, the freedoms it keeps)``; or ``shape is None`` and ``flag``
+    (:data:`HOLD_FLAGS`) with every candidate member listed."""
+
+    part: str
+    shape: Optional[HeldShape]
+    members: Tuple[Tuple[str, str, str, Tuple[str, ...]], ...]
+    flag: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if (self.shape is None) != (self.flag is not None):
+            raise ValueError("a holding has a shape or a flag, not both")
+        if self.flag is not None and self.flag not in HOLD_FLAGS:
+            raise ValueError(f"hold flag {self.flag!r}; expected one of {HOLD_FLAGS}")
+
+    def words(self) -> str:
+        return "; ".join(f"{role} {member} ({partner})" for partner, role, member, _ in self.members)
+
+
+def hold_part(part: str, candidates: Sequence[Tuple[str, str, str]]) -> Holding:
+    """How ``part`` is held by ``candidates`` -- every ``(partner, role, member
+    id)`` that reaches it from a part nearer the root and is not that part's own
+    holder -- by the first :data:`HELD_SHAPES` row that fits.
+
+    A press fit holds it whatever else is there. Otherwise a compound joint on
+    exactly one partner holds it, and the other partners' interfaces are the
+    part holding them. Otherwise the members across partners must be exactly a
+    shape's count, with the shape's partner pattern: a clamp's pilot on a part
+    neither face is on, a seat on a part the pilot and the pattern are not on.
+    """
+    def holding(shape: HeldShape, chosen) -> Holding:
+        return Holding(part, shape, tuple((p, r, m, tuple(shape.keeps[r]))
+                                          for p, r, m in chosen))
+
+    candidates = [c for c in candidates if c[1] != "other"]   # a contact holds nothing
+
+    by_id = {shape.id: shape for shape in HELD_SHAPES}
+    presses = [c for c in candidates if c[1] == "press"]
+    if len(presses) == 1:
+        return holding(by_id["press"], presses)
+    partners = sorted({p for p, _, _ in candidates})
+    compound = []
+    for partner in partners:
+        mine = [c for c in candidates if c[0] == partner]
+        counts = role_counts(r for _, r, _ in mine)
+        for shape in HELD_SHAPES:
+            if shape.one_partner and shape.id != "press" and shape.roles == counts:
+                compound.append((shape, mine))
+    if len(compound) == 1 and not presses:
+        return holding(*compound[0])
+    counts = role_counts(r for _, r, _ in candidates)
+    if not presses and not compound:
+        seat_parts = {p for p, r, _ in candidates if r == "seat"}
+        pilot_parts = {p for p, r, _ in candidates if r == "pilot"}
+        pattern_parts = {p for p, r, _ in candidates if r == "pattern"}
+        if counts == by_id["clamped"].roles and not pilot_parts & seat_parts:
+            return holding(by_id["clamped"], candidates)
+        if counts == by_id["seated_and_located"].roles and pilot_parts == pattern_parts \
+                and not seat_parts & pilot_parts:
+            return holding(by_id["seated_and_located"], candidates)
+    pilots = dict(counts).get("pilot", 0) + dict(counts).get("press", 0)
+    flag = "second_pilot" if pilots >= 2 else "no_shape"
+    return Holding(part, None, tuple((p, r, m, ()) for p, r, m in candidates), flag)
 
 
 # ---------------------------------------------------------------------------
@@ -694,8 +854,8 @@ class EdgeZone:
 def zone_size(zone: fd.Zone) -> Dict[str, Any]:
     """A zone's own parameters, by name, for printing."""
     out: Dict[str, Any] = {}
-    for name in ("tolerance", "width", "diameter", "length", "radius", "half_width",
-                 "half_angle"):
+    for name in ("tolerance", "width", "diameter", "orientation", "length", "radius",
+                 "half_width", "half_angle"):
         if hasattr(zone, name):
             out[name] = getattr(zone, name)
     footprint = getattr(zone, "footprint", None)
@@ -743,9 +903,8 @@ def _footprint(record: Mapping[str, Any]) -> Tuple[Optional[fd.Footprint], str, 
     halves = size.get("half_extents")
     if halves and len(halves) == 2:
         footprint = fd.Footprint.rectangle(halves[0], halves[1])
-        return (footprint, f"a rectangle {halves[0]:.4g} x {halves[1]:.4g} (half-extents)",
-                ("the footprint is the face's bounding rectangle, not its corners: a face that "
-                 "does not fill it tilts further than this zone says",))
+        return (footprint, f"a rectangle {halves[0]:.4g} x {halves[1]:.4g} (half-extents), "
+                           f"whose corners the face reaches", ())
     return None, record.get("size_absent") or "no footprint measured", ()
 
 
@@ -834,6 +993,7 @@ def _structural(model: Model, topology: Topology, edge: Edge,
 
 
 def _flag_shared_features(results: List[EdgeZone]) -> List[EdgeZone]:
+    results = _intersect_shared(results)
     zones = [r for r in results if r.status == "zone"]
     out = []
     for r in results:
@@ -844,6 +1004,34 @@ def _flag_shared_features(results: List[EdgeZone]) -> List[EdgeZone]:
                 f"intersects {names} on the same feature: the two bound one deviation, "
                 f"so they are not added",))
         out.append(r)
+    return out
+
+
+def _intersect_shared(results: List[EdgeZone]) -> List[EdgeZone]:
+    """Two zones on one feature, in one frame, whose pair has a pinned
+    intersection (:data:`feature_dof.INTERSECTIONS`) become one zone: the
+    first keeps its row and takes the intersection, the second becomes
+    ``no_zone`` naming it. A pair with no pinned intersection is left to be
+    flagged."""
+    out = list(results)
+    for i, a in enumerate(out):
+        for j in range(i + 1, len(out)):
+            b = out[j]
+            if a.status != "zone" or b.status != "zone" or a.feature != b.feature \
+                    or a.frame != b.frame:
+                continue
+            pair = {(a.zone.kind, b.zone.kind), (b.zone.kind, a.zone.kind)}
+            if not pair & set(fd.INTERSECTIONS):
+                continue
+            both = fd.intersect(a.zone, b.zone)
+            texts = f"{a.statement.text} and {b.statement.text}"
+            out[i] = a = replace(a, zone=both, size=f"{a.size}; and {b.size}",
+                                 citation=a.citation, notes=a.notes + b.notes + (
+                                     f"the intersection of {texts}: both zones at once, "
+                                     f"one deviation (neither their sum nor the smaller)",))
+            out[j] = replace(b, status="no_zone", zone=None, frame=None,
+                             detail=f"intersected with {a.statement.text}: the one zone is "
+                                    f"that statement's row")
     return out
 
 
@@ -1080,9 +1268,11 @@ def _fit(model: Model, topology: Topology, edge: Edge,
     joint = joint_between(topology, part_a, part_b)
     notes: Tuple[str, ...] = ()
     if joint.compound and not joint.recognised and row_id in REDUCIBLE_RULES:
-        notes = (f"the joint between {part_a} and {part_b} is "
-                 f"{sorted(role for role, _ in joint.members)}, not a shape the reduction "
-                 f"knows: its zones are unreduced",)
+        roles = sorted(role for role, _ in joint.members)
+        second = (": a second pilot is flagged, never reduced as the first"
+                  if roles.count("pilot") >= 2 else "")
+        notes = (f"the joint between {part_a} and {part_b} is {roles}, not a shape the "
+                 f"reduction knows{second}: its zones are unreduced",)
     out["notes"] = notes
     if row_id == "seat":
         frame = _frame(records.get(far))
@@ -1161,6 +1351,10 @@ def _press_fit(pin_size: _Size, hole_size: _Size, records: Mapping[str, Mapping[
 def _engaged_tube(clearance: float, pin: Mapping[str, Any], hole: Mapping[str, Any],
                   frame: fd.Frame, out: Dict[str, Any]) -> EdgeZone:
     spans = [_span(r, frame.origin, frame.direction) for r in (pin, hole)]
+    from_bore = (spans[0] is None and spans[1] is not None and pin.get("source") == "mate"
+                 and (pin.get("mate") or {}).get("interface") == out.get("edge"))
+    if from_bore:
+        spans[0] = spans[1]
     if None in spans:
         which = [name for name, s, r in (("pin", spans[0], pin), ("hole", spans[1], hole)) if s is None]
         record = pin if which[0] == "pin" else hole
@@ -1173,10 +1367,14 @@ def _engaged_tube(clearance: float, pin: Mapping[str, Any], hole: Mapping[str, A
                         detail="the two measured spans do not overlap")
     middle = tuple(frame.origin[i] + (low + high) / 2.0 * frame.direction[i] for i in range(3))
     framed = fd.Frame(middle, frame.direction, frame.first, frame.second)
+    needed = (f"the engaged length {high - low:.4g}, the overlap of the two spans; "
+              f"the origin is its middle")
+    if from_bore:
+        needed = (f"the engaged length {high - low:.4g}, the bore's: the pin is framed from "
+                  f"the bore across this fit, and a pin is at least as long as the hole it "
+                  f"passes through; the origin is the bore's middle")
     return EdgeZone(**out, status="zone", frame=framed,
-                    zone=fd.AxisTube(clearance, high - low),
-                    needed=f"the engaged length {high - low:.4g}, the overlap of the two spans; "
-                           f"the origin is its middle")
+                    zone=fd.AxisTube(clearance, high - low), needed=needed)
 
 
 def _slide(clearance: float, hole: Mapping[str, Any], frame: fd.Frame,
