@@ -393,7 +393,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         ids = ", ".join(str(f.face_id) for f in event.faces)
         print(f"{verb} {filename}: {event.feature_key.part}@{event.feature_key.node} "
               f"face{'s' if len(event.faces) > 1 else ''} {ids} ({event.surface_class}, {event.confidence})")
-    print(f"{len(written)} proposal(s); nothing is bound until a human accepts one in the annotator")
+    print(f"{len(written)} proposal(s); a high one stands where no human has bound or answered, "
+          "the rest wait for a human in the annotator")
     return 0
 
 
