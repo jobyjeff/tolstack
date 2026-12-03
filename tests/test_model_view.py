@@ -75,9 +75,13 @@ def v1_view():
 # --- the counts the strategy session derived by hand --------------------------
 
 MODEL_V2_COUNTS = {
-    "bodies": 5, "parts": 35, "features": 113, "dimensions": 88,
-    "interfaces": 57, "contacts": 24, "gaps": 33,
-    "between_bodies": 8, "within_bodies": 49, "joints": 39,
+    "bodies": 5, "parts": 38, "features": 126, "dimensions": 98,
+    "interfaces": 62, "contacts": 25, "gaps": 37,
+    "between_bodies": 8, "within_bodies": 54, "joints": 46,
+    # Since 2026-12-02 (the_december_2_rulings_are_entered): the mount end's
+    # screw and countersunk bushing and the two clocking bolts, three parts;
+    # thirteen features; ten dimensions (the ruled zeros are on edges that
+    # were already there, so they add none); four gap edges more.
     # The pilot of a_part_may_contain_parts (2026-11-14): the pitch link
     # assembly holds its bearing, the 212956-005 assembly its two; since
     # 2026-11-18 (the_pitch_plate_is_an_assembly_with_its_bushings) 215177
@@ -146,18 +150,21 @@ MODEL_V2_COUNTS = {
 #: blade's 8 since 2026-12-01: the arm on the root a seat gap, a clocking gap and
 #: the boss (one seat and one pattern node before), the race between the tabs
 #: two seats and its bolt pin, and the bolt in the link bore and the countersink.
-MODEL_V2_WITHIN = {"base": 13, "pitch_plate": 24, "blade": 8, "tan_link": 2, "pitch_link": 2}
+#: Since 2026-12-02 ground has 17 (the screw's three fits, the countersunk
+#: bushing's fit and the race's face on it) and the blade 9 (the clocking
+#: bolts' two pattern fits where one hole-to-hole edge was).
+MODEL_V2_WITHIN = {"base": 17, "pitch_plate": 24, "blade": 9, "tan_link": 2, "pitch_link": 2}
 
 
 def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
     assert v2_view["counts"] == MODEL_V2_COUNTS
     assert len(v2_view["bodies"]) == 5
-    assert len(v2_view["parts"]) == 35
-    assert len(v2_view["features"]) == 113
-    assert sum(1 for f in v2_view["features"] if f["shared"]) == 48, \
-        "24 nodes on two parts are 48 shared features, two each"
+    assert len(v2_view["parts"]) == 38
+    assert len(v2_view["features"]) == 126
+    assert sum(1 for f in v2_view["features"] if f["shared"]) == 50, \
+        "25 nodes on two parts are 50 shared features, two each"
     assert len(v2_view["dimensions"]) == MODEL_V2_COUNTS["dimensions"]
-    assert len(v2_view["interfaces"]) == 57
+    assert len(v2_view["interfaces"]) == 62
 
 
 #: The base's parts, (features, dimensions) each, since the gas-spring mount
@@ -172,9 +179,9 @@ def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
 #: the dimension from its bore to it (7, 6 -> 8, 7), and the bushing is ground's.
 MODEL_V2_BASE_PARTS = {
     "hub": (4, 3),
-    "tan_link_mount_215175_002": (8, 7),
+    "tan_link_mount_215175_002": (9, 8),
     "sealed_bushing_214723_002": (4, 3),
-    "gas_spring_mount_213668_002": (8, 7),
+    "gas_spring_mount_213668_002": (9, 8),
     "piston_cover_214958_002": (4, 3),
 }
 
@@ -231,9 +238,10 @@ MODEL_V2_INNER_JOINTS = {
     # root's are each a clearance (Jeff, 2026-11-30), and the race is clamped
     # between the arm's tabs on the NAS8703DU8 bolt, whose flat head rides in
     # the arm's countersink.
+    # Since 2026-12-02 the clocking runs through the NAS6304U10D bolts, a part
+    # of their own, so the arm meets the root by the seat and the boss.
     ("blade_root", "pitch_arm"): {
-        "pitch_arm_on_blade_root_shoulder", "pitch_arm_clocking_fastener_clearance",
-        "blade_root_boss_in_pitch_arm_bore"},
+        "pitch_arm_on_blade_root_shoulder", "blade_root_boss_in_pitch_arm_bore"},
     ("bolt_nas8703du8", "pitch_arm"): {
         "pitch_arm_bolt_head_seat", "pitch_arm_bolt_in_link_bore"},
     ("pitch_arm", "pitch_link_lower_inner_race"): {
@@ -257,8 +265,8 @@ MODEL_V2_INNER_JOINTS = {
     # on the bushing's by the stand-in for the screw nothing draws.
     ("sealed_bushing_214723_002", "tan_link_mount_215175_002"): {
         "tan_link_mount_sealed_bushing_press_fit", "tan_link_mount_sealed_bushing_seat"},
-    ("sealed_bushing_214723_002", "tan_link_lower_inner_race"): {
-        "tan_link_lower_inner_race_bushing_seat", "tan_link_lower_inner_race_on_mount"},
+    # Since 2026-12-02 the race's bore is on the NAS1153E14D screw, so the
+    # bushing and the race meet by the face alone, a joint of one.
 }
 
 #: Which body each of those joints is inside.

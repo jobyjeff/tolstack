@@ -214,6 +214,7 @@ def test_pitch_link_provenance_counts_match_its_worksheet(pitch_link):
     assert pitch_link["provenance_counts"] == {
         "traced": 4,
         "inferred": 1,
+        "ruled": 0,
         "untraced": 3,
         "no_source_ref": 0,
     }

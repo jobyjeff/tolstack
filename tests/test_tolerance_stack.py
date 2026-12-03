@@ -2503,7 +2503,7 @@ def test_the_seeded_traced_ratio_is_the_number_every_document_quotes():
     # binding is a count/adjacency argument rather than a printed statement.
     # The numerator did not move, again -- a label stopped UNDERSTATING its
     # support this time, the mirror image of the 2026-08-10 correction.
-    assert seeded == {"instances": 26, "traced": 5, "inferred": 12, "untraced": 9}
+    assert seeded == {"instances": 26, "traced": 5, "inferred": 12, "ruled": 0, "untraced": 9}
 
     every = _counts(sorted(STACKS_DIR.glob("stack_*.json")))
     # Moved 2026-08-25 (fastener_stack_shadow): "21 of 48" -> "30 of 59". The new
@@ -2527,7 +2527,7 @@ def test_the_seeded_traced_ratio_is_the_number_every_document_quotes():
     # `traced` do not move, and neither does the SEEDED ratio above:
     # rotor_fastener_length is not one of the three seeded files, so the "5 of
     # 26" figure the eleven ratio publishers quote is untouched.
-    assert every == {"instances": 61, "traced": 30, "inferred": 16, "untraced": 15}
+    assert every == {"instances": 61, "traced": 30, "inferred": 16, "ruled": 0, "untraced": 15}
 
     # Instances, not distinct ids, and not "elements that carry a hardware_ref".
     # Those are the two denominators a reader reaches for by mistake; recording
