@@ -5455,6 +5455,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       (`ISSUE_20261029_display_name_reached_the_projections_but_not_the_viewer_fixtures_so_the_real_tier_is_red_on_integration.md`).
       A skipped `[real]` line in a review record is not a pass. Arm the tier,
       or say it was not run.
+      **Sighting 2026-12-02/03:** `a_features_size_is_a_field_the_loader_reads_and_the_projection_carries`
+      added node `size`/`size_gap`/`size_crop_key` and crops
+      `by_topology_node`/`unresolved_topology_node`, and its review did not
+      arm `[real]`. Both fixture pairings are red on integration, and the
+      next three reviews each found the reds. Two had already filed them
+      (`…_the_viewer_fixtures_lack_the_node_size_keys_the_size_handoff_added.md`,
+      `…_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md`,
+      on sibling branches). Before you file, grep the sibling `review/*`
+      branches as well as integration.
       **Fourth sighting 2026-11-08** (`the_rail_suggestion_check_counts_what_the_rail_is_meant_to_show`):
       model v2's tactical and review runs skipped `[real] the topology-level
       rail shows a suggestion…` (no `bindings.json` under the data root) and
@@ -6616,6 +6625,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       per-row numbers off its scratch `sensitivities.json` (the tactical's root
       survives under `data/scratch/walk<date>/`). Then diff every number the page
       quotes from the code against the page's own hand column, not just the worst cases.
+- [ ] **A measured threshold whose comment says "the table is in the lesson".**
+      New 2026-12-03 (`a_shaft_held_at_two_places_takes_its_axis_from_both`).
+      `feature_geometry.COAXIAL_TOLERANCES` cites a 49-mesh pair measurement
+      "in" the lesson, and the lesson has no such table. The test beside it
+      restates the four numbers as literals, so it can never go red. For each
+      new `*_TOLERANCES` constant, open the document its comment names and find
+      the rows. Ask what re-runs the measurement: a `debug_*` script or a
+      `[real]` test, not a lesson
+      (`ISSUE_20261203_the_coaxial_hole_thresholds_cite_a_measurement_table_nobody_recorded.md`).
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since

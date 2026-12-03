@@ -174,6 +174,12 @@ Every case converged (status `ok`) at both stops.
 - `fit_face_set` reads whole holes on one axis, spaced along it, as one
   cylinder in pieces (`feature_geometry.COAXIAL_TOLERANCES`). The binding is
   not split.
+
+  > **Review correction, 2026-12-03.** The constant's comment says the
+  > per-pair measurement behind its thresholds (49 meshes, six coaxial pairs)
+  > "is in" this lesson. This lesson has no such table. Only the one-line
+  > summary in the resolved clocking-holes issue exists:
+  > `ISSUE_20261203_the_coaxial_hole_thresholds_cite_a_measurement_table_nobody_recorded.md`.
 - `pitch_arm_bore_to_clocking_holes` (⌖ Ø0.03 Ⓛ A B) is `two_supports` over
   the holes' 66.81 span: each hole's middle within 0.015.
 - The holes are the arm's pattern member on the blade root, so the dimension
