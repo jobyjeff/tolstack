@@ -28,3 +28,10 @@ Measured on 2026-12-02 against a scratch root built from
 That branch adds no projection key; it was fenced from `apps/`. The fix is the
 fixtures' regeneration (and the crops fixture's two keys), the same family as
 `ISSUE_20261104_a_builder_key_added_to_the_topology_projection_does_not_regenerate_the_viewer_fixture.md`.
+
+> **Addendum 2026-12-03 (review of `the_december_2_rulings_are_entered`).** A twin
+> landed on `integration` the same day, filed by another handoff:
+> `ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md`.
+> Same defect (the size handoff's `size`, `size_crop_key`, `by_topology_node`
+> keys missing from `fixtures.js` / `topology_fixtures.js`). Whoever fixes one
+> resolves both.
