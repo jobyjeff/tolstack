@@ -140,3 +140,26 @@ bores' form.
 ## Found on arrival
 
 Nothing. The worktree was clean.
+
+## Re-run 2026-12-03
+
+This was a relaunch. The six commits above already carry every deliverable, so
+nothing was redone.
+
+- **Jeff's log:** unchanged since the first run. It holds 181 events plus the
+  README, and 0181 is still the newest. He has not ticked 0180 or 0181, so
+  `ISSUE_20261124_which_faces_of_the_gas_spring_mount_are_its_bushing_bores.md`
+  stays open. The digest of all 181 `.json` files is
+  `6cd27c5a5e060983f83b4a22f47da0efa64a5b7af7554730e9fcb5df910a85c6`. That is
+  a different file set from the first run's 179-file digest, so the two
+  digests are not comparable.
+- **Integration has moved on since `7de51528`.** `git merge-tree --write-tree
+  HEAD integration` merges with no conflict.
+- **Sanity checks, run from the worktree:**
+  - `node apps/viewer/run_tests.cjs`: 523/523. The `[real]` tier was skipped,
+    because projections do not exist in a worktree.
+  - `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q tests/test_identity_fold_is_paired.py`:
+    10 passed.
+- **Not re-run:** the full default tier, the browser tier and the witness
+  tier. The first run's records above still apply, because no code has
+  changed since.
