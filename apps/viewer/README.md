@@ -252,7 +252,7 @@ of the part cannot disagree about it. An adjacent edge with no part is a
 is never a crop *of the interface itself*: an interface is a location, not a
 value. The pane printed the authored `parts` list until handoff
 `surfaces_that_state_something_false`, which is 130 of the
-168 live nodes answering differently hovered and clicked (both models; 37 of 79 then) — one surface and one
+180 live nodes answering differently hovered and clicked (both models; 37 of 79 then) — one surface and one
 record now.
 
 A part with no drawing of its own is identified by the documents its own rows
