@@ -318,7 +318,9 @@ authoring tonight:
   - The skips:
     - 8 contact-suggestion checks (the main checkout's projection is
       master's, `151443f7`);
-    - 9 `[real]` frames and sensitivities readers (not built from this tree);
+    - 11 `[real]` frames and sensitivities readers, 10 in
+      `test_body_propagation.py` and 1 in `test_zone_rules.py` (not built from this
+      tree);
     - one mesh that is not installed.
 - **`tests/test_body_propagation.py`'s `[real]` checks against the scratch
   root**, built from this branch (`run_real.py`): **14 passed**. That includes
