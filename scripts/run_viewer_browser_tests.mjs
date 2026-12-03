@@ -7850,8 +7850,10 @@ async function testThreeDPane(browser, fileBase, label, topologies) {
     const freeBar = await bar();
     // Arming took the pose to the as-modelled frame, and a pose is written into the URL;
     // the steps below start from the study as it was opened, so open it again.
-    await page.goto(holdStartUrl, { waitUntil: "load" });
-    await page.waitForSelector("div.kmverdict", { timeout: 30000 });
+    // Not thrown on: a page left half-armed by a form that never opened must
+    // fail the checks that follow by name, not abort the suite on a reload.
+    await page.goto(holdStartUrl, { waitUntil: "load" }).catch(() => {});
+    await page.waitForSelector("div.kmverdict", { timeout: 30000 }).catch(() => {});
     await until((w) => !!w.__sweep && !!w.__embedTree, null, 120000);
     push("[real] ...and the X gives it back: the transport is enabled again",
       !!freeBar && freeBar.disabled.length === 3 && freeBar.disabled.every((d) => !d) && !freeBar.rangeDisabled);
