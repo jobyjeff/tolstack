@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_fit_between_two_bodies_moves_the_joint_on_its_body_and_nothing_else",
+  "mutations": [
+    {
+      "contract": "A fit between two bodies is the joint itself: its deviation moves the joint's parameters on this body and nothing else.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Propagates the slide through the slider's body as a part, which stops it on the part's own holding.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    if edge.kind == \"gap\" and topology.edge_body(edge) is None and feature_node in graph.nodes:",
+      "replace": "    if False:"
+    }
+  ]
+}

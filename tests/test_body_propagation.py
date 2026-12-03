@@ -489,6 +489,55 @@ CLOCKING_RECORDS["lev:arm@arm_clocking"] = {
              "piece_lengths": [3.0, 3.0], "piece_gaps": [34.0]}}
 
 
+def slide_model():
+    """A slider in a ground's two guide rings: a fit between two bodies, which is
+    the joint itself (the plate's slide in the gas-spring mount)."""
+    nodes = [node("ground_datum", "ground"),
+             node("ring_bore", "ground", size=size("rb", 20.0, 20.0, 20.04)),
+             node("slider_datum", "slider"),
+             node("slider_od", "slider", size=size("so", 20.0, 19.97, 19.99))]
+    edges = [structural("datum_to_rings", "ground", "ground_datum", "ring_bore"),
+             structural("datum_to_od", "slider", "slider_datum", "slider_od"),
+             fit("slide", "cylindrical_slide", "ring_bore", "slider_od")]
+    return {"schema": "joby.tolerance_stack/topology/v0", "id": "sld", "title": "slide",
+            "units": "mm", "parts": [{"id": p, "name": p} for p in ("ground", "slider")],
+            "bodies": [{"id": "base", "name": "base", "kind": "body", "parts": ["ground"]},
+                       {"id": "plate", "name": "plate", "kind": "body", "parts": ["slider"]}],
+            "nodes": nodes, "edges": edges}
+
+
+SLIDE_RECORDS = {
+    "sld:ground@ground_datum": face_z(-20.0, 30.0),
+    "sld:ground@ring_bore": {**axis_z(0.0, 0.0, 60.0, 10.0),
+                             "size": {"radius": 10.0, "length": 60.0,
+                                      "ends": [[0.0, 0.0, 0.0], [0.0, 0.0, 60.0]],
+                                      "piece_lengths": [6.0, 6.0], "piece_gaps": [48.0]}},
+    "sld:slider@slider_datum": face_z(130.0, 30.0),
+    "sld:slider@slider_od": axis_z(0.0, -10.0, 120.0, 10.0),
+}
+
+
+def test_a_fit_between_two_bodies_moves_the_joint_on_its_body_and_nothing_else(tmp_path):
+    """The rings' middles at z = 3 and 57 (54 apart), each within half the 0.07
+    clearance; the slider's joint point, a parameter of the joint itself, at
+    z = 100 -- fraction s = 97 / 54 along the span, overhung. It moves by
+    ``(|1 - s| + |s|) x 0.035`` across the axis. The mount's end is not on the
+    slider's body, so it is the slider's end that moves (until 2026-12-02 the
+    distance rule moved the end it could not see, and nothing on the body)."""
+    (tmp_path / "topology_sld.json").write_text(json.dumps(slide_model()), encoding="utf-8")
+    model = zr.load_model(tmp_path)
+    sweep = one_joint_sweep((0.0, 1.0, 0.0), at=(0.0, 0.0, 100.0), node_id="slider_od",
+                            body="plate")
+    ctx = bp.Context(model=model, records=SLIDE_RECORDS, sweep=sweep, measure="m",
+                     stops={"low": 0}, roots={"plate": "slider_datum"}, study_topology="sld")
+    (r,) = bp.edge_results(ctx, "sld", "slide")
+    assert (r.status, r.zone.zone.kind, r.moving, r.sign) == ("derived", "axis_two_points",
+                                                              "slider_od", 1)
+    s = (100.0 - 3.0) / 54.0
+    assert r.stops["low"].worst_case == pytest.approx((abs(1 - s) + abs(s)) * 0.035)
+    assert r.held == []
+
+
 def test_a_feature_that_holds_its_own_part_turns_the_part_by_its_inverse(tmp_path):
     """The clocking holes' middles are at y = -18.5 and +18.5, 37 apart, each
     within 0.015 of nominal: the line through them turns about the seat's

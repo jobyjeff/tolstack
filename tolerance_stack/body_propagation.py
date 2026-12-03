@@ -576,7 +576,13 @@ def moving_end(graph: BodyGraph, root: str, edge_id: str, feature: str, held: st
     """``(node, sign)``: the end of the edge farther from the root, and ``+1`` if
     it is the zone's feature or ``-1`` if the root sits on that feature's side
     (the held-from end then moves by the inverse). Distances are counted with
-    the edge itself removed; a tie moves the zone's feature."""
+    the edge itself removed; a tie moves the zone's feature. A fit between two
+    bodies (the plate's slide in the mount's rings) moves its end on this body:
+    the other end is not in the graph to move (2026-12-02)."""
+    if held not in graph.nodes and feature in graph.nodes:
+        return feature, 1
+    if feature not in graph.nodes and held in graph.nodes:
+        return held, -1
     reach = distances(graph.adjacency(without_edges=(edge_id,)), root)
     far = math.inf
     d_feature, d_held = reach.get(feature, far), reach.get(held, far)
@@ -1585,9 +1591,15 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
         return _gap(z, topology, edge, "no_body", f"no freedoms for a {z.feature_class}",
                     body, source)
     twists = {f: t for f, t in twists.items() if f in z.zone.freedoms}
-    motion = propagate(topology, graph, root, edge, feature_node,
-                       _held_node(topology, edge, feature_node), twists,
-                       ctx.frame_of(topology))
+    if edge.kind == "gap" and topology.edge_body(edge) is None and feature_node in graph.nodes:
+        # A fit between two bodies is the joint itself (the plate's slide in
+        # the mount's rings): its deviation is the joint's own parameters on
+        # this body moving -- its point and its axes -- and nothing else here.
+        motion = Motion(moving=feature_node, sign=1, by_node={feature_node: dict(twists)})
+    else:
+        motion = propagate(topology, graph, root, edge, feature_node,
+                           _held_node(topology, edge, feature_node), twists,
+                           ctx.frame_of(topology))
     if motion.gap:
         return _gap(z, topology, edge, motion.gap, motion.detail, body, source, held=motion.held)
     stops: Dict[str, StopResult] = {}
