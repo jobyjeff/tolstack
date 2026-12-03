@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: tolerance_stack/feature_dof
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_a_feature_deviates_in_its_own_freedoms_and_a_zone_bounds_them.md
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
 handoff: docs/sessions/HANDOFF_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md
-resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Routed. Rule 1 (two zones intersect) is item 3 of `a_part_held_by_several_resolves_and_two_zones_intersect`, with the lug's hand value 0.425025 / 0.416455 recomputed by the strategy session. Rule 2 (a footprint is the points the face reaches) is its item 6. Rule 3 landed 2026-12-01 (a frame's origin is its feature's middle).
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Routed. Rule 1 (two zones intersect) is item 3 of `a_part_held_by_several_resolves_and_two_zones_intersect`, with the lug's hand value 0.425025 / 0.416455 recomputed by the strategy session. Rule 2 (a footprint is the points the face reaches) is its item 6. Rule 3 landed 2026-12-01 (a frame's origin is its feature's middle). | resolved 2026-12-02 (a_part_held_by_several_resolves_and_two_zones_intersect): rule 1, a tube and an orientation on one axis intersect (feature_dof.AxisTubeAndOrientation, exact, the lug 0.425025 / 0.416455); rule 2, a rectangle footprint only where the face reaches its corners, else no footprint; rule 3 landed 2026-12-01 (a frame origin is its feature middle)
 ---
 
 # The feature zones leave three rules to the next link of the feature solver
@@ -52,3 +52,8 @@ orientation the optimum puts one end at the centre and the other at radius
 t_o along the tilt's gradient (both stops, above), so a closed form looks
 reachable. linkage's re-solve agrees with the linear 0.4250 to 0.46%
 (re-solved 0.4231).
+
+## Resolved 2026-12-02 (`a_part_held_by_several_resolves_and_two_zones_intersect`)
+
+Rule 1, a tube and an orientation on one axis intersect (feature_dof.AxisTubeAndOrientation, exact, the lug 0.425025 / 0.416455); rule 2, a rectangle footprint only where the face reaches its corners, else no footprint; rule 3 landed 2026-12-01 (a frame origin is its feature middle). The measurement is in
+`docs/sessions/lessons/LESSONS_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md`.

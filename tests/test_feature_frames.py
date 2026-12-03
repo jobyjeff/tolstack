@@ -150,6 +150,56 @@ def test_a_square_whose_corners_lie_on_one_circle_is_not_round():
     _fit, size = _size([_grid((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 5, 5, 6.0, 6.0)])
     assert size["round"] is False
     assert size["half_extents"] == pytest.approx([3.0, 3.0], abs=1e-5)
+    assert size["corners_reached"] is True
+
+
+def _ring_with_gaps(outer, gaps, segments=72):
+    """A disc fan whose rim skips each ``(from_deg, to_deg)`` wedge: a round seat
+    with notches, its hull a circle with chords across them."""
+    points = [(0.0, 0.0, 0.0)]
+    for s in range(segments + 1):
+        t = 360.0 * s / segments
+        if not any(a < t < b for a, b in gaps):
+            points.append((outer * math.cos(math.radians(t)), outer * math.sin(math.radians(t)), 0.0))
+    triangles = [(0, i, i + 1) for i in range(1, len(points) - 1)]
+    return points, triangles
+
+
+def test_a_footprint_says_whether_the_face_reaches_its_rectangles_corners():
+    """2026-12-02: a rectangle is a footprint only where the face reaches its
+    corners. A rectangle does; an L-shaped face, and a round seat with notches
+    in its rim (the gas-spring mount's base face), do not -- their rectangle's
+    corners are off the face, by the miss this records."""
+    t = math.radians(30)
+    e1, e2 = (math.cos(t), math.sin(t), 0.0), (-math.sin(t), math.cos(t), 0.0)
+    _fit, rect = _size([_grid((1.0, 2.0, 3.0), e1, e2, 6, 3, 10.0, 4.0)])
+    assert rect["corners_reached"] is True and rect["corner_miss"] < 1e-4
+    ell = [_grid((0.0, 0.0, 0.0), (1, 0, 0), (0, 1, 0), 5, 3, 10.0, 4.0),
+           _grid((0.0, 4.0, 0.0), (1, 0, 0), (0, 1, 0), 3, 5, 4.0, 6.0)]
+    _fit, size = _size(ell)
+    assert size["round"] is False and size["corners_reached"] is False
+    assert size["corner_miss"] > 1.0
+    notched = _ring_with_gaps(128.0, [(20, 67), (110, 157), (200, 247), (290, 337)])
+    _fit, size = _size([notched])
+    assert size["round"] is False and size["corners_reached"] is False
+
+
+def test_a_frame_writes_a_rectangle_only_for_a_face_that_reaches_its_corners():
+    """``plane_size``: round keeps its radii, a rectangle that is reached is a
+    footprint, and any other face has none -- ``size_absent`` says why and the
+    bounding rectangle is kept apart for a reader that draws it."""
+    base = {"half_extents": [5.0, 2.0], "round": False}
+    assert bff.plane_size(dict(base, corner_miss=0.0, corners_reached=True)) == {
+        "size": {"half_extents": [5.0, 2.0], "round": False}}
+    off = bff.plane_size(dict(base, corner_miss=1.25, corners_reached=False))
+    assert "half_extents" not in off["size"]
+    assert off["size"]["bounding_half_extents"] == [5.0, 2.0]
+    assert off["size_absent"].startswith("no footprint: the face is neither round nor")
+    assert "1.25 off the face" in off["size_absent"]
+    old = bff.plane_size(base)
+    assert "predates the corner check" in old["size_absent"]
+    ring = bff.plane_size(dict(base, round=True, outer_radius=8.0, inner_radius=3.0))
+    assert ring["size"]["outer_radius"] == 8.0 and "size_absent" not in ring
 
 
 # --- a cylinder's axial span -------------------------------------------------------

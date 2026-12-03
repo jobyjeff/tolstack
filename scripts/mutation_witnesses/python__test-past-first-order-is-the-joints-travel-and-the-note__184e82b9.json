@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_past_first_order_is_the_joints_travel_and_the_note_prints_the_tilts_magnitude",
+  "mutations": [
+    {
+      "contract": "Past first order is how far the joint moves, and the note prints the tilt's magnitude, not its largest component.",
+      "issue": "docs/issues/ISSUE_20261202_eight_of_the_eleven_derived_sensitivity_rows_are_zeros_or_past_first_order_and_the_status_does_not_say_so.md",
+      "note": "Puts the old flag back: the feature's tilt against the threshold, so the travel no longer decides.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    if travel > FIRST_ORDER_TRAVEL:",
+      "replace": "    if tilt > FIRST_ORDER_TRAVEL:"
+    }
+  ]
+}

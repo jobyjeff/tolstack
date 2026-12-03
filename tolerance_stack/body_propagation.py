@@ -137,7 +137,22 @@ PROPAGATION_GAP_REASONS = (
     "no_joint_frame",     # a compound joint's projection needs a frame its members lack
     "no_link_end",        # a link's centre has no frame on the feature's occurrence
     "held_by_the_feature",  # the bounded feature is how its own part is held to the root's
+    "second_pilot",       # a part the deviation reaches is held at two places by two pilots
+    "faces_disagree",     # two members hold one freedom of a part and the deviation moves one
 )
+
+#: What kind of answer a ``derived`` row is (2026-12-02, option (a) of
+#: ``ISSUE_20261202_eight_of_the_eleven_derived_sensitivity_rows_are_zeros_or_past_first_order_and_the_status_does_not_say_so.md``).
+#: Every derived row carries exactly one, first that applies:
+#:
+#: * ``held`` -- a fit that allows nothing (a ``none`` zone): zero by construction;
+#: * ``locates_no_joint`` -- the feature moves no joint the sweep differentiates
+#:   by: zero for the joints, which is not "this edge contributes nothing"
+#:   (a stop face's contribution is its stop's, scope row S9);
+#: * ``past_first_order`` -- the worst deviation moves a joint further than
+#:   :data:`FIRST_ORDER_TRAVEL`: the linear number is not good there;
+#: * ``first_order`` -- a number the composed study may fold.
+DERIVED_QUALIFIERS = ("held", "locates_no_joint", "past_first_order", "first_order")
 
 #: Every word a gap's ``reason`` may be.
 GAP_REASONS = zr.GAP_REASONS + PROPAGATION_GAP_REASONS
@@ -155,10 +170,22 @@ DIRECTION_ATTRIBUTES = ("axis_a", "axis_b", "u_a", "w_a", "u_b", "w_b")
 #: :func:`rigid_motion_residuals` reports them in.
 RIGID_MOTIONS = ("shift_x", "shift_y", "shift_z", "turn_x", "turn_y", "turn_z")
 
-#: Above this many radians a zone's worst tilt is past first order, which is all
-#: the carry matrices claim; the result says so rather than printing a number as
-#: if it were good.
-FIRST_ORDER_TILT = 0.01
+#: Above this many millimetres of joint travel -- how far the zone's worst
+#: deviation moves the joint the furthest, its shift plus its tilt times the
+#: lever arm -- a row is past first order, and says so rather than printing a
+#: number as if it were good. The joint's travel, not the feature's tilt, is
+#: what breaks the linear answer (decision 11 of
+#: ``REVIEW_20261202_one_joint_by_hand.md``): the lug's 0.061 rad re-solves
+#: within 0.74%, the old mount bore's 4.8 mm of travel was 17% off. Measured
+#: 2026-12-02 by ``linkage.resolve`` (run ``vpa-pitch-p2-20261105-204957``) on
+#: six rows of the end-stop study, each at its worst deviation and at twice and
+#: four times it: the re-solve's gap grows with the travel, at 3.3 to 3.7% per
+#: mm on the tangential link's two joints and 1.7% per mm on the pitch link's,
+#: so the linear answer reaches 1% off at 0.27 to 0.31 mm on the first and about
+#: 0.6 mm on the second. 0.3 mm puts every row measured at its own zone on the
+#: right side of 1% -- the lug (0.27 mm, 0.46%) under, the rebound mount bore
+#: (0.33 mm, 1.2%) over (the lesson's "Past first order" table).
+FIRST_ORDER_TRAVEL = 0.3
 
 #: How far a body's frame map may miss a joint the sweep records, in mm and in
 #: a unit direction's components, before :func:`load_sweep_geometry` refuses it.
@@ -620,6 +647,7 @@ class Motion:
     held: List[Dict[str, Any]] = field(default_factory=list)
     gap: Optional[str] = None
     detail: str = ""
+    fit_holds: Optional[str] = None     # the part a fit's deviation moves, where the fit holds it
 
 
 def _parts_of(topology: Topology, graph: BodyGraph) -> Dict[str, Set[str]]:
@@ -704,38 +732,146 @@ def joint_frame(topology: Topology, joint: zr.Joint, frame_of) -> Optional[fd.Fr
     return fd.Frame(origin, seat.direction, seat.first, seat.second)
 
 
-def _member_twist(topology: Topology, motion: Motion, flags, partner: str,
-                  edge: Edge) -> Dict[str, Twist]:
-    """The twist a moved member carries: its node's, or its moved end's."""
-    for role, member_id, moved in flags:
-        if not moved:
-            continue
+def upstream_partners(topology: Topology, graph: BodyGraph, root: str,
+                      parts: Mapping[str, Set[str]], part: str) -> List[str]:
+    """The partners of ``part`` the root reaches without passing through it --
+    the parts it can be held by, nearer the root than it is."""
+    reach = distances(graph.adjacency(without_nodes=parts[part]), root)
+    return [r for r in _partners(topology, graph, part)
+            if any(n in reach for n in parts.get(r, ()))]
+
+
+def _body_parts(topology: Topology, graph: BodyGraph, parts: Mapping[str, Set[str]]) -> List[str]:
+    """The graph's parts that are the body's own (a stop contact puts a part of
+    another body in the graph; it is not held here)."""
+    out = []
+    for part in parts:
         try:
-            ends = [topology.node(member_id).id]
+            body = topology.body_of(part)
         except KeyError:
-            fit = topology.edge(member_id)
-            ends = [fit.from_node, fit.to_node]
-        for end in ends:
-            if end in motion.by_node:
-                return motion.by_node[end]
-    raise ValueError(f"no moved member of the joint with {partner} carries a twist")
+            body = None
+        if body is not None and body.id == graph.body:
+            out.append(part)
+    return out
+
+
+def holdings(topology: Topology, graph: BodyGraph, root: str) -> Dict[str, zr.Holding]:
+    """How each part of the body is held, by :func:`zone_rules.hold_part
+    <tolerance_stack.zone_rules.hold_part>` over its interfaces with the parts
+    nearer the root -- a decision of the model, made before any deviation.
+
+    An interface one part's shape takes as holding it is not also a holder of
+    the part on its other side: the race clamped on a bolt is held by the bolt,
+    so the bolt is not held by the race. Shapes are re-read until no claim
+    moves, so that rule reaches parts read before the claim was made.
+    """
+    parts = _parts_of(topology, graph)
+    root_parts = set(topology.node(root).parts)
+    candidates = {}
+    for part in _body_parts(topology, graph, parts):
+        if part in root_parts:
+            continue
+        candidates[part] = [(r, role, member)
+                            for r in upstream_partners(topology, graph, root, parts, part)
+                            for role, member in zr.joint_between(topology, part, r).members]
+    claims: Dict[str, str] = {}
+    out: Dict[str, zr.Holding] = {}
+    for _ in range(len(candidates) + 1):
+        out = {part: zr.hold_part(part, [c for c in found if claims.get(c[2], part) == part])
+               for part, found in sorted(candidates.items())}
+        new: Dict[str, str] = {}
+        for part, holding in out.items():
+            if holding.shape is not None:
+                for _, _, member, _ in holding.members:
+                    new.setdefault(member, part)
+        if new == claims:
+            break
+        claims = new
+    return out
+
+
+def _held_through(holding: Optional[zr.Holding], edge_id: str) -> bool:
+    return holding is not None and holding.shape is not None and \
+        any(member == edge_id for _, _, member, _ in holding.members)
+
+
+def fit_moving_end(topology: Topology, edge: Edge, feature_node: str, held_node: str,
+                   holds: Mapping[str, zr.Holding], fallback: Tuple[str, int]
+                   ) -> Tuple[str, int, Optional[str]]:
+    """Which end of a fit moves by its deviation, and the part the fit holds:
+    the end whose part the fit holds (a race on its bolt moves on the bolt,
+    never the bolt in the race), by :func:`holdings`; the distance rule
+    (:func:`moving_end`, and ``None``) where the fit holds neither."""
+    if edge.kind != "gap":
+        return fallback + (None,)
+    held_part = topology.node(held_node).parts
+    feature_part = topology.node(feature_node).parts
+    if len(held_part) == 1 and _held_through(holds.get(held_part[0]), edge.id):
+        return held_node, -1, held_part[0]
+    if len(feature_part) == 1 and _held_through(holds.get(feature_part[0]), edge.id):
+        return feature_node, 1, feature_part[0]
+    return fallback + (None,)
+
+
+def _member_twist_of(topology: Topology, motion: Motion, partner: str, member_id: str
+                     ) -> Optional[Dict[str, Twist]]:
+    """The twist one moved member carries: its node's, else its partner-side
+    end's, else (the deviation's own fit) whichever end moved."""
+    try:
+        return motion.by_node.get(topology.node(member_id).id)
+    except KeyError:
+        pass
+    fit = topology.edge(member_id)
+    ends = [e for e in (fit.from_node, fit.to_node) if partner in topology.node(e).parts]
+    ends += [e for e in (fit.from_node, fit.to_node) if e not in ends]
+    for end in ends:
+        if end in motion.by_node:
+            return motion.by_node[end]
+    return None
+
+
+def _sum_twists(twists: Sequence[Twist], ref: Vector) -> Twist:
+    d: Vector = (0.0, 0.0, 0.0)
+    theta: Vector = (0.0, 0.0, 0.0)
+    for t in twists:
+        at = t.about(ref)
+        d, theta = _add(d, at.d), _add(theta, at.theta)
+    return Twist(_v(ref), d, theta)
+
+
+#: How far two members holding the same freedom may disagree (per unit of the
+#: zone's freedom, in mm and radians) before the part is said to be held two
+#: ways at once.
+AGREEMENT = 1e-9
+
+
+def _disagree(a: Twist, b: Twist) -> float:
+    at = b.about(a.ref)
+    return max(_norm(_sub(a.d, at.d)), _norm(_sub(a.theta, at.theta)))
 
 
 def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
-              feature_node: str, held_node: str, twists: Mapping[str, Twist], frame_of
-              ) -> Motion:
+              feature_node: str, held_node: str, twists: Mapping[str, Twist], frame_of,
+              holds: Optional[Mapping[str, zr.Holding]] = None) -> Motion:
     """Every node of the body the deviation moves, and its twist per freedom.
 
     ``twists`` is the zone feature's unit twist per freedom (:func:`freedom_twists`);
-    ``frame_of(node_id)`` a node's frame, for a compound joint's projection.
+    ``frame_of(node_id)`` a node's frame, for a compound joint's projection;
+    ``holds`` how each part is held (:func:`holdings`, computed when absent).
+    Parts are resolved holders first: a part moves by its holding members'
+    motion, each projected onto the freedoms it keeps, at the joint's origin.
     """
-    moving, sign = moving_end(graph, root, edge.id, feature_node, held_node)
+    holds = holdings(topology, graph, root) if holds is None else holds
+    moving, sign, fit_holds = fit_moving_end(
+        topology, edge, feature_node, held_node, holds,
+        moving_end(graph, root, edge.id, feature_node, held_node))
     own = set()
     if edge.kind == "structural":
         own = set(topology.dimension_ends(edge))
     moved = dominated(graph, root, moving)
     base = {f: t.scaled(sign) for f, t in twists.items()}
-    motion = Motion(moving=moving, sign=sign, by_node={n: dict(base) for n in moved})
+    motion = Motion(moving=moving, sign=sign, by_node={n: dict(base) for n in moved},
+                    fit_holds=fit_holds)
     parts = _parts_of(topology, graph)
     order = distances(graph.adjacency(), root)
 
@@ -743,62 +879,108 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         return min(order.get(n, math.inf) for n in parts[part])
 
     root_parts = set(topology.node(root).parts)
-    pending = sorted((p for p in parts if p not in own), key=first_reach)
+    body_parts = set(_body_parts(topology, graph, parts))
+    remaining = sorted((p for p in parts if p not in own and (p in body_parts or p in root_parts)),
+                       key=first_reach)
+    pending: List[str] = []
+    while remaining:
+        ready = [p for p in remaining
+                 if not {m[0] for m in (holds[p].members if p in holds else ())} & set(remaining)]
+        # Holders wait on each other only where no shape holds them (two
+        # pilots each way): read those first, so a part a shape holds is
+        # reached after every holder it waits on.
+        unshaped = [p for p in remaining if p in holds and holds[p].shape is None]
+        pick = (ready or unshaped or remaining)[0]
+        remaining.remove(pick)
+        pending.append(pick)
     for part in pending:
         nodes = parts[part]
         current = set(motion.by_node)
         if nodes <= current:
             continue
-        partners = _partners(topology, graph, part)
-        joints = {r: zr.joint_between(topology, part, r) for r in partners}
-        flags = {r: [(role, mid, _member_moved(topology, mid, r, current, edge.id))
-                     for role, mid in j.members] for r, j in joints.items()}
-        if not (nodes & current) and not any(m for f in flags.values() for _, _, m in f):
-            continue
         if part in root_parts:
+            partners = _partners(topology, graph, part)
+            flags = [(role, mid) for r in partners
+                     for role, mid in zr.joint_between(topology, part, r).members
+                     if _member_moved(topology, mid, r, current, edge.id)]
+            if not (nodes & current) and not flags:
+                continue
             motion.gap = "held_by_the_feature"
             motion.detail = (f"the deviation reaches {part}, the body's root part, through "
-                             + "; ".join(f"{role} {mid}" for f in flags.values()
-                                         for role, mid, m in f if m)
+                             + "; ".join(f"{role} {mid}" for role, mid in flags)
                              + ": the bounded feature is how its own part is held, so that "
                                "part moves by the inverse through its other members")
             return motion
+        holding = holds[part]
+        flags = [(partner, role, mid, keeps, _member_moved(topology, mid, partner, current, edge.id))
+                 for partner, role, mid, keeps in holding.members]
+        # Reached by the deviation itself, or through what holds it -- never
+        # through a node it shares with a part it holds, which that part's
+        # own motion wrote.
+        if not (nodes & moved) and not any(f[4] for f in flags):
+            continue
         reach = distances(graph.adjacency(without_nodes=nodes), root)
-        upstream = [r for r in partners if any(n in reach for n in parts.get(r, ()))]
-        moved_joints = [r for r in upstream if any(m for _, _, m in flags[r])]
-        record = {"part": part, "held_by": upstream,
-                  "members": [{"partner": r, "role": role, "member": mid, "moved": m}
-                              for r in upstream for role, mid, m in flags[r]]}
+        record: Dict[str, Any] = {
+            "part": part, "held_by": sorted({f[0] for f in flags}),
+            "shape": holding.shape.id if holding.shape else None,
+            "members": [{"partner": r, "role": role, "member": mid, "moved": m}
+                        for r, role, mid, _, m in flags]}
         motion.held.append(record)
-        words = "; ".join(f"{role} {mid} ({'moved' if m else 'still'})"
-                          for r in upstream for role, mid, m in flags[r])
-        if len(upstream) != 1 or len(moved_joints) != 1:
-            motion.gap = "unresolved_loop"
-            motion.detail = (f"{part} is held by {upstream or 'nothing upstream'}, and the "
-                             f"deviation reaches it through {moved_joints or 'its own nodes'}: "
-                             + words)
+        words = "; ".join(f"{role} {mid} on {r} ({'moved' if m else 'still'})"
+                          for r, role, mid, _, m in flags)
+        moved_flags = [f for f in flags if f[4]]
+        sources = {f[2]: _member_twist_of(topology, motion, f[0], f[2]) for f in moved_flags}
+        if holding.shape is None:
+            motion.gap = "second_pilot" if holding.flag == "second_pilot" else "unresolved_loop"
+            motion.detail = (f"{part} is held by {record['held_by'] or 'nothing upstream'}"
+                             + (" at two places (two pilots): a shaft held at more than one "
+                                "place is not reduced as the first"
+                                if holding.flag == "second_pilot"
+                                else ", in no shape the rules know")
+                             + f", and the deviation reaches it: {words}")
             return motion
-        partner = upstream[0]
-        joint, f = joints[partner], flags[partner]
-        source = _member_twist(topology, motion, f, partner, edge)
-        if all(m for _, _, m in f):
-            twist_of = dict(source)   # every attachment moved with it: the part moves as one
+        if not moved_flags:
+            motion.gap = "unresolved_loop"
+            motion.detail = (f"the deviation moves {sorted(nodes & moved)} of {part}, which is "
+                             f"held ({holding.shape.id}) by members it does not move: {words}")
+            return motion
+        if None in sources.values():
+            raise ValueError(f"a moved member of {part}'s holding carries no twist")
+        if len(moved_flags) == len(flags) and len({id(t) for t in sources.values()}) == 1:
+            twist_of = dict(next(iter(sources.values())))   # every holder moved as one with it
+        elif set(fd.FREEDOM_LABELS) <= {k for f in moved_flags for k in f[3]}:
+            twist_of = dict(next(iter(sources.values())))   # a press fit: held in everything
         else:
-            if not joint.recognised:
-                motion.gap = "unresolved_loop"
-                motion.detail = (f"{part} meets {partner} at {words}: not a joint the "
-                                 f"reduction knows, and only some of its members moved")
-                return motion
+            joint = zr.Joint((part, part), tuple((role, mid) for _, role, mid, _, _ in flags),
+                             {})
             frame = joint_frame(topology, joint, frame_of)
             if frame is None:
                 motion.gap = "no_joint_frame"
-                motion.detail = (f"the joint between {part} and {partner} has no framed "
-                                 f"member to project the motion in")
+                motion.detail = (f"{part}'s holding ({holding.shape.id}) has no framed member "
+                                 f"to project the motion in: {words}")
                 return motion
-            keeps = sorted({k for role, mid, m in f if m for k in joint.keeps[role]},
-                           key=fd.FREEDOM_LABELS.index)
+            twist_of = {}
+            for freedom in base:
+                held = [(f, (sources[f[2]][freedom] if f[4] else Twist(frame.origin, (0.0, 0.0, 0.0),
+                                                                        (0.0, 0.0, 0.0)))
+                         .held_by(frame, f[3])) for f in flags]
+                for (fa, ta), (fb, tb) in ((x, y) for i, x in enumerate(held) for y in held[i + 1:]):
+                    shared = set(fa[3]) & set(fb[3])
+                    if shared and _disagree(ta.held_by(frame, shared),
+                                            tb.held_by(frame, shared)) > AGREEMENT:
+                        motion.gap = "faces_disagree"
+                        motion.detail = (f"{part} is held ({holding.shape.id}) by {fa[1]} "
+                                         f"{fa[2]} on {fa[0]} and {fb[1]} {fb[2]} on {fb[0]} in "
+                                         f"{sorted(shared)}, and the deviation moves one and not "
+                                         f"the other: {words}")
+                        return motion
+                kept: Dict[str, Twist] = {}
+                for f, t in held:
+                    key = tuple(sorted(f[3]))
+                    kept.setdefault(key, t)
+                twist_of[freedom] = _sum_twists(list(kept.values()), frame.origin)
+            keeps = sorted({k for f in moved_flags for k in f[3]}, key=fd.FREEDOM_LABELS.index)
             record.update(keeps=keeps, origin=list(frame.origin), direction=list(frame.direction))
-            twist_of = {fr: t.held_by(frame, keeps) for fr, t in source.items()}
         beyond = {n for n in graph.nodes if n not in reach}
         for n in beyond | nodes:
             motion.by_node[n] = dict(twist_of)
@@ -840,6 +1022,7 @@ class Lever:
     at: Vector             # the joint's point, or its axis, in the as-modelled frame
     arm: Vector            # from the twist's reference point to the joint point
     reference: Vector
+    per_freedom: Mapping[str, Vector] = field(default_factory=dict)   # motion per unit freedom
 
 
 def gradient(sweep: SweepGeometry, measure: str, point: int, topology: Topology, body: str,
@@ -856,15 +1039,15 @@ def gradient(sweep: SweepGeometry, measure: str, point: int, topology: Topology,
         if param.kind == "point":
             p = sweep.model_point(param)
             ref = next(iter(twists.values())).ref
-            levers.append(Lever(param.name, node, "point", p, _sub(p, ref), ref))
-            for f in freedoms:
-                sums[f].append(_dot(g, twists[f].at(p)))
+            per = {f: twists[f].at(p) for f in freedoms}
+            levers.append(Lever(param.name, node, "point", p, _sub(p, ref), ref, per))
         else:
             a = sweep.model_direction(param)
             ref = next(iter(twists.values())).ref
-            levers.append(Lever(param.name, node, "direction", a, (0.0, 0.0, 0.0), ref))
-            for f in freedoms:
-                sums[f].append(_dot(g, twists[f].turn(a)))
+            per = {f: twists[f].turn(a) for f in freedoms}
+            levers.append(Lever(param.name, node, "direction", a, (0.0, 0.0, 0.0), ref, per))
+        for f in freedoms:
+            sums[f].append(_dot(g, per[f]))
     return {f: math.fsum(v) for f, v in sums.items()}, levers
 
 
@@ -906,6 +1089,20 @@ class StopResult:
     translation_part: float
     tilt_part: float
     levers: List[Lever] = field(default_factory=list)
+    travel: float = 0.0       # mm: how far the worst deviation moves the joint the furthest
+    tilt: float = 0.0         # rad: the worst deviation's tilt, its magnitude
+
+    def joint_moves(self) -> List[Tuple[Lever, Vector]]:
+        """Each lever and how far the worst deviation moves it (a point's
+        displacement in mm, a direction's change), in the as-modelled frame."""
+        out = []
+        for lever in self.levers:
+            move: Vector = (0.0, 0.0, 0.0)
+            for f, v in self.worst_deviation.items():
+                if f in lever.per_freedom:
+                    move = _add(move, _scale(v, lever.per_freedom[f]))
+            out.append((lever, move))
+        return out
 
     def as_dict(self) -> Dict[str, Any]:
         def split(names):
@@ -918,9 +1115,11 @@ class StopResult:
             "worst_case": self.worst_case, "rss_half_range": self.rss_half_range,
             "worst_deviation": dict(self.worst_deviation),
             "translation_part": self.translation_part, "tilt_part": self.tilt_part,
+            "travel": self.travel, "tilt_magnitude": self.tilt,
             "levers": [{"parameter": l.parameter, "node": l.node, "kind": l.kind,
-                        "at": list(l.at), "arm": list(l.arm), "from": list(l.reference)}
-                       for l in self.levers],
+                        "at": list(l.at), "arm": list(l.arm), "from": list(l.reference),
+                        "moves": list(move)}
+                       for l, move in self.joint_moves()],
         }
 
 
@@ -968,7 +1167,8 @@ class EdgeResult:
             out["frame"] = {"origin": list(z.frame.origin), "direction": list(z.frame.direction),
                             "first": list(z.frame.first), "second": list(z.frame.second)}
         if self.status == "derived":
-            out.update(moving_end=self.moving, sign=self.sign, moves=list(self.moves),
+            out.update(qualifier=qualifier(self), moving_end=self.moving, sign=self.sign,
+                       moves=list(self.moves),
                        stops={k: v.as_dict() for k, v in self.stops.items()})
         else:
             out.update(reason=self.reason, detail=self.detail)
@@ -992,20 +1192,42 @@ def _stop_result(zone: fd.Zone, g: Dict[str, float], index: int, value: float,
     trans = math.fsum(g.get(f, 0.0) * v for f, v in x.items() if f in fd.TRANSLATION_FREEDOMS)
     tilt = math.fsum(g.get(f, 0.0) * v for f, v in x.items() if f in fd.ROTATION_FREEDOMS)
     zg = {f: g.get(f, 0.0) for f in zone.freedoms}
-    return StopResult(index=index, measure_value=value, gradient=dict(g),
-                      worst_case=zone.worst_case(zg), rss_half_range=zone.rss_half_range(zg),
-                      worst_deviation=x, translation_part=trans, tilt_part=tilt, levers=levers)
+    out = StopResult(index=index, measure_value=value, gradient=dict(g),
+                     worst_case=zone.worst_case(zg), rss_half_range=zone.rss_half_range(zg),
+                     worst_deviation=x, translation_part=trans, tilt_part=tilt, levers=levers,
+                     tilt=math.sqrt(math.fsum(v * v for f, v in x.items()
+                                              if f in fd.ROTATION_FREEDOMS)))
+    out.travel = max([0.0] + [_norm(move) for lever, move in out.joint_moves()
+                              if lever.kind != "direction"])
+    return out
 
 
 def _first_order_notes(results: Iterable[StopResult]) -> Tuple[str, ...]:
-    worst = 0.0
-    for r in results:
-        worst = max([worst] + [abs(v) for f, v in r.worst_deviation.items()
-                               if f in fd.ROTATION_FREEDOMS])
-    if worst > FIRST_ORDER_TILT:
-        return (f"the zone's worst tilt is {worst:.3g} rad, past first order "
-                f"({FIRST_ORDER_TILT} rad): the carry matrices claim nothing there",)
+    """The joint's travel under the zone's worst deviation, and its tilt's
+    magnitude (never its largest component); past :data:`FIRST_ORDER_TRAVEL`
+    the row says the linear number is not good."""
+    results = list(results)
+    travel = max([0.0] + [r.travel for r in results])
+    tilt = max([0.0] + [r.tilt for r in results])
+    if travel > FIRST_ORDER_TRAVEL:
+        return (f"the zone's worst deviation moves a joint {travel:.3g} mm (its tilt "
+                f"{tilt:.3g} rad), past first order ({FIRST_ORDER_TRAVEL} mm of joint "
+                f"travel): the linear number is not good there",)
     return ()
+
+
+def qualifier(result: "EdgeResult") -> Optional[str]:
+    """The one :data:`DERIVED_QUALIFIERS` word a derived row carries; ``None``
+    for a gap."""
+    if result.status != "derived":
+        return None
+    if result.zone.zone is not None and result.zone.zone.kind == "none":
+        return "held"
+    if not result.moves:
+        return "locates_no_joint"
+    if any(s.travel > FIRST_ORDER_TRAVEL for s in result.stops.values()):
+        return "past_first_order"
+    return "first_order"
 
 
 @dataclass
@@ -1160,7 +1382,10 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
     if not moves:
         notes += ("the feature locates no joint on its body: it moves nothing the sweep "
                   "differentiates by",)
-    if motion.sign < 0:
+    if motion.sign < 0 and motion.fit_holds:
+        notes += (f"the fit holds {motion.fit_holds}, so its end {motion.moving} moves by "
+                  f"the inverse",)
+    elif motion.sign < 0:
         notes += (f"the root ({ctx.roots[body]}) is on the bounded feature's side: "
                   f"{motion.moving} moves by the inverse",)
     return EdgeResult(topology_id=own_id, edge=edge.id, zone=z, status="derived",
@@ -1220,7 +1445,8 @@ def _link(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone, body: st
                               moved_b, list(twists))
             ref = next(iter(moved_b.values())).ref
             levers = [Lever(f"{joint}.length", b_node, "length", centre_b,
-                            _sub(centre_b, ref), ref)]
+                            _sub(centre_b, ref), ref,
+                            {f: moved_b[f].at(centre_b) for f in twists})]
         stops[stop] = _stop_result(z.zone, g, index, ctx.sweep.measure_values[ctx.measure][index],
                                    levers)
     notes = ("a link is its length: only the motion of its B centre along the line "
@@ -1249,8 +1475,10 @@ def _ball(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone,
     stops = {}
     for stop, index in ctx.stops.items():
         g = ball_gradient(ctx.sweep, ctx.measure, index, joint, line, centre == b_node)
+        offset = Lever(f"{joint}.length", centre, "length", _v(z.frame.origin), (0.0, 0.0, 0.0),
+                       _v(z.frame.origin), {f: z.frame.axis(f) for f in z.zone.freedoms})
         stops[stop] = _stop_result(z.zone, g, index, ctx.sweep.measure_values[ctx.measure][index],
-                                   [])
+                                   [offset])
     return EdgeResult(topology_id=z.topology_id, edge=edge.id, zone=z, status="derived",
                       body=link_bodies[0], frame_source=source, moves=(f"{joint}.length",),
                       stops=stops, notes=("a ball's play enters as its centre's offset along "

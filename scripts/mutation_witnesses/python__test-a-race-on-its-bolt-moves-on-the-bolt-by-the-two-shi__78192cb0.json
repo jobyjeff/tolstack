@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_race_on_its_bolt_moves_on_the_bolt_by_the_two_shifts_its_clamp_leaves",
+  "mutations": [
+    {
+      "contract": "A fit's moving end is the one whose part the fit holds: a race on its bolt moves on the bolt, never the bolt in the race.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md",
+      "note": "Drops the holding test so the distance rule picks the end, which moves the bolt and stops at its two pilots.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    if len(held_part) == 1 and _held_through(holds.get(held_part[0]), edge.id):",
+      "replace": "    if False and len(held_part) == 1 and _held_through(holds.get(held_part[0]), edge.id):"
+    }
+  ]
+}
