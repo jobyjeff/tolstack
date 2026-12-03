@@ -732,23 +732,6 @@ def joint_frame(topology: Topology, joint: zr.Joint, frame_of) -> Optional[fd.Fr
     return fd.Frame(origin, seat.direction, seat.first, seat.second)
 
 
-def _member_twist(topology: Topology, motion: Motion, flags, partner: str,
-                  edge: Edge) -> Dict[str, Twist]:
-    """The twist a moved member carries: its node's, or its moved end's."""
-    for role, member_id, moved in flags:
-        if not moved:
-            continue
-        try:
-            ends = [topology.node(member_id).id]
-        except KeyError:
-            fit = topology.edge(member_id)
-            ends = [fit.from_node, fit.to_node]
-        for end in ends:
-            if end in motion.by_node:
-                return motion.by_node[end]
-    raise ValueError(f"no moved member of the joint with {partner} carries a twist")
-
-
 def upstream_partners(topology: Topology, graph: BodyGraph, root: str,
                       parts: Mapping[str, Set[str]], part: str) -> List[str]:
     """The partners of ``part`` the root reaches without passing through it --
