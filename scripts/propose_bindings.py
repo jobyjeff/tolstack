@@ -11,10 +11,13 @@ DAG node in the 3D scene sat on a fallback anchor because of it. Jeff: agents
 propose, he ratifies. This script is the proposing half; the annotator is the
 ratifying half (``docs/ANNOTATION_SURFACE.md``, "Proposals").
 
-**It writes ``verdict: "proposed"`` and nothing else.** The fold never lets a
-proposal stand (``tolerance_stack.feature_identity``): the fitter, the scene's
-anchors and a row's state all read ``bindings``, which a proposal never enters.
-A human's Accept writes the ``bound`` event. An ``agent:`` actor cannot write
+**It writes ``verdict: "proposed"`` and nothing else.** Since 2026-12-02 a
+``high`` one stands on a feature no human has written on -- the fold puts it
+in that feature's ``bindings``, marked unchecked
+(``tolerance_stack.feature_identity.standing_proposal``) -- and a ``medium``
+or ``low`` one stands nowhere. On a feature a human bound, a proposal is a
+suggested correction: shown, listed for him, and never used until he ticks
+it. A human's Accept writes the ``bound`` event. An ``agent:`` actor cannot write
 ``bound`` or ``rejected`` at all -- the schema refuses it, so this is not a
 convention this script happens to follow.
 
@@ -44,8 +47,10 @@ What it refuses, before anything is written
   a set are not one feature (below);
 * **rejected before** -- a human turned one of these faces down for this
   feature;
-* **already there** -- the feature is already bound, or every face of the
-  proposal is already in one open proposal for it.
+* **already there** -- the feature is already bound to exactly these faces,
+  or every face of the proposal is already in one open proposal for it. A
+  different set on a feature a human bound is a suggested correction
+  (2026-12-02), not a refusal.
 
 A proposal names the whole feature (2026-12-02)
 -----------------------------------------------
@@ -270,8 +275,8 @@ def check(proposal: Proposal, ctx: Context, planned: Sequence[fi.FeatureIdentity
                             for f in e.faces}
     if rejected:
         raise Refused("rejected_before", f"face {sorted(rejected)[0][1]} was rejected for {named!r}")
-    if record and record.state == "bound":
-        raise Refused("already_there", f"{named!r} is already bound")
+    if record and record.state == "bound" and {f.as_key() for f in record.faces} == face_keys:
+        raise Refused("already_there", f"{named!r} is already bound to {named_faces}")
     open_proposals = (list(record.proposals) if record else []) + [
         p for p in planned if p.feature_key == key]
     if any(face_keys <= {f.as_key() for f in p.faces} for p in open_proposals):
@@ -388,7 +393,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         ids = ", ".join(str(f.face_id) for f in event.faces)
         print(f"{verb} {filename}: {event.feature_key.part}@{event.feature_key.node} "
               f"face{'s' if len(event.faces) > 1 else ''} {ids} ({event.surface_class}, {event.confidence})")
-    print(f"{len(written)} proposal(s); nothing is bound until a human accepts one in the annotator")
+    print(f"{len(written)} proposal(s); a high one stands where no human has bound or answered, "
+          "the rest wait for a human in the annotator")
     return 0
 
 

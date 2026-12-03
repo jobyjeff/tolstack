@@ -100,6 +100,12 @@
       "bound", "disagreement", "owner_not_in_set", "proposed", "unbound"
     ],
 
+    // tolerance_stack/feature_identity.py: STANDING_CONFIDENCES
+    STANDING_CONFIDENCES: ["high"],
+
+    // tolerance_stack/feature_identity.py: ACTOR_KINDS
+    ACTOR_KINDS: ["annotate-app", "agent"],
+
     // tolerance_stack/feature_identity.py: FACE_VERDICTS
     FACE_VERDICTS: ["bound", "proposed"],
 

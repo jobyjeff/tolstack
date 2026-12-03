@@ -322,6 +322,8 @@ body.tv-resizing .flyout__frame { pointer-events: none; }
   border: 1.5px solid var(--muted); }
 .navtree__mark[data-status="bound"] { background: var(--mark-bound); border-color: var(--mark-bound); }
 .navtree__mark[data-status="suggested"] { border-color: var(--mark-proposed); }
+.navtree__mark[data-check="unchecked"] { background: transparent; border-width: 2px; }
+.navtree__check, .navform__check { flex: none; color: var(--muted); font-size: var(--t-micro); white-space: nowrap; }
 .navtree__count { flex: none; margin-left: auto; color: var(--muted); font-size: var(--t-micro); white-space: nowrap; }
 /* Show/hide in 3D: a quiet native box at the row's right edge, in one column. */
 .navtree__vis { flex: none; margin: 0 0 0 4px; width: 12px; height: 12px; accent-color: var(--muted); }

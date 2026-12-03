@@ -35,6 +35,14 @@
     none: "none",
   });
 
+  // Who stands behind a bound feature (Jeff, 2026-12-02): an agent's high
+  // proposal nobody has checked (the fold's `standing`), or a human's word.
+  // The words the tree and the form print are these two values.
+  VA.BINDING_CHECKS = Object.freeze({
+    unchecked: "unchecked",
+    checked: "checked",
+  });
+
   // The joints whose two ends are one surface seen from two parts: a ball in
   // its seat shares its centre and its sphere with the seat (topology.py's
   // INTERFACE_KINDS, generated; the fast tier pairs the word against it).
@@ -283,6 +291,13 @@
       },
       // One status word per feature (VA.FEATURE_STATUSES).
       status: function (featureId) { return status[featureId] || VA.FEATURE_STATUSES.none; },
+      // Who stands behind a bound feature (VA.BINDING_CHECKS), or null for a
+      // feature nothing is bound to.
+      checkOf: function (featureId) {
+        if (status[featureId] !== VA.FEATURE_STATUSES.bound) return null;
+        var record = recordOf(features[featureId]);
+        return record && record.standing ? VA.BINDING_CHECKS.unchecked : VA.BINDING_CHECKS.checked;
+      },
       // How many of `featureIds` are bound: what a part's and a joint's row
       // counts ("n of m").
       boundCount: function (featureIds) {

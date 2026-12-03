@@ -3557,10 +3557,26 @@ async function cmdUnbind(edgeId, direction, topologyId) {
   const standing = AA.distinctEvents((record && record.bindings) || []);
   if (!standing.length) throw new Error("nothing is bound at " + (t.names[direction] || direction));
   if (state.armed) disarmPick("cancel");
-  const seq = await nextEventSeq();
-  const event = AA.buildLetGoEvent(key, standing, { eventId: "annotate-" + Date.now() + "-" + slugify(t.edge.id) +
-    "-unbind", seq, createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer) });
   const toast = AA.BODY_VERB_WORDS.unbound.replace("{end}", t.names[direction] || direction);
+  const id = "annotate-" + Date.now() + "-" + slugify(t.edge.id) + "-unbind";
+  // An agent's surface nobody checked is let go by turning it down: there is
+  // no binding of a human's to take back (AA.humanBindings).
+  if (!AA.humanBindings(standing).length) {
+    const unchecked = AA.uncheckedBindings(standing);
+    let seq = await nextEventSeq(unchecked.length);
+    const events = unchecked.map((p, i) => AA.buildRejectEvent(p, { eventId: id + "-rejected-" + (i + 1),
+      seq: seq++, createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer) }));
+    for (const event of events) {
+      await writeIdentityEvent(AA.eventFilename(event.seq, slugify(t.edge.id) + "_rejected"), event, toast);
+    }
+    showToast(toast);
+    renderSweepRail();
+    postEmbedTree(false);
+    return { retracted: [], rejected: unchecked.map((p) => p.event_id), events: events.map((e) => e.event_id) };
+  }
+  const seq = await nextEventSeq();
+  const event = AA.buildLetGoEvent(key, standing, { eventId: id, seq, createdAt: nowIso(),
+    recordedBy: AA.humanActor(AA.CONFIG.reviewer) });
   await writeIdentityEvent(AA.eventFilename(event.seq, slugify(t.edge.id) + "_unbound"), event, toast);
   showToast(toast);
   renderSweepRail();

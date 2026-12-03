@@ -1,0 +1,31 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a feature standing on an agent's high proposal nobody checked is bound and says unchecked -- its row's word, a ring for its mark, the form's head -- a human's binding says checked, and the Unchecked filter lists the unchecked ones alone",
+  "mutations": [
+    {
+      "contract": "A feature bound on an agent's choice nobody checked says unchecked.",
+      "note": "Declared with the guard by handoff a_high_confidence_proposal_stands_until_jeff_says_otherwise (2026-12-02). Every bound feature reads checked, so the row's word, the ring and the filter all go.",
+      "file": "apps/viewer/model.js",
+      "find": "        return record && record.standing ? VA.BINDING_CHECKS.unchecked : VA.BINDING_CHECKS.checked;",
+      "replace": "        return VA.BINDING_CHECKS.checked;",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_high_confidence_proposal_stands_until_jeff_says_otherwise.md"
+    },
+    {
+      "contract": "The browser fold lets a high proposal stand where no human has written.",
+      "note": "Declared with the guard by handoff a_high_confidence_proposal_stands_until_jeff_says_otherwise (2026-12-02). The browser fold never stands a proposal, the 2026-10-28 rule: the feature reads suggested, not bound.",
+      "file": "apps/viewer/identity_fold.js",
+      "find": "    return VA.STANDING_CONFIDENCES.indexOf(newest.confidence) !== -1 ? open : null;",
+      "replace": "    return null;",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_high_confidence_proposal_stands_until_jeff_says_otherwise.md"
+    },
+    {
+      "contract": "The Unchecked filter is offered only while something is unchecked.",
+      "note": "Declared with the guard by handoff a_high_confidence_proposal_stands_until_jeff_says_otherwise (2026-12-02). Always offered, so a model with nothing unchecked wears an Unchecked chip counting 0.",
+      "file": "apps/viewer/views/nav.js",
+      "find": "    if (m || state.navFilter === VA.NAV_FILTERS[2]) {",
+      "replace": "    if (true) {",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_high_confidence_proposal_stands_until_jeff_says_otherwise.md"
+    }
+  ]
+}

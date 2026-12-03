@@ -245,9 +245,11 @@ def test_two_standing_feature_bindings_with_different_sets_disagree():
 def test_an_open_edge_end_proposal_stays_open_on_its_feature_and_a_feature_accept_answers_it():
     events = [old("p", 1, V2, "hub_boss_in_tan_link_mount_pilot", "from", 1, verdict="proposed")]
     _, hub = _hub(events)
-    assert hub.state == "proposed" and [e.event_id for e in hub.proposals] == ["p"]
+    # a high one stands until a human answers it (2026-12-02), still open
+    assert (hub.state, hub.standing, [e.event_id for e in hub.proposals]) == ("bound", "p", ["p"])
     projection, hub = _hub(events + [new("ok", 2, HUB_AXIS, "bound", (1, 2), ratifies="p")])
     assert hub.state == "bound" and hub.proposals == [] and hub.accepted_proposals == ["p"]
+    assert hub.standing is None and [e.event_id for e in hub.bindings] == ["ok"]
     assert projection.for_stack_key(events[0].stack_key).accepted_proposals[0].event_id == "p"
 
 

@@ -13,6 +13,8 @@ resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 5
 
 # The mount-end bushing stack leaves three questions
 
+> **2026-12-02 (`a_high_confidence_proposal_stands_until_jeff_says_otherwise`).** The mount bore: Jeff re-bound it at 2026-12-03T02:03Z (events 0178/0179) to four r 2.415 faces (1569–1572), after the review asked for r 6.145. Proposal 0180 (faces 768, 769, r 6.145, same axis, medium) is now a suggested correction of 0179, first on `docs/sessions/lessons/BIND_20261202_suggested_corrections.md`. It is not used until he ticks it.
+
 > **Burndown #7, 2026-12-02 (strategy).** Decided. Q1: option A, with Jeff's 2026-12-02 ruling that NAS1153E14D is the screw; the screw, the 214936-002 countersunk bushing in the other cheek and the race's second face are authored by `the_december_2_rulings_are_entered`. Q2: option A, the mount is not split. Q3: Jeff re-bound 0112 on 2026-12-02 (events 0176, 0177). For 0106 the session takes option B, not the reviewer's A: the callout the edge cites (215198-A, Ø 12.290 with ⌖ Ø0.2 A B) is on the housing bore in both models, so the key should name that bore in both, and Jeff's 0106 is the one thing off; re-picking it is his tick, first on the morning list (`a_high_confidence_proposal_stands_until_jeff_says_otherwise` proposes the r 6.145 faces). Option A would leave the mount's three structural edges on a node bound to the bushing's bore while the callout they cite is on the housing bore, and the feature solver now reads that node's length.
 
 Handoff `the_mount_carries_its_sealed_bushing_pressed_into_its_bore` put the
