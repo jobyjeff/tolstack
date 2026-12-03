@@ -167,7 +167,9 @@ seat is bound.
 - **The ruling's citation.** A ruled value is `kind: "assumed"`,
   `confidence: "ruled"`. `document` is the forge note. `callout` is null,
   because it means the text as it reads on a sheet. Jeff's words lead the
-  `note`, and `no_drawing_governs` says what the sheet lacks. The first try put
+  `note`. `no_drawing_governs` is off: all eighteen sit on standard parts,
+  which have no `drawing`, and `tests/test_general_note_band.py` holds that
+  field to drawn parts. The first try put
   his words in `callout`. Then `tests/test_zone_rules.py`'s real-callout pin
   needed three entries the reader cannot read, so I moved them. `assumed`
   rather than a new kind: his own words are "we should assume". The topology's
@@ -177,10 +179,10 @@ seat is bound.
   `CONFIDENCES`, ranked in `CONFIDENCE_ORDER`, generated into
   `vocab.gen.js`, and given an SOP row and section ("A ruling", Step 5c). The
   topology gap list no longer calls a ruled zero "no tolerance recorded".
-- **One line under `apps/`, which was fenced.** `VA.CONFIDENCE_LABEL` gains
-  `ruled: "ruled"`. The table is keyed by the generated vocabulary and throws
-  on load without it, so the handoff's "add it as the generated vocabulary"
-  required it. There is no CSS for `.conf--ruled`, so the chip takes the plain
+- **Two lines under `apps/`, which was fenced.** `VA.CONFIDENCE_LABEL` gains
+  `ruled: "ruled"` and `VA.CONFIDENCE_WORDS` gains its legend words. Both
+  tables are keyed by the generated vocabulary and throw on load without the
+  word, so the handoff's "add it as the generated vocabulary" required them. There is no CSS for `.conf--ruled`, so the chip takes the plain
   chip style.
 - **Ruling 6 on the whole class.** The handoff named seven rows. Jeff's words
   ("without numbers we should assume zero eccentricity") are about every race,
