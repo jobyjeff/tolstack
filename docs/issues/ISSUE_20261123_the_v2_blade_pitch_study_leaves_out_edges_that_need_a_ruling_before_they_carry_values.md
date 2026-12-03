@@ -86,3 +86,16 @@ any of them, so no term moved (the study file is outside that handoff's scope):
   214723-002's ⌖ Ø0.03 A B, ±0.015. Making it a term on the same coefficient
   would add 0.015 × the mount-height sensitivity at each stop. That is a
   change to the term set, so it needs a ruling.
+
+> **Addendum 2026-12-02 (`a_shaft_held_at_two_places_takes_its_axis_from_both`), row 2.**
+> The two-support question now has a rule: a bolt held at two places takes its
+> axis from the line through its two supports, and the feature layer carries
+> it (`docs/DAG_TOPOLOGY.md`, "A shaft held at two places takes its axis from
+> both"). No sweep column is needed: the race on the bolt moves by the line,
+> read midway between its two faces. Row 2's edges -- the straight bushing's
+> fit, its bolt fit and `pitch_plate_*_bushing_bores_position` (⌖ Ø0.03 to G)
+> -- are each one support's own row and could join the study once the far lug
+> walls are bound (`pitch_plate_link_straight_bushing_bore`,
+> `pitch_plate_tan_link_straight_bushing_bore`); until then the support has no
+> frame and the rows stop as `unframed_support`.
+
