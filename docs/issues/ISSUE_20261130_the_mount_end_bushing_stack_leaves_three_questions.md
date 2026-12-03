@@ -136,3 +136,20 @@ the form lists the binding as "round · r 2.4150 mm" and suggests "round · r
 not on `BIND_20261202_end_stop_surfaces.md`'s list of bindings that look
 wrong, which names only 0115 and 0112. This binding drives the study's largest
 derived row tonight (1.4958 / 2.3439 deg, all of it tilt over the 0.30 mm).
+
+## 2026-12-02 — what landed (handoff `the_december_2_rulings_are_entered`)
+
+- **Question 1, option A, landed.** The NAS1153E14D screw is a part
+  (`screw_nas1153e14d`, spec event 0015) with its shank in three bores: the
+  sealed bushing (`tan_link_mount_screw_in_sealed_bushing`), the race
+  (`tan_link_lower_inner_race_on_mount`, re-pointed from the bore-to-bore
+  stand-in) and the 214936-002 (`tan_link_mount_screw_in_countersunk_bushing`).
+  The 214936-002 is a part in the mount's other cheek bore (215198-A Ø 9.000
+  +0.015/0.000 ⌖ Ø0.03 C), and the race's other face sits against it
+  (`tan_link_lower_inner_race_countersunk_seat`, MS14101-3's W between the two
+  faces). The nut, the cotter pin and the grip length are not authored.
+- **Still open:** the 214936-002's two diameters (no drawing in either inbox:
+  `ISSUE_20261202_the_214936_002_countersunk_bushings_drawing_is_in_neither_inbox.md`);
+  the screw has no mesh (`ISSUE_20261202_three_fasteners_jeff_named_have_no_mesh_because_no_extraction_run_asked_for_them.md`).
+- Question 2: unchanged (option A, the mount is not split). Question 3: 0106 is
+  still Jeff's to re-pick; `tan_link_mount_bore` is as it was.

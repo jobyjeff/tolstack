@@ -1412,9 +1412,9 @@ counts components rather than assuming one either way.
 Handoff `model_v2_is_the_end_stop_linkage_in_five_bodies_and_the_nav_switches_models`
 (2026-11-08): the first rung of the reset in
 `dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md`.
-The graph: 35 parts, 89 interfaces, 121 edges, 43 branch points, 33 grounded
-loops, 33 gap edges. No edge carries a dimension, and each says what would
-close it. Its one study is the blade-pitch kinematic study on borrowed bands
+The graph: 38 parts, 101 interfaces, 135 edges, 46 branch points, 35 grounded
+loops, 37 gap edges. No edge carried a dimension at founding, and each said what
+would close it. Its one study is the blade-pitch kinematic study on borrowed bands
 (2026-11-22, "A kinematic study on a model that reuses another's ids", below);
 for it the plate gained `pitch_plate_link_flanged_bushing_height`, datum A to
 the pitch link lug's bore, standing where v1's `pitch_plate_attach_height` does.

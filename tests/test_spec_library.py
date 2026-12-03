@@ -51,6 +51,9 @@ ALL_EVENT_FILES = [
     "0010_trelleborg_aerospace_2011_agent_manual_v0_gr04wb328at11.json",
     "0011_sae_as4716_rev_c_agent_manual_v0.json",
     "0012_rbc_aerospace_plain_bearings_2008_agent_manual_v0_play_and_torque.json",
+    "0013_nas8702_nas8716_rev2_agent_manual_v0.json",
+    "0014_nas6303_nas6320_rev4_agent_manual_v0.json",
+    "0015_nas1151_nas1158_2012_agent_manual_v0_nas1153e14d.json",
 ]
 
 
@@ -83,6 +86,9 @@ def test_the_library_rebuilds_from_the_event_log(library):
         "20261201-trelleborg-aerospace-2011-agentmanual-v0-gr04wb328at11",
         "20261201-sae-as4716-revc-agentmanual-v0",
         "20261201-rbc-aerospace-plain-bearings-2008-agentmanual-v0-play-and-torque",
+        "20261202-nas8702-nas8716-rev2-agentmanual-v0",
+        "20261202-nas6303-nas6320-rev4-agentmanual-v0",
+        "20261202-nas1151-nas1158-2012-agentmanual-v0-nas1153e14d",
     ]
     assert set(library.subjects) == {
         "NAS6403 thru NAS6420",
@@ -107,6 +113,11 @@ def test_the_library_rebuilds_from_the_event_log(library):
         "MS14103",
         "MS14103-3",
         "GR04WB328AT11",
+        "NAS8702 thru NAS8716",
+        "NAS8703DU8",
+        "NAS6303 thru NAS6320",
+        "NAS6304U10D",
+        "NAS1153E14D",
         "AS4716-328",
     }
 
@@ -1124,3 +1135,45 @@ def test_the_rbc_bearings_print_a_breakaway_torque_and_no_radial_play(library):
         assert "0.0002 in. tight to 0.0008 in. loose" in fit.text and fit.at.pdf_page == 17
     assert [s["value"]["nominal"] for s in library.value("MS14101-3", "width_H").superseded] == [7.14]
     assert library.value("MS14101-3", "bore_B").value.max == 4.826
+
+
+# ---------------------------------------------------------------------------
+# the_december_2_rulings_are_entered (2026-12-02)
+# ---------------------------------------------------------------------------
+
+
+def test_the_nas1151_restatement_carries_event_0004_unchanged_but_for_nas1153e14d(library):
+    """Event 0015 is a `full` event for the same reason 0007 is: the fold
+    cannot add a subject by correction. Every entry of 0004 is carried
+    unchanged, and the one subject it adds is the end-stop model's screw."""
+    old = json.loads((EVENTS_DIR / "0004_nas1151_nas1158_2012_agent_manual_v0.json")
+                     .read_text(encoding="utf-8"))
+    new = json.loads((EVENTS_DIR / "0015_nas1151_nas1158_2012_agent_manual_v0_nas1153e14d.json")
+                     .read_text(encoding="utf-8"))
+    by_subject = {e["subject"]: e for e in new["entries"]}
+    for entry in old["entries"]:
+        assert by_subject[entry["subject"]] == entry, entry["subject"]
+    assert set(by_subject) - {e["subject"] for e in old["entries"]} == {"NAS1153E14D"}
+
+
+@pytest.mark.parametrize("subject, field, limits, column", [
+    ("NAS8703DU8", "shank_dia", (0.1895, 0.1890), "ØD UNPLATED"),
+    ("NAS6304U10D", "shank_dia", (0.2495, 0.2490), "D Dia / Un-plated"),
+    ("NAS1153E14D", "shank_diameter", (0.1895, 0.1885), "ØD /2/ /9/"),
+])
+def test_the_three_fasteners_jeff_named_on_2026_12_02_carry_their_shank(library, subject, field,
+                                                                          limits, column):
+    shank = library.value(subject, field).value
+    assert (shank.max, shank.min) == limits and shank.at.column == column
+    assert shank.units == "in" and shank.confidence == "traced"
+
+
+def test_nas8703du8s_grip_and_length_are_dash_8_and_length_is_grip_plus_t(library):
+    grip = library.value("NAS8703DU8", "grip").value
+    length = library.value("NAS8703DU8", "length").value
+    t_ref = library.value("NAS8703DU8", "T_ref").value
+    assert (grip.nominal, grip.plus_minus) == (0.5, 0.010)
+    assert (length.nominal, length.plus_minus) == (0.823, 0.015)
+    assert round(length.nominal - grip.nominal, 3) == t_ref.nominal == 0.323
+    assert library.value("NAS8703DU8", "shank_straightness_Z").value.max == 0.004
+

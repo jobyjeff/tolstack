@@ -219,6 +219,11 @@
       "topology_part": "tan_link_upper_inner_race",
       "mesh_part_id": "asm217755_MS14103_3",
       "evidence": "The same one-solid mesh as `tan_link_upper_outer_race` (data/meshes/e44145483cfa1ec8b34c583fe946a8dfdfbe45db3307fd63fb05f829dfe7d0c7). This race's own faces are the bore (r 2.413); the sphere (r 6.732) is either race's. Added by handoff a_link_is_a_machined_part_and_two_bearings_each_two_races (2026-11-19)."
+    },
+    {
+      "topology_part": "countersunk_bushing_214936_002",
+      "mesh_part_id": "asm217755_214936_002",
+      "evidence": "Exact drawing number on both sides. 217755-001's parts list carries find 47 '214936-002 BUSHING, PLAIN, COUNTERSUNK, .1900\" ID X .1875\" LONG', qty 3; the mesh (data/meshes/f7a08ff498248541279d5f990e7371668c7a8fecbada897a687ba246c4c25f67/provenance.json) records product_name '214936-002' at XCAF label 0:1:1:1496 of the 217755-001 A.1 assembly, one solid, three instances named NAS76A3-006P.1, one under each of prd-e-03300520.1's prd-e-02465178.3, prd-e-02929286.2 and prd-e-02954553.1 (rotorkit run assembly_extract_20261108T092425Z, placements.json). The part's `occurrence` picks the one through prd-e-02954553.1, placed 3.6 from the drawn tangential link's mount-end ball. Added by handoff the_december_2_rulings_are_entered (2026-12-02)."
     }
   ]
 }

@@ -80,6 +80,7 @@
   VA.CONFIDENCE_LABEL = VOCAB.table("CONFIDENCES", {
     traced: "traced",
     inferred: "inferred",
+    ruled: "ruled",
     untraced: "UNTRACED",
     no_source_ref: "NO CITATION",
   });
@@ -91,6 +92,7 @@
   VA.CONFIDENCE_WORDS = VOCAB.table("CONFIDENCES", {
     traced: "read off a released drawing, datasheet or requirement",
     inferred: "cited, but derived rather than read off the document",
+    ruled: "no document prints it; Jeff ruled the value",
     untraced: "no document behind it yet; it is on the gap list",
     no_source_ref: "no citation at all",
   });

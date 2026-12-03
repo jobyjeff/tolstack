@@ -1,0 +1,226 @@
+{
+  "schema": "joby.tolstack/spec-parse/v0",
+  "event_id": "20261202-nas8702-nas8716-rev2-agentmanual-v0",
+  "seq": 13,
+  "mode": "full",
+  "document": "NAS8702-8716.pdf",
+  "parsed_at": "2026-12-02",
+  "parser": {
+    "name": "agent-manual",
+    "version": "v0",
+    "agent": "handoff the_december_2_rulings_are_entered",
+    "recipe": "A born-digital PDF (Accuris, licensed to Joby, printed 12/03/2026 00:01 UTC): unlike the photocopies in the pile its text layer is the drawing's own text. Every value below was read off the text layer with PyMuPDF from drawing-checker's venv and its row and column placed on a render of the page, since a table's cells come out of the text layer one per line with no column marks. Sheets 1 (TABLE I), 2 (TABLE I continued), 3 (CODE and notes /1/-/6/), 4 (notes /7/-/28/) and 5 (TABLE III, grip dash 8) were read."
+  },
+  "document_meta": {
+    "title": "BOLT, SHEAR, 100° REDUCED HEAD, RIBBED CRUCIFORM RECESS, CLOSE TOLERANCE, A286, SHORT THREAD",
+    "designation": "NAS8702 thru NAS8716",
+    "issuer": "National Aerospace Standard / Aerospace Industries Association of America",
+    "revision": "2",
+    "issue_date": "APRIL 1982",
+    "revision_date": "MAY 31, 2026",
+    "fed_supply_class": "5306",
+    "sheets_present_in_the_file": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "sheets_read_this_event": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "arrived_in_the_pile": "Dropped by Jeff 2026-12-02 (forge note 20261202T173820_lb9fv7: 'NAS8702-8716.pdf dropped in specs folder'); closes ISSUE_20261201_the_nas8703_bolt_standard_is_not_in_the_specs_inbox."
+  },
+  "entries": [
+    {
+      "subject": "NAS8702 thru NAS8716",
+      "subject_kind": "family",
+      "note": "The rules every dash of the standard shares: the CODE block, the grip definition, and the shank's straightness and concentricity, which are rates and relations rather than per-part sizes.",
+      "values": {
+        "part_number_code": {
+          "text": "WHEN MULTIPLE LETTER CODES ARE USED, SEQUENCE SHALL BE IN ALPHABETICAL ORDER. NAS8703 AD 10 X: OVERSIZE CODE (NO CODE = STANDARD SHANK DIA); GRIP DASH NUMBER PER TABLE III /25/; DRILL CODE: NO CODE = UNDRILLED THREADS, D = DRILLED THREADS; FINISH CODE: ... U = PASSIVATE PER AMS2700 /8/ ...; BASIC NUMBER PER TABLE I",
+          "at": {
+            "sheet": 3,
+            "pdf_page": 3,
+            "note": "CODE"
+          },
+          "confidence": "traced",
+          "note": "What settles NAS8703DU8 from its number alone: basic NAS8703 (.1900-32), D drilled threads, U passivated (unplated), grip dash 8, standard shank. The STEP's description of the product says 'CADMIUM PLATED'; the code letter U says passivated, so the unplated column of ØD is the one this part number selects."
+        },
+        "grip_definition": {
+          "text": "GRIP LENGTH OF BOLT SHALL BE MEASURED FROM THE TOP OF BOLT HEAD TO THE END OF THE FULL CYLINDRICAL PORTION OF THE SHANK.",
+          "at": {
+            "sheet": 3,
+            "pdf_page": 3,
+            "note": "/1/"
+          },
+          "confidence": "traced",
+          "note": "A flush head: grip is from the top of the head, not its underside as on NAS6403."
+        },
+        "concentricity_rule": {
+          "text": "CONCENTRICITY: CONICAL SURFACE OF HEAD TO \"ØD\" WITHIN .003 FIM. \"ØD\" TO THREAD PITCH DIAMETER WITHIN \"Y\" FIM.",
+          "at": {
+            "sheet": 3,
+            "pdf_page": 3,
+            "note": "/5/"
+          },
+          "confidence": "traced"
+        },
+        "shank_straightness_rule": {
+          "text": "SHANK STRAIGHTNESS: WITHIN \"Z\" FIM PER INCH OF LENGTH.",
+          "at": {
+            "sheet": 3,
+            "pdf_page": 3,
+            "note": "/6/"
+          },
+          "confidence": "traced",
+          "note": "A rate, as NAS6403's note (e): the sheet does not say over which length."
+        },
+        "general_tolerance": {
+          "text": "TOLERANCES UNLESS OTHERWISE SPECIFIED: DECIMALS ±.010 ANGLES ±1.0°",
+          "at": {
+            "sheet": 4,
+            "pdf_page": 4,
+            "note": "(19)"
+          },
+          "confidence": "traced"
+        },
+        "nominal_length_rule": {
+          "text": "NOMINAL LENGTH EQUALS NOMINAL GRIP PLUS (T).",
+          "at": {
+            "sheet": 4,
+            "pdf_page": 4,
+            "note": "/26/"
+          },
+          "confidence": "traced"
+        }
+      }
+    },
+    {
+      "subject": "NAS8703DU8",
+      "subject_kind": "part_number",
+      "note": "The bolt through the pitch arm's two tabs and the pitch link's arm-end inner race (v2's bolt_nas8703du8). TABLE I row NAS8703 and TABLE III grip dash 8.",
+      "values": {
+        "thread": {
+          "text": ".1900-32 UNJF-3A",
+          "at": {
+            "sheet": 1,
+            "pdf_page": 1,
+            "table": "TABLE I – DIMENSIONS",
+            "row": "NAS8703",
+            "column": "NOMINAL THREAD SIZE"
+          },
+          "confidence": "traced"
+        },
+        "shank_dia": {
+          "max": 0.1895,
+          "min": 0.189,
+          "units": "in",
+          "at": {
+            "sheet": 1,
+            "pdf_page": 1,
+            "table": "TABLE I – DIMENSIONS",
+            "row": "NAS8703",
+            "column": "ØD UNPLATED",
+            "callout": ".1895 / .1890"
+          },
+          "confidence": "traced",
+          "note": "The unplated column, which the part number's U (passivated) selects. The plated-or-coated column reads .1895 / .1885."
+        },
+        "grip": {
+          "nominal": 0.5,
+          "plus_minus": 0.01,
+          "units": "in",
+          "at": {
+            "sheet": 5,
+            "pdf_page": 5,
+            "table": "TABLE III – GRIP AND LENGTH DIMENSIONS",
+            "row": "grip dash 8",
+            "column": "GRIP ±.010 /1/",
+            "callout": ".500"
+          },
+          "confidence": "traced"
+        },
+        "length": {
+          "nominal": 0.823,
+          "plus_minus": 0.015,
+          "units": "in",
+          "at": {
+            "sheet": 5,
+            "pdf_page": 5,
+            "table": "TABLE III – GRIP AND LENGTH DIMENSIONS",
+            "row": "grip dash 8",
+            "column": "LENGTH ±.015 /26/, NAS8703 .1900-32",
+            "callout": ".823"
+          },
+          "confidence": "traced"
+        },
+        "T_ref": {
+          "nominal": 0.323,
+          "units": "in",
+          "at": {
+            "sheet": 2,
+            "pdf_page": 2,
+            "table": "TABLE I – DIMENSIONS (CONTINUED)",
+            "row": "NAS8703",
+            "column": "(T) /4/",
+            "callout": ".323"
+          },
+          "confidence": "traced",
+          "note": "A reference dimension (note /4/). .500 + .323 = .823, the tabulated length (note /26/)."
+        },
+        "shank_straightness_Z": {
+          "max": 0.004,
+          "units": "in",
+          "at": {
+            "sheet": 2,
+            "pdf_page": 2,
+            "table": "TABLE I – DIMENSIONS (CONTINUED)",
+            "row": "NAS8703",
+            "column": "Z /6/",
+            "callout": ".0040"
+          },
+          "confidence": "traced",
+          "note": "FIM per inch of length (note /6/): a rate, not a band."
+        },
+        "pitch_dia_concentricity_Y": {
+          "max": 0.0045,
+          "units": "in",
+          "at": {
+            "sheet": 2,
+            "pdf_page": 2,
+            "table": "TABLE I – DIMENSIONS (CONTINUED)",
+            "row": "NAS8703",
+            "column": "Y /5/",
+            "callout": ".0045"
+          },
+          "confidence": "traced",
+          "note": "ØD to thread pitch diameter, FIM (note /5/)."
+        },
+        "cotter_hole_dia": {
+          "nominal": 0.07,
+          "units": "in",
+          "at": {
+            "sheet": 2,
+            "pdf_page": 2,
+            "table": "TABLE I – DIMENSIONS (CONTINUED)",
+            "row": "NAS8703",
+            "column": "ØP +.005 –.000 /7/ /12/",
+            "callout": ".070"
+          },
+          "confidence": "traced",
+          "note": "The D code's drilled hole; header band +.005/-.000."
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Read for the end-stop model's three rows the bolt crosses (pitch_arm_bolt_in_link_bore, pitch_link_lower_inner_race_on_bolt, pitch_arm_bolt_shank_link_bore_to_race)."
+  ]
+}

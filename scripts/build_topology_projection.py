@@ -101,7 +101,7 @@ from build_viewer_crops import croppable as _croppable  # noqa: E402
 # parser of either.
 from build_viewer_crops import DEFAULT_DC_ROOT, run_dirs  # noqa: E402
 from build_part_names_projection import drawing_number  # noqa: E402
-from tolerance_stack.stack import SCHEMA_HARDWARE  # noqa: E402
+from tolerance_stack.stack import CONFIDENCES, SCHEMA_HARDWARE  # noqa: E402
 from tolerance_stack.model_view import model_view, part_label  # noqa: E402
 from tolerance_stack.topology import (  # noqa: E402
     Contribution,
@@ -242,6 +242,12 @@ HARDWARE_NAME = "hardware_entries.json"
 #: viewer's ``VA.needsAnnotation`` is the same pair for the same reason; it is
 #: named here so :func:`topology_gaps` does not spell two literals inline.
 UNVERIFIED_CONFIDENCES = ("untraced", "no_source_ref")
+
+#: The confidence of a value Jeff ruled where no document prints one
+#: (``tolerance_stack.stack.CONFIDENCES``; the SOP's "A ruling"). A zero band
+#: carrying it is the ruling's value, not a tolerance nobody recorded.
+RULED_CONFIDENCE = "ruled"
+assert RULED_CONFIDENCE in CONFIDENCES
 
 #: What a part's ``mesh`` block says, and the whole of it. **Every projected part
 #: carries this block**, so an absent key never has to mean anything: ``installed``
@@ -1699,8 +1705,10 @@ def project_edge(topology: Topology, edge: Edge,
         "confidence": confidence_of(dimension),
         # min == max: no document gives this dimension a tolerance, so every
         # interval it feeds is a LOWER bound on the real spread. Same axis, same
-        # word and same colour as the stack viewer's.
-        "zero_width": bool(dimension is not None and dimension.min == dimension.max),
+        # word and same colour as the stack viewer's. A zero by ruling is the
+        # ruling's value, not a missing tolerance (the SOP's "A ruling").
+        "zero_width": bool(dimension is not None and dimension.min == dimension.max
+                           and confidence_of(dimension) != RULED_CONFIDENCE),
         "crop_key": crop_key(topology, edge),
         # The edge's DEFAULT transform, already unit-resolved. A study may
         # override it; the study's own chain rows carry what actually applied.
@@ -2026,7 +2034,9 @@ def topology_gaps(topology: Topology, studies: Sequence[Dict[str, Any]],
         if confidence_of(dimension) in UNVERIFIED_CONFIDENCES:
             unverified.append(gap_row("unverified_value", edge.name,
                                       edge=edge.id, edge_name=edge.name))
-        if dimension.min == dimension.max:
+        # A zero by ruling (the SOP's "A ruling") is a decision, not a band
+        # nobody recorded: the gap list does not call it one.
+        if dimension.min == dimension.max and confidence_of(dimension) != RULED_CONFIDENCE:
             no_band.append(gap_row("no_tolerance_recorded", edge.name,
                                    edge=edge.id, edge_name=edge.name))
     # Every gap edge, valued or not: what kind of contact it crosses is a

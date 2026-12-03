@@ -93,6 +93,7 @@ wrong number, and no way for a reader to tell. So:
 | a part number in a parts list, nominal consistent, but no tolerance band | `confidence: "inferred"` — say where the band came from in `note` |
 | a memory of what NAS6403 grip tolerance is | **STOP.** Record a gap. |
 | a number from a source workbook and nothing else | `confidence: "untraced"`, and list it as a gap |
+| no document prints the value, and Jeff has ruled what to model | `kind: "assumed"`, `confidence: "ruled"`: `document` is his forge note, `note` opens with his words verbatim and says what the sheet does not print — see "A ruling" in Step 5c |
 
 `untraced` is permitted **only** as an explicitly-listed gap. It is not a
 fallback you may use quietly to make a stack look complete — a stack of untraced
@@ -218,7 +219,7 @@ thing they meant in drawing-checker, so moving repos did not rev them.
 | schema id | you write it? | what it is |
 |---|---|---|
 | `joby.tolerance_stack/stack_definition/v0` | **yes** — one JSON file per stack | ordered `elements`, named `paths`, `checks` over them, plus `joint`, `provenance`, `notes` and an optional one-line `description` (see "Titling an artifact") |
-| `source_ref` (embedded in an element, no id of its own) | **yes** — one per element, mandatory | where the value came from, and how well: `confidence: traced \| inferred \| untraced` |
+| `source_ref` (embedded in an element, no id of its own) | **yes** — one per element, mandatory | where the value came from, and how well: `confidence: traced \| inferred \| ruled \| untraced` |
 | `joby.tolerance_stack/hardware_entry/v0` | **yes** — `docs/tolerance_stacks/hardware_entries.json`, one entry per standard part | a standard part with inline values, a `values_source` saying where they came from, a `library_ref` filled **if and only if** `values_status` is `"library"`, `assembly_status`, and a mandatory `gaps` list |
 | `joby.tolerance_stack/check_result/v0` | **no** — produced, never stored | the outcome of folding a check: nominal, worst-case min/max, RSS, and a `verdict` |
 
@@ -1224,6 +1225,31 @@ in it.
 > so training-data recall is as forbidden as it ever was; and adding a member is
 > a change to the model, so it belongs to a handoff that says so, not to a pass
 > that was editing values nearby.
+
+### A ruling
+
+Added 2026-12-02 (handoff `the_december_2_rulings_are_entered`, Jeff's forge
+note `20261202T173820_lb9fv7`). Where the sheet in hand prints no number for
+the quantity an edge asks for, and Jeff has ruled what to model, the value is
+**ruled**: never `traced` (no document says it) and never `untraced` (somebody
+answerable said it, on a date, in words a reader can re-find).
+
+- The citation is `kind: "assumed"`, `confidence: "ruled"`. `document` is the
+  forge note's id; `callout` is `null`, because it is the text as it reads on a
+  sheet and no sheet prints this; `note` opens with Jeff's words verbatim and
+  says what the sheet prints instead and the date. On a part that has a
+  `drawing`, `no_drawing_governs` also says why no drawing governs the quantity
+  (the topology refuses an `assumed` band on a drawn part without it); a
+  standard part has none, and the field stays off.
+- A ruling is a decision about *what to model*, so it is usually a zero: zero
+  play, zero eccentricity, a zero wall. A zero by ruling is not a
+  "no tolerance recorded" gap, and the topology's gap list does not call it one.
+- It ranks below `inferred` and above `untraced` (`CONFIDENCES`,
+  `tolerance_stack/stack.py`), so the weakest-input word of a fold that holds
+  one says `ruled`.
+- A ruling about a *word* rather than a number (a swaged race is a press fit; a
+  bushing the bands would let go loose is a press fit) changes no value: it is
+  recorded on the edge's note with who and when, and the fit rule does the rest.
 
 ## Step 6 — write the worksheet
 

@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: high
-status: triaged
+status: resolved
 area: topology/kinematic_study
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets.md
 strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
 handoff: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
-resolution: triage 2026-12-01: high, a ruling no tactical session may make; brief BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size... (question 1) | burndown #7 2026-12-02 (strategy): Ruled by Jeff 2026-12-02 (forge note 20261202T173820_lb9fv7): option A, the spacing measured from CAD under the general profile note, and the ring wall's +0/-.002 in reference dimension may be used. `the_december_2_rulings_are_entered` authors the inputs; `a_shaft_held_at_two_places_takes_its_axis_from_both` forms the tilt as clearance over spacing.
+resolution: triage 2026-12-01: high, a ruling no tactical session may make; brief BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size... (question 1) | burndown #7 2026-12-02 (strategy): Ruled by Jeff 2026-12-02 (forge note 20261202T173820_lb9fv7): option A, the spacing measured from CAD under the general profile note, and the ring wall's +0/-.002 in reference dimension may be used. `the_december_2_rulings_are_entered` authors the inputs; `a_shaft_held_at_two_places_takes_its_axis_from_both` forms the tilt as clearance over spacing. | resolved 2026-12-02 (the_december_2_rulings_are_entered): option A on Jeff's ruling -- the rings' bore (groove less two walls, inferred), the body's cylinder and the spacing 28.06 +/-0.5 (note 12) are on the slide's ends; the tilt is the two-support rule's
 ---
 
 # The bushing-tipping band needs a ruling on the rings' spacing and on the catalogue's reference-only wall
@@ -79,3 +79,21 @@ Two smaller things that ride with it:
 - The same clearance also lets the plate shift sideways without tilting. A
   study can hold one contributor per edge, so that row is not drawn. Its size
   is about 0.004 deg.
+
+## 2026-12-02 — entered (handoff `the_december_2_rulings_are_entered`)
+
+Jeff took option A ("yes fine to use your suggestion A (measure from CAD with
+global surface profile). Also fine to use the +0/-.002" reference dimension for
+the bushing thickness."). On `topology_vpa_end_stop_v2.json`:
+
+- `gas_spring_mount_bushing_bore.size`: 47.5696 to 47.7012, `inferred`, folded by
+  `fold()` from the groove (Ø 50.77 +0.03/0.00) less two Slydring walls
+  (.061 to .063 in).
+- `gas_spring_piston_body_od.size`: 214700-002's Ø 47.574 0.000/−0.051, `traced`.
+- `gas_spring_mount_ring_groove_spacing`: 28.06 ±0.5, the model's centres under
+  213668-002 note 12, `traced` (the SOP's general-note row), to a new node
+  `gas_spring_mount_ring_groove_far`.
+
+Bore max less body min is 0.178 and the nominal limits give a 0.004
+interference: the check figures. The tilt is not folded here; the two-support
+handoff forms it.

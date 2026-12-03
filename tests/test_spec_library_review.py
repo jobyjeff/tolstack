@@ -421,6 +421,9 @@ def test_the_documents_the_library_holds_are_exactly_the_ones_it_was_read_from(l
         "RBC_Aerospace_Plain_Bearings_Web.pdf",
         "JB_NAS77.pdf",
         "SAE_AS4716_Glands_RevC (2).pdf",
+        # 2026-12-02 (the_december_2_rulings_are_entered)
+        "NAS8702-8716.pdf",
+        "NAS6303-NAS6320 Rev 4.pdf",
     }
 
 

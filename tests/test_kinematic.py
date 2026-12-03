@@ -1924,6 +1924,16 @@ V2_DIFFERS_FROM_V1 = {
 #: RSS halves and the S461-261 reach margin; and the range between the stops
 #: (worst, RSS). v1's are REAL and REAL_STACKS, unchanged.
 V2_REAL = {"minus7": (2.434, 1.039, -0.442), "plus72": (0.861, 0.299, 1.140)}
+
+#: The route rows Jeff ruled zero on 2026-12-02 (handoff
+#: the_december_2_rulings_are_entered): each reads its edge's band, zero wide by
+#: ruling, so it enters as a term of zero width and moves no total.
+V2_RULED_ZERO_ROWS = {
+    f"{k}_{s}" for k in ("pitch_link", "tan_link")
+    for s in ("lower_outer_race_od_to_centre", "upper_outer_race_od_to_centre",
+              "lower_ball_joint", "upper_ball_joint", "flanged_bushing_wall")} | {
+    "pitch_link_lower_inner_race_bore_to_ball", "tan_link_lower_inner_race_bore_to_ball",
+    "tan_link_upper_inner_race_face_to_ball"}
 V2_REAL_RANGE = (1.836, 0.986)
 
 
@@ -1978,6 +1988,8 @@ def test_real_v2_folds_to_v1s_numbers_at_both_stops_and_over_the_range():
             assert (sign, coefficient) == (v1_sign, v1_coefficient), f"{edge} at {stop}"
             assert (low, high) == pytest.approx((-half, half)), f"{edge} ({why})"
             assert (v1_low, v1_high) == pytest.approx((-v1_half, v1_half)), edge
+        for edge in V2_RULED_ZERO_ROWS:
+            assert mine.pop(edge)[2:] == (0.0, 0.0), f"{edge} at {stop}"
         assert mine == theirs
         worst, rss, margin = V2_REAL[stop]
         assert (b.interval.worst_case_half, b.interval.rss_half) == pytest.approx(
@@ -1989,7 +2001,10 @@ def test_real_v2_folds_to_v1s_numbers_at_both_stops_and_over_the_range():
     assert r2.nominal.as_dict() == r1.nominal.as_dict()
     moved = {(V1_TO_V2.get(e, e), k) for (e, k) in _range_terms(r1, V1_TO_V2)
              if e in V2_DIFFERS_FROM_V1}
-    keep = lambda terms: {k: v for k, v in terms.items() if k not in moved}
+    ruled = {k: v for k, v in _range_terms(r2, {}).items() if k[0] in V2_RULED_ZERO_ROWS}
+    assert {k[0] for k in ruled} == V2_RULED_ZERO_ROWS
+    assert all(half == 0.0 for _, half in ruled.values())
+    keep = lambda terms: {k: v for k, v in terms.items() if k not in moved and k not in ruled}
     assert keep(_range_terms(r2, {})) == keep(_range_terms(r1, V1_TO_V2))
     for check in s1.checks:
         c2 = check_at_stop(s2, w2, check["check_id"])
@@ -2019,16 +2034,25 @@ def test_real_every_added_v2_row_shows_its_contributors_sensitivity_and_enters_n
     Jacobian entries and coefficient at every point, shown, and no term."""
     _, (s2, w2) = _both_real()
     added = [c for c in s2.contributors if c.route_of is not None]
-    assert added and all(c.is_gap and c.value_from(s2.topology) == "none" for c in added)
+    ruled = [c for c in added if c.edge in V2_RULED_ZERO_ROWS]
+    gaps = [c for c in added if c.edge not in V2_RULED_ZERO_ROWS]
+    assert {c.edge for c in ruled} == V2_RULED_ZERO_ROWS
+    assert gaps and all(c.is_gap and c.value_from(s2.topology) == "none" for c in gaps)
+    # 2026-12-02: a zero by ruling is a value -- this model's edge, zero wide
+    assert all(not c.is_gap and c.value_from(s2.topology) == "this_model"
+               and (c.dimension.min, c.dimension.max) == (0.0, 0.0) for c in ruled)
     for point in range(w2.n_points):
         rows = {r.contributor.edge: r for r in fold_at(s2, w2, point).rows}
         for c in added:
             row, owner = rows[c.edge], rows[c.route_of]
-            assert row.term is None and row.kind == "gap"
+            if c.edge in V2_RULED_ZERO_ROWS:
+                assert row.kind in ("term", "zero_sensitivity") and row.magnitude == 0.0
+            else:
+                assert row.term is None and row.kind == "gap"
             assert row.entries == owner.entries
             assert (row.sign, row.coefficient) == (owner.sign, owner.coefficient)
             assert row.display["sensitivity"] == row.sign * row.coefficient
-    assert fold_at(s2, w2, 0).refused_count == len(added) + len(V2_OWN_ROWS)
+    assert fold_at(s2, w2, 0).refused_count == len(gaps) + len(V2_OWN_ROWS)
 
 
 @pytest.mark.skipif(not REAL_RUN.exists(), reason=f"[real] P2 not at {REAL_RUN}")

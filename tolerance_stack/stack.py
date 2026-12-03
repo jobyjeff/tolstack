@@ -327,14 +327,17 @@ JOINT_EXPORT_PROSE_KEY = "assembly_export"
 #: What each word means is in ``docs/SOP_TOLERANCE_STACK.md`` Step 5b, which is
 #: also the one place allowed to elaborate: ``traced`` = read off a named export at
 #: a re-findable address; ``inferred`` = derived from something traced, with the
-#: derivation written down; ``untraced`` = no support beyond "the source says so",
-#: which puts the value on the gap list.
+#: derivation written down; ``ruled`` = Jeff's ruling where no document prints
+#: the value (added 2026-12-02, handoff ``the_december_2_rulings_are_entered``):
+#: the ruling is the citation, quoted with its date, and it is weaker than a
+#: derivation and stronger than nothing; ``untraced`` = no support beyond "the
+#: source says so", which puts the value on the gap list.
 #:
 #: ``no_source_ref`` is **not** here on purpose: no ``SourceRef`` can carry it. It
 #: is what the viewer projection synthesises for an element that has no citation at
 #: all, and it lives beside the function that mints it
 #: (``build_viewer_projection.NO_SOURCE_REF``).
-CONFIDENCES = ("traced", "inferred", "untraced")
+CONFIDENCES = ("traced", "inferred", "ruled", "untraced")
 
 #: What kind of thing a citation points at. **This tuple is the definition** --
 #: it was an end-of-line comment on :attr:`SourceRef.kind` until 2026-08-19, and

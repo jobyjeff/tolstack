@@ -2546,10 +2546,10 @@
     // reads -- NOT the document's own `parts` list. In the parts' own names.
     //
     // It printed `node.parts` until handoff surfaces_that_state_something_
-    // false, and on 121 of the 168 live nodes the same dot answered differently
+    // false, and on 130 of the 180 live nodes the same dot answered differently
     // hovered and clicked. (That is the STRING count, which is what "answered
-    // differently" means; 94 is the smaller count of nodes that differ as a
-    // SET. The other 27 name the same two parts in the opposite order --
+    // differently" means; 102 is the smaller count of nodes that differ as a
+    // SET. The other 28 name the same two parts in the opposite order --
     // authoring order against first-seen-edge order -- and a reader looking at
     // two orders of two names is still reading two different answers. Every
     // digit in this paragraph, and the README's copy of the first sentence,
