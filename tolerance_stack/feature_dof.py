@@ -89,6 +89,12 @@ a brute-force maximum in ``tests/test_feature_dof.py``, are the kinds in
 ``turn`` and ``none``. A shape this module has no pinned closed form
 for raises, naming itself; it is never approximated.
 
+A zone under a stop's contact (2026-12-03): :func:`contact_worst_case` is the
+largest of ``g . x + reach ||tilt(x)||`` over the zone -- the measure through a
+ring of two faces that meet first at its outer rim -- for the kinds in
+:data:`CONTACT_ZONE_KINDS`, and the zone's own closed form wherever the
+deviation does not tilt the contact.
+
 Two zones on one feature bound one deviation: :func:`intersect` returns the one
 zone that is both, for the pairs in :data:`INTERSECTIONS` (2026-12-02, handoff
 ``a_part_held_by_several_resolves_and_two_zones_intersect``: a composite
@@ -967,3 +973,131 @@ def zone(kind: str, **params) -> Zone:
         raise ValueError(f"zone {kind!r} has no closed form pinned against brute force; "
                          f"expected one of {ZONE_KINDS}")
     return ZONE_CLASSES[kind](**params)
+
+
+# ---------------------------------------------------------------------------
+# A zone under a contact (a stop: two faces touching across a ring)
+# ---------------------------------------------------------------------------
+
+#: The zones whose worst case under a contact has a closed form here when the
+#: deviation tilts the contact (:func:`contact_worst_deviation`). Any zone
+#: whose deviation does not tilt the contact is the zone's own closed form.
+CONTACT_ZONE_KINDS = ("slab", "orientation", "band", "turn", "none")
+
+#: How far a contact's tilt columns may be from one length in every
+#: direction across the contact's normal (relative) and still read as round.
+CONTACT_ROUND_TOLERANCE = 1e-9
+
+
+def _tilt_of(tilt: Mapping[str, Sequence[float]], x: Mapping[str, float]) -> Tuple[float, float]:
+    t1 = math.fsum(v * tilt.get(f, (0.0, 0.0))[0] for f, v in x.items())
+    t2 = math.fsum(v * tilt.get(f, (0.0, 0.0))[1] for f, v in x.items())
+    return t1, t2
+
+
+def contact_value(g: Mapping[str, float], tilt: Mapping[str, Sequence[float]], reach: float,
+                  x: Mapping[str, float]) -> float:
+    """``g . x + reach ||tilt(x)||``: what :func:`contact_worst_deviation` maximises."""
+    return math.fsum(g.get(f, 0.0) * v for f, v in x.items()) + reach * _norm(_tilt_of(tilt, x))
+
+
+def _round_rim(zone: Zone, g: Mapping[str, float], tilt: Mapping[str, Sequence[float]],
+               reach: float, magnitude: float) -> Dict[str, float]:
+    """The best point of a rim ``||(tilt_1, tilt_2)|| = magnitude``, which has a
+    closed form only where the contact's tilt columns are one length ``s`` and
+    square to each other: ``magnitude (||g_tilt|| + reach s)``, at ``g_tilt``'s
+    direction."""
+    m1, m2 = tuple(tilt.get("tilt_1", (0.0, 0.0))), tuple(tilt.get("tilt_2", (0.0, 0.0)))
+    s1, s2, cross = _dot(m1, m1), _dot(m2, m2), _dot(m1, m2)
+    scale = max(s1, s2, 1e-300)
+    if abs(s1 - s2) > CONTACT_ROUND_TOLERANCE * scale or abs(cross) > CONTACT_ROUND_TOLERANCE * scale:
+        raise ValueError(f"a round {zone.kind} zone under a contact that tilts it unevenly "
+                         f"across its normal has no closed form here")
+    u = _along((g.get("tilt_1", 0.0), g.get("tilt_2", 0.0)), magnitude)
+    if u == (0.0, 0.0):
+        u = (magnitude, 0.0)
+    out = {f: 0.0 for f in zone.freedoms}
+    out["tilt_1"], out["tilt_2"] = u
+    return out
+
+
+def contact_worst_deviation(zone: Zone, g: Mapping[str, float],
+                            tilt: Mapping[str, Sequence[float]], reach: float) -> Dict[str, float]:
+    """The deviation in the zone that maximises ``g . x + reach ||tilt(x)||``.
+
+    A stop is two faces touching across a ring of outer radius ``r``. A
+    deviation ``x`` moves the ring's centre along the contact's normal by
+    ``c . x`` and tilts one face against the other by ``tilt(x)`` (a 2-vector
+    across the normal, ``tilt[f]`` per unit of freedom ``f``); the faces then
+    meet first at the ring's outer rim, on the side the tilt raises, so the
+    stop moves by ``c . x - r ||tilt(x)||`` (a minimum over the ring: concave).
+    The measure is ``h . x + k (c . x - r ||tilt(x)||)``, and over a zone
+    symmetric about zero its largest magnitude is the largest of
+    ``g . x + reach ||tilt(x)||`` with ``g = h + k c`` and ``reach = |k| r``,
+    attained at ``x`` (``k < 0``) or ``-x`` (``k > 0``).
+
+    That function is convex, so its largest value over a convex zone is at an
+    extreme point of the zone (the one fact the forms below stand on):
+
+    * ``band``, ``turn`` -- the two ends: ``h (|g_f| + reach ||tilt[f]||)``.
+    * ``slab`` over a rectangle, ``orientation`` over a rectangle -- the
+      vertices of the cross-polytope (:class:`Slab`), each evaluated.
+    * ``slab`` over a round face -- its two tips (``shift_n = ± t``) and its
+      rim ``||tilt|| = t / R``; ``orientation`` over a round face -- its rim,
+      ``||tilt|| = (w / 2) / R``. On a rim the largest is
+      ``(t / R) (||g_tilt|| + reach s)`` where the contact's tilt columns for
+      ``tilt_1`` and ``tilt_2`` are square and of one length ``s`` (a face
+      square to the contact's normal: ``s = 1``); any other rim is refused.
+    * ``none`` -- nothing moves.
+
+    A zone whose deviation does not tilt the contact (every ``tilt[f]`` zero)
+    is the zone's own :meth:`Zone.worst_deviation`, whatever its kind. A zone
+    that tilts it and is not in :data:`CONTACT_ZONE_KINDS` is refused, naming
+    itself; it is never approximated.
+    """
+    if reach < 0.0:
+        raise ValueError("a contact's reach is |k| r, never negative")
+    live = {f: tuple(tilt.get(f, (0.0, 0.0))) for f in zone.freedoms}
+    if reach == 0.0 or all(v == (0.0, 0.0) for v in live.values()):
+        return zone.worst_deviation(g)
+    stray = sorted(set(g) - set(FREEDOM_LABELS))
+    if stray:
+        raise ValueError(f"{zone.kind} zone: unknown freedom {stray}")
+    if zone.kind not in CONTACT_ZONE_KINDS:
+        raise ValueError(f"a {zone.kind} zone that tilts a contact has no closed form here; "
+                         f"expected one of {CONTACT_ZONE_KINDS}")
+    candidates: List[Dict[str, float]] = []
+
+    def point(**values: float) -> Dict[str, float]:
+        out = {f: 0.0 for f in zone.freedoms}
+        out.update(values)
+        return out
+
+    if isinstance(zone, (Band, Turn)):
+        size = zone.half_width if isinstance(zone, Band) else zone.half_angle
+        candidates = [point(**{zone.freedom: s * size}) for s in (1.0, -1.0)]
+    elif isinstance(zone, Held):
+        candidates = [point()]
+    else:
+        half = zone.tolerance if isinstance(zone, Slab) else zone.width / 2.0
+        fp = zone.footprint
+        if isinstance(zone, Slab):
+            candidates += [point(shift_n=s * half) for s in (1.0, -1.0)]
+        if fp.shape == "rectangle":
+            candidates += [point(tilt_1=s * half / fp.half_2) for s in (1.0, -1.0)]
+            candidates += [point(tilt_2=s * half / fp.half_1) for s in (1.0, -1.0)]
+        else:
+            candidates.append(_round_rim(zone, g, tilt, reach, half / fp.half_1))
+    values = [contact_value(g, tilt, reach, x) for x in candidates]
+    best = max(values)
+    # A tie (a face whose own rim is the contact's: its shift and its tilt
+    # reach the same) reads as the first listed, the shift.
+    return next(x for x, v in zip(candidates, values)
+                if v >= best - CONTACT_ROUND_TOLERANCE * max(1.0, abs(best)))
+
+
+def contact_worst_case(zone: Zone, g: Mapping[str, float],
+                       tilt: Mapping[str, Sequence[float]], reach: float) -> float:
+    """The largest ``g . x + reach ||tilt(x)||`` over the zone
+    (:func:`contact_worst_deviation`)."""
+    return contact_value(g, tilt, reach, contact_worst_deviation(zone, g, tilt, reach))

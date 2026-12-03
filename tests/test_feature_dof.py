@@ -996,3 +996,141 @@ def test_hand_case_a_joint_overhung_half_a_span_past_the_second_support():
     assert moved(HAND, x, a)[0] == pytest.approx(-0.1)
     # Only b moving (its own row, a held): 1.5 x 0.1.
     assert fd.AxisTwoPoints(0.0, 0.1, 10.0).worst_case(along_x) == pytest.approx(0.15)
+
+
+# --------------------------------------------------------------------------- #
+# A zone under a contact: the stop meets first at its ring's outer rim        #
+# --------------------------------------------------------------------------- #
+#
+# Brute force, in geometry rather than in the closed form's own terms: the
+# contact is a ring of radius ``r`` about a centre on ``approach``. A deviation
+# ``x`` closes the centre by ``closure . x`` and turns one face against the
+# other by ``theta(x)`` (a 3-vector across the approach); a ring point at
+# azimuth ``phi`` then closes by ``closure . x + (theta x r e(phi)) . approach``,
+# and the stop is the least of those over the ring. The measure is
+# ``h . x + k * stop``, and its worst over the zone is taken over sampled
+# deviations on the zone's boundary. Nothing here uses ``||tilt||``.
+
+CONTACT_APPROACH = (0.0, 0.0, -1.0)
+CONTACT_FIRST, CONTACT_SECOND = (0.0, 1.0, 0.0), (1.0, 0.0, 0.0)   # first x second = approach
+
+
+def _ring_stop(closure, theta, radius, azimuths=360):
+    least = math.inf
+    for i in range(azimuths):
+        phi = 2 * math.pi * i / azimuths
+        e = (radius * math.cos(phi), radius * math.sin(phi), 0.0)
+        lift = (theta[1] * e[2] - theta[2] * e[1], theta[2] * e[0] - theta[0] * e[2],
+                theta[0] * e[1] - theta[1] * e[0])
+        least = min(least, closure + sum(a * b for a, b in zip(lift, CONTACT_APPROACH)))
+    return least
+
+
+def _contact_brute(z, h, closure, theta_of, k, radius, samples):
+    best = 0.0
+    for x in samples:
+        c = sum(closure.get(f, 0.0) * v for f, v in x.items())
+        theta = [sum(theta_of.get(f, (0.0, 0.0, 0.0))[i] * v for f, v in x.items())
+                 for i in range(3)]
+        f = sum(h.get(f, 0.0) * v for f, v in x.items()) + k * _ring_stop(c, theta, radius)
+        best = max(best, abs(f))
+    return best
+
+
+def _plane_boundary(z, rim=90):
+    """A slab's or an orientation's extreme points, the rim sampled."""
+    half = z.tolerance if isinstance(z, Slab) else z.width / 2.0
+    fp = z.footprint
+    out = []
+    base = {f: 0.0 for f in z.freedoms}
+    if isinstance(z, Slab):
+        out += [dict(base, shift_n=s * half) for s in (1, -1)]
+    if fp.shape == "rectangle":
+        out += [dict(base, tilt_1=s * half / fp.half_2) for s in (1, -1)]
+        out += [dict(base, tilt_2=s * half / fp.half_1) for s in (1, -1)]
+    else:
+        for i in range(rim):
+            a = 2 * math.pi * i / rim
+            out.append(dict(base, tilt_1=half / fp.half_1 * math.cos(a),
+                            tilt_2=half / fp.half_1 * math.sin(a)))
+    return out
+
+
+def _contact_columns(theta_of, closure):
+    """The closed form's inputs, from the same geometry: ``tilt[f]`` is the
+    turn per unit ``f`` read on ``first`` and ``second``."""
+    tilt = {f: (sum(a * b for a, b in zip(t, CONTACT_FIRST)),
+                sum(a * b for a, b in zip(t, CONTACT_SECOND))) for f, t in theta_of.items()}
+    return tilt
+
+
+CONTACT_CASES = [
+    # (zone, contact radius): the contact inside the face, the contact wider
+    # than the face (a face that tilts further than the ring it meets), a
+    # rectangle, an orientation alone.
+    (Slab(0.1, Footprint.round(28.48)), 27.44),
+    (Slab(0.1, Footprint.round(19.0)), 27.44),
+    (Slab(0.05, Footprint.rectangle(30.0, 12.0)), 25.0),
+    (Orientation(0.04, Footprint.round(20.0)), 26.0),
+    (Orientation(0.04, Footprint.rectangle(20.0, 8.0)), 26.0),
+]
+
+
+@pytest.mark.parametrize("z, radius", CONTACT_CASES,
+                         ids=["slab-ring-inside", "slab-ring-wider", "slab-rectangle",
+                              "orientation-round", "orientation-rectangle"])
+def test_a_contacts_closed_form_is_its_brute_force_over_the_ring(z, radius):
+    """The face's tilts turn the contact about ``first`` and ``second``; its
+    shift closes the centre. The joints' own gradient ``h`` is random."""
+    rng = random.Random(f"contact-{z.kind}-{radius}")
+    theta_of = {"tilt_1": CONTACT_FIRST, "tilt_2": CONTACT_SECOND}
+    closure = {"shift_n": -1.0}
+    samples = _plane_boundary(z)
+    for _ in range(G_COUNT // 4):
+        h = {f: rng.gauss(0, 1) * 10 ** rng.uniform(-1, 2) for f in z.freedoms}
+        k = rng.choice((-1.0, 1.0)) * 10 ** rng.uniform(-0.5, 0.5)
+        g = {f: h.get(f, 0.0) + k * closure.get(f, 0.0) for f in z.freedoms}
+        tilt = _contact_columns(theta_of, closure)
+        closed = fd.contact_worst_case(z, g, tilt, abs(k) * radius)
+        brute = _contact_brute(z, h, closure, theta_of, k, radius, samples)
+        assert brute <= closed * (1 + 1e-9) + 1e-15
+        assert brute == pytest.approx(closed, rel=1e-3)
+
+
+def test_a_slab_on_its_own_ring_meets_by_its_shift_and_a_wider_ring_by_its_tilt():
+    """The rule's two cases, by hand. A ±0.1 face of radius 28.48 meeting a
+    ring of 27.44, driver 1.2488 deg/mm: the shift reaches 0.1 x 1.2488 =
+    0.12488; the tilt only 0.1 / 28.48 x 27.44 x 1.2488 = 0.12032. The same
+    face of radius 19 against the 27.44 ring: the tilt's 0.1 / 19 x 27.44 x
+    1.2488 = 0.18036 beats the shift."""
+    tilt = {"tilt_1": (1.0, 0.0), "tilt_2": (0.0, 1.0)}
+    g = {"shift_n": 1.2488}
+    big = Slab(0.1, Footprint.round(28.48))
+    assert fd.contact_worst_case(big, g, tilt, 1.2488 * 27.44) == pytest.approx(0.12488)
+    assert fd.contact_worst_deviation(big, g, tilt, 1.2488 * 27.44) == \
+        pytest.approx({"shift_n": 0.1, "tilt_1": 0.0, "tilt_2": 0.0})
+    small = Slab(0.1, Footprint.round(19.0))
+    assert fd.contact_worst_case(small, g, tilt, 1.2488 * 27.44) == \
+        pytest.approx(0.1 / 19.0 * 27.44 * 1.2488)
+    # A face whose own rim is the ring: the shift and the tilt tie, read as the shift.
+    same = Slab(0.1, Footprint.round(27.44))
+    assert fd.contact_worst_deviation(same, g, tilt, 1.2488 * 27.44)["shift_n"] == 0.1
+
+
+def test_a_contact_that_does_not_tilt_is_the_zones_own_closed_form():
+    z = fd.AxisTube(0.2, 8.0)
+    g = {"shift_1": 1.0, "tilt_2": 3.0}
+    assert fd.contact_worst_case(z, g, {}, 30.0) == pytest.approx(z.worst_case(g))
+    assert fd.contact_worst_case(z, g, {"tilt_1": (0.0, 0.0)}, 30.0) == \
+        pytest.approx(z.worst_case(g))
+
+
+def test_a_contact_refuses_an_uneven_rim_and_a_zone_it_has_no_form_for():
+    with pytest.raises(ValueError, match="unevenly"):
+        fd.contact_worst_case(Slab(0.1, Footprint.round(20.0)), {"shift_n": 1.0},
+                              {"tilt_1": (1.0, 0.0), "tilt_2": (0.0, 0.5)}, 10.0)
+    with pytest.raises(ValueError, match="axis_tube zone that tilts a contact"):
+        fd.contact_worst_case(fd.AxisTube(0.2, 8.0), {"shift_1": 1.0},
+                              {"tilt_1": (1.0, 0.0)}, 10.0)
+    with pytest.raises(ValueError, match="never negative"):
+        fd.contact_worst_case(Slab(0.1, Footprint.round(20.0)), {}, {}, -1.0)
