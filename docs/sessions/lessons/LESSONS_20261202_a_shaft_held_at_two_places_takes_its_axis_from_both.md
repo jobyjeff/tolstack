@@ -294,3 +294,35 @@ hub-chain handoff authors the nodes.
 - The frames records carry `ends`, `piece_lengths` and `piece_gaps` but not
   `piece_ends`. `zone_rules.piece_spans` rebuilds the pieces from the first
   three.
+
+## Verification
+
+- **Default tier, in the worktree, on the final committed tree:**
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider --deselect tests/test_viewer_js_suite.py --deselect tests/test_annotate_js_suite.py -rs`.
+  Result: **2924 passed, 19 skipped, 6 deselected in 543 s**, recorded on the
+  suite-time ledger (inside budget).
+  - The two JS-suite wrappers are deselected. They are red in any worktree by
+    design, because their [real] tiers need projections built from this tree.
+  - All 19 skips are [real] readers of the main checkout's projections, which
+    master built (`151443f7`): 8 contact-suggestion checks (stale), 10
+    frames / first-cut / sensitivities checks (not built from this tree, 3 of
+    them new tonight), and one mesh that is not installed.
+  - A run earlier in the session, before the last tidy commits, was
+    2924 / 16 / 6 in 518 s.
+- **The [real] sensitivity checks of `tests/test_body_propagation.py`**,
+  called on this branch's scratch projections: all pass on both `data/`
+  (tonight's log) and `data_far/`. These are the lug value by value, the mount
+  bore, every edge a word, the link lengths, the clocking holes at a degree per
+  degree, and the two lug bolts.
+- `node apps/viewer/run_tests.cjs`: 522/522, its [real] tier skipped (worktree).
+  `node apps/annotate/run_tests.cjs`: 333/333. Nothing under `apps/` changed,
+  and no browser suite was added or changed.
+- **The witness runner** with `--repo C:/workspace/tolstack`, every new python
+  spec `--only`: **13/13 witnessed** in 2 m 23 s, then the fourteenth (the
+  fit between two bodies) 1/1 in 10 s.
+- **Not run here:** the default tier in the main checkout after
+  `scripts/rebuild_projections.ps1`. The main checkout is on master, so a
+  rebuild there would build master's code and change what Jeff's page serves.
+  That run is the review's, after the merge. The rebuilt projection will show
+  the lug at 0.1574 / 0.1542, the tangential lug at 0.0309 / 0.0485, the
+  clocking holes derived, and both lug bolts `unframed_support`.
