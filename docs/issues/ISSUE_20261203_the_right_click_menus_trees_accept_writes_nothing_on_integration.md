@@ -1,7 +1,8 @@
 ---
 type: bug
 priority: med
-status: open
+status: closed
+resolution: duplicate of ISSUE_20261203_the_right_click_menus_tree_accept_check_is_red_on_the_live_log_the_premise_keeps_a_high_proposal.md, filed the same day by each_stop's review with the narrower cause (premiseLog keeps the high proposal 0030 standing); this file's integration-alone baseline is appended there
 area: tests/browser
 reporter: agent
 class: real_suite_gated_on_live_log_state

@@ -50,3 +50,9 @@ step face's proposals by `stack_key` as well and re-serve `0030` as `medium`,
 or pick a premise feature whose only proposal is not `high`. Then add a
 fixture case that puts a high proposal and an accept on the premise feature,
 and assert that the suite still sees `edit,accept`.
+
+## Addendum 2026-12-03 (review of the_december_2_rulings_are_entered)
+
+The same sub-check is red on **integration alone**. The run was `--only "the right-click menus …"` at integration `3ea8d2ed`, in a detached scratch worktree (`data/scratch/rvd2_base`, log `data/scratch/rvd2_base.rightclick.log`). Its projections were rebuilt there, and its inputs were copied from the review merge's root. The result was 11/12, with the same `accept from the tree []`. So neither review's diff caused it.
+
+That review had filed this independently as `ISSUE_20261203_the_right_click_menus_trees_accept_writes_nothing_on_integration.md`. That file is now closed as a duplicate of this one.
