@@ -50,6 +50,15 @@ both stops' axial stacks begin. Read that note in full; it quotes Jeff.
    drawing-checker's exports; if it is not there, the chain is authored with
    gaps and the missing sheet is the first line of your lesson and an issue
    with `needs: jeff` saying exactly which drawing number to export.
+   **Root the hub's edges on the drawing's datums**
+   (`ISSUE_20261201_v2s_open_edges_start_at_a_feature_the_drawing_does_not_datum.md`,
+   option 1, decided for the hub by the strategy session 2026-12-02):
+   212966-006 uses A, B (the main bearing bore, Ø 202.140) and C; the Ø 215.900
+   boss the mount pilots on carries only `⊥ Ø0.05 F`, so nothing on the sheet
+   ties it to the bearing axis. Author what the sheet says, and put that
+   finding in the lesson's first lines with the callouts verbatim: it is for
+   Jeff's eye. The piston body's and the other parts' stars are not yours
+   tonight.
 3. **Replace the two gap entries** in the study's `stops` with the authored
    chain's study reference, or keep the gap with the narrower reason that is
    now true.
@@ -60,6 +69,17 @@ both stops' axial stacks begin. Read that note in full; it quotes Jeff.
    and the basis in plain words. The 216332 mesh is the bonded assembly and
    carries more than one solid on one axis (the locating boss exists on
    solids 2 and 17); say which solid each proposal took and why.
+   **Blade 1's own instances.**
+   `ISSUE_20261201_the_sweeps_blade_points_are_at_zero_pitch_and_blade_1s_features_are_framed_on_sibling_blades.md`,
+   item 2: the pitch link's two sphere centres and its arm-end race bore are
+   bound on blades 2 to 5's links (`213862-002.2` to `.5`), and the hub's
+   blade-1 root bearing bore on a sibling's instance, so the propagation
+   refuses every blade-body zone as `other_occurrence`. Decided 2026-12-02:
+   bind blade 1's own (the model declares `213862-002.1`, the instrumented
+   546293-002 link, and `prd-e-03372837.1/211587-001.3`); no frame is rotated
+   from a sibling. Propose those faces on blade 1's instances. Where blade 1's
+   mesh differs from its siblings' so the same faces do not exist, say so and
+   put it on the list for Jeff.
 5. **A list for Jeff**, `docs/sessions/lessons/BIND_20261203_hub_and_blade_root.md`,
    in the form of `BIND_20261202_end_stop_surfaces.md`: only the proposals
    that are medium or low confidence, each with its picture and its link.

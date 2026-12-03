@@ -9,10 +9,12 @@ needs: jeff
 ask: When you next bind: take the two Slydring seat grooves (faces 53/610 and 109/628) as the gas-spring mount's bushing bores
 todo: 20261125T125730_f67du5
 audience: strategy
-resolution: triage 2026-12-01: escalation refused the ask as a decision, not a task; audience: strategy so a strategy session puts it to Jeff
+resolution: triage 2026-12-01: escalation refused the ask as a decision, not a task; audience: strategy so a strategy session puts it to Jeff | burndown #7 2026-12-02 (strategy): Kept as Jeff's tick. He answered 2026-11-30 (the two Slydring seat grooves); his log still holds one face. Staged: `a_high_confidence_proposal_stands_until_jeff_says_otherwise` proposes both grooves (faces 53 and 610, 109 and 628) as a suggested correction, second on the morning list. The guide rings' spacing does not wait on it: the rulings handoff measures it from the model (his ruling A, 2026-12-02).
 ---
 
 # Which faces of the gas-spring mount are its "bushing bores"
+
+> **Burndown #7, 2026-12-02 (strategy).** Kept as Jeff's tick. He answered 2026-11-30 (the two Slydring seat grooves); his log still holds one face. Staged: `a_high_confidence_proposal_stands_until_jeff_says_otherwise` proposes both grooves (faces 53 and 610, 109 and 628) as a suggested correction, second on the morning list. The guide rings' spacing does not wait on it: the rulings handoff measures it from the model (his ruling A, 2026-12-02).
 
 > **Burndown #6, 2026-11-30 (strategy).** Answered by Jeff (2026-11-30): yes, the bushing bores are the two Slydring seat grooves (r 25.387). What is left is the binding itself.
 

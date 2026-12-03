@@ -7,10 +7,13 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_a_features_deviation_reaches_every_joint_on_its_body.md
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
-resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain
+handoff: docs/sessions/HANDOFF_20261202_each_stop_is_a_contact_between_two_faces.md
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Routed: option (a), item 2 of `each_stop_is_a_contact_between_two_faces`. Two study rows hit it now that Jeff has bound the piston body's faces (`piston_body_flange_to_top`, `piston_body_shoulder_to_top`).
 ---
 
 # A deviated feature that is how its own part is held is a gap the propagation does not resolve
+
+> **Burndown #7, 2026-12-02 (strategy).** Routed: option (a), item 2 of `each_stop_is_a_contact_between_two_faces`. Two study rows hit it now that Jeff has bound the piston body's faces (`piston_body_flange_to_top`, `piston_body_shoulder_to_top`).
 
 `tolerance_stack/body_propagation.py` moves what the moving end of an edge
 dominates, and a part reached from both the moved and the still side through a

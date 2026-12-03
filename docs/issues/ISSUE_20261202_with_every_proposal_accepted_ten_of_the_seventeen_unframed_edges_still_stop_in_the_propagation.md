@@ -7,10 +7,13 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_the_walk_works_one_joint_by_hand_and_prints_the_scope.md
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
-resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain
+handoff: docs/sessions/HANDOFF_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Routed, all three options: the five loops and the three no-length rows in `a_part_held_by_several_resolves_and_two_zones_intersect` (items 1 and 2), the two held-by-the-feature rows in `each_stop_is_a_contact_between_two_faces`. Jeff accepted 27 of the 29 proposals on 2026-12-02, so the premise is now the real log.
 ---
 
 # With every proposal accepted, ten of the seventeen unframed edges still stop in the propagation
+
+> **Burndown #7, 2026-12-02 (strategy).** Routed, all three options: the five loops and the three no-length rows in `a_part_held_by_several_resolves_and_two_zones_intersect` (items 1 and 2), the two held-by-the-feature rows in `each_stop_is_a_contact_between_two_faces`. Jeff accepted 27 of the 29 proposals on 2026-12-02, so the premise is now the real log.
 
 Tonight 17 of the study's 50 edges are gaps for one reason only: `no_frame`
 (a surface not bound). The obvious reading is "Jeff accepts the 29 proposals
