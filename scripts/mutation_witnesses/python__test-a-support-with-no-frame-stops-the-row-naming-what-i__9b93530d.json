@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_support_with_no_frame_stops_the_row_naming_what_is_not_bound",
+  "mutations": [
+    {
+      "contract": "A support with no frame stops the row as unframed_support, naming what is not bound.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Files the unframed support under second_pilot, the old word.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "                motion.gap = \"unframed_support\" if line.startswith(\"unframed\") else \"second_pilot\"",
+      "replace": "                motion.gap = \"second_pilot\""
+    }
+  ]
+}

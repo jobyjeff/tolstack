@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_rule_cylindrical_slide_is_the_line_through_its_two_rings_middles",
+  "mutations": [
+    {
+      "contract": "The slide on its two rings: each ring's point within half the diametral clearance.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Uses the whole clearance as each ring's radius, doubling the tilt.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "                    zone=fd.AxisTwoPoints(clearance / 2.0, clearance / 2.0, span),",
+      "replace": "                    zone=fd.AxisTwoPoints(clearance, clearance, span),"
+    }
+  ]
+}

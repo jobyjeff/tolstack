@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_feature_that_holds_its_own_part_turns_the_part_by_its_inverse",
+  "mutations": [
+    {
+      "contract": "A dimension to a feature that is how its own part is held turns the part by the inverse, in that member's freedoms.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Skips the reading, so the clocking holes' position reaches the root through the pilot and stops.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "        held = _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,",
+      "replace": "        held = None and _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,"
+    }
+  ]
+}
