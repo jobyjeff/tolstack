@@ -268,3 +268,89 @@ None of these touch how the page renders.
 ## Blocked actions
 
 None.
+
+## Re-run 2026-12-03
+
+Relaunched with the branch already carrying the whole handoff (the earlier
+text above stands). A review had started on 2026-12-02 and died before it
+wrote a verdict. Its chain (`data/scratch/rv_dec2.chain.log`) ran the whole
+browser tier and the witness gate against a root built from this branch, and
+both exited 1. It also filed two non-blocking issues on its own branch: the
+`ruled` word's loose ends, and a ruled row's Preview printing internal ids.
+This run read that chain's output and fixed what was this branch's.
+
+**What the review's browser tier caught that this branch's tiers did not.**
+The earlier run of this branch did not run the browser tier ("no browser suite
+or guard added"). The model change still moved three `[real]` browser
+expectations, because those read the model:
+
+| suite | review's run | cause | now |
+|---|---|---|---|
+| the map (the counts on both models, …) | 31/32 | v2's layout file reported three notes: `bodies base and tan_link overlap`, `bodies pitch_link and blade overlap`, `interfaces tan_link_lower_inner_race_on_mount and tan_link_lower_inner_race_countersunk_seat cross`. The screw and countersunk bushing at columns 1–2 widened the base's district into the tangential link's row. The clocking bolts at (4,8) lifted the blade's row into the pitch link's column. | **32/32** |
+| the model drawn alone (…) | 23/25 | The two body-selection checks wanted one part overlay per base part (`partOverlays >= baseParts.length`). The base now holds two parts with no mesh, so 7 < 8. | **25/25** |
+| a feature's form (…) | 0/2, `TypeError … reading 'length'` | Not this branch's. `--only` against the same review root passed 14/14 before any change here, and again after. The whole-tier red is order- or timing-dependent. | 14/14 |
+
+**The map.** Re-placed by scoring with `tests/debug_map_arrangement.mjs`'s
+`score()`. It takes about 1.3 s a layout, so I ran small searches from scratch
+scripts. Any cell in column 1 widens the base into the tangential link's row,
+because the base's rectangle bounds every base part and the mount-end inner
+race (a base part) sits in that row. Column −1 costs 9–15 crossings, as the base's
+routes swing round the gas-spring mount. One column, re-ordered, costs 8+.
+What worked: every part right of column 0 moved one column right, which frees
+column 1 for the base, the race moved into it at (1,5), the screw went under
+it at (1,6) beside the sealed bushing, the countersunk bushing went under the
+screw at (1,7) beside the mount, and the clocking bolts went to the blade's
+row between the hub and the blade root, at (4,9). Scored: **no note, no
+crossing, 4 diagonal routes** (7 in the first placement), and bounds 9.25 ×
+10.07 cells (8.25 × 10.07 before). The file's `authored_by` and
+`arrangement` say so. Shot: `05_rerun_20261203_map_re_placed.png`.
+
+**The overlay count.** `scripts/run_viewer_browser_tests.mjs` now counts
+the base's parts the scene can draw (`baseDrawn`, by the suite's own
+`meshless` rule, which already exempts the tangential link's unmeshed bolt from
+the pose checks). The guards' text is unchanged. Both were re-witnessed:
+`browser__real-a-body-selected-lights-every-part-it-holds-and-the__e7b05d6d`
+and `browser__real-a-real-mouse-down-and-up-on-a-body-s-district-borde__414c7f1e`,
+**2/2 WITNESSED** (12 min 27 s).
+
+**What the review's witness gate went red on.** Six `fast__` entries said "the tier was red before
+the mutation". That is the viewer fast tier's two `[real]` fixture-shape
+reds (`ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_keys_…`, the size
+handoff's keys, open). Nothing this branch added.
+
+**Integration merged in.** Integration had moved 30 commits, including the
+`zone_rules` / `body_propagation` / `feature_dof` rewrite
+(`a_part_held_by_several_resolves_and_two_zones_intersect`), which reads this
+branch's new parts. Merged at `be0b3e64`. The one conflict was
+the tipping-band issue's `resolution:`, and both texts are kept, joined with
+` | `. Since integration's `a_real_test_asks_which_tree_built_its_projection…`,
+a `[real]` pytest check over a stale projection skips rather than fails. So
+the two reds the earlier record lists are now skips in a worktree.
+
+### Verification record (re-run)
+
+Scratch checkout: a detached worktree at `C:\workspace\tolstack\data\scratch\dec2m`
+with a copy of the main checkout's `data/inbox`, `meshes`, `projections` and
+`mesh_migrations`, plus `venv-win` and `node_modules` junctions. Rebuilt with
+`scripts/rebuild_projections.ps1 -RepoRoot <scratch>`, which writes only that
+copy. I removed it at the end, and the shared projection was not touched.
+
+| what | tree | result |
+|---|---|---|
+| default pytest, worktree | `be0b3e64` (merge) | 2992 passed, 2 failed, 16 skipped. The two fails are the JS-suite wrappers refusing stale projections (the worktree red), and the skips are stale-projection `[real]` checks |
+| default pytest, scratch checkout | `be0b3e64`, rebuilt | **3001 passed, 1 failed, 8 skipped**. The fail is `test_viewer_js_suite` (the fixture drift above). 7 of the skips are `test_body_propagation`/`test_zone_rules` `[real]` checks, which hard-code `C:\workspace\tolstack\data` |
+| those two files, paths re-pointed at the scratch data (scratch copy only) | `be0b3e64` | **106 passed, 0 skipped** |
+| `node apps/viewer/run_tests.cjs`, scratch | `e4be3d22` | 621/623. The two reds are the fixture drift above, the same two as on 2026-12-02 |
+| `node apps/annotate/run_tests.cjs`, scratch | `e4be3d22` | 335/335 |
+| browser `--only` the map | `e4be3d22` | 32/32 |
+| browser `--only` the model drawn alone | `29f74237` | 25/25 |
+| browser `--only` a feature's form | `e4be3d22`, and the review root | 14/14 both |
+| witness `--only` the two changed guards | `29f74237` | 2/2 WITNESSED |
+| the whole browser tier | not run | Only three suites read what this re-run changed, and the review runs the whole tier after its merge |
+
+**Surprise worth keeping.** A model change can red the browser tier without
+touching `apps/` or the browser suite. The map's layout notes and the overlay
+counts both read the model. "No browser suite added" was the wrong reason to
+skip the tier. A handoff that adds parts to a model with an authored layout
+should score the layout (`node tests/debug_map_arrangement.mjs --topologies
+<a root built from the branch>`) before it hands back.
