@@ -7,10 +7,13 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_a_features_deviation_reaches_every_joint_on_its_body.md
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
-resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain
+handoff: docs/sessions/HANDOFF_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Routed: option (a), a qualifier field on each derived row (item 5 of `a_part_held_by_several_resolves_and_two_zones_intersect`), and past first order flagged by how far the joint moves (item 4). The composed study reads the field the same night.
 ---
 
 # Seven of the eleven `derived` sensitivity rows are zeros, and one more is past first order; the status does not say so
+
+> **Burndown #7, 2026-12-02 (strategy).** Routed: option (a), a qualifier field on each derived row (item 5 of `a_part_held_by_several_resolves_and_two_zones_intersect`), and past first order flagged by how far the joint moves (item 4). The composed study reads the field the same night.
 
 Found in the review of `a_features_deviation_reaches_every_joint_on_its_body`
 (`docs/sessions/reviews/REVIEW_20261202_a_features_deviation_reaches_every_joint_on_its_body.md`).

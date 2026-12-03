@@ -26,7 +26,9 @@ the binding log.
    feature layer: frame, zone, lever arm, the sweep's sensitivities, run
    `vpa-pitch-p2-20261105-204957`), worst case and RSS through the one
    `fold()`. No row's parameter or band is attached by hand. A row the layer
-   cannot derive is a gap with its reason, and the total says how many rows it
+   cannot derive is a gap with its reason (read each derived row's qualifier
+   field: a zero from a face that locates no joint is the stop's contact
+   row's to supply, never a zero contribution), and the total says how many rows it
    is missing and their first-cut sum, so a total with holes never reads as
    complete.
 2. **The first cut stays beside it** (Jeff's standing decision, 2026-12-01):

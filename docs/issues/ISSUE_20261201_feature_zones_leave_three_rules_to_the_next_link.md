@@ -7,10 +7,13 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_a_feature_deviates_in_its_own_freedoms_and_a_zone_bounds_them.md
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
-resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain
+handoff: docs/sessions/HANDOFF_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Routed. Rule 1 (two zones intersect) is item 3 of `a_part_held_by_several_resolves_and_two_zones_intersect`, with the lug's hand value 0.425025 / 0.416455 recomputed by the strategy session. Rule 2 (a footprint is the points the face reaches) is its item 6. Rule 3 landed 2026-12-01 (a frame's origin is its feature's middle).
 ---
 
 # The feature zones leave three rules to the next link of the feature solver
+
+> **Burndown #7, 2026-12-02 (strategy).** Routed. Rule 1 (two zones intersect) is item 3 of `a_part_held_by_several_resolves_and_two_zones_intersect`, with the lug's hand value 0.425025 / 0.416455 recomputed by the strategy session. Rule 2 (a footprint is the points the face reaches) is its item 6. Rule 3 landed 2026-12-01 (a frame's origin is its feature's middle).
 
 `tolerance_stack/feature_dof.py` (2026-12-01) gives a closed-form worst case for
 **one zone on one feature**. Three things the next links (the fit and callout

@@ -1,15 +1,18 @@
 ---
 type: chore
 priority: med
-status: triaged
+status: closed
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
 area: topology/v2
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261119_the_pitch_plate_carries_its_own_features_and_each_lug_is_a_bolt_stack.md
+resolution: burndown #7 2026-12-02 (strategy): Closed. The one question left (ask rotorkit for an NAS6403U14D mesh) is overtaken: a pin with no mesh takes its frame from the bores it sits in (scope row S2, built 2026-12-01) and its engaged length from the bore (staged tonight, `a_part_held_by_several_resolves_and_two_zones_intersect`, item 2), so no mesh is needed to fold its rows. Questions 1 and 2 were settled on 2026-11-30 from 217755's parts list and 215177-A; 4 and 5 stand on their recommendations.
 ---
 
 # The pitch plate's bolt stacks leave five questions for Jeff
+
+> **Burndown #7, 2026-12-02 (strategy).** Closed. The one question left (ask rotorkit for an NAS6403U14D mesh) is overtaken: a pin with no mesh takes its frame from the bores it sits in (scope row S2, built 2026-12-01) and its engaged length from the bore (staged tonight, `a_part_held_by_several_resolves_and_two_zones_intersect`, item 2), so no mesh is needed to fold its rows. Questions 1 and 2 were settled on 2026-11-30 from 217755's parts list and 215177-A; 4 and 5 stand on their recommendations.
 
 > **Burndown #6, 2026-11-30 (strategy).** One question left. Settled without Jeff: the bolt numbers (217755's parts list: find 36 NAS6403U14D qty 3, find 39 NAS6403U11D qty 5) and the flanged bushing (215177-A: NAS77A3-015A). Standing on their recommendations: D6, D8. Open: whether to ask rotorkit for an installed NAS6403U14D mesh; no study number reads a binding today, so not now is the default.
 

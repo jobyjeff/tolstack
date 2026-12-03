@@ -7,10 +7,13 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets.md
 strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
-resolution: triage 2026-12-01: high, a ruling no tactical session may make; brief BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size... (question 1)
+handoff: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
+resolution: triage 2026-12-01: high, a ruling no tactical session may make; brief BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size... (question 1) | burndown #7 2026-12-02 (strategy): Ruled by Jeff 2026-12-02 (forge note 20261202T173820_lb9fv7): option A, the spacing measured from CAD under the general profile note, and the ring wall's +0/-.002 in reference dimension may be used. `the_december_2_rulings_are_entered` authors the inputs; `a_shaft_held_at_two_places_takes_its_axis_from_both` forms the tilt as clearance over spacing.
 ---
 
 # The bushing-tipping band needs a ruling on the rings' spacing and on the catalogue's reference-only wall
+
+> **Burndown #7, 2026-12-02 (strategy).** Ruled by Jeff 2026-12-02 (forge note 20261202T173820_lb9fv7): option A, the spacing measured from CAD under the general profile note, and the ring wall's +0/-.002 in reference dimension may be used. `the_december_2_rulings_are_entered` authors the inputs; `a_shaft_held_at_two_places_takes_its_axis_from_both` forms the tilt as clearance over spacing.
 
 The gas-spring bushing tipping term is a row of
 `kinematic_study_vpa_end_stop_v2_blade_pitch_at_the_stops.json` since

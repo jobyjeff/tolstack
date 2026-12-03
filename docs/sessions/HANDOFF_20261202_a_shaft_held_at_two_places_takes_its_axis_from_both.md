@@ -68,6 +68,29 @@ log; if the model lacks a node the rule needs, file it and name the node.
    have not, form it on a fixture with those inputs and say the row waits.
 5. **Re-solve one two-support row** through `python -m linkage.resolve`
    (`C:\workspace\linkage`, master) and print linear against re-solved.
+6. **The pitch arm's clocking holes are this shape, and they are how the
+   arm's turn on the blade root reaches blade pitch.**
+   `ISSUE_20261201_the_pitch_arms_clocking_holes_are_two_coaxial_holes_no_fit_reads.md`:
+   Jeff bound faces 266, 267, 271, 272 of 215071-001 (event 0117), two whole
+   Ø6.35 holes on one line through the pitch axis, 66.8 mm apart, and
+   `fit_face_set` refuses the set as neither one cylinder nor a pattern. Read
+   a set of whole holes on one axis as one axis in two pieces, with the span
+   between them and its own measured tolerance for "on one axis"
+   (`tolerance_stack/feature_geometry.py` and `scripts/fit_bound_features.py`
+   are yours for this item). Then the arm's turn about the pitch axis is the
+   two holes' sideways movements, opposite in sign, over that span; each
+   hole's movement is its position zone (215071-C: ⌖ Ø0.03 Ⓛ A B) plus half
+   the clearance on its NAS6304U10D bolt, if the rulings handoff has authored
+   the bolts. The turn reaches blade pitch through the sweep's
+   `pitch_link.point_b` (the arm's link point, a blade-body point). This
+   answers question 5 of
+   `ISSUE_20261201_the_pitch_arm_stack_leaves_five_questions_for_jeff.md`
+   without a new linkage column; say in the lesson whether the number agrees
+   with one degree of pitch per degree of arm turn, which is what a rigid arm
+   on the blade must give.
+
+**When you finish, set `status: resolved` with a one-line `resolution:`** on
+the clocking-holes issue.
 
 ## Definition of done
 

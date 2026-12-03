@@ -7,10 +7,13 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_a_bound_feature_has_a_frame_a_footprint_and_a_length.md
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
-resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain
+handoff: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Item 1 is handled in the code (the 2026-12-02 addendum); linkage's frame statement is still worded wrong and is not staged, since no reader takes it at its word any more. Item 2 decided: bind blade 1's own instances, never rotate a sibling's frame; `the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount` proposes them (item 4), and high-confidence proposals stand under Jeff's 2026-12-02 rule. The cross-body mate of the review's addendum stays as written: valid at the modelled pose only.
 ---
 
 # The sweep's blade points are at zero pitch, and blade 1's features are framed on sibling blades
+
+> **Burndown #7, 2026-12-02 (strategy).** Item 1 is handled in the code (the 2026-12-02 addendum); linkage's frame statement is still worded wrong and is not staged, since no reader takes it at its word any more. Item 2 decided: bind blade 1's own instances, never rotate a sibling's frame; `the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount` proposes them (item 4), and high-confidence proposals stand under Jeff's 2026-12-02 rule. The cross-body mate of the review's addendum stays as written: valid at the modelled pose only.
 
 Two facts the propagation handoff
 (`a_features_deviation_reaches_every_joint_on_its_body`) has to read before it

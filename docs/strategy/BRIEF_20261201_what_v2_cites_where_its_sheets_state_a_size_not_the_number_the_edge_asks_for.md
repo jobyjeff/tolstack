@@ -1,5 +1,7 @@
 # BRIEF 2026-12-01 — what v2 cites where its sheets state a size, a reference value or a datum the model does not start from
 
+> **CONSUMED 2026-12-02 — burndown #7: all six questions are ruled or decided.** 1 (tipping band): Jeff ruled option A. 2 (standard-part rows): Jeff ruled zero eccentricity and a zero wall; the rest stay open. 3 (non-datum stars): the hub is re-rooted tonight, the piston body when a composed row waits on it, the rest stay. 4 (pitch arm): all five settled, no linkage column. 5 (mount end): the screw and the other cheek's bushing are authored, the mount is not split, 0106 is Jeff's re-pick. 6 (travel limit): the deflection is scope row O5, asked of Jeff. Each issue carries its line; the work is in `HANDOFF_20261202_the_december_2_rulings_are_entered`, `..._a_shaft_held_at_two_places_takes_its_axis_from_both` and `..._the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount`.
+
 > **Routing note.** Filed by the 2026-12-01 triage sweep. Six open issues from
 > the 11-30 chain and its 12-01 walk (`docs/sessions/lessons/REVIEW_20261130_values_on_v2.md`)
 > each end on a ruling no tactical session may make: how a v2 edge is banded

@@ -1,16 +1,20 @@
 ---
 type: chore
 priority: low
-status: triaged
+status: deferred
 area: docs/SOP_TOLERANCE_STACK.md
 reporter: agent
 audience: strategy
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
 needs: agent
-resolution: re-triaged 2026-11-21: BRIEF_20260909 consumed 2026-11-19 as "not now" -- the SOP is rewritten from what F4 does, a step of the draft's order table; back-link repointed there
+class: sop_follows_the_solver
+defer_until: 2026-12-16
+resolution: re-triaged 2026-11-21: BRIEF_20260909 consumed 2026-11-19 as "not now" -- the SOP is rewritten from what F4 does, a step of the draft's order table; back-link repointed there | burndown #7 2026-12-02 (strategy): Parked to 2026-12-16. The SOP is rewritten from what the feature solver does once the composed study has landed and Jeff has reviewed it (scope rows S8 and S14 of docs/SCOPE_end_stop_feature_solver.md); rewriting it during nights 2 and 3 would describe a procedure that is still moving. Nobody is misled by the document's shape today (the issue's own last paragraph).
 ---
 
 # `docs/SOP_TOLERANCE_STACK.md` still reads as a linear-stack document with a topology pointer, not a topology-first procedure
+
+> **Burndown #7, 2026-12-02 (strategy).** Parked to 2026-12-16. The SOP is rewritten from what the feature solver does once the composed study has landed and Jeff has reviewed it (scope rows S8 and S14 of docs/SCOPE_end_stop_feature_solver.md); rewriting it during nights 2 and 3 would describe a procedure that is still moving. Nobody is misled by the document's shape today (the issue's own last paragraph).
 
 Handoff `topology_schema_v1` (2026-09-08) asked that
 `docs/SOP_TOLERANCE_STACK.md` "become the procedure for authoring a topology +
