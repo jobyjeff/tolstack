@@ -321,3 +321,13 @@ Default tier in the worktree, serial (`pytest -n` is refused here): 1042 s
 (17m22s), 2720 passed / 1 failed / 1 skipped; the one red is the documented
 worktree-only `test_viewer_js_suite` (no projections). Over budget by 7m22s.
 Not a `--durations` run; no new pareto.
+
+## Addendum 2026-12-03 (review, the_december_2_rulings_are_entered)
+
+Default tier, serial, in a detached scratch checkout of the merge (`c8125bfc`)
+with projections rebuilt from it: 701 s (11m41s), 3029 passed / 1 failed / 11
+skipped / 4 deselected. `dispatch suite-time record` said OVER BUDGET by 1m41s.
+Spelling: `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`.
+The one red is the viewer JS suite's fixture drift, already filed. There is no
+`--durations` pareto from this run. The session's own browser tier was not yet
+running, but other agents may have held the box.
