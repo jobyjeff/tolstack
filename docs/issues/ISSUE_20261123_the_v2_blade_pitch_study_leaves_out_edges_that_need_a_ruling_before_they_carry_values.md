@@ -99,3 +99,26 @@ any of them, so no term moved (the study file is outside that handoff's scope):
 > `pitch_plate_tan_link_straight_bushing_bore`); until then the support has no
 > frame and the rows stop as `unframed_support`.
 
+
+## Addendum 2026-12-03 (handoff each_stop_is_a_contact_between_two_faces)
+
+**Item 5 now blocks two feature-layer rows.** The feature layer reads each
+stop as a contact between two faces. With that, every row of both stops'
+axial stacks that sits on v2's faces derives, and each equals the first cut.
+The two v1 leaves (`piston_body_shoulder_to_top`, `piston_body_flange_to_top`)
+cannot derive. v1's graph never attaches the piston body to the plate, so they
+stop as `unreached`. v2 locates the shoulder and the flange from the bore datum
+(`piston_body_id_datum_to_head_seat`, `piston_body_id_datum_to_flange`), not
+from a top face, and v2 has no `piston_body_top_face` node.
+
+What the model must supply for the rows to derive, and which option is right
+depends on 214700-002's own dimensioning:
+
+- (a) v2's own feather-stop chain on v2's edges. This is the bore-datum pair
+  above, each with a band. Today `id_datum_to_head_seat` has none, and its
+  note calls it a derivation.
+- (b) v2 carries v1's top face and the two dimensions to it.
+
+Recommendation: (a) if the sheet's flange-to-shoulder length is read through
+datum A (the flange), as the 2026-12-01 reading of section A-A says. The
+feature layer then propagates them with no code change.

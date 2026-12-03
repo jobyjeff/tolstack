@@ -561,6 +561,276 @@ def test_a_feature_that_holds_its_own_part_turns_the_part_by_its_inverse(tmp_pat
     assert any("the feature is how arm is held" in n for n in r.as_dict()["notes"])
 
 
+
+# --------------------------------------------------------------------------- #
+# A stop: two faces of two bodies touching across a ring                      #
+# --------------------------------------------------------------------------- #
+
+
+def stop_model():
+    """A mount (the base) with a stop face, its slide's rings and a shoulder; a
+    plate whose body rides the rings and carries two heads: the lower seated
+    and piloted on the body, the upper seated on the lower and piloted on the
+    body and clocked to it by a fastener pattern. The feather stop is the mount's face against the lower head's (one
+    node, a face of each); the low stop is the upper head's step closing a gap
+    to the mount's shoulder -- the end-stop model's two contacts."""
+    nodes = [node("mount_datum", "mount"), node("stop", "mount", "lower"),
+             node("mount_rings", "mount"), node("cover_shoulder", "mount"),
+             node("body_datum", "body"), node("body_od", "body"),
+             node("body_seat", "body", "lower"), node("body_boss", "body"),
+             node("lower_bore", "lower"), node("heads_seat", "lower", "upper"),
+             node("upper_bore", "upper"), node("step", "upper"),
+             node("upper_clocking", "upper", "body", interface="fastener_pattern"),
+             node("loose_a", "loose"), node("loose_b", "loose")]
+    edges = [structural("stop_height", "mount", "mount_datum", "stop",
+                        band("stop_height", 0.1, "50.00 ±0.10")),
+             structural("rings_pos", "mount", "mount_datum", "mount_rings"),
+             structural("shoulder_height", "mount", "mount_datum", "cover_shoulder",
+                        band("shoulder_height", 0.05, "120.00 ±0.05")),
+             structural("body_od_pos", "body", "body_datum", "body_od"),
+             structural("body_seat_pos", "body", "body_datum", "body_seat"),
+             structural("body_boss_pos", "body", "body_datum", "body_boss"),
+             fit("lower_pilot", "pin_in_bore", "body_boss", "lower_bore"),
+             fit("upper_pilot", "pin_in_bore", "body_boss", "upper_bore"),
+             structural("lower_seat_flat", "lower", "stop", "body_seat",
+                        band("lower_seat_flat", 0.025, "0.00 ±0.025")),
+             structural("lower_bore_to_stop", "lower", "lower_bore", "stop"),
+             structural("lower_thickness", "lower", "stop", "heads_seat"),
+             structural("upper_thickness", "upper", "heads_seat", "step"),
+             structural("upper_bore_to_step", "upper", "upper_bore", "step"),
+             structural("body_datum_to_clocking", "body", "body_datum", "upper_clocking"),
+             structural("upper_clocking_to_step", "upper", "upper_clocking", "step"),
+             structural("loose_length", "loose", "loose_a", "loose_b",
+                        band("loose_length", 0.1, "5.00 ±0.10")),
+             fit("travel", "clearance", "step", "cover_shoulder")]
+    parts = ["mount", "body", "lower", "upper", "loose"]
+    return {"schema": "joby.tolerance_stack/topology/v0", "id": "stp", "title": "stop",
+            "units": "mm", "parts": [{"id": p, "name": p} for p in parts],
+            "bodies": [{"id": "base", "name": "base", "kind": "body", "parts": ["mount"]},
+                       {"id": "plate", "name": "plate", "kind": "body",
+                        "parts": ["body", "lower", "upper", "loose"]}],
+            "nodes": nodes, "edges": edges}
+
+
+def ring_z(z, outer, inner, down=False):
+    out = face_z(z, outer)
+    out["size"] = {"round": True, "outer_radius": outer, "inner_radius": inner,
+                   "half_extents": [outer, outer]}
+    if down:
+        out["direction"] = [0.0, 0.0, -1.0]
+        out["in_plane"] = [list(Y), list(X)]
+    return out
+
+
+STOP_RECORDS = {
+    "stp:mount@mount_datum": ring_z(0.0, 40.0, 0.0), "stp:mount@stop": ring_z(50.0, 30.0, 20.0),
+    "stp:mount@mount_rings": axis_z(0.0, 20.0, 40.0, 15.0),
+    "stp:mount@cover_shoulder": ring_z(120.0, 28.0, 22.0, down=True),
+    "stp:body@body_datum": ring_z(40.0, 40.0, 0.0, down=True),
+    "stp:body@body_od": axis_z(0.0, 40.0, 100.0, 15.0),
+    "stp:body@body_seat": ring_z(50.0, 24.0, 16.0),
+    "stp:lower@body_seat": ring_z(50.0, 26.0, 15.0, down=True),
+    "stp:lower@stop": ring_z(50.0, 26.0, 15.0, down=True),
+    "stp:body@body_boss": axis_z(0.0, 50.0, 60.0, 14.0),
+    "stp:lower@lower_bore": axis_z(0.0, 50.0, 53.0, 14.0),
+    "stp:lower@heads_seat": ring_z(53.0, 27.0, 15.0),
+    "stp:upper@heads_seat": ring_z(53.0, 25.0, 15.0, down=True),
+    "stp:upper@upper_bore": axis_z(0.0, 53.0, 56.0, 14.0),
+    "stp:upper@step": ring_z(56.0, 25.0, 21.0),
+    "stp:loose@loose_a": ring_z(200.0, 5.0, 0.0), "stp:loose@loose_b": ring_z(205.0, 5.0, 0.0),
+}
+
+#: The driver's sensitivity at the low stop (point 0, the plate 64 up the
+#: slide) and at the feather stop (point 1, the as-modelled pose).
+G_DRIVER = (-2.0, -1.5)
+
+
+def stop_sweep():
+    def joint(name, attribute, kind, body, node_id, value):
+        labels = tuple(f"{name}.{attribute}[{k}]" for k in range(3))
+        return bp.JointParameter(name, attribute, kind, labels, body, node_id, "stp", value)
+
+    joints = {}
+    for j in (joint("plate_slide", "point_a", "point", "base", "mount_rings", (0.0, 0.0, 30.0)),
+              joint("plate_slide", "axis_a", "direction", "base", "mount_rings", Z),
+              joint("plate_slide", "u_a", "direction", "base", "mount_rings", X),
+              joint("plate_slide", "w_a", "direction", "base", "mount_rings", Y),
+              joint("plate_slide", "point_b", "point", "plate", "body_od", (0.0, 0.0, 30.0)),
+              joint("plate_slide", "u_b", "direction", "plate", "body_od", X),
+              joint("plate_slide", "w_b", "direction", "plate", "body_od", Y),
+              joint("actuator", "point_a", "point", "base", "mount_datum", (0.0, 0.0, 0.0)),
+              joint("actuator", "point_b", "point", "plate", "body_datum", (0.0, 0.0, 0.0)),
+              joint("actuator", "axis_a", "direction", "base", "mount_datum", Z)):
+        joints[j.name] = j
+    parameters = [label for j in joints.values() for label in j.labels] + ["actuator.value"]
+    jacobian = {"m": [[0.0, 0.0] for _ in parameters[:-1]] + [list(G_DRIVER)]}
+    still = {"rotvec": [0.0, 0.0, 0.0], "translation": [0.0, 0.0, 0.0]}
+    world = [{"poses": {"base": still, "plate": {"rotvec": [0.0, 0.0, 0.0],
+                                                  "translation": [0.0, 0.0, 64.0]}}},
+             {"poses": {"base": still, "plate": still}}]
+    return bp.SweepGeometry(
+        path=Path("synthetic"), run_id="synthetic", parameters=tuple(parameters),
+        jacobian=jacobian, measure_values={"m": (-7.0, 72.0)}, joints=joints,
+        bodies=("base", "plate"), links={},
+        to_model={b: bp.BodyMap(b, IDENTITY, (0.0, 0.0, 0.0), 0.0, ()) for b in ("base", "plate")},
+        world=world)
+
+
+@pytest.fixture(scope="module")
+def stop_ctx(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("stp")
+    (folder / "topology_stp.json").write_text(json.dumps(stop_model(), ensure_ascii=False),
+                                              encoding="utf-8")
+    model = zr.load_model(folder)
+    sweep = stop_sweep()
+    drive = bp.drive_of(sweep)
+    topology = model.topologies["stp"]
+    bodies = (drive.base, drive.plate)
+    contacts = {"minus7": bp._contact(model, topology, "minus7", ("closes", "travel"),
+                                      STOP_RECORDS, bodies),
+                "plus72": bp._contact(model, topology, "plus72", ("crossing", "stop"),
+                                      STOP_RECORDS, bodies)}
+    return bp.Context(model=model, records=STOP_RECORDS, sweep=sweep, measure="m",
+                      stops={"minus7": 0, "plus72": 1},
+                      roots={"base": "mount_datum", "plate": "body_datum"},
+                      study_topology="stp", drive=drive, contacts=contacts)
+
+
+def test_the_sweeps_driver_and_its_slide_are_read_off_its_parameters(stop_ctx):
+    assert stop_ctx.drive == bp.Drive("actuator", "actuator.value", "base", "plate",
+                                      "plate_slide")
+    low, feather = stop_ctx.contacts["minus7"], stop_ctx.contacts["plus72"]
+    assert (low.base_node, low.plate_node, low.radius, low.inner_radius) == \
+        ("cover_shoulder", "step", 25.0, 22.0)
+    assert low.approach == pytest.approx(Z)
+    assert (feather.base_node, feather.plate_node, feather.radius, feather.inner_radius) == \
+        ("stop", "stop", 26.0, 20.0)
+    assert feather.approach == pytest.approx((0.0, 0.0, -1.0))
+
+
+def test_a_stop_faces_shift_moves_the_driver_by_the_shift_at_its_own_stop(stop_ctx):
+    """The mount's face, ±0.1 over a radius of 30, meeting the lower head
+    across a ring of 26: at the feather stop the plate follows the face by its
+    shift, 0.1 x 1.5 = 0.15 (its tilt reaches only 0.1 / 30 x 26 x 1.5 = 0.13).
+    The low stop's faces are the shoulder and the step, which the face moves
+    neither of: nothing there."""
+    (r,) = bp.edge_results(stop_ctx, "stp", "stop_height")
+    assert r.status == "derived" and bp.qualifier(r) == "first_order"
+    assert "actuator.value" in r.moves
+    feather = r.stops["plus72"]
+    assert feather.worst_case == pytest.approx(0.15)
+    assert (feather.translation_part, feather.tilt_part) == (pytest.approx(0.15), 0.0)
+    assert abs(feather.contact["measure_change"]) == pytest.approx(0.15)
+    assert abs(feather.contact["driver_change"]) == pytest.approx(0.1)
+    assert r.stops["minus7"].worst_case == 0.0 and r.stops["minus7"].contact is None
+
+
+def test_a_tilt_the_faces_share_through_the_slide_closes_by_its_shift_alone(stop_ctx):
+    """A seat under the mount tilting the stop face and the rings together:
+    the rings re-pose the plate by the same tilt, so the two faces stay
+    parallel and the ring closes by nothing; the seat's shift closes it by
+    the shift."""
+    topology = stop_ctx.model.topologies["stp"]
+    seat = fd.Frame((0.0, 0.0, 10.0), Z, X, Y)
+    twists = bp.freedom_twists("plane", seat)
+    motion = bp.Motion(moving="stop", sign=1,
+                       by_node={"stop": dict(twists), "mount_rings": dict(twists)})
+    cols = bp.contact_columns(stop_ctx, topology, "base", motion, list(twists),
+                              stop_ctx.contacts["plus72"], 1)
+    assert cols.touches
+    assert cols.closure == pytest.approx({"shift_n": -1.0, "tilt_1": 0.0, "tilt_2": 0.0},
+                                         abs=1e-12)
+    assert all(t == pytest.approx((0.0, 0.0), abs=1e-12) for t in cols.tilt.values())
+    assert cols.k == pytest.approx(1.5)
+
+
+def test_a_face_tilted_against_the_slide_meets_first_at_the_rings_outer_rim(stop_ctx):
+    """The rings tilting alone (an orientation of 0.04 over a radius of 20):
+    the plate tilts with them against the still stop face, and the ring of 26
+    closes first at its rim, by 0.02 / 20 x 26 = 0.026 mm: 0.039 of measure at
+    1.5 per mm. The rim point that governs is 26 from the centre, square to the
+    tilt."""
+    topology = stop_ctx.model.topologies["stp"]
+    rings = fd.Frame((0.0, 0.0, 30.0), Z, X, Y)
+    twists = {f: t for f, t in bp.freedom_twists("plane", rings).items() if f != "shift_n"}
+    motion = bp.Motion(moving="mount_rings", sign=1, by_node={"mount_rings": dict(twists)})
+    contact = stop_ctx.contacts["plus72"]
+    cols = bp.contact_columns(stop_ctx, topology, "base", motion, list(twists), contact, 1)
+    assert cols.closure == pytest.approx({"tilt_1": 0.0, "tilt_2": 0.0}, abs=1e-12)
+    assert math.hypot(*cols.tilt["tilt_1"]) == pytest.approx(1.0)
+    zone = fd.Orientation(0.04, fd.Footprint.round(20.0))
+    out = bp._contact_stop_result(zone, {}, cols, contact, 1, 72.0, [])
+    assert out.worst_case == pytest.approx(0.02 / 20.0 * 26.0 * 1.5)
+    assert abs(out.contact["measure_change"]) == pytest.approx(out.worst_case)
+    p = out.contact["governs"]
+    arm = [p[i] - contact.centre[i] for i in range(3)]
+    assert math.hypot(*arm) == pytest.approx(26.0)
+    tilt = [out.worst_deviation["tilt_1"], out.worst_deviation["tilt_2"]]
+    assert arm[0] * tilt[0] + arm[1] * tilt[1] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_a_head_held_by_the_bounded_face_carries_the_head_seated_on_it(stop_ctx):
+    """The lower head's seat face ±0.025 from its stop face: the face is how
+    the head is held, so the head moves by the inverse -- and the upper head,
+    seated on the lower and piloted on the body, follows by its seat. The
+    feather stop moves by 0.025 x 1.5; the low stop's step by 0.025 x 2 (the
+    upper head's tilt over the step's 25 reaches only 0.025 / 26 x 25 x 2)."""
+    (r,) = bp.edge_results(stop_ctx, "stp", "lower_seat_flat")
+    assert r.status == "derived", r.detail
+    assert r.stops["plus72"].worst_case == pytest.approx(0.025 * 1.5)
+    assert r.stops["minus7"].worst_case == pytest.approx(0.025 * 2.0)
+    parts = {h["part"] for h in r.held}
+    assert {"lower", "upper"} <= parts
+
+
+def test_a_stop_row_that_slides_the_plate_past_first_order_says_so():
+    """The driver's travel along the sweep's own path has its own threshold:
+    0.5 mm, read off linkage's re-solve of the stop rows."""
+    def row(driver_change):
+        s = stop({"shift_n": 0.1}, 0.0)
+        s.contact = {"driver_change": driver_change}
+        return s
+    assert bp._first_order_notes([row(-0.5)]) == ()
+    (note,) = bp._first_order_notes([row(-0.6)])
+    assert "slides the plate 0.6 mm" in note
+
+
+def test_a_feature_no_path_reaches_from_its_bodys_root_is_unreached(stop_ctx):
+    (r,) = bp.edge_results(stop_ctx, "stp", "loose_length")
+    assert (r.status, r.reason) == ("gap", "unreached")
+    assert "loose_b" in r.detail and "body_datum" in r.detail
+
+
+def test_a_stops_contact_is_read_off_the_end_stop_studys_axial_stacks():
+    """The model's own study: the feather stop crosses from the mount to the
+    lower head at their shared face; the low stop's last chain closes the
+    travel between the stops, the cover's shoulder against the upper head's
+    step. The rings are read where the faces' frames say."""
+    model = zr.load_model(TOPOLOGIES)
+    v2 = model.topologies["vpa_end_stop_v2"]
+    faces = {("gas_spring_mount_213668_002", "endstop_feather_contact"):
+                 ring_z(210.86, 28.48, 24.72),
+             ("piston_head_lower_214699_002", "endstop_feather_contact"):
+                 ring_z(210.84, 27.44, 21.0, down=True),
+             ("piston_cover_214958_002", "piston_cover_end_stop_shoulder"):
+                 ring_z(284.35, 27.49, 25.9, down=True),
+             ("piston_head_upper_214698_002", "piston_head_upper_step_face"):
+                 ring_z(219.88, 27.39, 24.89)}
+    records = {model.token(v2.id, part, n): rec for (part, n), rec in faces.items()}
+    drive = bp.Drive("actuator", "actuator.value", "base", "pitch_plate", "plate_slide")
+    contacts, gaps = bp.stop_contacts(model, STUDY, records, drive)
+    assert gaps == {}
+    feather, low = contacts["plus72"], contacts["minus7"]
+    assert (feather.source, feather.interface, feather.radius, feather.inner_radius) == \
+        ("crossing", "endstop_feather_contact", 27.44, 24.72)
+    assert (low.source, low.interface, low.base_node, low.plate_node, low.radius) == \
+        ("closes", "travel_between_end_stops", "piston_cover_end_stop_shoulder",
+         "piston_head_upper_step_face", 27.39)
+    del records[model.token(v2.id, "piston_cover_214958_002", "piston_cover_end_stop_shoulder")]
+    contacts, gaps = bp.stop_contacts(model, STUDY, records, drive)
+    assert set(contacts) == {"plus72"} and "no frame" in gaps["minus7"]
+
+
 def stop(worst_deviation, travel):
     out = bp.StopResult(index=0, measure_value=0.0, gradient={}, worst_case=1.0,
                         rss_half_range=1.0, worst_deviation=worst_deviation,
@@ -771,11 +1041,26 @@ def test_real_the_mount_bore_reaches_the_tangential_links_ball(real_projection):
     """[real] ⌖ Ø0.2 A B on the mount's attachment bore, carried to
     ``tan_link.point_a``: the shift across the bore that lies along -Z is the
     first cut's own Z coefficient. Its numbers follow Jeff's binding (rebound
-    2026-12-02, events 0178 and 0179), so they are not pinned here."""
+    2026-12-02, events 0178 and 0179), so they are not pinned here.
+
+    Since 2026-12-02 (the_december_2_rulings_are_entered, the burndown's option
+    A) the NAS1153E14D screw runs through the sealed bushing in this bore and
+    the 214936-002 countersunk bushing in the mount's other cheek: a shaft held
+    at two places by two parts, so the bore is one support and its position is
+    that support's shift (``support_shift``, a ``disk`` of half the Ø0.2), no
+    longer an ``axis_tube``. The disk does not say the screw cannot tilt: its
+    axis is the line through the two supports' middles, one each side of the
+    race's ball, so a support's shift tilts it by the shift over that span, and
+    the propagation carries that tilt. What drops out is the bore's own tilt
+    over its 3.4 mm length: a screw held at a second place, in the other
+    cheek, does not follow it. The shift across the bore along -Z is the
+    first cut's coefficient either way."""
     row = _edge(real_projection, MOUNT_EDGE)
     (r,) = [r for r in row["results"] if r["status"] == "derived"]
-    assert r["moves"] == ["tan_link.point_a"] and r["zone"]["kind"] == "axis_tube"
-    assert r["zone"]["diameter"] == pytest.approx(0.2)
+    assert (r["rule"], r["zone"]["kind"], r["moves"]) == ("support_shift", "disk",
+                                                          ["tan_link.point_a"])
+    assert r["zone"]["radius"] == pytest.approx(0.1)
+    assert any("screw_nas1153e14d" in note for note in r.get("notes", ())), r.get("notes")
     cut = row["first_cut"]["minus7"]
     assert -r["stops"]["minus7"]["gradient"]["shift_2"] == pytest.approx(cut["coefficient"],
                                                                          rel=1e-5)
@@ -819,8 +1104,15 @@ def test_real_the_clocking_holes_turn_the_arm_one_degree_of_pitch_per_degree(rea
     pitch axis, and the turn reaches blade pitch through ``pitch_link.point_b``
     at a degree per degree -- what a rigid arm on the blade must give."""
     row = _edge(real_projection, "pitch_arm_bore_to_clocking_holes")
-    if row["status"] == "gap":
+    # Only a frame waiting on a binding (live data Jeff alone moves) skips. Any
+    # other gap is the model's, and fails: since 2026-12-02 the two NAS6304U10D
+    # bolts are a part, and before the arm's clocking joint on the root was
+    # authored beside their two fits (`pitch_arm_clocking_holes_on_blade_root`)
+    # this row was an `unresolved_loop` and the test skipped it -- a red no run
+    # could see (review of the_december_2_rulings_are_entered, 2026-12-03).
+    if row["status"] == "gap" and row.get("reason") == "no_frame":
         pytest.skip(f"[real] the clocking holes have no frame: {row.get('detail')}")
+    assert row["status"] == "derived", (row.get("reason"), row.get("detail"))
     (r,) = [r for r in row["results"] if r["status"] == "derived"]
     assert (r["rule"], r["zone"]["kind"], r["moves"]) == ("two_supports", "axis_two_points",
                                                           ["pitch_link.point_b"])
@@ -875,6 +1167,52 @@ def assert_the_lug_is_waiting_or_derived(row):
 def test_real_the_lug_is_waiting_on_its_binding_or_derived(real_projection):
     """[real] The plate's link lug -- the handoff's joint to work by hand."""
     assert_the_lug_is_waiting_or_derived(_edge(real_projection, LUG_EDGE))
+
+
+#: The stops' axial-stack rows the contact reaches, by the stop each moves:
+#: the feather stack's two faces move both stops, the travel's only the low.
+STOP_ROWS = {
+    "gas_spring_mount_datum_a_to_end_stop": ("minus7", "plus72"),
+    "piston_head_lower_face_flatness": ("minus7", "plus72"),
+    "gas_spring_mount_flange_to_end_stop": ("minus7",),
+    "piston_cover_flange_to_end_stop": ("minus7",),
+    "piston_head_lower_thickness": ("minus7",),
+    "piston_head_upper_thickness": ("minus7",),
+}
+
+
+@needs_real
+def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(real_projection):
+    """[real] The two contacts are read off the study (the feather face a node
+    of both bodies, the low stop the travel it closes), and each axial-stack
+    row the contact reaches moves its stop by exactly the first cut's
+    contribution: every face is at least as wide as the ring it meets, so a
+    slab's shift reaches further than its tilt. A row the first cut gives one
+    stop moves only that one. The v1 rows on the piston body are not reached
+    from the plate in v1's graph, and say so."""
+    contacts = real_projection["contacts"]
+    assert (contacts["plus72"]["source"], contacts["plus72"]["interface"]) == \
+        ("crossing", "endstop_feather_contact")
+    assert (contacts["minus7"]["source"], contacts["minus7"]["interface"]) == \
+        ("closes", "travel_between_end_stops")
+    for edge_id, moved in STOP_ROWS.items():
+        row = _edge(real_projection, edge_id)
+        if row["status"] == "gap":
+            assert row["reason"] in bp.GAP_REASONS, edge_id
+            continue
+        (result,) = [r for r in row["results"] if r["status"] == "derived"]
+        for stop in ("minus7", "plus72"):
+            got = result["stops"][stop]
+            if stop in moved:
+                want = row["first_cut"][stop]["contribution"]
+                assert got["worst_case"] == pytest.approx(want, rel=1e-9), (edge_id, stop)
+                assert got["contact"]["stop"] == stop
+                assert "actuator.value" in result["moves"]
+            else:
+                assert got["worst_case"] == 0.0, (edge_id, stop)
+    for edge_id in ("piston_body_flange_to_top", "piston_body_shoulder_to_top"):
+        row = _edge(real_projection, edge_id)
+        assert row["status"] == "gap" and row["reason"] in ("unreached", "no_frame"), edge_id
 
 
 def _lug_row(status, reason=None, worst=1.0):

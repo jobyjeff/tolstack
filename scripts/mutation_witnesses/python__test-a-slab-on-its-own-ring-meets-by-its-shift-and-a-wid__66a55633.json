@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_dof.py",
+  "expect_red": "test_a_slab_on_its_own_ring_meets_by_its_shift_and_a_wider_ring_by_its_tilt",
+  "mutations": [
+    {
+      "contract": "A face whose shift and tilt reach a contact equally reads as its shift, the first listed.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Breaks the tie toward the last candidate (the rim), so a tie reads as a tilt.",
+      "file": "tolerance_stack/feature_dof.py",
+      "find": "    return next(x for x, v in zip(candidates, values)",
+      "replace": "    return next(x for x, v in reversed(list(zip(candidates, values)))"
+    }
+  ]
+}

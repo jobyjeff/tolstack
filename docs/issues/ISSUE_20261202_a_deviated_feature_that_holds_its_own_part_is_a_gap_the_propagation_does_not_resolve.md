@@ -39,3 +39,21 @@ but not for the base or the blade (the measure is referenced to both). **(a) is
 the recommendation**: it keeps the roots fixed, and the synthetic lever in
 `tests/test_body_propagation.py` extends to it by swapping which part holds the
 pilot bore.
+
+## Addendum 2026-12-03 (handoff each_stop_is_a_contact_between_two_faces)
+
+- **Option (a) is built.** `_feature_holds_its_part` (added by
+  `a_shaft_held_at_two_places_takes_its_axis_from_both` for the clocking holes)
+  moves the part by the inverse in the member's freedoms. This handoff made it
+  carry every part that part holds, wholly or through one member of several,
+  through their own holdings. The case that needed it: the lower head's
+  flatness row, where the upper head seats on the lower and is piloted on the
+  body. Pinned by `test_a_head_held_by_the_bounded_face_carries_the_head_seated_on_it`.
+- **The two study rows were not this case.** `piston_body_flange_to_top` and
+  `piston_body_shoulder_to_top` are v1 edges that v2 does not carry, so they
+  are propagated in v1's graph. In that graph the piston body has no interface
+  with the plate at all: 28 of the plate body's 35 nodes are unreached from its
+  root. The old reading moved everything unreached, and that reached the
+  plate's own nodes. Both rows now stop as `unreached`, naming the nodes. They
+  wait on v2 carrying its own feather-stop chain (item 5 of
+  `ISSUE_20261123_the_v2_blade_pitch_study_leaves_out_edges_that_need_a_ruling_before_they_carry_values.md`).

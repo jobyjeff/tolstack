@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_the_sweeps_driver_and_its_slide_are_read_off_its_parameters",
+  "mutations": [
+    {
+      "contract": "A contact's ring is the overlap of its two faces' rings: the larger inner radius, the smaller outer.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Takes the smaller inner radius, so the ring runs onto a face that is not there.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    inner = max(r[0] for r in radii.values())",
+      "replace": "    inner = min(r[0] for r in radii.values())"
+    }
+  ]
+}

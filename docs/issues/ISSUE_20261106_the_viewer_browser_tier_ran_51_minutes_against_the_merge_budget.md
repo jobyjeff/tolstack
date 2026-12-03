@@ -695,3 +695,13 @@ contended reading.
 ## Measurement 2026-12-03 (review, the_december_2_rulings_are_entered)
 
 3303 s (55m03s) for the whole tier, `node scripts/run_viewer_browser_tests.mjs`, in a scratch checkout of the review merge `c8125bfc` (tree `4817cf35`). Ledger row 2026-12-03T21:46:56Z, slot wait 0 s, budget 1800: over by 25m03s. Result: 990 checks, 51/52 suites. The slowest suites were "the right-click menus" at 373.5 s (it was the red one), the annotate pane's browser check at 360.9 s, "the model drawn alone" at 236.4 s, "a feature's form" at 197.5 s and "the binding form keeps its width" at 173.1 s. This branch's diff outside `docs/` adds one confidence word (`ruled`) to the viewer's vocabulary and new v2 topology rows. No suite was added, so this is the tier's existing size, not new weight from the branch.
+
+## Measurement 2026-12-03 (review each_stop_is_a_contact_between_two_faces)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_stop1203`,
+tree `6ab10364`: 51/52 suites, 990 checks, **3242 s** against the 1800 s
+budget. The runner recorded its own ledger row (2026-12-03T22:21:29Z). That is
+the same order as `32779ece`'s 3222 s, so the tier is flat and over budget. Top
+suites: the annotate pane's browser check 399 s, the right-click menus 369 s,
+the model drawn alone 223 s, a feature's form 191 s. The one red is
+`ISSUE_20261203_the_right_click_menus_tree_accept_check_is_red_on_the_live_log_the_premise_keeps_a_high_proposal.md`.

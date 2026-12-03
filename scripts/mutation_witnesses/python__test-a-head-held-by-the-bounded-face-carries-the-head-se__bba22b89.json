@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_head_held_by_the_bounded_face_carries_the_head_seated_on_it",
+  "mutations": [
+    {
+      "contract": "A feature that holds its own part moves the part by the inverse, and every part it holds follows by its holding.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Returns the part's own motion alone, so the head seated on it stays where it was.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "        if seeded is not None and seeded.gap:",
+      "replace": "        if seeded is not None:"
+    }
+  ]
+}

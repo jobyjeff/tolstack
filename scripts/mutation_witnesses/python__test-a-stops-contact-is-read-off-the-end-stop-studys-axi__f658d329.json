@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_stops_contact_is_read_off_the_end_stop_studys_axial_stacks",
+  "mutations": [
+    {
+      "contract": "A stop whose last chain closes a gap between the two bodies sits on that gap, not on a face the chain crosses.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Ignores the gap a chain closes, so the low stop reads the feather face.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "            gap = _closing_gap(topology, chain_study.closes, bodies)",
+      "replace": "            gap = None"
+    }
+  ]
+}

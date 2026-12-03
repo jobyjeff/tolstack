@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_face_tilted_against_the_slide_meets_first_at_the_rings_outer_rim",
+  "mutations": [
+    {
+      "contract": "A tilted contact meets first at its ring's outer rim.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Reads the tilt at the ring's inner radius.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    return ContactColumns(contact.stop, closure, tilt, g_drive * per, contact.radius, axis,",
+      "replace": "    return ContactColumns(contact.stop, closure, tilt, g_drive * per, contact.inner_radius, axis,"
+    }
+  ]
+}

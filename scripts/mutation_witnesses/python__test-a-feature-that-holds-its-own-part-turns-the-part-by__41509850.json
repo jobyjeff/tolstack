@@ -8,8 +8,8 @@
       "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
       "note": "Skips the reading, so the clocking holes' position reaches the root through the pilot and stops.",
       "file": "tolerance_stack/body_propagation.py",
-      "find": "        held = _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,",
-      "replace": "        held = None and _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,"
+      "find": "        seeded = _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,",
+      "replace": "        seeded = None and _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,"
     }
   ]
 }

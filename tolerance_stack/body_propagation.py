@@ -96,6 +96,26 @@ them: the centre's motion dotted with that line, times the sweep's
 (``spherical``) enters the same way, as the ball's centre offset along the line
 (:func:`ball_gradient`).
 
+A stop is a contact
+-------------------
+
+Added 2026-12-03 by handoff ``each_stop_is_a_contact_between_two_faces`` (row
+S9). At a stop the plate is not held along its slide by the driver but by two
+faces touching: one of the base, one of the plate (:class:`Contact`, read off
+the study by :func:`stop_contacts`). The sweep differentiates by the driver's
+value, so the contact enters through it: a deviation's motion of either face,
+and of the slide that re-poses the plate (:func:`contact_columns`), closes the
+ring's centre along the plate's approach by ``closure . x`` and tilts one face
+against the other by ``tilt(x)``. The faces meet first on the **outer rim of
+the overlap of their two rings, at the point ``c + r (t x d)``** -- ``t`` the
+unit relative tilt across the approach ``d``: the side the tilt brings
+together -- so the plate moves along its slide by ``closure . x - r ||tilt(x)||``
+over ``a_slide . d`` and the measure by the driver's sensitivity times the
+driver's change. The driver's own geometry is not read at a stop. The zone's
+worst case under that is :func:`feature_dof.contact_worst_case
+<tolerance_stack.feature_dof.contact_worst_case>`, a closed form pinned against
+a brute force over the ring.
+
 ```claim
 metric: one_fold_rule
 exceptions: workbook_corner
@@ -115,7 +135,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, 
 from . import feature_dof as fd
 from . import zone_rules as zr
 from .kinematic import load_sweep
-from .topology import Edge, Topology
+from .topology import Edge, Topology, load_study, traverse
 
 Vector = Tuple[float, float, float]
 Matrix3 = Tuple[Vector, Vector, Vector]
@@ -140,7 +160,26 @@ PROPAGATION_GAP_REASONS = (
     "second_pilot",       # a part the deviation reaches is held by two pilots that are not two supports
     "faces_disagree",     # two members hold one freedom of a part and the deviation moves one
     "unframed_support",   # a support of a shaft held at two places has no frame to place its point
+    "unreached",          # no path in the edge's model reaches the feature from its body's root
+    "unframed_contact",   # the deviation reaches a stop whose two faces have no frame to meet in
+    "contact_no_closed_form",  # the deviation tilts a stop's contact in a way no closed form covers
 )
+
+#: How a stop's contact is read off the study (:func:`stop_contacts`): the gap
+#: between the two bodies a stack ``closes`` (the low stop's travel), or the
+#: node where a stack's chain crosses from one body to the other (the feather
+#: contact, a face of each).
+CONTACT_SOURCES = ("closes", "crossing")
+
+#: When a stop's two faces are one contact: the plate's face within
+#: ``normal_deg`` of facing the base's, and its centre within ``centre_mm`` of
+#: the base face's normal line through its centre -- the faces' own fit
+#: (``feature_geometry``) puts a coaxial pair's origins within a few microns,
+#: so 0.05 mm is a pair drawn on one axis and a larger miss is not one ring.
+CONTACT_TOLERANCES: Dict[str, float] = {
+    "normal_deg": 1.0,
+    "centre_mm": 0.05,
+}
 
 #: What kind of answer a ``derived`` row is (2026-12-02, option (a) of
 #: ``ISSUE_20261202_eight_of_the_eleven_derived_sensitivity_rows_are_zeros_or_past_first_order_and_the_status_does_not_say_so.md``).
@@ -148,8 +187,8 @@ PROPAGATION_GAP_REASONS = (
 #:
 #: * ``held`` -- a fit that allows nothing (a ``none`` zone): zero by construction;
 #: * ``locates_no_joint`` -- the feature moves no joint the sweep differentiates
-#:   by: zero for the joints, which is not "this edge contributes nothing"
-#:   (a stop face's contribution is its stop's, scope row S9);
+#:   by, nor either face of a stop's contact or the slide it is held along
+#:   (:func:`contact_columns`): zero, and a number the study may fold as such;
 #: * ``past_first_order`` -- the worst deviation moves a joint further than
 #:   :data:`FIRST_ORDER_TRAVEL`: the linear number is not good there;
 #: * ``first_order`` -- a number the composed study may fold.
@@ -187,6 +226,18 @@ RIGID_MOTIONS = ("shift_x", "shift_y", "shift_z", "turn_x", "turn_y", "turn_z")
 #: right side of 1% -- the lug (0.27 mm, 0.46%) under, the rebound mount bore
 #: (0.33 mm, 1.2%) over (the lesson's "Past first order" table).
 FIRST_ORDER_TRAVEL = 0.3
+
+#: Above this many millimetres of the driver's own travel -- how far a stop's
+#: contact slides the plate under the zone's worst deviation -- a row is past
+#: first order too. The driver moves along the sweep's own path, so it is not
+#: joint travel off the path and :data:`FIRST_ORDER_TRAVEL` does not read it.
+#: Measured 2026-12-03 by ``linkage.resolve`` (run
+#: ``vpa-pitch-p2-20261105-204957``) on the stop rows at 1x, 2x and 4x their
+#: worst deviation: the re-solve's gap grows at about 1.7% per mm of driver at
+#: -7 (0.17% at 0.1 mm, 0.86% at 0.5, 1.67% at 1.0) and 0.53% per mm at +72, so
+#: the linear answer reaches 1% off at about 0.6 mm at -7. 0.5 mm keeps every
+#: row measured at its own zone on the right side of 1%.
+FIRST_ORDER_DRIVER = 0.5
 
 #: How far a body's frame map may miss a joint the sweep records, in mm and in
 #: a unit direction's components, before :func:`load_sweep_geometry` refuses it.
@@ -515,6 +566,343 @@ def rigid_motion_residuals(sweep: SweepGeometry, measure: str, body: str,
             terms.append(_dot(g, moved))
         out[motion] = math.fsum(terms)
     return out
+
+
+# ---------------------------------------------------------------------------
+# The stops: the driver, the slide and each stop's contact
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Drive:
+    """The sweep's driver and the slide it drives along.
+
+    ``joint`` is the driver (``axial_position``: ``axis_a . (p_B - p_A) =
+    value``), ``base`` its ``A`` body and ``plate`` its ``B``; ``slide`` the
+    joint between the same two bodies that carries a triad on the plate's side
+    (``u_b``, ``w_b``), which holds the plate across its axis and in tilt.
+    """
+
+    joint: str
+    value_label: str
+    base: str
+    plate: str
+    slide: str
+
+
+def drive_of(sweep: SweepGeometry) -> Optional[Drive]:
+    """The sweep's one driver and its slide, read off the parameters -- ``None``
+    where the sweep has no driver or no such slide (a synthetic sweep)."""
+    drivers = [p for p in sweep.parameters if p.endswith(".value")]
+    if len(drivers) != 1:
+        return None
+    joint = drivers[0][:-len(".value")]
+    a, b = sweep.joints.get(f"{joint}.point_a"), sweep.joints.get(f"{joint}.point_b")
+    if a is None or b is None or sweep.joints.get(f"{joint}.axis_a") is None:
+        return None
+    slides = sorted({p.joint for p in sweep.joints.values() if p.joint != joint
+                     and sweep.joints.get(f"{p.joint}.point_a") is not None
+                     and sweep.joints[f"{p.joint}.point_a"].body == a.body
+                     and sweep.joints.get(f"{p.joint}.point_b") is not None
+                     and sweep.joints[f"{p.joint}.point_b"].body == b.body
+                     and f"{p.joint}.u_b" in sweep.joints and f"{p.joint}.w_b" in sweep.joints})
+    if len(slides) != 1:
+        return None
+    return Drive(joint, drivers[0], a.body, b.body, slides[0])
+
+
+def stop_map(sweep: SweepGeometry, body: str, onto: str, point: int) -> BodyMap:
+    """``body``'s as-modelled frame to ``onto``'s, with both posed as the sweep
+    poses them at ``point``: the plate at a stop, read in the base's frame.
+    Every pose comes from the sweep (``points[i].poses``); nothing is typed in."""
+    def pose(name: str) -> Tuple[Matrix3, Vector]:
+        p = (sweep.world[point].get("poses") or {}).get(name)
+        if p is None:
+            raise ValueError(f"sweep point {point} carries no pose for body {name!r}")
+        return rotation_from_rotvec(p["rotvec"]), _v(p["translation"])
+
+    rb, tb = pose(body)
+    ro, to = pose(onto)
+    mb, mo = sweep.to_model[body], sweep.to_model[onto]
+
+    def carry(p: Sequence[float]) -> Vector:
+        local = _apply(_transpose(mb.rotation), _sub(_v(p), mb.translation))
+        world = _add(_apply(rb, local), tb)
+        return mo.point(_apply(_transpose(ro), _sub(world, to)))
+
+    rotation = _matmul(mo.rotation, _matmul(_transpose(ro), _matmul(rb, _transpose(mb.rotation))))
+    return BodyMap(f"{body}->{onto}", rotation, carry((0.0, 0.0, 0.0)), 0.0, ())
+
+
+@dataclass(frozen=True)
+class Contact:
+    """One stop's contact: a face on the base and a face on the plate, touching.
+
+    ``centre`` is the base face's origin and ``approach`` the way the plate
+    moves to close the contact (the base face's normal, reversed), both in the
+    base's as-modelled frame; ``first`` and ``second`` complete the triad
+    across it. The faces meet across the overlap of their two rings, from
+    ``inner_radius`` to ``radius``.
+    """
+
+    stop: str
+    source: str
+    interface: str
+    topology: str
+    base_node: str
+    plate_node: str
+    base_token: str
+    plate_token: str
+    centre: Vector
+    approach: Vector
+    first: Vector
+    second: Vector
+    radius: float
+    inner_radius: float
+    radii: Mapping[str, Tuple[float, float]] = field(default_factory=dict)
+
+    def as_dict(self) -> Dict[str, Any]:
+        return {"source": self.source, "interface": self.interface, "topology": self.topology,
+                "base_face": self.base_token, "plate_face": self.plate_token,
+                "centre": list(self.centre), "approach": list(self.approach),
+                "radius": self.radius, "inner_radius": self.inner_radius,
+                "faces": {k: {"inner_radius": v[0], "outer_radius": v[1]}
+                          for k, v in self.radii.items()}}
+
+
+def _crossings(topology: Topology, chain_nodes: Iterable[str], bodies: Tuple[str, str]
+               ) -> List[str]:
+    out = []
+    for node_id in chain_nodes:
+        try:
+            on = set(topology.node_bodies(node_id))
+        except KeyError:
+            continue
+        if set(bodies) <= on and node_id not in out:
+            out.append(node_id)
+    return out
+
+
+def _closing_gap(topology: Topology, edge_id: Optional[str], bodies: Tuple[str, str]
+                 ) -> Optional[Edge]:
+    if not edge_id:
+        return None
+    try:
+        edge = topology.edge(edge_id)
+    except KeyError:
+        return None
+    if edge.kind != "gap":
+        return None
+    ends = [set(topology.node_bodies(n)) for n in (edge.from_node, edge.to_node)]
+    if {frozenset(e) for e in ends} == {frozenset({bodies[0]}), frozenset({bodies[1]})}:
+        return edge
+    return None
+
+
+def stop_contacts(model: zr.Model, study_path: str | Path, records: Mapping[str, Mapping[str, Any]],
+                  drive: Drive) -> Tuple[Dict[str, Contact], Dict[str, str]]:
+    """Each stop's :class:`Contact`, read off the study -- or why not.
+
+    A stop's ``axial_stack`` names the chains that place the plate there. The
+    last of them that meets the driver's two bodies names the contact: a chain
+    that ``closes`` a gap between them is that gap (the low stop: the feather
+    contact moved by the travel, which closes ``travel_between_end_stops``);
+    otherwise the node where the chain crosses from one body to the other (the
+    feather contact, a face of the mount and a face of the lower head). The
+    interface is looked up by id in the study's own model, whose bodies decide
+    which face is which. A declared gap in the stack adds nothing.
+    """
+    study_path = Path(study_path)
+    study = json.loads(study_path.read_text(encoding="utf-8"))
+    topology = model.topologies[study["topology"]]
+    bodies = (drive.base, drive.plate)
+    chains: Dict[str, Path] = {}
+    for path in sorted(study_path.parent.glob("study_*.json")):
+        chains[json.loads(path.read_text(encoding="utf-8")).get("id")] = path
+    contacts: Dict[str, Contact] = {}
+    gaps: Dict[str, str] = {}
+    for stop in study.get("stops") or []:
+        found: Optional[Tuple[str, str]] = None
+        for raw in stop.get("axial_stack") or []:
+            ref = raw.get("study_ref") or {}
+            if raw.get("gap") or ref.get("study_id") not in chains:
+                continue
+            chain_study = load_study(chains[ref["study_id"]])
+            gap = _closing_gap(topology, chain_study.closes, bodies)
+            if gap is not None:
+                found = ("closes", gap.id)
+                continue
+            nodes: List[str] = []
+            for c in traverse(model.topologies[ref["topology"]], chain_study):
+                nodes += [c.edge.from_node, c.edge.to_node]
+            crossing = _crossings(topology, nodes, bodies)
+            if len(crossing) == 1:
+                found = ("crossing", crossing[0])
+            elif crossing:
+                gaps[stop["id"]] = (f"the chain {ref['study_id']} crosses between {bodies[0]} and "
+                                    f"{bodies[1]} at {len(crossing)} nodes: {', '.join(crossing)}")
+        if stop["id"] in gaps:
+            continue
+        if found is None:
+            gaps[stop["id"]] = (f"no chain of the stop's axial stack meets both {bodies[0]} and "
+                                f"{bodies[1]}")
+            continue
+        made = _contact(model, topology, stop["id"], found, records, bodies)
+        if isinstance(made, str):
+            gaps[stop["id"]] = made
+        else:
+            contacts[stop["id"]] = made
+    return contacts, gaps
+
+
+def _contact(model: zr.Model, topology: Topology, stop: str, found: Tuple[str, str],
+             records: Mapping[str, Mapping[str, Any]], bodies: Tuple[str, str]) -> Any:
+    source, interface = found
+    if source == "closes":
+        edge = topology.edge(interface)
+        ends = (edge.from_node, edge.to_node)
+        base_node = next(n for n in ends if bodies[0] in topology.node_bodies(n))
+        plate_node = next(n for n in ends if bodies[1] in topology.node_bodies(n))
+    else:
+        base_node = plate_node = interface
+
+    def face(node: str, body: str) -> Tuple[str, Optional[Mapping[str, Any]]]:
+        part = next(p for p in topology.node(node).parts
+                    if (topology.body_of(p) is not None and topology.body_of(p).id == body))
+        token = model.token(topology.id, part, node)
+        return token, records.get(token)
+
+    base_token, base_rec = face(base_node, bodies[0])
+    plate_token, plate_rec = face(plate_node, bodies[1])
+    frames = {}
+    radii = {}
+    for token, rec in ((base_token, base_rec), (plate_token, plate_rec)):
+        frame = zr._frame(rec)
+        size = (rec or {}).get("size") or {}
+        if frame is None:
+            return f"the face {token} has no frame: {zr._why_no_frame(rec)}"
+        if not (size.get("round") and size.get("outer_radius")):
+            return f"the face {token} is not a ring the contact can be read on (no round footprint)"
+        frames[token] = frame
+        radii[token] = (float(size.get("inner_radius") or 0.0), float(size["outer_radius"]))
+    base_frame, plate_frame = frames[base_token], frames[plate_token]
+    approach = _scale(-1.0, _v(base_frame.direction))
+    facing = _dot(plate_frame.direction, approach)
+    tol = CONTACT_TOLERANCES
+    if facing < math.cos(math.radians(tol["normal_deg"])):
+        return (f"the faces do not face each other: {plate_token}'s normal is "
+                f"{math.degrees(math.acos(max(-1.0, min(1.0, facing)))):.3g} degrees off "
+                f"{base_token}'s, reversed")
+    offset = _sub(_v(plate_frame.origin), _v(base_frame.origin))
+    across = _norm(_sub(offset, _scale(_dot(offset, approach), approach)))
+    if across > tol["centre_mm"]:
+        return (f"the faces are not one ring: {plate_token}'s centre is {across:.3g} mm off "
+                f"{base_token}'s axis")
+    inner = max(r[0] for r in radii.values())
+    outer = min(r[1] for r in radii.values())
+    if not outer > inner:
+        return f"the two rings do not overlap ({base_token}, {plate_token})"
+    first = _unit(_sub(_v(base_frame.first), _scale(_dot(base_frame.first, approach), approach)))
+    second = _cross(approach, first)
+    return Contact(stop=stop, source=source, interface=interface, topology=topology.id,
+                   base_node=base_node, plate_node=plate_node, base_token=base_token,
+                   plate_token=plate_token, centre=_v(base_frame.origin), approach=approach,
+                   first=first, second=second, radius=outer, inner_radius=inner, radii=radii)
+
+
+def _mapped(m: BodyMap, t: "Twist") -> "Twist":
+    return Twist(m.point(t.ref), m.direction(t.d), m.direction(t.theta))
+
+
+@dataclass
+class ContactColumns:
+    """What one deviation does to one stop's contact, per freedom.
+
+    ``closure[f]`` is how far the ring's centre closes along the approach per
+    unit ``f`` (the base face toward the plate's, less the plate face toward
+    the base's), ``tilt[f]`` the two faces' relative tilt across the approach
+    (on ``first``, ``second``), and ``k`` the measure per unit of closure: the
+    driver's sensitivity times how far the closure moves the driver,
+    ``(a_slide . a_driver) / (a_slide . approach)``. ``touches`` is whether the
+    deviation reaches the contact at all (a face or the slide moved).
+    """
+
+    stop: str
+    closure: Dict[str, float]
+    tilt: Dict[str, Tuple[float, float]]
+    k: float
+    radius: float
+    slide: Vector
+    touches: bool
+    g_driver: float = 0.0
+    driver_per_closure: float = 0.0
+    slide_per_closure: float = 0.0
+
+
+def contact_columns(ctx: "Context", topology: Topology, body: str, motion: "Motion",
+                    freedoms: Sequence[str], contact: Contact, point: int) -> ContactColumns:
+    """The contact's closure and relative tilt per freedom of the deviation.
+
+    A face moves with its body's motion; the plate is also **re-posed** by its
+    slide: the slide holds the plate across its axis and in tilt, so where a
+    deviation moves the slide's base side (the rings, with the mount) or its
+    plate side (the piston body's outer cylinder), the whole plate follows by
+    the difference, projected onto the slide's four freedoms
+    (:meth:`Twist.held_by`). That is why a tilt the two faces share -- the
+    mount tilting the rings and the stop face together -- closes the contact
+    by its axial shift alone and never by its tilt: only a face's tilt against
+    the slide reaches the ring. The driver holds the plate along the slide in
+    the sweep's own answer; where the re-posed plate's driver point moves
+    along the driver's axis, the sweep slid the plate back by that much, and
+    the plate face's motion includes it. Everything is read in the base's
+    as-modelled frame, the plate's motion carried there by :func:`stop_map`.
+    """
+    drive = ctx.drive
+    sweep = ctx.sweep
+    to_base = stop_map(sweep, drive.plate, drive.base, point)
+    slide_a = sweep.joints[f"{drive.slide}.point_a"]
+    slide_b = sweep.joints[f"{drive.slide}.point_b"]
+    axis = _unit(sweep.model_direction(sweep.joints[f"{drive.slide}.axis_a"]))
+    slide_frame = fd.Frame.from_directions(sweep.model_point(slide_a), axis,
+                                           zr._across(axis))
+    a_drive = _unit(sweep.model_direction(sweep.joints[f"{drive.joint}.axis_a"]))
+    p_drive = to_base.point(sweep.model_point(sweep.joints[f"{drive.joint}.point_b"]))
+    d = contact.approach
+    on_base, on_plate = body == drive.base, body == drive.plate
+    base_slide = body_side_node(topology, drive.base, slide_a.node)
+    plate_slide = body_side_node(topology, drive.plate, slide_b.node)
+    zero = Twist(contact.centre, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
+
+    def moved(node: Optional[str], here: bool, f: str) -> Optional["Twist"]:
+        if not here or node is None:
+            return None
+        return (motion.by_node.get(node) or {}).get(f)
+
+    closure: Dict[str, float] = {}
+    tilt: Dict[str, Tuple[float, float]] = {}
+    touches = False
+    for f in freedoms:
+        t_a = moved(contact.base_node, on_base, f)
+        t_b = moved(contact.plate_node, on_plate, f)
+        s_a = moved(base_slide, on_base, f)
+        s_b = moved(plate_slide, on_plate, f)
+        touches = touches or any(t is not None for t in (t_a, t_b, s_a, s_b))
+        t_b = _mapped(to_base, t_b) if t_b is not None else zero
+        s_b = _mapped(to_base, s_b) if s_b is not None else zero
+        t_a = t_a or zero
+        s_a = s_a or zero
+        rel_slide = _sum_twists([s_a, s_b.scaled(-1.0)], slide_frame.origin)
+        repose = rel_slide.held_by(slide_frame, fd.FREEDOMS_BY_CLASS["cylinder"])
+        back = -_dot(repose.at(p_drive), a_drive) / _dot(axis, a_drive)
+        plate_face = _sum_twists([repose, Twist(contact.centre, _scale(back, axis),
+                                                (0.0, 0.0, 0.0)), t_b], contact.centre)
+        rel = _sum_twists([t_a, plate_face.scaled(-1.0)], contact.centre)
+        closure[f] = _dot(rel.d, d)
+        tilt[f] = (_dot(rel.theta, contact.first), _dot(rel.theta, contact.second))
+    (g_drive,) = sweep.sensitivity(ctx.measure, (drive.value_label,), point)
+    per = _dot(axis, a_drive) / _dot(axis, d)
+    return ContactColumns(contact.stop, closure, tilt, g_drive * per, contact.radius, axis,
+                          touches, g_drive, per, 1.0 / _dot(axis, d))
 
 
 # ---------------------------------------------------------------------------
@@ -985,16 +1373,28 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         topology, edge, feature_node, held_node, holds,
         moving_end(graph, root, edge.id, feature_node, held_node))
     own = set()
+    seeded: Optional[Motion] = None
     if edge.kind == "structural":
         own = set(topology.dimension_ends(edge))
-        held = _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,
-                                       frame_of, holds, own)
-        if held is not None:
-            return held
-    moved = dominated(graph, root, moving)
+        seeded = _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,
+                                         frame_of, holds, own)
+        if seeded is not None and seeded.gap:
+            return seeded
     base = {f: t.scaled(sign) for f, t in twists.items()}
-    motion = Motion(moving=moving, sign=sign, by_node={n: dict(base) for n in moved},
-                    fit_holds=fit_holds)
+    if seeded is not None:
+        # The feature's part moved by the inverse; every other part it reaches
+        # -- wholly or through one member of several -- is resolved by its own
+        # holding below, as for any other deviation (2026-12-03: the upper
+        # piston head seats on the lower and is located on the body).
+        motion = seeded
+        moved = set(seeded.by_node)
+        # What holds the part is where it moved against: those parts stay.
+        held_part = seeded.holds_its_part["part"]
+        own = own | {r for r, _, _, _ in holds[held_part].members}
+    else:
+        moved = dominated(graph, root, moving)
+        motion = Motion(moving=moving, sign=sign, by_node={n: dict(base) for n in moved},
+                        fit_holds=fit_holds)
     parts = _parts_of(topology, graph)
     order = distances(graph.adjacency(), root)
 
@@ -1239,11 +1639,17 @@ class Lever:
 
 
 def gradient(sweep: SweepGeometry, measure: str, point: int, topology: Topology, body: str,
-             motion: Motion, freedoms: Sequence[str]) -> Tuple[Dict[str, float], List[Lever]]:
-    """The measure per unit of each freedom, and the levers it was read across."""
+             motion: Motion, freedoms: Sequence[str], skip_joints: Iterable[str] = ()
+             ) -> Tuple[Dict[str, float], List[Lever]]:
+    """The measure per unit of each freedom, and the levers it was read across.
+    ``skip_joints`` are left out: at a stop the contact, not the driver, holds
+    the plate along its slide, so the driver's own geometry is not read."""
     sums: Dict[str, List[float]] = {f: [] for f in freedoms}
     levers: List[Lever] = []
+    skip = set(skip_joints)
     for param in sweep.on_body(body):
+        if param.joint in skip:
+            continue
         node = body_side_node(topology, body, param.node)
         if node is None or node not in motion.by_node:
             continue
@@ -1304,6 +1710,7 @@ class StopResult:
     levers: List[Lever] = field(default_factory=list)
     travel: float = 0.0       # mm: how far the worst deviation moves the joint the furthest
     tilt: float = 0.0         # rad: the worst deviation's tilt, its magnitude
+    contact: Optional[Dict[str, Any]] = None   # the stop's contact, where the deviation reaches it
 
     def joint_moves(self) -> List[Tuple[Lever, Vector]]:
         """Each lever and how far the worst deviation moves it (a point's
@@ -1333,6 +1740,7 @@ class StopResult:
                         "at": list(l.at), "arm": list(l.arm), "from": list(l.reference),
                         "moves": list(move)}
                        for l, move in self.joint_moves()],
+            **({"contact": self.contact} if self.contact is not None else {}),
         }
 
 
@@ -1415,6 +1823,59 @@ def _stop_result(zone: fd.Zone, g: Dict[str, float], index: int, value: float,
     return out
 
 
+def _contact_stop_result(zone: fd.Zone, g: Dict[str, float], cols: ContactColumns,
+                         contact: Contact, index: int, value: float,
+                         levers: List[Lever]) -> StopResult:
+    """One zone's numbers at a stop whose contact the deviation reaches.
+
+    The measure moves by ``g . x`` through the joints and by ``k`` times the
+    contact's closure, ``closure . x - r ||tilt(x)||`` (the ring meets first at
+    its outer rim, on the side the faces' relative tilt raises), so its worst
+    magnitude over the zone is :func:`feature_dof.contact_worst_case
+    <tolerance_stack.feature_dof.contact_worst_case>` of ``g + k closure`` with
+    reach ``|k| r``. The row's ``gradient`` is that linear part; the contact's
+    own columns are under ``contact``.
+    """
+    freedoms = zone.freedoms
+    a = {f: g.get(f, 0.0) + cols.k * cols.closure.get(f, 0.0) for f in freedoms}
+    tilt = {f: tuple(cols.tilt.get(f, (0.0, 0.0))) for f in freedoms}
+    reach = abs(cols.k) * cols.radius
+    best = fd.contact_worst_deviation(zone, a, tilt, reach)
+    worst = fd.contact_value(a, tilt, reach, best)
+    tilted = reach > 0.0 and _norm(fd._tilt_of(tilt, best)) > 0.0
+    x = {f: -v for f, v in best.items()} if (tilted and cols.k > 0.0) else dict(best)
+    trans = math.fsum(a[f] * best[f] for f in freedoms if f in fd.TRANSLATION_FREEDOMS)
+    turn = math.fsum(a[f] * best[f] for f in freedoms if f in fd.ROTATION_FREEDOMS)
+    turn += reach * _norm(fd._tilt_of(tilt, best))
+    closure = math.fsum(cols.closure.get(f, 0.0) * v for f, v in x.items())
+    rel = fd._tilt_of(tilt, x)
+    ring = closure - cols.radius * _norm(rel)
+    governs: Optional[Vector] = None
+    if _norm(rel) > 0.0:
+        theta = _add(_scale(rel[0], contact.first), _scale(rel[1], contact.second))
+        governs = _add(contact.centre, _scale(cols.radius, _cross(_unit(theta), contact.approach)))
+    change = math.fsum(g.get(f, 0.0) * v for f, v in x.items()) + cols.k * ring
+    out = StopResult(index=index, measure_value=value, gradient=a, worst_case=worst,
+                     rss_half_range=worst, worst_deviation=x, translation_part=trans,
+                     tilt_part=turn, levers=levers,
+                     tilt=math.sqrt(math.fsum(v * v for f, v in x.items()
+                                              if f in fd.ROTATION_FREEDOMS)))
+    out.travel = max([0.0] + [_norm(move) for lever, move in out.joint_moves()
+                              if lever.kind != "direction"])
+    out.contact = {
+        "stop": contact.stop, "interface": contact.interface, "radius": cols.radius,
+        "k": cols.k, "driver_sensitivity": cols.g_driver, "reach": reach,
+        "joints_gradient": {f: g.get(f, 0.0) for f in freedoms},
+        "closure": {f: cols.closure.get(f, 0.0) for f in freedoms},
+        "tilt": {f: list(tilt[f]) for f in freedoms},
+        "measure_change": change, "ring_closure": ring,
+        "slide_mm": ring * cols.slide_per_closure,
+        "driver_change": ring * cols.driver_per_closure,
+        "governs": list(governs) if governs is not None else "the whole ring at once",
+    }
+    return out
+
+
 def _first_order_notes(results: Iterable[StopResult]) -> Tuple[str, ...]:
     """The joint's travel under the zone's worst deviation, and its tilt's
     magnitude (never its largest component); past :data:`FIRST_ORDER_TRAVEL`
@@ -1422,11 +1883,22 @@ def _first_order_notes(results: Iterable[StopResult]) -> Tuple[str, ...]:
     results = list(results)
     travel = max([0.0] + [r.travel for r in results])
     tilt = max([0.0] + [r.tilt for r in results])
+    out: Tuple[str, ...] = ()
     if travel > FIRST_ORDER_TRAVEL:
-        return (f"the zone's worst deviation moves a joint {travel:.3g} mm (its tilt "
+        out += (f"the zone's worst deviation moves a joint {travel:.3g} mm (its tilt "
                 f"{tilt:.3g} rad), past first order ({FIRST_ORDER_TRAVEL} mm of joint "
                 f"travel): the linear number is not good there",)
-    return ()
+    driver = _driver_travel(results)
+    if driver > FIRST_ORDER_DRIVER:
+        out += (f"the zone's worst deviation slides the plate {driver:.3g} mm along its "
+                f"driver at a stop, past first order ({FIRST_ORDER_DRIVER} mm of driver "
+                f"travel): the linear number is not good there",)
+    return out
+
+
+def _driver_travel(results: Iterable[StopResult]) -> float:
+    return max([0.0] + [abs(r.contact["driver_change"]) for r in results
+                        if r.contact is not None])
 
 
 def qualifier(result: "EdgeResult") -> Optional[str]:
@@ -1438,7 +1910,7 @@ def qualifier(result: "EdgeResult") -> Optional[str]:
         return "held"
     if not result.moves:
         return "locates_no_joint"
-    if any(s.travel > FIRST_ORDER_TRAVEL for s in result.stops.values()):
+    if any(s.travel > FIRST_ORDER_TRAVEL for s in result.stops.values()) or             _driver_travel(result.stops.values()) > FIRST_ORDER_DRIVER:
         return "past_first_order"
     return "first_order"
 
@@ -1454,6 +1926,9 @@ class Context:
     stops: Mapping[str, int]
     roots: Mapping[str, str]
     study_topology: Optional[str] = None
+    drive: Optional[Drive] = None
+    contacts: Mapping[str, Contact] = field(default_factory=dict)
+    contact_gaps: Mapping[str, str] = field(default_factory=dict)
     _supports: Optional[Dict[str, str]] = None
 
     def supports(self) -> Dict[str, str]:
@@ -1584,6 +2059,14 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
     if root is None or root not in graph.nodes:
         return _gap(z, topology, edge, "no_body", f"body {body!r} has no root in {topology.id}",
                     body, source)
+    reached = distances(graph.adjacency(), root)
+    ends = [n for n in (feature_node, _held_node(topology, edge, feature_node)) if n in graph.nodes]
+    lost = [n for n in ends if n not in reached]
+    if lost:
+        return _gap(z, topology, edge, "unreached",
+                    f"no path in {topology.id} reaches {', '.join(lost)} from {body}'s root "
+                    f"({root}): the part it is on is held by nothing that model draws", body,
+                    source)
     twists = freedom_twists(z.feature_class, z.frame) if z.feature_class in fd.FREEDOMS_BY_CLASS \
         else None
     if twists is None:
@@ -1603,13 +2086,43 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
         return _gap(z, topology, edge, motion.gap, motion.detail, body, source, held=motion.held)
     stops: Dict[str, StopResult] = {}
     moves: Tuple[str, ...] = ()
+    on_drive = ctx.drive is not None and body in (ctx.drive.base, ctx.drive.plate)
+    contacted: List[Contact] = []
     for stop, index in ctx.stops.items():
+        value = ctx.sweep.measure_values[ctx.measure][index]
+        contact = ctx.contacts.get(stop) if on_drive else None
+        if on_drive and contact is None and stop in ctx.contact_gaps:
+            return _gap(z, topology, edge, "unframed_contact",
+                        f"the {stop} stop's contact cannot be read: {ctx.contact_gaps[stop]}",
+                        body, source, held=motion.held)
+        if contact is not None and contact.topology != topology.id:
+            return _gap(z, topology, edge, "unframed_contact",
+                        f"the edge is propagated in {topology.id} and the {stop} stop's "
+                        f"contact is read in {contact.topology}", body, source, held=motion.held)
+        skip = (ctx.drive.joint,) if contact is not None else ()
         g, levers = gradient(ctx.sweep, ctx.measure, index, topology, body, motion,
-                             list(twists))
-        moves = tuple(l.parameter for l in levers)
-        stops[stop] = _stop_result(z.zone, g, index, ctx.sweep.measure_values[ctx.measure][index],
-                                   levers)
+                             list(twists), skip_joints=skip)
+        moves = tuple(dict.fromkeys(moves + tuple(l.parameter for l in levers)))
+        cols = (contact_columns(ctx, topology, body, motion, list(twists), contact, index)
+                if contact is not None else None)
+        if cols is not None and cols.touches:
+            try:
+                stops[stop] = _contact_stop_result(z.zone, g, cols, contact, index, value, levers)
+            except ValueError as err:
+                return _gap(z, topology, edge, "contact_no_closed_form",
+                            f"at the {stop} stop: {err}", body, source, held=motion.held)
+            if any(abs(c) > 0.0 for c in cols.closure.values()) or                     any(t != (0.0, 0.0) for t in cols.tilt.values()):
+                moves = tuple(dict.fromkeys(moves + (ctx.drive.value_label,)))
+                contacted.append(contact)
+            continue
+        stops[stop] = _stop_result(z.zone, g, index, value, levers)
     notes = _first_order_notes(stops.values())
+    for contact in contacted:
+        notes += (f"at the {contact.stop} stop the plate sits on its contact ({contact.interface}, "
+                  f"{contact.source}): a shift closes the ring's centre and a tilt of one face "
+                  f"against the other its outer rim (radius {contact.radius:.4g}) on the side "
+                  f"that closes first, through {ctx.drive.value_label}; the driver's own "
+                  f"geometry is not read there",)
     if topology.id != own_id:
         notes += (f"propagated in {topology.id}'s graph, which carries the same edge "
                   f"between the same features",)

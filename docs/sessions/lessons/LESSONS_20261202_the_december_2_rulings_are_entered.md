@@ -354,3 +354,111 @@ counts both read the model. "No browser suite added" was the wrong reason to
 skip the tier. A handoff that adds parts to a model with an authored layout
 should score the layout (`node tests/debug_map_arrangement.mjs --topologies
 <a root built from the branch>`) before it hands back.
+
+## Re-run 2026-12-03 (review rework)
+
+The review (`REVIEW_20261203_the_december_2_rulings_are_entered.md`, on
+`review/the_december_2_rulings_are_entered`) asked for changes, with two
+blockers. Both came from integration's
+`a_shaft_held_at_two_places_takes_its_axis_from_both`, which landed after this
+branch last merged integration.
+
+**Integration merged again** (`154d61d5`). There was one conflict, in the
+pitch-arm issue, where both sides appended a dated section; both are kept, in
+date order. My section's "question 5: still open" now points at integration's
+addendum, which answers it.
+
+**Blocker 1: the clocking holes no longer turned the arm.** Authoring the two
+NAS6304U10D bolts as a part put a node between the arm's clocking holes and
+the root's. The arm was then held by the shoulder and the boss alone (a
+`seat_pilot` compound), so moving its clocking holes moved only the bolts. The
+bolts are held by a pattern on each of two parts, which is none of
+`zone_rules.HELD_SHAPES`, so the row was `unresolved_loop`. The review offered
+two fixes:
+
+1. teach the rules that a bolt pattern held by two parts is the pattern
+   between them;
+2. model the bolts so that the clocking interface stays one fit.
+
+I took the second. The first edits `zone_rules.py` and `body_propagation.py`,
+which this handoff fences, and `each_stop_is_a_contact_between_two_faces` is
+active in them now. The fix is one new edge,
+`pitch_arm_clocking_holes_on_blade_root`: a `fastener_pattern` gap from the
+root's clocking holes to the arm's, which is integration's old edge under a new
+id. With it the arm is held `seat_pilot_pattern` again. It carries no value:
+the joint's play is the bolts' two fits, which the study already folds, and
+the new edge is not a study row, so nothing is counted twice.
+
+The bolts are no longer reached by the deviation. The arm's clocking-hole node
+is not among the nodes the turn writes, so the bolts' arm-side member never
+reads as moved. Nothing downstream needs their motion: the row moves
+`pitch_link.point_b` alone.
+
+I probed three variants against the review's rebuilt root before choosing:
+
+| variant | result |
+|---|---|
+| this one: the joint added beside the bolts' fits | derives as on integration: `two_supports`, `axis_two_points`, 57.2958 deg/rad |
+| the joint added, the bolts' arm-side fit removed | builder error: the study names that fit |
+| the bolts' fits as `pin_in_bore` | the bolts held `two_supports`, then refused: "a support's axis is 90 degrees off the line through the two supports" (radial holes) |
+
+`test_real_the_clocking_holes_turn_the_arm_one_degree_of_pitch_per_degree` now
+skips only on `no_frame`, a binding Jeff alone moves. Any other gap fails it.
+The prior attempt's
+`test_the_arm_sits_on_the_blade_root_by_seat_and_pilot_and_is_clocked_through_its_bolts`
+had pinned the broken shape (`{seat, pilot}`). It now reads
+`{seat, pilot, pattern}`.
+
+**Blocker 2: the mount-height test's expectation was stale.** The screw runs
+through the sealed bushing in the mount's bore and the countersunk bushing in
+the other cheek, so the bore is one support of a shaft held at two places. Its
+position is therefore that support's shift: `support_shift`, a `disk` of
+radius 0.1. The disk does not claim that the screw cannot tilt. The screw's
+axis is the line through the two supports' middles, so a shift tilts it by the
+shift over the span, and the propagation carries that tilt. What drops out is
+the bore's own tilt over its 3.4 mm length, which `axis_tube` used to carry; a
+screw held again in the other cheek does not follow it. The shift coefficient
+is unchanged and is still the first cut's (0.172423). The reasoning is in the
+test's docstring, and the test now asserts the rule, the kind, the radius and
+the screw's support note.
+
+**Other changes.** `tests/test_model_view.py`'s v2 counts, its within-body counts and the arm's joint read the new edge. `docs/DAG_TOPOLOGY.md` gains a paragraph on the bolts and
+the joint, and its v2 inventory sentence now counts 136 edges, 48 branch
+points, 36 grounded loops and 38 gap edges, the numbers the pairing test
+computed. The map is unchanged: scored with the new edge it has 0 notes,
+0 crossings and 4 diagonal routes, and the map suite passes 32/32.
+
+**Not this branch's:** the right-click red, as the review found.
+
+### Verification record (rework)
+
+Scratch checkout: `C:\workspace\tolstack\data\scratch\d2rw`, a detached
+worktree at `003ae7d5`. Its data was copied from the review's `rvd2` root,
+its projections were deleted and rebuilt from that commit with
+`scripts/rebuild_projections.ps1 -RepoRoot`, and `venv-win` and
+`node_modules` are junctions. The shared projection was not touched.
+
+| what | tree | result |
+|---|---|---|
+| topology, zone, propagation, kinematic, map and claims tests, worktree | `003ae7d5` | 1752 passed, 10 skipped (the skips are the `[real]` checks on the main checkout's stale frames) |
+| default pytest, scratch checkout | `003ae7d5` | 4 failed, 3029 passed, 11 skipped, in 703 s. One fail is `test_viewer_js_suite` (the fixture drift below). The other three are `test_model_view.py`'s v2 pins, which the new edge moves (one interface, one gap and one within-body interface more, and a third constraint on the arm's joint); they were updated in the next commit, and that file is now 22 passed. The skips are the `[real]` checks that hard-code the main checkout's stale frames (next row) |
+| `test_body_propagation.py` + `test_zone_rules.py`, re-pointed at the scratch data | `003ae7d5` | **120 passed, 0 skipped** (the review: 1 failed, 118 passed, 1 skipped) |
+| `node apps/viewer/run_tests.cjs`, scratch | `003ae7d5` | 622/624. The two reds are the fixture drift the review found (`[real] every fixture shape…`, `[real] the topology fixture's shapes…`) |
+| `node apps/annotate/run_tests.cjs`, scratch | `003ae7d5` | 335/335 |
+| browser `--only` the map | `003ae7d5` | 32/32 |
+| witness | not run | No guard was added or changed: the three edited tests have no mutation spec |
+
+**Integration moved again during the rework.** `each_stop_is_a_contact_between_two_faces`
+landed, and it rewrote much of `body_propagation.py`. I merged it cleanly
+(`b056ed84`), moved the scratch checkout to the merge and rebuilt there.
+
+| what | tree | result |
+|---|---|---|
+| default pytest, scratch checkout | `b056ed84` | **1 failed, 3048 passed, 12 skipped**, in 661 s. The fail is `test_viewer_js_suite` (the fixture drift) |
+| the two `[real]` modules, re-pointed | `b056ed84` | **129 passed, 0 skipped** |
+| topology, zone, propagation, kinematic, model-view, map, claims and feature-dof tests, worktree | `b056ed84` | 1842 passed, 11 skipped |
+| viewer fast tier / annotate fast tier, scratch | `b056ed84` | 622/624 (the same two) / 335/335 |
+
+The scratch checkout `C:\workspace\tolstack\data\scratch\d2rw` is left in place
+for the re-review, as the review left `rvd2`. It is a detached worktree and
+`git worktree remove` takes it.
