@@ -246,7 +246,19 @@ def test_rule_plus_minus_is_a_slab_on_the_far_face_with_its_footprint(syn):
     assert r.held_from == {"node": "syn:block@block_base"}
     assert r.frame.origin == (0.0, 0.0, 10.0)
     assert r.confidence == "traced" and r.citation[0]["callout"] == "10.00 ±0.10"
-    assert any("bounding rectangle" in n for n in r.notes)
+    assert "whose corners the face reaches" in r.needed
+
+
+def test_a_face_with_no_footprint_is_a_gap_saying_why_never_its_bounding_box(syn):
+    """The frames projection writes a rectangle only where the face reaches its
+    corners (2026-12-02); a face it gives no footprint has none here either."""
+    records = dict(RECORDS)
+    records["syn:block@block_top"] = {**RECORDS["syn:block@block_top"],
+                                      "size": {"round": False, "bounding_half_extents": [20, 10]},
+                                      "size_absent": "no footprint: a corner is 6 off the face"}
+    r = only(zones(syn, "pm", records), "gap")
+    assert (r.rule, r.reason, r.detail) == ("plus_minus", "no_footprint",
+                                            "no footprint: a corner is 6 off the face")
 
 
 def test_rule_general_profile_is_a_slab_of_half_the_notes_width_read_from_the_field(syn):
@@ -371,16 +383,21 @@ def test_every_rule_row_has_a_synthetic_test():
 # --------------------------------------------------------------------------- #
 
 
-def test_a_composite_frame_gives_two_zones_on_one_axis_each_flagged_with_the_other(syn):
+def test_a_composite_frame_is_one_zone_both_segments_at_once(syn):
+    """⌖ Ø0.2 A B C over Ø0.1 A on one bore: the tube and the lower segment's
+    orientation bound one deviation, so the position's row carries their
+    intersection and the lower segment's statement is ``no_zone`` naming it."""
     results = zones(syn, "composite")
     assert [(r.status, r.rule) for r in results] == [
-        ("no_zone", None), ("zone", "position"), ("zone", "axis_orientation")]
-    tube, tilt = results[1], results[2]
-    assert (tube.zone.kind, tube.zone.diameter) == ("axis_tube", pytest.approx(0.2))
-    assert (tilt.zone.kind, tilt.zone.diameter) == ("axis_orientation", pytest.approx(0.1))
-    assert tilt.statement.segment == "lower" and tilt.held_from == {"datums": ["A"]}
-    assert any("intersects axis_orientation" in n for n in tube.notes)
-    assert any("intersects axis_tube" in n for n in tilt.notes)
+        ("no_zone", None), ("zone", "position"), ("no_zone", "axis_orientation")]
+    both, lower = results[1], results[2]
+    assert (both.zone.kind, both.zone.diameter, both.zone.orientation) == \
+        ("axis_tube_and_orientation", pytest.approx(0.2), pytest.approx(0.1))
+    assert both.zone.length == pytest.approx(12.0)
+    assert lower.statement.segment == "lower" and lower.held_from == {"datums": ["A"]}
+    assert "intersected with" in lower.detail
+    assert any("the intersection of" in n for n in both.notes)
+    assert not any("intersects" in n for n in both.notes)
 
 
 def test_a_callout_kind_the_table_has_no_row_for_is_a_gap_naming_it(syn):
@@ -422,6 +439,22 @@ def test_an_engaged_length_needs_both_spans(syn):
     assert r.reason == "no_length" and "pin's span" in r.detail
 
 
+def test_a_pin_framed_from_its_bore_across_the_fit_takes_the_bores_length(syn):
+    """A bolt with no mesh is framed from the bore it passes through
+    (``tan_link_bolt_in_flanged_bushing``): its engaged length is the bore's,
+    and the row says so. Framed from some other mate, it is still a gap."""
+    records = dict(RECORDS)
+    mate = {"interface": "pin_fit", "from": "syn:block@block_fit_bore"}
+    records["syn:pin@pin_od"] = {**RECORDS["syn:pin@pin_od"], "size": None, "source": "mate",
+                                 "mate": mate, "size_absent": "its frame is its mate's"}
+    r = only(zones(syn, "pin_fit", records))
+    assert (r.zone.kind, r.zone.length) == ("axis_tube", pytest.approx(10.0))
+    assert r.frame.origin == pytest.approx((0.0, 0.0, 5.0))
+    assert "the bore's" in r.needed
+    records["syn:pin@pin_od"]["mate"] = dict(mate, interface="some_other_fit")
+    assert only(zones(syn, "pin_fit", records), "gap").reason == "no_length"
+
+
 def test_which_end_of_a_fit_is_the_pin_is_read_off_the_node_id():
     assert zr._role("tan_link_mount_sealed_bushing_bore") == "hole"
     assert zr._role("pitch_arm_bolt_shank_at_link_bore") == "pin"
@@ -435,7 +468,7 @@ def test_which_end_of_a_fit_is_the_pin_is_read_off_the_node_id():
 
 
 def test_the_three_shapes_reduce_and_say_what_nothing_holds():
-    keeps, free = zr.reduce_joint({"seat", "pilot", "pattern"})
+    keeps, free = zr.reduce_joint(["seat", "pilot", "pattern"])
     assert keeps == {"seat": ("shift_n", "tilt_1", "tilt_2"), "pilot": ("shift_1", "shift_2"),
                      "pattern": ("turn_n",)}
     assert free == ()
@@ -452,11 +485,21 @@ def test_a_set_that_is_not_a_shape_is_unreduced():
         zr.reduce_joint({"seat", "glue"})
 
 
+def test_a_second_pilot_is_counted_and_never_reduced_as_the_first():
+    """Two dowels and a seat is not seat + pilot: the shapes are keyed on how
+    many of each role there are (the addendum on the five-joints issue)."""
+    assert zr.role_counts(["pilot", "seat", "pilot"]) == (("seat", 1), ("pilot", 2))
+    assert zr.reduce_joint(["seat", "pilot"])[0] is not None
+    assert zr.reduce_joint(["seat", "pilot", "pilot"]) == (None, ())
+    assert zr.reduce_joint(["seat", "pilot", "pattern", "pilot"]) == (None, ())
+
+
 def test_every_freedom_a_shape_keeps_is_kept_once():
-    for roles, keeps in zr.JOINT_SHAPES.items():
+    for counts, keeps in zr.JOINT_SHAPES.items():
         held = [f for freedoms in keeps.values() for f in freedoms]
-        assert len(held) == len(set(held)), roles
-        assert set(keeps) == set(roles)
+        assert len(held) == len(set(held)), counts
+        assert set(keeps) == {role for role, _ in counts}
+        assert all(n == 1 for _, n in counts)
 
 
 def test_a_pilot_in_a_seat_pilot_pattern_joint_is_a_disk_with_its_tilts_held(syn):
@@ -480,7 +523,7 @@ def model():
 def test_the_models_seat_pilot_pattern_joints_reduce(model, parts):
     joint = zr.joint_between(model.topologies["vpa_end_stop_v2"], *parts)
     assert joint.roles == frozenset({"seat", "pilot", "pattern"})
-    assert joint.keeps == zr.JOINT_SHAPES[frozenset({"seat", "pilot", "pattern"})]
+    assert joint.keeps == zr.JOINT_SHAPES[(("seat", 1), ("pilot", 1), ("pattern", 1))]
     assert joint.free == ()
 
 
@@ -671,3 +714,106 @@ def test_every_rule_names_a_zone_with_a_closed_form_and_every_fit_word_a_rule():
     assert all(r.zone in fd.ZONE_KINDS for r in zr.RULES)
     assert set(zr.FIT_RULES.values()) <= set(zr.RULE_IDS)
     assert set(zr.REDUCIBLE_RULES) <= set(zr.RULE_IDS)
+
+
+# --------------------------------------------------------------------------- #
+# A part held by several: one rule per shape, each on the model's own part    #
+# --------------------------------------------------------------------------- #
+
+
+def held_candidates(model, part, partners):
+    """Every interface of ``part`` with each of ``partners``, as ``hold_part``
+    takes them (the propagation picks the partners nearer the root)."""
+    topology = model.topologies["vpa_end_stop_v2"]
+    return [(partner, role, member) for partner in partners
+            for role, member in zr.joint_between(topology, part, partner).members]
+
+
+def test_held_a_press_fit_holds_its_part_and_the_seat_beside_it_adds_none(model):
+    """The pitch link's flanged bushing, pressed into the plate and seated on it
+    by its flange, under the race's face and around the bolt (Jeff's ruling,
+    2026-12-02: the plate's flanged bushings are press fits)."""
+    h = zr.hold_part("flanged_bushing_nas77a3_015a", held_candidates(
+        model, "flanged_bushing_nas77a3_015a",
+        ["pitch_plate_215735_001", "pitch_link_upper_inner_race", "bolt_nas6403u11d"]))
+    assert h.shape.id == "press"
+    assert [(p, r, m) for p, r, m, _ in h.members] == [
+        ("pitch_plate_215735_001", "press", "pitch_link_flanged_bushing_press_fit")]
+    assert h.members[0][3] == fd.FREEDOM_LABELS
+
+
+def test_held_a_seat_and_a_pilot_on_one_part_hold_it_and_its_other_pilot_holds_nothing(model):
+    """The NAS8703 bolt: its head on the pitch arm and its shank in the arm's
+    link bore. The race it passes through is held by it, not it by the race."""
+    h = zr.hold_part("bolt_nas8703du8", held_candidates(
+        model, "bolt_nas8703du8", ["pitch_arm", "pitch_link_lower_inner_race"]))
+    assert h.shape.id == "seat_pilot"
+    assert {m: keeps for _, _, m, keeps in h.members} == {
+        "pitch_arm_bolt_head_seat": zr.SEAT_KEEPS, "pitch_arm_bolt_in_link_bore": zr.PILOT_KEEPS}
+
+
+@pytest.mark.parametrize("race, partners", [
+    ("pitch_link_upper_inner_race",
+     ["flanged_bushing_nas77a3_015a", "bushing_214820_002", "bolt_nas6403u11d"]),
+    ("pitch_link_lower_inner_race", ["pitch_arm", "bolt_nas8703du8"]),
+    ("tan_link_upper_inner_race",
+     ["flanged_bushing_nas77a3_015a_tan_link", "straight_bushing_214820_002", "bolt_nas6403u14d"]),
+], ids=["pitch link race, plate lug", "pitch link race, arm tabs", "tangential link race"])
+def test_held_a_race_clamped_between_two_faces_is_held_by_them_and_located_by_its_bolt(
+        model, race, partners):
+    """Two seats (one part's two tabs, or a flange and a spacer) hold the normal
+    shift and both tilts; the bolt, a third part, the two shifts across it."""
+    h = zr.hold_part(race, held_candidates(model, race, partners))
+    assert h.shape.id == "clamped"
+    roles = sorted((r, keeps) for _, r, _, keeps in h.members)
+    assert roles == [("pilot", zr.PILOT_KEEPS), ("seat", zr.SEAT_KEEPS), ("seat", zr.SEAT_KEEPS)]
+
+
+def test_held_a_seat_on_one_part_and_a_pilot_and_pattern_on_another_hold_together(model):
+    """The upper piston head: seated on the lower head, bolted to the piston
+    body about its boss -- the five-joints issue's first row."""
+    h = zr.hold_part("piston_head_upper_214698_002", held_candidates(
+        model, "piston_head_upper_214698_002",
+        ["piston_head_lower_214699_002", "gas_spring_piston_214700_002"]))
+    assert h.shape.id == "seated_and_located"
+    assert {r: (p, keeps) for p, r, _, keeps in h.members} == {
+        "seat": ("piston_head_lower_214699_002", zr.SEAT_KEEPS),
+        "pilot": ("gas_spring_piston_214700_002", zr.PILOT_KEEPS),
+        "pattern": ("gas_spring_piston_214700_002", ("turn_n",))}
+
+
+def test_held_a_shaft_held_at_two_places_is_flagged_never_reduced(model):
+    """The pitch link's bolt passes the flanged bushing and the straight bushing
+    (the race it carries is held by it): two pilots, the two-support shape,
+    which is the next handoff's. Flagged, with every candidate listed."""
+    h = zr.hold_part("bolt_nas6403u11d", held_candidates(
+        model, "bolt_nas6403u11d", ["flanged_bushing_nas77a3_015a", "bushing_214820_002"]))
+    assert (h.shape, h.flag) == (None, "second_pilot")
+    assert "pilot pitch_link_bolt_in_flanged_bushing (flanged_bushing_nas77a3_015a)" in h.words()
+
+
+def test_held_a_set_no_shape_names_is_flagged_and_says_what_it_is():
+    h = zr.hold_part("x", [("a", "seat", "s1"), ("b", "pattern", "p1")])
+    assert (h.shape, h.flag) == (None, "no_shape")
+    h = zr.hold_part("x", [("a", "seat", "s1"), ("a", "pilot", "p1"), ("b", "seat", "s2"),
+                           ("b", "pilot", "p2")])
+    assert h.flag == "second_pilot"
+    # A clamp's pilot on a part one of its faces is on is not a clamp.
+    h = zr.hold_part("x", [("a", "seat", "s1"), ("b", "seat", "s2"), ("b", "pilot", "p1")])
+    assert h.shape.id == "seat_pilot" and {m for _, _, m, _ in h.members} == {"s2", "p1"}
+    h = zr.hold_part("x", [("a", "seat", "s1"), ("a", "seat", "s2"), ("a", "pilot", "p1")])
+    assert h.flag == "no_shape"
+
+
+def test_every_held_shape_has_a_test_naming_the_models_part_that_is_it():
+    names = {n for n in globals() if n.startswith("test_held_")}
+    source = Path(__file__).read_text(encoding="utf-8")
+    for shape in zr.HELD_SHAPES:
+        if shape.id == "seat_pattern":
+            continue    # no part of the end-stop model is this shape (its example says so)
+        part = shape.example.split(",")[0].split(" ")[0]
+        assert part in source, (shape.id, part)
+    assert len(names) >= len(zr.HELD_SHAPES) - 1
+    assert zr.HELD_SHAPE_IDS == tuple(s.id for s in zr.HELD_SHAPES)
+    for shape in zr.HELD_SHAPES:
+        assert set(shape.keeps) == {r for r, _ in shape.roles}, shape.id
