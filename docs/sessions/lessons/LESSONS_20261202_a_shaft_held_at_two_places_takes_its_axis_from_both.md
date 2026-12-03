@@ -331,3 +331,27 @@ hub-chain handoff authors the nodes.
   That run is the review's, after the merge. The rebuilt projection will show
   the lug at 0.1574 / 0.1542, the tangential lug at 0.0309 / 0.0485, the
   clocking holes derived, and both lug bolts `unframed_support`.
+
+## Re-run 2026-12-03
+
+A relaunch. The branch already carried every deliverable and its verification
+record, so nothing was redone. The only thing this run checked is that the
+last code commit (`1b226b96`, which changed `body_propagation.py`) is covered.
+
+- **The witness gate:** `node scripts/run_mutation_witness_tests.mjs
+  --changed-since integration --repo C:/workspace/tolstack --budget-min 15`.
+  Result: **20/20 witnessed, 20/20 reached in 4 m 07 s, 0 left to the sweep**,
+  exit 0. Five entries in the three touched modules anchor more than 30 lines
+  from every hunk, and the runner left those to the scheduled sweep. No new
+  `tmp/mutation-witness-*` directory was left behind. The three already in the
+  main checkout date from 2026-10-01, 11-21 and 12-02 14:03, all before this
+  branch's runs, and were not touched.
+- **The touched modules' tests**, in the worktree:
+  `tests/test_body_propagation.py`, `test_zone_rules.py`, `test_feature_dof.py`
+  and `test_feature_geometry.py`. Result: **186 passed, 10 skipped** (the
+  `[real]` readers, as above).
+- **`integration`** has moved 7 commits since the base: the bind-mode pencil
+  witness handoff, in `scripts/run_viewer_browser_tests.mjs` and its
+  docs/sessions files. `git merge-tree` merges it with this branch cleanly.
+- **Still the review's:** the default tier in the main checkout after
+  `scripts/rebuild_projections.ps1`, for the reason given above.
