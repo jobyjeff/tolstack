@@ -1705,8 +1705,10 @@ def project_edge(topology: Topology, edge: Edge,
         "confidence": confidence_of(dimension),
         # min == max: no document gives this dimension a tolerance, so every
         # interval it feeds is a LOWER bound on the real spread. Same axis, same
-        # word and same colour as the stack viewer's.
-        "zero_width": bool(dimension is not None and dimension.min == dimension.max),
+        # word and same colour as the stack viewer's. A zero by ruling is the
+        # ruling's value, not a missing tolerance (the SOP's "A ruling").
+        "zero_width": bool(dimension is not None and dimension.min == dimension.max
+                           and confidence_of(dimension) != RULED_CONFIDENCE),
         "crop_key": crop_key(topology, edge),
         # The edge's DEFAULT transform, already unit-resolved. A study may
         # override it; the study's own chain rows carry what actually applied.
