@@ -191,3 +191,33 @@ the face's smallest reach (R 117.4), or the hull itself as a polygon footprint.
   reads the target as the touched path. I copied the inputs I needed instead and
   left `data/inbox/specs` out of the scratch root, since nothing in the feature
   steps reads it.
+
+## Verification
+
+- Default tier, in the worktree:
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider --deselect tests/test_viewer_js_suite.py --deselect tests/test_annotate_js_suite.py`.
+  Result: **2901 passed, 16 skipped, 6 deselected in 543 s**, recorded on the
+  suite-time ledger. The two JS-suite wrappers are red in any worktree by design,
+  because their [real] tiers need projections built from this tree. The 16 skips
+  are the [real] readers of the main checkout's projections, which master built.
+- The [real] sensitivity checks of `tests/test_body_propagation.py` (the lug
+  value by value, the mount bore, every edge a word, the link lengths), run
+  against this branch's scratch projection: all pass.
+- `node apps/viewer/run_tests.cjs`: 522/522, its [real] tier skipped (worktree).
+  `node apps/annotate/run_tests.cjs`: 333/333. Nothing under `apps/` changed, and
+  no browser suite was added or changed.
+- The witness runner, once, with the nine new python specs `--only`: **9/9
+  witnessed** in 1 m 25 s.
+- Not run here: the default tier in the main checkout after
+  `scripts/rebuild_projections.ps1`. The main checkout is on master, so a
+  rebuild there builds master's code, not this branch's. Rebuilding Jeff's
+  shared projections from an unreviewed branch would also change what his page
+  serves. That run is the review's, after the merge.
+
+## Blocked actions
+
+- `git merge --no-edit integration` on this branch, to pick up integration's
+  newer commits before handing back, was refused by the auto-mode classifier
+  ("Destructive or Unwanted Actions"). Nothing depends on it: integration's new
+  commits touch none of this branch's files (`git diff --stat HEAD...integration`
+  over them is empty), and the review merges anyway.
