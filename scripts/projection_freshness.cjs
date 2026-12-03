@@ -366,7 +366,12 @@ function inputsOf(stamp, tree) {
       const value = stamp[key];
       if (key !== "repo_root" && typeof value === "string" &&
           value.indexOf(root + "/") === 0) {
-        stampNamed.add(value.slice(root.length + 1));
+        const rel = value.slice(root.length + 1);
+        // `data/` is gitignored by design and exists only in the main checkout:
+        // a stamp key naming it (`fits_dir`, where frames.json was written) is
+        // an OUTPUT directory, and git can neither diff it nor find it in a
+        // worktree, so counting it made every worktree read stale.
+        if (rel !== "data" && rel.indexOf("data/") !== 0) stampNamed.add(rel);
       }
     }
   }
@@ -439,7 +444,15 @@ function projectionInputs(dataRoot, treeRoot) {
  * `{fresh, why, paired}` for the projections under `dataRoot`, paired against
  * the tree at `treeRoot`. `why` is the whole message a tier prints.
  */
-function projectionFreshness(dataRoot, treeRoot) {
+function projectionFreshness(dataRoot, treeRoot, opts) {
+  const options = opts || {};
+  // `files` are relative to data/projections/ (default: the viewer's four);
+  // `extraInputs` are tracked paths in the tree under test that the CALLER
+  // pairs against the projection but no stamp names -- a test comparing
+  // docs/topologies/ with frames.json, whose stamp names only an output dir.
+  const files = options.files ||
+    PROJECTION_FILES.map((name) => PROJECTION_DIR.slice(2).concat(name).join("/"));
+  const extraInputs = options.extraInputs || [];
   const gitArgs = gitContext(treeRoot);
   if (gitArgs === null) {
     return {
@@ -453,9 +466,12 @@ function projectionFreshness(dataRoot, treeRoot) {
   }
   const stale = [];
   const paired = [];
-  for (const name of PROJECTION_FILES) {
-    const full = path.join(dataRoot, ...PROJECTION_DIR, name);
+  for (const file of files) {
+    const full = path.join(dataRoot, "data", "projections", ...file.split("/"));
     if (!fs.existsSync(full)) continue;
+    // The viewer's files read as they always have (`results.json`); any other
+    // directory's keeps its own (`feature-geometry/frames.json`).
+    const name = file.indexOf("viewer/") === 0 ? file.slice("viewer/".length) : file;
     const stamp = stampOf(full);
     if (!stamp || typeof stamp.head_sha !== "string" || !stamp.head_sha) {
       stale.push(name + " carries no provenance stamp, so which tree built it " +
@@ -484,7 +500,9 @@ function projectionFreshness(dataRoot, treeRoot) {
       continue;
     }
     const tree = treeAt(treeRoot, gitArgs, sha);
-    const { paths: inputs, stampNamed } = inputsOf(stamp, tree);
+    const derived = inputsOf(stamp, tree);
+    const inputs = [...new Set(derived.paths.concat(extraInputs))];
+    const stampNamed = [...new Set(derived.stampNamed.concat(extraInputs))];
     const missing = inputs.filter(
       (rel) => !fs.existsSync(path.join(treeRoot, ...rel.split("/"))));
     if (missing.length) {
@@ -575,11 +593,12 @@ function projectionFreshness(dataRoot, treeRoot) {
       reasons.join("; and "));
   }
 
-  if (!stale.length) return { fresh: true, why: "", paired: paired };
+  if (!stale.length) return { fresh: true, why: "", paired: paired, stale: [] };
   const head = gitOut(treeRoot, ["rev-parse", "HEAD"]);
   return {
     fresh: false,
     paired: paired,
+    stale: stale,
     why: [
       "the projection this tier reads was NOT built from this tree, so every " +
       "[real] check would be comparing this checkout's fixtures against " +
@@ -630,7 +649,16 @@ if (require.main === module) {
     for (const rel of projectionInputs(dataRoot, treeRoot)) console.log(rel);
     process.exit(0);
   }
-  const verdict = projectionFreshness(dataRoot, treeRoot);
+  // `--files a/b.json,c.json` (relative to data/projections/) and `--extra
+  // docs/topologies,...` (tracked paths the caller pairs): what the pytest
+  // readers ask through tests/projection_freshness.py.
+  const list = (name) => {
+    const at = argv.indexOf(name);
+    return at === -1 || at + 1 >= argv.length
+      ? undefined : argv[at + 1].split(",").filter(Boolean);
+  };
+  const verdict = projectionFreshness(dataRoot, treeRoot,
+    { files: list("--files"), extraInputs: list("--extra") });
   if (argv.includes("--json")) {
     console.log(JSON.stringify(verdict, null, 1));
   } else if (verdict.fresh) {

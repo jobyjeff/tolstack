@@ -527,3 +527,75 @@ def test_the_shadow_coverage_refusal_names_the_path_and_the_remedy(tmp_path: Pat
     assert "DELETION" in proc.stdout, proc.stdout
     assert "SHADOWED" in proc.stdout, proc.stdout
     assert "run_mutation_witness_tests.mjs" in proc.stdout, proc.stdout
+
+
+# --------------------------------------------------------------------------- #
+# the readers' door: --files, --extra, and tests/projection_freshness.py      #
+# --------------------------------------------------------------------------- #
+# ``a_real_test_asks_which_tree_built_its_projection_and_never_waits_on_jeffs_click``
+# (2026-12-02): the pytest and annotate readers of the OTHER projection
+# directories ask the same check, naming their own file and the tracked paths
+# they pair it with.
+
+FRAMES_REL = "feature-geometry/frames.json"
+
+
+def _frames(root: Path, stamp: dict) -> None:
+    posix = root.resolve().as_posix()
+    _write(root, "data/projections/" + FRAMES_REL,
+           json.dumps({"edges": [], "provenance": dict(
+               stamp, fits_dir=posix + "/data/projections/feature-geometry")}) + "\n")
+
+
+def _ask(root: Path, *args: str) -> dict:
+    proc = subprocess.run(
+        [_node(), str(CHECK), "--repo", str(root), "--tree", str(root), "--json", *args],
+        cwd=str(root), capture_output=True, text=True, encoding="utf-8",
+        errors="replace", timeout=120)
+    return json.loads(proc.stdout)
+
+
+def test_a_stamp_naming_data_is_an_output_directory_not_an_input(tree: Path) -> None:
+    # frames.json's stamp names `fits_dir` under data/, which is gitignored and
+    # absent from a worktree; counting it made every worktree read stale.
+    _frames(tree, _stamp(tree, _git(tree, "rev-parse", "HEAD")))
+    verdict = _ask(tree, "--files", FRAMES_REL)
+    assert verdict["fresh"], verdict["why"]
+    assert verdict["paired"] == [FRAMES_REL + " @ " + _git(tree, "rev-parse", "HEAD")[:12]]
+
+
+def test_an_extra_input_the_caller_names_is_drift_when_it_moves(tree: Path) -> None:
+    _frames(tree, _stamp(tree, _git(tree, "rev-parse", "HEAD")))
+    assert _ask(tree, "--files", FRAMES_REL, "--extra", "docs/tolerance_stacks")["fresh"]
+    _write(tree, "docs/tolerance_stacks/stack_a.json", '{"schema": "stack/v1"}\n')
+    verdict = _ask(tree, "--files", FRAMES_REL, "--extra", "docs/tolerance_stacks")
+    assert not verdict["fresh"]
+    assert any("stack_a.json" in line and "built from" in line for line in verdict["stale"])
+
+
+def test_the_pytest_door_returns_none_when_paired_and_a_reason_when_not(
+        tree: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from tests import projection_freshness as door
+
+    monkeypatch.setattr(door, "_ask", door._ask.__wrapped__)
+    projection = tree / "data" / "projections" / "viewer" / "results.json"
+    assert door.stale_reason(projection, tree=tree) is None
+    _write(tree, "docs/tolerance_stacks/stack_a.json", '{"schema": "stack/v1"}\n')
+    reason = door.stale_reason(projection, tree=tree)
+    sha = _git(tree, "rev-parse", "HEAD")[:12]
+    assert reason and sha in reason and "stack_a.json" in reason
+    # Absent is the caller's own skip, not a stale answer.
+    assert door.stale_reason(tree / "data" / "projections" / "nowhere.json", tree=tree) is None
+
+
+def test_a_stale_source_makes_the_smallest_chain_claim_unavailable(tree: Path) -> None:
+    from tests import claims_registry as cr
+
+    _write(tree, "data/projections/viewer/topologies.json", json.dumps(
+        {"topologies": [], "provenance": _stamp(tree, _git(tree, "rev-parse", "HEAD"))}))
+    _write(tree, "docs/tolerance_stacks/stack_a.json", '{"schema": "stack/v1"}\n')
+    claim = cr.Claim(path="x.md", line=1, metric="smallest_chain",
+                     fields={"topology": "t", "studies": "s", "value": "s1"})
+    outcome = cr._derive_smallest_chain(claim, tree)
+    assert outcome.status == cr.UNAVAILABLE, outcome
+    assert "not built from this tree" in outcome.detail
