@@ -23,7 +23,8 @@ Jeff's own `data/` was read and never written. Files kept under
 
 - the tools: `tools/hand.py`, `tools/mkcases_stop.py`, `tools/faces_svg.py`;
 - the hand output (`hand.txt`) and the re-solve (`resolve/`);
-- the before projection, `sens.before.json`;
+- the before and after projections, `sens.before.json` and `sens.after.json`
+  (the copied root itself was removed at the end of the session);
 - `run_real.py`, which runs `tests/test_body_propagation.py`'s `[real]`
   checks against the scratch root.
 
@@ -154,8 +155,9 @@ re-posing would leave only its shift.
 
 ## One stop by hand: `gas_spring_mount_datum_a_to_end_stop` at +72
 
-Every input is printed by `tools/hand.py` from the scratch projection. Shot 1
-is the two faces, drawn from their own bound triangles: 213668-002 face 1080
+Every input is printed by `tools/hand.py` from the scratch projection. Shot
+`shots/each_stop_is_a_contact_between_two_faces/1_plus72_the_two_faces.png` is
+the two faces (`2_minus7_the_two_faces.png` the low stop's), drawn from their own bound triangles: 213668-002 face 1080
 and 214699-002 face 7.
 
 **Inputs:**
@@ -304,3 +306,34 @@ authoring tonight:
   is S14's.
 - A row on a body that the driver does not join (the blade, the links) never
   meets a contact.
+
+## Verification
+
+- **Default tier, in the worktree, on the final code:**
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider --deselect tests/test_viewer_js_suite.py --deselect tests/test_annotate_js_suite.py -rs`.
+  Result: **2945 passed, 20 skipped, 6 deselected in 567 s**, recorded on the
+  suite-time ledger (inside budget).
+  - The two JS-suite wrappers are deselected. They are red in a worktree by
+    design.
+  - The skips:
+    - 8 contact-suggestion checks (the main checkout's projection is
+      master's, `151443f7`);
+    - 9 `[real]` frames and sensitivities readers (not built from this tree);
+    - one mesh that is not installed.
+- **`tests/test_body_propagation.py`'s `[real]` checks against the scratch
+  root**, built from this branch (`run_real.py`): **14 passed**. That includes
+  the new `test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number`.
+- `node apps/viewer/run_tests.cjs`: 523/523, its `[real]` tier skipped
+  (worktree). `node apps/annotate/run_tests.cjs`: 333/333. Nothing under
+  `apps/` changed, and no browser suite was added or changed.
+- **The witness runner, once**, with `--repo C:/workspace/tolstack` and an
+  `--only` for each of the 12 new python specs plus the one re-pointed
+  (`test_a_feature_that_holds_its_own_part_turns_the_part_by_its_inverse`).
+  Result: **13/13 witnessed in 3 m 21 s**. No new `tmp/mutation-witness-*`
+  directory was left behind; the three there predate this session.
+- **Not run here:** the default tier in the main checkout after
+  `scripts/rebuild_projections.ps1`. The main checkout is on master, so a
+  rebuild there would build master's code and change what Jeff's page serves.
+  That run is the review's, after the merge. The rebuilt projection will show
+  the six stop rows derived at the first cut's numbers, and rows 13 and 14
+  `unreached`.
