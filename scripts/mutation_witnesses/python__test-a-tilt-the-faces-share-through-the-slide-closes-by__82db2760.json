@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_tilt_the_faces_share_through_the_slide_closes_by_its_shift_alone",
+  "mutations": [
+    {
+      "contract": "The slide re-poses the plate: a tilt both faces share through it closes the ring by its shift alone.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Leaves the plate where it was, so the mount's tilt reads as a tilt of one face against the other.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "        rel = _sum_twists([t_a, plate_face.scaled(-1.0)], contact.centre)",
+      "replace": "        rel = _sum_twists([t_a, t_b.scaled(-1.0)], contact.centre)"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_feature_no_path_reaches_from_its_bodys_root_is_unreached",
+  "mutations": [
+    {
+      "contract": "A feature no path reaches from its body's root is a gap saying so, never a motion of everything unreached.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Drops the reach check.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    if lost:",
+      "replace": "    if False and lost:"
+    }
+  ]
+}

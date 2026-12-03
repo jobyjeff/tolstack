@@ -32,3 +32,23 @@ v2 together, and no number moves.
 
 The same reading leaves `piston_head_lower_pilot_to_feather_stop` open:
 the bore is `⊥ Ø0.2 A`, squared to the upper face, not to the stop.
+
+## Addendum 2026-12-03 (handoff each_stop_is_a_contact_between_two_faces)
+
+Read for the stop's contact (deliverable 5 of that handoff). The edge's ends are
+**not** the wrong way round for the contact, so nothing is filed for the
+model:
+
+- The propagation takes the moving end from the graph, not from the edge's
+  direction. The zone's feature is the head's seat zone, which is how the
+  head is held, so the head moves by the inverse. The feather-contact zone,
+  and the upper head seated on it, move by the zone's 0.025.
+- Reversed, the contact zone would move by the same 0.025. The derived row is
+  0.0432 at -7 and 0.0312 at +72, which is the first cut's.
+- If the callout is corrected to `// 0.05 A`, the rule reads an orientation:
+  tilts only, over the lower face's own 27.442. The feather ring's outer
+  radius is that same 27.442, so the tilt reaches the contact by
+  0.025 / 27.442 × 27.442 = 0.025. That is the same number through the tilt
+  instead of the shift.
+
+The citation fix this issue names still stands, and no number moves.

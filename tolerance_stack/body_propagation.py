@@ -227,6 +227,18 @@ RIGID_MOTIONS = ("shift_x", "shift_y", "shift_z", "turn_x", "turn_y", "turn_z")
 #: (0.33 mm, 1.2%) over (the lesson's "Past first order" table).
 FIRST_ORDER_TRAVEL = 0.3
 
+#: Above this many millimetres of the driver's own travel -- how far a stop's
+#: contact slides the plate under the zone's worst deviation -- a row is past
+#: first order too. The driver moves along the sweep's own path, so it is not
+#: joint travel off the path and :data:`FIRST_ORDER_TRAVEL` does not read it.
+#: Measured 2026-12-03 by ``linkage.resolve`` (run
+#: ``vpa-pitch-p2-20261105-204957``) on the stop rows at 1x, 2x and 4x their
+#: worst deviation: the re-solve's gap grows at about 1.7% per mm of driver at
+#: -7 (0.17% at 0.1 mm, 0.86% at 0.5, 1.67% at 1.0) and 0.53% per mm at +72, so
+#: the linear answer reaches 1% off at about 0.6 mm at -7. 0.5 mm keeps every
+#: row measured at its own zone on the right side of 1%.
+FIRST_ORDER_DRIVER = 0.5
+
 #: How far a body's frame map may miss a joint the sweep records, in mm and in
 #: a unit direction's components, before :func:`load_sweep_geometry` refuses it.
 FRAME_MAP_TOLERANCE = 1e-6
@@ -1546,20 +1558,6 @@ def _support_line(topology: Topology, holding: zr.Holding, frame_of
     return tuple(points), n, span
 
 
-def _held_only_through(topology: Topology, graph: BodyGraph, root: str, node: str,
-                       part_nodes: Set[str]) -> bool:
-    """Whether ``node`` hangs from the part alone: every node of its own part
-    is cut off from the root by the part's nodes. A part with one node the
-    root still reaches (the upper head, located on the body) is not carried
-    whole -- its holding resolves it."""
-    reach = distances(graph.adjacency(without_nodes=part_nodes), root)
-    for part in topology.node(node).parts:
-        others = {n for n in graph.nodes if part in topology.node(n).parts} - part_nodes
-        if any(n in reach for n in others):
-            return False
-    return True
-
-
 def _feature_holds_its_part(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
                             feature_node: str, twists: Mapping[str, Twist], frame_of,
                             holds: Mapping[str, zr.Holding], own: Set[str]) -> Optional[Motion]:
@@ -1593,8 +1591,7 @@ def _feature_holds_its_part(topology: Topology, graph: BodyGraph, root: str, edg
     nodes = _parts_of(topology, graph)[part]
     reach = distances(graph.adjacency(without_nodes=nodes - {feature_node}), root)
     for node in graph.nodes:
-        if node not in reach and (node in nodes or _held_only_through(topology, graph, root,
-                                                                       node, nodes)):
+        if node not in reach:
             motion.by_node[node] = dict(inverse)
     motion.holds_its_part = {"part": part, "shape": holding.shape.id, "role": member[1],
                              "member": member[2], "keeps": list(member[3]),
@@ -1886,11 +1883,22 @@ def _first_order_notes(results: Iterable[StopResult]) -> Tuple[str, ...]:
     results = list(results)
     travel = max([0.0] + [r.travel for r in results])
     tilt = max([0.0] + [r.tilt for r in results])
+    out: Tuple[str, ...] = ()
     if travel > FIRST_ORDER_TRAVEL:
-        return (f"the zone's worst deviation moves a joint {travel:.3g} mm (its tilt "
+        out += (f"the zone's worst deviation moves a joint {travel:.3g} mm (its tilt "
                 f"{tilt:.3g} rad), past first order ({FIRST_ORDER_TRAVEL} mm of joint "
                 f"travel): the linear number is not good there",)
-    return ()
+    driver = _driver_travel(results)
+    if driver > FIRST_ORDER_DRIVER:
+        out += (f"the zone's worst deviation slides the plate {driver:.3g} mm along its "
+                f"driver at a stop, past first order ({FIRST_ORDER_DRIVER} mm of driver "
+                f"travel): the linear number is not good there",)
+    return out
+
+
+def _driver_travel(results: Iterable[StopResult]) -> float:
+    return max([0.0] + [abs(r.contact["driver_change"]) for r in results
+                        if r.contact is not None])
 
 
 def qualifier(result: "EdgeResult") -> Optional[str]:
@@ -1902,7 +1910,7 @@ def qualifier(result: "EdgeResult") -> Optional[str]:
         return "held"
     if not result.moves:
         return "locates_no_joint"
-    if any(s.travel > FIRST_ORDER_TRAVEL for s in result.stops.values()):
+    if any(s.travel > FIRST_ORDER_TRAVEL for s in result.stops.values()) or             _driver_travel(result.stops.values()) > FIRST_ORDER_DRIVER:
         return "past_first_order"
     return "first_order"
 

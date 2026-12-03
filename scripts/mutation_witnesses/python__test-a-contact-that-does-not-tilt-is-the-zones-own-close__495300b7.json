@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_dof.py",
+  "expect_red": "test_a_contact_that_does_not_tilt_is_the_zones_own_closed_form",
+  "mutations": [
+    {
+      "contract": "A deviation that does not tilt the contact is the zone's own closed form, whatever its kind.",
+      "issue": "docs/sessions/lessons/LESSONS_20261203_each_stop_is_a_contact_between_two_faces.md",
+      "note": "Drops the no-tilt shortcut, so an axis zone under a contact that it does not tilt is refused.",
+      "file": "tolerance_stack/feature_dof.py",
+      "find": "    if reach == 0.0 or all(v == (0.0, 0.0) for v in live.values()):",
+      "replace": "    if reach == 0.0:"
+    }
+  ]
+}

@@ -783,6 +783,18 @@ def test_a_head_held_by_the_bounded_face_carries_the_head_seated_on_it(stop_ctx)
     assert {"lower", "upper"} <= parts
 
 
+def test_a_stop_row_that_slides_the_plate_past_first_order_says_so():
+    """The driver's travel along the sweep's own path has its own threshold:
+    0.5 mm, read off linkage's re-solve of the stop rows."""
+    def row(driver_change):
+        s = stop({"shift_n": 0.1}, 0.0)
+        s.contact = {"driver_change": driver_change}
+        return s
+    assert bp._first_order_notes([row(-0.5)]) == ()
+    (note,) = bp._first_order_notes([row(-0.6)])
+    assert "slides the plate 0.6 mm" in note
+
+
 def test_a_feature_no_path_reaches_from_its_bodys_root_is_unreached(stop_ctx):
     (r,) = bp.edge_results(stop_ctx, "stp", "loose_length")
     assert (r.status, r.reason) == ("gap", "unreached")
@@ -1133,6 +1145,52 @@ def assert_the_lug_is_waiting_or_derived(row):
 def test_real_the_lug_is_waiting_on_its_binding_or_derived(real_projection):
     """[real] The plate's link lug -- the handoff's joint to work by hand."""
     assert_the_lug_is_waiting_or_derived(_edge(real_projection, LUG_EDGE))
+
+
+#: The stops' axial-stack rows the contact reaches, by the stop each moves:
+#: the feather stack's two faces move both stops, the travel's only the low.
+STOP_ROWS = {
+    "gas_spring_mount_datum_a_to_end_stop": ("minus7", "plus72"),
+    "piston_head_lower_face_flatness": ("minus7", "plus72"),
+    "gas_spring_mount_flange_to_end_stop": ("minus7",),
+    "piston_cover_flange_to_end_stop": ("minus7",),
+    "piston_head_lower_thickness": ("minus7",),
+    "piston_head_upper_thickness": ("minus7",),
+}
+
+
+@needs_real
+def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(real_projection):
+    """[real] The two contacts are read off the study (the feather face a node
+    of both bodies, the low stop the travel it closes), and each axial-stack
+    row the contact reaches moves its stop by exactly the first cut's
+    contribution: every face is at least as wide as the ring it meets, so a
+    slab's shift reaches further than its tilt. A row the first cut gives one
+    stop moves only that one. The v1 rows on the piston body are not reached
+    from the plate in v1's graph, and say so."""
+    contacts = real_projection["contacts"]
+    assert (contacts["plus72"]["source"], contacts["plus72"]["interface"]) == \
+        ("crossing", "endstop_feather_contact")
+    assert (contacts["minus7"]["source"], contacts["minus7"]["interface"]) == \
+        ("closes", "travel_between_end_stops")
+    for edge_id, moved in STOP_ROWS.items():
+        row = _edge(real_projection, edge_id)
+        if row["status"] == "gap":
+            assert row["reason"] in bp.GAP_REASONS, edge_id
+            continue
+        (result,) = [r for r in row["results"] if r["status"] == "derived"]
+        for stop in ("minus7", "plus72"):
+            got = result["stops"][stop]
+            if stop in moved:
+                want = row["first_cut"][stop]["contribution"]
+                assert got["worst_case"] == pytest.approx(want, rel=1e-9), (edge_id, stop)
+                assert got["contact"]["stop"] == stop
+                assert "actuator.value" in result["moves"]
+            else:
+                assert got["worst_case"] == 0.0, (edge_id, stop)
+    for edge_id in ("piston_body_flange_to_top", "piston_body_shoulder_to_top"):
+        row = _edge(real_projection, edge_id)
+        assert row["status"] == "gap" and row["reason"] in ("unreached", "no_frame"), edge_id
 
 
 def _lug_row(status, reason=None, worst=1.0):
