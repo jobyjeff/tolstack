@@ -76,3 +76,20 @@ stages it:
 
 Recommendation: 1 and 2 tomorrow (they unblock 8 of the 10), 3 with S9,
 since both its rows are the stop's axial chain. Small and reversible each.
+
+## 2026-12-02 (`a_part_held_by_several_resolves_and_two_zones_intersect`): which of the ten now derive
+
+On Jeff's real log (27 of the 29 accepted) and this handoff's branch, four of the
+ten derive: `pitch_arm_bore_to_link_bore` (0.1023 / 0.1002),
+`pitch_link_upper_inner_race_on_bolt` (0.0200 / 0.0196),
+`tan_link_upper_inner_race_on_bolt` (0.0041 / 0.0065) and
+`piston_head_lower_thickness` (0, it locates no joint). Three stop for a named
+reason. `pitch_link_bolt_in_flanged_bushing` and `tan_link_bolt_in_flanged_bushing`
+are `second_pilot`, the two-support shape of
+`a_shaft_held_at_two_places_takes_its_axis_from_both`.
+`tan_link_flanged_bushing_flange_thickness` is `faces_disagree`
+(`ISSUE_20261202_a_clamped_race_whose_flange_moves_stops_because_its_far_face_floats.md`).
+`pitch_arm_bore_to_clocking_holes` is `no_frame`: its binding is the proposal
+that waits on a fix. The two `held_by_the_feature` rows are unchanged
+(`each_stop_is_a_contact_between_two_faces`). The table is in `docs/sessions/lessons/LESSONS_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md`.
+

@@ -1,14 +1,14 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_a_features_deviation_reaches_every_joint_on_its_body.md
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
 handoff: docs/sessions/HANDOFF_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md
-resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Routed: option (a), a qualifier field on each derived row (item 5 of `a_part_held_by_several_resolves_and_two_zones_intersect`), and past first order flagged by how far the joint moves (item 4). The composed study reads the field the same night.
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Routed: option (a), a qualifier field on each derived row (item 5 of `a_part_held_by_several_resolves_and_two_zones_intersect`), and past first order flagged by how far the joint moves (item 4). The composed study reads the field the same night. | resolved 2026-12-02 (a_part_held_by_several_resolves_and_two_zones_intersect): every derived row carries a qualifier from body_propagation.DERIVED_QUALIFIERS (held, locates_no_joint, past_first_order, first_order), counted in the summary; past first order is the joint travel over FIRST_ORDER_TRAVEL 0.3 mm, read off linkage.resolve, and the note prints the tilt magnitude
 ---
 
 # Seven of the eleven `derived` sensitivity rows are zeros, and one more is past first order; the status does not say so
@@ -85,3 +85,8 @@ both stops (= t/L, 0.2 / 0.30047). A zone whose components each sit under
 `FIRST_ORDER_TILT` but whose magnitude is over it would get no note. If the
 flag is kept (the walk's addendum above argues for joint travel instead),
 measure the magnitude, `hypot` over the rotation freedoms.
+
+## Resolved 2026-12-02 (`a_part_held_by_several_resolves_and_two_zones_intersect`)
+
+Every derived row carries a qualifier from body_propagation.DERIVED_QUALIFIERS (held, locates_no_joint, past_first_order, first_order), counted in the summary; past first order is the joint travel over FIRST_ORDER_TRAVEL 0.3 mm, read off linkage.resolve, and the note prints the tilt magnitude. The measurement is in
+`docs/sessions/lessons/LESSONS_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md`.
