@@ -691,3 +691,7 @@ outside `docs/` is byte-identical to `32779ece`, where review round 2 of
 `the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows`
 measured 52/52 in 3222 s. No new over-budget issue was filed from this
 contended reading.
+
+## Measurement 2026-12-03 (review, the_december_2_rulings_are_entered)
+
+3303 s (55m03s) for the whole tier, `node scripts/run_viewer_browser_tests.mjs`, in a scratch checkout of the review merge `c8125bfc` (tree `4817cf35`). Ledger row 2026-12-03T21:46:56Z, slot wait 0 s, budget 1800: over by 25m03s. Result: 990 checks, 51/52 suites. The slowest suites were "the right-click menus" at 373.5 s (it was the red one), the annotate pane's browser check at 360.9 s, "the model drawn alone" at 236.4 s, "a feature's form" at 197.5 s and "the binding form keeps its width" at 173.1 s. This branch's diff outside `docs/` adds one confidence word (`ruled`) to the viewer's vocabulary and new v2 topology rows. No suite was added, so this is the tier's existing size, not new weight from the branch.

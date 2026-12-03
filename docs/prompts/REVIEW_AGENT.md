@@ -739,6 +739,18 @@ deliberately absent here). Recipe and the resolution-ceiling trick are in
 
 Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
 
+- [ ] **A handoff that adds parts to a model can break a feature-layer rule that
+      landed after its last integration merge, and every test that would say so
+      skips.** On 2026-12-03 `the_december_2_rulings_are_entered` made two
+      bolts one part held by the blade root and the arm. That turned
+      `a_shaft_held_at_two_places…`'s clocking row into an `unresolved_loop`
+      gap, and its guard *skips* on a gap. The `[real]` tests in
+      `test_body_propagation.py` and `test_zone_rules.py` hard-code
+      main-checkout paths (`DATA`, `FRAMES`, `SWEEP`, `FIRST_CUT`), so in a
+      worktree they skip on stale frames too. After the merge, rebuild a
+      scratch root and re-point those module paths at it with a pytest
+      plugin, without editing the tree. Read every skip's reason; a skip is
+      not a pass.
 - [ ] **A new word in `tolerance_stack/stack.py`'s `CONFIDENCES` reaches every
       stream that imports it, not only the one the handoff meant.** `ruled`
       (2026-12-02) was meant for topology edges and stacks. It also entered the
