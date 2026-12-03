@@ -509,6 +509,14 @@ VOCABULARIES: Tuple[Vocabulary, ...] = (
     Vocabulary("viewer", "FEATURE_STATES",
                "tolerance_stack/feature_identity.py: FEATURE_STATES",
                _const(_feature_identity_module, "FEATURE_STATES")),
+    # The browser fold's standing rule (feature_identity.standing_proposal):
+    # which confidences stand, and which actor never stands on Jeff's word.
+    Vocabulary("viewer", "STANDING_CONFIDENCES",
+               "tolerance_stack/feature_identity.py: STANDING_CONFIDENCES",
+               _const(_feature_identity_module, "STANDING_CONFIDENCES")),
+    Vocabulary("viewer", "ACTOR_KINDS",
+               "tolerance_stack/feature_identity.py: ACTOR_KINDS",
+               _const(_feature_identity_module, "ACTOR_KINDS")),
     Vocabulary("viewer", "FACE_VERDICTS",
                "tolerance_stack/feature_identity.py: FACE_VERDICTS",
                _const(_feature_identity_module, "FACE_VERDICTS")),

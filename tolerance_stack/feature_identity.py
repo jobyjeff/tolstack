@@ -73,10 +73,14 @@ An agent proposes; a human ratifies (2026-10-28)
 --------------------------------------------------
 A ``proposed`` event names a face exactly as a ``bound`` one does, written by
 ``scripts/propose_bindings.py`` with ``recorded_by: "agent:<handoff-slug>"``,
-a ``confidence``, a one-line ``basis`` and the face's ``surface_class``. The
-fold never lets it stand: it is listed under ``proposals``, and everything that
-reads ``bindings`` -- the fitter, the scene's anchors, a row's state -- is blind
-to it. A human answers in the annotator: **Accept** writes an ordinary
+a ``confidence``, a one-line ``basis`` and the face's ``surface_class``. It is
+listed under ``proposals``. Until 2026-12-02 it never stood; since then a
+``high`` one stands on a feature no human has written on (Jeff: "trust any
+agent's suggestion that is high confidence by default"): the feature folds
+bound on its faces, :attr:`FeatureBindings.standing` names it, and it stays
+open for his tick (:func:`standing_proposal`). Medium and low still stand
+nowhere, and a proposal on a feature a human bound is a suggested correction
+and nothing more. A human answers in the annotator: **Accept** writes an ordinary
 ``bound`` event with ``ratifies: <proposal id>`` (the same face, the same end,
 checked), **Reject** writes ``rejected`` with ``rejects: <proposal id>``, and a
 rejected face is never proposed for that key again. An ``agent:`` actor can
@@ -138,9 +142,9 @@ STACK_KEY_KINDS = ("topology_edge", "stack_element")
 # and carries no geometry_key at all, because there is no face to cite.
 #
 # Since 2026-10-28 (handoff an_agent_proposes_a_face_binding_and_a_human_
-# ratifies_it) two more: `proposed` names a face the way `bound` does, but
-# NEVER STANDS -- the fold keeps it apart from `bindings`, so no fitted
-# nominal, no anchor and no rail state reads it as a binding; and `rejected`
+# ratifies_it) two more: `proposed` names a face the way `bound` does, kept
+# apart in `proposals` (since 2026-12-02 a `high` one stands where no human
+# has spoken: STANDING_CONFIDENCES); and `rejected`
 # names the proposal a human turned down (`rejects`), carrying no face. A human
 # accepting a proposal writes an ordinary `bound` event naming it in
 # `ratifies`. Agents propose; only a human binds or rejects (`AGENT_ACTOR`).
@@ -161,6 +165,15 @@ HUMAN_ONLY_VERDICTS = ("bound", "rejected", "retracted")
 # discriminating fact (stated in `basis`) chose between close candidates.
 # `low`: a best guess a human should look at hardest.
 PROPOSAL_CONFIDENCES = ("high", "medium", "low")
+
+# The confidences at which an agent's proposal STANDS (Jeff, 2026-12-02, forge
+# note 20261202T173820_lb9fv7: "trust any agent's suggestion that is high
+# confidence by default, and only have me manually verify medium or lower").
+# A feature no human has written an event on, whose newest event is an open
+# proposal at one of these, folds bound on that proposal's faces
+# (:attr:`FeatureBindings.standing` names it); a human's event on the feature
+# -- any one -- ends that standing for good.
+STANDING_CONFIDENCES = (PROPOSAL_CONFIDENCES[0],)
 
 # Who wrote an event, as the prefix of `recorded_by` ("<kind>:<who>"):
 # `annotate-app:<reviewer>` from the annotator, `agent:<handoff-slug>` from
@@ -687,9 +700,9 @@ class StackKeyBindings:
     history: List[FeatureIdentityEvent] = field(default_factory=list)
     # `bound` events another event supersedes: hidden from `bindings`, kept here.
     superseded: List[FeatureIdentityEvent] = field(default_factory=list)
-    # `proposed` events nobody has answered yet. NEVER standing: nothing that
-    # reads `bindings` (the fitter, the scene's anchors, the rail's state)
-    # sees these, which is the whole point of keeping them in a list of their own.
+    # `proposed` events nobody has answered yet. Never standing on a subject:
+    # whether one stands on its FEATURE is the feature fold's call
+    # (`standing_proposal`), which this per-subject record does not make.
     proposals: List[FeatureIdentityEvent] = field(default_factory=list)
     # Proposals a human turned down -- kept, so the same face cannot be
     # proposed for this key again (:meth:`rejected_faces`).
@@ -777,6 +790,12 @@ class FeatureBindings:
     owner_not_in_set: List[FeatureIdentityEvent] = field(default_factory=list)
     read_through: List[str] = field(default_factory=list)
     history: List[str] = field(default_factory=list)
+    # The open proposal the feature stands on, when nobody has checked it
+    # (:data:`STANDING_CONFIDENCES`): its id, and it is also the one entry of
+    # ``bindings`` -- so the fitter, the frames and the sensitivities read it
+    # as they read any binding -- while it stays in ``proposals``, open for a
+    # human's tick. ``None`` for a feature a human bound, or none stands on.
+    standing: Optional[str] = None
 
     @property
     def state(self) -> str:
@@ -807,6 +826,7 @@ class FeatureBindings:
             "owner_not_in_set": [e.as_dict() for e in self.owner_not_in_set],
             "read_through": list(self.read_through),
             "history": list(self.history),
+            "standing": self.standing,
         }
 
 
@@ -857,6 +877,7 @@ class FeatureIdentityProjection:
         return {
             "features_bound": sum(1 for r in records if r.state == "bound"),
             "features_holding_a_set": sum(1 for r in records if r.state == "bound" and r.outcome == "set"),
+            "features_standing_on_a_proposal": sum(1 for r in records if r.standing is not None),
             "disagreements": sum(1 for r in records if r.state == "disagreement"),
             "orphans": len(self.orphans),
             "read_through": sum(1 for f in self.read_through.values() if f is not None),
@@ -864,7 +885,8 @@ class FeatureIdentityProjection:
 
     def summary_line(self) -> str:
         s = self.summary()
-        return (f"{s['features_bound']} feature(s) bound, {s['features_holding_a_set']} holding a set, "
+        return (f"{s['features_bound']} feature(s) bound ({s['features_standing_on_a_proposal']} on an agent's "
+                f"proposal nobody has checked), {s['features_holding_a_set']} holding a set, "
                 f"{s['disagreements']} disagreement(s), {s['orphans']} orphan(s); "
                 f"{s['read_through']} old event(s) read through")
 
@@ -968,7 +990,7 @@ def build_projection(events: Iterable[FeatureIdentityEvent],
         # a `rejected` or `retracted` event lives in history; what it does is
         # to the event it names
     if topologies is not None:
-        _fold_features(projection, surface_of)
+        _fold_features(projection, surface_of, seen_ids)
         projection.featured = True
     return projection
 
@@ -1083,8 +1105,33 @@ def _outcome(standing: List[FeatureIdentityEvent], new_shape: bool,
     return "disagreement", held, groups
 
 
+def standing_proposal(record: FeatureBindings, by_id: Dict[str, FeatureIdentityEvent]
+                      ) -> Optional[FeatureIdentityEvent]:
+    """The open proposal ``record`` stands on, or ``None`` (2026-12-02).
+
+    It stands when no human has written any event on the feature -- a bind, a
+    reject, an unbind, an owner finding; whoever's word is not an agent's --
+    and the feature's newest event is that proposal, still open, at one of
+    :data:`STANDING_CONFIDENCES`. A newer proposal at a lower confidence
+    takes the standing away; a human's event ends it for good, so an agent
+    never overrides a binding Jeff made: its proposal there stays a
+    suggested correction until he ticks it.
+    """
+    if record.bindings or not record.history:
+        return None
+    events = [by_id[eid] for eid in record.history]
+    if any(actor_kind(e.recorded_by) != AGENT_ACTOR for e in events):
+        return None
+    newest = events[-1]
+    open_ids = {p.event_id for p in record.proposals}
+    if newest.verdict != "proposed" or newest.event_id not in open_ids:
+        return None
+    return newest if newest.confidence in STANDING_CONFIDENCES else None
+
+
 def _fold_features(projection: FeatureIdentityProjection,
-                   surface_of: Optional[Callable[[GeometryKey], Optional[Dict[str, Any]]]]) -> None:
+                   surface_of: Optional[Callable[[GeometryKey], Optional[Dict[str, Any]]]],
+                   by_id: Dict[str, FeatureIdentityEvent]) -> None:
     """Fill ``projection.by_feature`` from the per-subject records (the
     read-through for v0, as they are for v1) -- :class:`FeatureBindings`."""
     cache: Dict[Tuple[str, int], Optional[Dict[str, Any]]] = {}
@@ -1158,6 +1205,11 @@ def _fold_features(projection: FeatureIdentityProjection,
         for name in ("rejected_proposals", "superseded", "retracted"):
             getattr(target, name).sort(key=lambda e: order[e.event_id])
         target.proposals.sort(key=lambda e: order[e.event_id])
+        standing = standing_proposal(target, by_id)
+        if standing is not None:
+            target.standing = standing.event_id
+            target.bindings = [standing]
+            new_shape = standing.feature_key is not None
         target.outcome, target.faces, target.disagreement = _outcome(target.bindings, new_shape, share)
     projection.by_feature = out
     projection.same_surface = sorted(shared)

@@ -46,6 +46,10 @@
   VA.READ_THROUGH_ORPHANS = VOCAB.list("ORPHAN_REASONS");
   // The verdicts that name a face, read through by their end.
   VA.FACE_VERDICTS = VOCAB.list("FACE_VERDICTS");
+  // feature_identity.STANDING_CONFIDENCES and ACTOR_KINDS: an open proposal at
+  // one of these stands where no human has written (VA.standingProposal).
+  VA.STANDING_CONFIDENCES = VOCAB.list("STANDING_CONFIDENCES");
+  VA.ACTOR_KINDS = VOCAB.list("ACTOR_KINDS");
   var ONE = VA.FEATURE_OUTCOMES[0], SET = VA.FEATURE_OUTCOMES[1], DISAGREE = VA.FEATURE_OUTCOMES[2];
 
   // The lists a record carries, each a list of whole events except
@@ -311,8 +315,34 @@
   function emptyFeature(key) {
     return { feature_key: key, state: VA.FEATURE_STATES[4], outcome: null, faces: [], bindings: [],
       disagreement: [], proposals: [], rejected_proposals: [], accepted_proposals: [], superseded: [],
-      retracted: [], replaced: [], owner_not_in_set: [], read_through: [], history: [] };
+      retracted: [], replaced: [], owner_not_in_set: [], read_through: [], history: [], standing: null };
   }
+
+  // feature_identity.actor_kind: the ACTOR_KINDS word `recordedBy` starts with.
+  VA.identityActorKind = function (recordedBy) {
+    var text = String(recordedBy || ""), cut = text.indexOf(":");
+    var head = cut === -1 ? null : text.slice(0, cut);
+    return head !== null && VA.ACTOR_KINDS.indexOf(head) !== -1 ? head : null;
+  };
+  // Is this event an agent's? Everyone else's word is a human's.
+  VA.isAgentEvent = function (e) { return VA.identityActorKind(e && e.recorded_by) === VA.ACTOR_KINDS[1]; };
+
+  // feature_identity.standing_proposal: the open proposal a feature record
+  // stands on -- no human event on the feature, its newest event that
+  // proposal, at a standing confidence -- or null.
+  VA.standingProposal = function (r, byId) {
+    if ((r.bindings || []).length || !(r.history || []).length) return null;
+    var events = r.history.map(function (id) { return byId[id]; });
+    if (events.some(function (e) { return !e || !VA.isAgentEvent(e); })) return null;
+    var newest = events[events.length - 1];
+    var open = (r.proposals || []).filter(function (p) { return p.event_id === newest.event_id; })[0];
+    if (newest.verdict !== "proposed" || !open) return null;
+    return VA.STANDING_CONFIDENCES.indexOf(newest.confidence) !== -1 ? open : null;
+  };
+
+  // A binding an agent's proposal holds, nobody having checked it: the
+  // feature's `standing` event, as it reaches an end or a record's bindings.
+  VA.isUncheckedBinding = function (b) { return !!b && b.verdict === "proposed"; };
 
   // feature_identity._fold_features, over the records the per-subject fold
   // made: `v0Rows` (edge-end records), `v1Rows` (feature records), `rt` the
@@ -367,7 +397,14 @@
       r.accepted_proposals.sort(byIdPos);
       r.proposals.sort(byPos);
       ["rejected_proposals", "superseded", "retracted"].forEach(function (name) { r[name].sort(byPos); });
-      var o = outcomeOf(r.bindings, !!written[t], shared);
+      var newShape = !!written[t];
+      var standing = VA.standingProposal(r, byId);
+      if (standing) {
+        r.standing = standing.event_id;
+        r.bindings = [standing];
+        newShape = !!standing.feature_key;
+      }
+      var o = outcomeOf(r.bindings, newShape, shared);
       r.outcome = o[0]; r.faces = o[1]; r.disagreement = o[2];
       r.state = VA.featureRecordState(r);
     });
@@ -383,6 +420,7 @@
     return {
       features_bound: features.filter(function (r) { return r.state === S[0]; }).length,
       features_holding_a_set: features.filter(function (r) { return r.state === S[0] && r.outcome === SET; }).length,
+      features_standing_on_a_proposal: features.filter(function (r) { return r.standing; }).length,
       disagreements: features.filter(function (r) { return r.state === S[1]; }).length,
       orphans: Object.keys(orphans || {}).length,
     };

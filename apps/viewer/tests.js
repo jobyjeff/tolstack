@@ -10205,6 +10205,77 @@
         eq(all(bare, "div.navtree__head").length, 0);
       });
 
+    await test("a feature standing on an agent's high proposal nobody checked is bound and says " +
+      "unchecked -- its row's word, a ring for its mark, the form's head -- a human's binding says " +
+      "checked, and the Unchecked filter lists the unchecked ones alone", function () {
+        var proj = bodiedProj();
+        proj.nodes = [{ id: "n1", parts: ["p1"] }, { id: "n2", parts: ["p1", "p2"] }, { id: "n3", parts: ["p2"] },
+                      { id: "n4", parts: ["p3"] }, { id: "n5", parts: ["p2"] }];
+        proj.model.features.forEach(function (f) { f.identity = { topology_id: "mini", part: f.part, node: f.node }; });
+        var face = function (id) {
+          return [{ source_step_sha256: "ab".repeat(32), face_id: id, area_native2: 1, centroid_native: [0, 0, 0] }];
+        };
+        var events = [
+          { schema: "joby.tolerance_stack/feature-identity/v1", event_id: "pa", seq: 1,
+            created_at: "2026-12-02T00:00:00Z", recorded_by: "agent:tests",
+            feature_key: { topology_id: "mini", part: "p3", node: "n4" }, verdict: "proposed",
+            geometry_keys: face(1), confidence: VA.STANDING_CONFIDENCES[0], basis: "synthetic",
+            surface_class: "spherical" },
+          { schema: "joby.tolerance_stack/feature-identity/v1", event_id: "jb", seq: 2,
+            created_at: "2026-12-02T00:00:00Z", recorded_by: "annotate-app:jeff",
+            feature_key: { topology_id: "mini", part: "p1", node: "n1" }, verdict: "bound", geometry_keys: face(2) },
+        ];
+        var identity = VA.foldIdentityEvents(events, null, { topologies: [proj] });
+        eq(VA.featureRecordOf(identity, { topology_id: "mini", part: "p3", node: "n4" }).standing, "pa");
+        var model = VA.buildModel(proj, identity);
+        var C = VA.BINDING_CHECKS;
+        eq([model.status("p3@n4"), model.checkOf("p3@n4"), model.checkOf("p1@n1"), model.checkOf("p2@n3")],
+           [VA.FEATURE_STATUSES.bound, C.unchecked, C.checked, null]);
+        eq(VA.uncheckedFeatureCount(model), 1);
+        var tree = { topologies: [{ id: "mini", title: "Mini", description: null, studies: [] }],
+                     looseStacks: [], kinematic: [] };
+        var draw = function (filter) {
+          var state = { mode: "topology", topologyId: "mini", models: { mini: model }, navFilter: filter,
+                        navOpen: { "p:p1": true, "p:p2": true, "p:p3": true },
+                        focus: { selected: null, hovered: null }, selection: null };
+          return render(function (r) {
+            VA.renderNavTree(r, tree, state, { structure: true, onNavFilter: function () {} });
+          });
+        };
+        var rowOf = function (root, fid) {
+          return all(root, "div.navtree__row--feature").filter(function (r) { return r.getAttribute("data-nav-id") === fid; })[0];
+        };
+        var everything = draw(VA.NAV_FILTERS[0]);
+        var agent = rowOf(everything, "p3@n4"), human = rowOf(everything, "p1@n1");
+        eq(agent.querySelector("span.navtree__check").textContent, C.unchecked, "the row says it");
+        eq([agent.querySelector(".navtree__mark").getAttribute("data-check"),
+            human.querySelector(".navtree__mark").getAttribute("data-check"),
+            human.querySelector(".navtree__mark").getAttribute("title")], [C.unchecked, C.checked, C.checked]);
+        eq(human.querySelector("span.navtree__check"), null, "a checked row shows no word beside its name");
+        var chips = all(everything, "button.navtree__tag").filter(function (b) { return b.getAttribute("data-nav-filter"); });
+        eq(chips.map(function (c) { return c.textContent; }),
+           [VA.NAV_WORDS.filterAll, VA.NAV_WORDS.filterUnbound, VA.NAV_WORDS.filterUnchecked]);
+        eq(all(everything, "span.navtree__count").filter(function (c) {
+          return c.getAttribute("data-nav-filter-count") === VA.NAV_FILTERS[2]; }).map(function (c) { return c.textContent; }), ["1"]);
+        var only = draw(VA.NAV_FILTERS[2]);
+        eq(all(only, "div.navtree__row--feature").map(function (r) { return r.getAttribute("data-nav-id"); }), ["p3@n4"]);
+        var form = function (fid) {
+          return render(function (r) {
+            VA.renderFeatureForm(r, VA.featureFormPlan(model, fid, null, null), {}, null);
+          }).querySelector("span.navform__check");
+        };
+        eq([form("p3@n4").textContent, form("p1@n1").textContent, form("p2@n5")], [C.unchecked, C.checked, null]);
+        // A model with nothing unchecked offers no Unchecked filter at all.
+        var plain = VA.buildModel(proj, VA.foldIdentityEvents(events.slice(1), null, { topologies: [proj] }));
+        var none = render(function (r) {
+          VA.renderNavTree(r, tree, { mode: "topology", topologyId: "mini", models: { mini: plain },
+            navFilter: VA.NAV_FILTERS[0], focus: { selected: null, hovered: null } },
+            { structure: true, onNavFilter: function () {} });
+        });
+        eq(all(none, "button.navtree__tag").filter(function (b) {
+          return b.getAttribute("data-nav-filter") === VA.NAV_FILTERS[2]; }).length, 0);
+      });
+
     await test("the left column is the model's tree, beside the 3D scene only: by part, bodies " +
       "open to parts and parts to features with one mark each, each listed once; by joint, " +
       "bodies to the joints inside them, the joints between bodies and a compound joint to its " +

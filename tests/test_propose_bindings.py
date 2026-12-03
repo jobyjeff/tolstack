@@ -258,6 +258,19 @@ def test_an_end_already_bound_is_not_proposed_for(store):
     assert refusal_of(store, row()) == "already_there"
 
 
+def test_another_set_on_a_feature_a_human_bound_is_a_suggested_correction_never_used(store):
+    """2026-12-02: an agent may propose a different set where Jeff bound one
+    -- it is shown and listed for him -- and his binding still stands."""
+    data, topologies = store
+    ((_, proposal),) = pb.propose_all([row(confidence="medium")], ctx(store), ACTOR)
+    _human_answer(store, "bound", proposal, 2, "0002_shank_in_hole_bound.json")
+    ((_, correction),) = pb.propose_all([row(more_face_ids=(SHANK_TAIL_FACE,))], ctx(store), ACTOR)
+    record = pb.Context(data, topologies).projection.for_feature(correction.feature_key)
+    assert (record.state, record.standing, [e.event_id for e in record.bindings]) == ("bound", None, ["human-2"])
+    assert [f.face_id for f in record.faces] == [SHANK_FACE]
+    assert [e.event_id for e in record.proposals] == [correction.event_id]
+
+
 # ---------------------------------------------------------------------------
 # a proposal names the whole feature (2026-12-02)
 # ---------------------------------------------------------------------------
@@ -342,14 +355,27 @@ def test_every_refusal_word_is_reached_by_a_test_here():
 
 
 # ---------------------------------------------------------------------------
-# value level: the fitter reads bindings, never proposals
+# value level: the fitter reads bindings -- and, since 2026-12-02, a high
+# proposal no human has answered, which stands as one
 # ---------------------------------------------------------------------------
 
 
-def test_a_proposal_produces_no_fitted_nominal_and_its_accept_does(store, tmp_path):
+def test_a_high_proposal_is_fitted_at_once_and_a_medium_one_is_not(store, tmp_path):
     data, topologies = store
     events_dir = data / "inbox" / "feature-identity"
-    ((_, proposal),) = pb.propose_all([row()], ctx(store), ACTOR)
+    ((_, high),) = pb.propose_all([row()], ctx(store), ACTOR)
+    pb.propose_all([row(edge="plate_thickness", sha256=PLATE, face_id=PLATE_TOP_FACE, confidence="medium")],
+                   ctx(store), ACTOR)
+    _out, fits = fbf.build(events_dir, data / "meshes", tmp_path / "fits", topologies_dir=topologies)
+    (fit,) = fits["fits"]
+    assert fit["event_id"] == high.event_id, "the high one stands; the medium one waits for a human"
+    assert fit["local"]["geometry"]["radius"] == pytest.approx(3.0, abs=1e-3)
+
+
+def test_a_medium_proposal_produces_no_fitted_nominal_and_its_accept_does(store, tmp_path):
+    data, topologies = store
+    events_dir = data / "inbox" / "feature-identity"
+    ((_, proposal),) = pb.propose_all([row(confidence="medium")], ctx(store), ACTOR)
 
     _out, before = fbf.build(events_dir, data / "meshes", tmp_path / "fits_before",
                              topologies_dir=topologies)
