@@ -23,6 +23,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.projection_freshness import stale_reason
 from tests.test_thermal_exception_list import combining_sites, element_value_fields
 from tolerance_stack import feature_dof as fd
 from tolerance_stack import zone_rules as zr
@@ -608,6 +609,11 @@ def test_real_the_reader_on_each_callout_the_study_cites(study_callouts, text, n
 def test_real_every_study_edge_returns_a_zone_or_a_gap(model):
     if not FRAMES.exists():
         pytest.skip(f"[real] no frames projection at {FRAMES}")
+    # frames.json's stamp names only the directory it was written to, so the
+    # topologies this test pairs it with are named here.
+    stale = stale_reason(FRAMES, extra=("docs/topologies",))
+    if stale:
+        pytest.skip(f"[real] frames.json was not built from this tree: {stale}")
     projection = json.loads(FRAMES.read_text(encoding="utf-8"))
     records = zr.index_frames(projection)
     edges = zr.study_edges(model, STUDY)

@@ -814,12 +814,20 @@ def _derive_smallest_chain(claim: Claim, repo_root: Path) -> Outcome:
     for candidate in (repo_root / "data" / "projections" / "viewer" / "topologies.json",
                       Path("C:/workspace/tolstack/data/projections/viewer/topologies.json")):
         if candidate.is_file():
-            projection = json.loads(candidate.read_text(encoding="utf-8"))
             break
     else:
         return Outcome(UNAVAILABLE,
                        "no data/projections/viewer/topologies.json (gitignored, "
                        "main checkout only)")
+    # The fallback above reaches the main checkout's projection from a worktree,
+    # so the declaration would be confirmed against a tree it may not contain.
+    # "I could not check this" is a state the registry already models.
+    from tests.projection_freshness import stale_reason
+    stale = stale_reason(candidate, tree=repo_root)
+    if stale:
+        return Outcome(UNAVAILABLE,
+                       f"{candidate.name} was not built from this tree: {stale}")
+    projection = json.loads(candidate.read_text(encoding="utf-8"))
 
     wanted = claim.fields["topology"]
     topology = next((t for t in projection["topologies"] if t["id"] == wanted), None)

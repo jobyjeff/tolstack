@@ -29,6 +29,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.projection_freshness import stale_reason
 from tests.test_thermal_exception_list import combining_sites, element_value_fields
 from tolerance_stack import body_propagation as bp
 from tolerance_stack import feature_dof as fd
@@ -366,6 +367,13 @@ HAND = {
 def real_projection(tmp_path_factory, real_sweep):
     if not (FRAMES.is_file() and FIRST_CUT.is_file()):
         pytest.skip("[real] the main checkout's frames or first-cut projection is absent")
+    # Both are gitignored and shared by every worktree; the study this module
+    # pairs them with is tracked, and neither stamp names it (frames.json's
+    # names only its own directory).
+    stale = stale_reason(FRAMES, FIRST_CUT, extra=("docs/topologies",))
+    if stale:
+        pytest.skip(f"[real] the frames or first-cut projection was not built from "
+                    f"this tree: {stale}")
     out = tmp_path_factory.mktemp("sensitivities")
     _, data = bfs.build(DATA, out, allow_older=True)
     return data
@@ -428,14 +436,53 @@ def test_real_every_edge_of_the_study_is_derived_or_a_gap_with_a_reason(real_pro
     assert set(real_projection["rigid_motion"]) == {"base", "pitch_plate", "blade"}
 
 
-@needs_real
-def test_real_the_lug_waits_on_its_binding(real_projection):
-    """[real] The plate's link lug -- the handoff's joint to work by hand -- has
-    no frame: its bore is proposed, not bound. When Jeff accepts the binding
-    this turns red, and the lesson's hand case moves to the lug."""
-    row = _edge(real_projection, "pitch_plate_link_flanged_bushing_height")
-    assert row["status"] == "gap" and row["reason"] == "no_frame"
+LUG_EDGE = "pitch_plate_link_flanged_bushing_height"
+
+
+def assert_the_lug_is_waiting_or_derived(row):
+    """The lug's edge is a ``no_frame`` gap until Jeff binds its bore in the
+    annotator, and derived with finite numbers once he has. Either is a state of
+    live data he alone moves, so the test holds both -- it used to hold only the
+    first and went red on whichever branch next ran ``pytest -q`` after his click
+    (``ISSUE_20261202_a_real_test_turns_the_suite_red_when_jeff_accepts_the_lug_
+    binding``). The cue to move the lesson's hand case to the lug is the addendum
+    on ``ISSUE_20261023_bind_the_pitch_plate_link_hole_in_the_annotator``, not a
+    red here."""
+    if row["status"] == "gap":
+        assert row["reason"] == "no_frame", row["reason"]
+    else:
+        assert row["status"] == "derived", row["status"]
+        for result in row["results"]:
+            assert result["status"] == "derived"
+            for stop in result["stops"].values():
+                assert math.isfinite(stop["worst_case"])
+    # The first cut's number is the study's, independent of the binding.
     assert row["first_cut"]["minus7"]["contribution"] == pytest.approx(0.15554689, abs=1e-6)
+
+
+@needs_real
+def test_real_the_lug_is_waiting_on_its_binding_or_derived(real_projection):
+    """[real] The plate's link lug -- the handoff's joint to work by hand."""
+    assert_the_lug_is_waiting_or_derived(_edge(real_projection, LUG_EDGE))
+
+
+def _lug_row(status, reason=None, worst=1.0):
+    result = {"status": status, "stops": {"minus7": {"worst_case": worst}}}
+    return {"status": status, "reason": reason, "results": [result],
+            "first_cut": {"minus7": {"contribution": 0.15554689}}}
+
+
+def test_the_lug_check_holds_a_gap_and_a_derived_edge_and_nothing_else():
+    assert_the_lug_is_waiting_or_derived(_lug_row("gap", "no_frame"))
+    assert_the_lug_is_waiting_or_derived(_lug_row("derived"))
+    for refused in (_lug_row("gap", "no_sweep"), _lug_row("derived", worst=math.nan),
+                    _lug_row("derived", worst=math.inf), _lug_row("unknown")):
+        with pytest.raises(AssertionError):
+            assert_the_lug_is_waiting_or_derived(refused)
+    moved = _lug_row("gap", "no_frame")
+    moved["first_cut"]["minus7"]["contribution"] = 0.2
+    with pytest.raises(AssertionError):
+        assert_the_lug_is_waiting_or_derived(moved)
 
 
 # --------------------------------------------------------------------------- #
