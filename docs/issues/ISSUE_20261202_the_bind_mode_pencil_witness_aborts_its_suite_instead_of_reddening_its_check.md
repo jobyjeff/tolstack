@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tests/mutation witnesses
 reporter: agent
 class: decayed_witness
 found_by: dispatch/docs/sessions/lessons/LESSONS_20261202_triage_sweep.md
 handoff: docs/sessions/HANDOFF_20261202_the_bind_mode_pencil_witness_reddens_its_own_check.md
-resolution: triaged 2026-12-02 (triage): a red of the 12-02 batch merge's witness gate, staged as the merge-red fix outside the budget
+resolution: triaged 2026-12-02 (triage): a red of the 12-02 batch merge's witness gate, staged as the merge-red fix outside the budget -- handoff completed 2026-12-03 -- closed automatically by dispatch when handoff `the_bind_mode_pencil_witness_reddens_its_own_check` moved to completed/; not independently verified.
 ---
 
 # The bind-mode pencil's witness aborts its suite instead of reddening its check

@@ -528,9 +528,22 @@
   // two faces at one end are not guessed between -- AA.planArmedClick's rule).
   // An end reads its feature's binding once per face the feature holds, so
   // the count is of distinct EVENTS: a three-face set is one binding.
+  // The bindings a human made, out of a feature's or an end's standing ones.
+  // Since 2026-12-02 a feature nobody has checked stands on an agent's high
+  // proposal (identity_fold.js, VA.standingProposal), which then sits in
+  // `bindings` -- but it is still a proposal: a human's write answers it
+  // (ratifies or rejects), and never supersedes or takes it back.
+  AA.humanBindings = function (list) {
+    return (list || []).filter(function (b) { return b && b.verdict !== "proposed"; });
+  };
+  // The agent's proposals a feature stands on, out of the same list.
+  AA.uncheckedBindings = function (list) {
+    return AA.distinctEvents((list || []).filter(function (b) { return b && b.verdict === "proposed"; }));
+  };
+
   AA.answerSupersedes = function (standing) {
     var ids = [];
-    (standing || []).forEach(function (b) { if (ids.indexOf(b.event_id) === -1) ids.push(b.event_id); });
+    AA.humanBindings(standing).forEach(function (b) { if (ids.indexOf(b.event_id) === -1) ids.push(b.event_id); });
     return ids.length === 1 ? ids[0] : null;
   };
 
@@ -784,7 +797,7 @@
   // feature-keyed write replaces them. What was recorded about the feature
   // (owner, modifier, regime, note) carries over from the newest of them.
   AA.buildFeatureSetEvent = function (standing, fields) {
-    var own = AA.distinctEvents(standing).filter(function (b) { return b.feature_key; });
+    var own = AA.distinctEvents(AA.humanBindings(standing)).filter(function (b) { return b.feature_key; });
     if (!own.length) return AA.buildBoundEvent(fields);
     var event = AA.buildCorrectionEvent(own[own.length - 1], fields);
     event.supersedes = AA.namedOrOne(own.map(function (b) { return b.event_id; }));
@@ -794,7 +807,7 @@
   // The let-go event: one feature-keyed `retracted` naming every binding the
   // feature holds -- its own, or old edge-end ones read through to it.
   AA.buildLetGoEvent = function (featureKey, standing, fields) {
-    var all = AA.distinctEvents(standing);
+    var all = AA.distinctEvents(AA.humanBindings(standing));
     if (!featureKey) throw new Error("an unbind names the feature it lets go");
     if (!all.length) throw new Error("nothing is bound to let go");
     if (AA.actorKind(fields.recordedBy) === AA.ACTOR_KINDS[1]) {
@@ -832,8 +845,9 @@
     if (!a.featureKey) throw new Error("a binding names the feature it is on");
     var token = function (k) { return k ? [k.topology_id, k.part, k.node].join(" ") : null; };
     var ids = [];
-    (a.standing || []).forEach(function (b) { if (ids.indexOf(b.event_id) === -1) ids.push(b.event_id); });
-    var target = a.target || (ids.length === 1 ? a.standing.filter(function (b) { return b.event_id === ids[0]; })[0] : null);
+    var mine = AA.humanBindings(a.standing);
+    mine.forEach(function (b) { if (ids.indexOf(b.event_id) === -1) ids.push(b.event_id); });
+    var target = a.target || (ids.length === 1 ? mine.filter(function (b) { return b.event_id === ids[0]; })[0] : null);
     var same = !!(target && target.feature_key && token(target.feature_key) === token(a.featureKey));
     var fields = {};
     Object.keys(a.fields || {}).forEach(function (k) { fields[k] = a.fields[k]; });
@@ -1138,7 +1152,8 @@
   //     nothing: no events at all.
   AA.planEditCommit = function (a) {
     var f = a.fields;
-    var standing = AA.distinctEvents(a.standing || []);
+    var standing = AA.distinctEvents(AA.humanBindings(a.standing));
+    var unchecked = AA.uncheckedBindings(a.standing);
     var held = {};
     standing.forEach(function (b) { eventFaceDicts(b).forEach(function (d) { held[dictToken(d)] = true; }); });
     var faces = a.faces || [];
@@ -1152,9 +1167,18 @@
       return { eventId: id, seq: seq++, createdAt: f.createdAt, recordedBy: f.recordedBy };
     };
     dismissed.forEach(function (p, i) { out.push(AA.buildRejectEvent(p, at(f.eventId + "-rejected-" + (i + 1)))); });
-    if (same && !answers.length) return out;
+    if (same && !answers.length && !(unchecked.length && !faces.length)) return out;
     if (!faces.length) {
       if (standing.length) out.push(AA.buildLetGoEvent(a.featureKey, standing, at(f.eventId)));
+      // An emptied set over an agent's surface nobody checked turns it down:
+      // there is no binding of a human's to let go.
+      else {
+        unchecked.filter(function (p) {
+          return dismissed.every(function (d) { return d.event_id !== p.event_id; });
+        }).forEach(function (p, i) {
+          out.push(AA.buildRejectEvent(p, at(f.eventId + "-rejected-" + (dismissed.length + i + 1))));
+        });
+      }
       return out;
     }
     var fields = at(f.eventId);

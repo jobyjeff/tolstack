@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_rule_two_supports_a_position_on_a_bore_in_two_pieces_is_the_line_through_their_middles",
+  "mutations": [
+    {
+      "contract": "A position on a bore in two pieces is the line through the pieces' middles (the build's support point).",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Reads the middle as the far edges, the tube over the whole length the rule replaced.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "    if at == \"middle\":",
+      "replace": "    if at == \"never\":"
+    }
+  ]
+}

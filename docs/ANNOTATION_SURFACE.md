@@ -1435,14 +1435,15 @@ on the same plane (or nearly the same plane)".
 
 Seven weeks after the surface could bind, nothing was bound, and every node in
 the scene sat on a fallback anchor. Jeff, 2026-10-28: agents propose, he
-ratifies. So the event stream has two more verdicts, and **a human still makes
-every binding**:
+ratifies. So the event stream has two more verdicts. Until 2026-12-02 a human
+made every binding; since then an agent's `high` proposal stands until he says
+otherwise (the next section):
 
 - **`proposed`** names a face exactly as `bound` does, plus a `confidence`
   (`high | medium | low`), a one-line `basis` (the discriminating fact) and the
-  face's `surface_class`. The fold keeps it in a key's `proposals` list. That
-  list is apart from `bindings`, so the fitter, the scene's anchors and a
-  row's state never read a proposal as a binding.
+  face's `surface_class`. The fold keeps it in a key's `proposals` list, apart
+  from `bindings`; whether it also stands on its feature is the feature fold's
+  rule below.
 - **Since 2026-11-23 the form's tick answers them** ("Editing a feature",
   above): every open proposal the set holds is ratified (one event each,
   since `ratifies` names one), a dismissed one is rejected, and one left
@@ -1517,6 +1518,58 @@ function in `app.js` (`writeAnswer`); none of them builds an event of its own.
 Over HTTP the folder is asked for inside that click, like any write. With the
 model layer on, a proposed point is a **hollow marker beside** the node's own
 dot; the anchor itself moves only when a human accepts.
+
+### A high proposal stands until Jeff says otherwise (2026-12-02)
+
+Handoff `a_high_confidence_proposal_stands_until_jeff_says_otherwise`, after
+Jeff accepted 27 proposals by hand and found every one right (forge note
+`20261202T173820_lb9fv7`): "trust any agent's suggestion that is high
+confidence by default, and only have me manually verify medium or lower
+confidence ... We can still allow me to approve the agent suggestion so we
+have record of which have been verified." It replaces the 2026-10-28 rule that
+a proposal is never used until he accepts it.
+
+- **What stands.** A feature no human has written any event on -- a bind, a
+  reject, an unbind, an owner finding -- whose newest event is an open
+  proposal at a standing confidence (`feature_identity.STANDING_CONFIDENCES`,
+  `high`) folds **bound** on that proposal's faces. The feature record names
+  it in `standing`, holds it as its one entry of `bindings`, and keeps it in
+  `proposals`, open. The fitter, the frames and the sensitivities read it
+  as they read any binding, with no change of their own. Medium and low stand
+  nowhere, and a newer proposal at a lower confidence takes the standing away.
+  The rule is `feature_identity.standing_proposal`, and the browser's fold
+  (`identity_fold.js`, `VA.standingProposal`) is paired against it
+  (`tests/test_identity_fold_is_paired.py`).
+- **Jeff's event always wins, in both directions.** Any event of his on the
+  feature ends the agent's standing there for good. A proposal on a feature
+  he bound is a **suggested correction**: listed in the form's Suggested with
+  its why, on the morning list, and never used until he ticks it. A seat two
+  parts share is a feature on each part, so the plate's side of
+  `piston_body_plate_flange_seat` stands on proposal 0127 while the piston
+  body's side is his (0158).
+- **Two words, `unchecked` and `checked`** (`VA.BINDING_CHECKS`). The tree
+  row of a feature standing on an agent's choice says `unchecked` beside its
+  name, and its mark is a ring in the bound colour rather than the dot; a
+  checked feature's mark carries `checked` as its title. The form's head says
+  either word. **Unchecked** in the tree's filter strip lists those features
+  alone, with their count; it is offered while there is one.
+- **The tick checks it.** The form opens on the agent's faces, and its tick
+  writes the same accept as before (`bound` with `ratifies`), which turns the
+  word to `checked`. Every write the page plans answers an unchecked surface
+  and never supersedes or takes it back (`AA.humanBindings`): another set
+  ratifies the proposal it holds or rejects it when dismissed, and an
+  emptied set or **Unbind** writes a reject.
+- **The one agent write path allows a suggested correction.**
+  `scripts/propose_bindings.py` refuses a proposal naming exactly the faces a
+  feature is bound to, and accepts a different set on a feature a human bound.
+
+**The morning list -- `docs/sessions/lessons/BIND_<date>_<topic>.md`.** A BIND
+list is what an agent hands Jeff after proposing. From 2026-12-02 it holds the
+**medium and low proposals** and the **suggested corrections** (an open
+proposal whose faces are not the set he bound), each a row with its picture
+and its link, the correction whose value moves furthest first. The **high**
+ones are counted in one line and not listed: they stand, and the tree's
+Unchecked filter is where he reviews them.
 
 ## The model in the scene (2026-10-26)
 

@@ -137,8 +137,9 @@ PROPAGATION_GAP_REASONS = (
     "no_joint_frame",     # a compound joint's projection needs a frame its members lack
     "no_link_end",        # a link's centre has no frame on the feature's occurrence
     "held_by_the_feature",  # the bounded feature is how its own part is held to the root's
-    "second_pilot",       # a part the deviation reaches is held at two places by two pilots
+    "second_pilot",       # a part the deviation reaches is held by two pilots that are not two supports
     "faces_disagree",     # two members hold one freedom of a part and the deviation moves one
+    "unframed_support",   # a support of a shaft held at two places has no frame to place its point
 )
 
 #: What kind of answer a ``derived`` row is (2026-12-02, option (a) of
@@ -190,6 +191,17 @@ FIRST_ORDER_TRAVEL = 0.3
 #: How far a body's frame map may miss a joint the sweep records, in mm and in
 #: a unit direction's components, before :func:`load_sweep_geometry` refuses it.
 FRAME_MAP_TOLERANCE = 1e-6
+
+#: When a shaft's two supports (``zone_rules.HELD_SHAPES``' ``two_supports``)
+#: are one line: each support's axis within ``axis_deg`` of the line through
+#: their two points -- which also bounds how far one point sits off the other's
+#: axis, to the span times its tangent. ``feature_geometry.PATTERN_TOLERANCES``'
+#: parallel-holes angle, for the reason it is that number: it is how parallel
+#: two bores' fitted axes are when they are drilled as one. A pair that misses
+#: is two pilots that are not one shaft's supports, and stops the row.
+TWO_SUPPORT_TOLERANCES: Dict[str, float] = {
+    "axis_deg": 1.0,
+}
 
 _LABEL = re.compile(r"^(?P<joint>[^.]+)\.(?P<attribute>[^\[]+)(?:\[(?P<index>\d)\])?$")
 
@@ -564,7 +576,13 @@ def moving_end(graph: BodyGraph, root: str, edge_id: str, feature: str, held: st
     """``(node, sign)``: the end of the edge farther from the root, and ``+1`` if
     it is the zone's feature or ``-1`` if the root sits on that feature's side
     (the held-from end then moves by the inverse). Distances are counted with
-    the edge itself removed; a tie moves the zone's feature."""
+    the edge itself removed; a tie moves the zone's feature. A fit between two
+    bodies (the plate's slide in the mount's rings) moves its end on this body:
+    the other end is not in the graph to move (2026-12-02)."""
+    if held not in graph.nodes and feature in graph.nodes:
+        return feature, 1
+    if feature not in graph.nodes and held in graph.nodes:
+        return held, -1
     reach = distances(graph.adjacency(without_edges=(edge_id,)), root)
     far = math.inf
     d_feature, d_held = reach.get(feature, far), reach.get(held, far)
@@ -648,6 +666,7 @@ class Motion:
     gap: Optional[str] = None
     detail: str = ""
     fit_holds: Optional[str] = None     # the part a fit's deviation moves, where the fit holds it
+    holds_its_part: Optional[Dict[str, Any]] = None   # the feature is how its own part is held
 
 
 def _parts_of(topology: Topology, graph: BodyGraph) -> Dict[str, Set[str]]:
@@ -695,29 +714,38 @@ def _member_moved(topology: Topology, member_id: str, partner: str, moved: Set[s
     return False
 
 
-def joint_frame(topology: Topology, joint: zr.Joint, frame_of) -> Optional[fd.Frame]:
+def joint_frame(topology: Topology, joint: zr.Joint, frame_of,
+                prefer_part: Optional[str] = None) -> Optional[fd.Frame]:
     """The frame a compound joint's members hold their freedoms in.
 
     Its direction is the seat's normal, else the pilot's axis, else the
     pattern's; its origin is where the pilot's (else the pattern's) axis
-    crosses the seat's plane, else the framed member's own origin.
-    ``frame_of(node_id)`` returns a member end's frame, or ``None``.
+    crosses the seat's plane -- midway between the two crossings where two
+    seats clamp the part -- else the framed member's own origin.
+    ``frame_of(node_id)`` returns a member end's frame, or ``None``. A member
+    that is a fit is framed by its ends, ``prefer_part``'s first (the held
+    part's own occurrence, where the other part's frame may be another's).
     """
     seat = pilot = pattern = None
+    seats: List[fd.Frame] = []
     for role, member_id in joint.members:
+        if role not in ("seat", "pilot", "pattern"):
+            continue
+        try:
+            ends = [topology.node(member_id).id]
+        except KeyError:
+            edge = topology.edge(member_id)
+            ends = sorted((edge.from_node, edge.to_node),
+                          key=lambda e: prefer_part not in topology.node(e).parts)
+        framed = next((f for f in (frame_of(e) for e in ends) if f is not None), None)
         if role == "seat":
-            seat = seat or frame_of(member_id)
-        elif role in ("pilot", "pattern"):
-            try:
-                ends = [member_id] if topology.node(member_id) else []
-            except KeyError:
-                edge = topology.edge(member_id)
-                ends = [edge.from_node, edge.to_node]
-            framed = next((f for f in (frame_of(e) for e in ends) if f is not None), None)
-            if role == "pilot":
-                pilot = pilot or framed
-            else:
-                pattern = pattern or framed
+            seat = seat or framed
+            if framed is not None:
+                seats.append(framed)
+        elif role == "pilot":
+            pilot = pilot or framed
+        else:
+            pattern = pattern or framed
     axis_frame = pilot or pattern
     if seat is None and axis_frame is None:
         return None
@@ -725,10 +753,19 @@ def joint_frame(topology: Topology, joint: zr.Joint, frame_of) -> Optional[fd.Fr
         return axis_frame
     origin = seat.origin
     if axis_frame is not None:
-        along = _dot(axis_frame.direction, seat.direction)
-        if abs(along) > 1e-9:
-            s = _dot(_sub(seat.origin, axis_frame.origin), seat.direction) / along
-            origin = _add(axis_frame.origin, _scale(s, axis_frame.direction))
+        crossings = []
+        for face in seats:
+            along = _dot(axis_frame.direction, face.direction)
+            if abs(along) > 1e-9:
+                s = _dot(_sub(face.origin, axis_frame.origin), face.direction) / along
+                crossings.append(_add(axis_frame.origin, _scale(s, axis_frame.direction)))
+        if crossings:
+            # Two faces (a clamp): midway between them, where the clamped part's
+            # bore reads its pin -- which matters once the pin can turn
+            # (a shaft held at two places, 2026-12-02).
+            origin = _scale(1.0 / len(crossings), (math.fsum(c[0] for c in crossings),
+                                                   math.fsum(c[1] for c in crossings),
+                                                   math.fsum(c[2] for c in crossings)))
     return fd.Frame(origin, seat.direction, seat.first, seat.second)
 
 
@@ -768,16 +805,21 @@ def holdings(topology: Topology, graph: BodyGraph, root: str) -> Dict[str, zr.Ho
     parts = _parts_of(topology, graph)
     root_parts = set(topology.node(root).parts)
     candidates = {}
+    pins: Dict[str, Set[str]] = {}
     for part in _body_parts(topology, graph, parts):
         if part in root_parts:
             continue
         candidates[part] = [(r, role, member)
                             for r in upstream_partners(topology, graph, root, parts, part)
                             for role, member in zr.joint_between(topology, part, r).members]
+        pins[part] = {member for _, _, member in candidates[part]
+                      if _part_end(topology, member, part) is not None
+                      and zr._role(_part_end(topology, member, part)) == "pin"}
     claims: Dict[str, str] = {}
     out: Dict[str, zr.Holding] = {}
     for _ in range(len(candidates) + 1):
-        out = {part: zr.hold_part(part, [c for c in found if claims.get(c[2], part) == part])
+        out = {part: zr.hold_part(part, [c for c in found if claims.get(c[2], part) == part],
+                                  pins[part])
                for part, found in sorted(candidates.items())}
         new: Dict[str, str] = {}
         for part, holding in out.items():
@@ -787,6 +829,83 @@ def holdings(topology: Topology, graph: BodyGraph, root: str) -> Dict[str, zr.Ho
         if new == claims:
             break
         claims = new
+    return out
+
+
+def _part_end(topology: Topology, member_id: str, part: str) -> Optional[str]:
+    """The end of a holding member on ``part``: the member itself where it is a
+    node, else the fit's end whose part ``part`` is."""
+    try:
+        return topology.node(member_id).id
+    except KeyError:
+        pass
+    edge = topology.edge(member_id)
+    for end in (edge.from_node, edge.to_node):
+        if part in topology.node(end).parts:
+            return end
+    return None
+
+
+def _pin_fits_out(topology: Topology, part: str) -> List[Tuple[str, str]]:
+    """``(edge id, the other end)`` of every fit in which ``part`` is the pin
+    (:data:`zone_rules.PIN_MARKS <tolerance_stack.zone_rules.PIN_MARKS>`) and the
+    hole is another part's: how a bushing sits in the bore that carries it."""
+    out = []
+    for edge in topology.edges:
+        if edge.kind != "gap":
+            continue
+        ends = (edge.from_node, edge.to_node)
+        for mine, other in (ends, ends[::-1]):
+            if topology.node(mine).parts == (part,) and zr._role(mine) == "pin" \
+                    and part not in topology.node(other).parts:
+                out.append((edge.id, other))
+    return out
+
+
+def support_carriers(topology: Topology, holding: zr.Holding, member_id: str
+                     ) -> List[str]:
+    """The nodes that carry one support of a shaft held at two places, nearest
+    first: the fit's hole end, then each bore the part with that hole sits in
+    (a bushing pressed or fitted into a lug), outward."""
+    shaft = holding.part
+    hole = _part_end(topology, member_id, next(p for p, _, m, _ in holding.members
+                                                if m == member_id))
+    out, seen = [], set()
+    while hole is not None and hole not in seen:
+        seen.add(hole)
+        out.append(hole)
+        parts = topology.node(hole).parts
+        if len(parts) != 1 or parts[0] == shaft:
+            break
+        outward = _pin_fits_out(topology, parts[0])
+        hole = outward[0][1] if len(outward) == 1 else None
+    return out
+
+
+def two_support_shafts(topology: Topology, holds: Mapping[str, zr.Holding]
+                       ) -> Dict[str, Dict[str, List[str]]]:
+    """Every part held ``two_supports``: ``{shaft: {member id: carriers}}``
+    (:func:`support_carriers`)."""
+    out: Dict[str, Dict[str, List[str]]] = {}
+    for part, holding in sorted(holds.items()):
+        if holding.shape is not None and holding.shape.id == "two_supports":
+            out[part] = {m: support_carriers(topology, holding, m)
+                         for _, _, m, _ in holding.members}
+    return out
+
+
+def two_support_map(model: zr.Model, topology: Topology, holds: Mapping[str, zr.Holding]
+                    ) -> Dict[str, str]:
+    """What :func:`zone_rules.edge_zones <tolerance_stack.zone_rules.edge_zones>`
+    reads as ``supports``: each support's fit by edge id, and each node that
+    carries a support by feature token, mapped to its shaft."""
+    out: Dict[str, str] = {}
+    for shaft, members in two_support_shafts(topology, holds).items():
+        for member, carriers in members.items():
+            out[member] = shaft
+            for node in carriers:
+                for part in topology.node(node).parts:
+                    out[model.token(topology.id, part, node)] = shaft
     return out
 
 
@@ -868,6 +987,10 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
     own = set()
     if edge.kind == "structural":
         own = set(topology.dimension_ends(edge))
+        held = _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,
+                                       frame_of, holds, own)
+        if held is not None:
+            return held
     moved = dominated(graph, root, moving)
     base = {f: t.scaled(sign) for f, t in twists.items()}
     motion = Motion(moving=moving, sign=sign, by_node={n: dict(base) for n in moved},
@@ -933,8 +1056,8 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         if holding.shape is None:
             motion.gap = "second_pilot" if holding.flag == "second_pilot" else "unresolved_loop"
             motion.detail = (f"{part} is held by {record['held_by'] or 'nothing upstream'}"
-                             + (" at two places (two pilots): a shaft held at more than one "
-                                "place is not reduced as the first"
+                             + (" by two pilots that are not a shaft's two supports (it is "
+                                "not the pin of both): not reduced as the first"
                                 if holding.flag == "second_pilot"
                                 else ", in no shape the rules know")
                              + f", and the deviation reaches it: {words}")
@@ -950,6 +1073,23 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
             twist_of = dict(next(iter(sources.values())))   # every holder moved as one with it
         elif set(fd.FREEDOM_LABELS) <= {k for f in moved_flags for k in f[3]}:
             twist_of = dict(next(iter(sources.values())))   # a press fit: held in everything
+        elif holding.shape.id == "two_supports":
+            line = _support_line(topology, holding, frame_of)
+            if isinstance(line, str):
+                motion.gap = "unframed_support" if line.startswith("unframed") else "second_pilot"
+                motion.detail = f"{part} is held at two places ({words}): {line.split(': ', 1)[1]}"
+                return motion
+            points, n, span = line
+            twist_of = {}
+            for freedom in base:
+                at = []
+                for (r, role, mid, keeps, m), point in zip(flags, points):
+                    d = sources[mid][freedom].at(point) if m else (0.0, 0.0, 0.0)
+                    at.append(_sub(d, _scale(_dot(d, n), n)))
+                twist_of[freedom] = Twist(points[0], at[0],
+                                          _scale(1.0 / span, _cross(n, _sub(at[1], at[0]))))
+            record.update(keeps=list(zr.PILOT_KEEPS), origin=list(points[0]),
+                          direction=list(n), supports=[list(p) for p in points], span=span)
         else:
             joint = zr.Joint((part, part), tuple((role, mid) for _, role, mid, _, _ in flags),
                              {})
@@ -984,6 +1124,79 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         beyond = {n for n in graph.nodes if n not in reach}
         for n in beyond | nodes:
             motion.by_node[n] = dict(twist_of)
+    return motion
+
+
+def _support_line(topology: Topology, holding: zr.Holding, frame_of
+                  ) -> Any:
+    """``(points, n, span)`` of a shaft held ``two_supports``: each member's
+    support point (the first of its :func:`support_carriers` that has a frame:
+    its origin, the middle of that bore), the unit line from the first to the
+    second and its length -- or a sentence saying why not, prefixed
+    ``unframed:`` or ``not one line:``."""
+    points, frames = [], []
+    for _, _, member, _ in holding.members:
+        carriers = support_carriers(topology, holding, member)
+        framed = next(((c, f) for c, f in ((c, frame_of(c)) for c in carriers)
+                       if f is not None), None)
+        if framed is None:
+            return (f"unframed: the support at {member} has no frame -- "
+                    f"{', '.join(carriers)} {'is' if len(carriers) == 1 else 'are'} not bound")
+        points.append(framed[1].origin)
+        frames.append(framed[1])
+    line = _sub(points[1], points[0])
+    span = _norm(line)
+    if span <= 0.0:
+        return "not one line: the two supports' points coincide"
+    n = _scale(1.0 / span, line)
+    tol = TWO_SUPPORT_TOLERANCES
+    for frame in frames:
+        angle = math.degrees(math.acos(min(1.0, abs(_dot(frame.direction, n)))))
+        if angle > tol["axis_deg"]:
+            return (f"not one line: a support's axis is {angle:.3g} degrees off the line "
+                    f"through the two supports")
+    return tuple(points), n, span
+
+
+def _feature_holds_its_part(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
+                            feature_node: str, twists: Mapping[str, Twist], frame_of,
+                            holds: Mapping[str, zr.Holding], own: Set[str]) -> Optional[Motion]:
+    """A dimension to a feature that is how its own part is held -- the pitch
+    arm's clocking holes, the pattern member of the arm on the blade root: the
+    feature stays where what holds it puts it, so the part moves by the
+    inverse, in the freedoms that member keeps, at the joint's origin; and
+    everything only that part holds moves with it. ``None`` where the feature
+    is not one of its part's holding members (a part's root, which the
+    ``held_by_the_feature`` gap names, included)."""
+    parts = [p for p in topology.node(feature_node).parts if p in own]
+    if len(parts) != 1 or parts[0] in topology.node(root).parts:
+        return None
+    part = parts[0]
+    holding = holds.get(part)
+    if holding is None or holding.shape is None:
+        return None
+    member = next(((p, r, m, k) for p, r, m, k in holding.members
+                   if _part_end(topology, m, part) == feature_node), None)
+    if member is None or set(fd.FREEDOM_LABELS) <= set(member[3]):
+        return None
+    joint = zr.Joint((part, part), tuple((r, m) for _, r, m, _ in holding.members), {})
+    frame = joint_frame(topology, joint, frame_of, prefer_part=part)
+    motion = Motion(moving=feature_node, sign=-1)
+    if frame is None:
+        motion.gap = "no_joint_frame"
+        motion.detail = (f"{feature_node} is how {part} is held ({holding.shape.id}), and the "
+                         f"holding has no framed member to turn the part in")
+        return motion
+    inverse = {f: t.scaled(-1).held_by(frame, member[3]) for f, t in twists.items()}
+    nodes = _parts_of(topology, graph)[part]
+    reach = distances(graph.adjacency(without_nodes=nodes - {feature_node}), root)
+    for node in graph.nodes:
+        if node not in reach:
+            motion.by_node[node] = dict(inverse)
+    motion.holds_its_part = {"part": part, "shape": holding.shape.id, "role": member[1],
+                             "member": member[2], "keeps": list(member[3]),
+                             "origin": list(frame.origin), "direction": list(frame.direction)}
+    motion.held.append(dict(motion.holds_its_part, held_by=[member[0]]))
     return motion
 
 
@@ -1241,6 +1454,21 @@ class Context:
     stops: Mapping[str, int]
     roots: Mapping[str, str]
     study_topology: Optional[str] = None
+    _supports: Optional[Dict[str, str]] = None
+
+    def supports(self) -> Dict[str, str]:
+        """:func:`two_support_map` over every body of the study's model that has
+        a root -- computed once."""
+        if self._supports is None:
+            self._supports = {}
+            topology = self.model.topologies.get(self.study_topology or "")
+            if topology is not None:
+                for body, root in sorted(self.roots.items()):
+                    graph = body_graph(topology, body)
+                    if root in graph.nodes:
+                        self._supports.update(two_support_map(
+                            self.model, topology, holdings(topology, graph, root)))
+        return self._supports
 
     def frame_of(self, topology: Topology):
         def frame_of(node_id: str) -> Optional[fd.Frame]:
@@ -1272,7 +1500,7 @@ def edge_results(ctx: Context, topology_id: str, edge_id: str) -> List[EdgeResul
     topology = ctx.model.topologies[topology_id]
     edge = topology.edge(edge_id)
     out: List[EdgeResult] = []
-    for z in zr.edge_zones(ctx.model, topology_id, edge_id, ctx.records):
+    for z in zr.edge_zones(ctx.model, topology_id, edge_id, ctx.records, ctx.supports()):
         if z.status == "no_zone":
             continue
         base = dict(topology_id=topology_id, edge=edge_id, zone=z)
@@ -1362,9 +1590,15 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
         return _gap(z, topology, edge, "no_body", f"no freedoms for a {z.feature_class}",
                     body, source)
     twists = {f: t for f, t in twists.items() if f in z.zone.freedoms}
-    motion = propagate(topology, graph, root, edge, feature_node,
-                       _held_node(topology, edge, feature_node), twists,
-                       ctx.frame_of(topology))
+    if edge.kind == "gap" and topology.edge_body(edge) is None and feature_node in graph.nodes:
+        # A fit between two bodies is the joint itself (the plate's slide in
+        # the mount's rings): its deviation is the joint's own parameters on
+        # this body moving -- its point and its axes -- and nothing else here.
+        motion = Motion(moving=feature_node, sign=1, by_node={feature_node: dict(twists)})
+    else:
+        motion = propagate(topology, graph, root, edge, feature_node,
+                           _held_node(topology, edge, feature_node), twists,
+                           ctx.frame_of(topology))
     if motion.gap:
         return _gap(z, topology, edge, motion.gap, motion.detail, body, source, held=motion.held)
     stops: Dict[str, StopResult] = {}
@@ -1382,7 +1616,12 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
     if not moves:
         notes += ("the feature locates no joint on its body: it moves nothing the sweep "
                   "differentiates by",)
-    if motion.sign < 0 and motion.fit_holds:
+    if motion.holds_its_part:
+        h = motion.holds_its_part
+        notes += (f"the feature is how {h['part']} is held ({h['role']} {h['member']}): "
+                  f"{h['part']} moves by the inverse, in the freedoms that member keeps "
+                  f"({', '.join(h['keeps'])})",)
+    elif motion.sign < 0 and motion.fit_holds:
         notes += (f"the fit holds {motion.fit_holds}, so its end {motion.moving} moves by "
                   f"the inverse",)
     elif motion.sign < 0:

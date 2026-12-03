@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_press_fit_carries_its_bore_in_every_freedom",
+  "mutations": [
+    {
+      "contract": "A clamped part reads its pin midway between its two faces, which matters once the pin can turn.",
+      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
+      "note": "Reads the pin at the first face alone, where the race sat before 2026-12-02.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "        for face in seats:",
+      "replace": "        for face in seats[:1]:"
+    }
+  ]
+}

@@ -264,8 +264,20 @@ RULES: Tuple[Rule, ...] = (
          "half the largest diametral clearance over the pattern's radius",
          "the pattern's radius"),
     Rule("cylindrical_slide", "cylindrical_slide (the plate on its two guide rings)",
-         "the slide's axis", "axis_tube", "the largest diametral clearance",
-         "the span of the two rings"),
+         "the slide's axis: the line through the two rings' middles", "axis_two_points",
+         "half the largest diametral clearance at each ring",
+         "the span between the two rings' middles"),
+    Rule("two_supports", "a position or a fit on a bore in two coaxial pieces (a shaft held "
+         "at two places by one part)",
+         "the shaft's axis: the line through the two pieces' middles", "axis_two_points",
+         "half the callout's diameter, or half the largest diametral clearance, at each piece",
+         "the span between the two pieces' middles"),
+    Rule("support_shift", "a position on a bore, or a fit, at one support of a shaft held at "
+         "two places by two parts",
+         "the support's point across the shaft's axis: the propagation draws the line through "
+         "the two supports", "disk",
+         "half the callout's diameter, or half the largest diametral clearance",
+         "nothing: the support's own tilt is not used"),
 )
 
 RULE_IDS = tuple(rule.id for rule in RULES)
@@ -618,13 +630,19 @@ HELD_SHAPES: Tuple[HeldShape, ...] = (
               JOINT_SHAPES[(("seat", 1), ("pilot", 1), ("pattern", 1))], False,
               "piston_head_upper_214698_002, on piston_head_lower_214699_002 and bolted to "
               "gas_spring_piston_214700_002 about its boss"),
+    HeldShape("two_supports", "a shaft held at two places: the pin of two pilots on two parts, "
+              "its axis the line through the two supports' middles (2026-12-02)",
+              (("pilot", 2),), {"pilot": PILOT_KEEPS}, False,
+              "bolt_nas6403u11d, in flanged_bushing_nas77a3_015a and bushing_214820_002"),
 )
 
 HELD_SHAPE_IDS = tuple(shape.id for shape in HELD_SHAPES)
 
 #: Why a part held by several is not reduced: ``second_pilot`` -- two pilots
-#: hold one part (a shaft held at two places, never reduced as the first);
-#: ``no_shape`` -- its holding interfaces are none of :data:`HELD_SHAPES`.
+#: hold one part and it is not the pin of both on two parts (a bushing in a
+#: bore with a bolt through it), so it is not :data:`HELD_SHAPES`' two
+#: supports, and never reduced as the first; ``no_shape`` -- its holding
+#: interfaces are none of :data:`HELD_SHAPES`.
 HOLD_FLAGS = ("second_pilot", "no_shape")
 
 
@@ -649,7 +667,8 @@ class Holding:
         return "; ".join(f"{role} {member} ({partner})" for partner, role, member, _ in self.members)
 
 
-def hold_part(part: str, candidates: Sequence[Tuple[str, str, str]]) -> Holding:
+def hold_part(part: str, candidates: Sequence[Tuple[str, str, str]],
+              pins: Iterable[str] = ()) -> Holding:
     """How ``part`` is held by ``candidates`` -- every ``(partner, role, member
     id)`` that reaches it from a part nearer the root and is not that part's own
     holder -- by the first :data:`HELD_SHAPES` row that fits.
@@ -658,8 +677,13 @@ def hold_part(part: str, candidates: Sequence[Tuple[str, str, str]]) -> Holding:
     exactly one partner holds it, and the other partners' interfaces are the
     part holding them. Otherwise the members across partners must be exactly a
     shape's count, with the shape's partner pattern: a clamp's pilot on a part
-    neither face is on, a seat on a part the pilot and the pattern are not on.
+    neither face is on, a seat on a part the pilot and the pattern are not on,
+    two pilots on two parts with ``part`` the pin of both (``pins``: the member
+    ids in which ``part``'s end is the pin, :data:`PIN_MARKS`) -- a shaft held
+    at two places. Whether the two are coaxial and spaced is the frames'
+    question, which the propagation asks.
     """
+    pins = set(pins)
     def holding(shape: HeldShape, chosen) -> Holding:
         return Holding(part, shape, tuple((p, r, m, tuple(shape.keeps[r]))
                                           for p, r, m in chosen))
@@ -690,6 +714,9 @@ def hold_part(part: str, candidates: Sequence[Tuple[str, str, str]]) -> Holding:
         if counts == by_id["seated_and_located"].roles and pilot_parts == pattern_parts \
                 and not seat_parts & pilot_parts:
             return holding(by_id["seated_and_located"], candidates)
+        if counts == by_id["two_supports"].roles and len(pilot_parts) == 2 \
+                and all(m in pins for _, _, m in candidates):
+            return holding(by_id["two_supports"], candidates)
     pilots = dict(counts).get("pilot", 0) + dict(counts).get("press", 0)
     flag = "second_pilot" if pilots >= 2 else "no_shape"
     return Holding(part, None, tuple((p, r, m, ()) for p, r, m in candidates), flag)
@@ -855,7 +882,7 @@ def zone_size(zone: fd.Zone) -> Dict[str, Any]:
     """A zone's own parameters, by name, for printing."""
     out: Dict[str, Any] = {}
     for name in ("tolerance", "width", "diameter", "orientation", "length", "radius",
-                 "half_width", "half_angle"):
+                 "radius_a", "radius_b", "span", "half_width", "half_angle"):
         if hasattr(zone, name):
             out[name] = getattr(zone, name)
     footprint = getattr(zone, "footprint", None)
@@ -916,6 +943,73 @@ def _length(record: Mapping[str, Any]) -> Tuple[Optional[float], str]:
     return None, record.get("size_absent") or "no length measured"
 
 
+#: Where along each support its point is taken (Jeff, 2026-12-02, named two):
+#: ``middle`` -- the middle of the support's engaged length; ``near_edge`` --
+#: the support's edge nearer the other support (the shortest span, the most
+#: tilt); ``far_edge`` -- its edge farther from it (the longest span, as a tube
+#: over the whole length reads it).
+SUPPORT_POINTS = ("middle", "near_edge", "far_edge")
+
+#: The one this module builds with. The lesson prints the other two beside it
+#: for the largest rows, for Jeff to choose.
+SUPPORT_POINT = "middle"
+
+
+def piece_spans(record: Mapping[str, Any]) -> Optional[List[Tuple[Tuple[float, ...], Tuple[float, ...]]]]:
+    """Each piece of a cylinder's measured span as its two end points, in order
+    along the span -- from the record's ``ends``, ``piece_lengths`` and
+    ``piece_gaps`` (:func:`~tolerance_stack.feature_geometry.axial_span`) --
+    or ``None`` when the record does not measure them."""
+    size = record.get("size") or {}
+    ends, lengths = size.get("ends"), size.get("piece_lengths") or []
+    gaps = size.get("piece_gaps") or []
+    if not ends or len(ends) != 2 or not lengths or len(gaps) != len(lengths) - 1:
+        return None
+    a = tuple(float(c) for c in ends[0])
+    line = tuple(float(ends[1][i]) - a[i] for i in range(3))
+    total = math.sqrt(math.fsum(c * c for c in line))
+    if total <= 0.0:
+        return None
+    u = tuple(c / total for c in line)
+    out, t = [], 0.0
+    for i, length in enumerate(lengths):
+        out.append((tuple(a[k] + t * u[k] for k in range(3)),
+                    tuple(a[k] + (t + length) * u[k] for k in range(3))))
+        t += length + (gaps[i] if i < len(gaps) else 0.0)
+    return out
+
+
+def two_support_points(record: Mapping[str, Any], at: str = SUPPORT_POINT
+                       ) -> Optional[Tuple[Tuple[float, ...], Tuple[float, ...]]]:
+    """The two supports' points of a cylinder measured in two or more pieces --
+    its first piece's and its last's, read at ``at`` (:data:`SUPPORT_POINTS`) --
+    or ``None`` for one piece."""
+    if at not in SUPPORT_POINTS:
+        raise ValueError(f"support point {at!r}; expected one of {SUPPORT_POINTS}")
+    pieces = piece_spans(record)
+    if not pieces or len(pieces) < 2:
+        return None
+    (a0, a1), (b0, b1) = pieces[0], pieces[-1]
+    if at == "middle":
+        return (tuple((x + y) / 2.0 for x, y in zip(a0, a1)),
+                tuple((x + y) / 2.0 for x, y in zip(b0, b1)))
+    if at == "near_edge":
+        return a1, b0
+    return a0, b1
+
+
+def _two_point_frame(record: Mapping[str, Any], a: Sequence[float], b: Sequence[float]
+                     ) -> Tuple[fd.Frame, float]:
+    """The frame midway between two support points, its direction from ``a`` to
+    ``b``, its triad turned from the record's; and the span."""
+    line = tuple(b[i] - a[i] for i in range(3))
+    span = math.sqrt(math.fsum(c * c for c in line))
+    base = _frame(record)
+    toward = base.first if base is not None else _across(line)
+    middle = tuple((a[i] + b[i]) / 2.0 for i in range(3))
+    return fd.Frame.from_directions(middle, line, toward), span
+
+
 def _span(record: Mapping[str, Any], origin: Sequence[float],
           direction: Sequence[float]) -> Optional[Tuple[float, float]]:
     ends = (record.get("size") or {}).get("ends")
@@ -945,19 +1039,28 @@ def _raw_dimension(model: Model, topology_id: str, edge_id: str) -> Dict[str, An
 
 
 def edge_zones(model: Model, topology_id: str, edge_id: str,
-               records: Mapping[str, Mapping[str, Any]]) -> List[EdgeZone]:
+               records: Mapping[str, Mapping[str, Any]],
+               supports: Optional[Mapping[str, str]] = None) -> List[EdgeZone]:
     """The zone, or zones, an edge is -- or a gap and its reason.
 
     ``records`` maps a feature token (:meth:`Model.token`) to its frames
     projection record (:func:`index_frames`). One result per statement for a
     structural edge; one for a fit.
+
+    ``supports`` names what holds a shaft at two places by two parts, each
+    mapped to the shaft: the fit at each support (by edge id) and every bore
+    that carries one (by feature token) -- the propagation's
+    (``body_propagation.two_support_map``). A position on such a bore, or such a
+    fit, is the support's shift alone (``support_shift``); its own tilt is not
+    used.
     """
     topology = model.topologies[topology_id]
     edge = topology.edge(edge_id)
     base = {"topology_id": topology_id, "edge": edge_id}
+    supports = supports or {}
     if edge.kind == "gap":
-        return [_fit(model, topology, edge, records, base)]
-    return _structural(model, topology, edge, records, base)
+        return [_fit(model, topology, edge, records, base, supports)]
+    return _structural(model, topology, edge, records, base, supports)
 
 
 def _ends(model: Model, topology: Topology, edge: Edge) -> Tuple[str, str]:
@@ -967,7 +1070,8 @@ def _ends(model: Model, topology: Topology, edge: Edge) -> Tuple[str, str]:
 
 
 def _structural(model: Model, topology: Topology, edge: Edge,
-                records: Mapping[str, Mapping[str, Any]], base: Dict[str, Any]) -> List[EdgeZone]:
+                records: Mapping[str, Mapping[str, Any]], base: Dict[str, Any],
+                supports: Mapping[str, str]) -> List[EdgeZone]:
     dimension: Optional[Dimension] = edge.dimension
     raw = _raw_dimension(model, topology.id, edge.id)
     ref = dict(raw.get("source_ref") or {})
@@ -984,7 +1088,8 @@ def _structural(model: Model, topology: Topology, edge: Edge,
         reason = "no_callout_text" if ref.get("callout") is None else "unread_callout"
         return [EdgeZone(**common, status="gap", reason=reason, feature=far,
                          detail=reading.unread or "")]
-    results = [_statement_zone(model, s, dimension, records, near, far, common)
+    results = [_statement_zone(model, s, dimension, records, near, far, common,
+                               supports.get(far))
                for s in reading.statements]
     if reading.unread:
         results.append(EdgeZone(**common, status="gap", reason="unread_callout", feature=far,
@@ -1065,7 +1170,7 @@ def _link_length(dimension: Dimension, records: Mapping[str, Mapping[str, Any]],
 
 def _statement_zone(model: Model, s: Statement, dimension: Dimension,
                     records: Mapping[str, Mapping[str, Any]], near: str, far: str,
-                    common: Dict[str, Any]) -> EdgeZone:
+                    common: Dict[str, Any], shaft: Optional[str] = None) -> EdgeZone:
     record = records.get(far) or {}
     cls = record.get("class")
     out = dict(common, statement=s, feature=far, feature_class=cls, modifier=s.modifier)
@@ -1102,6 +1207,10 @@ def _statement_zone(model: Model, s: Statement, dimension: Dimension,
                                    f"runs from a {near_cls}, so the band is a size of a "
                                    f"feature the edge does not span")
         return _slab(row, half, size, record, cls, dict(out, held_from={"node": near}))
+    if shaft is not None and cls == "cylinder" and (s.kind == "position"
+                                                     or s.kind in ORIENTATION_KINDS):
+        return _support_statement(s, record, dict(out, held_from={"datums": list(s.datums)}),
+                                  shaft)
     if s.kind == "position":
         if s.segment == "lower":
             return _axis_orientation(s, record, cls, dict(out, held_from={"datums": list(s.datums)}),
@@ -1153,7 +1262,57 @@ def _position(s: Statement, record: Mapping[str, Any], cls: Optional[str],
     if cls != "cylinder":
         return EdgeZone(**out, status="gap", reason="class_mismatch",
                         detail=f"the feature is a {cls}; the position row bounds an axis")
+    if two_support_points(record) is not None:
+        return _two_pieces(s.value / 2.0, f"half the callout's diameter {s.value:.4g}", record,
+                           dict(out, rule="two_supports"))
     return _axis_zone(fd.AxisTube, s.value, record, out)
+
+
+def _two_pieces(radius: float, said: str, record: Mapping[str, Any],
+                out: Dict[str, Any]) -> EdgeZone:
+    """A zone on a cylinder measured in two or more pieces: the line through
+    its first and last pieces' points (:data:`SUPPORT_POINT`), each within
+    ``radius`` across it."""
+    a, b = two_support_points(record)
+    frame, span = _two_point_frame(record, a, b)
+    pieces = (record.get("size") or {}).get("piece_lengths") or []
+    out = dict(out, size=f"{said}: {radius:.4g} at each piece",
+               notes=tuple(out.get("notes", ())) + (
+                   "a shaft held at two places: its axis is the line through the middles of "
+                   "the bore's first and last pieces; each piece's own tilt is not used",))
+    return EdgeZone(**out, status="zone", zone=fd.AxisTwoPoints(radius, radius, span),
+                    frame=frame,
+                    needed=f"the span {span:.4g} between the middles of the bore's first and "
+                           f"last pieces ({', '.join(f'{p:.4g}' for p in pieces)} long)")
+
+
+def _support_statement(s: Statement, record: Mapping[str, Any], out: Dict[str, Any],
+                       shaft: str) -> EdgeZone:
+    """A position on a bore that carries one support of ``shaft``, a shaft held
+    at two places by two parts: the support's shift alone, a ``disk`` of half
+    the callout's diameter at the bore's frame. Its own tilt -- an orientation,
+    a composite's lower segment, the tube's tilt over the bore's own length --
+    is not used: the shaft's axis is the line through its two supports."""
+    out = dict(out, rule="support_shift")
+    said = (f"one support of {shaft}, a shaft held at two places: the support's own tilt is "
+            f"not used; the shaft's axis is the line through its two supports")
+    if s.kind != "position" or s.segment == "lower":
+        return EdgeZone(**out, status="no_zone", detail=said)
+    if s.value is None:
+        return EdgeZone(**out, status="gap", reason="unread_callout", detail="no zone width")
+    out["size"] = f"half the callout's diameter {s.value:.4g}: {s.value / 2.0:.4g}"
+    if not s.diametral:
+        return EdgeZone(**out, status="gap", reason="no_rule",
+                        detail="a position with no Ø bounds a centre plane; the table has no row for it")
+    notes = (said,)
+    if s.modifier:
+        notes += (f"{s.modifier.upper()} modifier: the zone at its stated size, no bonus "
+                  f"(scope row O2)",)
+    frame = _frame(record)
+    if frame is None:
+        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+    return EdgeZone(**out, status="zone", zone=fd.Disk(s.value / 2.0), frame=frame,
+                    needed="nothing: the bore's shift moves the support's point", notes=notes)
 
 
 def _axis_orientation(s: Statement, record: Mapping[str, Any], cls: Optional[str],
@@ -1256,7 +1415,8 @@ def largest_clearance(bore: Dimension, pin: Dimension) -> float:
 
 
 def _fit(model: Model, topology: Topology, edge: Edge,
-         records: Mapping[str, Mapping[str, Any]], base: Dict[str, Any]) -> EdgeZone:
+         records: Mapping[str, Mapping[str, Any]], base: Dict[str, Any],
+         supports: Optional[Mapping[str, str]] = None) -> EdgeZone:
     row_id = FIT_RULES.get(edge.interface) if edge.interface else None
     near, far = _ends(model, topology, edge)
     if row_id is None:
@@ -1327,8 +1487,21 @@ def _fit(model: Model, topology: Topology, edge: Edge,
         return EdgeZone(**out, status="zone", frame=frame,
                         zone=fd.Disk(clearance / 2.0, ("shift_1", "shift_2")),
                         needed="nothing: the seat in the same joint holds the tilts")
+    shaft = (supports or {}).get(edge.id)
+    if shaft is not None and row_id == "pin_in_bore":
+        out.update(rule="support_shift", size=f"half of {out['size']}: {clearance / 2.0:.4g}",
+                   notes=out["notes"] + (
+                       f"one support of {shaft}, a shaft held at two places: the fit's own "
+                       f"tilt is not used; the shaft's axis is the line through its two "
+                       f"supports",))
+        return EdgeZone(**out, status="zone", frame=_frame(records.get(hole)) or frame,
+                        zone=fd.Disk(clearance / 2.0, ("shift_1", "shift_2")),
+                        needed="nothing: the propagation draws the line through the two supports")
     if row_id == "cylindrical_slide":
         return _slide(clearance, records.get(hole) or {}, frame, out)
+    if row_id == "pin_in_bore" and two_support_points(records.get(hole) or {}) is not None:
+        return _two_pieces(clearance / 2.0, f"half the clearance {clearance:.4g}",
+                           records.get(hole) or {}, dict(out, rule="two_supports"))
     return _engaged_tube(clearance, records.get(pin) or {}, records.get(hole) or {}, frame, out)
 
 
@@ -1379,16 +1552,21 @@ def _engaged_tube(clearance: float, pin: Mapping[str, Any], hole: Mapping[str, A
 
 def _slide(clearance: float, hole: Mapping[str, Any], frame: fd.Frame,
            out: Dict[str, Any]) -> EdgeZone:
-    size = hole.get("size") or {}
-    pieces = size.get("piece_lengths") or []
-    ends = size.get("ends")
-    if len(pieces) < 2 or not ends:
+    """The slide on its two rings: a shaft held at two places by one part, the
+    line through the rings' middles, each within half the clearance (2026-12-02;
+    until then a tube over the rings' outer faces)."""
+    pieces = (hole.get("size") or {}).get("piece_lengths") or []
+    points = two_support_points(hole)
+    if points is None:
         return EdgeZone(**out, status="gap", reason="no_ring_span",
                         detail=f"the bore is measured as {len(pieces)} piece(s); the span of two "
                                f"rings needs two")
-    span = math.dist(ends[0], ends[1])
-    return EdgeZone(**out, status="zone", frame=frame, zone=fd.AxisTube(clearance, span),
-                    needed=f"the span of the two rings, outer face to outer face, {span:.4g}")
+    framed, span = _two_point_frame(hole, *points)
+    out = dict(out, size=f"half of {out['size']}: {clearance / 2.0:.4g} at each ring")
+    return EdgeZone(**out, status="zone", frame=framed,
+                    zone=fd.AxisTwoPoints(clearance / 2.0, clearance / 2.0, span),
+                    needed=f"the span between the two rings' middles, {span:.4g}; each ring's "
+                           f"own tilt is not used")
 
 
 def _pattern(clearance: float, said: str, records: Mapping[str, Mapping[str, Any]],

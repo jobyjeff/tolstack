@@ -178,6 +178,53 @@ def test_a_set_of_holes_fits_as_a_pattern_not_one_cylinder():
     assert one_hole.surface == "cylindrical" and one_hole.geometry["radius"] == pytest.approx(2.75, rel=1e-4)
 
 
+def _cross_bore(off=(0.04, 0.0), radius=3.175):
+    """Two whole holes on one axis (Z), 3 long each at 0..3 and 63.8..66.8, the
+    second ``off`` its axis -- the pitch arm's clocking holes, a cross-bore
+    broken by the boss between them."""
+    return _mesh([_half(radius, (0.0, 0.0), 0.0, 3.0, 0), _half(radius, (0.0, 0.0), 0.0, 3.0, 180),
+                  _half(radius, off, 63.8, 66.8, 0), _half(radius, off, 63.8, 66.8, 180)])
+
+
+def test_whole_holes_on_one_axis_fit_as_one_cylinder_in_pieces():
+    """Item 6 of ``a_shaft_held_at_two_places_takes_its_axis_from_both``: not a
+    pattern (the holes are not side by side) and not one surface (0.04 off,
+    1.3% of the radius, past the 0.2% that makes one surface): one axis in two
+    pieces, with the span between them."""
+    mesh = _cross_bore()
+    fit = fg.fit_face_set(mesh, range(4))
+    assert fit.surface == "cylindrical", fit.why
+    assert fit.geometry["pieces_of"] == fg.COAXIAL_HOLES
+    assert fit.geometry["radius"] == pytest.approx(3.175, rel=1e-3)
+    size = fg.feature_size(mesh, range(4), fit)
+    assert size["piece_lengths"] == [pytest.approx(3.0, abs=0.01)] * 2     # along the fitted axis
+    assert size["piece_gaps"] == [pytest.approx(60.8, abs=0.01)]
+
+
+def test_holes_off_one_axis_or_overlapping_along_it_are_not_one_cylinder():
+    """Half a radius off the line is two holes, not one axis; and two holes
+    whose spans overlap along it are side by side, whatever else they are."""
+    off = fg.fit_face_set(_cross_bore(off=(0.5, 0.0)), range(4))
+    assert off.surface == "other" and "not one pattern" in off.why
+    beside = _mesh([_half(3.175, (0.0, 0.0), 0.0, 3.0, 0), _half(3.175, (0.0, 0.0), 0.0, 3.0, 180),
+                    _half(3.175, (0.04, 0.0), 2.0, 5.0, 0), _half(3.175, (0.04, 0.0), 2.0, 5.0, 180)])
+    assert fg.fit_face_set(beside, range(4)).surface == "other"
+    half = _mesh([_half(3.175, (0.0, 0.0), 0.0, 3.0, 0), _half(3.175, (0.04, 0.0), 63.8, 66.8, 0)])
+    assert fg.fit_face_set(half, range(2)).surface == "other"
+
+
+def test_the_coaxial_thresholds_sit_between_the_measured_populations():
+    """``COAXIAL_TOLERANCES``' comment: the six spaced pairs of whole holes in
+    ``data/meshes/`` are at most 0.0128 of a radius off one axis and 0.0063
+    degrees apart; the nearest same-radius parallel hole not on the line is
+    4.24 radii off."""
+    tol = fg.COAXIAL_TOLERANCES
+    assert 0.0128 < tol["axis_distance_fraction"] < 4.24
+    assert 0.0063 < tol["axis_deg"]
+    assert tol["radius_fraction"] == fg.PATTERN_TOLERANCES["radius_fraction"]
+    assert tol["whole_arc_deg"] == fg.PATTERN_TOLERANCES["whole_arc_deg"]
+
+
 def test_faces_on_several_surfaces_that_are_no_pattern_are_refused():
     """Two planes at different heights are not one plane through both (the
     2026-11-13 issue's refusal, made now that a set can be bound)."""

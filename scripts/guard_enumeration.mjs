@@ -412,7 +412,10 @@ export const DECLARED_GUARDS = {
   // not shown. Each carries a spec.
   // 2026-12-01 (the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows):
   // +1 -- a feature's form keeps its own width under its own key. It carries a spec.
-  fast: { declared: 623, enrollable: 623, names: "affa174e48da" },
+  // 2026-12-02 (a_high_confidence_proposal_stands_until_jeff_says_otherwise): +1 -- a
+  // feature standing on an agent's proposal says unchecked, and the Unchecked filter. It
+  // carries a spec.
+  fast: { declared: 624, enrollable: 624, names: "39638f5ee1eb" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.

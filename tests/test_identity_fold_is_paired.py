@@ -215,6 +215,7 @@ process.stdout.write(JSON.stringify({ folded, ends }));
 """
 
 _V1, _V2 = "vpa_pitch_linkage", "vpa_end_stop_v2"
+_HIGH = PROPOSAL_CONFIDENCES[0]
 # Faces 1 and 2 are one surface; 3, 4, 5 are each their own.
 _SURFACES = {
     1: {"surface": "cylindrical", "axis": [0, 0, 1], "axis_point": [0, 0, 0], "radius": 20.0, "extent": 9},
@@ -285,6 +286,25 @@ def _feature_log():
         # set, a second bind beside it, both retracted in one event
         _new("t2", 22, "tan_link_212956_005", "tan_link_lower_sphere_centre", "bound", (6,)),
         _new("lg", 23, "tan_link_212956_005", "tan_link_lower_sphere_centre", "retracted", retracts=("a1", "t2")),
+        # A high proposal stands where no human has written (2026-12-02):
+        # the outer race's OD, nobody having checked it
+        _new("sh", 24, "pitch_link_upper_outer_race", "pitch_link_upper_outer_race_od", "proposed", (2,),
+             topology=_V2, confidence=_HIGH),
+        # a seat's two sides apart: the plate's stands, the body's is a human's
+        _new("ps", 25, "pitch_plate_215735_001", "piston_body_plate_flange_seat", "proposed", (3,),
+             topology=_V2, confidence=_HIGH),
+        _new("pb", 26, "gas_spring_piston_214700_002", "piston_body_plate_flange_seat", "bound", (4,),
+             topology=_V2),
+        # a high proposal on a feature a human bound is a suggested correction
+        _new("mb", 27, "tan_link_mount_215175_002", "tan_link_mount_bore", "bound", (5,)),
+        _new("mp", 28, "tan_link_mount_215175_002", "tan_link_mount_bore", "proposed", (6,), confidence=_HIGH),
+        # a newer proposal at a lower confidence takes the standing away
+        _new("x1", 29, "hub", "hub_blade_axis", "proposed", (1,), confidence=_HIGH),
+        _new("x2", 30, "hub", "hub_blade_axis", "proposed", (2,)),
+        # and a human's reject on the feature ends the agent's standing there
+        _new("y1", 31, "pitch_arm", "pitch_arm_link_bore", "proposed", (1,)),
+        _new("y2", 32, "pitch_arm", "pitch_arm_link_bore", "rejected", rejects="y1"),
+        _new("y3", 33, "pitch_arm", "pitch_arm_link_bore", "proposed", (3,), confidence=_HIGH),
     ]
 
 
@@ -327,7 +347,7 @@ def test_the_browser_feature_fold_equals_pythons_feature_for_feature():
     assert list(py_rows) == list(js_rows), "the same features, in the same order"
     for key, py in py_rows.items():
         mine = js_rows[key]
-        for name in ("state", "outcome", "read_through", "history", "accepted_proposals"):
+        for name in ("state", "outcome", "read_through", "history", "accepted_proposals", "standing"):
             assert mine[name] == py[name], f"{key}: {name}"
         assert faces(mine["faces"]) == faces(py["faces"]), f"{key}: faces"
         for name in ("bindings", "proposals", "rejected_proposals", "superseded", "retracted", "replaced",
@@ -360,6 +380,19 @@ def test_the_browser_feature_fold_equals_pythons_feature_for_feature():
     assert _ids(rows["tan_link_upper_sphere_centre"]["rejected_proposals"]) == ["p2"]
     assert _ids(rows["tan_link_upper_sphere_centre"]["proposals"]) == ["p3"]
     assert python["orphans"] == [{"event_id": "gone", "reason": "no_edge"}]
+
+    # the standing rule (feature_identity.standing_proposal)
+    def stand(node, part=None):
+        r = next(r for k, r in py_rows.items() if k.endswith("@" + node) and (part is None or f":{part}@" in k))
+        return r["state"], r["standing"], _ids(r["bindings"]), faces(r["faces"])
+    assert stand("pitch_link_upper_outer_race_od") == ("bound", "sh", ["sh"], ["cdcd:2"])
+    assert stand("piston_body_plate_flange_seat", "pitch_plate_215735_001") == ("bound", "ps", ["ps"], ["cdcd:3"])
+    assert stand("piston_body_plate_flange_seat", "gas_spring_piston_214700_002") == ("bound", None, ["pb"], ["cdcd:4"])
+    assert stand("tan_link_mount_bore") == ("bound", None, ["mb"], ["cdcd:5"])
+    assert _ids(rows["tan_link_mount_bore"]["proposals"]) == ["mp"], "the correction stays open"
+    assert stand("hub_blade_axis") == ("proposed", None, [], [])
+    assert stand("pitch_arm_link_bore") == ("proposed", None, [], [])
+    assert python["summary"]["features_standing_on_a_proposal"] == 2
 
     # an end asks its feature: on v2, the pilot's hub end is the hub boss,
     # and nothing is bound there any more; the plate's bore reads both faces
@@ -577,3 +610,66 @@ def test_every_bind_mode_write_folds_in_python():
     p = fold("flip_old")
     assert faces(p, tan_upper) == ("bound", [64])
     assert faces(p, tan_lower) == ("unbound", []), "the old binding was taken back where it was"
+
+
+_UNCHECKED_JS = r"""
+const vm = require("vm"), fs = require("fs"), path = require("path");
+const repo = process.argv[1];
+const box = { console }; box.window = box; vm.createContext(box);
+for (const f of ["apps/viewer/vocab.gen.js", "apps/viewer/identity_fold.js", "apps/annotate/config.js",
+                 "apps/annotate/binding_state.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(repo, f), "utf8"), box, { filename: f });
+}
+const AA = box.AnnotateApp, VA = box.ViewerApp;
+const key = { topology_id: "vpa_pitch_linkage", part: "hub", node: "hub_spindle_bore_axis" };
+const face = (id) => ({ sourceStepSha256: "cd".repeat(32), faceId: id, areaNative2: 1, centroidNative: [0, 0, 0] });
+const dict = (id) => ({ source_step_sha256: "cd".repeat(32), face_id: id, area_native2: 1, centroid_native: [0, 0, 0] });
+const f = (id, seq) => ({ eventId: id, seq, createdAt: "2026-12-02T03:00:00Z", recordedBy: AA.humanActor("tester") });
+const proposal = { schema: AA.EVENT_SCHEMA_V1, verdict: "proposed", event_id: "p1", seq: 1,
+  created_at: "2026-12-02T02:00:00Z", recorded_by: "agent:tests", feature_key: key,
+  geometry_keys: [dict(1), dict(2)], confidence: "high", basis: "synthetic", surface_class: "cylindrical" };
+const record = VA.foldIdentityEvents([proposal], null, { topologies: [] }).features;
+// The fold's own record, standing on the proposal (no topologies: the v1 event needs none).
+const r = record[0];
+const plan = (faces, id) => AA.planEditCommit({ featureKey: key, standing: r.bindings, proposals: r.proposals,
+  dismissed: [], faces, fields: f(id, 10) });
+let letGo = null;
+try { AA.buildLetGoEvent(key, r.bindings, f("go", 20)); } catch (e) { letGo = String(e.message); }
+process.stdout.write(JSON.stringify({ standing: r.standing, state: r.state,
+  tick: plan([face(1), face(2)], "tick"), wider: plan([face(1), face(2), face(3)], "wider"),
+  empty: plan([], "empty"),
+  accept: AA.planAnswer(AA.ANSWER_VERBS[0], { proposal, standing: r.bindings }).supersedes,
+  pickSet: AA.buildFeatureSetEvent(r.bindings, Object.assign(f("set", 30), { featureKey: key,
+    geometryKeys: [face(4)] })),
+  letGo, proposal }));
+"""
+
+
+def test_the_annotator_answers_an_unchecked_surface_and_never_supersedes_it():
+    """2026-12-02: a feature standing on an agent's high proposal holds it in
+    ``bindings``, but every human write answers it -- the tick ratifies it,
+    an emptied set rejects it -- and none supersedes or takes it back, which
+    Python would refuse (a supersedes or retracts must name a bound event)."""
+    node = shutil.which("node")
+    assert node
+    proc = subprocess.run([node, "-e", _UNCHECKED_JS, str(REPO)], capture_output=True, text=True,
+                          encoding="utf-8", timeout=60)
+    assert proc.returncode == 0, proc.stderr
+    out = json.loads(proc.stdout)
+    assert (out["standing"], out["state"]) == ("p1", "bound")
+    proposal = FeatureIdentityEvent.from_dict(out["proposal"])
+    (tick,) = [FeatureIdentityEvent.from_dict(d) for d in out["tick"]]
+    assert (tick.verdict, tick.ratifies, tick.superseded_ids) == ("bound", "p1", ())
+    (record,) = build_projection([proposal, tick]).by_feature_subject.values()
+    assert [e.event_id for e in record.bindings] == ["tick"] and record.proposals == []
+    (wider,) = [FeatureIdentityEvent.from_dict(d) for d in out["wider"]]
+    assert (wider.ratifies, [f.face_id for f in wider.faces], wider.superseded_ids) == ("p1", [1, 2, 3], ())
+    (empty,) = [FeatureIdentityEvent.from_dict(d) for d in out["empty"]]
+    assert (empty.verdict, empty.rejects) == ("rejected", "p1")
+    (record,) = build_projection([proposal, empty]).by_feature_subject.values()
+    assert record.rejected_proposals == [proposal] and record.bindings == []
+    assert out["accept"] is None, "an accept of the standing proposal supersedes nothing"
+    picked = FeatureIdentityEvent.from_dict(out["pickSet"])
+    assert picked.superseded_ids == () and picked.verdict == "bound"
+    build_projection([proposal, picked])
+    assert out["letGo"] and "nothing is bound" in out["letGo"]
