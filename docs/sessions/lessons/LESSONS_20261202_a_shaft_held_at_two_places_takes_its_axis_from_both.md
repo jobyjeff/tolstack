@@ -17,6 +17,11 @@ branch. Jeff's own `data/` was read and never written.
   authored as fixtures in a scratch copy of the topologies (`topo_slide/`):
   `assumed`/`untraced`, the issue's numbers, never a citation.
 
+The roots themselves were removed at the end of the session. Each one's
+`frames.json` and `sensitivities.json` are kept beside them, as
+`frames.<root>.json` and `sens.<root>.json`, with `sens.before.json`, the
+re-solve inputs and outputs (`resolve/`, `resolve_slide/`) and the run logs.
+
 ## Deliverable 1: which joints are two-support, from the model and the meshes
 
 Every candidate the handoff named was measured, plus the mount end. Positions
