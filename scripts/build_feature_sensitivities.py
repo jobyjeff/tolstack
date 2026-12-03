@@ -84,6 +84,16 @@ BODY_ROOTS: Dict[str, str] = {
 #: is, else ``gap`` with its first gap's reason.
 EDGE_STATUSES = bp.RESULT_STATUSES
 
+#: What kind of answer a derived edge is: its derived statements' qualifier
+#: (``body_propagation.DERIVED_QUALIFIERS``), the first in that order where
+#: they differ -- so an edge any of whose zones is a held fit reads ``held``.
+EDGE_QUALIFIERS = bp.DERIVED_QUALIFIERS
+
+
+def edge_qualifier(results: List[bp.EdgeResult]) -> Optional[str]:
+    words = [bp.qualifier(r) for r in results if r.status == "derived"]
+    return min(words, key=EDGE_QUALIFIERS.index) if words else None
+
 
 def first_cut(path: Path, study_id: str) -> Tuple[Dict[str, Dict[str, Dict[str, Any]]], Optional[str]]:
     """``{edge: {stop: row}}`` from the first cut's projection: a contributor's
@@ -161,6 +171,8 @@ def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_D
                                "first_cut": cut.get(edge_id, {})}
         if reason:
             row.update(reason=reason, detail=detail)
+        else:
+            row["qualifier"] = edge_qualifier(results)
         edges.append(row)
 
     rigid = {body: {stop: bp.rigid_motion_residuals(sweep, study["measure"], body, index)
@@ -187,6 +199,8 @@ def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_D
         "summary": {
             "edges": len(edges),
             "by_status": {s: counts.get(s, 0) for s in EDGE_STATUSES},
+            "derived_by_qualifier": {q: sum(1 for e in edges if e.get("qualifier") == q)
+                                     for q in EDGE_QUALIFIERS},
             "gaps_by_reason": dict(Counter(e["reason"] for e in edges if e["status"] == "gap")
                                    .most_common()),
         },
@@ -220,7 +234,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"wrote {out}")
     print(f"  {summary['edges']} edge(s): "
           + ", ".join(f"{n} {s}" for s, n in summary["by_status"].items())
-          + "; gaps by reason: "
+          + " (" + ", ".join(f"{n} {q}" for q, n in summary["derived_by_qualifier"].items())
+          + "); gaps by reason: "
           + ", ".join(f"{r} {n}" for r, n in summary["gaps_by_reason"].items()))
     return 0
 

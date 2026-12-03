@@ -7,10 +7,13 @@ reporter: agent
 found_by: docs/sessions/HANDOFF_20261201_a_bound_feature_has_a_frame_a_footprint_and_a_length.md
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
 audience: strategy
-resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain
+handoff: docs/sessions/HANDOFF_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Routed, first fix shape: whole holes on one axis read as one axis in two pieces with the span between them (item 6 of `a_shaft_held_at_two_places_takes_its_axis_from_both`). The binding is not split: the two holes are one of the two-support joints Jeff described on 2026-12-02.
 ---
 
 # The pitch arm's clocking holes are two coaxial holes, and no fit reads them
+
+> **Burndown #7, 2026-12-02 (strategy).** Routed, first fix shape: whole holes on one axis read as one axis in two pieces with the span between them (item 6 of `a_shaft_held_at_two_places_takes_its_axis_from_both`). The binding is not split: the two holes are one of the two-support joints Jeff described on 2026-12-02.
 
 Jeff bound `vpa_end_stop_v2:pitch_arm@pitch_arm_clocking_holes` on 2026-12-01
 (event 0117): faces 266, 267, 271, 272 of mesh `e1c41692…` (215071-001). Each

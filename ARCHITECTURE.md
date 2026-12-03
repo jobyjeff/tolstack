@@ -144,6 +144,12 @@ scripts/
                                Added 2026-09-30; the kinematic projection joined
                                its inputs 2026-10-20 (its gitignored sweep is
                                outside them, as the datasheet pile is for crops).
+                               Since 2026-12-02 it also answers for the other
+                               projection directories (`--files`, plus the
+                               tracked paths a caller pairs with it,
+                               `--extra`): the annotate runner asks it, and
+                               pytest through `tests/projection_freshness.py`,
+                               where a stale answer is a skip naming the stamp.
   sync_export_runs.py          appends the drawing-checker runs a citation's
                                export is missing, from runs.jsonl; ts from the
                                run's run_meta.json, no other byte moves. Added

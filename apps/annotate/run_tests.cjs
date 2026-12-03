@@ -17,6 +17,24 @@ const fs = require("fs");
 const path = require("path");
 
 const here = __dirname;
+
+// The `[real]` checks below compare this tree's alias table and planners with
+// `data/projections/viewer/topologies.json`, which is gitignored, shared by
+// every worktree and rebuilt by hand. They ask the one question the viewer's
+// fast tier asks (scripts/projection_freshness.cjs) and SKIP, naming the stamp's
+// sha and the inputs that moved, when the projection was built from another tree
+// -- never a failure, never a silent pass
+// (ISSUE_20260924_other_real_tiers_still_read_the_shared_projection_untested_for_freshness).
+const { projectionFreshness } =
+  require(path.join(here, "..", "..", "scripts", "projection_freshness.cjs"));
+function staleProjectionReason(projectionPath) {
+  // <data root>/data/projections/viewer/topologies.json -> <data root>
+  const dataRoot = path.resolve(projectionPath, "..", "..", "..", "..");
+  const verdict = projectionFreshness(dataRoot, path.resolve(here, "..", ".."),
+    { files: ["viewer/topologies.json"] });
+  return verdict.fresh ? null : verdict.stale.join("; ");
+}
+
 const sandbox = { console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
@@ -7185,9 +7203,13 @@ if (!realMeshesDir) {
     "C:\\workspace\\tolstack\\data\\projections\\feature-identity\\bindings.json",
   ].find((p) => fs.existsSync(p));
 
+  const realProjectionStale = realProjectionPath && staleProjectionReason(realProjectionPath);
   if (!realProjectionPath) {
     console.log("SKIP  [real] planStudyTrace over the real projection -- no " +
       "data/projections/viewer/topologies.json (gitignored, main checkout only)");
+  } else if (realProjectionStale) {
+    console.log("SKIP  [real] planStudyTrace over the real projection -- " +
+      "topologies.json was not built from this tree: " + realProjectionStale);
   } else {
     check("[real] planStudyTrace over every real study: ghosts are installed meshes, " +
       "gaps are honest lists, the aliased part resolves where a study names it", () => {
@@ -7642,9 +7664,13 @@ if (realMeshesDir) {
     "C:\\workspace\\tolstack\\data\\projections\\viewer\\topologies.json",
   ].find((candidate) => fs.existsSync(candidate));
 
+  const livePitchLinkStale = livePitchLinkPath && staleProjectionReason(livePitchLinkPath);
   if (!livePitchLinkPath) {
     console.log("SKIP  [real] face suggestions over the live pitch-link joint -- no " +
       "data/projections/viewer/topologies.json (gitignored, main checkout only)");
+  } else if (livePitchLinkStale) {
+    console.log("SKIP  [real] face suggestions over the live pitch-link joint -- " +
+      "topologies.json was not built from this tree: " + livePitchLinkStale);
   } else {
     check("[real] the live pitch-link joint: a diametral element suggests only " +
       "round faces, a thickness only flat ones, and one end bound narrows the other", () => {

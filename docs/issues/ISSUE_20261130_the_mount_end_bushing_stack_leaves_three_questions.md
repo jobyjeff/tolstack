@@ -7,10 +7,13 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_mount_carries_its_sealed_bushing_pressed_into_its_bore.md
 strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
-resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 5)
+handoff: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
+resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 5) | burndown #7 2026-12-02 (strategy): Decided. Q1: option A, with Jeff's 2026-12-02 ruling that NAS1153E14D is the screw; the screw, the 214936-002 countersunk bushing in the other cheek and the race's second face are authored by `the_december_2_rulings_are_entered`. Q2: option A, the mount is not split. Q3: Jeff re-bound 0112 on 2026-12-02 (events 0176, 0177). For 0106 the session takes option B, not the reviewer's A: the callout the edge cites (215198-A, Ø 12.290 with ⌖ Ø0.2 A B) is on the housing bore in both models, so the key should name that bore in both, and Jeff's 0106 is the one thing off; re-picking it is his tick, first on the morning list (`a_high_confidence_proposal_stands_until_jeff_says_otherwise` proposes the r 6.145 faces). Option A would leave the mount's three structural edges on a node bound to the bushing's bore while the callout they cite is on the housing bore, and the feature solver now reads that node's length.
 ---
 
 # The mount-end bushing stack leaves three questions
+
+> **Burndown #7, 2026-12-02 (strategy).** Decided. Q1: option A, with Jeff's 2026-12-02 ruling that NAS1153E14D is the screw; the screw, the 214936-002 countersunk bushing in the other cheek and the race's second face are authored by `the_december_2_rulings_are_entered`. Q2: option A, the mount is not split. Q3: Jeff re-bound 0112 on 2026-12-02 (events 0176, 0177). For 0106 the session takes option B, not the reviewer's A: the callout the edge cites (215198-A, Ø 12.290 with ⌖ Ø0.2 A B) is on the housing bore in both models, so the key should name that bore in both, and Jeff's 0106 is the one thing off; re-picking it is his tick, first on the morning list (`a_high_confidence_proposal_stands_until_jeff_says_otherwise` proposes the r 6.145 faces). Option A would leave the mount's three structural edges on a node bound to the bushing's bore while the callout they cite is on the housing bore, and the feature solver now reads that node's length.
 
 Handoff `the_mount_carries_its_sealed_bushing_pressed_into_its_bore` put the
 214723-002 sealed bushing into v2 at the drawn tangential link's mount end:

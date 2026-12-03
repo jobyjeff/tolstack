@@ -60,6 +60,14 @@ O7).
      faces. By rule 2 it is a suggested correction, not used until he ticks
      it. It is the largest derived row of the study, so it is first on the
      morning list.
+   - The gas-spring mount's bushing bores (213668-002). Jeff's log holds one
+     face, the lower Slydring seat groove (face 53, r 25.387). He answered on
+     2026-11-30 that the bushing bores are the two seat grooves. Propose both
+     grooves (faces 53 and 610, 109 and 628), basis in his words. It adds to
+     a binding he made, so it is a suggested correction and second on the
+     morning list. Resolve
+     `ISSUE_20261124_which_faces_of_the_gas_spring_mount_are_its_bushing_bores.md`
+     only when his tick is in the log; until then add a dated line to it.
 5. **The morning list changes shape.** `docs/ANNOTATION_SURFACE.md` says what
    a BIND list holds from now on: medium and low proposals and suggested
    corrections, each with picture and link; high ones counted in a line.

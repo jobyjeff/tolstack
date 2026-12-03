@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_a_pin_framed_from_its_bore_across_the_fit_takes_the_bores_length",
+  "mutations": [
+    {
+      "contract": "A pin framed from its mate takes its engaged length from the bore only across that very fit.",
+      "issue": "docs/issues/ISSUE_20261202_with_every_proposal_accepted_ten_of_the_seventeen_unframed_edges_still_stop_in_the_propagation.md",
+      "note": "Drops the check that the mate is this fit, so a pin framed from some other mate borrows a bore it does not pass.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "                 and (pin.get(\"mate\") or {}).get(\"interface\") == out.get(\"edge\"))",
+      "replace": "                 )"
+    }
+  ]
+}

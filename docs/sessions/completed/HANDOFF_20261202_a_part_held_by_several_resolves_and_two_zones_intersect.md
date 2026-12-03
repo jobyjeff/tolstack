@@ -65,6 +65,26 @@ merge; leave the two-support shape to it.
    and two more, state it and what it was measured on. The note prints the
    tilt's magnitude, not its largest component (the 0.579 against 0.666 of
    the review's correction).
+5. **A derived row says what kind of answer it is, in a field.**
+   `ISSUE_20261202_eight_of_the_eleven_derived_sensitivity_rows_are_zeros_or_past_first_order_and_the_status_does_not_say_so.md`,
+   option (a): a qualifier on each derived row from one module-level
+   vocabulary (held by a fit that allows nothing; locates no joint; past
+   first order), counted in the projection's summary. The composed study
+   reads it tonight, so a zero that means "this face locates no joint" is
+   never folded as "this edge contributes nothing".
+6. **A footprint is the points the face reaches.**
+   `ISSUE_20261201_feature_zones_leave_three_rules_to_the_next_link.md`, rule
+   2: a disk or a ring is `round` with its outer radius; a rectangle is
+   emitted only for a face whose corners are on the face; anything else is a
+   gap that says so. The gas-spring mount's base face is a ring and is framed
+   today as a 256.2 × 246.2 rectangle (row 2 of the review's table 5). This
+   one is in `scripts/build_feature_frames.py`, which is yours for this item.
+
+**When you finish, set `status: resolved` with a one-line `resolution:`** on
+the five-joints issue, the eight-of-eleven issue and the feature-zones issue
+(rule 3 already landed: a frame's origin is its feature's middle), and add a
+dated line to the with-every-proposal-accepted issue saying which of its ten
+rows now derive.
 
 ## Definition of done
 

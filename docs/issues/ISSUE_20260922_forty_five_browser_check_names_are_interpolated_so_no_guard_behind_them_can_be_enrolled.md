@@ -1,18 +1,19 @@
 ---
 type: chore
 priority: med
-status: deferred
+status: closed
 area: guards/mutation-witness
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20260922_mutation_witness_repair_and_enrollment.md
 class: guard_cannot_fail
-defer_until: 2026-12-03
 needs: agent
-resolution: woke 2026-10-17 -- guard_coverage_set_size_assertions completed; re-triage (reconciliation sweep 2026-10-17); triage 2026-10-21: deferred to 2026-11-04 -- med beyond this sweep's budget of 3; class program landed, so not re-deferrable onto it | woke 2026-11-04 -- date trigger passed; re-triage | re-deferred 2026-11-04 (triage): med beyond this sweep's budget of 3; class has no program or its program already landed, so a date | woke 2026-11-19 -- date trigger passed; re-triage | re-deferred 2026-11-19 (triage): med beyond budget of 3 (defect re-checked live on a0c7cc58)
+resolution: woke 2026-10-17 -- guard_coverage_set_size_assertions completed; re-triage (reconciliation sweep 2026-10-17); triage 2026-10-21: deferred to 2026-11-04 -- med beyond this sweep's budget of 3; class program landed, so not re-deferrable onto it | woke 2026-11-04 -- date trigger passed; re-triage | re-deferred 2026-11-04 (triage): med beyond this sweep's budget of 3; class has no program or its program already landed, so a date | woke 2026-11-19 -- date trigger passed; re-triage | re-deferred 2026-11-19 (triage): med beyond budget of 3 (defect re-checked live on a0c7cc58) | burndown #7 2026-12-02 (strategy): Closed without action after four re-deferrals in 72 days. It asks for more guards to be enrollable in the mutation-witness registry and cites no wrong outcome that reached a page or a number; by Jeff's 2026-10-27 rule a guard is built against a dated real wrong outcome. Re-file with one if a check behind an interpolated name ever passes on a broken page.
 ---
 
 # 45 of the browser tier's 51 template-literal check names carry a live number, so no guard behind one of them can ever be enrolled
+
+> **Burndown #7, 2026-12-02 (strategy).** Closed without action after four re-deferrals in 72 days. It asks for more guards to be enrollable in the mutation-witness registry and cites no wrong outcome that reached a page or a number; by Jeff's 2026-10-27 rule a guard is built against a dated real wrong outcome. Re-file with one if a check behind an interpolated name ever passes on a broken page.
 
 Measured 2026-09-22 on `handoff/mutation_witness_repair_and_enrollment`, over
 `scripts/run_viewer_browser_tests.mjs`: 51 sub-check names are written as

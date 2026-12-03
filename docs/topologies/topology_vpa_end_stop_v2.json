@@ -2975,7 +2975,7 @@
           "document": "215198-A",
           "revision": null,
           "sheet": 1,
-          "zone": null,
+          "zone": "B7",
           "view": "side view, SECTION A-A's parent view",
           "callout": "79.00 ±0.10",
           "export": {
@@ -2991,7 +2991,7 @@
             "note": "Read directly off the PDF text layer/rendered crop during handoff endstop_piece_part_acquisition (2026-09-10, §11b); read without running drawing-checker's pipeline for it; the runs listed are the ones drawing-checker's run log (runs.jsonl) records for this export's sha256, not extractions this reading used. One drawing number covers the mirrored pair -- its own sheet 1 note 5 says it shall be used with model 215198-001 AND (MIRROR COMPONENT) 215198-002 -- so a single citation serves this edge whichever hand the part is."
           },
           "confidence": "traced",
-          "note": "Retraced 2026-09-10 (WORKSHEET_endstop_vision_baseline.md §11b row 42), cited here 2026-09-22 (handoff policy_free_brief_residues): identity established as the mount's own overall axial height, top face to bottom face of the two-seat machined ring. A plain, directly toleranced ± dimension on the correct piece-part owner -- no basic box and no derivation -- which is why this is `traced` and not the `candidate` the same drawing's sheet-2 feature sizes are (see this topology's provenance.retrace_update_20260922 for row 59). Band is an exact match to the prior workbook cell (B42), and the nominal is an exact match to 215175-A's own parenthesized reference for the same height (§8b row 42) -- the number the assembly sheet could only state untoleranced now appears toleranced on the owner. So NO numeric change: the stored band is what it was. The one assumption this reading carries, stated rather than buried: the drawing does not label either end face `gas spring seat` or `hub seat` by name, and the dimension was read as spanning the two mounting planes visible in the section, there being no third face candidate on the sheet -- the same class of feature-identification judgment §8a's mating-pin method established for this repo, applied to a single-part envelope instead of a cross-part pin."
+          "note": "Retraced 2026-09-10 (WORKSHEET_endstop_vision_baseline.md §11b row 42), cited here 2026-09-22 (handoff policy_free_brief_residues): identity established as the mount's own overall axial height, top face to bottom face of the two-seat machined ring. A plain, directly toleranced ± dimension on the correct piece-part owner -- no basic box and no derivation -- which is why this is `traced` and not the `candidate` the same drawing's sheet-2 feature sizes are (see this topology's provenance.retrace_update_20260922 for row 59). Band is an exact match to the prior workbook cell (B42), and the nominal is an exact match to 215175-A's own parenthesized reference for the same height (§8b row 42) -- the number the assembly sheet could only state untoleranced now appears toleranced on the owner. So NO numeric change: the stored band is what it was. The one assumption this reading carries, stated rather than buried: the drawing does not label either end face `gas spring seat` or `hub seat` by name, and the dimension was read as spanning the two mounting planes visible in the section, there being no third face candidate on the sheet -- the same class of feature-identification judgment §8a's mating-pin method established for this repo, applied to a single-part envelope instead of a cross-part pin. Zone B7, read 2026-12-02 off the sheet's border (columns 12 to 1, rows H to A); the callout's characters are letter-spaced in the text layer, so the crop locator's text search cannot corroborate it and the zone is what frames the crop; the callout's characters span bbox [744, 978, 824, 989]."
         }
       }
     },
@@ -3265,7 +3265,7 @@
           "document": "213668-002",
           "revision": "A.1",
           "sheet": 1,
-          "zone": null,
+          "zone": "B12",
           "view": "SECTION C-C",
           "cell": null,
           "callout": "76.86 ±0.10",
@@ -3304,7 +3304,7 @@
           "element_id": null,
           "run_id": null,
           "confidence": "traced",
-          "note": "Read by eye off the run's `page_1.png`, SECTION C-C, on 2026-10-22: the run extracted no dimensions (drawing-checker/docs/issues/ISSUE_20261022_the_gas_spring_mount_run_extracted_no_dimensions_from_sheets_that_print_many.md). Datum A is the part's wide base face (the flatness 0.1 frame on the side view carries it); this edge reads that face as `gas_spring_mount_hub_face`, the face the mount bolts to the hub by, which is a reading of the views and not a callout. The top face is where the feather-direction end stop hits (Jeff, forge note 20261020T171900_km22z6 (2026-10-20)). Recorded as a fact of the part, NOT a term of the end-stop travel study: Jeff, forge note 20261020T171900_km22z6 (2026-10-20), 'One option would be to add another tolerance from A-datum to piston cover mount flange, this would improve the absolute flat pitch end stop accuracy but lengthen the stack for total travel. Probably better to directly constrain the 8.667mm dimension since total travel is what is controlled in the ATS.'"
+          "note": "Read by eye off the run's `page_1.png`, SECTION C-C, on 2026-10-22: the run extracted no dimensions (drawing-checker/docs/issues/ISSUE_20261022_the_gas_spring_mount_run_extracted_no_dimensions_from_sheets_that_print_many.md). Datum A is the part's wide base face (the flatness 0.1 frame on the side view carries it); this edge reads that face as `gas_spring_mount_hub_face`, the face the mount bolts to the hub by, which is a reading of the views and not a callout. The top face is where the feather-direction end stop hits (Jeff, forge note 20261020T171900_km22z6 (2026-10-20)). Recorded as a fact of the part, NOT a term of the end-stop travel study: Jeff, forge note 20261020T171900_km22z6 (2026-10-20), 'One option would be to add another tolerance from A-datum to piston cover mount flange, this would improve the absolute flat pitch end stop accuracy but lengthen the stack for total travel. Probably better to directly constrain the 8.667mm dimension since total travel is what is controlled in the ATS.' Zone B12, read 2026-12-02 off the sheet's border (columns 1 to 12, rows A to H); the callout straddles the B11/B12 line (its characters span bbox [1510, 261, 1590, 273]) and is letter-spaced in the text layer, so the crop locator's text search cannot corroborate it and the zone, padded a cell, is what frames the crop."
         }
       }
     },
@@ -4217,7 +4217,7 @@
           "document": "214699-002",
           "revision": "A",
           "sheet": 1,
-          "zone": null,
+          "zone": "B6",
           "view": "SECTION A-A",
           "callout": "⏥0.05",
           "export": {
@@ -4307,7 +4307,7 @@
           "document": "214698-002",
           "revision": "A",
           "sheet": 1,
-          "zone": null,
+          "zone": "C4",
           "view": null,
           "cell": null,
           "callout": "6. ⌓0.5 UNLESS OTHERWISE SPECIFIED.",

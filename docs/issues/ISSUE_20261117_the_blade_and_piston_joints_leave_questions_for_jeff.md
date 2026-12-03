@@ -7,10 +7,12 @@ reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261117_the_blade_and_piston_joints_are_authored_as_what_the_parts_show.md
 audience: strategy
 strategy: dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md
-resolution: repointed 2026-12-02 (triage): the 11-18 strategy record is consumed; Q1 was answered 11-30 and landed (the_pitch_arm_sits_on_its_shoulder...), Q2 (the piston body's top pockets) carries as needs-Jeff #96 in the live record
+resolution: repointed 2026-12-02 (triage): the 11-18 strategy record is consumed; Q1 was answered 11-30 and landed (the_pitch_arm_sits_on_its_shoulder...), Q2 (the piston body's top pockets) carries as needs-Jeff #96 in the live record | burndown #7 2026-12-02 (strategy): Kept as one ask. Q1 landed 2026-11-30. Q2 (what the piston body's three pockets, six holes and centre bore are for, and whether any locates the upper head) has been on three review pages unanswered; it is on dispatch/docs/strategy/ASKS_20261202_jeff_sends.md, and the default if he does not answer stays: none locates the head, nothing authored.
 ---
 
 # The blade and piston joints: two findings the meshes do not settle
+
+> **Burndown #7, 2026-12-02 (strategy).** Kept as one ask. Q1 landed 2026-11-30. Q2 (what the piston body's three pockets, six holes and centre bore are for, and whether any locates the upper head) has been on three review pages unanswered; it is on dispatch/docs/strategy/ASKS_20261202_jeff_sends.md, and the default if he does not answer stays: none locates the head, nothing authored.
 
 > **Burndown #6, 2026-11-30 (strategy).** Q1 is answered (Jeff, 2026-11-30): the arm's face A sits on the blade root's shoulder with a small clearance, a gap; staged in `the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs`. Q2 stays open (what the piston body's three pockets, six holes and centre bore are for, and whether any locates the upper head); the review page's recommendation is none.
 

@@ -1,12 +1,12 @@
 ---
 type: chore
 priority: med
-status: triaged
+status: resolved
 area: viewer crops, topology citations
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261201_every_fit_in_the_end_stop_study_cites_its_two_diameters.md
 handoff: docs/sessions/HANDOFF_20261202_four_shared_rows_crop_their_zone_not_the_whole_sheet.md
-resolution: triaged 2026-12-02 (triage): staged; Jeff's 12-01 note names whole-sheet crops
+resolution: triaged 2026-12-02 (triage): staged; Jeff's 12-01 note names whole-sheet crops -- handoff completed 2026-12-02 -- closed automatically by dispatch when handoff `four_shared_rows_crop_their_zone_not_the_whole_sheet` moved to completed/; not independently verified.
 ---
 
 # Four v2 rows shared with v1 crop the whole sheet

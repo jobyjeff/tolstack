@@ -1,16 +1,19 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: tolerance_stack/zone_rules
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261201_a_callout_or_a_fit_is_a_zone_on_a_features_freedoms.md
 strategy: dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md
-resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain
+handoff: docs/sessions/HANDOFF_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md
+resolution: triaged 2026-12-02 (triage): feature-layer design, an input to night 2 of docs/SCOPE_end_stop_feature_solver.md, which strategy stages from dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md after Jeff's review; not staged by triage so it does not race that chain | burndown #7 2026-12-02 (strategy): Routed: a rule per shape, keyed on how many of each interface there are (item 1 of `a_part_held_by_several_resolves_and_two_zones_intersect`). Jeff ruled 2026-12-02 that the flanged bushings and the swaged races are press fits, so the press holds and the clamp adds nothing. The bolt that could rock under its head is left as the issue has it. | resolved 2026-12-02 (a_part_held_by_several_resolves_and_two_zones_intersect): JOINT_SHAPES keyed on role counts (a second pilot flagged), and zone_rules.HELD_SHAPES holds a part held by several -- press, clamped race, seated on one part and located on another -- each tested on the model part that is it
 ---
 
 # Five joints of the end-stop model are not a shape the compound-joint reduction knows
+
+> **Burndown #7, 2026-12-02 (strategy).** Routed: a rule per shape, keyed on how many of each interface there are (item 1 of `a_part_held_by_several_resolves_and_two_zones_intersect`). Jeff ruled 2026-12-02 that the flanged bushings and the swaged races are press fits, so the press holds and the clamp adds nothing. The bolt that could rock under its head is left as the issue has it.
 
 `tolerance_stack/zone_rules.py` (2026-12-01, scope row S6) reduces a joint
 between two parts when its interfaces are a seat, a pilot and a fastener
@@ -42,3 +45,8 @@ where two pilots apart actually hold the turn between them and over-constrain
 the shifts. No joint of the end-stop model has two pilots today, so nothing is
 wrong yet; whoever extends the shapes should key them on a multiset (or count
 pilots) and flag a second pilot rather than reducing it as the first.
+
+## Resolved 2026-12-02 (`a_part_held_by_several_resolves_and_two_zones_intersect`)
+
+JOINT_SHAPES keyed on role counts (a second pilot flagged), and zone_rules.HELD_SHAPES holds a part held by several -- press, clamped race, seated on one part and located on another -- each tested on the model part that is it. The measurement is in
+`docs/sessions/lessons/LESSONS_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md`.

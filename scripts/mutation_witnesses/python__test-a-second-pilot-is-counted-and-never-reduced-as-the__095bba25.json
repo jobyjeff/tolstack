@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_a_second_pilot_is_counted_and_never_reduced_as_the_first",
+  "mutations": [
+    {
+      "contract": "Joint shapes are keyed on how many of each role there are, so a second pilot is never reduced as the first.",
+      "issue": "docs/issues/ISSUE_20261202_five_joints_of_the_end_stop_model_are_not_a_shape_the_compound_joint_reduction_knows.md",
+      "note": "Counts each role once, which is keying on the set again.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "    return tuple((role, roles.count(role)) for role in JOINT_ROLES if role in roles)",
+      "replace": "    return tuple((role, 1) for role in JOINT_ROLES if role in roles)"
+    }
+  ]
+}

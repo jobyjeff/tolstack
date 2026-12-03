@@ -25,6 +25,7 @@ import build_contact_suggestions as builder  # noqa: E402
 
 from tolerance_stack import interface_contact as ic  # noqa: E402
 
+from tests.projection_freshness import stale_reason  # noqa: E402
 from tests.test_interface_contact import (  # noqa: E402
     IDENTITY, RING, bearing, box_faces, cylinder_face, make_mesh, translate)
 
@@ -186,17 +187,34 @@ def test_the_occurrence_rule_is_the_annotators_rule():
 # [real] -- the projection the rebuild rail wrote
 # ---------------------------------------------------------------------------
 
-def live_projection():
+def live_path():
     for path in LIVE_CANDIDATES:
         if path.is_file():
-            return json.loads(path.read_text(encoding="utf-8"))
+            return path
     return None
 
 
+def live_projection():
+    path = live_path()
+    return None if path is None else json.loads(path.read_text(encoding="utf-8"))
+
+
+def live_stale():
+    """Why the live projection was not built from this tree, or ``None``.
+
+    The projection is gitignored and shared by every worktree, so a branch that
+    adds, renames or removes a gap edge is compared with a projection built from
+    another tree (``ISSUE_20261103_the_contact_suggestions_real_test_pairs_...``).
+    A stale one skips, naming the stamp's sha and the inputs that moved."""
+    path = live_path()
+    return None if path is None else stale_reason(path)
+
+
 needs_live = pytest.mark.skipif(
-    live_projection() is None,
-    reason="no contact_suggestions.json (data/ is gitignored, main checkout only; "
-           "scripts/rebuild_projections.ps1 writes it)")
+    live_projection() is None or live_stale() is not None,
+    reason=("no contact_suggestions.json (data/ is gitignored, main checkout only; "
+            "scripts/rebuild_projections.ps1 writes it)" if live_projection() is None
+            else f"the live contact_suggestions.json is stale for this tree: {live_stale()}"))
 
 
 @needs_live

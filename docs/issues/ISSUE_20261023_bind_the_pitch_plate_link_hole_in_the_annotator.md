@@ -66,3 +66,12 @@ issue's option (b).
 > the binding log, unanswered. Accepting it (on blade 1's lug, at the nominal
 > above) turns `tests/test_body_propagation.py::test_real_the_lug_waits_on_its_binding`
 > red, which is the cue to move the lesson's hand case to the lug.
+
+> **Addendum 2026-12-02 (handoff `a_real_test_asks_which_tree_built_its_projection_and_never_waits_on_jeffs_click`).**
+> The test above is now `test_real_the_lug_is_waiting_on_its_binding_or_derived`
+> and no longer goes red on the click: it holds the edge as a `no_frame` gap
+> **or** derived with finite numbers, and keeps the first cut's 0.15554689
+> pinned. So the cue to move the lesson's hand case to the lug is this
+> paragraph, not a red suite: when `pitch_plate_link_flanged_bushing_height` is
+> `derived` in `data/projections/feature-geometry/sensitivities.json` (event 0128
+> accepted and the projections rebuilt), move the hand case.

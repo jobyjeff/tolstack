@@ -1,18 +1,19 @@
 ---
 type: chore
 priority: med
-status: deferred
+status: closed
 area: guards/mutation-witness
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20260923_mutation_witness_derived_enrollment_and_gating.md
 class: guard_cannot_fail
-defer_until: 2026-12-03
 needs: agent
-resolution: woke 2026-10-17 -- guard_coverage_set_size_assertions completed; re-triage (reconciliation sweep 2026-10-17); triage 2026-10-21: deferred to 2026-11-04 -- med beyond this sweep's budget of 3; class program landed, so not re-deferrable onto it | woke 2026-11-04 -- date trigger passed; re-triage | re-deferred 2026-11-04 (triage): med beyond this sweep's budget of 3; class has no program or its program already landed, so a date | woke 2026-11-19 -- date trigger passed; re-triage | re-deferred 2026-11-19 (triage): med beyond budget of 3 (defect re-checked live on a0c7cc58)
+resolution: woke 2026-10-17 -- guard_coverage_set_size_assertions completed; re-triage (reconciliation sweep 2026-10-17); triage 2026-10-21: deferred to 2026-11-04 -- med beyond this sweep's budget of 3; class program landed, so not re-deferrable onto it | woke 2026-11-04 -- date trigger passed; re-triage | re-deferred 2026-11-04 (triage): med beyond this sweep's budget of 3; class has no program or its program already landed, so a date | woke 2026-11-19 -- date trigger passed; re-triage | re-deferred 2026-11-19 (triage): med beyond budget of 3 (defect re-checked live on a0c7cc58) | burndown #7 2026-12-02 (strategy): Closed without action after four re-deferrals in 71 days. Enumerating about a thousand pytest guards so each can be made to need a witness is a gate with no dated wrong outcome behind it (Jeff's 2026-10-27 rule), and the witness tier already runs only what a change could reach (2026-10-26). Re-file with the outcome if an unenrolled Python guard ever lets a wrong number through.
 ---
 
 # The guard census covers the three JS check sources and not pytest, so a Python guard can still arrive unenrolled in silence
+
+> **Burndown #7, 2026-12-02 (strategy).** Closed without action after four re-deferrals in 71 days. Enumerating about a thousand pytest guards so each can be made to need a witness is a gate with no dated wrong outcome behind it (Jeff's 2026-10-27 rule), and the witness tier already runs only what a change could reach (2026-10-26). Re-file with the outcome if an unenrolled Python guard ever lets a wrong number through.
 
 `scripts/guard_enumeration.mjs` (2026-09-23) makes "this guard has no mutation
 witness" a computed fact for three of the four tiers: it reads the guard

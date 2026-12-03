@@ -1798,9 +1798,21 @@ def fit_face_set(mesh: Mesh, face_ids: Sequence[int],
 #: * The inner rim of an annulus is the nodes within ``radial_fraction`` of
 #:   the nearest node to the centre, read with the same gap rule; a footprint
 #:   whose nearest node is on the outer rim to that fraction is a disc.
+#: * ``corner_fraction``: a footprint that is not round is a RECTANGLE only
+#:   where the face reaches the rectangle's four corners -- each within this
+#:   fraction of the half-diagonal of a node of the face (2026-12-02, handoff
+#:   ``a_part_held_by_several_resolves_and_two_zones_intersect``). A tilt is
+#:   bounded by the points the face reaches, so a face that does not fill its
+#:   rectangle tilts further than the rectangle says. Measured that day over
+#:   the bound planar features of ``fits.json``: no face that is not round
+#:   reaches its corners -- the nearest misses by 2.06% of its half-diagonal
+#:   (the tangential link flanged bushing's plate seat, a lug), the rest by 40%
+#:   and more. The same 2% as the rim's radial fraction: float32 noise over a
+#:   length, nothing else.
 FOOTPRINT_TOLERANCES: Dict[str, float] = {
     "radial_fraction": FIT_TOLERANCES["cylinder_radial_fraction"],
     "max_gap_deg": 20.0,
+    "corner_fraction": FIT_TOLERANCES["cylinder_radial_fraction"],
 }
 
 
@@ -1904,7 +1916,10 @@ def plane_footprint(vertices: Sequence[Vec], point: Sequence[float], normal: Seq
     Round (:data:`FOOTPRINT_TOLERANCES`): ``outer_radius`` is the circle
     through the hull, ``inner_radius`` the inner rim of an annulus, ``None``
     for a disc. A footprint that is not round has ``round: False`` and no
-    radii; its rectangle is the answer. ``None`` when the projection has no
+    radii. ``corner_miss`` is how far the rectangle's farthest corner is from
+    the face (from the nearest hull node: a corner the face reaches is a hull
+    node), and ``corners_reached`` whether every corner is on the face; only
+    then is the rectangle a footprint. ``None`` when the projection has no
     area.
     """
     tol = dict(FOOTPRINT_TOLERANCES)
@@ -1920,10 +1935,17 @@ def plane_footprint(vertices: Sequence[Vec], point: Sequence[float], normal: Seq
     e1 = _unit(tuple(math.cos(angle) * u[k] + math.sin(angle) * v[k] for k in range(3)))
     e2 = _unit(_cross(_unit(normal), e1))
     cx, cy = rect["centre"]
+    ca, sa = math.cos(angle), math.sin(angle)
+    h1, h2 = rect["half"]
+    corner_miss = max(min(math.hypot(cx + s1 * h1 * ca - s2 * h2 * sa - x,
+                                     cy + s1 * h1 * sa + s2 * h2 * ca - y) for x, y in hull)
+                      for s1 in (-1.0, 1.0) for s2 in (-1.0, 1.0))
     out: Dict[str, Any] = {
         "footprint_axes": [list(e1), list(e2)],
         "half_extents": list(rect["half"]),
         "round": False,
+        "corner_miss": corner_miss,
+        "corners_reached": corner_miss <= tol["corner_fraction"] * math.hypot(h1, h2),
     }
     circle = fit_circle2([h[0] for h in hull], [h[1] for h in hull])
     if circle and _rim([h[0] for h in hull], [h[1] for h in hull],
