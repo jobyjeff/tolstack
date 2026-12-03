@@ -6616,6 +6616,16 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       per-row numbers off its scratch `sensitivities.json` (the tactical's root
       survives under `data/scratch/walk<date>/`). Then diff every number the page
       quotes from the code against the page's own hand column, not just the worst cases.
+- [ ] **A feature's `bindings` can hold a `proposed` event.** New 2026-12-02
+      (`a_high_confidence_proposal_stands_until_jeff_says_otherwise`). A high
+      proposal nobody answered stands as the feature's one binding
+      (`standing_proposal`). Any planner that turns `bindings` into
+      `supersedes`/`retracts` must filter through `AA.humanBindings`, because
+      Python refuses an event that names a proposal. That handoff filtered
+      five planners and missed one: the console `flip` (`cmdFlip` passes
+      `t.standing[0]` as `target`). It throws "only a binding can be taken
+      back" and writes nothing. For any new reader of `record.bindings`, run
+      `git grep -n "\.bindings\|standing\[0\]" -- apps/annotate`.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
