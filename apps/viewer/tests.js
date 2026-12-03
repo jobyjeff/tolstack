@@ -15668,7 +15668,13 @@
                ["joint:hub+" + MOUNT, "joint:sealed_bushing_214723_002+" + MOUNT,
                 "joint:gas_spring_mount_213668_002+" + MOUNT,
                 "joint:gas_spring_mount_213668_002+piston_cover_214958_002",
-                "joint:sealed_bushing_214723_002+tan_link_lower_inner_race"], "the joints inside the base");
+                "joint:sealed_bushing_214723_002+tan_link_lower_inner_race",
+                // 2026-12-02: the mount end's screw and countersunk bushing
+                "joint:countersunk_bushing_214936_002+tan_link_lower_inner_race",
+                "joint:screw_nas1153e14d+tan_link_lower_inner_race",
+                "joint:screw_nas1153e14d+sealed_bushing_214723_002",
+                "joint:countersunk_bushing_214936_002+screw_nas1153e14d",
+                "joint:countersunk_bushing_214936_002+" + MOUNT], "the joints inside the base");
             eq(base.touching.filter(function (k) { return k.indexOf("joint:") === 0; }),
                ["joint:blade_root+hub", "joint:gas_spring_mount_213668_002+piston_head_lower_214699_002",
                 "joint:tan_link_lower_inner_race+tan_link_lower_outer_race", "joint:gas_spring_mount_213668_002+gas_spring_piston_214700_002",
