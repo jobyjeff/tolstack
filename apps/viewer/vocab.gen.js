@@ -72,7 +72,7 @@
     // scripts/build_viewer_projection.py: PROJECTION_CONFIDENCES
     // (tolerance_stack/stack.py: CONFIDENCES, ranked, plus the synthesised
     // NO_SOURCE_REF)
-    CONFIDENCES: ["traced", "inferred", "untraced", "no_source_ref"],
+    CONFIDENCES: ["traced", "inferred", "ruled", "untraced", "no_source_ref"],
 
     // scripts/build_topology_projection.py: UNVERIFIED_CONFIDENCES
     UNVERIFIED_CONFIDENCES: ["untraced", "no_source_ref"],

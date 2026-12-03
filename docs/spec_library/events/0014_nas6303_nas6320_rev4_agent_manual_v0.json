@@ -1,0 +1,130 @@
+{
+  "schema": "joby.tolstack/spec-parse/v0",
+  "event_id": "20261202-nas6303-nas6320-rev4-agentmanual-v0",
+  "seq": 14,
+  "mode": "full",
+  "document": "NAS6303-NAS6320 Rev 4.pdf",
+  "parsed_at": "2026-12-02",
+  "parser": {
+    "name": "agent-manual",
+    "version": "v0",
+    "agent": "handoff the_december_2_rulings_are_entered",
+    "recipe": "A scanned photocopy with no text layer, about 200 dpi (embedded image 1700 px over 612 pt, ceiling zoom 2.78). Read off PyMuPDF renders from drawing-checker's venv: sheet 1's TABLE at 2.78x clipped to the NAS6303-NAS6305 rows, sheet 2 (CODE, EXAMPLE OF PART NUMBER, notes (a)-(l)) and sheet 3 (grip dash 10) at 1.5x."
+  },
+  "document_meta": {
+    "title": "BOLT, HEX HEAD, CLOSE TOLERANCE, A-286, SELF-LOCKING & NONLOCKING",
+    "designation": "NAS6303 thru NAS6320",
+    "issuer": "National Aerospace Standard / Aerospace Industries Association of America",
+    "revision": "4",
+    "approval_date": "December 1968; revision 4, 7 November 1980",
+    "fed_supply_class": "5305",
+    "sheets_named_by_the_document": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "sheets_present_in_the_file": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "completeness_warning": "Sheet 1's LIST OF CURRENT SHEETS names five sheets and the file holds four. Nothing extracted here is on sheet 5."
+  },
+  "entries": [
+    {
+      "subject": "NAS6303 thru NAS6320",
+      "subject_kind": "family",
+      "values": {
+        "part_number_code": {
+          "text": "Dash number indicates grip in .0625 increments. See Sheet 3 for tabulation of grip and length dimensions. Add \"A\" after basic number for aluminum coated bolt. ... Add \"D\" after dash number for drilled shank. Add \"H\" after dash number for drilled head. Add \"L\" after basic part number for self-locking bolts, optional configuration. Add \"U\" after basic part number for unplated bolts. ...",
+          "at": {
+            "sheet": 2,
+            "pdf_page": 2,
+            "note": "CODE"
+          },
+          "confidence": "traced",
+          "note": "NAS6304U10D: unplated, drilled shank, grip dash 10. EXAMPLE OF PART NUMBER: 'NAS6304-10 = Bolt, .2500 thread, .625 grip, nonlocking, plated, undrilled.'"
+        },
+        "grip_definition": {
+          "text": "Grip length of bolts shall be measured from the underside of head to the end of the full cylindrical portion of the shank.",
+          "at": {
+            "sheet": 2,
+            "pdf_page": 2,
+            "note": "note (a)"
+          },
+          "confidence": "traced"
+        },
+        "shank_straightness_rule": {
+          "text": "Shank straightness: Within \"BB\" values TIR per inch of length.",
+          "at": {
+            "sheet": 2,
+            "pdf_page": 2,
+            "note": "note (e)"
+          },
+          "confidence": "traced"
+        }
+      }
+    },
+    {
+      "subject": "NAS6304U10D",
+      "subject_kind": "part_number",
+      "note": "The two clocking fasteners through the pitch arm and the blade root (Jeff, 2026-12-02: 'Yes NAS6304U10D are the clocking fasteners'). Sheet 1 row NAS6304, sheet 3 grip dash 10.",
+      "values": {
+        "thread": {
+          "text": ".2500-28",
+          "at": {
+            "sheet": 1,
+            "pdf_page": 1,
+            "row": "NAS6304",
+            "column": "Nom Thread Size"
+          },
+          "confidence": "traced"
+        },
+        "shank_dia": {
+          "max": 0.2495,
+          "min": 0.249,
+          "units": "in",
+          "at": {
+            "sheet": 1,
+            "pdf_page": 1,
+            "row": "NAS6304",
+            "column": "D Dia / Un-plated",
+            "callout": ".2495 / .2490"
+          },
+          "confidence": "traced",
+          "note": "The unplated column, which the part number's U selects."
+        },
+        "grip": {
+          "nominal": 0.625,
+          "plus_minus": 0.01,
+          "units": "in",
+          "at": {
+            "sheet": 3,
+            "pdf_page": 3,
+            "row": "grip dash 10",
+            "column": "Grip ±.010",
+            "callout": ".625"
+          },
+          "confidence": "traced"
+        },
+        "length": {
+          "nominal": 0.995,
+          "plus_minus": 0.015,
+          "units": "in",
+          "at": {
+            "sheet": 3,
+            "pdf_page": 3,
+            "row": "grip dash 10",
+            "column": "LENGTH ±.015, NAS6304 .2500-28",
+            "callout": ".995"
+          },
+          "confidence": "traced",
+          "note": "Sheet 1's T (Ref) for NAS6304 is .370: .625 + .370 = .995."
+        }
+      }
+    }
+  ]
+}

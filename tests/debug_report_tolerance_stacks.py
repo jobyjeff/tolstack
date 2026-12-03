@@ -121,7 +121,7 @@ SEEDED_STACK_FILES = [
     "stack_vpa_output_to_pitch_plate.json",
 ]
 
-CONFIDENCES = ("traced", "inferred", "untraced")
+CONFIDENCES = ("traced", "inferred", "ruled", "untraced")
 
 
 def _counts(paths) -> dict:

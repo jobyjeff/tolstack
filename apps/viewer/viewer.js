@@ -80,6 +80,7 @@
   VA.CONFIDENCE_LABEL = VOCAB.table("CONFIDENCES", {
     traced: "traced",
     inferred: "inferred",
+    ruled: "ruled",
     untraced: "UNTRACED",
     no_source_ref: "NO CITATION",
   });

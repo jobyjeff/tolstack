@@ -79,7 +79,7 @@ MATERIALS_NAME = "materials.json"
 #: independently. The coverage check below is what keeps them one vocabulary: add a
 #: word to ``CONFIDENCES`` and this script refuses to import until the new word is
 #: ranked, which is the decision only a human can make.
-CONFIDENCE_ORDER = ["traced", "inferred", "untraced"]
+CONFIDENCE_ORDER = ["traced", "inferred", "ruled", "untraced"]
 
 _unranked = [c for c in CONFIDENCES if c not in CONFIDENCE_ORDER]
 _unknown = [c for c in CONFIDENCE_ORDER if c not in CONFIDENCES]
