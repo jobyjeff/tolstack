@@ -1396,10 +1396,38 @@ def main(argv: Optional[List[str]] = None) -> int:
                 })
     summary_topology = resolution_summary(resolved_topology, unresolved_topology)
 
+    # A node's own size: each `size.source_ref` is a citation too. Its own
+    # space, so the edge summary above is untouched.
+    by_topology_node: Dict[str, Dict[str, Any]] = {}
+    unresolved_topology_node: List[Dict[str, str]] = []
+    for path in sorted(topologies_dir.glob("topology_*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        topology_id = raw["id"]
+        by_topology_node[topology_id] = {}
+        for node in raw.get("nodes", []):
+            size = node.get("size")
+            if not size:
+                continue
+            entry = crop_topology_node(
+                topology_id, node["id"], size, specs_dir, dc_root,
+                rel_roots, crops_dir, open_docs, args, registry,
+            )
+            by_topology_node[topology_id][node["id"]] = entry
+            if entry["status"] != "resolved":
+                unresolved_topology_node.append({
+                    "topology": topology_id,
+                    "node": node["id"],
+                    "kind": ((size.get("source_ref") or {}).get("kind")),
+                    "document": ((size.get("source_ref") or {}).get("document")),
+                    "reason": entry["reason"],
+                })
+
     index = build_index(provenance, dc_root, dc_available, summary, by_stack,
                         unresolved, by_topology=by_topology,
                         unresolved_topology=unresolved_topology,
-                        summary_topology=summary_topology)
+                        summary_topology=summary_topology,
+                        by_topology_node=by_topology_node,
+                        unresolved_topology_node=unresolved_topology_node)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "crops.json").write_text(
         json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -1420,6 +1448,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"  {len(unresolved_topology)} topology inline citation(s) unresolvable:")
     for row in unresolved_topology:
         print(f"    {row['topology']}:{row['edge']:28s} {row['reason']}")
+    sized = sum(len(v) for v in by_topology_node.values())
+    print(f"  {sized - len(unresolved_topology_node)} of {sized} topology node "
+          f"size citation(s) resolved into {crops_dir}")
+    for row in unresolved_topology_node:
+        print(f"    {row['topology']}:{row['node']:28s} {row['reason']}")
     return 0
 
 
@@ -1433,6 +1466,8 @@ def build_index(
     by_topology: Optional[Dict[str, Dict[str, Any]]] = None,
     unresolved_topology: Optional[Sequence[Dict[str, str]]] = None,
     summary_topology: Optional[Dict[str, Any]] = None,
+    by_topology_node: Optional[Dict[str, Dict[str, Any]]] = None,
+    unresolved_topology_node: Optional[Sequence[Dict[str, str]]] = None,
 ) -> Dict[str, Any]:
     """``crops.json``'s top level.
 
@@ -1476,6 +1511,10 @@ def build_index(
                                                       "unverified": 0}},
         "by_topology": by_topology or {},
         "unresolved_topology": list(unresolved_topology or []),
+        # A node's own size (`size.source_ref`), addressed {topology, node} --
+        # a third space, since a node id may equal an edge id.
+        "by_topology_node": by_topology_node or {},
+        "unresolved_topology_node": list(unresolved_topology_node or []),
     }
 
 
@@ -1687,6 +1726,16 @@ def crop_topology_edge(topology_id, edge_id, dimension, specs_dir, dc_root,
     return _crop_from_citation(
         {}, dimension.get("source_ref"), dimension.get("hardware_ref"),
         f"{topology_id}__{edge_id}", "edge carries no source_ref",
+        specs_dir, dc_root, rel_roots, crops_dir, open_docs, args, registry,
+    )
+
+
+def crop_topology_node(topology_id, node_id, size, specs_dir, dc_root,
+                       rel_roots, crops_dir, open_docs, args, registry) -> Dict[str, Any]:
+    """One topology node's ``size`` -> a locator entry (see :func:`crop_topology_edge`)."""
+    return _crop_from_citation(
+        {}, size.get("source_ref"), size.get("hardware_ref"),
+        f"{topology_id}__node__{node_id}", "size carries no source_ref",
         specs_dir, dc_root, rel_roots, crops_dir, open_docs, args, registry,
     )
 
