@@ -463,6 +463,141 @@ def test_an_axis_orientation_is_its_sampled_boundary():
 
 
 # --------------------------------------------------------------------------- #
+# Two zones on one axis at once: a tube and an orientation                    #
+# --------------------------------------------------------------------------- #
+
+def end_coefficients(frame, length, g):
+    """``g . x`` as a linear function of the two ends' across-axis displacements:
+    ``c_p . p + c_q . q``, read by solving for the freedoms that put the ends at
+    each unit displacement in turn (the test's own arithmetic, not the module's)."""
+    freedoms, cols = end_columns(frame, length)
+    a = [[c[0] for c in cols[+1]], [c[1] for c in cols[+1]],
+         [c[0] for c in cols[-1]], [c[1] for c in cols[-1]]]
+    gv = [g.get(f, 0.0) for f in freedoms]
+    c = [dot(gv, solve(a, [1.0 if i == k else 0.0 for i in range(4)])) for k in range(4)]
+    return (c[0], c[1]), (c[2], c[3])
+
+
+def lens_max(b, p, r, s):
+    """The largest ``b . q`` over ``||q|| <= r`` and ``||q - p|| <= s``, exactly:
+    the best of each disk's own maximiser where the other disk holds it, and the
+    two points where the circles cross."""
+    nb = math.hypot(*b)
+    if nb == 0.0:
+        return 0.0
+    u = (b[0] / nb, b[1] / nb)
+    cands = []
+    q1 = (r * u[0], r * u[1])
+    if math.hypot(q1[0] - p[0], q1[1] - p[1]) <= s + 1e-12:
+        cands.append(q1)
+    q2 = (p[0] + s * u[0], p[1] + s * u[1])
+    if math.hypot(*q2) <= r + 1e-12:
+        cands.append(q2)
+    dist = math.hypot(*p)
+    if dist > 0.0 and abs(r - s) <= dist <= r + s:
+        along = (r * r - s * s + dist * dist) / (2.0 * dist)
+        off = math.sqrt(max(r * r - along * along, 0.0))
+        e = (p[0] / dist, p[1] / dist)
+        for sign in (1.0, -1.0):
+            cands.append((along * e[0] - sign * off * e[1], along * e[1] + sign * off * e[0]))
+    return max(b[0] * q[0] + b[1] * q[1] for q in cands)
+
+
+def brute_tube_and_orientation(z, frame, g, rings=24, spokes=720):
+    """One end swept over its disk; the other end's best, exactly, for each."""
+    c_p, c_q = end_coefficients(frame, z.length, g)
+    r, s = z.diameter / 2, z.orientation
+    best = -math.inf
+    for i in range(rings + 1):
+        rho = r * i / rings
+        for c, sn in (circle(spokes) if i else [(1.0, 0.0)]):
+            p = (rho * c, rho * sn)
+            best = max(best, c_p[0] * p[0] + c_p[1] * p[1] + lens_max(c_q, p, r, s))
+    return best
+
+
+TUBE_AND_ORIENTATION_CASES = [(0.2, 0.1, 3.26), (0.2, 0.03, 8.0), (0.2, 0.17, 20.0),
+                              (0.2, 0.4, 8.0)]
+
+
+@pytest.mark.parametrize("diameter, orientation, length", TUBE_AND_ORIENTATION_CASES,
+                         ids=["k=1, the lug", "k=0.3", "k=1.7", "k=4, the tube's own"])
+def test_a_tube_and_an_orientation_is_one_end_swept_and_the_other_exact(diameter, orientation,
+                                                                       length):
+    """Both segments of a composite position at once, against their geometric
+    definitions: both ends of the axis inside the tube, and the ends no more than
+    the orientation's diameter apart across it. Random functionals, plus the ones
+    a random draw misses -- a pure shift, a pure tilt, a tilt whose ends' pull is
+    parallel to the shift's (the lug's own shape) and ``g_d = -g_phi``."""
+    rng = random.Random(f"tube-orient-{diameter}-{orientation}-{length}")
+    frame = random_frame(rng)
+    z = fd.AxisTubeAndOrientation(diameter, orientation, length)
+    gs = functionals(rng, ("shift_1", "shift_2"), ("tilt_1", "tilt_2"), length)
+    gs += [{"shift_1": 1.0}, {"tilt_2": 3.0},
+           {"shift_1": 0.15, "shift_2": 0.99, "tilt_1": -0.99 * length, "tilt_2": 0.15 * length},
+           {"shift_1": 1.0, "tilt_2": -length / 2}]
+    tilt = AxisOrientation(orientation, length)
+    tube = AxisTube(diameter, length)
+    brute = {id(g): brute_tube_and_orientation(z, frame, g) for g in gs}
+    worst = pin(z, gs, lambda g: brute[id(g)],
+                lambda x: tube_member(tube, frame, x) and axis_orientation_member(tilt, frame, x),
+                SAMPLED)
+    # Never more than either zone alone allows, and where the orientation is no
+    # tighter than the tube's own tilt (k >= 2), exactly the tube.
+    for g in gs:
+        assert z.worst_case(g) <= min(tube.worst_case(g), math.inf) * (1 + 1e-12)
+        if orientation >= diameter:
+            assert z.worst_case(g) == pytest.approx(tube.worst_case(g), rel=1e-12)
+    assert any(abs(x["tilt_1"]) + abs(x["tilt_2"]) > 1e-9 for x in worst)
+
+
+def test_no_point_of_a_tube_and_an_orientation_beats_its_closed_form():
+    """Soundness from the other side: random pairs of ends, each inside the tube
+    and no more than the orientation apart, never exceed the worst case."""
+    rng = random.Random("tube-orient-rays")
+    frame = random_frame(rng)
+    z = fd.AxisTubeAndOrientation(0.2, 0.1, 3.26)
+    gs = functionals(rng, ("shift_1", "shift_2"), ("tilt_1", "tilt_2"), 3.26)
+    pairs = []
+    while len(pairs) < 4000:
+        p = (rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1))
+        q = (rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1))
+        if math.hypot(*p) <= 0.1 and math.hypot(*q) <= 0.1 and \
+                math.hypot(p[0] - q[0], p[1] - q[1]) <= 0.1:
+            pairs.append((p, q))
+    for g in gs:
+        c_p, c_q = end_coefficients(frame, z.length, g)
+        sampled = max(dot(c_p, p) + dot(c_q, q) for p, q in pairs)
+        assert sampled <= z.worst_case(g) * (1 + 1e-9) + 1e-15
+
+
+def test_the_lugs_two_zones_at_once_are_the_strategy_sessions_hand_value():
+    """The plate's link lug, ⌖ Ø0.2 A B C over Ø0.1 A on a 3.26001 bore, with the
+    gradients the 2026-12-02 review printed (part 3b; rounded there to six
+    places, so +72 is pinned to the fifth). The strategy session's own
+    recomputation: 0.425025 at -7 and 0.416455 at +72, against the tube alone's
+    0.692681 / 0.678714 and the orientation alone's 0.346341 / 0.339357."""
+    length = 3.26001
+    lug = {"minus7": ({"shift_1": 0.238744, "shift_2": 1.555469,
+                       "tilt_1": -11.160052, "tilt_2": 1.712920}, 0.425025, 1e-6),
+           "plus72": ({"shift_1": 0.399454, "shift_2": 1.489313,
+                       "tilt_1": -10.685397, "tilt_2": 2.865967}, 0.416455, 1e-5)}
+    both = fd.intersect(AxisTube(0.2, length), AxisOrientation(0.1, length))
+    assert both == fd.intersect(AxisOrientation(0.1, length), AxisTube(0.2, length))
+    for stop, (g, expected, tol) in lug.items():
+        assert both.worst_case(g) == pytest.approx(expected, abs=tol), stop
+        assert both.worst_case(g) < AxisTube(0.2, length).worst_case(g)
+        assert both.worst_case(g) > AxisOrientation(0.1, length).worst_case(g)
+
+
+def test_an_intersection_with_no_pinned_closed_form_is_refused():
+    with pytest.raises(ValueError, match="no closed form intersects"):
+        fd.intersect(Slab(0.1, Footprint.round(5.0)), Orientation(0.05, Footprint.round(5.0)))
+    with pytest.raises(ValueError, match="over lengths"):
+        fd.intersect(AxisTube(0.2, 3.0), AxisOrientation(0.1, 4.0))
+
+
+# --------------------------------------------------------------------------- #
 # Ball, disk, band, turn, none                                                #
 # --------------------------------------------------------------------------- #
 

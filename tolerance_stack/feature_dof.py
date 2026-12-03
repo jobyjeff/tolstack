@@ -84,9 +84,15 @@ freedoms (a mapping label -> coefficient, unnamed labels reading ``0``):
 The closed forms, each derived in its class's docstring and each pinned against
 a brute-force maximum in ``tests/test_feature_dof.py``, are the kinds in
 :data:`ZONE_KINDS`: ``slab``, ``orientation``, ``axis_tube``,
-``axis_orientation``, ``ball``, ``disk``, ``band``, ``turn`` and ``none``. A
-shape this module has no pinned closed form for raises, naming itself; it is
-never approximated.
+``axis_orientation``, ``axis_tube_and_orientation``, ``ball``, ``disk``,
+``band``, ``turn`` and ``none``. A shape this module has no pinned closed form
+for raises, naming itself; it is never approximated.
+
+Two zones on one feature bound one deviation: :func:`intersect` returns the one
+zone that is both, for the pairs in :data:`INTERSECTIONS` (2026-12-02, handoff
+``a_part_held_by_several_resolves_and_two_zones_intersect``: a composite
+position's tube and its lower segment's orientation), and refuses any other
+pair.
 
 The norms and maxima here are **coefficients, not combinations of element
 values**: a zone maps one tolerance to one number for one functional, and
@@ -103,7 +109,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import ClassVar, Dict, Mapping, Sequence, Tuple
+from typing import ClassVar, Dict, List, Mapping, Sequence, Tuple
 
 Vector = Tuple[float, float, float]
 Matrix = Tuple[Tuple[float, ...], ...]
@@ -139,7 +145,7 @@ FOOTPRINT_SHAPES = ("rectangle", "round")
 
 #: The zones that have a pinned closed form.
 ZONE_KINDS = ("slab", "orientation", "axis_tube", "axis_orientation",
-              "ball", "disk", "band", "turn", "none")
+              "axis_tube_and_orientation", "ball", "disk", "band", "turn", "none")
 
 #: How far a frame's triad may be from orthonormal and right-handed.
 FRAME_TOLERANCE = 1e-9
@@ -603,6 +609,168 @@ class AxisOrientation(Zone):
         return _along(g, self.diameter / self.length)
 
 
+def _plane_unit(v: Tuple[float, float]) -> Tuple[float, float]:
+    n = math.hypot(v[0], v[1])
+    return (0.0, 0.0) if n == 0.0 else (v[0] / n, v[1] / n)
+
+
+def _weighted_fermat(points: Sequence[Tuple[float, float]], weights: Sequence[float]
+                     ) -> Tuple[Tuple[float, float], Tuple[Tuple[float, float], ...]]:
+    """The point ``w`` minimising ``sum k_i ||w - P_i||`` over three plane points
+    (weights ``1, 1, k``), and a subgradient ``v_i`` per point with
+    ``sum k_i v_i = 0`` -- ``unit(w - P_i)``, or a share of the balance where
+    ``w`` is ``P_i``.
+
+    Exact, in the classical way: a vertex is the answer when the other points'
+    pull on it is no more than its own weight; otherwise the answer is inside,
+    where the three pulls balance at fixed angles. For weights ``1, 1, k`` on
+    ``P1, P2`` and ``P3`` that point is Launhardt's: build the isosceles
+    triangle ``P1 P2 Q`` with legs ``|P1 P2| / k`` on the side of ``P1 P2`` away
+    from ``P3``; the answer is where the line ``P3 Q`` meets the circle through
+    ``P1``, ``P2`` and ``Q`` a second time.
+    """
+    scale = max(max(abs(c) for p in points for c in p), 1e-300)
+    eps = 1e-12 * scale
+    groups: List[List[int]] = []
+    for i, p in enumerate(points):
+        for group in groups:
+            q = points[group[0]]
+            if math.hypot(p[0] - q[0], p[1] - q[1]) <= eps:
+                group.append(i)
+                break
+        else:
+            groups.append([i])
+
+    def pull(at: Tuple[float, float], skip: Sequence[int]) -> Tuple[float, float]:
+        x = y = 0.0
+        for j, p in enumerate(points):
+            if j in skip:
+                continue
+            u = _plane_unit((at[0] - p[0], at[1] - p[1]))
+            x, y = x + weights[j] * u[0], y + weights[j] * u[1]
+        return x, y
+
+    best = None
+    for group in groups:
+        at = points[group[0]]
+        r = pull(at, group)
+        own = math.fsum(weights[i] for i in group)
+        if math.hypot(*r) <= own * (1.0 + 1e-12):
+            best = at
+            break
+    if best is None:
+        (a, b, o), k = points, weights[2]
+        half = (0.5 * (a[0] - b[0]), 0.5 * (a[1] - b[1]))
+        mid = (0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]))
+        base = math.hypot(*half)
+        h = base * math.sqrt(4.0 / (k * k) - 1.0)
+        n = _plane_unit((-half[1], half[0]))
+        if (o[0] - mid[0]) * n[0] + (o[1] - mid[1]) * n[1] > 0.0:
+            n = (-n[0], -n[1])
+        q = (mid[0] + h * n[0], mid[1] + h * n[1])
+        c = (h * h - base * base) / (2.0 * h)
+        centre = (mid[0] + c * n[0], mid[1] + c * n[1])
+        rho = h - c
+        oq = (q[0] - o[0], q[1] - o[1])
+        oc = (centre[0] - o[0], centre[1] - o[1])
+        t = (oc[0] ** 2 + oc[1] ** 2 - rho * rho) / (oq[0] ** 2 + oq[1] ** 2)
+        best = (o[0] + t * oq[0], o[1] + t * oq[1])
+    at_best = [i for i, p in enumerate(points)
+               if math.hypot(p[0] - best[0], p[1] - best[1]) <= eps]
+    v: List[Tuple[float, float]] = [_plane_unit((best[0] - p[0], best[1] - p[1]))
+                                    for p in points]
+    if at_best:
+        r = pull(best, at_best)
+        own = math.fsum(weights[i] for i in at_best)
+        for i in at_best:
+            v[i] = (-r[0] / own, -r[1] / own)
+    return best, tuple(v)
+
+
+@dataclass(frozen=True)
+class AxisTubeAndOrientation(Zone):
+    """Both zones of a composite position on one axis at once: a tube of diameter
+    ``t`` and a tilt held within diameter ``t_o`` over the same length ``L``.
+
+    The plate's link lug carries ``⌖ Ø0.2 A B C over Ø0.1 A``: the upper segment
+    is a tube, the lower (which places nothing) an :class:`AxisOrientation`. The
+    two bound one deviation, so its worst case is over their **intersection** --
+    never their sum, and never the smaller of the two (an orientation counts no
+    shift, so it is no bound on the pair).
+
+    Derivation. With the tube's ends ``p = d + phi`` and ``q = d - phi`` the set
+    is ``||p|| <= r``, ``||q|| <= r`` (``r = t / 2``) and ``||p - q|| <= t_o``
+    (``||phi|| <= t_o / 2``). Its support is the infimal convolution of the two
+    zones' support functions (the support of an intersection of closed convex
+    sets): the orientation's is ``(t_o / 2) ||w||`` on the ``phi`` part alone,
+    so with ``A = g_d + g_phi`` and ``B = g_d - g_phi``
+
+        worst = (r / 2) min over w of ( ||w - A|| + ||w + B|| + k ||w|| ),  k = t_o / r,
+
+    a weighted Fermat point of ``A``, ``-B`` and the origin
+    (:func:`_weighted_fermat`, exact). The deviation that attains it is read off
+    the balance at the optimum: ``p = -r v_A``, ``q = r v_B``, and
+    ``p - q = r k v_O`` has length at most ``t_o``. ``k >= 2`` is an orientation
+    no tighter than the tube's own tilt (``2r / L``), and the answer is the
+    tube's.
+    """
+
+    kind: ClassVar[str] = "axis_tube_and_orientation"
+    diameter: float
+    orientation: float
+    length: float
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "diameter", _positive(self.diameter, "a tube's diameter"))
+        object.__setattr__(self, "orientation",
+                           _positive(self.orientation, "an orientation's diameter"))
+        object.__setattr__(self, "length", _positive(self.length, "a tube's length"))
+
+    @property
+    def freedoms(self) -> Tuple[str, ...]:
+        return FREEDOMS_BY_CLASS["cylinder"]
+
+    def _deviation(self, g: Tuple[float, ...]) -> Tuple[float, ...]:
+        g_s1, g_s2, g_t1, g_t2 = g
+        g_phi = _axis_phi_g(g_t1, g_t2, self.length)
+        a = (g_s1 + g_phi[0], g_s2 + g_phi[1])
+        b = (g_s1 - g_phi[0], g_s2 - g_phi[1])
+        radius = self.diameter / 2.0
+        _, (v_a, v_b, _) = _weighted_fermat(((a[0], a[1]), (-b[0], -b[1]), (0.0, 0.0)),
+                                            (1.0, 1.0, self.orientation / radius))
+        p = (-radius * v_a[0], -radius * v_a[1])
+        q = (radius * v_b[0], radius * v_b[1])
+        d = ((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0)
+        phi = ((p[0] - q[0]) / 2.0, (p[1] - q[1]) / 2.0)
+        return d + _axis_tilts(phi, self.length)
+
+
+#: The pairs of zones on one feature whose intersection has a pinned closed
+#: form, and the zone it is. Any other pair stays two rows, each flagged with
+#: the other (:func:`intersect` refuses it).
+INTERSECTIONS: Dict[Tuple[str, str], str] = {
+    ("axis_tube", "axis_orientation"): "axis_tube_and_orientation",
+}
+
+
+def intersect(a: Zone, b: Zone) -> Zone:
+    """The one zone two zones on the same feature and frame are, at once.
+
+    Refused, naming the pair, where :data:`INTERSECTIONS` has no row, or where
+    the two are written over different lengths (their tilts would then be
+    bounded about different spans, which no closed form here pairs)."""
+    pair = (a.kind, b.kind)
+    if pair not in INTERSECTIONS:
+        a, b = b, a
+        pair = (a.kind, b.kind)
+    if pair not in INTERSECTIONS:
+        raise ValueError(f"no closed form intersects a {a.kind} zone with a {b.kind} zone; "
+                         f"pinned pairs are {tuple(INTERSECTIONS)}")
+    if abs(a.length - b.length) > FRAME_TOLERANCE * max(a.length, b.length):
+        raise ValueError(f"the two zones are over lengths {a.length} and {b.length}")
+    return AxisTubeAndOrientation(a.diameter, b.diameter, a.length)
+
+
 def _check_freedoms(kind: str, freedoms: Sequence[str], count: int,
                     allowed: Sequence[str] = FREEDOM_LABELS) -> Tuple[str, ...]:
     freedoms = tuple(freedoms)
@@ -722,6 +890,7 @@ ZONE_CLASSES: Dict[str, type] = {
     "orientation": Orientation,
     "axis_tube": AxisTube,
     "axis_orientation": AxisOrientation,
+    "axis_tube_and_orientation": AxisTubeAndOrientation,
     "ball": Ball,
     "disk": Disk,
     "band": Band,
