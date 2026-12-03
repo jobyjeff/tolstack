@@ -1,7 +1,7 @@
 ---
 type: chore
 priority: med
-status: open
+status: resolved
 area: topologies/kinematic
 reporter: agent
 needs: jeff
@@ -9,7 +9,7 @@ ask: When you next bind: take the suggested 2 faces (r 3.975) on 215735-001's pi
 found_by: docs/sessions/HANDOFF_20261022_the_pitch_plate_link_hole_states_its_axis.md
 todo: 20261027T170625_swz3mn
 audience: strategy
-resolution: triage 2026-12-01: escalation refused the ask as a decision, not a task; audience: strategy so a strategy session puts it to Jeff
+resolution: resolved 2026-12-02 (strategy): Jeff accepted the two r 3.975 faces (1385, 1386) on 2026-12-02, binding log event 0159
 ---
 
 # Bind the pitch plate's link hole in the annotator so its bore axis can be fitted

@@ -1,13 +1,14 @@
 ---
 type: bug
 priority: med
-status: open
+status: resolved
 area: feature-identity/v2 bindings
 reporter: agent
 needs: jeff
 ask: After the sealed bushing handoff lands, rebind the mount-end inner race's bore (0112 is on the outer race)
 found_by: docs/sessions/HANDOFF_20261122_the_tree_sits_beside_the_3d_canvas_and_holds_still.md
 todo: 20261125T125730_nqmtnw
+resolution: resolved 2026-12-02 (strategy): Jeff rebound the mount-end inner race's bore to faces 30, 31 (r 2.41) on 2026-12-02, binding log events 0176 and 0177, superseding 0112
 ---
 
 # The mount-end outer race's outside cylinder holds the inner race bore's four faces
