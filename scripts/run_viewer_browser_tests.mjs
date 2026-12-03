@@ -7807,14 +7807,17 @@ async function testThreeDPane(browser, fileBase, label, topologies) {
     const holdRead = await until((w) => !!w.__sweep && w.__embedTree && w.__embedTree.edit &&
       w.__embedTree.edit.read, null, 120000);
     // Change the set: a click on a face of the part, as in the scene.
+    // Not thrown on: an arm that opened no edit must fail the checks below by
+    // name, not take the suite down here.
     await inPane((w) => {
+      if (!w.__embedTree.edit) return false;
       const sha = w.__embedTree.edit.sha256;
       for (let id = 0; id < 4000; id += 1) {
         if (w.__scene.faceRecord(sha, id)) { w.__scene.onPick({ sha256: sha, faceId: id }, null, null, {}); break; }
       }
       return true;
     });
-    const holdChanged = await until((w) => w.__embedTree.edit && w.__embedTree.edit.changed, null, 30000);
+    const holdChanged = holdRead ? await until((w) => w.__embedTree.edit && w.__embedTree.edit.changed, null, 30000) : false;
     const holdSet = () => inPane((w) => JSON.stringify((w.__embedTree.edit ? w.__embedTree.edit.lines : [])
       .map((l) => l.key)));
     const setWas = await holdSet();
