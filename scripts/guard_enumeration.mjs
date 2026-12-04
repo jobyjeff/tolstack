@@ -418,7 +418,7 @@ export const DECLARED_GUARDS = {
   // 2026-12-04 (the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount, review
   // round 4): one renamed -- the end-stop resolver pin's title counts the hub's new
   // features, dimensions and joints; its spec is renamed with it.
-  fast: { declared: 627, enrollable: 627, names: "e05241947dda" },
+  fast: { declared: 628, enrollable: 628, names: "d0e13832135e" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.

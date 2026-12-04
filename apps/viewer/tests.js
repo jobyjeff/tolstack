@@ -17795,7 +17795,7 @@
         // the page's composed header, verdicts and row detail read the live
         // `composed` block -- structural identities, no pinned counts.
         await test("[real] v2's composed study reaches the page: its header and verdicts " +
-          "are the block's, every composed row is a grid row, and every reason has words",
+          "are the block's, every grid row has its composed row, and every reason has words",
           function () {
             var v2 = VA.findKinematicStudy(realKinematic,
               "vpa_end_stop_v2_blade_pitch_at_the_stops");
@@ -17818,8 +17818,16 @@
             var topo = VA.findTopology(realKinTopologies, v2.topology);
             c.stops.forEach(function (s) {
               var stack = VA.kinematicStack(v2, topo, s.id, 3, {});
+              var composed = {};
+              s.rows.forEach(function (r) { composed[r.edge] = r; });
+              // every grid row has its composed row; a composed row off the
+              // grid is one the stop's stacks do not hold, and is a zero there
+              Object.keys(stack.terms).forEach(function (edge) {
+                ok(composed[edge], edge + " at " + s.id + " has a composed row");
+              });
               s.rows.forEach(function (r) {
-                ok(stack.terms[r.edge], r.edge + " at " + s.id + " is a grid row");
+                ok(stack.terms[r.edge] || r.kind === "zero",
+                   r.edge + " at " + s.id + " is a grid row, or a zero there");
                 ok(VA.KINEMATIC_COMPOSED_ROW_KINDS[r.kind], r.kind + " has a branch");
                 if (r.kind === "gap") {
                   ok(VA.KINEMATIC_COMPOSED_GAP_REASONS[r.reason], r.reason + " has words");

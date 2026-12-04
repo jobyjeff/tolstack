@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "[real] v2's composed study reaches the page: its header and verdicts are the block's, every grid row has its composed row, and every reason has words",
+  "mutations": [
+    {
+      "contract": "The composed verdicts read each stop's own holes from the live block.",
+      "note": "Declared with the guard by review round 1 of the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Reads the gap count under a name the builder does not write, so a stop with holes reads complete.",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "      missing[s.id] = { rows: s.gap_count || 0, chains: (s.declared_gaps || []).length };",
+      "replace": "      missing[s.id] = { rows: s.gaps || 0, chains: (s.declared || []).length };",
+      "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
+    }
+  ]
+}
