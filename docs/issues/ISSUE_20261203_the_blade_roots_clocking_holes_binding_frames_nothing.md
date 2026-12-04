@@ -14,7 +14,10 @@ twelve faces on the design blade mesh (`bb3745d2...`): solids 15 (4558 to
 4561), 17 (6403 to 6406) and 19 (6572 to 6575). Every face is r 3.175 on one
 axis to 0.001. `feature_geometry.fit_face_set` reads the twelve as "not one
 cylindrical surface and not one pattern of like holes", so the binding has no
-fit and no frame. The same twelve on blade 1's own mesh (`a8845282...`,
+fit of its own. The frames builder gives the feature a frame anyway, across
+the clocking fit from the pitch arm's holes (`source: mate`, built 2026-12-03
+on a scratch root), so the root's own holes enter nothing. The same twelve on
+blade 1's own mesh (`a8845282...`,
 solids 25, 29, 31) read the same way.
 
 Measured 2026-12-03 on blade 1's mesh:

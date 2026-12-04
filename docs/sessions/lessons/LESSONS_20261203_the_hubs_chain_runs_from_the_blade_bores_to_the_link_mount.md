@@ -1,0 +1,146 @@
+# Lessons — the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount (2026-12-03)
+
+Scope row S10 of `docs/SCOPE_end_stop_feature_solver.md`, and Jeff's forge note
+`20261202T173820_lb9fv7` on the blade root.
+
+## For Jeff first: 212966-006 ties the mount's seat and pilot to none of its datums
+
+The hub's drawing is in hand (212966-006-A, released 30/Mar/2026; another dash
+than the modelled hub's, as the model already said). Its blade bores are tied
+to its datums. The two features the tangential link mount stands on are not.
+Verbatim:
+
+- **Datums.** A: `▱ 0.015` on the main bearing seat face (sheet 3, DETAIL E,
+  zone E12). B: `Ø 202.140 ±0.015`, `⌭ 0.02`, `⊥ Ø0.015 A` (zone C9). C: `5X
+  ⌓ 0.3 A B` on the blade-bore end faces, `188.50` basic from the axis
+  (sheet 2, zone D9).
+- **Blade bores**, sheet 4, DETAIL F (5 PLACES): `Ø 92.030 0.000/-0.022` (CC)
+  `⌖ Ø0.10Ⓛ A B C`, datum D, `5X INDIVIDUALLY` (zone C5); `Ø 106.310
+  0.000/-0.025` (CC) `⌖ Ø0.10Ⓛ A B C`, datum E, `5X INDIVIDUALLY` (zone B12).
+- **The boss the mount pilots on**, sheet 3, DETAIL D (zone H9): `Ø 215.900
+  0.000/-0.050`, `⊥ Ø0.05 F`. Nothing else.
+- **The face F the mount seats on**, sheet 3, DETAIL AA: `⏥ 0.05`, datum F, and
+  `12.05 ±0.05` from F to the top of the boss. Nothing else.
+- **The mount's fastener holes**, sheet 6, DETAIL M (10 PLACES): `Ø 5.50 ±0.10`
+  `⌖ Ø0.10Ⓜ A B C`. These are tied.
+- Note 6, `⌓ | 1.6 ALL OVER`, names no datum. Note 8: "FOR COMPLETE DEFINITION
+  THIS DRAWING SHALL BE USED WITH THE MODEL 212966-006."
+
+So along the hub's axis nothing places F from A: the edge the stops move with
+(`hub_main_bearing_seat_face_to_tan_link_mount_face`) is open. Across the axis
+nothing places the boss from B (`hub_main_bearing_bore_to_locating_boss`,
+open). The mount's clocking is held, through the holes. Filed as
+`ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md`.
+
+## Missing sheets
+
+The hub's drawing was found; nothing here waits on it. Two sheets of the
+bearings are missing, and one parts-list line contradicts the geometry:
+
+- **KP52BFS428** (214373-003 find 1, the blade's outboard ball bearing): no
+  datasheet in `data/inbox/specs/`. Its bore, outside diameter and their
+  bands, and its runout and internal clearance, are gaps.
+- **212475-003** (214373-003 find 2, the inboard bearing's outer race): its
+  drawing is in neither inbox. Its outside diameter and its raceway's runout
+  are gaps.
+- 214373-003's parts list calls KP52BFS428 "2-5/16" BORE, 3-1/16" OD". The
+  fitting's seat (Ø 82.515), the hub's bore (Ø 106.310) and the mesh (rings
+  Ø 82.55 and Ø 106.36) all say 3-1/4" by 4-3/16".
+
+Filed with `needs: jeff` as
+`ISSUE_20261203_the_blade_bearings_sheets_are_in_neither_inbox.md`. Not
+blocking but worth having: a sheet of 214373-002 (the modelled hub assembly;
+only 214373-003's PRELIM exports are in hand) and a released 212966-007.
+
+## The chain
+
+From the blade root's two seats to the mount, each edge with its sheet. "Cited"
+is a band on file; "gap" names what is missing.
+
+| edge | sheet | callout | cited or gap |
+|---|---|---|---|
+| **Outboard support** | | | |
+| `blade_root_outboard_bearing_seat` (size) | 213399-016-A, SECTION A-A, D6 | `Ø 82.515 ±0.010` (CF), `⊥ Ø0.025 A`, datum B | cited (2026-12-02) |
+| `blade_root_outboard_seat_in_bearing_bore` (pin in bore) | KP52BFS428 datasheet | — | gap: the inner ring's bore (`size_gap`); the meshes make it 0.035 loose |
+| `blade_outboard_bearing_od_to_bore` | KP52BFS428 datasheet | — | gap: runout and internal clearance |
+| `blade_outboard_bearing_shrink_fit` (press fit) | 214373-003 A.1 note 2; 212966-006 sh 4, B12 | "SHRINK FIT"; `Ø 106.310 0.000/-0.025` | press fit; hub side cited, ring side gap (`size_gap`); the meshes make it 0.052 tight |
+| `hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore` | 212966-006 sh 4, B12 | `⌖ Ø0.10Ⓛ A B C`, datum E | cited, ±0.05 along the axis from A |
+| `hub_main_bearing_bore_to_blade1_outboard_bearing_bore` | 212966-006 sh 4, B12 | the same | cited, ±0.05 across the axis from B |
+| **Inboard support** | | | |
+| `blade_root_boss_to_inboard_bearing_race` | 211395-007-A, DETAIL B, E6 | `⌓ 0.04 B` | cited, ±0.02 radial (2026-12-02, inferred) |
+| `blade_root_inboard_race_on_outer_raceway` (pin in bore) | Jeff's note | "an angular contact bearing with zero clearance" | ruled, zero |
+| `blade_inboard_bearing_outer_race_od_to_raceway` | 212475-003 | — | gap |
+| `blade_inboard_bearing_outer_race_shrink_fit` (press fit) | 214373-003 A.1 note 2; 212966-006 sh 4, C5 | "SHRINK FIT"; `Ø 92.030 0.000/-0.022` | press fit; hub side cited, race side gap (`size_gap`); the meshes make it 0.045 tight |
+| `hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore` | 212966-006 sh 4, C5 | `⌖ Ø0.10Ⓛ A B C`, datum D | cited, ±0.05 from A |
+| `hub_main_bearing_bore_to_blade1_inboard_bearing_bore` | 212966-006 sh 4, C5 | the same | cited, ±0.05 from B |
+| **Hub to mount** | | | |
+| `hub_main_bearing_seat_face_to_tan_link_mount_face` | 212966-006 | — (F carries `⏥ 0.05` alone) | **gap: no callout** |
+| `hub_main_bearing_bore_to_locating_boss` | 212966-006 | — (the boss carries `⊥ Ø0.05 F` alone) | **gap: no callout** |
+| `hub_spindle_to_tan_link_mount_face` | 212966-006 sh 3, H9 | `⊥ Ø0.05 F` | cited, ±0.025 (2026-12-01, inferred) |
+| `hub_boss_in_tan_link_mount_pilot` (pin in bore) | 212966-006 sh 3, H9; 215198-A sh 1, F5 | `Ø 215.900 0.000/-0.050`; `Ø 215.95 +0.03/0.00` | fit, both ends cited now: 0.050 to 0.130 loose |
+| `hub_main_bearing_bore_to_tan_link_mount_fasteners` | 212966-006 sh 6, B9 | `Ø 5.50 ±0.10 ⌖ Ø0.10Ⓜ A B C` | cited, ±0.05 |
+
+The Ⓛ and Ⓜ bonuses are not read: the stated zone is, as on
+`pitch_arm_bore_to_clocking_holes`.
+
+**The study.** Both stops' gap entry stays a gap, with the narrower reason now
+true: "No callout places the mount's seat face from the hub's datum A". Its
+`study_ref` now names `vpa_end_stop_v2` and the note lists the chain and the
+two missing sheets. No number in the study moves.
+
+## The span between the two bearings, as the meshes have it
+
+Along blade 1's axis (CAD X, from the hub's axis):
+
+- **Outboard:** the KP52BFS428's 46 balls (Ø 6.350) sit at x **176.203**, on a
+  Ø 94.44 pitch circle. Its inner ring bore runs 170.66 to 181.75, the
+  fitting's seat 169.475 to 183.160.
+- **Inboard:** no installed mesh carries its balls. The 212475-003 raceway
+  runs x 101.61 to 109.60 (middle **105.61**); the fitting's Ø 64.984 land runs
+  104.50 to 108.50 (middle 106.50).
+
+So the supports are **70.6 mm** apart, ball row to raceway middle (69.7 to the
+land's middle). The 2026-12-02 shaft handoff's "≈ 50" was measured to the
+Ø 76.05 and Ø 79.55 bores of solid 50, which sits past the race's shoulder at
+x 112.87 to 132.15 (by its place, the 214508-003 seal ring), not to a bearing.
+
+## What was authored
+
+- **Two parts in ground**: `blade_outboard_bearing_kp52bfs428` (whole: Jeff's
+  line through two points ignores a bearing's own tilt) and
+  `blade_inboard_bearing_outer_race_212475_003`. Both are drawn by the hub
+  assembly's mesh, by alias rows naming their solids (47 and 48; 49).
+- **Hub nodes on 212966-006's datums**: A, B, and blade 1's bores D and E.
+  The boss and the mount's pilot bore got their sizes, so the pilot fit reads
+  both diameters.
+- **The two supports** are `pin_in_bore` fits from the blade root's seats,
+  each between ground and the blade. `hub_blade1_root_bearing_bore` stays the
+  joint the sweep names, and its note now says what its two supports are.
+- **216332's ⌖ Ø0.08 A B stays on `blade_root_bearing_to_pitch_arm_boss`**
+  (row 1 of `ISSUE_20261202_small_findings_of_the_december_2_rulings.md`).
+  That joint's blade-side feature is the same outboard land, and Jeff's
+  binding is on it. `blade_root_boss_to_outboard_bearing_seat` stays open, so
+  the callout is counted once.
+
+## Decisions not in the handoff (each reversible)
+
+- **The bearing parts have no `parent`.** The model refuses a feature on a part
+  that has parts of its own, so making them the hub's children would have made
+  the hub an assembly with no features. They sit beside it, and the alias
+  table says they are inside its mesh.
+- **The inboard ball contact is `pin_in_bore` with a ruled zero**, so the
+  two-support rule sees two pilots. The value is Jeff's "zero clearance".
+- **Each ⌖ on a blade bore is two edges**, from A (along the hub's axis) and
+  from B (across it), the way 215198-A's attachment bore already is. C, the
+  clocking datum, has no node; nothing in the chain reads it yet.
+- **The proposer takes a mesh at the part's declared occurrence**
+  (`Context.part_meshes`). Without it, every face on blade 1's own instrumented
+  meshes was refused as `wrong_part`, because the alias table names the design
+  meshes. It reads the occurrence from any model that states the part (v2
+  declares it for parts it keys under v1), the rule the frames builder already
+  uses. Tested in `tests/test_propose_bindings.py`.
+- **The blade root's other three bound features got blade-1 proposals too**
+  (boss, clocking holes, shoulder). The handoff named the pitch link's three
+  and the bearing bore. Every blade-body feature bound on a sibling is refused
+  the same way, so leaving these would have left the arm's seat on another
+  blade.
