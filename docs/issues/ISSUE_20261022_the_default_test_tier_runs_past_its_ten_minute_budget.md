@@ -362,3 +362,7 @@ running, but other agents may have held the box.
 > **Measurement 2026-12-04, the review's post-merge run of the same handoff (round 4).** 643 s, OVER
 > by 0m43s, the same command at the merged tree `45f2fe75`: 3117 passed, 2 failed (the two worktree
 > `[real]` skips), 20 skipped, 4 deselected. The whole browser tier ran beside it.
+>
+> **Measurement 2026-12-04, review round 5 of the same handoff.** 655 s, OVER by 0m55s,
+> `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` at `6e6b9887`: 3117 passed,
+> 2 failed (the two worktree `[real]` skips), 20 skipped. Nothing else of mine was running.

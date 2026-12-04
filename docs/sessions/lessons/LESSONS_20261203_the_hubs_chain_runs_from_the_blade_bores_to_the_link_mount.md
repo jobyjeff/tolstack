@@ -441,3 +441,115 @@ an addendum on the fixture issue.
   mutation (see above). The tactical record of this run is the census and
   name checks passing in `tests/test_mutation_witnesses.py`, not the
   witness itself.
+
+## Re-run 2026-12-04 (review round 5)
+
+> **Correction (review round 5).** Every record above runs the browser tier
+> nowhere. The model change reddened four `[real]` browser suites (review
+> round 4, B4): the model drawn alone, the map, the right-click menus and the
+> tree holds still. None of this branch's records had run them `--only`, as
+> the test table asks of a branch that changes what they read. And the map
+> line in "Page check" ("routed to the blade root in the blade's row") was
+> drawn over two crossings the layout reported as notes.
+
+**The bearings are posed with the hub.** The two bearing parts had no
+`occurrence`, and the sweep's pose rule poses a part by its own row, a
+carried row of its mesh at its occurrence, or a row inside ground's
+occurrence. Each part is now given the occurrence of the hub assembly
+mesh's one instance (`217755-001/prd-e-03478612.1/214373-001.1`), which is
+the only place that mesh is drawn. The rotorkit extraction records no
+instance of either bearing below it (its placements and census name none),
+so no finer path is honest. Each part's note says so. "P2: parts of the
+model's bodies not posed with their body" now reads `-`.
+
+**The map routes cross nothing.** With the two bearing boxes placed, the
+layout reported two crossings: the hub to the blade root against the
+clocking bolts to the pitch arm along the blade's row, and one beside the
+pitch link's straight bushing. The second was unrepaired because the
+layout's 12 repair tries were spent on defects in the blade's row first
+(`apps/viewer/map.js`, `layOut`). Two searches followed, each scored with
+the page's own layout through `tests/debug_map_arrangement.mjs`'s
+`score()`:
+
+- every pair of free cells for the two bearings in columns 0 to 5, rows 4
+  to 10 (812 arrangements): none had fewer than those two crossings;
+- the bearings in the base's second column, with the clocking bolts in any
+  free cell (468 arrangements).
+
+Four arrangements had no note. The one kept, with the shortest routes, puts
+the clocking bolts in an eleventh row under the pitch arm: 0 notes, 0
+crossings, 7 diagonal routes, and the drawing one row taller. The layout
+file's provenance and arrangement say so. Shots: `20_map_round5.png` and
+`20b_map_hub_and_bearings_round5.png`.
+
+**The browser probes, `scripts/run_viewer_browser_tests.mjs`.** No app code
+changed.
+
+- **The model drawn alone.** Three expectations were counted at
+  integration's hub and are now read off the model:
+  - the hub's own tree rows: 1 plus its features, 5 then, 11 now;
+  - the grid rows touching it: the edge-sourced interfaces with an end on a
+    hub feature, the pilot alone then, now also the two shrink fits;
+  - a body's scene overlays: one per mesh, not per part. The hub and its
+    two bearings are three parts on one mesh, so the base draws 9 parts on
+    7 meshes.
+- **The right-click menus and the tree holds still.** Both pressed at a
+  point read once. On this model the column moves under a pointer that has
+  just arrived, by most of a row:
+  - the pilot's row menu, pressed after the move, landed on the mount's
+    base face beside it (same menu, so only the Unbind's retraction showed
+    whose it was);
+  - the gas-spring mount's twisty read 19 px below where it sat once the
+    pointer was there, and the press selected the row instead of opening
+    it.
+
+  The diagnostics run to find this logged where each press landed. The
+  menu's `edgeId` and the pane's `featureId` were both the base face's. The
+  page's own `featureFormEnd` arms the same end on this branch as on
+  integration (checked in node over both roots).
+
+  Both probes now move the pointer first, read the row again in the page,
+  and press only where it has stayed. The checks measure the press, not the
+  arrival. The arrival is a product behaviour under `apps/` and is filed:
+  `ISSUE_20261204_the_tree_moves_its_rows_when_the_pointer_arrives_over_it.md`.
+- **The map.** Its row click on the hub's locating boss found no row 15 s
+  after one press on the hub's twisty. The twisty is now pressed, while the
+  hub is shut, until the row is there (four tries at most).
+
+### Verification record, round 5
+
+All against `C:\workspace\tolstack\data\scratch\hub1204`, every builder run
+from `bc4abdf5` (every stamp `dirty: false`), with `--repo`. The runner's own
+ledger rows are `partial`, at `bc4abdf5`.
+
+| suite | integration (round 4's baseline) | this branch |
+|---|---|---|
+| the model drawn alone | 25/25 | **25/25** |
+| the map | 32/32 | **32/32** |
+| the right-click menus | 11/12 | **11/12**: the red is integration's own ("a feature with one suggestion and nothing bound offers Bind the suggested faces…") |
+| the tree holds still | 3/5 | **5/5** in the run before (this probe code, uncommitted on `a9a225df`, over the root as built from `8e72022c`), then **4/5** at `bc4abdf5`: the red is "…closing the pane takes the structure out of the column, and reopening it brings it back…" (`gone 1`). See the line below. |
+
+- **The tree suite's last check.** It passed in the run before, with the
+  same probe code for that step. Review round 4 counts two integration reds
+  in this suite without naming them, so whether this is one of them is not
+  known here.
+- **`--only "the map"` matches four suites by name:** the map, the model drawn alone, the Groups switches (11/11) and the window resize (3/3), all green.
+- **Viewer fast tier armed:** 622/624, the two fixture-drift reds integration
+  already had. **Annotate fast tier:** 333/333 (its runner has no `--repo`,
+  so its `[real]` checks read the main checkout).
+- **The `[real]` propagation checks** (`test_body_propagation`,
+  `test_zone_rules`, `test_contact_suggestions`), re-pointed at the root by a
+  scratchpad plugin: 146 passed, 8 skipped. The 8 are
+  `test_contact_suggestions`'s live-projection checks, which read a path the
+  plugin does not re-point (the main checkout's, built from `151443f7`), as in
+  round 1.
+- **Default tier**, in this worktree, at `6e6b9887`,
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q`: **2 failed, 3117 passed, 20
+  skipped, 4 deselected in 655 s**. The two failures are the JS wrappers, whose `[real]` tiers are
+  unarmed in a worktree. Ledger: OVER BUDGET by 0m55s, appended to the budget issue.
+- **Witness:** no spec was added or changed this round, and none anchors on a changed line (grep
+  of `scripts/mutation_witnesses/` for each replaced line). Not run; the review gate's
+  `--changed-since` reaches whatever the probe hunks touch.
+- **Left in place:** the root `C:\workspace\tolstack\data\scratch\hub1204`, built from
+  `bc4abdf5`, with `node_modules` and `venv-win` junctioned (remove them with `cmd /c rmdir`
+  before any `rm -rf`). The later commits touch none of its inputs.
