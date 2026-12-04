@@ -335,3 +335,11 @@ running, but other agents may have held the box.
 ## Addendum 2026-12-03 (review round 2, the_december_2_rulings_are_entered)
 
 675 s, serial, `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`, in the scratch checkout of the round-2 review merge `f456eded`: `1 failed, 3048 passed, 12 skipped, 4 deselected`. `suite-time record` said OVER BUDGET by 1m15s. The one failure is the viewer fixture drift (`test_viewer_js_suite`), which is already filed. No `--durations` was captured. The browser slot was free during the run.
+
+> **Measurement 2026-12-03 (handoff `the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount`).**
+> 633 s against the 600 s budget, OVER by 33 s:
+> `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfEs --no-header`
+> in the worktree, single process (xdist is not installed), 3104 passed, 2 failed (the two JS
+> wrappers' worktree `[real]` skips), 20 skipped. A scratch projection rebuild (the
+> contact-suggestions leg) ran on the same box for most of it, so the number is high by an
+> unmeasured amount. `--durations` was not collected on this run.
