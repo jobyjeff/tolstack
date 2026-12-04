@@ -1,14 +1,14 @@
 ---
 type: chore
 priority: med
-status: triaged
+status: resolved
 area: topology/v2 pitch arm
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md
 strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
 handoff: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
-resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 4) | burndown #7 2026-12-02 (strategy): All five settled. Q1: yes (Jeff, 2026-12-02), the two NAS6304U10D bolts are authored as parts. Q3: NAS8702-8716.pdf is in the specs inbox. Q2 and Q4 are taken on their recommendations (gap open at the CAD pose; the tabs' flex is never a stack term), recorded on the nodes by `the_december_2_rulings_are_entered`. Q5: no linkage column is needed; the arm is rigid with the blade in the sweep, and the feature layer carries the arm's turn (the two clocking holes' sideways movement over their 66.8 mm span) to blade pitch through `pitch_link.point_b` (`a_shaft_held_at_two_places_takes_its_axis_from_both`, item 6). The sixth question (an NAS8703DU8 mesh from rotorkit) is not needed: a pin frames from its bores.
+resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 4) | burndown #7 2026-12-02 (strategy): All five settled. Q1: yes (Jeff, 2026-12-02), the two NAS6304U10D bolts are authored as parts. Q3: NAS8702-8716.pdf is in the specs inbox. Q2 and Q4 are taken on their recommendations (gap open at the CAD pose; the tabs' flex is never a stack term), recorded on the nodes by `the_december_2_rulings_are_entered`. Q5: no linkage column is needed; the arm is rigid with the blade in the sweep, and the feature layer carries the arm's turn (the two clocking holes' sideways movement over their 66.8 mm span) to blade pitch through `pitch_link.point_b` (`a_shaft_held_at_two_places_takes_its_axis_from_both`, item 6). The sixth question (an NAS8703DU8 mesh from rotorkit) is not needed: a pin frames from its bores. -- handoff completed 2026-12-03 -- closed automatically by dispatch when handoff `the_december_2_rulings_are_entered` moved to completed/; not independently verified.
 ---
 
 > **Review, 2026-12-01.** This issue was filed `needs: jeff` with the ask

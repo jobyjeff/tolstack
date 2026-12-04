@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: topology/v2, citation rules
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261130_the_walk_reads_the_v2_grid_and_the_pane_on_the_merged_page.md
 strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
 handoff: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
-resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 2) | burndown #7 2026-12-02 (strategy): Ruled by Jeff 2026-12-02: a race's ball centre has zero eccentricity and a flanged bushing's wall is zero (rulings 6 and 7), entered as zero-width identities by `the_december_2_rulings_are_entered`, which also cites `pitch_link_lower_inner_race_width`. Left open on purpose: the bolt-straightness rows and the two pitch-arm rows, which no study row reads.
+resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 2) | burndown #7 2026-12-02 (strategy): Ruled by Jeff 2026-12-02: a race's ball centre has zero eccentricity and a flanged bushing's wall is zero (rulings 6 and 7), entered as zero-width identities by `the_december_2_rulings_are_entered`, which also cites `pitch_link_lower_inner_race_width`. Left open on purpose: the bolt-straightness rows and the two pitch-arm rows, which no study row reads. -- handoff completed 2026-12-03 -- closed automatically by dispatch when handoff `the_december_2_rulings_are_entered` moved to completed/; not independently verified.
 ---
 
 # v2's standard-part rows, and two pitch-arm rows, wait on rulings the sheets cannot give
