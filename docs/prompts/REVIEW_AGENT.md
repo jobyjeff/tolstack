@@ -758,7 +758,18 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       tier through `--repo` on a scratch root built from the merged tree
       before you merge. Sighted 2026-12-04 (`the_hubs_chain_…` round 3): three
       rounds were recorded 523/523 with `[real]` skipped, and the armed tier
-      read 620/624.
+      read 620/624. **The browser tier has the same exposure, and no tactical
+      run covers it.** A model change touches no browser suite file, so the
+      tactical runs none. Round 4's whole tier showed four suites red for the
+      model alone:
+      - parts sharing one mesh with no occurrence of their own fail "the model
+        drawn alone";
+      - new map boxes cross a route in "the map";
+      - live-model probes that pick a feature start picking another, or
+        nothing ("the right-click menus", "the tree holds still").
+
+      Baseline every red against integration on a root built from it (a
+      detached worktree, not an export) before attributing it.
 - [ ] **A new non-zero topology edge whose orientation runs against the
       chain.** Signs come from `from`→`to` alone, so a dimension measured
       "down" inside an "up" chain needs its edge reversed. A study that isn't

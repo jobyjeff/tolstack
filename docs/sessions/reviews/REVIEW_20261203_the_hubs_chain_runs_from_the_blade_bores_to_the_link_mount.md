@@ -3,7 +3,7 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
 reviewer: agent
 date: 2026-12-03
-verdict: REQUEST CHANGES (round 3)
+verdict: REQUEST CHANGES (round 4)
 blockers: 1
 ---
 
@@ -283,3 +283,104 @@ this branch has armed.**
 - **Main checkout:** `git status` is clean and was not written. The scratch
   root is left in place for round 4, with `venv-win` and `node_modules`
   junctioned (remove them with `cmd /c rmdir` before any `rm -rf`).
+
+## Re-run 2026-12-04 (round 4)
+
+Round 3 was REQUEST CHANGES with 1 blocker (B3, two viewer `[real]` pins).
+B3 is closed by `e169f6c4` and `6aa369aa`:
+
+- the resolver pin carries the 20 ids;
+- the README and the `topology.js` comment read 138 of 190;
+- the renamed guard's witness spec moved with its title, and the
+  `DECLARED_GUARDS` names digest moved with it. `--unenrolled` does not list
+  it, and exactly one spec file carries it.
+
+The armed viewer tier is now **622/624**, the two fixture-drift reds already
+filed on integration.
+
+The merge had one conflict, in
+`docs/issues/ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+Both sides had appended a measurement. I kept both, in date order, and
+grepped for markers: none. Merged at `45f2fe75`. **Not landed on
+`integration`.**
+
+### Blocker
+
+**B4. The new model reddens four browser suites, which no round has run.**
+
+- **How measured.**
+  - The whole browser tier on the merged tree (`--repo` on
+    `data/scratch/rv_hub1203`): **47/52 suites**, 3624 s. The runner recorded
+    its own ledger row at `45f2fe75`, with `moved_to c95abce3` (my
+    budget-issue commit, docs only).
+  - Each red suite re-run alone on the merge: one was a flake (below), four
+    were red again.
+  - A baseline, each of those four `--only` from a detached worktree at
+    integration `2be2c060` (`tolstack-worktrees/hb_base`), against a root
+    built from that tree (`data/scratch/rv_hub1203_base`, every builder):
+
+| suite | integration | merged | caused by this work |
+|---|---|---|---|
+| the model drawn alone (the end-stop model's parts only, …) | 25/25 | 20/25 | **5 reds** |
+| the map (the counts on both models, …) | 32/32 | 30/32 | **2 reds** |
+| the right-click menus (a row's, a face's, …) | 11/12 | 6/12 | **5 reds**; "a feature with one suggestion and nothing bound offers Bind the suggested faces…" was already red on integration |
+| the tree holds still (open, close, select, …) | 3/5 | 1/2, stopped | **1 red, and the suite dies on it**; integration's two reds there are other sub-checks |
+| annotate rail holds still (…) | — | 8/9 in the whole tier, **9/9 alone** | no: a flake |
+
+- **What the failures say:**
+  - **"the model drawn alone"**: `P2: parts of the model's bodies not posed
+    with their body: base/blade_outboard_bearing_kp52bfs428,
+    base/blade_inboard_bearing_outer_race_212475_003`. The two bearing parts
+    are drawn by the hub assembly's one mesh (`shared [[hub, kp52bfs428,
+    212475_003], 1]`) and declare no occurrence, so the pose rule finds no
+    placement of their own. The same three-parts-one-mesh sharing is the
+    likely cause of the four hover and select sub-checks after it ("…lights
+    the same thing on all four surfaces…", "a part selected…", "a body
+    selected…", "a real mouse down and up on a body's district border…").
+    Each reads every part's mesh at its resting look.
+  - **"the map"**: the layout reports a defect, "interfaces
+    hub_blade1_root_bearing_bore and pitch_arm_clocking_fastener_clearance
+    cross". That is from the new bearing boxes at `[1, 8]` and `[1, 9]` in
+    `map_vpa_end_stop_v2.json`. The second red, "ROW NOT CLICKED: …
+    hub@hub_spindle_bore_axis — the row was not on the page for 15000ms",
+    comes from the hub's tree now holding ten features.
+  - **"the right-click menus"**: the scene menu, opened with a form, offers
+    the tangential link mount's faces. The probe picks its feature off the
+    live model, and that pick moved with the hub's new features. The five
+    reds cascade from there: the row menu, Add/Take out, Bind to, both
+    Unbinds.
+  - **"the tree holds still"**: `waiting for
+    locator('#navtree div.navtree__row[data-nav-kind="feature"][data-nav-id="undefined"]')`.
+    The probe chose its feature by a rule that now returns nothing on the
+    live model.
+- **Fix (tactical):**
+  - First decide the bearing parts' pose: give them the occurrence the hub
+    assembly's mesh has at blade 1, or whatever the pose rule reads. This is a
+    model fix in scope, not app code.
+  - Re-place the two map boxes, scoring with `tests/debug_map_arrangement.mjs`
+    as the layout file's provenance describes, so no route crosses.
+  - Then run each of the four suites `--only` on a root built from the tip,
+    pairing each against integration's count above.
+  - Where a probe's own feature choice is what broke (the right-click menus,
+    the tree holds still), fix the probe's choice in
+    `scripts/run_viewer_browser_tests.mjs`. Say why in the lesson, as round 3
+    did for `apps/`. Do not touch integration's three reds.
+
+### Checked this round
+
+- **Pre-merge subset:**
+  - `test_mutation_witnesses test_topology test_model_view
+    test_architecture_inventory test_viewer_readme_doc_facts
+    test_js_python_vocabulary test_viewer_deep_link_contract
+    test_claims_registry`: **333 passed**;
+  - annotate fast tier: 333/333;
+  - viewer fast tier armed: 622/624, as above.
+- **Post-merge default tier**, review worktree, `45f2fe75`: **2 failed, 3117
+  passed, 20 skipped, 4 deselected in 643 s.** The 2 are the JS wrappers in a
+  worktree. Ledger: OVER BUDGET by 0m43s, appended to the budget issue.
+- **Not run:** the witness gate. It belongs to the merge, which waits on B4.
+- **Left for round 5.** The baseline worktree `tolstack-worktrees/hb_base`
+  (detached at `2be2c060`, `node_modules` junctioned) and its root
+  `data/scratch/rv_hub1203_base`. Reuse them while integration stays at
+  `2be2c060`. Then remove the junction with `cmd /c rmdir` and run `git
+  worktree remove`. The merge root `data/scratch/rv_hub1203` also stays.
