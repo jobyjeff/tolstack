@@ -2357,8 +2357,7 @@ def _layer(study_id="fixture"):
                 edge("tilted_face", [_layer_result(0.3, shift=0.1, tilt=0.2)], first=0.25),
                 edge("held_fit", [_layer_result(0.0, qualifier="held")]),
                 edge("unframed_bore", [], status="gap", reason="no_frame", first=0.05),
-                edge("loose_face", [_layer_result(0.0, qualifier="locates_no_joint")],
-                     first=0.02),
+                edge("loose_face", [_layer_result(0.0, qualifier="locates_no_joint")]),
                 edge("stop_face", [_layer_result(0.4, qualifier="locates_no_joint",
                                                  contact=True)], first=0.4),
             ]}
@@ -2366,9 +2365,8 @@ def _layer(study_id="fixture"):
 
 def test_a_composed_stop_folds_each_derived_zone_once_and_counts_what_it_misses():
     """Worst case 0.3 + 0.4 = 0.7, RSS sqrt(0.09 + 0.16) = 0.5; the held fit is
-    a zero, the face that locates no joint and reaches no contact a gap whose
-    first-cut figure is the contact's to supply: two gaps, 0.05 + 0.02 = 0.07
-    of first cut between them."""
+    a zero, the face that locates no joint and reaches no contact a gap (the
+    contact's to supply): two gaps, one of them with a first-cut figure, 0.05."""
     study, _ = load_fixture()
     composed = compose_at_stop(study, _layer(), "low")
     kinds = {r.edge: (r.kind, r.reason) for r in composed.rows}
@@ -2381,7 +2379,7 @@ def test_a_composed_stop_folds_each_derived_zone_once_and_counts_what_it_misses(
     assert composed.interval.rss_half == pytest.approx(0.5)
     assert (composed.index, composed.nominal) == (1, 9.6)
     assert [r.edge for r in composed.gap_rows] == ["unframed_bore", "loose_face"]
-    assert composed.gap_first_cut.worst_case_half == pytest.approx(0.07)
+    assert composed.gap_first_cut.worst_case_half == pytest.approx(0.05)
     assert not composed.complete
     (tilted,) = [r for r in composed.rows if r.edge == "tilted_face"]
     assert (tilted.parts[0]["shift"], tilted.parts[0]["tilt"]) == (0.1, 0.2)
@@ -2423,8 +2421,8 @@ def test_the_builder_carries_the_composed_study_beside_the_first_cut(tmp_path):
     assert built["status"] == builder.COMPOSED_STATUSES[0]
     (low,) = built["stops"]
     assert (low["worst_case_half"], low["term_count"], low["zero_count"],
-            low["gap_count"], low["gap_first_cut_count"]) == (0.7, 2, 1, 2, 2)
-    assert low["gap_first_cut"]["worst_case_half"] == pytest.approx(0.07)
+            low["gap_count"], low["gap_first_cut_count"]) == (0.7, 2, 1, 2, 1)
+    assert low["gap_first_cut"]["worst_case_half"] == pytest.approx(0.05)
     (check,) = built["checks"]
     assert (check["check_id"], check["margin"], check["rss_margin"]) == \
         ("low_margin", -0.2, 0.0)
