@@ -425,3 +425,19 @@ WITNESSED, red before the mutation**. The clean run's only reds are the two
 fixture-drift checks above, so no fast `[real]` entry can be witnessed while
 they stand. That run proves nothing either way about this guard. Recorded as
 an addendum on the fixture issue.
+
+### Verification record, round 4
+
+- **Default tier**, in this worktree, at `6aa369aa`, the same command: **2
+  failed, 3117 passed, 20 skipped, 4 deselected in 689 s**. The two failures
+  are the JS wrappers, whose `[real]` tiers are unarmed in a worktree. The
+  first run this round, at `e169f6c4`, also had three
+  `tests/test_mutation_witnesses.py` reds from the retitled guard; the spec
+  rename above fixed them. Ledger: 690 s, over budget by 1m30s, appended.
+- **Viewer tier armed** (`--repo C:/workspace/tolstack/data/scratch/rv_hub1203`):
+  622/624, the two fixture-drift reds integration already had. **Unarmed:**
+  523/523.
+- **Witness:** `--only` on the one changed spec: NOT WITNESSED, red before the
+  mutation (see above). The tactical record of this run is the census and
+  name checks passing in `tests/test_mutation_witnesses.py`, not the
+  witness itself.
