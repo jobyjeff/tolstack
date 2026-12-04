@@ -370,3 +370,43 @@ corrections above say.
 - Not re-run: the fast node tiers (nothing under `apps/` changed) and the
   re-pointed `[real]` checks (the scratch root predates the rename; the one
   edge changed is a hub-internal dimension no propagation row reads).
+
+## Re-run 2026-12-04 (review round 4)
+
+> **Correction (review round 4).** Every verification record above says
+> `node apps/viewer/run_tests.cjs` was "523/523, its `[real]` tier skipped".
+> A skipped tier is not a green one, and the model change reddened two of its
+> `[real]` checks that no run here had armed. The fast-tier line in each record
+> should have read "fixture tier green; `[real]` not run".
+
+**Three files under `apps/` changed, and the handoff fenced `apps/` off.**
+None of them is app code. Each one is a value that follows the model this
+handoff changed:
+
+- `apps/viewer/tests.js`, the `[real]` resolver pin on the end-stop model. The
+  hub now owns six more features (datums A and B, the two bearing bores, the
+  bore floor and the top of the boss) and eight more dimensions. It touches
+  the two bearings' shrink fits, their joints with the hub and the bearings'
+  outer cylinders. The base body lists the two bearing parts and their two
+  joints with the hub, and touches two more joints to the blade (the two
+  supports). The mount's hub face touches the 12.05 edge, and the hub's grid
+  rows touch the two shrink-fit rows. Every change is additive. Each new id
+  was read off the check's own failure, and the test's title counts were
+  updated to match.
+- `apps/viewer/README.md` line 254 and the matching comment in
+  `apps/viewer/views/topology.js` (`renderNodeDetail`): "138 of the 190 live
+  nodes", and 110 as the membership count. The 28 that differ only in order
+  are unchanged. Each figure was read off the check's own failure. The ten new
+  v2 nodes add eight to the 130.
+
+**Armed run.** `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/rv_hub1203`
+(the review's root, built from the merged tree; this branch's later commits
+touch none of the projection's inputs): **622/624**. The two reds are
+`[real] every fixture shape still matches the builder's` and `[real] the
+topology fixture's shapes still match the builder's`. Both are fixture drift
+that integration already had, filed as
+`ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md`
+and `…_node_size_keys_the_size_handoff_added.md`. They are not this branch's
+and were left alone. Unarmed in this worktree: 523/523, `[real]` not run. The
+annotator's runner has no `--repo` flag, so its two `[real]` checks were not
+armed here either.
