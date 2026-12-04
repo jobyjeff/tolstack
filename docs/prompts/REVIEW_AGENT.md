@@ -6716,6 +6716,16 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       the computation on a `git archive HEAD` copy. Run it through
       `data/scratch/stop1203/run_real.py <copy> <scratch data root> <-k>`
       (`ISSUE_20261203_the_stop_contact_rows_real_test_passes_…`).
+- [ ] **A second total fed through the first total's verdict helper without
+      the field the helper reads its holes from.** New 2026-12-04
+      (`the_study_is_composed_from_features_and_a_row_opens`).
+      `VA.kinematicVerdicts` says "incomplete" only from a stop's
+      `refused_count`. The composed stops carry `gap_count`, so a composed check
+      missing 25 of 54 rows showed a green PASS, under a first-cut check that
+      read "incomplete". When a diff reuses a renderer for a new kind of
+      total, list the fields that renderer reads (`git grep -n "stop\.\w*"` in
+      it) and check the new object has each one. Then look at the two chips
+      side by side in the shots.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
