@@ -328,3 +328,34 @@ corrections above say.
 - **Fast node tiers:** not re-run. Nothing under `apps/` changed, and the
   round's model change is covered by the pytest pins of the projection the
   viewer reads.
+
+## Re-run 2026-12-03 (review round 3)
+
+> **Correction (review round 3).** The round-2 sections above name the third
+> edge `hub_top_deck_to_tan_link_mount_seat` and say it reuses v1's id and
+> ends, and that v1's B45 can be traced to the 12.05. Both are withdrawn.
+> v1's orientation (top of the boss → the mount's seat) is right in v1, where
+> the mount stands on the deck; here F is 12.05 *below* the top of the boss,
+> and DETAIL AA measures from F up. Authored that way the chain folded A to F
+> as **133.40**, not 109.30 (the review folded it; nothing in this branch
+> had). And B45 is the worksheet's span from the deck to the mount, across
+> two parts, which the 12.05 is not.
+
+- **The edge** is now `hub_tan_link_mount_seat_to_top_deck`, from
+  `tan_link_mount_hub_face` up to `hub_top_deck`, nominal 12.05 ±0.05. A
+  chain from A crosses it backwards and subtracts it.
+- **A test folds it**:
+  `tests/test_topology.py::test_v2_hub_folds_datum_a_to_the_mount_seat_as_the_sheet_and_the_mesh_measure_it`
+  runs `summarize()` from `hub_main_bearing_seat_face` to
+  `tan_link_mount_hub_face` over the three edges, and pins signs `+1, +1, −1`,
+  nominal 109.30 and worst case 109.10 to 109.50. With the edge flipped back
+  in memory the same fold gives signs `+1, +1, +1` and 133.4, so the test
+  fails on the old authoring.
+- **The lesson for the next one:** a reused id carries its ends, and its
+  ends carry a sign. Check the direction the callout measures against the
+  direction the edge runs, and fold any chain you author, even when no
+  study reads it yet.
+- **The v1 issue** keeps B43 and B44 only, says which way each runs and that
+  tracing them makes v1's nominals non-zero, and says that B44's match to the
+  18.00 depends on what "top deck" means (the worksheet's own row 44 named
+  sheet 2's 4.81 ±0.05 as its candidate).
