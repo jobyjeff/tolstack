@@ -3,7 +3,7 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
 reviewer: agent
 date: 2026-12-03
-verdict: REQUEST CHANGES
+verdict: REQUEST CHANGES (round 2)
 blockers: 1
 ---
 
@@ -130,3 +130,73 @@ filed issue and the study's narrowed gap all say it doesn't.**
 
 The tactical's scratch root at `data/scratch/hub1203` was built at `ecf5256d`.
 The rework changes the topology, so it will need a rebuild.
+
+## Re-run 2026-12-03 (round 2)
+
+Round 1 was REQUEST CHANGES with 1 blocker (B1: the A-to-F chain was called
+missing). B1's substance is closed: the round-2 commits (`8c5a1586` ..
+`82cd9964`) author and cite all three dimensions. I re-checked each bbox
+against the text layer, and the round-1 renders still apply. They also
+narrow the study's gap honestly, rewrite the issue to its radial half, and
+correct the lesson with dated blockquotes. The branch merged into
+`review/…` with no conflict. **Not landed on `integration`.**
+
+### Blocker
+
+**B2. The third edge's orientation folds A to F as 133.40, not 109.30.**
+
+- **Where:** `hub_top_deck_to_tan_link_mount_seat` in
+  `docs/topologies/topology_vpa_end_stop_v2.json`.
+- **What:** signs are read off orientation (`docs/DAG_TOPOLOGY.md`: an edge
+  crossed `from` → `to` enters `+1`; "an edge that subtracts is an edge
+  oriented the other way"). The edge runs `hub_top_deck` →
+  `tan_link_mount_hub_face`, nominal +12.05. But DETAIL AA's 12.05 runs from
+  the top of the boss *down* to F (mesh: z 67.00 → 54.95). The first two
+  edges run up from A (z −54.35 → 49.00 → 67.00).
+- **The fold.** I folded a scratch study over the merged topology with
+  `summarize()`: from `hub_main_bearing_seat_face` to
+  `tan_link_mount_hub_face`, selecting the three edges. Every sign comes out
+  `+1`, and the result is **nominal 133.40** (133.2 to 133.6). The sheet and
+  the mesh say 109.30.
+- **Why it slipped through:**
+  - The v2 study isn't foldable yet, so nothing has folded this chain.
+  - The round-2 tests only pin which *set* each edge id is in.
+  - The edge reuses v1's id and ends. In v1 the mount stands on top of the
+    deck, so that orientation was right there. Here F is below it.
+- **Fix (tactical):**
+  - Orient the edge F → top of the boss (`from: tan_link_mount_hub_face`,
+    `to: hub_top_deck`), and rename it to match. Since it now differs from
+    v1's in meaning, give it a new id.
+  - Add a test that folds A → F and pins nominal 109.30 and worst case
+    109.10 to 109.50. Put the source comment on it (212966-006 sh 2 D4
+    103.35 ±0.10, sh 3 G12 18.00 ±0.05, sh 3 G5 12.05 ±0.05). That test is
+    what would have caught this.
+
+### Should-fix (bundle with B2)
+
+- **`ISSUE_20261203_v1s_three_hub_workbook_edges_can_cite_212966_006.md`
+  says v1's B45 is the 12.05.** `WORKSHEET_endstop_vision_baseline.md` row 45
+  reads "hub top deck to tan link mount (0.10)" and calls it a span across
+  two parts, with the mount's half on 215175-001. The 12.05 is a hub-only
+  dimension. Matching widths (0.10 and ±0.05) is not identity. Either argue
+  the identification from the sheets, or drop B45 from the issue and keep
+  B43 and B44. Also say in the issue that tracing them would make v1's
+  nominals non-zero, and which direction each one runs.
+
+### Checked this round
+
+- **New citations.** Every bbox matches the text layer:
+  - 103.35 ±0.10, sheet 2 [1136.6, 735.2];
+  - 18.00 ±0.05, sheet 3 [83.7, 226.0];
+  - 12.05 ±0.05, sheet 3 [1087.3, 281.3].
+  The views and the extension-line reading agree with my round-1 renders.
+  The export hash and runs are unchanged. `min ≤ nominal ≤ max` holds on all
+  three.
+- **Proposals 0199 and 0200**, both `proposed`, high, recorded by this
+  handoff.
+- **The preview crop** is now explained (the part's first crop, shown under
+  every node) and filed as an issue. Fine.
+- **Risky subset**, the same 14 files as round 1. Not re-run this round: the
+  blocker is arithmetic no test covers. The tactical's round-2 default tier
+  is recorded: 2 failed (the JS wrappers' `[real]` skips, same as round 1),
+  3116 passed, 724 s, recorded on the ledger as over budget.

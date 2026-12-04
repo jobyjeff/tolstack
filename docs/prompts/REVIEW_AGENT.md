@@ -749,6 +749,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       212966-006's A → F "open". The sheet carries 103.35 ±0.10 (A to the top
       bearing seat), 18.00 ±0.05 and 12.05 ±0.05, which add up to the mesh's
       109.30, and worksheet row 43 already named the 103.35.
+- [ ] **A new non-zero topology edge whose orientation runs against the
+      chain.** Signs come from `from`→`to` alone, so a dimension measured
+      "down" inside an "up" chain needs its edge reversed. A study that isn't
+      foldable yet means nothing has checked this. Fold the new chain with a
+      scratch `Study` and `summarize()`, then compare the total with the
+      sheet's arithmetic. Watch especially for an edge that reuses v1's id and
+      ends: the geometry around it may have flipped. Sighted 2026-12-03 round
+      2: `hub_top_deck_to_tan_link_mount_seat` folded A → F to 133.40 when
+      the sheet gives 109.30.
 
 - [ ] **A handoff that adds parts to a model can break a feature-layer rule that
       landed after its last integration merge, and every test that would say so
