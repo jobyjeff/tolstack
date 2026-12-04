@@ -203,3 +203,37 @@ Not checked on arrival. The main checkout's `git status --porcelain=v1
 ## Blocked actions
 
 None.
+
+## Verification record
+
+- **Default tier**, in this worktree, at `92b9b6cd`:
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfEs --no-header`.
+  **2 failed, 3104 passed, 20 skipped, 4 deselected in 631 s.** The two
+  failures are the JS wrappers, `tests/test_viewer_js_suite.py` and
+  `tests/test_annotate_js_suite.py`: each reports its `[real]` tier skipped,
+  because the main checkout's projections were built from an older tree. The
+  20 skips: 18 `[real]` checks for the same reason (`test_body_propagation`,
+  `test_zone_rules`, `test_contact_suggestions`), and
+  `test_fit_bound_features.py:433` (a re-extraction not installed). Recorded on
+  the suite-time ledger: 633 s, over the 600 s budget by 33 s, appended to
+  `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+  A scratch rebuild ran beside it.
+- **The `[real]` propagation checks against this branch's projections:**
+  `tests/test_body_propagation.py`, `tests/test_zone_rules.py` and
+  `tests/test_contact_suggestions.py`, re-pointed at the scratch root by a
+  scratchpad pytest plugin (the tree is not edited): **146 passed, 8 skipped.**
+  The 8 are contact-suggestion checks, which find their projection by another
+  path and still read the main checkout's.
+- **Fast node tiers**, in this worktree: `node apps/annotate/run_tests.cjs`
+  333/333; `node apps/viewer/run_tests.cjs` 523/523, its `[real]` tier skipped
+  (no projection in a worktree). Run at `01d92208`; nothing under `apps/`
+  changed after.
+- **Browser and witness tiers:** none. No browser suite and no guard was added
+  or changed (`apps/` is untouched; the new debug probe is hand-run and not a
+  suite).
+- **The scratch projections:** every builder, from this branch at `ecf5256d`
+  (the commits after it touch docs, tests and the probe only), into
+  `C:\workspace\tolstack\data\scratch\hub1203\data`. The v2 study is
+  unchanged: −6.992° ±2.434 WC ±1.039 RSS at −7, 72.001° ±0.861 ±0.299 at +72.
+  The sensitivities: 54 edges, 29 derived, 25 gap. The root is left in place
+  for the review (about 400 MB, gitignored).
