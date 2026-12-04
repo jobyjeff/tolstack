@@ -347,3 +347,7 @@ running, but other agents may have held the box.
 > **Measurement 2026-12-03, review round 2 of the same handoff.** 725 s, OVER by 2m05s, the
 > same command at `bd32d1a3`: 3116 passed, 2 failed (the same two worktree `[real]` skips), 20
 > skipped. Nothing else of mine was running; other sessions' load on the box is unknown.
+
+> **Measurement 2026-12-03, review round 3 of the same handoff.** 776 s, OVER by 2m56s, the
+> same command at `027358c9`: 3117 passed, 2 failed (the two worktree `[real]` skips), 20 skipped.
+> Nothing else of mine was running.

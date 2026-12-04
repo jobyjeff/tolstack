@@ -1363,7 +1363,7 @@ V2_READ_OFF_THE_HUB_SHEET = {
     "blade_root_inboard_race_on_outer_raceway",
     # review round 2: datum A to F, 103.35 + 18.00 - 12.05, all off 212966-006
     "hub_main_bearing_seat_face_to_top_bearing_flange", "hub_top_flange_to_top_deck",
-    "hub_top_deck_to_tan_link_mount_seat",
+    "hub_tan_link_mount_seat_to_top_deck",
 }
 V2_LEFT_OPEN_HUB_CHAIN = {
     "blade_outboard_bearing_od_to_bore", "blade_inboard_bearing_outer_race_od_to_raceway",
@@ -1371,6 +1371,25 @@ V2_LEFT_OPEN_HUB_CHAIN = {
 V2_HUB_CHAIN_SHRINK_FITS = {
     "blade_outboard_bearing_shrink_fit", "blade_inboard_bearing_outer_race_shrink_fit",
 }
+
+
+def test_v2_hub_folds_datum_a_to_the_mount_seat_as_the_sheet_and_the_mesh_measure_it():
+    """212966-006 places F from A in three: sh 2 SECTION A-A (D4) 103.35 ±0.10,
+    A up to the top bearing bore's floor; sh 3 DETAIL D (G12) 18.00 ±0.05, the
+    floor up to the top of the boss; sh 3 DETAIL AA (G5) 12.05 ±0.05, from F up
+    to the top of the boss, so a chain from A to F crosses it backwards. The
+    hub assembly's mesh puts the four faces at z -54.35, 49.00, 67.00 and 54.95:
+    F 109.30 above A. Review round 2 folded the first authoring as 133.40."""
+    import tolerance_stack.topology as T
+    v2 = load_topology(MODEL_V2)
+    study = T.Study(id="hub_a_to_f", title="datum A to F", topology=v2.id,
+                    from_node="hub_main_bearing_seat_face", to_node="tan_link_mount_hub_face",
+                    selection=["hub_main_bearing_seat_face_to_top_bearing_flange",
+                               "hub_top_flange_to_top_deck", "hub_tan_link_mount_seat_to_top_deck"])
+    result = summarize(v2, study)
+    assert [c.sign for c in result.chain] == [1, 1, -1]
+    assert result.interval.nominal == pytest.approx(109.30, abs=1e-9)
+    assert (result.interval.min, result.interval.max) == pytest.approx((109.10, 109.50), abs=1e-9)
 
 #: Left open on 2026-12-02, each note opening "Open. ": the arm's bolt and the two
 #: new fasteners' shanks (a straightness rate), and the outboard seat's place,
