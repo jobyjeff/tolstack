@@ -543,3 +543,13 @@ ledger rows are `partial`, at `bc4abdf5`.
   `test_contact_suggestions`'s live-projection checks, which read a path the
   plugin does not re-point (the main checkout's, built from `151443f7`), as in
   round 1.
+- **Default tier**, in this worktree, at `6e6b9887`,
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q`: **2 failed, 3117 passed, 20
+  skipped, 4 deselected in 655 s**. The two failures are the JS wrappers, whose `[real]` tiers are
+  unarmed in a worktree. Ledger: OVER BUDGET by 0m55s, appended to the budget issue.
+- **Witness:** no spec was added or changed this round, and none anchors on a changed line (grep
+  of `scripts/mutation_witnesses/` for each replaced line). Not run; the review gate's
+  `--changed-since` reaches whatever the probe hunks touch.
+- **Left in place:** the root `C:\workspace\tolstack\data\scratch\hub1204`, built from
+  `bc4abdf5`, with `node_modules` and `venv-win` junctioned (remove them with `cmd /c rmdir`
+  before any `rm -rf`). The later commits touch none of its inputs.

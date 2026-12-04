@@ -354,3 +354,7 @@ running, but other agents may have held the box.
 
 > **Measurement 2026-12-04, review round 4 of the same handoff.** 690 s, OVER by 1m30s, the
 > same command at `6aa369aa`: 3117 passed, 2 failed (the two worktree `[real]` skips), 20 skipped.
+
+> **Measurement 2026-12-04, review round 5 of the same handoff.** 655 s, OVER by 0m55s,
+> `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` at `6e6b9887`: 3117 passed,
+> 2 failed (the two worktree `[real]` skips), 20 skipped. Nothing else of mine was running.
