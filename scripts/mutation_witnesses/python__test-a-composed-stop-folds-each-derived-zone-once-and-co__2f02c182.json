@@ -18,6 +18,14 @@
       "find": "        return fold([t for r in self.rows for t in r.terms])",
       "replace": "        return fold([t for r in self.rows[:1] for t in r.terms])",
       "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
+    },
+    {
+      "contract": "A first-cut figure of exactly 0 is kept as 0, not read as absent.",
+      "note": "Review round 1 (2026-12-04): reads a zero first cut as none, the `first or None` the review found.",
+      "file": "tolerance_stack/kinematic.py",
+      "find": "                  first_cut=None if first is None else float(first))",
+      "replace": "                  first_cut=first or None)",
+      "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
     }
   ]
 }

@@ -2032,7 +2032,7 @@ class ComposedRow:
 
     @property
     def first_cut_term(self) -> Optional[Term]:
-        if not self.first_cut:
+        if not self.first_cut:   # absent, or 0: nothing to fold
             return None
         return Term(_unit_zone(f"{self.edge}__first_cut"), 1, abs(self.first_cut))
 
@@ -2069,7 +2069,10 @@ class ComposedStop:
 
 def _composed_row(edge: Dict[str, Any], stop_id: str) -> ComposedRow:
     first = ((edge.get("first_cut") or {}).get(stop_id) or {}).get("contribution")
-    common = dict(edge=edge["edge"], topology=edge["topology_id"], first_cut=first or None)
+    # A first-cut figure of exactly 0 is a figure (a stop row the other stop's
+    # contact does not reach), not an absence.
+    common = dict(edge=edge["edge"], topology=edge["topology_id"],
+                  first_cut=None if first is None else float(first))
     if edge["status"] != "derived":
         return ComposedRow(kind="gap", reason=edge.get("reason"),
                            detail=edge.get("detail") or "", terms=(),

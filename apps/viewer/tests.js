@@ -9533,7 +9533,18 @@
         has(row.titles[3], "The hub chain: two sheets");
         var verdicts = VA.kinematicComposedVerdicts(c.study, 3);
         eq(verdicts.length, (c.study.checks || []).length);
-        verdicts.forEach(function (v) { has(v.stopLabel, "· from the features"); });
+        verdicts.forEach(function (v) {
+          has(v.stopLabel, "· from the features");
+          // a composed stop with holes never reads pass or fail (review round 1)
+          eq([v.verdict, v.incomplete], ["incomplete", true]);
+          has(v.title, "1 row and 1 chain not derived yet");
+        });
+        // ...and one that misses nothing reads its check's own verdict
+        var whole = JSON.parse(JSON.stringify(c.study));
+        whole.composed.stops.forEach(function (s) { s.gap_count = 0; s.declared_gaps = []; });
+        VA.kinematicComposedVerdicts(whole, 3).forEach(function (v) {
+          eq([v.verdict, v.incomplete], ["pass", true]);
+        });
         eq(VA.kinematicComposedHead(KIN_STUDY, 3), null);
         eq(VA.kinematicComposedVerdicts(KIN_STUDY, 3), []);
         var absent = JSON.parse(JSON.stringify(c.study));
@@ -17778,6 +17789,54 @@
             eq(stack.terms.pitch_link_upper_ball_joint.borrowed, null);
             ok(stack.terms.pitch_link_upper_ball_joint.sensitivity,
                "a row with no value still shows its sensitivity");
+          });
+
+        // the_study_is_composed_from_features_and_a_row_opens, review round 1:
+        // the page's composed header, verdicts and row detail read the live
+        // `composed` block -- structural identities, no pinned counts.
+        await test("[real] v2's composed study reaches the page: its header and verdicts " +
+          "are the block's, every composed row is a grid row, and every reason has words",
+          function () {
+            var v2 = VA.findKinematicStudy(realKinematic,
+              "vpa_end_stop_v2_blade_pitch_at_the_stops");
+            var c = v2 && v2.composed;
+            ok(c && c.status === "ok", "the v2 study is composed from its feature layer");
+            var head = VA.kinematicComposedHead(v2, 3);
+            eq(head.rows.map(function (r) { return r.stop; }).sort(),
+               c.stops.map(function (s) { return s.id; }).sort());
+            c.stops.forEach(function (s) {
+              var row = head.rows.filter(function (r) { return r.stop === s.id; })[0];
+              eq(row.cells[2], "±" + VA.kinematicNumber(s.worst_case_half, 3));
+            });
+            var verdicts = VA.kinematicComposedVerdicts(v2, 3);
+            eq(verdicts.length, c.checks.length);
+            verdicts.forEach(function (v) {
+              var s = c.stops.filter(function (x) { return x.id === v.stop; })[0];
+              var holes = (s.gap_count || 0) + (s.declared_gaps || []).length;
+              eq(v.verdict === "incomplete", holes > 0, v.stop + ": incomplete iff it misses something");
+            });
+            var topo = VA.findTopology(realKinTopologies, v2.topology);
+            c.stops.forEach(function (s) {
+              var stack = VA.kinematicStack(v2, topo, s.id, 3, {});
+              s.rows.forEach(function (r) {
+                ok(stack.terms[r.edge], r.edge + " at " + s.id + " is a grid row");
+                ok(VA.KINEMATIC_COMPOSED_ROW_KINDS[r.kind], r.kind + " has a branch");
+                if (r.kind === "gap") {
+                  ok(VA.KINEMATIC_COMPOSED_GAP_REASONS[r.reason], r.reason + " has words");
+                } else {
+                  ok(r.parts.length > 0 && typeof r.parts[0].shift === "number" &&
+                     typeof r.parts[0].tilt === "number", r.edge + " carries its shift and tilt");
+                }
+                var opened = VA.kinematicComposedRow(v2, r.edge, 3);
+                ok(opened, r.edge + " opens to its features");
+                opened.statements.forEach(function (st) {
+                  ok(st.direction === "—" ||
+                     Object.keys(VA.KINEMATIC_DIRECTION_SOURCES).some(function (k) {
+                       return VA.KINEMATIC_DIRECTION_SOURCES[k].words === st.direction;
+                     }), r.edge + ": its direction has words");
+                });
+              });
+            });
           });
 
         await test("[real] the kinematic projection carries the blade-pitch study, " +

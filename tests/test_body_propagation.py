@@ -1180,6 +1180,35 @@ STOP_ROWS = {
 
 
 @needs_real
+def test_real_the_composed_study_covers_the_first_cut_and_folds_its_rows(real_projection):
+    """[real] The study composed from the live feature layer
+    (``kinematic.compose_at_stop``, review round 1 of
+    ``the_study_is_composed_from_features_and_a_row_opens``): at every stop
+    every edge the first cut has a row for is a composed row, the stop's worst
+    case is the sum of its rows' and its RSS their quadrature, and its gaps'
+    first-cut figure is the fold of theirs. Structural identities, no pinned
+    counts."""
+    import math
+    from tolerance_stack import kinematic as kin
+    study, _ = kin.load_kinematic_study(STUDY, DATA, TOPOLOGIES)
+    for stop in study.stops:
+        composed = kin.compose_at_stop(study, real_projection, stop.id)
+        edges = {r.edge for r in composed.rows}
+        cut = {e["edge"] for e in real_projection["edges"] if stop.id in e["first_cut"]}
+        assert cut and cut <= edges, sorted(cut - edges)
+        rows = [r.interval for r in composed.rows]
+        assert composed.interval.worst_case_half == pytest.approx(
+            math.fsum(i.worst_case_half for i in rows), abs=1e-12)
+        assert composed.interval.rss_half == pytest.approx(
+            math.sqrt(math.fsum(i.rss_half ** 2 for i in rows)), abs=1e-12)
+        assert composed.gap_first_cut.worst_case_half == pytest.approx(
+            math.fsum(abs(r.first_cut) for r in composed.gap_rows if r.first_cut), abs=1e-12)
+        for r in composed.rows:
+            assert r.kind in kin.COMPOSED_ROW_KINDS
+            assert (r.kind == "gap") == (not r.parts), r.edge
+
+
+@needs_real
 def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(real_projection):
     """[real] The two contacts are read off the study (the feather face a node
     of both bodies, the low stop the travel it closes), and each axial-stack

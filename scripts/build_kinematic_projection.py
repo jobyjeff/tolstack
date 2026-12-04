@@ -526,7 +526,8 @@ def project_composed(study, layer: Optional[Dict[str, Any]],
             "term_count": sum(1 for r in composed.rows if r.kind == COMPOSED_ROW_KINDS[0]),
             "zero_count": sum(1 for r in composed.rows if r.kind == COMPOSED_ROW_KINDS[1]),
             "gap_count": len(composed.gap_rows),
-            "gap_first_cut_count": sum(1 for r in composed.gap_rows if r.first_cut),
+            "gap_first_cut_count": sum(1 for r in composed.gap_rows
+                                       if r.first_cut is not None),
             "gap_first_cut": rounded(composed.gap_first_cut.as_dict()),
             "declared_gaps": [{"study": r.study_id, "title": r.title, "gap": r.gap}
                               for r in composed.declared_gaps],
