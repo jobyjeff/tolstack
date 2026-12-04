@@ -84,7 +84,20 @@ complete" in the one place Jeff reads the verdict.
   (`ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md`,
   `…_node_size_keys_the_size_handoff_added.md`), so they are not this branch's.
 - `node apps/annotate/run_tests.cjs`: **333/333**.
-- Full default tier, post-merge-on-branch: see "Re-run notes" below.
+- **Full default tier on the merged review branch, in the worktree:**
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs`.
+  **2 failed, 3126 passed, 20 skipped, 4 deselected in 712 s.**
+  - The 2 failures are `tests/test_viewer_js_suite.py` and
+    `tests/test_annotate_js_suite.py`. Each reports a `[real]` sub-tier
+    skipped because the main checkout's projections are master-built. That is
+    red in a worktree by design (repo `CLAUDE.md`), and both node tiers are
+    green standalone, as above.
+  - 712 s is **OVER BUDGET by 1m52s**. It is recorded on the ledger, and the
+    measurement is appended to the open
+    `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+    The repo prints no contention header lines.
+  - The run left the main checkout's `data/` untouched: every build went to
+    `data/scratch/rv1204/`.
 - **Not run, owed on the rework's review:** the whole browser tier and the
   witness gate (`--changed-since integration --budget-min 10`). Both gate a
   landing, and this one does not land.
