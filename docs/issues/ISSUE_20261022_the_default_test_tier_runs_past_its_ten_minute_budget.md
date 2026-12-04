@@ -383,3 +383,8 @@ running, but other agents may have held the box.
 > by 0m58s: `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider --deselect tests/test_viewer_js_suite.py --deselect tests/test_annotate_js_suite.py -rs`
 > in the worktree at `befa5738`: 3126 passed, 21 skipped, 6 deselected. The same command took 585 s on
 > this branch three hours earlier; the difference is load, not tests (one `[real]` test added, skipped here). A browser walk ran for two minutes beside it.
+>
+> **Measurement 2026-12-04, review round 2 of `the_study_is_composed_from_features_and_a_row_opens`.** 695 s,
+> OVER by 1m35s, `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs`
+> in the review worktree at the merged tree `e49a6809`: 3126 passed, 2 failed (the two worktree JS-suite
+> wrappers), 21 skipped, 4 deselected. Nothing else of mine ran beside it.

@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261202_the_study_is_composed_from_features_and_a_row_opens.md
 reviewer: agent
 date: 2026-12-04
-verdict: REQUEST CHANGES
-blockers: 1
+verdict: APPROVE (round 2)
+blockers: 0
 ---
 
 # Review: the_study_is_composed_from_features_and_a_row_opens
@@ -188,3 +188,90 @@ These apply to a stack. This handoff adds no stack element, so:
   main checkout is on master. The tactical agent said so correctly. The
   batch merge owns it.
 - I added a Recurring-bugs entry to the overlay for finding 1's class.
+
+## Re-run 2026-12-04: round 2
+
+Round 1 was REQUEST CHANGES, with 1 blocker and 2 should-fixes. The rework is
+`279fd479..3d133ba5` on the handoff branch, and all three findings are
+closed. I merged it as `e49a6809`. The only conflict was the over-budget
+issue's measurement log, where both sides had appended a line; the
+resolution keeps both entries.
+
+### The findings, closed
+
+1. **Blocker, closed.** `VA.kinematicComposedVerdicts` now reads each
+   composed stop's `gap_count` and `declared_gaps`. A stop with either one
+   reads `incomplete`, with "N rows and M chains not derived yet" on the hover.
+   - All four lines of the strip now read incomplete (`shots/…/6_round1_header_and_stop_row.png`).
+   - A fast assertion pins both directions: a stop with holes reads
+     incomplete, and one without reads its own verdict.
+   - A new `[real]` viewer check pins it against the live block: a verdict
+     is incomplete exactly when its stop misses something.
+2. **Should-fix, closed.** A first cut of exactly 0 now stays 0 in
+   `_composed_row`, and `gap_first_cut_count` counts any row whose figure is
+   present. A fixture row and a mutation pin it.
+   - My round-1 example was wrong. `gas_spring_mount_flange_to_end_stop` has
+     no first-cut entry at +72; it is one of the four travel rows my own edge
+     count found, so its "none" is true. The tactical agent was right to say so.
+3. **Should-fix, closed.** Two `[real]` checks now pair the `composed` block
+   with the page and with the fold:
+   - **Viewer:** the header cells and the verdicts come from the block, every
+     grid row has a composed row, and every reason and direction has words.
+   - **Python** (`test_body_propagation.py`): every first-cut edge is a
+     composed row, the stop's worst case and RSS are the sum and the quadrature
+     of its rows', and the gaps' figure is the fold of theirs.
+   - **The Python check has no mutation spec.** The reason given holds: a
+     file mutation of `kinematic.py` makes the frames read as stale, so the
+     check skips. I proved the guard fires another way. A pytest plugin
+     replaced `ComposedStop.interval` at runtime with a fold of the first row
+     only, and the test went red. Python guards are deliberately not censused
+     (`scripts/guard_enumeration.mjs:112`), so no pin needed to move.
+
+The two nits are left as they were. Neither occurs on today's data.
+
+### Round 2 tests (merged tree `e49a6809`)
+
+- **Scratch root** `data/scratch/rv1204/`: every builder except contact
+  suggestions was rebuilt from this tree, in rail order, all exit 0, stamped
+  `e49a6809`. The totals and margins are unchanged from round 1.
+- **Re-pointed Python `[real]` readers** (`test_body_propagation`,
+  `test_zone_rules`): **130 passed**, none skipped.
+- **`node apps/viewer/run_tests.cjs --repo <root>`: 626/628.** The new
+  `[real]` composed check passes. The two reds are the fixture drifts already
+  filed on integration.
+- **`node apps/annotate/run_tests.cjs`: 333/333.**
+- **Full default tier, in the worktree:** 2 failed (the two worktree JS-suite
+  wrappers, as in round 1), 3126 passed, 21 skipped, 4 deselected, in
+  **695 s**. That is OVER BUDGET by 1m35s; it is on the ledger and appended
+  to `ISSUE_20261022_…`.
+- **Witness gate.** Command: `--repo <root> --changed-since integration
+  --budget-min 10`. Exit 1, in 497 s.
+  - It reached 23 of 26 entries. 9 were witnessed, and 3 browser entries were
+    left to the sweep by the budget.
+  - All 14 fast entries read "red before the mutation". The root's `[real]`
+    tier is red on the two filed fixture drifts, so a clean run of it is
+    already red.
+  - **The handoff's four fast specs were witnessed by hand instead.** Each
+    mutation was applied, the fast tier run against the root, and the file
+    restored. Each one reddened its own test, and no other test beyond the
+    two known reds: **4/4.**
+- **Whole browser tier:** `node scripts/run_viewer_browser_tests.mjs --repo <root>`.
+  **51/52 suites in 3490 s.** The one red is a `[real]` sub-check of the
+  right-click menus suite (`[real] a feature with one suggestion and nothing
+  bound offers Bind the suggested faces …`).
+  - It is already filed and open on integration as
+    `ISSUE_20261203_the_right_click_menus_tree_accept_check_is_red_on_the_live_log_the_premise_keeps_a_high_proposal.md`,
+    red on two other trees on 2026-12-03.
+  - This diff touches nothing under `apps/annotate/`, the binding log, or
+    anything the suite reads.
+  - The runner wrote its own ledger row.
+  - 58 min is over the 30-minute merge-tier budget. That is already filed as
+    `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`
+    (deferred), so I filed nothing new.
+- **The main checkout's `data/`** was never written. Every build went to
+  the scratch root.
+
+**Verdict: APPROVE (round 2).** I land it on `integration` by fast-forward.
+The DoD's "default pytest in the main checkout after
+`rebuild_projections.ps1`" belongs to the batch merge, because the main
+checkout is on master.
