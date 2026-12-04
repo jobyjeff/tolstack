@@ -11538,8 +11538,38 @@ async function testContextMenus(browser, label, topologies) {
     }
     return !!form.text;
   };
+  // The press goes where the row is with the pointer already there: on the
+  // end-stop model since 2026-12-04 the pointer arriving over the column
+  // moves its rows by most of a row (ISSUE_20261204_the_tree_moves_its_rows_
+  // when_the_pointer_arrives_over_it), and a right-click read once and pressed
+  // after the move landed on the mount's base face, the row beside the
+  // pilot's -- whose menu reads the same, so only the write said whose it was.
+  // So the pointer is moved first, the row read again, and the press made
+  // where that row now is, inside it (the lesson of handoff the_hubs_chain_
+  // runs_from_the_blade_bores_to_the_link_mount, round 5).
   const rowMenu = async (sel) => {
-    const box = await page.locator(sel).first().boundingBox().catch(() => null);
+    const at = () => page.evaluate((s) => {
+      const n = document.querySelector(s);
+      if (!n) return null;
+      const b = n.getBoundingClientRect();
+      const x = b.left + 40, y = b.top + b.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      return { x: Math.round(x), y: Math.round(y), inside: !!(hit && n.contains(hit)) };
+    }, sel);
+    let box = null;
+    for (let i = 0; i < 12 && !box; i++) {
+      const a = await at();
+      if (!a) return null;
+      if (!a.inside) {
+        await page.evaluate((s) => { const n = document.querySelector(s); if (n) n.scrollIntoView({ block: "center" }); }, sel);
+        await page.waitForTimeout(250);
+        continue;
+      }
+      await page.mouse.move(a.x, a.y);
+      await page.waitForTimeout(400);
+      const b = await at();
+      if (b && b.inside && b.x === a.x && b.y === a.y) box = { x: b.x - 40, y: b.y, width: 0, height: 0 };
+    }
     if (!box) return null;
     await page.mouse.click(box.x + 40, box.y + box.height / 2, { button: "right" });
     await page.waitForTimeout(400);
@@ -14932,24 +14962,46 @@ async function testTreeHoldsStill(browser, label, topologies) {
   }, sel);
   const scrollOf = () => page.evaluate(() => document.getElementById("navtree").scrollTop);
   let pointer = null;
+  // The pointer goes where the row is, read again once it is there, and the
+  // press is made only where the row has stayed: on the end-stop model since
+  // 2026-12-04 the column moves under a pointer that has just arrived
+  // (ISSUE_20261204_the_tree_moves_its_rows_when_the_pointer_arrives_over_it),
+  // and a box read once put the pointer 19 px under the gas-spring mount's
+  // twisty, on the row's body, where a press selects instead of opening (the
+  // lesson of handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_
+  // mount, round 5). The press, not the arrival, is what the checks measure.
+  // Read in the page, where the press reads its point.
   const pointAt = async (sel) => {
-    const box = await page.locator(sel).first().boundingBox();
-    if (!box) return;
-    pointer = { x: box.x + box.width * 0.6, y: box.y + box.height / 2 };
-    await page.mouse.move(pointer.x, pointer.y);
+    const read = () => page.evaluate((s) => {
+      const n = document.querySelector(s);
+      if (!n) return null;
+      const b = n.getBoundingClientRect();
+      return { x: b.x, y: b.y, width: b.width, height: b.height };
+    }, sel).catch(() => null);
+    for (let i = 0; i < 6; i++) {
+      const box = await read();
+      if (!box) return;
+      const at = { x: box.x + box.width * 0.6, y: box.y + box.height / 2 };
+      if (i > 0 && Math.abs(pointer.x - at.x) < 0.5 && Math.abs(pointer.y - at.y) < 0.5) return;
+      pointer = at;
+      await page.mouse.move(pointer.x, pointer.y);
+      await page.waitForTimeout(300);
+    }
   };
   // A press is one click dispatched where the pointer rests: a mouse down and
   // up split across a rebuild lose the click (ISSUE_20261123_a_tree_rebuild_
   // between_a_press_and_its_release_drops_the_click), which is a fact about
   // clicks, not about whether the tree holds still.
+  const pressedOn = [];
   const press = () => page.evaluate((pt) => {
     const n = pt && document.elementFromPoint(pt.x, pt.y);
     if (n) n.click();
-    return !!n;
-  }, pointer);
+    return n ? [n.tagName, (n.getAttribute("class") || "").split(" ")[0],
+      n.getAttribute("data-nav-twisty") || n.getAttribute("data-nav-id"), pt.x, pt.y] : null;
+  }, pointer).then((hit) => { pressedOn.push(hit); return !!hit; });
   const settle = () => page.waitForTimeout(450);
   const still = (a, b) => a !== null && b !== null && Math.abs(a - b) < 1;
-  const diag = {};
+  const diag = { pressedOn };
   try {
     await page.goto(url + "/apps/viewer/topology.html?topology=" + MODEL_ALONE_TOPOLOGY, { waitUntil: "load" });
     await pickModel(page, MODEL_ALONE_TOPOLOGY);
@@ -15561,6 +15613,15 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
     const hubNodes = (view.parts || []).find((p) => p.id === HUB).features
       .map((fid) => view.features.find((f) => f.id === fid).node).sort();
     const PILOT = "hub_boss_in_tan_link_mount_pilot";
+    // The hub's own tree rows (the part and its features) and the interfaces
+    // the grid lists as touching it (the edge-sourced ones with an end on a
+    // hub feature): read off the model, since 2026-12-04 the hub carries ten
+    // features and its blade bearings' two shrink fits beside the pilot
+    // (handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount).
+    const hubFeatures = (view.parts || []).find((p) => p.id === HUB).features;
+    const hubTreeRows = 1 + hubFeatures.length;
+    const hubGridTouching = (view.interfaces || []).filter((i) => i.source === "edge" &&
+      (i.ends || []).some((fid) => hubFeatures.indexOf(fid) !== -1)).map((i) => i.id).sort().join();
     const HUB_JOINT = "hub+" + MOUNT;
     const BASE_FACE = "tan_link_mount_hub_face";
     const aliases = index.aliases.aliases || index.aliases;
@@ -15719,17 +15780,17 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
       `containers ${JSON.stringify(hubHover.containersOwn)}; pane ${JSON.stringify(hubLight && hubLight.layers)}; looks hub ` +
       `${JSON.stringify(lookOf(hubLooks, hubSha))} mount ${JSON.stringify(lookOf(hubLooks, mountSha))} link ${JSON.stringify(lookOf(hubLooks, linkSha))} ` +
       `blade ${JSON.stringify(lookOf(hubLooks, bladeSha))}; expected grid own ${JSON.stringify(hubDims)}, touching ` +
-      `${JSON.stringify(PILOT)}, dots ${JSON.stringify(hubNodes)}, ghosted partners ${JSON.stringify(hubPartners)} ` +
+      `${JSON.stringify(hubGridTouching)}, dots ${JSON.stringify(hubNodes)}, ghosted partners ${JSON.stringify(hubPartners)} ` +
       `(bindings read ${!!boundTokens}); parts off their look ${JSON.stringify(hubLookWrong)}`);
     const hubOwnLayer = hubLight && hubLight.layers.find((l) => l.role === "hover" && l.tier === "own");
     push("[real] a part hovered in the tree lights the same thing on all four surfaces, in two tiers: its own " +
       "rows, pins, jumpers and box strong and its interfaces faint; in the scene its mesh " +
       "glows at its resting look with its bound faces harder, every other part faint, nothing opaque",
       !!boundTokens &&
-      uniq(hubHover.treeOwn).length === 5 && hubHover.treeOwn.indexOf(HUB) !== -1 &&
+      uniq(hubHover.treeOwn).length === hubTreeRows && hubHover.treeOwn.indexOf(HUB) !== -1 &&
       hubHover.treeTouching.indexOf(MOUNT + "@tan_link_mount_pilot_bore") !== -1 &&
       hubHover.rowsOwn.slice().sort().join() === hubDims.join() &&
-      hubHover.rowsTouching.join() === PILOT &&
+      hubHover.rowsTouching.slice().sort().join() === hubGridTouching && hubHover.rowsTouching.indexOf(PILOT) !== -1 &&
       uniq(hubHover.dotsOwn).join() === hubNodes.join() && hubHover.jumpersOwn.join() === hubDims.join() &&
       hubHover.connectorsTouching.indexOf(PILOT) !== -1 && hubHover.connectorsOwn.length === 0 &&
       hubHover.containersOwn.indexOf(HUB) !== -1 &&
@@ -15774,8 +15835,8 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
     push("[real] a part selected is selected on all four surfaces: its rows, pins, box and bracket " +
       "wear the accent, the features across its interfaces the fainter accent, " +
       "and in the scene its bound faces are overlaid harder than the part, which keeps its resting look",
-      uniq(hubSel.treeOn).length === 5 && hubSel.treeOnTouching.indexOf(MOUNT + "@" + BASE_FACE) !== -1 &&
-      hubSel.rowsSelected.slice().sort().join() === hubDims.join() && hubSel.rowsTouched.join() === PILOT &&
+      uniq(hubSel.treeOn).length === hubTreeRows && hubSel.treeOnTouching.indexOf(MOUNT + "@" + BASE_FACE) !== -1 &&
+      hubSel.rowsSelected.slice().sort().join() === hubDims.join() && hubSel.rowsTouched.slice().sort().join() === hubGridTouching &&
       uniq(hubSel.dotsSelected).join() === hubNodes.join() && hubSel.containersSelected.indexOf(HUB) !== -1 &&
       hubSel.bracesSelected.indexOf(HUB) !== -1 &&
       !!hubSelLayer && hubSelLayer.faceOverlays > 0 && hubSelLayer.partOverlays > 0 &&
@@ -15797,11 +15858,17 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
     // extraction run has tessellated): the overlays are counted against the
     // parts the scene can draw, as `meshless` counts the poses above.
     const baseDrawn = baseParts.filter((p) => !meshless(p));
+    // One overlay per MESH: parts drawn by one mesh share its overlay (since
+    // 2026-12-04 the hub and its blade's two bearings, all on the hub
+    // assembly's mesh).
+    const baseMeshes = [];
+    for (const p of baseDrawn) baseMeshes.push(await shaOf(p));
+    const baseDrawnMeshes = uniq(baseMeshes.filter(Boolean)).length;
     const basePartners = ghostedPartners(baseParts);
     const baseLookWrong = await looksOffRule(baseLooks, baseParts, basePartners);
     console.log(`      [${label}] base selected: tree on ${uniq(baseSel.treeOn).length} rows, on-touching ` +
       `${JSON.stringify(uniq(baseSel.treeOnTouching))}; containers ${JSON.stringify(baseSel.containersSelected)}; ` +
-      `${baseDrawn.length} of ${baseParts.length} parts drawn; pane ` +
+      `${baseDrawn.length} of ${baseParts.length} parts drawn, on ${baseDrawnMeshes} meshes; pane ` +
       `${JSON.stringify(baseLight && baseLight.layers)}; opaque ${baseLooks.filter((r) => r.opacity >= 1).length}; ` +
       `ghosted partners ${JSON.stringify(basePartners)}; parts off their look ${JSON.stringify(baseLookWrong)}`);
     push("[real] a body selected lights every part it holds and the joints inside it, the joints to other bodies " +
@@ -15810,7 +15877,7 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
       baseParts.every((p) => baseSel.treeOn.indexOf(p) !== -1) && baseSel.treeOn.indexOf("base") !== -1 &&
       baseSel.treeOn.indexOf(HUB + "@" + BASE_FACE) !== -1 && baseSel.treeOn.indexOf(MOUNT + "@" + BASE_FACE) !== -1 &&
       baseSel.containersSelected.indexOf("base") !== -1 && baseParts.every((p) => baseSel.containersSelected.indexOf(p) !== -1) &&
-      !!baseLayer && baseLayer.partOverlays >= baseDrawn.length && baseLooks.every((r) => r.opacity < 1) &&
+      !!baseLayer && baseLayer.partOverlays >= baseDrawnMeshes && baseLooks.every((r) => r.opacity < 1) &&
       !!boundTokens && lookOf(baseLooks, hubSha).look === "ghost" && !!lookOf(baseLooks, linkSha).look &&
       baseLookWrong.length === 0);
 
@@ -15877,7 +15944,7 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
       !!fieldPoint && fieldPoint.onScreen && Array.isArray(fieldTargets) &&
       fieldTargets.some((e) => /^mouseup:rect\.map__districthit/.test(e)) && fieldTargets.some((e) => /^click:rect\.map__districthit/.test(e)) &&
       baseParts.every((p) => fieldSel.treeOn.indexOf(p) !== -1) && fieldSel.treeOn.indexOf("base") !== -1 &&
-      fieldSel.containersSelected.indexOf("base") !== -1 && !!fieldLayer && fieldLayer.partOverlays >= baseDrawn.length);
+      fieldSel.containersSelected.indexOf("base") !== -1 && !!fieldLayer && fieldLayer.partOverlays >= baseDrawnMeshes);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(600);
 
