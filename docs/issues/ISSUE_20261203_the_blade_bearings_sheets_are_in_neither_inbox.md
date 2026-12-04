@@ -1,0 +1,45 @@
+---
+type: chore
+priority: med
+status: open
+area: topology/v2 hub chain
+reporter: agent
+needs: jeff
+ask: Export drawing 212475-003 and put the KP52BFS428 bearing's datasheet in tolstack's specs inbox
+found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
+---
+
+# The blade bearings' sheets are in neither inbox
+
+The hub's chain from blade 1's bearing bores to the tangential link mount is
+authored in `topology_vpa_end_stop_v2.json` (2026-12-03). The hub's side is
+cited off 212966-006. Two links of each bearing wait on a sheet nobody has
+exported:
+
+| part | 214373-003 find | what is missing | edges and ends it closes |
+|---|---|---|---|
+| KP52BFS428, "BALL BEARING, SINGLE ROW", the blade's outboard bearing | 1 | the maker's datasheet: bore, outside diameter, their bands, radial runout, internal clearance | `blade_outboard_bearing_od` and `blade_outboard_bearing_bore` (`size_gap`), `blade_outboard_bearing_od_to_bore` (open) |
+| 212475-003, "OUTER RACE, INBOARD BEARING, BLADE, PROPELLER" | 2 | its drawing | `blade_inboard_bearing_outer_race_od` (`size_gap`), `blade_inboard_bearing_outer_race_od_to_raceway` (open) |
+
+Neither is in `C:\workspace\drawing-checker\data\inbox\drawings\` nor in
+`C:\workspace\tolstack\data\inbox\specs\`.
+
+## Why the datasheet matters beyond the numbers
+
+214373-003 A.1's parts list (the PRELIM 2026-NOV-18_2 export) describes find
+1 as "2-5/16" BORE, 3-1/16" OD" (Ø 58.74 by Ø 77.79). Everything else says
+3-1/4" by 4-3/16":
+
+- the outboard fitting's seat, 213399-016 Ø 82.515 ±0.010, which turns in the bore;
+- the hub's bore, 212966-006 Ø 106.310 0.000/-0.025 (datum E), which the outer ring is shrunk into;
+- the hub assembly's mesh: inner ring bore Ø 82.55, outer ring Ø 106.36, 46 balls of Ø 6.350.
+
+So either the nomenclature is wrong or the part number is. The datasheet for
+the part actually fitted settles both.
+
+## Also worth having, not blocking
+
+The model's hub is 214373-002 (216231 B.1's find 1). Only 214373-003's
+PRELIM sheets are in hand, and the hub detail is read off 212966-006, another
+dash than the 212966-007 that 214373-003 lists (Jeff, 2026-11-30: read the hub
+off the sheets that exist for this baseline).

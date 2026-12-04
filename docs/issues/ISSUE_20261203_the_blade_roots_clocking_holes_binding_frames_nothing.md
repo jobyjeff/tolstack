@@ -1,0 +1,40 @@
+---
+type: bug
+priority: med
+status: open
+area: feature-geometry
+reporter: agent
+found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
+---
+
+# The blade root's clocking holes binding frames nothing
+
+Jeff bound `blade_root@blade_root_pitch_arm_clocking_holes` (event 0161) to
+twelve faces on the design blade mesh (`bb3745d2...`): solids 15 (4558 to
+4561), 17 (6403 to 6406) and 19 (6572 to 6575). Every face is r 3.175 on one
+axis to 0.001. `feature_geometry.fit_face_set` reads the twelve as "not one
+cylindrical surface and not one pattern of like holes", so the binding has no
+fit and no frame. The same twelve on blade 1's own mesh (`a8845282...`,
+solids 25, 29, 31) read the same way.
+
+Measured 2026-12-03 on blade 1's mesh:
+
+| set | `fit_face_set` |
+|---|---|
+| solid 25's four faces (the inner fitting, both sides of the boss) | one cylinder |
+| solid 29's four | one cylinder |
+| solids 29 and 31 together | one cylinder |
+| solids 25 and 29 together | other |
+| all twelve | other |
+
+The holes are pieces of one bore through three bonded layers; the fitted
+axis points sit at ±25.4 to 25.6 (solid 25), ±29.2 (solid 31) and ±30.1
+(solid 29) along the hole's axis. Why the inner fitting's pieces will not join
+either outer layer's under the coaxial-piece reading (`COAXIAL_TOLERANCES`)
+was not traced here.
+
+Proposal 0193 offers the inner fitting's hole alone (solid 25, four faces,
+`medium`) on blade 1's mesh, so a tick there gives the feature a frame either
+way. What would close this: `fit_face_set` reads coaxial pieces that overlap
+as one cylinder, or the binding is taken to be the inner fitting's hole
+(216332 SECTION B-B dimensions that hole).

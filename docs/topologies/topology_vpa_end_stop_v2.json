@@ -119,6 +119,7 @@
     {
       "id": "blade_inboard_bearing_outer_race_212475_003",
       "name": "212475-003 inboard bearing outer race",
+      "drawing": "212475-003",
       "display_name": "212475-003 outer race, blade 1 inboard bearing",
       "note": "214373-003 find 2, 'OUTER RACE, INBOARD BEARING, BLADE, PROPELLER', qty 5: the outer race of the blade's inboard angular contact bearing, whose inner race is integral to the inboard root fitting 211395-007 and whose balls are slot loaded (Jeff, 2026-12-02). Shrunk into the hub's Ø 92.030 bore (datum D). On the hub assembly's mesh (`asm217755_214373_002`), at blade 1: solid 49, outside faces 2440/2441 (r 46.038, x 101.36 to 109.38), raceway faces 2426/2428 (a torus the fitter reads as neither cylinder nor sphere, r 38.79 to 42.82, x 101.61 to 109.60), end face 2435 at x 112.500 on the hub's shoulder (face 118). The balls are in no installed mesh. 212475-003's drawing is in neither inbox. A measurement of a mesh, never a value."
     },
