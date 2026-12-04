@@ -49,7 +49,6 @@ TOPOLOGIES = REPO_ROOT / "docs" / "topologies"
 DATA = Path(r"C:\workspace\tolstack\data")
 FRAMES = DATA / "projections" / "feature-geometry" / "frames.json"
 SWEEP = DATA / "inbox" / "linkage-sweeps" / "vpa-pitch-p2-20261105-204957.json"
-FIRST_CUT = DATA / "projections" / "viewer" / "kinematic" / "kinematic_studies.json"
 STUDY = TOPOLOGIES / "kinematic_study_vpa_end_stop_v2_blade_pitch_at_the_stops.json"
 
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -991,15 +990,14 @@ MOUNT_EDGE = "tan_link_mount_height"
 
 @pytest.fixture(scope="module")
 def real_projection(tmp_path_factory, real_sweep):
-    if not (FRAMES.is_file() and FIRST_CUT.is_file()):
-        pytest.skip("[real] the main checkout's frames or first-cut projection is absent")
-    # Both are gitignored and shared by every worktree; the study this module
-    # pairs them with is tracked, and neither stamp names it (frames.json's
-    # names only its own directory).
-    stale = stale_reason(FRAMES, FIRST_CUT, extra=("docs/topologies",))
+    if not FRAMES.is_file():
+        pytest.skip("[real] the main checkout's frames projection is absent")
+    # Gitignored and shared by every worktree; the study this module pairs it
+    # with is tracked, and its stamp names only its own directory. The first
+    # cut beside each row is folded in the build from this tree (2026-12-04).
+    stale = stale_reason(FRAMES, extra=("docs/topologies",))
     if stale:
-        pytest.skip(f"[real] the frames or first-cut projection was not built from "
-                    f"this tree: {stale}")
+        pytest.skip(f"[real] the frames projection was not built from this tree: {stale}")
     out = tmp_path_factory.mktemp("sensitivities")
     _, data = bfs.build(DATA, out, allow_older=True)
     return data

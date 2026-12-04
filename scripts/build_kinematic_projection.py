@@ -111,6 +111,9 @@ from tolerance_stack.kinematic import (  # noqa: E402
     envelope,
     RANGE_TERM_KINDS,
     VALUE_FROM,
+    COMPOSED_ROW_KINDS,
+    compose_at_stop,
+    composed_check,
     fold_at_stop,
     load_kinematic_study,
     range_between_stops,
@@ -159,6 +162,15 @@ CONTACT_SUGGESTIONS_PROJECTION = (Path("projections") / "feature-identity"
 #: lacks, a disagreeing feature join) is carried with its message rather than
 #: dropped, because the refusal is the finding.
 STUDY_STATUSES = ("ok", "error")
+
+#: Whether a study's ``composed`` block was built from the feature layer
+#: (``ok``) or not (``absent``, with its reason): the layer is not built, or it
+#: is another study's.
+COMPOSED_STATUSES = ("ok", "absent")
+
+#: The feature layer a study is composed from (``build_feature_sensitivities.py``),
+#: built before this projection on the rail.
+FEATURE_LAYER = Path("projections") / "feature-geometry" / "sensitivities.json"
 
 #: How many decimals a reader is shown, decided HERE and carried in the
 #: projection as ``display_decimals`` -- the viewer formats with it and never
@@ -425,8 +437,102 @@ def gap_drawings(raw_topology: Optional[Dict[str, Any]], edge_id: str,
              "on_file": bool(drawing) and drawing_on_file(drawing, names)}]
 
 
+def read_feature_layer(data_root: Path) -> Optional[Dict[str, Any]]:
+    """The feature layer (``sensitivities.json``), or ``None`` when it is not built."""
+    path = data_root / FEATURE_LAYER
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _lever_mm(result: Dict[str, Any]) -> Optional[float]:
+    """The longest lever a statement's tilt acts over, in mm: the arm from the
+    feature to the joint it moves, or a stop contact's rim radius."""
+    arms = []
+    for at in (result.get("stops") or {}).values():
+        arms += [math.sqrt(sum(c * c for c in lever["arm"])) for lever in at.get("levers") or []]
+        if at.get("contact"):
+            arms.append(float(at["contact"]["radius"]))
+    return max(arms) if arms else None
+
+
+def _composed_statement(result: Dict[str, Any]) -> Dict[str, Any]:
+    zone = result.get("zone") or {}
+    out = {
+        "statement": result.get("statement"), "rule": result.get("rule"),
+        "status": result.get("status"), "reason": result.get("reason"),
+        "qualifier": result.get("qualifier"), "detail": result.get("detail"),
+        "zone": zone.get("kind"), "size": zone.get("size"),
+        "feature": result.get("feature"), "feature_class": result.get("feature_class"),
+        "direction_from": result.get("direction_from"), "body": result.get("body"),
+        "modifier": result.get("modifier"), "lever_mm": _lever_mm(result),
+        "stops": {},
+    }
+    for stop_id, at in (result.get("stops") or {}).items():
+        out["stops"][stop_id] = {
+            "worst_case": at["worst_case"], "shift": at["translation_part"],
+            "tilt": at["tilt_part"], "travel": at.get("travel"),
+            "contact": (at["contact"].get("interface") if at.get("contact") else None)}
+    return out
+
+
+def project_composed(study, layer: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """The study composed from the feature layer (``kinematic.compose_at_stop``),
+    beside the first cut: per stop the one fold, the rows it reads and the rows
+    it misses (their count and the first cut's figure for them folded), per
+    check the same limit against the composed band, and per edge the statements
+    a row opens to. ``status`` is ``absent`` with its reason when the layer is
+    not built or is another study's."""
+    if layer is None:
+        return {"status": COMPOSED_STATUSES[1],
+                "reason": "the feature layer is not built"}
+    if layer.get("study") != study.id:
+        return {"status": COMPOSED_STATUSES[1],
+                "reason": f"the feature layer is {layer.get('study')}'s"}
+    stops, checks = [], []
+    for stop in study.stops:
+        composed = compose_at_stop(study, layer, stop.id)
+        rows = []
+        for r in composed.rows:
+            rows.append({
+                "edge": r.edge, "topology": r.topology, "kind": r.kind, "reason": r.reason,
+                "detail": r.detail, "contribution": r.interval.worst_case_half,
+                "first_cut": r.first_cut, "past_first_order": r.past_first_order,
+                "parts": [dict(p) for p in r.parts]})
+        stops.append({
+            "id": stop.id, "label": stop.label, "index": composed.index,
+            "nominal_measure": composed.nominal, **rounded(composed.interval.as_dict()),
+            "term_count": sum(1 for r in composed.rows if r.kind == COMPOSED_ROW_KINDS[0]),
+            "zero_count": sum(1 for r in composed.rows if r.kind == COMPOSED_ROW_KINDS[1]),
+            "gap_count": len(composed.gap_rows),
+            "gap_first_cut_count": sum(1 for r in composed.gap_rows if r.first_cut),
+            "gap_first_cut": rounded(composed.gap_first_cut.as_dict()),
+            "declared_gaps": [{"study": r.study_id, "title": r.title, "gap": r.gap}
+                              for r in composed.declared_gaps],
+            "complete": composed.complete, "rows": rows})
+        for spec in study.checks:
+            if spec["configuration"]["stop"] != stop.id:
+                continue
+            projected = rounded_check(composed_check(study, composed, spec["check_id"]))
+            rss = composed_check(study, composed, spec["check_id"], rss=True)
+            projected.update({"stop": stop.id, "limit": spec.get("limit"),
+                              "bound": spec.get("bound"),
+                              "rss_margin": rounded({"m": rss.interval.min})["m"]})
+            checks.append(projected)
+    edges = {e["edge"]: {"status": e["status"], "reason": e.get("reason"),
+                         "detail": e.get("detail"), "qualifier": e.get("qualifier"),
+                         "statements": [_composed_statement(r) for r in e["results"]]}
+             for e in layer.get("edges") or []}
+    stamp = layer.get(prov.PROVENANCE_KEY) or {}
+    return {"status": COMPOSED_STATUSES[0], "reason": None,
+            "built_from": {"sha": stamp.get("head_sha"), "built_at": stamp.get("built_at"),
+                           "sweep": (layer.get("sweep") or {}).get("run_id")},
+            "stops": stops, "checks": checks, "edges": edges}
+
+
 def project_study(path: Path, data_root: Path, topologies_dir: Path,
-                  drawing_names: Sequence[str] = ()) -> Dict[str, Any]:
+                  drawing_names: Sequence[str] = (),
+                  layer: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     raw = json.loads(path.read_text(encoding="utf-8"))
     row: Dict[str, Any] = {
         "id": raw.get("id"), "title": raw.get("title"),
@@ -496,6 +602,7 @@ def project_study(path: Path, data_root: Path, topologies_dir: Path,
         "provenance": study.provenance,
         "notes": study.notes,
         "datum": study.datum,
+        "composed": project_composed(study, layer),
     })
     return row
 
@@ -554,6 +661,7 @@ def build(topologies_dir: Path, data_root: Path,
           drawing_checker_root: Path = DEFAULT_DRAWING_CHECKER_ROOT) -> Dict[str, Any]:
     if provenance is None:
         provenance = prov.stamp(REPO_ROOT, topologies_dir, BUILT_BY, "topologies_dir")
+    layer = read_feature_layer(data_root)
     return {
         "schema": SCHEMA_PROJECTION,
         "built_at": provenance["built_at"],
@@ -562,7 +670,7 @@ def build(topologies_dir: Path, data_root: Path,
         "study_statuses": list(STUDY_STATUSES),
         "display_decimals": DISPLAY_DECIMALS,
         "studies": [project_study(p, data_root, topologies_dir,
-                                  drawings_on_file(Path(drawing_checker_root)))
+                                  drawings_on_file(Path(drawing_checker_root)), layer)
                     for p in sorted(topologies_dir.glob(STUDY_GLOB))],
         "models": project_models(sweep_runs(data_root)),
     }
@@ -909,6 +1017,16 @@ def main(argv: Optional[List[str]] = None) -> int:
                   f"±{stop['rss_half']:.3f} RSS, {stop['gap_count']} gap row(s)")
         for check in row["checks"]:
             print(f"    {check['check_id']}: {check['verdict']} "
+                  f"({check['verdict_scope']}), margin {check['margin']:.3f}")
+        composed = row.get("composed") or {}
+        for stop in composed.get("stops") or []:
+            print(f"  {row['id']} @ {stop['id']}, composed from the feature layer: "
+                  f"±{stop['worst_case_half']:.3f} worst case, ±{stop['rss_half']:.3f} RSS, "
+                  f"{stop['term_count']} term(s), {stop['zero_count']} zero, "
+                  f"{stop['gap_count']} gap(s) (the first cut's ±"
+                  f"{stop['gap_first_cut']['worst_case_half']:.3f} for them)")
+        for check in composed.get("checks") or []:
+            print(f"    {check['check_id']}, composed: {check['verdict']} "
                   f"({check['verdict_scope']}), margin {check['margin']:.3f}")
     # Exit 0 even when a study did not build. A worktree, or a batch-merge
     # candidate whose gitignored sweep inbox was not bridged, has no sweep to

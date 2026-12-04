@@ -4,7 +4,7 @@
   + docs/topologies/kinematic_study_<id>.json                (which edges, the stops, the sweep)
   + data/projections/feature-geometry/frames.json            (each feature's frame and size)
   + data/inbox/linkage-sweeps/<run>.json                     (linkage's sweep: pitch per joint parameter)
-  + data/projections/viewer/kinematic/kinematic_studies.json (the first cut's rows, printed beside)
+  + data/projections/feature-identity/bindings.json          (who bound each frame's faces)
   -> data/projections/feature-geometry/sensitivities.json
 
 Built 2026-12-01 by handoff ``a_features_deviation_reaches_every_joint_on_its_body``
@@ -14,7 +14,11 @@ frame came from, the zone, the gradient on its freedoms split into translation
 and tilt with the lever arms used, the worst case and the RSS half-range over
 the zone -- or the gap and its reason. Beside each edge, the first cut's
 coefficient and contribution for the same edge where it has one, so the two read
-side by side. **The rows are not folded into a total**: that is the next link's.
+side by side -- folded from this tree by ``tolerance_stack.kinematic``, so the
+kinematic projection, which composes the study from this file
+(``kinematic.compose_at_stop``), is built after it. Each result says where its
+feature's frame came from (``direction_from``, ``kinematic.DIRECTION_SOURCES``).
+**The rows are not folded into a total here**: the kinematic projection does it.
 
 The roots
 ---------
@@ -69,13 +73,14 @@ import projection_provenance as prov  # noqa: E402
 
 from tolerance_stack import body_propagation as bp  # noqa: E402
 from tolerance_stack import zone_rules as zr  # noqa: E402
-from tolerance_stack.kinematic import sweep_path  # noqa: E402
+from tolerance_stack.kinematic import (  # noqa: E402
+    DIRECTION_SOURCES, KinematicStudyError, fold_at_stop, load_kinematic_study, sweep_path)
 
 SCHEMA = "joby.tolerance_stack/feature-sensitivities-projection/v0"
 PROJECTION_SUBDIR = Path("projections") / "feature-geometry"
 PROJECTION_NAME = "sensitivities.json"
 FRAMES_NAME = "frames.json"
-FIRST_CUT = Path("projections") / "viewer" / "kinematic" / "kinematic_studies.json"
+BINDINGS = Path("projections") / "feature-identity" / "bindings.json"
 BUILT_BY = "scripts/build_feature_sensitivities.py"
 REBUILD_COMMAND = "venv-win/Scripts/python.exe scripts/build_feature_sensitivities.py"
 TOPOLOGIES_DIR = REPO_ROOT / "docs" / "topologies"
@@ -106,31 +111,72 @@ def edge_qualifier(results: List[bp.EdgeResult]) -> Optional[str]:
     return min(words, key=EDGE_QUALIFIERS.index) if words else None
 
 
-def first_cut(path: Path, study_id: str) -> Tuple[Dict[str, Dict[str, Dict[str, Any]]], Optional[str]]:
-    """``{edge: {stop: row}}`` from the first cut's projection: a contributor's
-    row, or an axial stack's child (whose coefficient is the stop position's)."""
-    if not path.is_file():
-        return {}, f"no first-cut projection at {path}"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    study = next((s for s in data.get("studies", []) if s.get("id") == study_id), None)
-    if study is None:
-        return {}, f"the first-cut projection has no study {study_id!r}"
+def first_cut(study_file: Path, data_root: Path,
+              topologies_dir: Path) -> Tuple[Dict[str, Dict[str, Dict[str, Any]]], Optional[str]]:
+    """``{edge: {stop: row}}``: the first cut's own row for every edge at every
+    stop -- a contributor's, or an axial stack's leaf (whose coefficient is the
+    stop position's) -- folded here by ``tolerance_stack.kinematic`` from this
+    tree, so this builder needs no kinematic projection and the kinematic
+    projection can compose the study from this one."""
+    try:
+        study, sweep = load_kinematic_study(study_file, data_root, topologies_dir)
+    except KinematicStudyError as failure:
+        return {}, f"the first cut did not load: {failure}"
     out: Dict[str, Dict[str, Dict[str, Any]]] = {}
-    for stop in study.get("stops") or []:
-        for row in stop.get("rows") or []:
-            out.setdefault(row["edge"], {})[stop["id"]] = {
-                "kind": row.get("kind"), "parameters": row.get("parameters"),
-                "zone": row.get("zone"), "coefficient": row.get("coefficient"),
-                "contribution": row.get("magnitude") if row.get("kind") == "term" else None,
+    for stop in study.stops:
+        at = fold_at_stop(study, sweep, stop.id)
+        for row in at.point.rows:
+            out.setdefault(row.contributor.edge, {})[stop.id] = {
+                "kind": row.kind, "parameters": list(row.contributor.parameters),
+                "zone": row.contributor.zone, "coefficient": row.coefficient,
+                "contribution": row.magnitude if row.kind == "term" else None,
                 "via": "contributor"}
-        for group in stop.get("groups") or []:
-            for child in group.get("children") or []:
-                out.setdefault(child["edge"], {}).setdefault(stop["id"], {
-                    "kind": child.get("kind"), "parameters": [group.get("parameter")],
-                    "zone": "band", "coefficient": child.get("coefficient"),
-                    "contribution": child.get("magnitude") if child.get("kind") == "term"
-                    else None, "via": f"axial stack {group.get('study')}"})
+        for group in (*at.point.groups, *at.stack.groups):
+            for child in group.children:
+                kind = "term" if child.term is not None else "zero_sensitivity"
+                out.setdefault(child.sub.edge, {}).setdefault(stop.id, {
+                    "kind": kind, "parameters": [group.ref.parameter], "zone": "band",
+                    "coefficient": child.coefficient,
+                    "contribution": child.magnitude if kind == "term" else None,
+                    "via": f"axial stack {group.ref.study_id}"})
     return out, None
+
+
+def direction_sources(bindings_path: Path) -> Dict[str, str]:
+    """``{event id: who}`` over every standing binding in the bindings
+    projection: ``jeff`` for a person's event, ``agent`` for an agent's
+    proposal that stands (``kinematic.DIRECTION_SOURCES``)."""
+    if not bindings_path.is_file():
+        return {}
+    data = json.loads(bindings_path.read_text(encoding="utf-8"))
+    out: Dict[str, str] = {}
+    for feature in data.get("features") or []:
+        for event in feature.get("bindings") or []:
+            who = str(event.get("recorded_by") or "")
+            out[event["event_id"]] = (DIRECTION_SOURCES[1] if who.startswith("agent:")
+                                      else DIRECTION_SOURCES[0])
+    return out
+
+
+def direction_from(result: Dict[str, Any], records: Dict[str, Dict[str, Any]],
+                   who: Dict[str, str]) -> Optional[str]:
+    """Where a result's feature took its frame from: ``mate``, ``none``, or for
+    a bound frame whose faces were bound -- ``jeff`` when any event behind its
+    fit is a person's, ``agent`` when every one is an agent's standing
+    proposal; ``None`` when the events are not in the bindings projection."""
+    source = result.get("frame_source")
+    if source in (None, "none"):
+        return DIRECTION_SOURCES[3] if source == "none" else None
+    if source == "mate":
+        return DIRECTION_SOURCES[2]
+    events = ((records.get(result.get("feature") or "") or {}).get("fit") or {}).get(
+        "event_ids") or []
+    words = {who.get(e) for e in events}
+    if DIRECTION_SOURCES[0] in words:
+        return DIRECTION_SOURCES[0]
+    if words == {DIRECTION_SOURCES[1]}:
+        return DIRECTION_SOURCES[1]
+    return None
 
 
 def edge_status(results: List[bp.EdgeResult]) -> Tuple[str, Optional[str], str]:
@@ -143,7 +189,7 @@ def edge_status(results: List[bp.EdgeResult]) -> Tuple[str, Optional[str], str]:
 
 def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_DIR,
           study_id: str = DEFAULT_STUDY, frames_path: Optional[Path] = None,
-          sweep_file: Optional[Path] = None, first_cut_path: Optional[Path] = None,
+          sweep_file: Optional[Path] = None,
           roots: Optional[Dict[str, str]] = None,
           allow_older: bool = False) -> Tuple[Path, Dict[str, Any]]:
     """Wipe and rebuild ``<out_dir>/sensitivities.json`` (the other paths move
@@ -174,15 +220,18 @@ def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_D
     ctx = bp.Context(model=model, records=records, sweep=sweep, measure=study["measure"],
                      stops=stops, roots=roots, study_topology=study["topology"],
                      drive=drive, contacts=contacts, contact_gaps=contact_gaps)
-    cut, cut_absent = first_cut(Path(first_cut_path) if first_cut_path
-                                else data_root / FIRST_CUT, study_id)
+    cut, cut_absent = first_cut(study_file, data_root, Path(topologies_dir))
+    who = direction_sources(data_root / BINDINGS)
 
     edges: List[Dict[str, Any]] = []
     for topology_id, edge_id in zr.study_edges(model, study_file):
         results = bp.edge_results(ctx, topology_id, edge_id)
         status, reason, detail = edge_status(results)
+        projected = [r.as_dict() for r in results]
+        for r in projected:
+            r["direction_from"] = direction_from(r, records, who)
         row: Dict[str, Any] = {"topology_id": topology_id, "edge": edge_id, "status": status,
-                               "results": [r.as_dict() for r in results],
+                               "results": projected,
                                "first_cut": cut.get(edge_id, {})}
         if reason:
             row.update(reason=reason, detail=detail)
@@ -200,8 +249,7 @@ def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_D
         "measure": study["measure"],
         "sweep": {"run_id": sweep.run_id, "file": str(sweep_file)},
         "frames": str(frames_path),
-        "first_cut": cut_absent or str(Path(first_cut_path) if first_cut_path
-                                       else data_root / FIRST_CUT),
+        "first_cut": cut_absent or "folded from this tree by tolerance_stack.kinematic",
         "stops": {stop: {"target": targets[stop], "index": index,
                          "measure": sweep.measure_values[study["measure"]][index]}
                   for stop, index in stops.items()},

@@ -1910,21 +1910,218 @@ def _check_fold(study: KinematicStudy, spec: Dict[str, Any], at_stop: StopResult
     ``bound``: the sweep's nominal at the stop and the band, on the side the
     bound names, against the limit.
     """
-    check_id, limit, point = spec["check_id"], spec["limit"], at_stop.point
+    return _limit_fold(study, spec, at_stop.point.index, at_stop.point.nominal,
+                       at_stop.interval.nominal, low, high)
+
+
+def _limit_fold(study: KinematicStudy, spec: Dict[str, Any], index: int,
+                measure_nominal: float, variation_nominal: float,
+                low: float, high: float) -> Interval:
+    """:func:`_check_fold`'s one fold, given the stop's sweep point ``index``,
+    the sweep's nominal measure there and the band ``low``..``high`` about
+    ``variation_nominal`` -- so the first cut's stop and the composed one
+    (:func:`composed_check`) are checked by the same lines."""
+    check_id, limit = spec["check_id"], spec["limit"]
     limit_dim = Dimension(
         id=f"{check_id}__limit", name=spec.get("label", check_id),
         nominal=float(limit["value"]), min=float(limit["value"]),
         max=float(limit["value"]),
         source_ref=SourceRef.from_dict(limit["source_ref"]))
     total_dim = Dimension(
-        id=f"{check_id}__stop_total", name=f"{study.id} at {point.index}",
-        nominal=at_stop.interval.nominal, min=low, max=high)
+        id=f"{check_id}__stop_total", name=f"{study.id} at {index}",
+        nominal=variation_nominal, min=low, max=high)
     bound = spec.get("bound")
     if bound is None:
         return fold([Term(limit_dim, sign=1), Term(total_dim, sign=-1)])
     nominal_dim = Dimension(
-        id=f"{check_id}__nominal", name=f"{study.id} nominal at {point.index}",
-        nominal=point.nominal, min=point.nominal, max=point.nominal)
+        id=f"{check_id}__nominal", name=f"{study.id} nominal at {index}",
+        nominal=measure_nominal, min=measure_nominal, max=measure_nominal)
     side = 1 if bound == CHECK_BOUNDS[0] else -1
     return fold([Term(nominal_dim, sign=side), Term(total_dim, sign=side),
                  Term(limit_dim, sign=-side)])
+
+
+# ---------------------------------------------------------------------------
+# The study composed from the feature layer (S8)
+# ---------------------------------------------------------------------------
+
+#: What one edge of a study is at one stop, composed from the feature layer
+#: (``data/projections/feature-geometry/sensitivities.json``, built by
+#: ``scripts/build_feature_sensitivities.py``):
+#:
+#: * ``term`` -- a derived zone whose worst case there is not zero: one
+#:   :class:`~tolerance_stack.stack.Term` per derived statement;
+#: * ``zero`` -- derived, and zero there: a fit that holds every freedom it
+#:   bounds, or a face that reaches neither this stop's contact nor a joint
+#:   the sweep moves there;
+#: * ``gap`` -- the layer cannot derive it, with its reason. A zero from a
+#:   face that locates no joint and reaches no contact is a gap here
+#:   (:data:`LOCATES_NO_JOINT`): it is the stop's contact row's to supply,
+#:   never a zero contribution.
+COMPOSED_ROW_KINDS = ("term", "zero", "gap")
+
+#: Where a row's feature took its frame -- its direction -- from: faces Jeff
+#: bound, faces an agent proposed that stand until he ticks them, the frame of
+#: its mate across a fit, or no frame.
+DIRECTION_SOURCES = ("jeff", "agent", "mate", "none")
+
+#: The feature layer's qualifier for a derived row that moves a joint (or
+#: slides the plate) past first order, and the one for a row that moves none.
+PAST_FIRST_ORDER = "past_first_order"
+LOCATES_NO_JOINT = "locates_no_joint"
+
+
+def _unit_zone(element_id: str) -> Dimension:
+    """A zone at unit scale: a term's coefficient is then the zone's own reach."""
+    return Dimension(id=element_id, name=element_id, nominal=0.0, min=-1.0, max=1.0)
+
+
+@dataclass(frozen=True)
+class ComposedRow:
+    """One edge at one stop, read off the feature layer (:data:`COMPOSED_ROW_KINDS`).
+
+    ``terms`` are the row's derived statements at this stop, each the zone's
+    closed-form worst case as the coefficient of a unit zone, so ``fold()``
+    reads ``coefficient x 1`` for both the worst case and the RSS half-range --
+    the feature layer states one number for both, the zone's support at its
+    worst azimuth (the sphere's rule, module docstring). ``first_cut`` is the
+    first cut's contribution for the same edge at the same stop where it has
+    one, kept as a unit-zone term too, so a gap's first-cut figure is folded by
+    the same line. ``parts`` are each derived statement's shift and tilt.
+    """
+
+    edge: str
+    topology: str
+    kind: str
+    reason: Optional[str]
+    detail: str
+    terms: Tuple[Term, ...]
+    first_cut: Optional[float]
+    past_first_order: bool
+    parts: Tuple[Dict[str, Any], ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.kind not in COMPOSED_ROW_KINDS:
+            raise KinematicStudyError(
+                f"composed row {self.edge!r}: kind {self.kind!r}; expected one of "
+                f"{COMPOSED_ROW_KINDS}")
+
+    @property
+    def interval(self) -> Interval:
+        return fold(self.terms)
+
+    @property
+    def first_cut_term(self) -> Optional[Term]:
+        if not self.first_cut:
+            return None
+        return Term(_unit_zone(f"{self.edge}__first_cut"), 1, abs(self.first_cut))
+
+
+@dataclass(frozen=True)
+class ComposedStop:
+    """A stop composed from the feature layer: every row, the one fold, and
+    what it misses -- the gap rows (their count, and their first-cut figures
+    folded) and the stack entries the study declares as gaps."""
+
+    stop: Stop
+    index: int
+    nominal: float
+    rows: Tuple[ComposedRow, ...]
+    declared_gaps: Tuple[StudyRef, ...] = ()
+
+    @property
+    def interval(self) -> Interval:
+        return fold([t for r in self.rows for t in r.terms])
+
+    @property
+    def gap_rows(self) -> List[ComposedRow]:
+        return [r for r in self.rows if r.kind == "gap"]
+
+    @property
+    def gap_first_cut(self) -> Interval:
+        """The first cut's own figures for the rows this fold misses, folded."""
+        return fold([t for t in (r.first_cut_term for r in self.gap_rows) if t is not None])
+
+    @property
+    def complete(self) -> bool:
+        return not self.gap_rows and not self.declared_gaps
+
+
+def _composed_row(edge: Dict[str, Any], stop_id: str) -> ComposedRow:
+    first = ((edge.get("first_cut") or {}).get(stop_id) or {}).get("contribution")
+    common = dict(edge=edge["edge"], topology=edge["topology_id"], first_cut=first or None)
+    if edge["status"] != "derived":
+        return ComposedRow(kind="gap", reason=edge.get("reason"),
+                           detail=edge.get("detail") or "", terms=(),
+                           past_first_order=False, **common)
+    terms: List[Term] = []
+    parts: List[Dict[str, Any]] = []
+    for n, result in enumerate(edge["results"]):
+        at = (result.get("stops") or {}).get(stop_id)
+        if result.get("status") != "derived" or at is None:
+            continue
+        if result.get("qualifier") == LOCATES_NO_JOINT and "contact" not in at:
+            continue
+        parts.append({"result": n, "statement": result.get("statement"),
+                      "qualifier": result.get("qualifier"),
+                      "worst_case": at["worst_case"], "shift": at["translation_part"],
+                      "tilt": at["tilt_part"]})
+        if at["worst_case"] > 0.0:
+            terms.append(Term(_unit_zone(f"{edge['edge']}__{n}"), 1, at["worst_case"]))
+    past = any(r.get("qualifier") == PAST_FIRST_ORDER for r in edge["results"]
+               if r.get("status") == "derived")
+    if not parts:
+        return ComposedRow(kind="gap", reason=LOCATES_NO_JOINT,
+                           detail=("the feature moves no joint and reaches no contact at "
+                                   "this stop: the contact's own row supplies it"),
+                           terms=(), past_first_order=past, **common)
+    return ComposedRow(kind="term" if terms else "zero", reason=edge.get("qualifier"),
+                       detail="", terms=tuple(terms), past_first_order=past,
+                       parts=tuple(parts), **common)
+
+
+def compose_at_stop(study: KinematicStudy, layer: Dict[str, Any],
+                    stop_id: str) -> ComposedStop:
+    """Stop ``stop_id`` of ``study`` composed from the feature layer ``layer``
+    (the parsed sensitivities projection): every edge the layer carries, one
+    fold of their derived zones, and the rows and stack entries it misses.
+    Refused when the layer is another study's or does not carry the stop."""
+    if layer.get("study") != study.id:
+        raise KinematicStudyError(
+            f"the feature layer is study {layer.get('study')!r}'s, not {study.id!r}'s")
+    stop = study.stop(stop_id)
+    at = (layer.get("stops") or {}).get(stop_id)
+    if at is None:
+        raise KinematicStudyError(
+            f"the feature layer of {study.id!r} carries no stop {stop_id!r}")
+    return ComposedStop(stop=stop, index=int(at["index"]), nominal=float(at["measure"]),
+                        rows=tuple(_composed_row(e, stop_id) for e in layer.get("edges") or []),
+                        declared_gaps=tuple(r for r in stop.axial_stack if r.gap))
+
+
+def composed_check(study: KinematicStudy, composed: ComposedStop, check_id: str,
+                   rss: bool = False) -> CheckResult:
+    """An authored check applied to the composed stop: the same limit, bound
+    and fold as :func:`check_at_stop`, with the composed band (its RSS band
+    with ``rss``) in the first cut's place. Complete only when the stop misses
+    no row and no stack entry; otherwise it names each."""
+    spec = next((c for c in study.checks if c.get("check_id") == check_id), None)
+    if spec is None:
+        raise KinematicStudyError(f"kinematic study {study.id!r} has no check {check_id!r}")
+    if spec["configuration"]["stop"] != composed.stop.id:
+        raise KinematicStudyError(
+            f"check {check_id!r} is at stop {spec['configuration']['stop']!r}, "
+            f"not {composed.stop.id!r}")
+    band = composed.interval
+    low, high = (band.rss_min, band.rss_max) if rss else (band.min, band.max)
+    interval = (band if spec.get("limit") is None else
+                _limit_fold(study, spec, composed.index, composed.nominal,
+                            band.nominal, low, high))
+    excluded = tuple(f"{r.edge} ({r.reason})" for r in composed.gap_rows)
+    excluded += tuple(f"{r.title}: {r.gap}" for r in composed.declared_gaps)
+    return CheckResult(
+        check_id=spec["check_id"], label=spec.get("label", spec["check_id"]),
+        configuration=spec.get("configuration", {}), interval=interval,
+        criterion=spec.get("criterion", ">= 0"),
+        units=(spec.get("limit") or {}).get("units", "deg"), guidance=spec.get("guidance"),
+        complete=composed.complete, excluded_terms=excluded)

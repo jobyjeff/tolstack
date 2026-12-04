@@ -127,15 +127,16 @@ def test_the_js_vocabulary_is_regenerated_on_this_rail_and_first():
     assert interpreters["js vocabulary"] == "$TolstackPython"
 
 
-def test_the_kinematic_projection_is_built_on_this_rail_and_last_but_its_reader():
+def test_the_kinematic_projection_is_built_on_this_rail_and_last():
     """``build_kinematic_projection.py`` is on the rail since 2026-10-20 (handoff
     ``the_viewer_shows_a_kinematic_study``: the viewer reads its output), with
-    tolstack's own interpreter, and LAST of the legs the page needs -- it is the
-    first leg that reads a gitignored input the others do not (the linkage
-    sweeps), so a refusal there must not leave the projections the whole page
-    needs half-built. Since 2026-12-01 one step follows it: the feature
-    sensitivities, which read its output and the same sweep (handoff
-    ``a_features_deviation_reaches_every_joint_on_its_body``). Its file is among
+    tolstack's own interpreter, and LAST -- it is the leg that reads a
+    gitignored input the page-wide legs do not (the linkage sweeps), so a
+    refusal there must not leave the projections the whole page needs
+    half-built. From 2026-12-01 the feature sensitivities followed it, reading
+    its first cut; since 2026-12-04 they come just before it, because the study
+    is composed from them and they fold the first cut themselves (handoff
+    ``the_study_is_composed_from_features_and_a_row_opens``). Its file is among
     the stamps the script prints at the end, too.
 
     Read as step invocations, for the reason the vocabulary test above gives.
@@ -143,9 +144,9 @@ def test_the_kinematic_projection_is_built_on_this_rail_and_last_but_its_reader(
     text = SCRIPT.read_text(encoding="utf-8")
     steps = re.findall(r'Invoke-Step -Name "([^"]+)" -Exe (\$\w+) -Arguments @\(\s*'
                        r'\(Join-Path \$ScriptsDir "([^"]+)"\)', text)
-    assert steps[-2] == ("kinematic projection", "$TolstackPython",
+    assert steps[-1] == ("kinematic projection", "$TolstackPython",
                          "build_kinematic_projection.py"), steps
-    assert steps[-1] == ("feature sensitivities", "$TolstackPython",
+    assert steps[-2] == ("feature sensitivities", "$TolstackPython",
                          "build_feature_sensitivities.py"), steps
     stamps = re.search(r"\$Projections = @\(([^)]*)\)", text)
     assert stamps and r"kinematic\kinematic_studies.json" in stamps.group(1)
@@ -212,12 +213,13 @@ def test_the_feature_fits_are_built_on_this_rail_after_the_bindings():
     assert stamps and r"feature-geometry\fits.json" in stamps.group(1)
 
 
-def test_the_feature_sensitivities_are_built_on_this_rail_after_the_kinematic_leg():
-    """``build_feature_sensitivities.py`` reads ``frames.json``, the sweep and
-    the kinematic projection's first cut, so it runs after all three, with
-    tolstack's own interpreter and the main checkout's data root, and its file
-    is among the stamps (handoff
-    ``a_features_deviation_reaches_every_joint_on_its_body``)."""
+def test_the_feature_sensitivities_are_built_on_this_rail_before_the_kinematic_leg():
+    """``build_feature_sensitivities.py`` reads ``frames.json`` and the sweep,
+    so it runs after the frames, with tolstack's own interpreter and the main
+    checkout's data root, and its file is among the stamps (handoff
+    ``a_features_deviation_reaches_every_joint_on_its_body``). It folds the
+    first cut itself, and the kinematic projection composes the study from it,
+    so it runs BEFORE the kinematic leg (2026-12-04)."""
     text = SCRIPT.read_text(encoding="utf-8")
     steps = re.findall(r'Invoke-Step -Name "([^"]+)" -Exe (\$\w+) -Arguments @\(\s*'
                        r'\(Join-Path \$ScriptsDir "([^"]+)"\)', text)
@@ -226,7 +228,7 @@ def test_the_feature_sensitivities_are_built_on_this_rail_after_the_kinematic_le
     assert built == [("feature sensitivities", "$TolstackPython")], steps
     names = [name for name, _, _ in steps]
     assert names.index("feature frames") < names.index("feature sensitivities")
-    assert names.index("kinematic projection") < names.index("feature sensitivities")
+    assert names.index("feature sensitivities") < names.index("kinematic projection")
     stamps = re.search(r"\$Projections = @\(([^)]*)\)", text)
     assert stamps and r"feature-geometry\sensitivities.json" in stamps.group(1)
 

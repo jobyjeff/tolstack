@@ -49,20 +49,23 @@
     the kinematic step, because that step copies it into the annotator's served
     read set, as it does the part names.
 
-    Step 9 is the kinematic studies' projection
-    (data\projections\viewer\kinematic\, read by apps/viewer/views/kinematic.js
-    since 2026-10-20). LAST because it is the one leg that reads a gitignored
-    input the others do not -- the linkage sweeps under
-    data\inbox\linkage-sweeps\ -- and a refusal or a missing sweep there must
-    not leave the projections the whole page needs half-built.
-
-    Step 10 is the feature sensitivities
+    Step 9 is the feature sensitivities
     (data\projections\feature-geometry\sensitivities.json): blade pitch per
     unit of each freedom of every feature the end-stop study names, derived
     from the frames, the models and the sweep, with the first cut's row beside
-    each edge. AFTER the kinematic step, whose projection it reads for that
-    first cut (handoff a_features_deviation_reaches_every_joint_on_its_body).
-    No page reads it yet.
+    each edge -- folded in-process from this tree, so it needs no kinematic
+    projection (handoff a_features_deviation_reaches_every_joint_on_its_body;
+    BEFORE the kinematic step since the_study_is_composed_from_features_and_a_
+    row_opens, 2026-12-04, which composes the study from it).
+
+    Step 10 is the kinematic studies' projection
+    (data\projections\viewer\kinematic\, read by apps/viewer/views/kinematic.js
+    since 2026-10-20), each study's first cut and, where the feature layer is
+    its, the study composed from that layer beside it. LAST because it is the
+    leg that reads a gitignored input the page-wide legs do not -- the linkage
+    sweeps under data\inbox\linkage-sweeps\ -- and a refusal or a missing
+    sweep there must not leave the projections the whole page needs
+    half-built, and because it reads the feature layer step 9 writes.
 
     Step 0 is unlike the three below it in one way worth knowing. It writes a
     TRACKED file -- apps/viewer/vocab.gen.js, which both web apps read their
@@ -212,13 +215,13 @@ Invoke-Step -Name "contact suggestions" -Exe $TolstackPython -Arguments @(
     (Join-Path $ScriptsDir "build_contact_suggestions.py")
 )
 
-Invoke-Step -Name "kinematic projection" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "build_kinematic_projection.py")
-)
-
 Invoke-Step -Name "feature sensitivities" -Exe $TolstackPython -Arguments @(
     (Join-Path $ScriptsDir "build_feature_sensitivities.py"),
     "--data-root", (Join-Path $RepoRoot "data")
+)
+
+Invoke-Step -Name "kinematic projection" -Exe $TolstackPython -Arguments @(
+    (Join-Path $ScriptsDir "build_kinematic_projection.py")
 )
 
 # --- provenance stamps, so a caller can see at a glance whether they agree --
