@@ -405,3 +405,19 @@ Same spelling, single process, in the review worktree at merged tree
 21 skipped, 4 deselected in 658.99 s**, OVER BUDGET by 0m59s on the ledger
 (`--role review`). The same figure as the tactical's run an hour earlier, so
 the minute is the suite rather than contention.
+
+## Measurement 2026-12-04 (triage batch merge, contended)
+
+`PYTHONIOENCODING=utf-8 C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs --durations=15`,
+single process, on the bridged merge candidate `93a6ea28` (projections rebuilt into
+it first): **1 failed, 3135 passed, 13 skipped, 4 deselected in 713.15 s** (714 s wall),
+OVER BUDGET by 1m54s on the ledger (`--role triage`). **Contended**: five other repos'
+merge workers were running at the same time. The one failure is the viewer fixture drift
+(`ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md`),
+not time. Top of `--durations=15`: `test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same`
+127.0 s; `test_mutation_witnesses.py::test_the_scan_and_the_run_agree_on_which_guards_exist`
+(setup) 59.9 s; `test_annotate_js_suite_is_green` 42.8 s; `test_closing_the_concatenation_seam_is_load_bearing`
+26.2 s; `test_passing_over_the_skip_arm_is_load_bearing` 18.9 s; `test_viewer_js_suite_is_green`
+18.7 s; `test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree`
+18.7 s. The single face-classification test is now 18% of the tier.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261204_triage_sweep.md)
