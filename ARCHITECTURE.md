@@ -171,11 +171,15 @@ scripts/
                                in the viewer's own :root tokens, and the
                                annotator's served read set (annotate.json +
                                sweeps/: what a static mount cannot list, for
-                               apps/annotate/storage/http.js; 2026-10-28). A sibling of
+                               apps/annotate/storage/http.js; 2026-10-28), and
+                               a study composed from the feature layer
+                               (sensitivities.json, built before it) beside the
+                               first cut (2026-12-04). A sibling of
                                the topology builder rather than a section of
                                the topology projection, because it reads a
                                gitignored sweep. Added 2026-10-16; stdlib plus
-                               projection_provenance and build_viewer_projection.
+                               projection_provenance, build_viewer_projection
+                               and body_propagation (its gap words).
   build_part_names_projection.py a part number's everyday name ->
                                data/projections/parts/names.json: drawing-
                                checker's extracted title blocks first, the
@@ -209,9 +213,10 @@ scripts/
                                per edge and stop the gradient on the feature's
                                freedoms, split into translation and tilt with its
                                lever arms, the worst case and the RSS term,
-                               or the gap and its reason; the first cut's row
-                               beside it; the body roots and the rigid-motion
-                               residuals. Added 2026-12-01; stdlib plus
+                               or the gap and its reason, and who bound the
+                               frame's faces; the first cut's row beside it,
+                               folded here from this tree; the body roots and
+                               the rigid-motion residuals. Added 2026-12-01; stdlib plus
                                body_propagation, zone_rules, kinematic and
                                projection_provenance.
   build_contact_suggestions.py which faces could be a gap edge's interface ->
