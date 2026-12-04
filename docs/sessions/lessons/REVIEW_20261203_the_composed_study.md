@@ -52,6 +52,10 @@ Degrees of blade pitch, S461-261. "From the features" is tonight's composed tota
 
 **Bind: 14 surfaces on three lists.** High proposals stand already and are not counted.
 
+> **Review correction, 2026-12-04:** "not counted" means a high proposal on a surface you have
+> not bound. Seven of the 14 below are high proposals (0181, 0191, 0192, 0195–0198). Each one is on a
+> surface you bound, so it is a suggested correction and waits for your tick.
+
 | list | what | count | what it unblocks tonight |
 |---|---|---:|---|
 | [suggested corrections](BIND_20261202_suggested_corrections.md) | the mount bore: your r 2.415 or the r 6.145 suggested (0180, medium) | 1 | nothing in the total: the row is now a shift only, the same on either bore |

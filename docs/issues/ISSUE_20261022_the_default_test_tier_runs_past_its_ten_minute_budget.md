@@ -397,3 +397,11 @@ branch): **2 failed, 3126 passed, 21 skipped, 4 deselected in 658.57 s**,
 OVER BUDGET by 0m59s on the ledger. The two failures are the JS-suite
 wrappers, red in a worktree by design. Ran while a scratch contact-suggestions
 build was finishing on the same box, so some of the minute is contention.
+
+## Measurement 2026-12-04 (review of the walk of the composed study)
+
+Same spelling, single process, in the review worktree at merged tree
+`21808e88` (docs-only fast-forward of `3194db7b`): **2 failed, 3126 passed,
+21 skipped, 4 deselected in 658.99 s**, OVER BUDGET by 0m59s on the ledger
+(`--role review`). The same figure as the tactical's run an hour earlier, so
+the minute is the suite rather than contention.

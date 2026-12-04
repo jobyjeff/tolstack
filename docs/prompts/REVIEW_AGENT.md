@@ -6688,6 +6688,18 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       per-row numbers off its scratch `sensitivities.json` (the tactical's root
       survives under `data/scratch/walk<date>/`). Then diff every number the page
       quotes from the code against the page's own hand column, not just the worst cases.
+      **The quick re-read, 2026-12-04** (`the_walk_reads_the_composed_study_…`):
+      the composed totals, gap reasons and term counts are in
+      `kinematic_studies.json` → the study's `composed.stops[*]`. Frame and end
+      counts are in `frames.json` `summary` and `coverage`. One script settles
+      the page's parts 1, 3 and 6.
+- [ ] **A walk's "what you are asked to do" rule contradicted by its own
+      table.** New 2026-12-04 (same handoff). The page said "high proposals
+      stand and are not counted", and then counted seven of them. Each one was
+      on a surface Jeff had bound, so it was a suggested correction. Read every
+      exclusion the page's ask states against the rows it lists, and against
+      `docs/ANNOTATION_SURFACE.md`, "A high proposal stands until Jeff says
+      otherwise".
 - [ ] **A measured threshold whose comment says "the table is in the lesson".**
       New 2026-12-03 (`a_shaft_held_at_two_places_takes_its_axis_from_both`).
       `feature_geometry.COAXIAL_TOLERANCES` cites a 49-mesh pair measurement
