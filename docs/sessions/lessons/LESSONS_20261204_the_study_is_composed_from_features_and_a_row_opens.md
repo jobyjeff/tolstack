@@ -209,4 +209,44 @@ of provenance.
 
 ## Verification
 
-(appended below)
+- **Default tier, in the worktree, on the final code** (`8c76c9a9`; the one
+  later commit changes only `tests/test_kinematic.py`'s fixture):
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider --deselect tests/test_viewer_js_suite.py --deselect tests/test_annotate_js_suite.py -rs`.
+  **3126 passed, 20 skipped, 6 deselected in 585 s**, recorded on the
+  suite-time ledger (inside budget). The two JS-suite wrappers are
+  deselected, red in a worktree by design. The skips: 11 `[real]` frames and
+  sensitivities readers and 8 contact-suggestion checks, all reading the main
+  checkout's projections, which master built (`151443f7`); and 1 mesh not
+  installed.
+- **Those `[real]` readers, against the scratch root built from this branch**
+  (a pytest plugin re-points `tests/test_body_propagation.py`'s and
+  `tests/test_zone_rules.py`'s data paths): **129 passed, none skipped.**
+- **The scratch root** `data/scratch/comp1204/` was rebuilt from this branch:
+  every builder with `--data-root`, contact suggestions included. The
+  projections the tiers read are stamped `8c76c9a9`, clean.
+- `node apps/viewer/run_tests.cjs`: **526/526**, `[real]` tier skipped
+  (worktree). With `--repo C:/workspace/tolstack/data/scratch/comp1204`:
+  **625/627**. The two reds are the fixture-shape pairings for crops'
+  `by_topology_node` and topology nodes' `size*` keys. Neither is this
+  branch's: both are open on integration as
+  `ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md`
+  and `ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_keys_the_size_handoff_added.md`.
+- `node apps/annotate/run_tests.cjs`: **333/333**.
+- **Browser tier:** no browser suite was added or changed, so none was run.
+  The page was walked by hand instead (above).
+- **Witnesses.** The runner was run with `--repo <scratch root>` and an
+  `--only` for each of the four Python specs: **5/5 witnessed in 19 s**,
+  after one test fixture was fixed. The first run found the builder test
+  could not tell "gaps with a first-cut figure" from "all gaps".
+  - The three fast specs read "red before the mutation" there: the root's
+    `[real]` tier is red from the two drifts above, so the clean run is red.
+  - Each fast spec was proved by hand instead: its find/replace applied, the
+    fast tier run, the file restored. **3/3 witnessed**, each by exactly
+    its own test going red.
+  - The review's `--changed-since` gate will see the same "red before" on
+    those three until the two fixture issues land.
+- **Not run here:** the default tier in the main checkout after
+  `scripts/rebuild_projections.ps1`. The main checkout is on master, so a
+  rebuild there would build master's code into the projections Jeff's page
+  serves. That run is the review's, after the merge, when the rail runs in
+  its new order (sensitivities, then kinematic).
