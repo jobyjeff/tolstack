@@ -75,15 +75,16 @@ def v1_view():
 # --- the counts the strategy session derived by hand --------------------------
 
 MODEL_V2_COUNTS = {
-    "bodies": 5, "parts": 40, "features": 134, "dimensions": 106,
+    "bodies": 5, "parts": 40, "features": 136, "dimensions": 108,
     "interfaces": 67, "contacts": 25, "gaps": 42,
     "between_bodies": 10, "within_bodies": 57, "joints": 50,
     # Since 2026-12-03 (the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount)
     # the blade's two bearings and the hub's chain: two parts (the KP52BFS428
-    # outboard bearing, the 212475-003 inboard outer race); eight features (the
-    # hub's datums A and B and two bearing bores, each bearing part's two);
-    # eight dimensions (each bore from A and from B, A to the mount's seat, B to
-    # the mount's fasteners, each bearing part's own); four gap
+    # outboard bearing, the 212475-003 inboard outer race); ten features (the
+    # hub's datums A and B, two bearing bores, the top bearing bore's floor and
+    # the top of the boss, each bearing part's two); ten dimensions (each bore
+    # from A and from B, A to F as three, B to the mount's fasteners, each
+    # bearing part's own); four gap
     # edges (two shrink fits in ground, the two supports between ground and
     # the blade), so four interfaces and four joints more.
     # Since 2026-12-02 (the_december_2_rulings_are_entered): the mount end's
@@ -173,7 +174,7 @@ def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
     assert v2_view["counts"] == MODEL_V2_COUNTS
     assert len(v2_view["bodies"]) == 5
     assert len(v2_view["parts"]) == 40
-    assert len(v2_view["features"]) == 134
+    assert len(v2_view["features"]) == 136
     assert sum(1 for f in v2_view["features"] if f["shared"]) == 50, \
         "25 nodes on two parts are 50 shared features, two each"
     assert len(v2_view["dimensions"]) == MODEL_V2_COUNTS["dimensions"]
@@ -191,9 +192,10 @@ def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
 #: Since 2026-11-30 the mount also carries its sealed bushing's flange seat and
 #: the dimension from its bore to it (7, 6 -> 8, 7), and the bushing is ground's.
 #: Since 2026-12-03 the hub carries its datums A and B and blade 1's two
-#: bearing bores, and the six edges between them and the mount (4, 3 -> 8, 9).
+#: bearing bores, the top bearing bore's floor and the top of the boss, and the
+#: eight edges between them and the mount (4, 3 -> 10, 11).
 MODEL_V2_BASE_PARTS = {
-    "hub": (8, 9),
+    "hub": (10, 11),
     "tan_link_mount_215175_002": (9, 8),
     "sealed_bushing_214723_002": (4, 3),
     "gas_spring_mount_213668_002": (9, 8),
