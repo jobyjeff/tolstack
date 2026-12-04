@@ -1,0 +1,132 @@
+---
+type: review
+handoff: docs/sessions/active/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
+reviewer: agent
+date: 2026-12-03
+verdict: REQUEST CHANGES
+blockers: 1
+---
+
+# Review — the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount
+
+Branch `handoff/the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount`
+(tip `8ac16d30`, eight commits on `integration` `2be2c060`). It fast-forwarded
+into `review/…` with no conflict. **Not landed on `integration`.**
+
+## Blocker
+
+**B1. 212966-006 does place F from A. The lesson's headline for Jeff, the
+filed issue and the study's narrowed gap all say it doesn't.**
+
+- **Where:** `hub_main_bearing_seat_face_to_tan_link_mount_face` (authored as
+  "Open. No callout on 212966-006 places F … from A"); the study's two `stops`
+  gap entries ("No callout places the mount's seat face from the hub's datum
+  A"); the lesson's first section; and
+  `docs/issues/ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md`,
+  which sends a strategy session to ask the hub's owner for a frame.
+- **What the sheet carries.** I read it off renders of the established export
+  (`b0c19da5…`):
+  - Sheet 2, SECTION A-A: `103.35 ±0.10`. Its lower extension line is the
+    plane of the main bearing seat face, datum A. Its upper line is the floor
+    of the Ø 132.073 top bearing bore.
+  - Sheet 3, DETAIL D: `18.00 ±0.05`, from that floor to the top of the boss.
+  - Sheet 3, DETAIL AA: `12.05 ±0.05`, from the top of the boss down to F.
+  - The nominals give 103.35 + 18.00 − 12.05 = **109.30**. That is exactly
+    what the authored note itself measures on the meshes ("The meshes put F
+    109.30 above A").
+  - The repo already knew this shape. `WORKSHEET_endstop_vision_baseline.md`
+    row 43 maps Jeff's workbook B43, "hub lower bearing flange (a-datum) to
+    top bearing flange (0.20)", onto 212966-006's `103.35 ±0.10`. B44 (0.10)
+    has the width of `18.00 ±0.05`. v1 carries both as
+    `hub_lower_to_top_bearing_flange` and `hub_top_flange_to_top_deck`,
+    workbook / untraced.
+- **Why it blocks.** The handoff asked for "every dimension and fit between,
+  each cited to its sheet", rooted on the datums. This chain is three ±
+  dimensions that start at datum A. It should be authored and cited, about
+  ±0.20 worst case. A gap claiming no callout exists is the wrong thing to
+  hand Jeff "for his eye". Two lesson lines were each true but incomplete:
+  "F carries ▱ 0.05 alone" and "the boss on it is 12.05 ±0.05 above it".
+  The chain continues past both.
+- **Fix (tactical):**
+  - Author the three edges: A → top bearing seat face → top of the boss → F.
+    That adds two hub nodes. Confirm each extension line on a render yourself,
+    and cite sheet, zone and view.
+  - Then re-judge `hub_main_bearing_seat_face_to_tan_link_mount_face`: either
+    it is replaced by the chain, or it stays open and says why.
+  - Re-run the study to see whether its gap entry can now become a study
+    reference, or keep it with whatever reason is still true.
+  - Correct the lesson's first section and its chain table with a dated
+    correction blockquote. Rewrite or withdraw the issue. The radial half (the
+    Ø 215.900 boss tied to B by nothing) still looks right to me: the boss
+    carries only `⊥ Ø0.05 F`, and the `↗ 0.025 A B` on that sheet is on the
+    Ø 132.073 and Ø 214.055 diameters, not on the boss.
+  - Check v1's two workbook edges against the new citations, and say in the
+    lesson whether they can be traced.
+
+## For the rework to check (not blocking on its own)
+
+- **The preview crop.** `10_hub_outboard_bore.png` shows the preview for
+  "blade 1 outboard bearing bore (datum E)", whose size cites sheet 4 B12
+  (Ø 106.310). The crop under it, though, is sheet 3 DETAIL D with
+  **Ø 215.900** highlighted. The cause might be the crop builder picking a
+  region for the new citations, or the "4 older" drawing history. Either way,
+  look at what that crop is before shipping a screenshot that pairs one
+  callout's text with another's picture.
+- **The 3D pane is blank** in shots 10–14. The lesson says so. The DoD's 3D
+  shot is `02_bearings_lit.png`, and it does show both supports lit.
+
+## What I verified
+
+- **Check 1 (provenance).**
+  - Re-hashed both exports. `212966-006-A.pdf` is `b0c19da5…` in both
+    drawing-checker's inbox and tolstack's. `215198-A.pdf` is `7b35fde1…`.
+  - `runs` is exactly the set of `data/runs.jsonl` rows that carry each sha:
+    three runs for 212966-006 and one for 215198.
+  - Every new bbox on sheets 3, 4 and 6 checked against the text layer.
+    Ø 215.900 0.000/-0.050 ⊥Ø0.05 F; Ø 202.140 ±0.015 ⌭0.02 ⊥Ø0.015 A, B;
+    Ø 92.030 0.000/-0.022 ⌖Ø0.10Ⓛ A B C, D, 5X INDIVIDUALLY; Ø 106.310
+    0.000/-0.025, same frame, E; Ø 5.50 ±0.10 ⌖Ø0.10Ⓜ A B C. All match.
+  - Datum A (▱ 0.015) and F (▱ 0.05, 12.05 ±0.05) confirmed on the sheet 3
+    render.
+  - The ruled zero on `blade_root_inboard_race_on_outer_raceway` quotes forge
+    note `20261202T173820_lb9fv7` verbatim.
+  - Every bearing value that is not cited is a `size_gap` or an open edge, and
+    each names its missing sheet. Nothing is invented.
+  - Export paths name drawing-checker's inbox. That is house practice in v2:
+    10 of the v2 file's 212966-006 citations already did so before this
+    branch. Not a finding here.
+- **Check 2 (signs).** No new path terms. Each ⌖ Ø0.10 is split into two
+  ±0.05 components, from A along the hub's axis and from B across it, the way
+  215198's attachment bore already is. That is a sound reading of a
+  cylindrical zone. Stated zone only, no Ⓛ/Ⓜ bonus, and the notes say so.
+- **Checks 3–7.** No stack and no lmc/mmc. Every new dimension has
+  `min ≤ nominal ≤ max`. The study's numbers are unchanged per the lesson. No
+  cotter or castellated hardware. Ratio: 10 new `traced` values (on 212966-006,
+  4 sizes and 5 datum-placement edges; plus 215198's pilot bore size), 1
+  `ruled`, 0 `untraced` values. The rest are explicit gaps.
+- **Proposals.**
+  - 17 events, 0182–0198, all `verdict: proposed`, `recorded_by` this
+    handoff, 15 high and 2 medium, matching the lesson. No other event was
+    written.
+  - The `propose_bindings.py` change (`Context.part_meshes`) mirrors the frames
+    builder's `declared_occurrence` rule. It carries a test with both arms: a
+    sibling-occurrence mesh is refused, and the variant is accepted.
+- **Scope fences.** `tolerance_stack/` and `apps/` are untouched.
+- **Risky subset, pre-merge, in this worktree.** `pytest -q` over
+  `test_tolerance_stack test_topology test_topology_projection
+  test_viewer_projection test_propose_bindings test_model_view test_kinematic
+  test_topology_map test_feature_identity test_part_mesh_aliases
+  test_architecture_inventory test_provenance test_thermal_exception_list
+  test_claims_registry`: **805 passed in 142 s.** Not run: the full suite,
+  browser and witness tiers, and viewer `[real]`. A REQUEST CHANGES lands
+  nothing, so no post-merge run is owed.
+- **Tactical's recorded run.** Default tier in the worktree: 2 failed (the two
+  JS wrappers, `[real]` skipped on stale projections), 3104 passed, 633 s.
+  Recorded on the ledger, and over budget, appended to the open budget issue.
+  The `[real]` propagation checks were run against a scratch root. The record
+  is consistent with the diff.
+
+## Note for the next reviewer
+
+The tactical's scratch root at `data/scratch/hub1203` was built at `ecf5256d`.
+The rework changes the topology, so it will need a rebuild.

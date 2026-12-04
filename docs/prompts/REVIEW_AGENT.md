@@ -739,6 +739,17 @@ deliberately absent here). Recipe and the resolution-ceiling trick are in
 
 Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
 
+- [ ] **A "no callout places X from datum Y" gap was read off the GD&T frames
+      alone.** A chain of ± linear dimensions starting at a datum face places
+      the feature too. Before accepting the gap, render the sheets and follow
+      every ± dimension that touches either face, then add up the nominals
+      against the mesh measurement the note quotes. If they match, the chain
+      exists. Also grep `WORKSHEET_endstop_vision_baseline.md` and v1 for the
+      same span. Sighted 2026-12-03 (`the_hubs_chain_…`): the work called
+      212966-006's A → F "open". The sheet carries 103.35 ±0.10 (A to the top
+      bearing seat), 18.00 ±0.05 and 12.05 ±0.05, which add up to the mesh's
+      109.30, and worksheet row 43 already named the 103.35.
+
 - [ ] **A handoff that adds parts to a model can break a feature-layer rule that
       landed after its last integration merge, and every test that would say so
       skips.** On 2026-12-03 `the_december_2_rulings_are_entered` made two
