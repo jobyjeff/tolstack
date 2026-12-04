@@ -313,3 +313,18 @@ corrections above say.
   The shot stays; it shows what the page does.
 - **The 212966-006 issue** is rewritten to the radial finding alone (the boss
   tied to B by nothing), priority med.
+
+### Verification record, round 2
+
+- **Default tier**, in this worktree, at `bd32d1a3`, the same command: **2
+  failed, 3116 passed, 20 skipped, 4 deselected in 724 s.** The failures and
+  skips are the same as round 1's, for the same reason (the main checkout's
+  projections come from an older tree). Ledger: 725 s, over budget by 2m05s,
+  appended to the budget issue.
+- **The `[real]` propagation checks against the rebuilt scratch root** (every
+  builder from `3130d1dc`; the commits after it are docs only): 146 passed, 8
+  skipped (the contact-suggestion checks, as before). The v2 study is
+  unchanged at both stops.
+- **Fast node tiers:** not re-run. Nothing under `apps/` changed, and the
+  round's model change is covered by the pytest pins of the projection the
+  viewer reads.

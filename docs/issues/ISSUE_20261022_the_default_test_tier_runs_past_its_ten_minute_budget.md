@@ -343,3 +343,7 @@ running, but other agents may have held the box.
 > wrappers' worktree `[real]` skips), 20 skipped. A scratch projection rebuild (the
 > contact-suggestions leg) ran on the same box for most of it, so the number is high by an
 > unmeasured amount. `--durations` was not collected on this run.
+
+> **Measurement 2026-12-03, review round 2 of the same handoff.** 725 s, OVER by 2m05s, the
+> same command at `bd32d1a3`: 3116 passed, 2 failed (the same two worktree `[real]` skips), 20
+> skipped. Nothing else of mine was running; other sessions' load on the box is unknown.
