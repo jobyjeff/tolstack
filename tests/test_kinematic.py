@@ -1881,6 +1881,11 @@ V1_TO_V2_STUDY = {
         "vpa_end_stop_v2_travel_between_end_stops",
 }
 
+#: The chain declared under v2 and not foldable yet (2026-12-03, handoff
+#: the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount): authored, with
+#: the mount's seat face placed from the hub's datum A by no callout.
+V2_DECLARED_GAP_STUDIES = {"vpa_end_stop_v2_blade_bores_to_tan_link_mount_face"}
+
 #: The ten v2 edges that took the citation v1 holds under the same id (handoff
 #: v2_carries_the_ten_citations_v1_already_has_and_its_own_stop_stacks).
 TEN_COPIED = (
@@ -2025,7 +2030,7 @@ def test_real_v2_reads_the_v1_run_and_every_contributor_is_v2s_edge():
     assert set(words.values()) == {"this_model"}, words
     assert {r.topology for r in s2.study_refs} == {"vpa_pitch_linkage", "vpa_end_stop_v2"}
     assert {r.study_id for r in s2.study_refs if r.topology == "vpa_end_stop_v2"} == set(
-        V1_TO_V2_STUDY.values())
+        V1_TO_V2_STUDY.values()) | V2_DECLARED_GAP_STUDIES
 
 
 @pytest.mark.skipif(not REAL_RUN.exists(), reason=f"[real] P2 not at {REAL_RUN}")
@@ -2133,6 +2138,25 @@ READ_OFF_THE_SHEETS.update({
     "pitch_arm_bore_to_clocking_holes": (
         0.0, 0.015, "215071-C", 2, "G2", "traced",
         "2X Ø 6.35 ±0.01 with ⌖ Ø0.03Ⓛ A B, datum C"),
+})
+
+#: The hub's chain read off 212966-006 on 2026-12-03 (handoff
+#: the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount): each blade 1
+#: bearing bore's Ø0.10 zone from A (along the hub's axis) and from B (across
+#: it), and the mount's fastener holes from B.
+_IN = "Ø 92.030 0.000/-0.022 (CC) with ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY"
+_OUT = "Ø 106.310 0.000/-0.025 (CC) with ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY"
+READ_OFF_THE_SHEETS.update({
+    "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore": (
+        0.0, 0.05, "212966-006", 4, "C5", "traced", _IN),
+    "hub_main_bearing_bore_to_blade1_inboard_bearing_bore": (
+        0.0, 0.05, "212966-006", 4, "C5", "traced", _IN),
+    "hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore": (
+        0.0, 0.05, "212966-006", 4, "B12", "traced", _OUT),
+    "hub_main_bearing_bore_to_blade1_outboard_bearing_bore": (
+        0.0, 0.05, "212966-006", 4, "B12", "traced", _OUT),
+    "hub_main_bearing_bore_to_tan_link_mount_fasteners": (
+        0.0, 0.05, "212966-006", 6, "B9", "traced", "Ø 5.50 ±0.10 with ⌖ Ø0.10Ⓜ A B C"),
 })
 
 #: v2 edges read off the sheets already in hand on 2026-12-01 (handoff

@@ -197,11 +197,13 @@ def test_a_mesh_recording_the_parts_declared_occurrence_is_that_parts_mesh(store
     # and that occurrence is recorded on another mesh (an instrumented
     # variant), not on the one the part's id resolves to. A face on the
     # variant is the part's; a face on a mesh at any other occurrence is not.
+    # The occurrence is declared by another model stating the same part, as v2
+    # declares it for the parts it keys under v1.
     data, topologies = store
-    path = topologies / "topology_fixture.json"
-    topology = json.loads(path.read_text(encoding="utf-8"))
-    topology["parts"][0]["occurrence"] = "asm/bolt.9"
-    path.write_text(json.dumps(topology), encoding="utf-8")
+    other = json.loads((topologies / "topology_fixture.json").read_text(encoding="utf-8"))
+    other.update(id="fixture_two", edges=[])
+    other["parts"][0]["occurrence"] = "asm/bolt.9"
+    (topologies / "topology_fixture_two.json").write_text(json.dumps(other), encoding="utf-8")
     bolt = _with_centroids(make_mesh([cylinder_face(3.0, 0, 20, convex=True)]))
     write_mesh(data / "meshes", "e" * 64, "bolt_variant", bolt,
                [instance("bolt.9", translate(0, 0, 0))])

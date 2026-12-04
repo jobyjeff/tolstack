@@ -75,9 +75,17 @@ def v1_view():
 # --- the counts the strategy session derived by hand --------------------------
 
 MODEL_V2_COUNTS = {
-    "bodies": 5, "parts": 38, "features": 126, "dimensions": 98,
-    "interfaces": 63, "contacts": 25, "gaps": 38,
-    "between_bodies": 8, "within_bodies": 55, "joints": 46,
+    "bodies": 5, "parts": 40, "features": 134, "dimensions": 107,
+    "interfaces": 67, "contacts": 25, "gaps": 42,
+    "between_bodies": 10, "within_bodies": 57, "joints": 50,
+    # Since 2026-12-03 (the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount)
+    # the blade's two bearings and the hub's chain: two parts (the KP52BFS428
+    # outboard bearing, the 212475-003 inboard outer race); eight features (the
+    # hub's datums A and B and two bearing bores, each bearing part's two);
+    # nine dimensions (each bore from A and from B, A to the mount's seat, B to
+    # the boss and to the mount's fasteners, each bearing part's own); four gap
+    # edges (two shrink fits in ground, the two supports between ground and
+    # the blade), so four interfaces and four joints more.
     # Since 2026-12-02 (the_december_2_rulings_are_entered): the mount end's
     # screw and countersunk bushing and the two clocking bolts, three parts;
     # thirteen features; ten dimensions (the ruled zeros are on edges that
@@ -157,18 +165,19 @@ MODEL_V2_COUNTS = {
 #: bolts' two pattern fits where one hole-to-hole edge was); the blade 10 since
 #: the 2026-12-03 review, the hole-to-hole edge back beside them as the arm's
 #: clocking joint (`pitch_arm_clocking_holes_on_blade_root`).
-MODEL_V2_WITHIN = {"base": 17, "pitch_plate": 24, "blade": 10, "tan_link": 2, "pitch_link": 2}
+#: Ground 19 since 2026-12-03: the two blade bearings' shrink fits.
+MODEL_V2_WITHIN = {"base": 19, "pitch_plate": 24, "blade": 10, "tan_link": 2, "pitch_link": 2}
 
 
 def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
     assert v2_view["counts"] == MODEL_V2_COUNTS
     assert len(v2_view["bodies"]) == 5
-    assert len(v2_view["parts"]) == 38
-    assert len(v2_view["features"]) == 126
+    assert len(v2_view["parts"]) == 40
+    assert len(v2_view["features"]) == 134
     assert sum(1 for f in v2_view["features"] if f["shared"]) == 50, \
         "25 nodes on two parts are 50 shared features, two each"
     assert len(v2_view["dimensions"]) == MODEL_V2_COUNTS["dimensions"]
-    assert len(v2_view["interfaces"]) == 63
+    assert len(v2_view["interfaces"]) == 67
 
 
 #: The base's parts, (features, dimensions) each, since the gas-spring mount
@@ -181,8 +190,10 @@ def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
 #: four (4, 3 -> 8, 7), the piston cover a bore, a pattern and two (2, 1 -> 4, 3).
 #: Since 2026-11-30 the mount also carries its sealed bushing's flange seat and
 #: the dimension from its bore to it (7, 6 -> 8, 7), and the bushing is ground's.
+#: Since 2026-12-03 the hub carries its datums A and B and blade 1's two
+#: bearing bores, and the seven edges between them and the mount (4, 3 -> 8, 10).
 MODEL_V2_BASE_PARTS = {
-    "hub": (4, 3),
+    "hub": (8, 10),
     "tan_link_mount_215175_002": (9, 8),
     "sealed_bushing_214723_002": (4, 3),
     "gas_spring_mount_213668_002": (9, 8),
@@ -206,7 +217,9 @@ def test_model_v2_interfaces_inside_a_body_are_grounds_nine_the_plates_sixteen_t
             within[interface["within"]] = within.get(interface["within"], 0) + 1
     assert within == MODEL_V2_WITHIN
     between = [i["id"] for i in v2_view["interfaces"] if i["within"] is None]
-    assert len(between) == 8
+    # 10 since 2026-12-03: the blade root's two bearing supports, each a fit
+    # between ground and the blade beside the pitch axis's joint node
+    assert len(between) == 10
     for interface in v2_view["interfaces"]:
         if interface["within"] is None:
             assert len(interface["bodies"]) == 2, interface["id"]

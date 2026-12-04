@@ -224,6 +224,16 @@
       "topology_part": "countersunk_bushing_214936_002",
       "mesh_part_id": "asm217755_214936_002",
       "evidence": "Exact drawing number on both sides. 217755-001's parts list carries find 47 '214936-002 BUSHING, PLAIN, COUNTERSUNK, .1900\" ID X .1875\" LONG', qty 3; the mesh (data/meshes/f7a08ff498248541279d5f990e7371668c7a8fecbada897a687ba246c4c25f67/provenance.json) records product_name '214936-002' at XCAF label 0:1:1:1496 of the 217755-001 A.1 assembly, one solid, three instances named NAS76A3-006P.1, one under each of prd-e-03300520.1's prd-e-02465178.3, prd-e-02929286.2 and prd-e-02954553.1 (rotorkit run assembly_extract_20261108T092425Z, placements.json). The part's `occurrence` picks the one through prd-e-02954553.1, placed 3.6 from the drawn tangential link's mount-end ball. Added by handoff the_december_2_rulings_are_entered (2026-12-02)."
+    },
+    {
+      "topology_part": "blade_outboard_bearing_kp52bfs428",
+      "mesh_part_id": "asm217755_214373_002",
+      "evidence": "A part inside the hub assembly, drawn by the assembly's mesh as the races of a spherical bearing are by the bearing's. 214373-003 A.1's parts list (drawing-checker's [PRELIM 2026-NOV-18_2] export) names it among the hub assembly's eight finds, and `asm217755_214373_002` (286 solids, the whole 214373-002 assembly) carries it at each blade; at blade 1 (along CAD X) it is solids 47 (the inner ring) and 48 (the outer ring), and the 46 ball solids round blade 1's axis, read off each face's fit on 2026-12-03 (handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount). manifest.json's per-face solid_id addresses it."
+    },
+    {
+      "topology_part": "blade_inboard_bearing_outer_race_212475_003",
+      "mesh_part_id": "asm217755_214373_002",
+      "evidence": "A part inside the hub assembly, drawn by the assembly's mesh as the races of a spherical bearing are by the bearing's. 214373-003 A.1's parts list (drawing-checker's [PRELIM 2026-NOV-18_2] export) names it among the hub assembly's eight finds, and `asm217755_214373_002` (286 solids, the whole 214373-002 assembly) carries it at each blade; at blade 1 (along CAD X) it is solid 49, read off each face's fit on 2026-12-03 (handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount). manifest.json's per-face solid_id addresses it."
     }
   ]
 }

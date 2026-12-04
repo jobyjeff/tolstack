@@ -46,13 +46,13 @@
         },
         {
           "study_ref": {
-            "topology": "vpa_pitch_linkage",
-            "study_id": "vpa_pitch_linkage_hub_to_feather_stop",
+            "topology": "vpa_end_stop_v2",
+            "study_id": "vpa_end_stop_v2_blade_bores_to_tan_link_mount_face",
             "parameter": "actuator.value"
           },
           "title": "Blade-root bores to the tan link mount",
-          "gap": "Neither stop is yet anchored to the blade-root bores",
-          "note": "Declared 2026-10-29 (handoff the_plus72_stop_is_the_travel_datum), not authored: no chain in vpa_pitch_linkage runs from the blade-root bearing bores (the hub datum the blade angle is indexed to) to the tangential link mount's hub face, where both stops' axial stacks begin. Both stops move with it. Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.'"
+          "gap": "No callout places the mount's seat face from the hub's datum A",
+          "note": "Authored 2026-12-03 (handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount) in vpa_end_stop_v2, and not foldable yet. The chain: the blade root's two bearings (the outboard seat in the KP52BFS428, the integral race on the 212475-003 outer race) into the hub's Ø 106.310 and Ø 92.030 bores, each placed ⌖ Ø0.10Ⓛ A B C from datum A (`hub_main_bearing_seat_face_to_blade1_*`, +/-0.05 each, cited), then A to the face F the mount seats on (`hub_main_bearing_seat_face_to_tan_link_mount_face`), which 212966-006 does not dimension: F carries ▱ 0.05 alone. Two more links wait on sheets not in hand: KP52BFS428's datasheet (its runout and internal clearance, its bore and outside) and 212475-003's drawing (its raceway to its outside). Both stops move with this chain. Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.'"
         }
       ]
     },
@@ -79,13 +79,13 @@
         },
         {
           "study_ref": {
-            "topology": "vpa_pitch_linkage",
-            "study_id": "vpa_pitch_linkage_hub_to_feather_stop",
+            "topology": "vpa_end_stop_v2",
+            "study_id": "vpa_end_stop_v2_blade_bores_to_tan_link_mount_face",
             "parameter": "actuator.value"
           },
           "title": "Blade-root bores to the tan link mount",
-          "gap": "Neither stop is yet anchored to the blade-root bores",
-          "note": "Declared 2026-10-29 (handoff the_plus72_stop_is_the_travel_datum), not authored: no chain in vpa_pitch_linkage runs from the blade-root bearing bores (the hub datum the blade angle is indexed to) to the tangential link mount's hub face, where both stops' axial stacks begin. Both stops move with it. Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.'"
+          "gap": "No callout places the mount's seat face from the hub's datum A",
+          "note": "Authored 2026-12-03 (handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount) in vpa_end_stop_v2, and not foldable yet. The chain: the blade root's two bearings (the outboard seat in the KP52BFS428, the integral race on the 212475-003 outer race) into the hub's Ø 106.310 and Ø 92.030 bores, each placed ⌖ Ø0.10Ⓛ A B C from datum A (`hub_main_bearing_seat_face_to_blade1_*`, +/-0.05 each, cited), then A to the face F the mount seats on (`hub_main_bearing_seat_face_to_tan_link_mount_face`), which 212966-006 does not dimension: F carries ▱ 0.05 alone. Two more links wait on sheets not in hand: KP52BFS428's datasheet (its runout and internal clearance, its bore and outside) and 212475-003's drawing (its raceway to its outside). Both stops move with this chain. Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.'"
         }
       ]
     }

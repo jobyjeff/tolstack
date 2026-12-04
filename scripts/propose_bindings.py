@@ -227,14 +227,19 @@ class Context:
         it is fitted on a sibling blade. The rule is the frames builder's
         (``scripts/build_feature_frames.py``, ``declared_occurrence``): the
         part's own ``occurrence``, else its nearest parent's; the mesh's path
-        is that path or under it."""
+        is that path or under it. The model that declares it may be another
+        that states the part under the same id: v2 declares occurrences for
+        parts it keys under v1."""
         out = {m["sha256"] for m in [btp.resolve_mesh(self.meshes, part_id, self.aliases)] if m}
-        topology = self.topologies.get(topology_id)
         declared = None
-        part = topology._parts.get(part_id) if topology else None
-        while part is not None and declared is None:
-            declared = part.occurrence
-            part = topology._parts.get(part.parent) if part.parent else None
+        named = [self.topologies[topology_id]] if topology_id in self.topologies else []
+        for topology in named + [t for k, t in sorted(self.topologies.items()) if k != topology_id]:
+            part = topology._parts.get(part_id)
+            while part is not None and declared is None:
+                declared = part.occurrence
+                part = topology._parts.get(part.parent) if part.parent else None
+            if declared:
+                break
         if declared:
             for mesh in self.meshes:
                 if any(p == declared or p.startswith(declared + "/")

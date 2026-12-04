@@ -1010,7 +1010,11 @@ BODY_PARTS_LINKAGE_DOES_NOT_LIST_BY_TOPOLOGY = {
         "base": {"piston_cover_214958_002", "tan_link_lower_inner_race",
                  "sealed_bushing_214723_002",
                  # 2026-12-02: the mount end's screw and countersunk bushing
-                 "screw_nas1153e14d", "countersunk_bushing_214936_002"},
+                 "screw_nas1153e14d", "countersunk_bushing_214936_002",
+                 # 2026-12-03: the blade bearings' hub sides, drawn by the hub's
+                 # assembly mesh, which linkage poses as the hub
+                 "blade_outboard_bearing_kp52bfs428",
+                 "blade_inboard_bearing_outer_race_212475_003"},
         "pitch_plate": {"piston_head_lower_214699_002", "piston_head_upper_214698_002",
                         "pitch_plate_215735_001", "flanged_bushing_nas77a3_015a",
                         "flanged_bushing_nas77a3_015a_tan_link", "bushing_214820_002",
@@ -1133,7 +1137,9 @@ MODEL_V2_BODIES = {
              # 2026-12-02: the mount end's other cheek and the screw, where the
              # walk reaches them
              "countersunk_bushing_214936_002", "screw_nas1153e14d",
-             "sealed_bushing_214723_002", "tan_link_lower_inner_race"],
+             "sealed_bushing_214723_002", "tan_link_lower_inner_race",
+             # 2026-12-03: the blade's two bearings, in ground
+             "blade_outboard_bearing_kp52bfs428", "blade_inboard_bearing_outer_race_212475_003"],
     "tan_link": ["tan_link_lower_outer_race", "tan_link_213863_004", "tan_link_upper_outer_race"],
     "pitch_plate": ["tan_link_upper_inner_race",
                     "bolt_nas6403u14d",
@@ -1339,6 +1345,28 @@ V2_READ_OFF_DECEMBER_2 = {
     "tan_link_lower_inner_race_width", "gas_spring_mount_ring_groove_spacing",
 }
 
+#: The hub's chain (handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount,
+#: 2026-12-03), rooted on 212966-006's datums: each blade 1 bearing bore from A
+#: and from B, and the mount's fastener holes from B, are valued; the inboard
+#: bearing's ball contact is Jeff's zero clearance; A to the mount's seat face,
+#: B to the boss, and the two bearings' own runouts are open ("Open. "); the two
+#: shrink fits quote 214373-003's note ("Press fit: ").
+V2_READ_OFF_THE_HUB_SHEET = {
+    "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
+    "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
+    "hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore",
+    "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
+    "hub_main_bearing_bore_to_tan_link_mount_fasteners",
+    "blade_root_inboard_race_on_outer_raceway",
+}
+V2_LEFT_OPEN_HUB_CHAIN = {
+    "hub_main_bearing_seat_face_to_tan_link_mount_face", "hub_main_bearing_bore_to_locating_boss",
+    "blade_outboard_bearing_od_to_bore", "blade_inboard_bearing_outer_race_od_to_raceway",
+}
+V2_HUB_CHAIN_SHRINK_FITS = {
+    "blade_outboard_bearing_shrink_fit", "blade_inboard_bearing_outer_race_shrink_fit",
+}
+
 #: Left open on 2026-12-02, each note opening "Open. ": the arm's bolt and the two
 #: new fasteners' shanks (a straightness rate), and the outboard seat's place,
 #: which 216332 already cites from the bearing node.
@@ -1387,7 +1415,7 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
         if edge.id in (V2_TAKEN_FROM_V1 | V2_READ_OFF_THEIR_SHEETS
                        | V2_CITE_THEIR_SPEC_SHEETS | V2_READ_OFF_215071_C
                        | V2_READ_OFF_THE_SHEETS_IN_HAND | V2_RULED_ZERO
-                       | V2_READ_OFF_DECEMBER_2):
+                       | V2_READ_OFF_DECEMBER_2 | V2_READ_OFF_THE_HUB_SHEET):
             assert edge.dimension is not None, edge.id
             continue
         assert edge.dimension is None, edge.id
@@ -1399,10 +1427,11 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
                 "Open. trelleborg_aerospace_gb_en.pdf"), edge.id
             continue
         if edge.id in ((V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET - V2_RULED_ZERO)
-                       | V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND | V2_LEFT_OPEN_DECEMBER_2):
+                       | V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND | V2_LEFT_OPEN_DECEMBER_2
+                       | V2_LEFT_OPEN_HUB_CHAIN):
             assert (edge.note or "").startswith("Open. "), edge.id
             continue
-        if edge.id in V2_PRESS_FITS_CITE_WHAT_MAKES_THEM_ONE:
+        if edge.id in V2_PRESS_FITS_CITE_WHAT_MAKES_THEM_ONE | V2_HUB_CHAIN_SHRINK_FITS:
             assert (edge.note or "").startswith("Press fit: "), edge.id
             assert "JPS00078" in edge.note, edge.id
             continue
@@ -3650,8 +3679,11 @@ def test_a_node_loads_its_size_and_its_gap_and_refuses_both():
 
 def test_v2_loads_every_cited_size_and_every_named_gap():
     v2 = load_topology(MODEL_V2)
-    assert sum(n.size is not None for n in v2.nodes) == 41
-    assert sum(n.size_gap is not None for n in v2.nodes) == 2
+    # 2026-12-03: the hub's datum B and two blade bores, its boss and the
+    # mount's pilot bore cited; the KP52BFS428's two rings and the 212475-003
+    # race's outside each name the sheet that is missing
+    assert sum(n.size is not None for n in v2.nodes) == 46
+    assert sum(n.size_gap is not None for n in v2.nodes) == 5
 
 
 def test_v2_standard_part_edges_cite_the_library_value_they_name():
