@@ -30,3 +30,16 @@ The rows: `{pitch_link,tan_link}_{lower,upper}_outer_race_od_to_centre`,
 `{pitch_link,tan_link}_flanged_bushing_wall`. Seven of them and both walls are
 study rows. A fix is one branch in `_structural` keyed on the confidence word
 (a module constant, not a literal), and a hand case.
+
+## Addendum 2026-12-04 (the walk of the composed study)
+
+Measured on the merged tree (`integration` `3194db7b`, scratch rebuild): the
+composed study now counts these rows. **9 of the 25 rows "not derived yet"
+are ruled zeros read as `no_callout_text`**, at both stops:
+`{pitch_link,tan_link}_{lower,upper}_outer_race_od_to_centre` (4),
+`{pitch_link,tan_link}_lower_inner_race_bore_to_ball` (2),
+`tan_link_upper_inner_race_face_to_ball`, and both flanged bushing walls. The
+first cut carries each as a 0.0000 term. So the page's header ("25 rows · 1
+chain") and the `incomplete` verdict on both composed checks count nine rows
+that would add zero; read as held, the honest count is 16. No total moves.
+`REVIEW_20261203_the_composed_study.md`, parts 1 and 6.
