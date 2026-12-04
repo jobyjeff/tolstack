@@ -250,3 +250,73 @@ of provenance.
   rebuild there would build master's code into the projections Jeff's page
   serves. That run is the review's, after the merge, when the rail runs in
   its new order (sensitivities, then kinematic).
+
+## Re-run 2026-12-04: review round 1
+
+`REVIEW_20261204_the_study_is_composed_from_features_and_a_row_opens.md`
+(review branch) asked for one blocker and two should-fixes.
+
+1. **Blocker: the composed checks read PASS and MARGINAL with 25 rows and a
+   chain missing.**
+   - `VA.kinematicComposedVerdicts` now marks a composed stop `incomplete`
+     whenever it has gap rows or declared gaps. The hover starts "25 rows and
+     1 chain not derived yet — …", in the same shape as the first cut's.
+   - All four lines of the strip now read incomplete
+     (`shots/…/6_round1_header_and_stop_row.png`).
+   - A fast assertion pins it both ways: holes give `incomplete`, and a stop
+     with none reads its check's own verdict.
+   - The lesson's opening is wrong to call +72 "a pass": it is a budget with
+     a positive margin.
+2. **A first-cut figure of exactly 0 read "none".**
+   - `_composed_row` keeps 0 as 0, and `gap_first_cut_count` counts any row
+     whose figure is not absent. A fixture row and a mutation pin it.
+   - The review's example is a different case. `gas_spring_mount_flange_to_end_stop`
+     at +72 has no first-cut entry at all: the travel stack is the −7 stop's
+     only. So its "none" is true, and it still reads so.
+   - The rows the fix does change are the ruled-zero ones, whose first-cut
+     contribution is 0.0. They now print ±0.000.
+3. **Nothing paired the `composed` block with the page.** Two `[real]` checks
+   now do:
+   - **Viewer:** the header's cells and the composed verdicts come from the
+     live block, a verdict is incomplete exactly when its stop misses
+     something, every grid row has its composed row, every reason and
+     direction has words, and every derived row carries a shift and a tilt.
+     A composed row the grid does not show must be a zero there (the four
+     travel rows at +72).
+   - **Python** (`test_body_propagation.py`): every first-cut edge is a
+     composed row, and the stop's worst case and RSS are the sum and the
+     quadrature of its rows'. The gaps' first-cut figure is the fold of theirs.
+
+**Not done: the two nits.** One is a `locates_no_joint` statement dropped
+beside other derived statements; the other is the gap word for "no result at
+this stop". The reviewer checked that neither occurs on today's data. They
+remain as noted in the review.
+
+**A guard that cannot be witnessed.** The Python `[real]` composition check
+has no mutation spec. Any mutation of `tolerance_stack/kinematic.py` makes the
+frames projection read as built from another tree, so the check skips instead
+of going red. That was measured by hand, with a re-pointing plugin. Python
+guards are not censused, so nothing else needed changing.
+
+### Verification, round 1
+
+- **Default tier, worktree, at `befa5738`:** the same command as above.
+  **3126 passed, 21 skipped, 6 deselected in 658 s**, OVER BUDGET by 0m58s.
+  - It is recorded on the ledger and appended to
+    `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+  - The extra skip is the new `[real]` Python check, which reads the main
+    checkout's master-built frames.
+- **The scratch root, rebuilt from `279fd479`.** It skips contact
+  suggestions, whose inputs are unchanged.
+  - Python `[real]` readers, re-pointed: **130 passed**.
+  - `node apps/viewer/run_tests.cjs --repo <root>`: **626/628**. The two reds
+    are the same two fixture drifts filed on integration.
+  - Plain fast tier: **526/526** (the new check is in the `[real]` tier it skips). Annotate: **333/333**.
+- **Witnesses.**
+  - The runner witnessed the two changed Python specs
+    (`…composed-stop-folds…`, now with the zero mutation, and
+    `…builder-carries…`): **4/4 mutations**.
+  - The four fast specs, the new `[real]` one included, were proved by hand
+    against the root: each mutation reddened its own test alone. **4/4.**
+  - The fast census pin is now 628.
+- **Page:** a new header shot was taken. It logged no console errors.
