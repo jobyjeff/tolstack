@@ -282,3 +282,34 @@ None.
   unchanged: −6.992° ±2.434 WC ±1.039 RSS at −7, 72.001° ±0.861 ±0.299 at +72.
   The sensitivities: 54 edges, 29 derived, 25 gap. The root is left in place
   for the review (about 400 MB, gitignored).
+
+## Re-run 2026-12-03 (review round 2)
+
+The review's one blocker: 212966-006 does place F from A. Fixed as the
+corrections above say.
+
+- **Three edges authored and cited** off 212966-006: `103.35 ±0.10` (SECTION
+  A-A, D4), `18.00 ±0.05` (DETAIL D, G12), `12.05 ±0.05` (DETAIL AA, G5), with
+  two new hub nodes, the top bearing bore's floor and the top of the boss
+  (v1's `hub_top_bearing_flange` and `hub_top_deck`). Each extension line was
+  read on a render of its view, and the mesh puts the four faces at z −54.35,
+  49.00, 67.00 and 54.95, the sheet's numbers to the hundredth. The open
+  `hub_main_bearing_seat_face_to_tan_link_mount_face` is gone. The base's walk
+  order did not move.
+- **The study's gap entry** keeps a gap, now "The blade bearings' own runouts
+  and clearances wait on two sheets not in hand". The hub's side of the chain
+  is complete and cited; what stops it folding is in the bearings.
+- **Proposals 0199 and 0200**, both high, for the two new faces (753, 111 on
+  the hub assembly's mesh). The 198 earlier events hash to the same digest
+  after the write (`1870de2d…52d0`). Jeff's list now counts 19 proposals, 11
+  standing.
+- **v1's three workbook rows can be traced**, their bands being these
+  callouts'; filed rather than done (correction above).
+- **The preview crop the review asked about.** It is the hub part's first
+  resolved crop (DETAIL D, Ø 215.900), which the Preview shows under every
+  node of the part. The node's own size crop is built and right (sheet 4,
+  B12, Ø 106.310), and no viewer code reads it. Filed for strategy as
+  `ISSUE_20261203_a_nodes_preview_shows_its_parts_first_crop_not_its_own_size_crop.md`.
+  The shot stays; it shows what the page does.
+- **The 212966-006 issue** is rewritten to the radial finding alone (the boss
+  tied to B by nothing), priority med.

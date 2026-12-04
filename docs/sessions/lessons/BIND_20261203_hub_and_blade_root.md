@@ -2,7 +2,7 @@
 
 For row S10 of `docs/SCOPE_end_stop_feature_solver.md`. Handoff `the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount`.
 
-**17 proposals (events 0182 to 0198). 9 are high and stand as written: nothing to do.** The hub's datums A and B, blade 1's two bearing bores, the outboard bearing's two rings, the inboard outer race's outside, blade 1's outboard seat and its pitch arm shoulder. **8 need you:** 2 at medium confidence, and 6 high ones on features you already bound on another blade's mesh, which wait for your tick.
+**19 proposals (events 0182 to 0200). 11 are high and stand as written: nothing to do.** The hub's datums A and B, blade 1's two bearing bores, the top bearing bore's floor and the top of the boss (the faces the 103.35, 18.00 and 12.05 run between), the outboard bearing's two rings, the inboard outer race's outside, blade 1's outboard seat and its pitch arm shoulder. **8 need you:** 2 at medium confidence, and 6 high ones on features you already bound on another blade's mesh, which wait for your tick.
 
 - **Accept** = open the link; the surface's form shows the agent's suggestion with its faces lit; tick it.
 - The blade root and the pitch link are proposed on **blade 1's own meshes** (the instrumented 551438-001 blade and 546293-002 link). Your earlier bindings are on the design meshes, which the assembly places at blades 2 to 5, so their frames are refused as another blade's.
