@@ -25,7 +25,11 @@ was not served or rebuilt.
 | | files | digest |
 |---|---:|---|
 | before the walk | 201 | `067899fe43feb3c99af6f40559eb32ad0ed75ce02045dcd33c9d43cb0f01da4d` |
-| after the walk | DIGEST_AFTER_FILES | `DIGEST_AFTER` |
+| after the walk | 201 | `067899fe43feb3c99af6f40559eb32ad0ed75ce02045dcd33c9d43cb0f01da4d` |
+
+**Tiers:** the default tier and both fast node tiers (`[real]` armed against this tree's rebuild)
+ran on this branch, recorded in the lesson. The whole browser tier and the witness gate are the
+review's; no result of theirs is cited here.
 
 ## 1. The answer
 

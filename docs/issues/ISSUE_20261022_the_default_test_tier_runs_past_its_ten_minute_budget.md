@@ -388,3 +388,12 @@ running, but other agents may have held the box.
 > OVER by 1m35s, `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs`
 > in the review worktree at the merged tree `e49a6809`: 3126 passed, 2 failed (the two worktree JS-suite
 > wrappers), 21 skipped, 4 deselected. Nothing else of mine ran beside it.
+
+## Measurement 2026-12-04 (the walk of the composed study)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`,
+single process, in the worktree on `integration` `3194db7b` (docs-only
+branch): **2 failed, 3126 passed, 21 skipped, 4 deselected in 658.57 s**,
+OVER BUDGET by 0m59s on the ledger. The two failures are the JS-suite
+wrappers, red in a worktree by design. Ran while a scratch contact-suggestions
+build was finishing on the same box, so some of the minute is contention.
