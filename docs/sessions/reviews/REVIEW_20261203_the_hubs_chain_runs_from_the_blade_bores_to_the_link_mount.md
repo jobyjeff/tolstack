@@ -3,7 +3,7 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
 reviewer: agent
 date: 2026-12-03
-verdict: REQUEST CHANGES (round 2)
+verdict: REQUEST CHANGES (round 3)
 blockers: 1
 ---
 
@@ -200,3 +200,86 @@ correct the lesson with dated blockquotes. The branch merged into
   blocker is arithmetic no test covers. The tactical's round-2 default tier
   is recorded: 2 failed (the JS wrappers' `[real]` skips, same as round 1),
   3116 passed, 724 s, recorded on the ledger as over budget.
+
+## Re-run 2026-12-04 (round 3)
+
+Round 2 was REQUEST CHANGES with 1 blocker (B2, the 12.05 edge's
+orientation). B2 is closed by `027358c9`:
+
+- the edge is now `hub_tan_link_mount_seat_to_top_deck`, from F up to the top
+  of the boss, with a new id;
+- `test_v2_hub_folds_datum_a_to_the_mount_seat_as_the_sheet_and_the_mesh_measure_it`
+  folds A → F with signs `[1, 1, -1]` and pins nominal 109.30 and worst case
+  109.10 to 109.50, with the three callouts cited in its docstring;
+- the should-fix is done too: B45 is dropped from the tracing issue, which now
+  states the reason.
+
+The branch merged into `review/…` with no conflict at `6ca52e67`. **Not landed
+on `integration`.**
+
+### Blocker
+
+**B3. The model change reddens two viewer `[real]` checks that no tier run on
+this branch has armed.**
+
+- **Why no run caught it.** Every round's lesson recorded `node
+  apps/viewer/run_tests.cjs` as "523/523, its `[real]` tier skipped (no
+  projection in a worktree)". A record whose tier was disarmed voids the
+  benefit of the doubt (the canonical "Test cadence"). The DoD asks for the
+  two fast tiers green, and a skipped tier is not a green one.
+- **How I armed it.** I built a scratch root from the merged tree
+  (`data/scratch/rv_hub1203`: every builder, contacts included, with
+  `--allow-older-tree`). Two stamps came out dirty from an uncommitted issue
+  edit of mine, so I committed it and rebuilt those two. Through `--repo` the
+  tier then reads **620/624**:
+  1. `[real] on the end-stop model the resolver's own and touching sets are
+     these ids…` (`apps/viewer/tests.js:15696`). The pin is the hub at its
+     integration size. Live adds 14 `own` ids (the six new hub features and
+     the eight new hub dimensions) and 6 `touching` ids (the two bearing
+     parts' outside features, both shrink-fit interfaces, and the two
+     bearing+hub joints). It is purely additive and **this work's**: on
+     integration the hub had exactly the four features the pin names.
+  2. `[real] every live dot answers the SAME on hover and on click…`. The
+     check reads `apps/viewer/README.md:254`, "130 of the 180 live nodes
+     answering differently". Live is 138. That is **this work's** new nodes.
+  3. and 4. `fixtures.js` and `topology_fixtures.js` drift (`size`,
+     `size_crop_key`, `size_gap`, `by_topology_node`). Integration already
+     had 41 sized nodes. Already filed on integration as
+     `ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md`
+     and `…_node_size_keys_the_size_handoff_added.md`. **Not this work's**,
+     and the rework should leave them.
+- **Fix (tactical):**
+  - Add the 20 ids above to the pin at `apps/viewer/tests.js:15696`, and
+    update its description's counts ("the hub's four features and three
+    dimensions own, its four interfaces…").
+  - Update `apps/viewer/README.md:254` to the live figures: both numbers of
+    "N of the M", read off the check's own failure.
+  - Then run `node apps/viewer/run_tests.cjs --repo <a root built from your
+    tip>` and expect exactly reds 3 and 4.
+  - Both files are under `apps/`, which the handoff fenced off. They are a
+    test's expected values and a counted sentence, both following the model
+    this handoff changes, not app code. Say so in the lesson so the fence's
+    owner can see why it was crossed.
+
+### Checked this round
+
+- **Risky subset** (the same 14 files): **806 passed** in 152 s.
+- **Post-merge default tier**, in the review worktree at `6ca52e67`, run
+  serially (no xdist in the venv): **2 failed, 3117 passed, 20 skipped, 4
+  deselected in 679 s.** The 2 failures are the JS wrappers refusing a
+  worktree with no projection. The 20 skips are `[real]` checks on the main
+  checkout's stale projections, plus `test_fit_bound_features.py:433`. This
+  repo's conftest prints no `concurrent pytest processes` or
+  `full-suite lock` line. Ledger: OVER BUDGET by 1m19s, appended to the open
+  budget issue.
+- **`[real]` propagation**, `test_body_propagation.py` and
+  `test_zone_rules.py`, re-pointed at the scratch root by a scratchpad plugin:
+  **129 passed**, no skips.
+- **Annotate fast tier**: 333/333. Its two `[real]` checks skip on the main
+  checkout's projection, and that runner has no `--repo` flag. Named here, not
+  counted as run.
+- **Not run:** the whole browser tier and the witness gate. Both belong to the
+  merge, which is not happening this round.
+- **Main checkout:** `git status` is clean and was not written. The scratch
+  root is left in place for round 4, with `venv-win` and `node_modules`
+  junctioned (remove them with `cmd /c rmdir` before any `rm -rf`).

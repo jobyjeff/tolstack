@@ -749,6 +749,16 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       212966-006's A → F "open". The sheet carries 103.35 ±0.10 (A to the top
       bearing seat), 18.00 ±0.05 and 12.05 ±0.05, which add up to the mesh's
       109.30, and worksheet row 43 already named the 103.35.
+- [ ] **A model-changing diff whose viewer tier was recorded "`[real]`
+      skipped".** The viewer `[real]` tier pins model sizes in two places:
+      the resolver's own/touching id sets (`apps/viewer/tests.js`, "on the
+      end-stop model the resolver's own and touching sets") and
+      `apps/viewer/README.md`'s "N of the M live nodes answering differently"
+      count. Any part, feature or edge added to v2 can redden them. Run the
+      tier through `--repo` on a scratch root built from the merged tree
+      before you merge. Sighted 2026-12-04 (`the_hubs_chain_…` round 3): three
+      rounds were recorded 523/523 with `[real]` skipped, and the armed tier
+      read 620/624.
 - [ ] **A new non-zero topology edge whose orientation runs against the
       chain.** Signs come from `from`→`to` alone, so a dimension measured
       "down" inside an "up" chain needs its edge reversed. A study that isn't
