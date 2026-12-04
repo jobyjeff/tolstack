@@ -1,14 +1,15 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: triaged
 area: viewer/fixtures
 reporter: agent
 audience: strategy
 class: fixture_drift
 found_by: docs/sessions/HANDOFF_20261104_the_viewer_real_tier_follows_the_slide_re_author.md
 defer_until: 2026-12-05
-resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date)
+resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date) -- triage 2026-12-04: folded into the_viewer_fixtures_carry_the_node_size_keys -- the earlier sighting of the same fixture drift
+handoff: docs/sessions/HANDOFF_20261204_the_viewer_fixtures_carry_the_node_size_keys.md
 ---
 
 # A key added to the topology projection's nodes leaves `topology_fixtures.js` behind (third time)
