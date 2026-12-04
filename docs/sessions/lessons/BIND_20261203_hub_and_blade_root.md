@@ -6,7 +6,11 @@ For row S10 of `docs/SCOPE_end_stop_feature_solver.md`. Handoff `the_hubs_chain_
 
 - **Accept** = open the link; the surface's form shows the agent's suggestion with its faces lit; tick it.
 - The blade root and the pitch link are proposed on **blade 1's own meshes** (the instrumented 551438-001 blade and 546293-002 link). Your earlier bindings are on the design meshes, which the assembly places at blades 2 to 5, so their frames are refused as another blade's.
-- Each picture is the page's own pane at the link.
+- Each picture is the annotator's own scene: the proposed faces orange, faces already bound green.
+
+<img src="shots/the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount/02_bearings_lit.png" width="720" alt="blade 1's two bearings in the hub, proposed faces lit">
+
+The two supports, from the side, through the hub: the inboard outer race in its bore (left) and the outboard ball bearing in its bore (right), 70.6 mm apart along blade 1's axis.
 
 ## Look first (medium)
 
@@ -24,7 +28,7 @@ For row S10 of `docs/SCOPE_end_stop_feature_solver.md`. Handoff `the_hubs_chain_
 | Surface | Your binding | Blade 1's faces | Open |
 |---|---|---|---|
 | blade root bearing bore (the outboard land) | design blade, 4033/4034 | 4156/4157 | [open](http://127.0.0.1:8000/tolstack/viewer/topology.html?topology=vpa_end_stop_v2&node=hub_blade1_root_bearing_bore&pane=1) |
-| pitch arm locating boss | design blade, 1060/1061/6439/6440 | 1060/1061/8742/8743 | [open](http://127.0.0.1:8000/tolstack/viewer/topology.html?topology=vpa_end_stop_v2&node=blade_root_pitch_arm_locating_boss&pane=1) |
+| pitch arm locating boss (the study's arm-on-boss fit waits on this one) | design blade, 1060/1061/6439/6440 | 1060/1061/8742/8743 | [open](http://127.0.0.1:8000/tolstack/viewer/topology.html?topology=vpa_end_stop_v2&node=blade_root_pitch_arm_locating_boss&pane=1) |
 | pitch link arm-end ball | blades 2 to 5's link, 104 | 26/27 | [open](http://127.0.0.1:8000/tolstack/viewer/topology.html?topology=vpa_end_stop_v2&node=pitch_link_lower_sphere_centre&pane=1) |
 | pitch link plate-end ball | blades 2 to 5's link, 140 | 62/63 | [open](http://127.0.0.1:8000/tolstack/viewer/topology.html?topology=vpa_end_stop_v2&node=pitch_link_upper_sphere_centre&pane=1) |
 | pitch link arm-end eye bore | 213861-002 at blades 2 to 5, 14/16/36/37 | 80/81 | [open](http://127.0.0.1:8000/tolstack/viewer/topology.html?topology=vpa_end_stop_v2&node=pitch_link_lower_race_bore&pane=1) |

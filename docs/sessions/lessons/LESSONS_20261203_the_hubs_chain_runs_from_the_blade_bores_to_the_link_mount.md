@@ -143,3 +143,63 @@ x 112.87 to 132.15 (by its place, the 214508-003 seal ring), not to a bearing.
   and the bearing bore. Every blade-body feature bound on a sibling is refused
   the same way, so leaving these would have left the arm's seat on another
   blade.
+- **No edge from datum B to the boss.** It was authored and dropped. The
+  v2 walk (`walk_order: authored`) takes the edge that stays on the part
+  first, so an open hub-internal edge at the boss pulled the walk off the
+  mount's pilot (`tests/test_topology_projection.py` pins the first three
+  rows). The same fact is on `hub_blade_axis_offset`, open, and in the
+  `hub_main_bearing_bore` note. The base body's listed order is the walk's
+  fixed point: hub, mount, the outboard bearing, the gas-spring mount, the
+  cover, the inboard race, then the mount end's hardware.
+
+## Proposals written
+
+17 events, 0182 to 0198, `recorded_by:
+agent:the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount`. Before: 181
+files, digest of all of them `5aedffde6e4c…6144` (`sha256sum *.json |
+sha256sum`); after, the same 181 hash to the same digest. 15 are high and 2
+medium. On the scratch fold, 9 high ones stand as written; the other 6 high
+ones are on features Jeff bound on a sibling blade's mesh (or, for the
+plate-end eye bore, an open high proposal there, 0119, which stands first), so
+they wait for his tick. Jeff's list:
+`docs/sessions/lessons/BIND_20261203_hub_and_blade_root.md`.
+
+**The mount's hub face and pilot needed no proposal.** Both sides of
+`tan_link_mount_hub_face` (hub face 526, mount face 134), the pilot bore and
+the boss were bound already.
+
+**One blade row is still refused as another blade's** on the scratch
+sensitivities: `blade_root_boss_in_pitch_arm_bore` (`other_occurrence`),
+because the boss is bound on the design mesh. Jeff's tick on 0192 moves it.
+
+## Page check
+
+`tests/debug_hub_chain_20261203.mjs` (hand-run, takes the browser slot) serves
+this tree's `apps/` over the scratch data root
+`C:\workspace\tolstack\data\scratch\hub1203\data`, every projection rebuilt
+from this branch (`ecf5256d`). The shared projections were not rebuilt. Shots
+in `docs/sessions/lessons/shots/the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount/`:
+
+- `01_map.png`, `01b_map_hub_and_bearings.png`: the map draws the KP52BFS428
+  and the 212475-003 race in ground's column beside the hub, each routed to
+  the blade root in the blade's row.
+- `02_bearings_lit.png`: the scene, hub transparent, the two supports' faces
+  lit: the hub's two bores, the bearing's rings and the race's outside, and
+  blade 1's two seats. The two rings sit 70.6 apart, as measured.
+- `10` to `14`: each new surface's link with the pane open. The tree lists the
+  hub's four new features ("unchecked": a standing high proposal), both
+  bearing parts with their faces, and the blade root's. **The pane's 3D canvas
+  is blank in every one of these** (25 s after load, the hub assembly is
+  360k triangles); the same meshes drew in the annotator on its own
+  (`--scene`), so this is the probe's wait or the headless pane, not the
+  model. Not chased further.
+- `15`, `16`: the two medium proposals on blade 1's own mesh, for Jeff's list.
+
+## Found on arrival
+
+Not checked on arrival. The main checkout's `git status --porcelain=v1
+--untracked-files=all`, run at the end of the session, was empty.
+
+## Blocked actions
+
+None.
