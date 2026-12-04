@@ -410,3 +410,18 @@ and `…_node_size_keys_the_size_handoff_added.md`. They are not this branch's
 and were left alone. Unarmed in this worktree: 523/523, `[real]` not run. The
 annotator's runner has no `--repo` flag, so its two `[real]` checks were not
 armed here either.
+
+**The witness spec followed the rename.** The test's title is its guard's name.
+Retitling it unenrolled the spec and moved the guard-name census, and three
+`tests/test_mutation_witnesses.py` checks went red in the default tier. Fixed:
+- the spec is renamed to the name `--unenrolled` derives
+  (`…__48dab2dd.json`), with its `expect_red` updated;
+- `scripts/guard_enumeration.mjs`'s fast name-set pin is moved
+  (`39638f5ee1eb` → `221d0c4b93d3`), with a dated comment.
+
+The spec's mutation is unchanged. `--only` on it with
+`--repo C:/workspace/tolstack/data/scratch/rv_hub1203` reports **NOT
+WITNESSED, red before the mutation**. The clean run's only reds are the two
+fixture-drift checks above, so no fast `[real]` entry can be witnessed while
+they stand. That run proves nothing either way about this guard. Recorded as
+an addendum on the fixture issue.
