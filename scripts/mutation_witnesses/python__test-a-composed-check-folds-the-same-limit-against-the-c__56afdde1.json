@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_kinematic.py",
+  "expect_red": "test_a_composed_check_folds_the_same_limit_against_the_composed_band",
+  "mutations": [
+    {
+      "contract": "The composed check reads the composed band's own ends, worst case or RSS.",
+      "note": "Declared with the guard by handoff the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Reads the worst-case ends for the RSS check too.",
+      "file": "tolerance_stack/kinematic.py",
+      "find": "    low, high = (band.rss_min, band.rss_max) if rss else (band.min, band.max)",
+      "replace": "    low, high = (band.min, band.max)",
+      "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
+    }
+  ]
+}

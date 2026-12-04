@@ -1,0 +1,23 @@
+{
+  "tier": "python",
+  "suite": "tests/test_kinematic.py",
+  "expect_red": "test_a_composed_stop_folds_each_derived_zone_once_and_counts_what_it_misses",
+  "mutations": [
+    {
+      "contract": "A face that locates no joint and reaches no contact is a gap at the stop, never a zero.",
+      "note": "Declared with the guard by handoff the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Drops the contact test, so the loose face reads as a zero row.",
+      "file": "tolerance_stack/kinematic.py",
+      "find": "        if result.get(\"qualifier\") == LOCATES_NO_JOINT and \"contact\" not in at:\n            continue\n",
+      "replace": "",
+      "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
+    },
+    {
+      "contract": "A composed stop folds every row's terms once.",
+      "note": "Declared with the guard by handoff the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Folds the first row's terms only.",
+      "file": "tolerance_stack/kinematic.py",
+      "find": "        return fold([t for r in self.rows for t in r.terms])",
+      "replace": "        return fold([t for r in self.rows[:1] for t in r.terms])",
+      "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
+    }
+  ]
+}

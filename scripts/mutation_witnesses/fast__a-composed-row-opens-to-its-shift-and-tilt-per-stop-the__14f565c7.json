@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a composed row opens to its shift and tilt per stop, the first cut's figure, where its direction came from and its lever arm; a gap row to its reason",
+  "mutations": [
+    {
+      "contract": "A row's tilt part is its tilt, not its shift.",
+      "note": "Declared with the guard by handoff the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Prints the shift in the tilt row.",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "      { label: \"tilt\", cells: stops.map(function (s) { return cell(s, \"tilt\"); }) },",
+      "replace": "      { label: \"tilt\", cells: stops.map(function (s) { return cell(s, \"shift\"); }) },",
+      "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
+    }
+  ]
+}

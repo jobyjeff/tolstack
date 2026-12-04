@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_kinematic.py",
+  "expect_red": "test_a_layer_of_another_study_or_without_the_stop_is_refused",
+  "mutations": [
+    {
+      "contract": "A feature layer built for another study is refused.",
+      "note": "Declared with the guard by handoff the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Drops the study check.",
+      "file": "tolerance_stack/kinematic.py",
+      "find": "    if layer.get(\"study\") != study.id:\n        raise KinematicStudyError(\n            f\"the feature layer is study",
+      "replace": "    if False:\n        raise KinematicStudyError(\n            f\"the feature layer is study",
+      "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
+    }
+  ]
+}

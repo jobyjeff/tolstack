@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a row the first cut cannot value and the features do prints their figure in the contribution cell, muted, and carries no gap mark",
+  "mutations": [
+    {
+      "contract": "A row the features value keeps no gap mark.",
+      "note": "Declared with the guard by handoff the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Keeps the first cut's gap mark on it.",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "        flag: row.kind === \"gap\" && !fromFeatures ? VA.KINEMATIC_ROW_KINDS.gap.flag : null,",
+      "replace": "        flag: row.kind === \"gap\" ? VA.KINEMATIC_ROW_KINDS.gap.flag : null,",
+      "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
+    }
+  ]
+}

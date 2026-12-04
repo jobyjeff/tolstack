@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "the composed study's header prints both totals per stop and what the features miss, and its checks join the strip after the first cut's",
+  "mutations": [
+    {
+      "contract": "The header's missing cell names the first cut's figure for the rows the features miss.",
+      "note": "Declared with the guard by handoff the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Leaves the first cut's figure off.",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "            missing.join(\" · \") + (s.gap_first_cut_count\n",
+      "replace": "            missing.join(\" · \") + (false\n",
+      "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
+    }
+  ]
+}
