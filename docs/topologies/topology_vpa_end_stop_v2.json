@@ -3090,6 +3090,32 @@
       ],
       "kind": "datum_feature",
       "note": "The race the slot-loaded balls run on: an angular contact groove. On the hub assembly's mesh: faces 2426 and 2428 of solid 49, a torus (r 38.79 to 42.82, x 101.61 to 109.60) the fitter reads as neither a cylinder nor a sphere, so it has no proposal; its axis is the outer cylinder's on the mesh. 212475-003's drawing is in neither inbox. A measurement of a mesh, never a value."
+    },
+    {
+      "id": "hub_top_bearing_flange",
+      "name": "top bearing bore floor",
+      "parts": [
+        "hub"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "hub",
+        "surface": "planar"
+      },
+      "note": "The floor of the Ø 132.073 top bearing bore (212966-006 sheet 3, DETAIL D), the face SECTION A-A's 103.35 ±0.10 runs to from datum A and DETAIL D's 18.00 ±0.05 runs from to the top of the boss. v1's id, from Jeff's workbook row 43. On the hub assembly's mesh: face 753 of solid 0, a flat annulus at z 49.00 (r 63.0 to 65.0), 103.35 above datum A's face. A measurement of a mesh, never a value."
+    },
+    {
+      "id": "hub_top_deck",
+      "name": "top of the locating boss",
+      "parts": [
+        "hub"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "hub",
+        "surface": "planar"
+      },
+      "note": "The top face of the Ø 215.900 boss: DETAIL D's 18.00 ±0.05 ends here, and DETAIL AA's 12.05 ±0.05 runs from here down to F, the face the mount seats on. v1's id, from Jeff's workbook row 44. On the hub assembly's mesh: face 111 of solid 0, at z 67.00 (r 67 to 106), 18.00 above the bore floor and 12.05 above F (face 526, z 54.95). A measurement of a mesh, never a value."
     }
   ],
   "edges": [
@@ -6546,15 +6572,6 @@
       "note": "The outboard bearing bore's place across the hub axis from B: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 106.310 bore, as +/-0.05."
     },
     {
-      "id": "hub_main_bearing_seat_face_to_tan_link_mount_face",
-      "name": "datum A to tangential link mount base face",
-      "kind": "structural",
-      "part": "hub",
-      "from": "hub_main_bearing_seat_face",
-      "to": "tan_link_mount_hub_face",
-      "note": "Open. No callout on 212966-006 places F, the face the mount seats on, from A. F carries ▱ 0.05 alone (sheet 3, DETAIL AA, zone F1); the boss on it is 12.05 ±0.05 above it and ⊥ Ø0.05 F; note 6's ⌓ 1.6 ALL OVER names no datum, so it bounds F's form and not its place; note 8 leaves the rest to model 212966-006. The meshes put F 109.30 above A (face 526 at z 54.95, face 1105 at z -54.35), and the blade bores' axes 54.35 above A: a measurement, never a value. This is the edge that moves both stops with the blade angle (Jeff)."
-    },
-    {
       "id": "hub_main_bearing_bore_to_tan_link_mount_fasteners",
       "name": "datum B to tangential link mount fastener pattern",
       "kind": "structural",
@@ -6678,6 +6695,150 @@
           "note": "Jeff: the balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. Jeff's note of 2026-12-02 (forge note 20261202T173820_lb9fv7) on the blade root. No sheet of the bearing is in hand (212475-003 is in neither inbox, and the balls are in no parts list read here)."
         }
       }
+    },
+    {
+      "id": "hub_main_bearing_seat_face_to_top_bearing_flange",
+      "name": "datum A to top bearing bore floor",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_main_bearing_seat_face",
+      "to": "hub_top_bearing_flange",
+      "dimension": {
+        "id": "hub_main_bearing_seat_face_to_top_bearing_flange",
+        "name": "hub height, datum A to the top bearing bore floor",
+        "nominal": 103.35,
+        "min": 103.25,
+        "max": 103.45,
+        "plus_minus": 0.1,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 2,
+          "zone": "D4",
+          "view": "SECTION A-A",
+          "callout": "103.35 ±0.10",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 2 (PART DEFINITION), SECTION A-A, page 1683.78 x 1190.56 pt: 103.35 at bbox [1136.6, 735.2, 1175.7, 751.3], ±0.10 at [1180.8, 735.2, 1212.2, 751.3]. Its lower extension line is the plane of the main bearing seat face, datum A (▱ 0.015, sheet 3 DETAIL E); its upper line the floor of the Ø 132.073 top bearing bore. Read 2026-12-03 off a render of SECTION A-A; the hub assembly's mesh puts the two faces 103.35 apart (faces 1105 and 753). A plain ± dimension from the datum face."
+        }
+      },
+      "note": "The top bearing bore's floor above datum A: 212966-006's 103.35 ±0.10."
+    },
+    {
+      "id": "hub_top_flange_to_top_deck",
+      "name": "top bearing bore floor to top of the boss",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_top_bearing_flange",
+      "to": "hub_top_deck",
+      "dimension": {
+        "id": "hub_top_flange_to_top_deck",
+        "name": "top bearing bore floor to the top of the boss",
+        "nominal": 18.0,
+        "min": 17.95,
+        "max": 18.05,
+        "plus_minus": 0.05,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 3,
+          "zone": "G12",
+          "view": "DETAIL D",
+          "callout": "18.00 ±0.05",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL D, page 1683.78 x 1190.56 pt: 18.00 at bbox [83.7, 226.0, 115.1, 242.2], ±0.05 at [120.3, 226.0, 153.4, 242.2], from the top of the Ø 215.900 boss down to the floor of the Ø 132.073 bore. v1 carries this edge, under this id, as Jeff's workbook B44 (0.10 wide), the sheet's band."
+        }
+      },
+      "note": "The top of the boss above the top bearing bore's floor: 212966-006's 18.00 ±0.05."
+    },
+    {
+      "id": "hub_top_deck_to_tan_link_mount_seat",
+      "name": "top of the boss to the mount's seat face F",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_top_deck",
+      "to": "tan_link_mount_hub_face",
+      "dimension": {
+        "id": "hub_top_deck_to_tan_link_mount_seat",
+        "name": "boss height above F",
+        "nominal": 12.05,
+        "min": 12.0,
+        "max": 12.1,
+        "plus_minus": 0.05,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 3,
+          "zone": "G5",
+          "view": "DETAIL AA (SCALE 4:1)",
+          "callout": "12.05 ±0.05 with ⏥ 0.05, datum F",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL AA, page 1683.78 x 1190.56 pt: 12.05 at bbox [1087.3, 281.3, 1118.7, 297.4], ±0.05 at [1123.8, 281.3, 1157.0, 297.4], from the top of the boss down to F, the face with ⏥ 0.05 and the datum F box at [1551.6, 278.2, 1599.2, 294.3]. v1 carries this edge, under this id, as Jeff's workbook B45 (0.10 wide), the sheet's band."
+        }
+      },
+      "note": "The mount's seat face F below the top of the boss: 212966-006's 12.05 ±0.05."
     }
   ],
   "notes": [

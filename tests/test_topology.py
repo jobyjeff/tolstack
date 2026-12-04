@@ -1350,8 +1350,9 @@ V2_READ_OFF_DECEMBER_2 = {
 #: The hub's chain (handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount,
 #: 2026-12-03), rooted on 212966-006's datums: each blade 1 bearing bore from A
 #: and from B, and the mount's fastener holes from B, are valued; the inboard
-#: bearing's ball contact is Jeff's zero clearance; A to the mount's seat face,
-#: B to the boss, and the two bearings' own runouts are open ("Open. "); the two
+#: bearing's ball contact is Jeff's zero clearance; so is A to the mount's seat
+#: face F, through the top bearing bore's floor and the top of the boss (review
+#: round 2); the two bearings' own runouts are open ("Open. "); the two
 #: shrink fits quote 214373-003's note ("Press fit: ").
 V2_READ_OFF_THE_HUB_SHEET = {
     "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
@@ -1360,9 +1361,11 @@ V2_READ_OFF_THE_HUB_SHEET = {
     "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
     "hub_main_bearing_bore_to_tan_link_mount_fasteners",
     "blade_root_inboard_race_on_outer_raceway",
+    # review round 2: datum A to F, 103.35 + 18.00 - 12.05, all off 212966-006
+    "hub_main_bearing_seat_face_to_top_bearing_flange", "hub_top_flange_to_top_deck",
+    "hub_top_deck_to_tan_link_mount_seat",
 }
 V2_LEFT_OPEN_HUB_CHAIN = {
-    "hub_main_bearing_seat_face_to_tan_link_mount_face",
     "blade_outboard_bearing_od_to_bore", "blade_inboard_bearing_outer_race_od_to_raceway",
 }
 V2_HUB_CHAIN_SHRINK_FITS = {
