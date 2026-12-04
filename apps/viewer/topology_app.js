@@ -1569,6 +1569,20 @@
       record: key ? (preview.records[key] || null) : undefined,
     }));
     preview.body.className = "detail__previewbody";
+    var el = key ? VA.parseElementKey(key) : null;
+    var composedRow = el && el.kind === "edge" && preview.ctx.kinematicStudy
+      ? VA.kinematicComposedRow(preview.ctx.kinematicStudy, el.id, preview.ctx.decimals)
+      : null;
+    if (composedRow) {
+      // Above the record's drawing crop, under its name: the figures first.
+      var crop = null;
+      Array.prototype.forEach.call(preview.body.querySelectorAll("h4"), function (h) {
+        if (!crop && h.textContent === "Drawing crop") crop = h.parentNode;
+      });
+      var block = VA.renderKinematicComposedRow(composedRow);
+      if (crop && crop.parentNode === preview.body) preview.body.insertBefore(block, crop);
+      else preview.body.appendChild(block);
+    }
     previewFitLines(key).forEach(function (text) {
       var line = VA.el("div", "detail__where", text);
       line.setAttribute("data-fit", "true");

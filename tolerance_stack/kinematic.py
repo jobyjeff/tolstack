@@ -140,6 +140,26 @@ A check at a stop is a one-sided **reach** check when it says ``bound``
 plus the fold -- must reach at least (``at_least``) or at most (``at_most``)
 the limit, and the margin is the signed worst-case distance to it.
 
+The study composed from the feature layer, beside the first cut
+---------------------------------------------------------------
+
+Everything above is the **first cut** (2026-10-16): each tolerance attached by
+hand to one sweep parameter. Since 2026-12-04 (handoff
+``the_study_is_composed_from_features_and_a_row_opens``, row S8 of
+``docs/SCOPE_end_stop_feature_solver.md``) a study whose feature layer is
+built -- ``scripts/build_feature_sensitivities.py``: every edge's zones on its
+features' own freedoms, carried through lever arms to the joints and the
+stops' contacts -- is also **composed** from it (:func:`compose_at_stop`). No
+row's parameter or band is attached by hand there: each derived zone's
+closed-form worst case at a stop is one :class:`~tolerance_stack.stack.Term`
+on a unit zone and the stop's terms go through the one ``fold()``. A row the
+layer cannot derive is a gap with its reason (:data:`COMPOSED_ROW_KINDS`),
+and the stop says how many it misses and what the first cut has for them,
+folded the same way, so a total with holes never reads as complete. The
+authored checks are applied to it by the same lines as to the first cut
+(:func:`composed_check`). The first cut keeps printing beside it until Jeff
+retires it.
+
 Which feature a label is
 ------------------------
 

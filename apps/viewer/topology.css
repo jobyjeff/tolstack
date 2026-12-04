@@ -853,6 +853,9 @@ body { display: flex; flex-direction: column; }
 }
 .tvcell--nominal, .tvcell--min, .tvcell--max { font-size: var(--t-meta); }
 .tvcell--contribution { font-size: var(--t-meta); }
+/* A contribution the first cut cannot value and the features do: muted, so the
+   column reads as the first cut and this as the figure beside it. */
+.tvcell--features { color: var(--muted); font-style: italic; }
 /* The ELEMENT column is the resizable one (viewer_leader_grid_legibility).
    Jeff: "the descriptions get truncated and there's no way to see the entire
    text without clicking and expanding the preview." Widening is the ONLY
@@ -1565,6 +1568,9 @@ a.chip--drawing:hover, a.chip--drawing:focus-visible { color: var(--ink); border
 }
 .kmreadouts td { padding: 3px 10px 3px 0; vertical-align: baseline; }
 .kmreadouts .num, .kmreadouts .kmreadouts__numhead { text-align: right; }
+.kmcompose { margin-top: 8px; }
+.kmcomposed h4 { margin: 12px 0 4px; }
+.kmcomposed__state { margin: 0 0 4px; }
 /* What a stop's worst case is made of, under its row: muted, one line, the
    row above it tight against it. The range row is set off by space alone. */
 .kmreadouts__says td { padding-top: 0; font-size: var(--t-meta); }

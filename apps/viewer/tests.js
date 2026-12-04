@@ -9477,6 +9477,118 @@
         eq(VA.kinematicVerdicts(clean, 3)[0].verdict, VA.kinematicVerdicts(KIN_STUDY, 3)[0].verdict);
       });
 
+    // --- the study composed from the feature layer (the_study_is_composed_
+    // from_features_and_a_row_opens) ------------------------------------------
+    // KIN_STUDY with a `composed` block by hand: at every stop its first row
+    // derived (shift 0.010, tilt 0.020, total 0.020), its second a gap with a
+    // first-cut figure, and one declared chain not authored.
+    function composedStudy() {
+      var study = JSON.parse(JSON.stringify(KIN_STUDY));
+      var first = study.stops[0].rows[0].edge;
+      var second = study.stops[0].rows[1].edge;
+      study.composed = {
+        status: "ok", reason: null,
+        stops: study.stops.map(function (s) {
+          return {
+            id: s.id, label: s.label, index: s.index, nominal_measure: s.nominal_measure,
+            worst_case_half: 0.02, rss_half: 0.015, term_count: 1, zero_count: 0,
+            gap_count: 1, gap_first_cut_count: 1, gap_first_cut: { worst_case_half: 0.03 },
+            declared_gaps: [{ study: "chain", title: "The hub chain", gap: "two sheets" }],
+            complete: false,
+            rows: [
+              { edge: first, name: "first row", kind: "term", reason: "first_order",
+                contribution: 0.02, first_cut: 0.025, past_first_order: false,
+                parts: [{ shift: -0.01, tilt: 0.02, worst_case: 0.02 }] },
+              { edge: second, name: "second row", kind: "gap", reason: "no_frame",
+                contribution: 0, first_cut: 0.03, past_first_order: false, parts: [] },
+            ],
+          };
+        }),
+        checks: (study.checks || []).map(function (c) {
+          return Object.assign({}, c, { margin: 0.5, rss_margin: 0.6, complete: false,
+                                        verdict: "pass", verdict_scope: "budget" });
+        }),
+        edges: {},
+      };
+      study.composed.edges[first] = { status: "derived", qualifier: "first_order",
+        statements: [{ statement: "⌖ Ø0.2 A B", status: "derived", size: "0.1 at each piece",
+                       direction_from: "agent", lever_mm: 7.17 }] };
+      study.composed.edges[second] = { status: "gap", reason: "no_frame",
+        detail: "its part has a mesh; the feature is not bound",
+        statements: [{ statement: "⌖ Ø0.03 A B", status: "gap", reason: "no_frame",
+                       direction_from: "none" }] };
+      return { study: study, first: first, second: second };
+    }
+
+    await test("the composed study's header prints both totals per stop and what the " +
+      "features miss, and its checks join the strip after the first cut's", function () {
+        var c = composedStudy();
+        var head = VA.kinematicComposedHead(c.study, 3);
+        eq(head.head, ["stop", "first cut", "from the features", "not derived yet"]);
+        eq(head.rows.length, c.study.stops.length);
+        var row = head.rows[0];
+        eq(row.cells[2], "±0.020");
+        eq(row.cells[3], "1 rows · 1 chain (first cut ±0.030)");
+        has(row.titles[3], "second row: its surface is not bound");
+        has(row.titles[3], "The hub chain: two sheets");
+        var verdicts = VA.kinematicComposedVerdicts(c.study, 3);
+        eq(verdicts.length, (c.study.checks || []).length);
+        verdicts.forEach(function (v) { has(v.stopLabel, "· from the features"); });
+        eq(VA.kinematicComposedHead(KIN_STUDY, 3), null);
+        eq(VA.kinematicComposedVerdicts(KIN_STUDY, 3), []);
+        var absent = JSON.parse(JSON.stringify(c.study));
+        absent.composed = { status: "absent", reason: "the feature layer is not built" };
+        eq(VA.kinematicComposedHead(absent, 3), null);
+      });
+
+    await test("a composed row opens to its shift and tilt per stop, the first cut's figure, " +
+      "where its direction came from and its lever arm; a gap row to its reason", function () {
+        var c = composedStudy();
+        var model = VA.kinematicComposedRow(c.study, c.first, 3);
+        eq(model.rows.map(function (r) { return r.label; }),
+           ["total", "shift", "tilt", "first cut"]);
+        eq(model.rows[0].cells[0], "±0.020");
+        eq(model.rows[1].cells[0], "±0.010");
+        eq(model.rows[2].cells[0], "±0.020");
+        eq(model.rows[3].cells[0], "±0.025");
+        eq(model.statements[0].direction, "chosen by an agent");
+        eq(model.statements[0].lever, "7.170 mm");
+        eq(model.state, null);
+        var gap = VA.kinematicComposedRow(c.study, c.second, 3);
+        eq(gap.rows.map(function (r) { return r.label; }), ["first cut"]);
+        eq(gap.state, "its surface is not bound");
+        eq(gap.statements[0].direction, "no surface");
+        eq(VA.kinematicComposedRow(KIN_STUDY, c.first, 3), null);
+        var box = render(function (r) { r.appendChild(VA.renderKinematicComposedRow(model)); });
+        var tables = all(box, "table");
+        eq(tables.length, 2);
+        eq([all(tables[0], "tr").length, all(tables[1], "tr").length], [5, 2]);
+      });
+
+    await test("a row the first cut cannot value and the features do prints their figure " +
+      "in the contribution cell, muted, and carries no gap mark", function () {
+        var c = composedStudy();
+        c.study.stops.forEach(function (stop) {
+          stop.rows[0].display = { refused: true, reason: "no band on file" };
+          stop.rows[0].kind = "gap";
+        });
+        var grid = kinematicGrid(c.study, { stop: c.study.stops[0].id });
+        var entry = grid.stack.terms[c.first];
+        eq([entry.contribution, entry.fromFeatures, entry.flag], ["±0.020", true, null]);
+        var row = grid.rows.filter(function (r) {
+          return r.getAttribute("data-id") === c.first;
+        })[0];
+        var cell = row.querySelector("td.tvcell--contribution");
+        has(cell.className, "tvcell--features");
+        has(cell.getAttribute("title"), "from the features");
+        // without the composed block, the same row is the first cut's gap
+        var plain = JSON.parse(JSON.stringify(c.study));
+        delete plain.composed;
+        var bare = kinematicGrid(plain, { stop: plain.stops[0].id }).stack.terms[c.first];
+        eq([bare.contribution, bare.fromFeatures], ["", false]);
+        eq(bare.flag, VA.KINEMATIC_ROW_KINDS.gap.flag);
+      });
+
     await test("the kinematic nav groups studies under their topology's name and " +
       "offers a model row only to a topology with runs and no study", function () {
         var groups = VA.kinematicNav(KIN, KIN_TOPOLOGIES);

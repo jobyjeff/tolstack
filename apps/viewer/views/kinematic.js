@@ -1050,11 +1050,17 @@
     (study.contributors || []).forEach(function (c) { curves[c.edge] = c.by_point || null; });
     var entries = [];
     var terms = {};
+    var composed = VA.kinematicComposedRows(study, stop.id) || {};
     var term = function (row, depth, parent, curve) {
       var borrowed = VA.kinematicBorrowed(row);
       var values = VA.kinematicRowValues(row.display) ||
         (borrowed ? VA.kinematicLeafValues(row, borrowed) : null);
       var refused = !!(values && values.refused);
+      // A row the first cut cannot value and the features do: their figure,
+      // in the contribution cell, and no gap mark.
+      var feature = composed[row.edge];
+      var fromFeatures = (refused || row.kind === "gap") && !live && feature &&
+        feature.kind !== "gap" ? feature : null;
       var entry = {
         kind: "term", edge: row.edge, depth: depth, parent: parent,
         // A refusal row has no contribution: a confident number over a
@@ -1067,10 +1073,12 @@
         borrowed: borrowed,
         sensitivity: refused && row.kind !== "gap" ? ""
           : (row.sign < 0 ? "−" : "") + n(row.coefficient),
-        contribution: !refused && typeof row.magnitude === "number" ? "±" + n(row.magnitude) : "",
+        contribution: fromFeatures ? "±" + n(fromFeatures.contribution)
+          : !refused && typeof row.magnitude === "number" ? "±" + n(row.magnitude) : "",
+        fromFeatures: !!fromFeatures,
         muted: row.kind === "zero_sensitivity",
         // A contributor with no band on file: the gap words, on its chip.
-        flag: row.kind === "gap" ? VA.KINEMATIC_ROW_KINDS.gap.flag : null,
+        flag: row.kind === "gap" && !fromFeatures ? VA.KINEMATIC_ROW_KINDS.gap.flag : null,
         // The term's sourcing is its BAND's (a contributor may borrow its band
         // from another edge), as the projection states it per row.
         confidence: row.confidence || null,
@@ -1644,6 +1652,297 @@
   // model's re-render rather than to the results). Jeff, 2026-10-28: "vertical screen
   // real estate is precious ... the kinematic study results should use this
   // same pane".
+  // --- the study composed from the feature layer (the_study_is_composed_from_
+  // features_and_a_row_opens, 2026-12-04) -------------------------------------
+  //
+  // `study.composed` is the builder's (kinematic.compose_at_stop through the
+  // one fold): per stop the total from the features, the rows it reads and the
+  // rows it misses, per check the same limit against it, per edge the
+  // statements a row opens to. Printed here beside the first cut; nothing is
+  // added up.
+
+  // A composed row's kind, in the words a cell carries.
+  VA.KINEMATIC_COMPOSED_ROW_KINDS = VOCAB.table("KINEMATIC_COMPOSED_ROW_KINDS", {
+    term: { words: null },
+    zero: { words: "zero" },
+    gap: { words: "not derived" },
+  });
+
+  // Where a feature's direction came from.
+  VA.KINEMATIC_DIRECTION_SOURCES = VOCAB.table("KINEMATIC_DIRECTION_SOURCES", {
+    jeff: { words: "bound by Jeff" },
+    agent: { words: "chosen by an agent" },
+    mate: { words: "from its mate" },
+    none: { words: "no surface" },
+  });
+
+  VA.KINEMATIC_COMPOSED_STATUSES = VOCAB.table("KINEMATIC_COMPOSED_STATUSES", {
+    ok: { shown: true },
+    absent: { shown: false },
+  });
+
+  // What a derived row is, where it is worth a word.
+  VA.KINEMATIC_COMPOSED_QUALIFIERS = VOCAB.table("KINEMATIC_COMPOSED_QUALIFIERS", {
+    held: { words: "held by its fit" },
+    locates_no_joint: { words: "moves the stop's contact" },
+    past_first_order: { words: "past first order" },
+    first_order: { words: null },
+  });
+
+  // Why a row is not derived, in everyday words.
+  VA.KINEMATIC_COMPOSED_GAP_REASONS = VOCAB.table("KINEMATIC_COMPOSED_GAP_REASONS", {
+    no_value: { words: "no tolerance on file" },
+    no_callout_text: { words: "the citation quotes no callout" },
+    unread_callout: { words: "the callout could not be read" },
+    no_rule: { words: "no rule for this callout yet" },
+    class_mismatch: { words: "the callout does not fit the feature's shape" },
+    no_frame: { words: "its surface is not bound" },
+    no_footprint: { words: "the face's size is not measured" },
+    no_length: { words: "the bore's length is not measured" },
+    no_diameter: { words: "a fit diameter is not cited" },
+    no_pin: { words: "the fit does not read as a pin in a hole" },
+    no_engagement: { words: "the two cylinders do not overlap" },
+    no_play: { words: "the joint's play is not cited" },
+    no_pattern_radius: { words: "the hole pattern's radius is not measured" },
+    no_ring_span: { words: "the two rings are not measured apart" },
+    no_body: { words: "its part moves with nothing the sweep poses" },
+    other_occurrence: { words: "bound on another copy of the part" },
+    unresolved_loop: { words: "its part is reached two ways" },
+    no_joint_frame: { words: "a joint member has no surface" },
+    no_link_end: { words: "a link end has no surface" },
+    held_by_the_feature: { words: "the feature is how its own part is held" },
+    second_pilot: { words: "its part is held by two pilots" },
+    faces_disagree: { words: "two faces hold the same freedom" },
+    unframed_support: { words: "a support of its shaft is not bound" },
+    unreached: { words: "nothing ties it to its body's datum" },
+    unframed_contact: { words: "the stop's faces are not bound" },
+    contact_no_closed_form: { words: "it tilts the stop in a way no rule covers" },
+    locates_no_joint: { words: "moves no joint and not the stop's contact" },
+  });
+
+  function composedOf(study) {
+    var c = study && study.composed;
+    var status = c ? VA.KINEMATIC_COMPOSED_STATUSES[c.status] : null;
+    return status && status.shown ? c : null;
+  }
+
+  function composedReasonWords(reason) {
+    var known = VA.KINEMATIC_COMPOSED_GAP_REASONS[reason];
+    return known ? known.words : VA.unlabelledKinematicText("reason", reason);
+  }
+
+  // { edge: composed row } at one stop, or null when the study is not composed.
+  VA.kinematicComposedRows = function (study, stopId) {
+    var c = composedOf(study);
+    if (!c) return null;
+    var out = {};
+    (c.stops || []).forEach(function (s) {
+      if (s.id === stopId) (s.rows || []).forEach(function (r) { out[r.edge] = r; });
+    });
+    return out;
+  };
+
+  // The header's totals, one row per stop: the first cut's band, the band
+  // from the features, and what the second misses -- its rows (and the first
+  // cut's own figure for them) and the stack entries not authored yet.
+  VA.kinematicComposedHead = function (study, decimals) {
+    var c = composedOf(study);
+    if (!c) return null;
+    var n = function (v) { return VA.kinematicNumber(v, decimals); };
+    var first = {};
+    (study.stops || []).forEach(function (s) { first[s.id] = s; });
+    // In the order the strip above names the stops (the checks').
+    var order = (study.checks || []).map(function (ch) { return ch.stop; });
+    var rank = function (s) {
+      var i = order.indexOf(s.id);
+      return i === -1 ? order.length : i;
+    };
+    return {
+      head: ["stop", "first cut", "from the features", "not derived yet"],
+      rows: (c.stops || []).slice().sort(function (a, b) {
+        return rank(a) - rank(b);
+      }).map(function (s) {
+        var cut = first[s.id] || {};
+        var missing = [];
+        if (s.gap_count) missing.push(s.gap_count + " rows");
+        if ((s.declared_gaps || []).length) {
+          missing.push(s.declared_gaps.length +
+            (s.declared_gaps.length === 1 ? " chain" : " chains"));
+        }
+        var gapRows = (s.rows || []).filter(function (r) { return r.kind === "gap"; });
+        return {
+          stop: s.id,
+          cells: [
+            cut.label || s.label,
+            "±" + n(cut.worst_case_half),
+            "±" + n(s.worst_case_half),
+            missing.join(" · ") + (s.gap_first_cut_count
+              ? " (first cut ±" + n(s.gap_first_cut.worst_case_half) + ")" : ""),
+          ],
+          titles: [
+            null,
+            "RSS ±" + n(cut.rss_half),
+            "RSS ±" + n(s.rss_half) + " · " + s.term_count + " terms, " + s.zero_count +
+              " zero",
+            gapRows.map(function (r) {
+              return (r.name || r.edge) + ": " + composedReasonWords(r.reason);
+            }).concat((s.declared_gaps || []).map(function (g) {
+              return g.title + ": " + g.gap;
+            })).join("\n"),
+          ],
+        };
+      }),
+    };
+  };
+
+  // The composed checks as the verdict strip's items, beside the first cut's.
+  VA.kinematicComposedVerdicts = function (study, decimals) {
+    var c = composedOf(study);
+    if (!c) return [];
+    var labels = {};
+    (study.stops || []).forEach(function (s) { labels[s.id] = s.label; });
+    // In the first cut's check order, so each stop's two lines read alike.
+    var order = (study.checks || []).map(function (ch) { return ch.check_id; });
+    var checks = (c.checks || []).slice().sort(function (a, b) {
+      return order.indexOf(a.check_id) - order.indexOf(b.check_id);
+    });
+    return VA.kinematicVerdicts({ stops: c.stops, checks: checks }, decimals)
+      .map(function (v) {
+        v.stopLabel = (labels[v.stop] || v.stopLabel) + " · from the features";
+        return v;
+      });
+  };
+
+  // What a study row opens to: per stop the figure from the features, its
+  // shift part and its tilt part, and the first cut's; per statement its
+  // callout, its zone, where its direction came from and its lever arm. null
+  // when the study is not composed or the layer does not carry the edge.
+  VA.kinematicComposedRow = function (study, edgeId, decimals) {
+    var c = composedOf(study);
+    var edge = c && c.edges ? c.edges[edgeId] : null;
+    if (!edge) return null;
+    var n = function (v) { return VA.kinematicNumber(v, decimals); };
+    var deg = function (v) { return typeof v === "number" ? "±" + n(Math.abs(v)) : "—"; };
+    var stops = (c.stops || []).map(function (s) {
+      var row = null;
+      (s.rows || []).forEach(function (r) { if (r.edge === edgeId) row = r; });
+      return { id: s.id, label: s.label, row: row };
+    });
+    var derived = (edge.statements || []).filter(function (st) {
+      return st.status !== "gap";
+    });
+    var cell = function (s, part) {
+      var r = s.row;
+      if (!r) return "—";
+      if (r.kind === "gap") return VA.KINEMATIC_COMPOSED_ROW_KINDS.gap.words;
+      if (part === "total") return deg(r.contribution);
+      var parts = r.parts || [];
+      return parts.length === 1 ? deg(parts[0][part]) : parts.map(function (p) {
+        return deg(p[part]);
+      }).join(" / ");
+    };
+    var rows = [
+      { label: "total", cells: stops.map(function (s) { return cell(s, "total"); }) },
+      { label: "shift", cells: stops.map(function (s) { return cell(s, "shift"); }) },
+      { label: "tilt", cells: stops.map(function (s) { return cell(s, "tilt"); }) },
+      { label: "first cut", cells: stops.map(function (s) {
+        return s.row && typeof s.row.first_cut === "number" ? deg(s.row.first_cut) : "none";
+      }) },
+    ];
+    // A row the layer cannot derive has no figures of its own: its reason
+    // (the state line) and the first cut's.
+    if (edge.status === "gap") rows = rows.slice(3);
+    var qualifier = VA.KINEMATIC_COMPOSED_QUALIFIERS[edge.qualifier];
+    return {
+      edge: edgeId,
+      units: study.units || null,
+      head: [""].concat(stops.map(function (s) { return s.label; })),
+      rows: rows,
+      state: edge.status === "gap" ? composedReasonWords(edge.reason)
+        : qualifier ? qualifier.words : null,
+      stateTitle: edge.detail || null,
+      statements: (edge.status === "gap" ? edge.statements || [] : derived).map(function (st) {
+        var from = VA.KINEMATIC_DIRECTION_SOURCES[st.direction_from];
+        return {
+          callout: st.statement || "—",
+          zone: st.size || "—",
+          zoneTitle: st.detail || null,
+          direction: from ? from.words : "—",
+          lever: typeof st.lever_mm === "number" ? n(st.lever_mm) + " mm" : "—",
+        };
+      }),
+    };
+  };
+
+  // The row's detail, as tables: the figures per stop, then the statements.
+  VA.renderKinematicComposedRow = function (model) {
+    var box = VA.el("div", "kmcomposed");
+    box.setAttribute("data-composed-edge", model.edge);
+    var title = VA.el("h4", null, "From the features" +
+      (model.units ? ", " + model.units : ""));
+    box.appendChild(title);
+    if (model.state) {
+      var state = VA.el("p", "muted kmcomposed__state", model.state);
+      if (model.stateTitle) state.setAttribute("title", model.stateTitle);
+      box.appendChild(state);
+    }
+    var table = VA.el("table", "kmreadouts kmcomposed__figures");
+    var head = VA.el("tr");
+    model.head.forEach(function (text, i) {
+      head.appendChild(VA.el("th", i ? "kmreadouts__numhead" : null, text));
+    });
+    table.appendChild(head);
+    model.rows.forEach(function (row) {
+      var tr = VA.el("tr", "kmreadouts__row");
+      tr.appendChild(VA.el("td", null, row.label));
+      row.cells.forEach(function (text) { tr.appendChild(VA.el("td", "num", text)); });
+      table.appendChild(tr);
+    });
+    box.appendChild(table);
+    if (model.statements.length) {
+      var st = VA.el("table", "kmreadouts kmcomposed__statements");
+      var h = VA.el("tr");
+      ["callout", "zone", "direction", "lever arm"].forEach(function (text, i) {
+        h.appendChild(VA.el("th", i === 3 ? "kmreadouts__numhead" : null, text));
+      });
+      st.appendChild(h);
+      model.statements.forEach(function (s) {
+        var tr = VA.el("tr", "kmreadouts__row");
+        tr.appendChild(VA.el("td", null, s.callout));
+        var zone = VA.el("td", null, s.zone);
+        if (s.zoneTitle) zone.setAttribute("title", s.zoneTitle);
+        tr.appendChild(zone);
+        tr.appendChild(VA.el("td", null, s.direction));
+        tr.appendChild(VA.el("td", "num", s.lever));
+        st.appendChild(tr);
+      });
+      box.appendChild(st);
+    }
+    return box;
+  };
+
+  function composedHead(study, decimals) {
+    var model = VA.kinematicComposedHead(study, decimals);
+    if (!model) return null;
+    var table = VA.el("table", "kmreadouts kmcompose");
+    var head = VA.el("tr");
+    model.head.forEach(function (text, i) {
+      head.appendChild(VA.el("th", i ? "kmreadouts__numhead" : null, text));
+    });
+    table.appendChild(head);
+    model.rows.forEach(function (row) {
+      var tr = VA.el("tr", "kmreadouts__row");
+      tr.setAttribute("data-stop", row.stop);
+      row.cells.forEach(function (text, i) {
+        var td = VA.el("td", i ? "num" : null, text);
+        if (row.titles[i]) td.setAttribute("title", row.titles[i]);
+        tr.appendChild(td);
+      });
+      table.appendChild(tr);
+    });
+    return table;
+  }
+
   function studyFailed(study) {
     var status = VA.KINEMATIC_STUDY_STATUSES[study.status];
     return !status || status.failed;
@@ -1674,6 +1973,8 @@
       return root;
     }
     root.appendChild(verdictStrip(study, decimals, ctx));
+    var totals = composedHead(study, decimals);
+    if (totals) root.appendChild(totals);
     if (ctx.poseNote) root.appendChild(VA.el("p", "muted kmhead__pose", ctx.poseNote));
 
     var driver = (study.sweep && study.sweep.driver) || {};
@@ -1876,7 +2177,8 @@
   }
 
   function verdictStrip(study, decimals, ctx) {
-    var verdicts = VA.kinematicVerdicts(study, decimals);
+    var verdicts = VA.kinematicVerdicts(study, decimals)
+      .concat(VA.kinematicComposedVerdicts(study, decimals));
     if (!verdicts.length) {
       var strip = VA.el("div", "kmhead__verdicts");
       strip.appendChild(VA.el("span", "muted", study.no_checks_reason ||

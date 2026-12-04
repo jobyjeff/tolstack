@@ -211,6 +211,32 @@
 
     // tolerance_stack/kinematic.py: VALUE_FROM
     KINEMATIC_VALUE_FROM: ["this_model", "other_model", "none"],
+
+    // tolerance_stack/kinematic.py: COMPOSED_ROW_KINDS
+    KINEMATIC_COMPOSED_ROW_KINDS: ["term", "zero", "gap"],
+
+    // tolerance_stack/kinematic.py: DIRECTION_SOURCES
+    KINEMATIC_DIRECTION_SOURCES: ["jeff", "agent", "mate", "none"],
+
+    // scripts/build_kinematic_projection.py: COMPOSED_STATUSES
+    KINEMATIC_COMPOSED_STATUSES: ["ok", "absent"],
+
+    // scripts/build_kinematic_projection.py: COMPOSED_GAP_REASONS
+    KINEMATIC_COMPOSED_GAP_REASONS: [
+      "no_value", "no_callout_text", "unread_callout", "no_rule",
+      "class_mismatch", "no_frame", "no_footprint", "no_length",
+      "no_diameter", "no_pin", "no_engagement", "no_play",
+      "no_pattern_radius", "no_ring_span", "no_body", "other_occurrence",
+      "unresolved_loop", "no_joint_frame", "no_link_end",
+      "held_by_the_feature", "second_pilot", "faces_disagree",
+      "unframed_support", "unreached", "unframed_contact",
+      "contact_no_closed_form", "locates_no_joint"
+    ],
+
+    // scripts/build_kinematic_projection.py: COMPOSED_QUALIFIERS
+    KINEMATIC_COMPOSED_QUALIFIERS: [
+      "held", "locates_no_joint", "past_first_order", "first_order"
+    ],
   });
 
   root.annotate = namespace("annotate", {

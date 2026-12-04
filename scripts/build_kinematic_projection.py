@@ -102,6 +102,7 @@ from build_viewer_projection import (  # noqa: E402
     rounded_check,
     worst_confidence,
 )
+from tolerance_stack import body_propagation as bp  # noqa: E402
 from tolerance_stack.kinematic import (  # noqa: E402
     LINKAGE_SWEEPS_SUBDIR,
     SWEEP_SCHEMAS,
@@ -112,6 +113,7 @@ from tolerance_stack.kinematic import (  # noqa: E402
     RANGE_TERM_KINDS,
     VALUE_FROM,
     COMPOSED_ROW_KINDS,
+    LOCATES_NO_JOINT,
     compose_at_stop,
     composed_check,
     fold_at_stop,
@@ -167,6 +169,15 @@ STUDY_STATUSES = ("ok", "error")
 #: (``ok``) or not (``absent``, with its reason): the layer is not built, or it
 #: is another study's.
 COMPOSED_STATUSES = ("ok", "absent")
+
+#: Why a composed row is a gap: the feature layer's own reasons, and the one
+#: the composition adds for a face that reaches neither a joint nor the stop's
+#: contact (``kinematic.LOCATES_NO_JOINT``).
+COMPOSED_GAP_REASONS = bp.GAP_REASONS + (LOCATES_NO_JOINT,)
+
+#: What kind of answer a composed row that is not a gap is: the feature
+#: layer's qualifier (``body_propagation.DERIVED_QUALIFIERS``).
+COMPOSED_QUALIFIERS = bp.DERIVED_QUALIFIERS
 
 #: The feature layer a study is composed from (``build_feature_sensitivities.py``),
 #: built before this projection on the rail.
@@ -476,12 +487,13 @@ def _composed_statement(result: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def project_composed(study, layer: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def project_composed(study, layer: Optional[Dict[str, Any]],
+                     topologies_dir: Optional[Path] = None) -> Dict[str, Any]:
     """The study composed from the feature layer (``kinematic.compose_at_stop``),
     beside the first cut: per stop the one fold, the rows it reads and the rows
     it misses (their count and the first cut's figure for them folded), per
     check the same limit against the composed band, and per edge the statements
-    a row opens to. ``status`` is ``absent`` with its reason when the layer is
+    a row opens to -- over the stops the layer carries. ``status`` is ``absent`` with its reason when the layer is
     not built or is another study's."""
     if layer is None:
         return {"status": COMPOSED_STATUSES[1],
@@ -489,13 +501,22 @@ def project_composed(study, layer: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     if layer.get("study") != study.id:
         return {"status": COMPOSED_STATUSES[1],
                 "reason": f"the feature layer is {layer.get('study')}'s"}
+    names: Dict[str, str] = {}
+    for topology_id in sorted({e["topology_id"] for e in layer.get("edges") or []}):
+        raw = (_read_json_or_none(topologies_dir / f"topology_{topology_id}.json")
+               if topologies_dir else None) or {}
+        for e in raw.get("edges") or []:
+            names.setdefault(e["id"], e.get("name") or e["id"])
     stops, checks = [], []
     for stop in study.stops:
+        if stop.id not in (layer.get("stops") or {}):
+            continue
         composed = compose_at_stop(study, layer, stop.id)
         rows = []
         for r in composed.rows:
             rows.append({
-                "edge": r.edge, "topology": r.topology, "kind": r.kind, "reason": r.reason,
+                "edge": r.edge, "name": names.get(r.edge, r.edge), "topology": r.topology,
+                "kind": r.kind, "reason": r.reason,
                 "detail": r.detail, "contribution": r.interval.worst_case_half,
                 "first_cut": r.first_cut, "past_first_order": r.past_first_order,
                 "parts": [dict(p) for p in r.parts]})
@@ -602,7 +623,7 @@ def project_study(path: Path, data_root: Path, topologies_dir: Path,
         "provenance": study.provenance,
         "notes": study.notes,
         "datum": study.datum,
-        "composed": project_composed(study, layer),
+        "composed": project_composed(study, layer, topologies_dir),
     })
     return row
 

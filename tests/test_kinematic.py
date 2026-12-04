@@ -26,7 +26,10 @@ from tolerance_stack.kinematic import (
     ROW_KINDS,
     KinematicStudyError,
     STOP_STACK_HANDOFF,
+    COMPOSED_ROW_KINDS,
     check_at_stop,
+    compose_at_stop,
+    composed_check,
     contributor_term,
     envelope,
     fold_at,
@@ -2319,3 +2322,110 @@ def test_real_v2s_slide_tilt_row_shows_p2s_sensitivity_and_enters_no_term():
     topology = load_topology(V2_STUDY.parent / "topology_vpa_end_stop_v2.json")
     edge = topology.edge("pitch_plate_slide_bushings_to_piston_body")
     assert edge.dimension is None
+
+
+# --------------------------------------------------------------------------- #
+# The study composed from the feature layer (S8)                              #
+# --------------------------------------------------------------------------- #
+
+def _layer_result(worst, qualifier="first_order", shift=None, tilt=0.0, contact=False,
+                  status="derived"):
+    at = {"index": 1, "measure": 9.6, "worst_case": worst, "rss_half_range": worst,
+          "translation_part": worst if shift is None else shift, "tilt_part": tilt,
+          "travel": 0.0, "levers": []}
+    if contact:
+        at["contact"] = {"interface": "stop_face", "radius": 10.0}
+    return {"status": status, "qualifier": qualifier, "statement": "1.00 ±0.10",
+            "stops": {"low": at}}
+
+
+def _layer(study_id="fixture"):
+    """A feature layer over the fixture's low stop, by hand: a tilt-led term,
+    a held fit, a gap with a first-cut figure, a face that locates no joint
+    and reaches no contact (a gap here), and one that reaches the contact."""
+    def edge(name, results, status="derived", reason=None, first=None, qualifier=None):
+        out = {"topology_id": "fixture_topology", "edge": name, "status": status,
+               "results": results,
+               "first_cut": {"low": {"contribution": first}} if first is not None else {}}
+        if reason:
+            out.update(reason=reason, detail=f"{name} has no frame")
+        else:
+            out["qualifier"] = qualifier or results[0]["qualifier"]
+        return out
+    return {"study": study_id, "stops": {"low": {"index": 1, "measure": 9.6}},
+            "edges": [
+                edge("tilted_face", [_layer_result(0.3, shift=0.1, tilt=0.2)], first=0.25),
+                edge("held_fit", [_layer_result(0.0, qualifier="held")]),
+                edge("unframed_bore", [], status="gap", reason="no_frame", first=0.05),
+                edge("loose_face", [_layer_result(0.0, qualifier="locates_no_joint")],
+                     first=0.02),
+                edge("stop_face", [_layer_result(0.4, qualifier="locates_no_joint",
+                                                 contact=True)], first=0.4),
+            ]}
+
+
+def test_a_composed_stop_folds_each_derived_zone_once_and_counts_what_it_misses():
+    """Worst case 0.3 + 0.4 = 0.7, RSS sqrt(0.09 + 0.16) = 0.5; the held fit is
+    a zero, the face that locates no joint and reaches no contact a gap whose
+    first-cut figure is the contact's to supply: two gaps, 0.05 + 0.02 = 0.07
+    of first cut between them."""
+    study, _ = load_fixture()
+    composed = compose_at_stop(study, _layer(), "low")
+    kinds = {r.edge: (r.kind, r.reason) for r in composed.rows}
+    assert kinds == {"tilted_face": ("term", "first_order"), "held_fit": ("zero", "held"),
+                     "unframed_bore": ("gap", "no_frame"),
+                     "loose_face": ("gap", "locates_no_joint"),
+                     "stop_face": ("term", "locates_no_joint")}
+    assert set(COMPOSED_ROW_KINDS) == {k for k, _ in kinds.values()}
+    assert composed.interval.worst_case_half == pytest.approx(0.7)
+    assert composed.interval.rss_half == pytest.approx(0.5)
+    assert (composed.index, composed.nominal) == (1, 9.6)
+    assert [r.edge for r in composed.gap_rows] == ["unframed_bore", "loose_face"]
+    assert composed.gap_first_cut.worst_case_half == pytest.approx(0.07)
+    assert not composed.complete
+    (tilted,) = [r for r in composed.rows if r.edge == "tilted_face"]
+    assert (tilted.parts[0]["shift"], tilted.parts[0]["tilt"]) == (0.1, 0.2)
+    assert tilted.first_cut == 0.25
+
+
+def test_a_composed_check_folds_the_same_limit_against_the_composed_band():
+    """The fixture's low_margin: 0.5 - [-0.7, 0.7] = [-0.2, 1.2], a budget
+    that names both missing rows; with the RSS band, 0.5 - 0.5 = 0."""
+    study, _ = load_fixture()
+    composed = compose_at_stop(study, _layer(), "low")
+    check = composed_check(study, composed, "low_margin")
+    assert (check.interval.min, check.interval.max) == (pytest.approx(-0.2),
+                                                        pytest.approx(1.2))
+    assert check.verdict_scope == "budget"
+    assert check.excluded_terms == ("unframed_bore (no_frame)",
+                                    "loose_face (locates_no_joint)")
+    assert composed_check(study, composed, "low_margin", rss=True).interval.min == \
+        pytest.approx(0.0)
+
+
+def test_a_layer_of_another_study_or_without_the_stop_is_refused():
+    study, _ = load_fixture()
+    with pytest.raises(KinematicStudyError, match="other"):
+        compose_at_stop(study, _layer("other"), "low")
+    with pytest.raises(KinematicStudyError, match="no stop 'high'"):
+        compose_at_stop(study, _layer(), "high")
+
+
+def test_the_builder_carries_the_composed_study_beside_the_first_cut(tmp_path):
+    """With a layer for the study, ``composed`` holds the stop's fold, its rows
+    and the check; with none, or another study's, it says why it is absent."""
+    study, _ = load_fixture()
+    absent = builder.project_composed(study, None)
+    assert absent["status"] == builder.COMPOSED_STATUSES[1] and absent["reason"]
+    assert builder.project_composed(study, _layer("other"))["status"] == \
+        builder.COMPOSED_STATUSES[1]
+    built = builder.project_composed(study, _layer())
+    assert built["status"] == builder.COMPOSED_STATUSES[0]
+    (low,) = built["stops"]
+    assert (low["worst_case_half"], low["term_count"], low["zero_count"],
+            low["gap_count"], low["gap_first_cut_count"]) == (0.7, 2, 1, 2, 2)
+    assert low["gap_first_cut"]["worst_case_half"] == pytest.approx(0.07)
+    (check,) = built["checks"]
+    assert (check["check_id"], check["margin"], check["rss_margin"]) == \
+        ("low_margin", -0.2, 0.0)
+    assert set(built["edges"]) == {e["edge"] for e in _layer()["edges"]}

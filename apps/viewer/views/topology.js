@@ -1976,8 +1976,12 @@
     if (term) {
       contribution.textContent = term.contribution +
         (term.contribution && ctx.stack.units ? " " + ctx.stack.units : "");
-      contribution.setAttribute("title", "this term's worst-case share of the measure at the " +
-        ctx.stack.stop.label + ": its band times its sensitivity");
+      contribution.setAttribute("title", term.fromFeatures
+        ? "its worst-case share at the " + ctx.stack.stop.label +
+          ", from the features: the first cut has no band for it"
+        : "this term's worst-case share of the measure at the " +
+          ctx.stack.stop.label + ": its band times its sensitivity");
+      if (term.fromFeatures) contribution.className += " tvcell--features";
     } else if (hit) {
       contribution.appendChild(VA.el("span", "tvrow__weight",
         VA.contributionWeightText(hit.contribution)));
