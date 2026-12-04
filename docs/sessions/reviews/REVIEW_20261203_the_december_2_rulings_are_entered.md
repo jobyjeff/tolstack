@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261202_the_december_2_rulings_are_entered.md
 reviewer: agent
 date: 2026-12-03
-verdict: REQUEST CHANGES
-blockers: 2
+verdict: APPROVE (round 2)
+blockers: 0
 ---
 
 # Review: the December 2 rulings are entered
@@ -228,3 +228,70 @@ The author should state that reasoning on the row or in the test.
 3. the mount-height test reasoned and updated.
 
 The scratch roots `C:/workspace/tolstack/data/scratch/rvd2` (the merge) and `rvd2_base` (integration) are left in place as evidence for the rework. Both are detached worktrees and can be removed with `git worktree remove`.
+
+## Re-run 2026-12-03 (round 2)
+
+Round 1 was **REQUEST CHANGES**, with 2 blockers. Both are closed below. This round is **APPROVE**, with no blockers.
+
+**What was merged.** The handoff tip is `f619ab2e`. The tactical had already merged integration `0d0ba16d` into it (`b056ed84`), so `each_stop_is_a_contact_between_two_faces` is in. Merging it into the review branch hit one conflict, in `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`: this review's measurement and `each_stop`'s review's measurement were both appended there. Both are kept, in date order, and no marker lines remain. Merging integration again was already up to date. The tested merge is `f456eded`, tree `574d41b0`. Outside `docs/sessions`, `docs/issues` and `docs/prompts`, that tree is byte-identical to the handoff tip.
+
+### The rework
+
+There are three commits: `71e6f6b3`, `003ae7d5` and `695288bb`. The lesson's re-run section has the full record.
+
+**Blocker 1 is closed.** The fix adds one gap edge, `pitch_arm_clocking_holes_on_blade_root` (`fastener_pattern`, from the root's clocking holes to the arm's), beside the bolts' two fits. With it, the arm is held `seat_pilot_pattern` again, and the clocking holes turn it.
+- It is cite-or-gap clean. The edge carries no value and says why: its play is the bolts' two clearances, and the study already folds those. It is not a study row, so nothing is counted twice. Its note says where its value comes from.
+- The author took the review's second option, re-modelling, over the first, teaching the rules. That kept `zone_rules.py` and `body_propagation.py` untouched while `each_stop` was active in them. The lesson tables the two variants it rejected, and why.
+- `test_real_the_clocking_holes_turn_the_arm_one_degree_of_pitch_per_degree` now skips only on `no_frame`, which is live data that Jeff alone moves. Any other gap fails it, so the guard can no longer pass as a skip.
+- The zone-rules pin of the broken `{seat, pilot}` shape now reads `{seat, pilot, pattern}`.
+- These now count the new edge:
+  - `test_model_view.py`'s v2 counts;
+  - the blade body's within-body count (10);
+  - `DAG_TOPOLOGY.md`'s inventory sentence (136 edges, 48 branch points, 36 grounded loops, 38 gap edges). That sentence's pairing test is green.
+
+**Blocker 2 is closed.** The test now asserts `support_shift`, a `disk` of radius 0.1, and the screw's support note. Its docstring gives the reasoning round 1 asked for, and I agree with it:
+- The disk is the bore as one support of a screw held at two places.
+- The screw's tilt is carried by the line through the two supports' middles.
+- What drops out is the bore's own tilt over its 3.4 mm length, which a screw held again in the far cheek does not follow.
+- The shift coefficient is still the first cut's.
+
+**Provenance.** The rework adds no value, so the round-1 count stands. The v2 values remain 77 traced, 12 inferred, 18 ruled, 1 untraced. The stack ratio is unchanged.
+
+### Test record (round 2)
+
+All runs were on the scratch checkout `data/scratch/rvd2`, moved to `f456eded`.
+- **Input data:** re-copied from the main checkout, because Jeff's log had moved since round 1.
+- **Projections:** rebuilt there.
+
+**A first chain attempt was discarded.** When I refreshed the data I deleted `data/projections/.gitkeep`, a tracked file. The rebuild then stamped every projection `dirty: true`, and the `[real]` tiers refused them, correctly. I killed that run's browser runner and witness runner trees and cleared the runner's `tmp/` leftovers. I then restored the file and re-ran everything on a clean checkout. The results below are that second run only.
+
+**The two `[real]` propagation modules, re-pointed at the scratch data:** **129 passed, 0 skipped.** In round 1 these were 1 failed, 118 passed, 1 skipped.
+
+**Default pytest:** `1 failed, 3048 passed, 12 skipped, 4 deselected` in 675 s.
+- `suite-time record` said OVER BUDGET by 1m15s. The measurement is appended to the deferred `ISSUE_20261022_…`.
+- The failure is `test_viewer_js_suite`, the inherited fixture drift.
+- 11 of the skips are the two hard-coded `[real]` modules on the main checkout's stale frames. The re-pointed run above covers exactly those.
+
+**Viewer fast tier: 622/624.** The 2 reds are the inherited fixture drift. **Annotate fast tier: 335/335.**
+
+**Whole browser tier: 51/52, 990 checks, 3293 s.** The ledger row is at 2026-12-04T01:50:48Z, with slot wait 0. It is over budget, a measurement already filed today on the deferred issue.
+- The one red is the right-click menus tree-accept sub-check. It is red on integration alone too.
+- It is filed as `ISSUE_20261203_the_right_click_menus_tree_accept_check_is_red_on_the_live_log_the_premise_keeps_a_high_proposal.md`, by `each_stop`'s review. This review's twin issue is closed as its duplicate, and the integration-alone baseline is appended to it.
+
+**Witness gate:** `--changed-since integration --budget-min 10`, 552 s.
+- 12 selected, 10 reached, 4 witnessed, 2 left to the sweep.
+- Exit 1, for the 6 `fast__` entries whose tier was red before the mutation. That is the inherited viewer fixture drift, which also leaves the default tier red.
+- `each_stop`'s APPROVE recorded the same shape (23 such entries) and the same reason.
+- The branch's own changed browser guard was witnessed in round 1, and that guard has not changed since.
+
+**Contention headers.** This repo's pytest prints none.
+
+### Verdict (round 2)
+
+**APPROVE.** There are no blockers. The open items are all filed and none is this branch's:
+- the fixture drift, filed twice;
+- the right-click premise;
+- the default tier and browser tier over budget;
+- round 1's two issues on the ruled word and the ruled rows' Preview.
+
+The scratch checkout `data/scratch/rvd2` is left in place as the tested tree. The round-1 baseline worktree `rvd2_base` has been removed; its log `data/scratch/rvd2_base.rightclick.log` stays.
