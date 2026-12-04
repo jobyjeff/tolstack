@@ -7,6 +7,7 @@ reporter: agent
 needs: jeff
 ask: Export the 214936-002 countersunk bushing drawing into the drawing-checker inbox
 found_by: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
+todo: 20261204T145007_yp7wwe
 ---
 
 # The 214936-002 countersunk bushing's drawing is in neither inbox

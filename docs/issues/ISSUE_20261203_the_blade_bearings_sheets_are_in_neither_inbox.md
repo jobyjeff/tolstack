@@ -7,6 +7,7 @@ reporter: agent
 needs: jeff
 ask: Export drawing 212475-003 and put the KP52BFS428 bearing's datasheet in tolstack's specs inbox
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
+todo: 20261204T145006_hexzpx
 ---
 
 # The blade bearings' sheets are in neither inbox
