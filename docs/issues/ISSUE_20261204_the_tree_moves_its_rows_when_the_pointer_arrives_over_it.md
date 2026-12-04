@@ -43,3 +43,20 @@ arrives (a hover the pane answers with a tree message, perhaps, which the
 page re-renders) and keep the rows where they were, as the press and write
 paths already do. A check would read a row's top before and after a
 `mouse.move` onto it.
+
+> **Review round 5, 2026-12-04 (the merged tree `fb81fb99`, root rebuilt from it).**
+> Two things for whoever takes this:
+>
+> - With the probes reworked, "the tree holds still" is **5/5** on the merged
+>   tree, where integration's own run of the old probes was 3/5. Its two
+>   integration reds ("…selecting from the tree, a binding written from the
+>   pane and a tree update from the pane keep the row under the pointer where
+>   it was", "…closing the pane takes the structure out of the column…") now
+>   pass. That is the probe waiting for the row to settle under the pointer
+>   before it presses, so the suite no longer sees a row that moves on
+>   arrival. Until this issue is closed, nothing in the browser tier does.
+> - The map suite ran 32/32 three times on the merged tree (the whole tier
+>   and twice `--only`), but **27/32** once, in the witness gate's clean run:
+>   "ROW NOT HOVERED: the hub's part row" and "ROW NOT CLICKED: …
+>   piston_head_upper_214698_002 -- the row was not on the page for 15000ms".
+>   Rows missing from the column for seconds may be the same redraw.

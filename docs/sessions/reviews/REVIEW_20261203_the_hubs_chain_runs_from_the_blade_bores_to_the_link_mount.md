@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
 reviewer: agent
 date: 2026-12-03
-verdict: REQUEST CHANGES (round 4)
-blockers: 1
+verdict: APPROVE (round 5)
+blockers: 0
 ---
 
 # Review — the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount
@@ -384,3 +384,89 @@ grepped for markers: none. Merged at `45f2fe75`. **Not landed on
   `data/scratch/rv_hub1203_base`. Reuse them while integration stays at
   `2be2c060`. Then remove the junction with `cmd /c rmdir` and run `git
   worktree remove`. The merge root `data/scratch/rv_hub1203` also stays.
+
+## Re-run 2026-12-04 (round 5)
+
+Handoff tip `b59fe8ff9c`, merged into the review branch at `fb81fb99`. The
+only conflict was the budget issue, where both sides had appended a
+measurement; I kept both. Integration was still `2be2c060`, so round 4's
+baseline root stands. The merge root `data/scratch/rv_hub1203` was cleared
+and rebuilt from `fb81fb99` with every builder; no stamp is `dirty`.
+
+**Verdict: APPROVE.** B4 is closed.
+
+### B4, the four browser suites
+
+| suite | integration (round 4 baseline) | merged, round 4 | merged, round 5 (whole tier) |
+|---|---|---|---|
+| the model drawn alone | 25/25 | 20/25 | **25/25** |
+| the map | 32/32 | 30/32 | **32/32** (see below) |
+| the right-click menus | 11/12 | 6/12 | **11/12**, integration's own red |
+| the tree holds still | 3/5 | 1/2, stopped | **5/5** (see below) |
+
+What closed each:
+
+- **The bearings are posed.** Each bearing part now declares the hub
+  assembly mesh's one occurrence (`217755-001/prd-e-03478612.1/214373-001.1`),
+  the only place that mesh is drawn. The part notes say the extraction
+  records no finer instance, which is true of what's in hand. "P2" reads `-`.
+- **The map has no crossing.** The clocking bolts moved to `[6, 10]`, an
+  eleventh row, after two scored searches. The arrangement and provenance
+  text say so. I looked at `20_map_round5.png`: no route crosses, and the
+  drawing is one row taller.
+- **The probes read the hub off the model.** The hub's tree-row count, its
+  touching grid rows and one overlay per mesh (not per part) are now derived
+  from the model, not counted at integration's hub. All three are what the
+  checks meant. The overlay change is correct because the hub and its two
+  bearings are three parts on one mesh.
+- **The pointer probes press where the row has settled.** The right-click
+  menus and the tree holds still now move the pointer first, read the row
+  again and press only once it holds. The checks measure the press, so this
+  is honest for what they check. The row moving on arrival is a product
+  behaviour under `apps/`, and it is filed
+  (`ISSUE_20261204_the_tree_moves_its_rows_when_the_pointer_arrives_over_it`,
+  med). It is off this handoff's task and app code is untouched, so filing it
+  is right.
+
+### For the record (not blocking)
+
+- **The tree suite's 5/5 is the probe, not a fix.** Integration's two reds in
+  that suite pass with the new `pointAt`. Both were reading a row before the
+  pointer's arrival moved it. So the browser tier no longer sees a row that
+  moves on arrival; I appended that to the issue.
+- **The map flaked once.** It went 27/32 in the witness gate's clean run
+  ("ROW NOT HOVERED: the hub's part row"; the piston head's row "not on the
+  page for 15000ms"). It was 32/32 in the whole tier and twice more `--only`,
+  and 32/32 again in the entry's `--only` re-check. Also appended to the
+  issue, since rows missing for seconds may be the same redraw.
+- **The scene pane flaked.** "The scene pane reads over HTTP" was 9/10 in the
+  whole tier, then 10/10 alone. This round touched nothing it reads, and it
+  was 10/10 in round 4.
+
+### Checked this round
+
+- **Default tier**, review worktree, `fb81fb99`: **2 failed, 3117 passed, 20
+  skipped, 4 deselected in 613 s.** The 2 are the JS wrappers in a worktree.
+  Ledger: OVER BUDGET by 0m13s.
+- **Viewer fast tier**, armed on the root: 622/624. The 2 reds are the
+  fixture drift integration already has. **Annotate fast tier:** 333/333.
+- **`[real]` propagation and topology checks** (`test_body_propagation`,
+  `test_zone_rules`, `test_topology`, `test_model_view`,
+  `test_propose_bindings`), re-pointed at the root: **374 passed**, 0 skipped.
+- **Whole browser tier** on the root: **50/52 suites, 990 checks, 3422 s**.
+  The runner recorded its own ledger row at `fb81fb99`. The 2 reds are the
+  right-click menus (integration's own sub-check) and the scene pane (the
+  flake above).
+- **Witness gate**, `--changed-since integration --budget-min 10 --repo
+  <root>`: 9 of 1061 entries reachable, 4 reached, 5 left to the sweep
+  (budget).
+  - `…a-body-selected-lights-every-part…__e7b05d6d` was witnessed.
+  - `…a-part-s-name-clicked-on-the-map…__270bda45` was red before its
+    mutation (the map flake). Re-checked `--only`, its clean run was green
+    and it is **WITNESSED**.
+  - The two fast entries (`48dab2dd`, `a8fb2a90`) were red before their
+    mutations. That is the armed fast tier's two fixture-drift reds, already
+    documented as blocking every fast `[real]` witness
+    (`ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes`).
+    This is not this work's doing.
+  - Every reached entry that could be proved was witnessed.
