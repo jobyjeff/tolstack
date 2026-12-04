@@ -355,3 +355,6 @@ running, but other agents may have held the box.
 > **Measurement 2026-12-03, the review's post-merge run of the same handoff (round 3).** 679 s, OVER
 > by 1m19s, the same command at the merged tree `6ca52e67`: 3117 passed, 2 failed (the two worktree
 > `[real]` skips), 20 skipped, 4 deselected. The scratch-root build ran beside it.
+
+> **Measurement 2026-12-04, review round 4 of the same handoff.** 690 s, OVER by 1m30s, the
+> same command at `6aa369aa`: 3117 passed, 2 failed (the two worktree `[real]` skips), 20 skipped.

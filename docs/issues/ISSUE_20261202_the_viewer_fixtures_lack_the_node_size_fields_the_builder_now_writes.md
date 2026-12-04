@@ -19,3 +19,11 @@ So `node apps/viewer/run_tests.cjs`, run against a projection built from any tre
 The main checkout's projections were built from `151443f7`, which is older, so the main-checkout run is green and this stays hidden until the next rebuild. Seen on a scratch root rebuilt from `handoff/a_high_confidence_proposal_stands_until_jeff_says_otherwise` (`C:\workspace\tolstack\data\scratch\hc1202`). That branch does not touch the builders or the fixtures.
 
 Fix: regenerate `topology_fixtures.js` (its header says how), and add the two crops keys to `fixtures.js`.
+
+> **Addendum 2026-12-04 (handoff `the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount`).**
+> While these two stand, the viewer's fast tier is red before any mutation whenever its
+> `[real]` checks are armed, so the witness runner reports every fast `[real]` entry
+> "NOT WITNESSED (the tier was red before the mutation)". Measured on
+> `fast__real-on-the-end-stop-model-the-resolver-s-own-and-touchi__48dab2dd` with
+> `--repo C:/workspace/tolstack/data/scratch/rv_hub1203`: the clean run's only reds were
+> these two. Fixing the fixtures is what arms the fast `[real]` witnesses again.
