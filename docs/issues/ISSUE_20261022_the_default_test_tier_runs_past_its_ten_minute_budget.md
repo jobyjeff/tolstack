@@ -358,3 +358,7 @@ running, but other agents may have held the box.
 
 > **Measurement 2026-12-04, review round 4 of the same handoff.** 690 s, OVER by 1m30s, the
 > same command at `6aa369aa`: 3117 passed, 2 failed (the two worktree `[real]` skips), 20 skipped.
+
+> **Measurement 2026-12-04, the review's post-merge run of the same handoff (round 4).** 643 s, OVER
+> by 0m43s, the same command at the merged tree `45f2fe75`: 3117 passed, 2 failed (the two worktree
+> `[real]` skips), 20 skipped, 4 deselected. The whole browser tier ran beside it.
