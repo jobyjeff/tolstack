@@ -1806,12 +1806,32 @@
     var checks = (c.checks || []).slice().sort(function (a, b) {
       return order.indexOf(a.check_id) - order.indexOf(b.check_id);
     });
+    var missing = {};
+    (c.stops || []).forEach(function (s) {
+      missing[s.id] = { rows: s.gap_count || 0, chains: (s.declared_gaps || []).length };
+    });
+    // A composed stop with holes reads incomplete, as the first cut's does:
+    // its verdict is a budget for what it misses, never a pass or a fail.
     return VA.kinematicVerdicts({ stops: c.stops, checks: checks }, decimals)
       .map(function (v) {
         v.stopLabel = (labels[v.stop] || v.stopLabel) + " · from the features";
+        var m = missing[v.stop] || { rows: 0, chains: 0 };
+        if (m.rows || m.chains) {
+          v.verdict = "incomplete";
+          v.incomplete = true;
+          v.title = composedMissingWords(m) + " — " + v.title;
+        }
         return v;
       });
   };
+
+  // The words an incomplete composed total carries: what it does not derive.
+  function composedMissingWords(m) {
+    var parts = [];
+    if (m.rows) parts.push(m.rows + (m.rows === 1 ? " row" : " rows"));
+    if (m.chains) parts.push(m.chains + (m.chains === 1 ? " chain" : " chains"));
+    return parts.join(" and ") + " not derived yet";
+  }
 
   // What a study row opens to: per stop the figure from the features, its
   // shift part and its tilt part, and the first cut's; per statement its

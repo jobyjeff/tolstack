@@ -2355,7 +2355,7 @@ def _layer(study_id="fixture"):
     return {"study": study_id, "stops": {"low": {"index": 1, "measure": 9.6}},
             "edges": [
                 edge("tilted_face", [_layer_result(0.3, shift=0.1, tilt=0.2)], first=0.25),
-                edge("held_fit", [_layer_result(0.0, qualifier="held")]),
+                edge("held_fit", [_layer_result(0.0, qualifier="held")], first=0.0),
                 edge("unframed_bore", [], status="gap", reason="no_frame", first=0.05),
                 edge("loose_face", [_layer_result(0.0, qualifier="locates_no_joint")]),
                 edge("stop_face", [_layer_result(0.4, qualifier="locates_no_joint",
@@ -2384,6 +2384,9 @@ def test_a_composed_stop_folds_each_derived_zone_once_and_counts_what_it_misses(
     (tilted,) = [r for r in composed.rows if r.edge == "tilted_face"]
     assert (tilted.parts[0]["shift"], tilted.parts[0]["tilt"]) == (0.1, 0.2)
     assert tilted.first_cut == 0.25
+    # a first cut of exactly 0 is a figure, not an absence (review round 1)
+    (held,) = [r for r in composed.rows if r.edge == "held_fit"]
+    assert held.first_cut == 0.0
 
 
 def test_a_composed_check_folds_the_same_limit_against_the_composed_band():

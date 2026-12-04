@@ -7,7 +7,7 @@
       "contract": "The projection counts the gap rows that carry a first-cut figure.",
       "note": "Declared with the guard by handoff the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Counts every gap row instead.",
       "file": "scripts/build_kinematic_projection.py",
-      "find": "            \"gap_first_cut_count\": sum(1 for r in composed.gap_rows if r.first_cut),",
+      "find": "            \"gap_first_cut_count\": sum(1 for r in composed.gap_rows\n                                       if r.first_cut is not None),",
       "replace": "            \"gap_first_cut_count\": len(composed.gap_rows),",
       "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
     }
