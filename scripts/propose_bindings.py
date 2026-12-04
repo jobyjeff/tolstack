@@ -40,7 +40,10 @@ What it refuses, before anything is written
 * **no such key** -- the topology or the edge does not exist;
 * **unknown sha** -- no installed mesh by that sha, or no such face on it;
 * **wrong part** -- the face's mesh is not the part the end's interface names,
-  or, at a node two parts share, not the part whose feature this end is;
+  or, at a node two parts share, not the part whose feature this end is. A
+  part's mesh is the alias table's, or one that records the occurrence the
+  model declares for the part (2026-12-03: blade 1's instrumented link and
+  blade, ``Context.part_meshes``);
 * **wrong shape** -- the end asks for a surface class (the annotator's own
   suggestion rule, ``tolerance_stack.feature_geometry.end_surface_class``) and
   a face is another (``fit_face``): a diameter on a flat face; or the faces of
@@ -204,6 +207,41 @@ class Context:
         """One fit through a set of faces: one surface, a pattern, or ``other``."""
         return fg.fit_face_set(self.mesh(sha), face_ids)
 
+    def instance_paths(self, sha: str) -> List[str]:
+        """Every occurrence the mesh's provenance records, as an instance path."""
+        path = self.meshes_dir / sha / "provenance.json"
+        if not path.is_file():
+            return []
+        provenance = json.loads(path.read_text(encoding="utf-8"))
+        return ["/".join(i.get("instance_path") or [])
+                for i in (provenance.get("extraction") or {}).get("instances") or []]
+
+    def part_meshes(self, topology_id: str, part_id: str) -> set:
+        """The meshes a face of ``part_id`` may be on: the one the alias table
+        draws it with, and any mesh that records the occurrence the model
+        declares for it (2026-12-03).
+
+        The second is blade 1's case: its pitch link and its blade are the
+        instrumented 546293-002 and 551438-001, so the design mesh the alias
+        names has no instance at the occurrence the model draws, and a face on
+        it is fitted on a sibling blade. The rule is the frames builder's
+        (``scripts/build_feature_frames.py``, ``declared_occurrence``): the
+        part's own ``occurrence``, else its nearest parent's; the mesh's path
+        is that path or under it."""
+        out = {m["sha256"] for m in [btp.resolve_mesh(self.meshes, part_id, self.aliases)] if m}
+        topology = self.topologies.get(topology_id)
+        declared = None
+        part = topology._parts.get(part_id) if topology else None
+        while part is not None and declared is None:
+            declared = part.occurrence
+            part = topology._parts.get(part.parent) if part.parent else None
+        if declared:
+            for mesh in self.meshes:
+                if any(p == declared or p.startswith(declared + "/")
+                       for p in self.instance_paths(mesh["sha256"])):
+                    out.add(mesh["sha256"])
+        return out
+
 
 def check(proposal: Proposal, ctx: Context, planned: Sequence[fi.FeatureIdentityEvent] = ()) -> Dict[str, Any]:
     """Everything a proposal must pass, or :class:`Refused` naming the rule.
@@ -237,8 +275,7 @@ def check(proposal: Proposal, ctx: Context, planned: Sequence[fi.FeatureIdentity
     # A declared face names the one part it is on; otherwise any part the
     # interface names will do.
     end_parts = [node.face_part] if node.face else list(node.parts or [])
-    meshes_for_end = {m["sha256"] for m in (btp.resolve_mesh(ctx.meshes, part, ctx.aliases)
-                                            for part in end_parts) if m}
+    meshes_for_end = set().union(*(ctx.part_meshes(topology.id, part) for part in end_parts))
     if proposal.sha256 not in meshes_for_end:
         raise Refused("wrong_part", f"{named_faces} on mesh {proposal.sha256[:12]}, and "
                       f"{node_id!r}'s face is on {end_parts}")
@@ -264,7 +301,7 @@ def check(proposal: Proposal, ctx: Context, planned: Sequence[fi.FeatureIdentity
     key, _reason = fi.edge_end_feature(ctx.topologies, end_key, proposal.direction)
     # A node two parts share is a feature on each (2026-12-02): the end names
     # one of them, and a face on the other part's mesh is not that feature's.
-    feature_meshes = {m["sha256"] for m in [btp.resolve_mesh(ctx.meshes, key.part, ctx.aliases)] if m}
+    feature_meshes = ctx.part_meshes(topology.id, key.part)
     if len(end_parts) > 1 and proposal.sha256 not in feature_meshes:
         raise Refused("wrong_part", f"{named_faces} on mesh {proposal.sha256[:12]}, and this end of "
                       f"{proposal.edge!r} is {key.part!r}'s {node_id!r}")

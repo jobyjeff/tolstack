@@ -192,6 +192,26 @@ def test_a_face_on_the_wrong_part_is_refused_before_its_shape_is_judged(store):
     assert refusal_of(store, row(edge="plate_thickness", sha256=BOLT)) == "wrong_part"
 
 
+def test_a_mesh_recording_the_parts_declared_occurrence_is_that_parts_mesh(store):
+    # Blade 1's case (2026-12-03): the model draws the bolt at one occurrence,
+    # and that occurrence is recorded on another mesh (an instrumented
+    # variant), not on the one the part's id resolves to. A face on the
+    # variant is the part's; a face on a mesh at any other occurrence is not.
+    data, topologies = store
+    path = topologies / "topology_fixture.json"
+    topology = json.loads(path.read_text(encoding="utf-8"))
+    topology["parts"][0]["occurrence"] = "asm/bolt.9"
+    path.write_text(json.dumps(topology), encoding="utf-8")
+    bolt = _with_centroids(make_mesh([cylinder_face(3.0, 0, 20, convex=True)]))
+    write_mesh(data / "meshes", "e" * 64, "bolt_variant", bolt,
+               [instance("bolt.9", translate(0, 0, 0))])
+    write_mesh(data / "meshes", "f" * 64, "bolt_sibling", bolt,
+               [instance("bolt.8", translate(0, 0, 0))])
+    assert refusal_of(store, row(sha256="f" * 64)) == "wrong_part"
+    ((_, event),) = pb.propose_all([row(sha256="e" * 64)], ctx(store), ACTOR)
+    assert [g.source_step_sha256 for g in event.faces] == ["e" * 64]
+
+
 def test_a_face_on_the_other_part_of_a_shared_seat_is_refused(store):
     # The seat is on both parts; this edge's end is the plate's, so the bolt's
     # flat face, though on a part the node names, is not this feature's.
