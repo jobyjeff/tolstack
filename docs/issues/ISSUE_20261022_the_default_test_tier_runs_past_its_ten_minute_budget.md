@@ -370,3 +370,10 @@ running, but other agents may have held the box.
 > **Measurement 2026-12-04, the review's post-merge run of the same handoff (round 5).** 613 s, OVER
 > by 0m13s, the same command at the merged tree `fb81fb99`: 3117 passed, 2 failed (the two worktree
 > `[real]` skips), 20 skipped, 4 deselected. The root's rebuild ran beside it.
+
+> **Measurement 2026-12-04, review of `the_study_is_composed_from_features_and_a_row_opens`.** 712 s,
+> OVER by 1m52s, `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs`
+> in the review worktree at `ba4f2647` (tree `27ebe83f`): 3126 passed, 2 failed (the two worktree JS-suite
+> wrappers, `[real]` sub-tiers refusing master-built projections), 20 skipped, 4 deselected. The tactical
+> run of the same tree was 585 s; this one ran beside other agents' work. The repo's conftest prints no
+> contention header lines.
