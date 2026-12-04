@@ -1,11 +1,14 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: topology/v2, spec library
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
+class: walk_small_findings
+defer_until: 2027-01-03
+resolution: triage 2026-12-04: low deferred by default (30d); class has no program, so a date
 ---
 
 # Small findings of the December 2 rulings

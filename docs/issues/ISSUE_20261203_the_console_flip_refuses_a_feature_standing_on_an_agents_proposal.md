@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: annotate
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261202_a_high_confidence_proposal_stands_until_jeff_says_otherwise.md
+class: second_write_path_unchecked
+defer_until: 2027-01-03
+resolution: triage 2026-12-04: low deferred by default (30d); class has no program, so a date
 ---
 
 # The console `flip` refuses a feature standing on an agent's proposal

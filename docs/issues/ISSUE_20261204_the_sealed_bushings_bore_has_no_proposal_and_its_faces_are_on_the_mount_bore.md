@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: med
-status: open
+status: deferred
 area: feature-identity/v2 mount end
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_walk_reads_the_composed_study_and_prints_the_scope.md
+class: feature_model_gap
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: med beyond budget of 3, deferred 14d; class has no program, so a date; an agent proposal then Jeff's click, likely folded into night 3's binding work
 ---
 
 # The sealed bushing's bore has no proposal, and its faces are the ones bound to the mount bore

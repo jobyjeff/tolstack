@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: tolerance_stack/body_propagation
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_each_stop_is_a_contact_between_two_faces.md
+class: absolute_threshold_on_scaled_geometry
+defer_until: 2027-01-03
+resolution: triage 2026-12-04: low deferred by default (30d); class has no program, so a date
 ---
 
 # `FIRST_ORDER_DRIVER` sits exactly on the largest stop row's driver change

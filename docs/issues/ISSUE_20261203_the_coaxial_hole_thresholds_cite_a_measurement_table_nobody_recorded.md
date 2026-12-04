@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: feature-geometry
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md
+class: dangling_provenance_citation
+defer_until: 2027-01-03
+resolution: triage 2026-12-04: low deferred by default (30d); class has no program, so a date
 ---
 
 # The coaxial-hole thresholds cite a measurement table nobody recorded

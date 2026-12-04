@@ -1,11 +1,14 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: kinematic/composed study
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261202_the_study_is_composed_from_features_and_a_row_opens.md
+class: domain_rule_awaiting_strategy
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: end-stop design call for the night-3 strategy chain (docs/SCOPE_end_stop_feature_solver.md), not staged by triage so it does not race that chain; med beyond budget of 3, deferred 14d; class has no program, so a date
 ---
 
 # A past-first-order row has no re-solved figure on the rail, and the sendable sheet needs three things the page lacks

@@ -1,10 +1,14 @@
 ---
 type: chore
 priority: med
-status: open
+status: deferred
 area: design
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
+class: internals_on_a_user_surface
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: design call (fold vs shorter notes) for strategy; med beyond budget of 3, deferred 14d; class has no program, so a date
+audience: strategy
 ---
 
 # Design: a ruled row's Preview prints a lessons file name and spec-event ids

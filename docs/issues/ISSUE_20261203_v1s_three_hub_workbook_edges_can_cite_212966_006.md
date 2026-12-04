@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: topology/v1 hub
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
+class: citation_authoring_gap
+defer_until: 2027-01-03
+resolution: triage 2026-12-04: low deferred by default (30d); class has no program, so a date
 ---
 
 # v1's two hub workbook edges below the deck can cite 212966-006

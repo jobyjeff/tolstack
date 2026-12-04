@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: zone_rules/fastener pattern
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_walk_reads_the_composed_study_and_prints_the_scope.md
+class: zone_kind_cannot_express_the_callout
+handoff: docs/sessions/HANDOFF_20261204_a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes.md
+resolution: triage 2026-12-04: staged a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes with the ruled-zero issue (same module, same composed count)
 ---
 
 # The clocking bolts' clearance rows ask for a pattern; the holes are now read as one cylinder

@@ -1,11 +1,14 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: viewer/tree
 reporter: agent
 audience: tactical
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
+class: layout_motion
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: med beyond budget of 3, deferred 14d; class has no program, so a date; root cause unknown (investigation), the probes now wait for the row to settle
 ---
 
 # The tree moves its rows when the pointer arrives over it

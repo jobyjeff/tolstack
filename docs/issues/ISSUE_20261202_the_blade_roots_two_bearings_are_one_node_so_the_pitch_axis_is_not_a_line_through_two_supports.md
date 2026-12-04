@@ -1,11 +1,14 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: topology/v2 blade root
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md
+class: one_joint_modelled_at_two_granularities
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: end-stop design call for the night-3 strategy chain (docs/SCOPE_end_stop_feature_solver.md), not staged by triage so it does not race that chain; med beyond budget of 3, deferred 14d; class has no program, so a date
 ---
 
 # The blade root's two bearings are one node, so the pitch axis is not a line through two supports

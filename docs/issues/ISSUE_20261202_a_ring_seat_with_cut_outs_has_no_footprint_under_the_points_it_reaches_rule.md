@@ -1,12 +1,14 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: tolerance_stack/feature_geometry
 reporter: agent
 audience: strategy
 class: footprint
 found_by: docs/sessions/HANDOFF_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: end-stop design call for the night-3 strategy chain (docs/SCOPE_end_stop_feature_solver.md), not staged by triage so it does not race that chain; med beyond budget of 3, deferred 14d; class has no program, so a date
 ---
 
 # A ring seat with cut-outs has no footprint under the "points it reaches" rule

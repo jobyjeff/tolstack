@@ -1,11 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: tests/browser
 reporter: agent
 class: real_suite_gated_on_live_log_state
 found_by: docs/sessions/HANDOFF_20261202_each_stop_is_a_contact_between_two_faces.md
+handoff: docs/sessions/HANDOFF_20261204_the_right_click_premise_strips_the_step_faces_proposals_too.md
+resolution: triage 2026-12-04: staged the_right_click_premise_strips_the_step_faces_proposals_too (a browser check red on trunk that every review has to explain)
 ---
 
 # The right-click menus suite's tree-accept check is red on the live log: its premise keeps a high proposal standing

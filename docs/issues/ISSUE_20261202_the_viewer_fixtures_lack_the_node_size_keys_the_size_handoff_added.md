@@ -1,10 +1,12 @@
 ---
 type: bug
 priority: med
-status: open
+status: closed
 area: apps/viewer fixtures
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
+class: fixture_drift
+resolution: triage 2026-12-04: duplicate of ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md (same two red [real] checks, same fix); not fixed by the size handoff's follow-ups (fixtures still lack the keys on 93a6ea28); staged there as the_viewer_fixtures_carry_the_node_size_keys
 ---
 
 # The viewer's fixtures lack the node size keys the size handoff added, and two [real] checks are red

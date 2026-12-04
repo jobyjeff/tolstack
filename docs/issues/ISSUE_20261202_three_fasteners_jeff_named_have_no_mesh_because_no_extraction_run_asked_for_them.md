@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: meshes / rotorkit extraction
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
+class: binding_on_an_undrawn_mesh
+defer_until: 2027-01-03
+resolution: triage 2026-12-04: low deferred by default (30d); class has no program, so a date
 ---
 
 # Three fasteners Jeff named have no mesh, because no extraction run asked for them

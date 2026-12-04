@@ -1,13 +1,15 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: deferred
 area: studies/travel between end stops
 reporter: agent
 audience: strategy
 found_by: dispatch/docs/strategy/HANDOFF_20261122_strategy.md
 strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
-resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 6, adjacent; also the strategy record's needs-Jeff 110) | burndown #7 2026-12-02 (strategy): Kept as one ask. The stack half is the feature solver's composed travel (after night 2). The deflection half is row O5 of docs/SCOPE_end_stop_feature_solver.md, out of scope until Jeff pulls it in; what he is asked (ASKS_20261202_jeff_sends.md) is where the deflection number comes from: a hand calculation of his, an FEA result, or a measurement on a unit. atp-post is on hold, so nothing downstream is waiting this week.
+resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 6, adjacent; also the strategy record's needs-Jeff 110) | burndown #7 2026-12-02 (strategy): Kept as one ask. The stack half is the feature solver's composed travel (after night 2). The deflection half is row O5 of docs/SCOPE_end_stop_feature_solver.md, out of scope until Jeff pulls it in; what he is asked (ASKS_20261202_jeff_sends.md) is where the deflection number comes from: a hand calculation of his, an FEA result, or a measurement on a unit. atp-post is on hold, so nothing downstream is waiting this week. -- triage 2026-12-04: its strategy: brief BRIEF_20261201_what_v2_cites... is consumed, so treated as open; the deflection half is scope row O5 (out until Jeff pulls it in, review question O5); design for strategy; med beyond budget of 3, deferred 14d; class has no program, so a date
+class: domain_rule_awaiting_strategy
+defer_until: 2026-12-18
 ---
 
 # The travel limit needs the stack and the deflection under gas-spring load

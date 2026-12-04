@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: tolerance_stack/stack, spec_library
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
+class: unenforced_contract
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: med beyond budget of 3, deferred 14d; class has no program, so a date; item 1 is a new refusal with no dated wrong outcome (10-27 guard rule: a warning at most)
 ---
 
 # The `ruled` confidence word is paired with nothing, and the spec library now admits it

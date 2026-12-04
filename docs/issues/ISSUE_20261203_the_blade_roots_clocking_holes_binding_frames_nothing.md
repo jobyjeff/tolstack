@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: feature-geometry
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
+class: feature_model_gap
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: med beyond budget of 3, deferred 14d; class has no program, so a date; proposal 0193 gives the feature a frame on Jeff's tick meanwhile
 ---
 
 # The blade root's clocking holes binding frames nothing

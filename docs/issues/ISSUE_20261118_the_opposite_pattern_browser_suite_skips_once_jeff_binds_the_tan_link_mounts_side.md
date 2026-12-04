@@ -1,13 +1,12 @@
 ---
 type: bug
 priority: med
-status: deferred
+status: resolved
 area: tests/browser (opposite pattern)
 class: real_check_bound_to_live_log_state
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261118_a_bound_pattern_offers_the_whole_pattern_on_the_other_part.md
-defer_until: 2026-12-03
-resolution: re-deferred 2026-11-19 (triage): med beyond budget of 3
+resolution: superseded by editing_a_feature_opens_its_form_where_the_tree_was -- testOppositePattern was retired with the offer bar (3a5c9e2d, 2026-11-23); no suite of that name remains in scripts/run_viewer_browser_tests.mjs, and the form's held-pattern check reads a premise log (triage 2026-12-04; earlier: re-deferred 2026-11-19 (triage): med beyond budget of 3 -- woke 2026-12-04 -- date trigger passed; re-triage)
 ---
 
 # The opposite-pattern browser suite stops running as soon as Jeff binds the tan link mount's side

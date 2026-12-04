@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: tests/body_propagation
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_each_stop_is_a_contact_between_two_faces.md
+class: guard_cannot_fail
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: med beyond budget of 3, deferred 14d; test-only tightening with no dated wrong outcome (10-27 guard rule); class program landed, so a date
 ---
 
 # The stop-contact rows' `[real]` test passes when every row is a gap, and the contact's refusals are untested

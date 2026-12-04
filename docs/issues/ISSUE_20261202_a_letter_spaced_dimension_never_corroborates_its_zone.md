@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: scripts/build_viewer_crops
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_four_shared_rows_crop_their_zone_not_the_whole_sheet.md
+class: extraction_false_absence
+defer_until: 2027-01-03
+resolution: triage 2026-12-04: low deferred by default (30d); class has no program, so a date
 ---
 
 # A letter-spaced dimension never corroborates its cited zone

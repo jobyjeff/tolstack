@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: med
-status: open
+status: deferred
 area: feature-identity/v2 plate lugs
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md
+class: feature_model_gap
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: med beyond budget of 3, deferred 14d; class has no program, so a date; an agent proposal then Jeff's click, likely folded into night 3's binding work
 ---
 
 # The plate lugs' far walls are unbound, so both lug bolts stop as unframed supports

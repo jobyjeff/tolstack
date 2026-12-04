@@ -1,11 +1,14 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: topology/v2 hub chain
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
+class: vpa_part_facts_missing
+defer_until: 2026-12-18
+resolution: triage 2026-12-04: needs the hub owner's frame for the boss or a ruling, a question for a strategy session to put; med beyond budget of 3, deferred 14d; class has no program, so a date
 ---
 
 # 212966-006 places the mount's pilot boss from none of its datums
