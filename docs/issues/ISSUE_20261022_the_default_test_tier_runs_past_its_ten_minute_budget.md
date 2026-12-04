@@ -331,3 +331,7 @@ Spelling: `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -
 The one red is the viewer JS suite's fixture drift, already filed. There is no
 `--durations` pareto from this run. The session's own browser tier was not yet
 running, but other agents may have held the box.
+
+## Addendum 2026-12-03 (review round 2, the_december_2_rulings_are_entered)
+
+675 s, serial, `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`, in the scratch checkout of the round-2 review merge `f456eded`: `1 failed, 3048 passed, 12 skipped, 4 deselected`. `suite-time record` said OVER BUDGET by 1m15s. The one failure is the viewer fixture drift (`test_viewer_js_suite`), which is already filed. No `--durations` was captured. The browser slot was free during the run.
