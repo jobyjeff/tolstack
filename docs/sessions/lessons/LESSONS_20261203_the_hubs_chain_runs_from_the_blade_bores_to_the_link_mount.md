@@ -31,6 +31,29 @@ So along the hub's axis nothing places F from A: the edge the stops move with
 nothing places the boss from B (`hub_blade_axis_offset`, open). The mount's clocking is held, through the holes. Filed as
 `ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md`.
 
+> **Correction (review round 2, 2026-12-03).** The axial half of this is
+> wrong. 212966-006 does place F from A, through three ± dimensions:
+>
+> - sheet 2, SECTION A-A (zone D4): `103.35 ±0.10`, from datum A's plane to
+>   the floor of the Ø 132.073 top bearing bore;
+> - sheet 3, DETAIL D (zone G12): `18.00 ±0.05`, from that floor to the top of
+>   the boss;
+> - sheet 3, DETAIL AA (zone G5): `12.05 ±0.05`, from the top of the boss down
+>   to F.
+>
+> 103.35 + 18.00 − 12.05 = 109.30, the meshes' F above A. I read the first as
+> "the upper rim to the flange face" and never checked its extension lines;
+> the review did, and a render of SECTION A-A and the mesh's faces (1105 at z
+> −54.35, 753 at z 49.00, 111 at z 67.00, 526 at z 54.95) both confirm it.
+> "F carries `⏥ 0.05` alone" was true of F's own frame and wrong as a claim
+> about the chain. The three edges are now authored and cited
+> (`hub_main_bearing_seat_face_to_top_bearing_flange`,
+> `hub_top_flange_to_top_deck`, `hub_top_deck_to_tan_link_mount_seat`), ±0.20
+> worst case, and the open A-to-F edge is gone. **The radial half stands**:
+> the boss carries `⊥ Ø0.05 F` alone; the sheet's `↗ 0.025 A B` frames are on
+> the Ø 132.073 and Ø 214.055 diameters, not the boss. The issue is rewritten
+> to that one finding.
+
 ## Missing sheets
 
 The hub's drawing was found; nothing here waits on it. Two sheets of the
@@ -78,6 +101,28 @@ is a band on file; "gap" names what is missing.
 | `hub_spindle_to_tan_link_mount_face` | 212966-006 sh 3, H9 | `⊥ Ø0.05 F` | cited, ±0.025 (2026-12-01, inferred) |
 | `hub_boss_in_tan_link_mount_pilot` (pin in bore) | 212966-006 sh 3, H9; 215198-A sh 1, F5 | `Ø 215.900 0.000/-0.050`; `Ø 215.95 +0.03/0.00` | fit, both ends cited now: 0.050 to 0.130 loose |
 | `hub_main_bearing_bore_to_tan_link_mount_fasteners` | 212966-006 sh 6, B9 | `Ø 5.50 ±0.10 ⌖ Ø0.10Ⓜ A B C` | cited, ±0.05 |
+
+> **Correction (review round 2, 2026-12-03).** The row
+> `hub_main_bearing_seat_face_to_tan_link_mount_face` (gap: no callout) is
+> replaced by three cited rows:
+>
+> | edge | sheet | callout | cited or gap |
+> |---|---|---|---|
+> | `hub_main_bearing_seat_face_to_top_bearing_flange` | 212966-006 sh 2, SECTION A-A, D4 | `103.35 ±0.10` | cited |
+> | `hub_top_flange_to_top_deck` | 212966-006 sh 3, DETAIL D, G12 | `18.00 ±0.05` | cited |
+> | `hub_top_deck_to_tan_link_mount_seat` | 212966-006 sh 3, DETAIL AA, G5 | `12.05 ±0.05` (F `⏥ 0.05`) | cited |
+>
+> The last two reuse v1's ids and ends; v2's datum A is v1's
+> `hub_lower_bearing_flange` under another id, so the first takes a new one.
+> **v1's three workbook edges can be traced** (`hub_lower_to_top_bearing_flange`
+> B43, `hub_top_flange_to_top_deck` B44, `hub_top_deck_to_tan_link_mount_seat`
+> B45): their bands, 0.20, 0.10 and 0.10 wide, are exactly these three
+> callouts' ±0.10, ±0.05 and ±0.05, so tracing them moves no number. Not
+> done here: v1's file was in scope only where an id is shared, and v1's own
+> nominal-0 reading of those rows is its studies' to change. Filed as
+> `ISSUE_20261203_v1s_three_hub_workbook_edges_can_cite_212966_006.md`.
+> The study's gap entry now reads "The blade bearings' own runouts and
+> clearances wait on two sheets not in hand": the hub's side is complete.
 
 The Ⓛ and Ⓜ bonuses are not read: the stated zone is, as on
 `pitch_arm_bore_to_clocking_holes`.
