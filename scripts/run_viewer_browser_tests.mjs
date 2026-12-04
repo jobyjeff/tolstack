@@ -3899,9 +3899,16 @@ async function testTheMap(browser, label, topologies) {
     // --- 8. select, tree and grid -> map -------------------------------------
     // The hub's row is opened by hand: since 2026-11-22 selecting the mount
     // opens the mount's path only, never its neighbour's part.
-    if (!(await page.locator("#navtree " + navRow("feature", MAP_BOUND_FEATURE)).count())) {
-      await page.locator('#navtree [data-nav-twisty="p:hub"]').first().click({ timeout: 5000, noWaitAfter: true }).catch(() => {});
-      await settle(400);
+    // Pressed until the row is there, a few times at most: on the end-stop
+    // model since 2026-12-04 (the hub's ten features) the feature's row was
+    // not on the page 15 s after one press on the twisty (the lesson of
+    // handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount,
+    // round 5; ISSUE_20261204_the_tree_moves_its_rows_when_the_pointer_
+    // arrives_over_it). The twisty is pressed only while the hub is shut.
+    for (let i = 0; i < 4 && !(await page.locator("#navtree " + navRow("feature", MAP_BOUND_FEATURE)).count()); i++) {
+      await page.locator('#navtree [data-nav-twisty="p:hub"][aria-expanded="false"]').first()
+        .click({ timeout: 5000, noWaitAfter: true }).catch(() => {});
+      await settle(600);
     }
     // Clicked once the tree holds still: at 1d1d0d09 this click reached
     // "performing click action" while the pane was still opening and the
