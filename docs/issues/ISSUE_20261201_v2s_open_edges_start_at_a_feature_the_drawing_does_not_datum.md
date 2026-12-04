@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: topology/v2 structure
 audience: strategy
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_v2_cites_the_sheets_already_read.md
 strategy: docs/strategy/BRIEF_20261201_what_v2_cites_where_its_sheets_state_a_size_not_the_number_the_edge_asks_for.md
 handoff: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
-resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 3) | burndown #7 2026-12-02 (strategy): Decided in three parts. The hub: option 1, its edges rooted on 212966-006's datums, tonight in `the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount`; that the mount's pilot boss is tied to the bearing axis by nothing but a perpendicularity goes to Jeff on the review page. The piston body: option 1, staged with night 3 only if the composed study lists a row waiting on it. The rest: option 3, open until a study reads them. The two smaller items (the clevis face's profile, ISO 2768-mK not in the specs inbox) stay here.
+resolution: triage 2026-12-01: brief BRIEF_20261201_what_v2_cites... (question 3) | burndown #7 2026-12-02 (strategy): Decided in three parts. The hub: option 1, its edges rooted on 212966-006's datums, tonight in `the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount`; that the mount's pilot boss is tied to the bearing axis by nothing but a perpendicularity goes to Jeff on the review page. The piston body: option 1, staged with night 3 only if the composed study lists a row waiting on it. The rest: option 3, open until a study reads them. The two smaller items (the clevis face's profile, ISO 2768-mK not in the specs inbox) stay here. -- handoff completed 2026-12-04 -- closed automatically by dispatch when handoff `the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount` moved to completed/; not independently verified.
 ---
 
 # Nineteen v2 edges stay open because they start at a feature the drawing does not use as a datum
