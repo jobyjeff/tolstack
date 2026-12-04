@@ -359,3 +359,14 @@ corrections above say.
   tracing them makes v1's nominals non-zero, and says that B44's match to the
   18.00 depends on what "top deck" means (the worksheet's own row 44 named
   sheet 2's 4.81 ±0.05 as its candidate).
+
+### Verification record, round 3
+
+- **Default tier**, in this worktree, at `027358c9`, the same command: **2
+  failed, 3117 passed, 20 skipped, 4 deselected in 775 s**. One more pass
+  than round 2 (the new fold test); the failures and skips are round 1's, for
+  the same reason. Ledger: 776 s, over budget by 2m56s, appended to the
+  budget issue.
+- Not re-run: the fast node tiers (nothing under `apps/` changed) and the
+  re-pointed `[real]` checks (the scratch root predates the rename; the one
+  edge changed is a hub-internal dimension no propagation row reads).
