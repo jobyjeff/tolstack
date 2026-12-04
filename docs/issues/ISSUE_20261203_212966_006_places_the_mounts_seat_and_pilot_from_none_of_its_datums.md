@@ -43,7 +43,7 @@ the tangential link mount sits on tied to nothing.
 - **Across the axis**, nothing places the boss from B. The mount's radial
   place on the hub rides the boss (`hub_boss_in_tan_link_mount_pilot`, now
   0.050 to 0.130 loose), and the boss is held to the hub's own axis by the
-  model alone. The edge is `hub_main_bearing_bore_to_locating_boss`, open.
+  model alone. The edge is `hub_blade_axis_offset` (the boss to the blade bore), open.
 - The fastener holes are tied to A B C, so the mount's clocking is held.
 
 ## For whoever takes it

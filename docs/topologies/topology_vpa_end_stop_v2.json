@@ -24,14 +24,14 @@
       "parts": [
         "hub",
         "tan_link_mount_215175_002",
+        "blade_outboard_bearing_kp52bfs428",
         "gas_spring_mount_213668_002",
         "piston_cover_214958_002",
+        "blade_inboard_bearing_outer_race_212475_003",
         "countersunk_bushing_214936_002",
         "screw_nas1153e14d",
         "sealed_bushing_214723_002",
-        "tan_link_lower_inner_race",
-        "blade_outboard_bearing_kp52bfs428",
-        "blade_inboard_bearing_outer_race_212475_003"
+        "tan_link_lower_inner_race"
       ],
       "note": "The hub, the two mounts and the piston cover, as a stack: the tangential link mount seats on the hub, the gas-spring mount on the tangential link mount (`tan_link_mount_gas_spring_seat`; Jeff, 2026-11-10: 'mount on mount'), and the piston cover's flange on the gas-spring mount (`piston_cover_mount_flange_seat`). Each of the three joints is a seat, a locating boss in a bore and a fastener pattern (Jeff, 2026-11-10: 'the same datum style with a flange, central locating boss, and fastener pattern for clocking'). The sealed bushing pressed into the mount's attachment bore (Jeff, 2026-11-30) and the tangential link's mount-end inner race, whose face sits on the bushing's flange, are ground's too. linkage's base lists the first three parts alone; the difference is declared beside the pairing test. The NAS1153E14D screw and the 214936-002 countersunk bushing in the mount's other cheek are ground's too. The blade's two bearings' hub sides are ground's too (2026-12-03): the KP52BFS428 outboard ball bearing, whole, and the 212475-003 inboard outer race, each shrunk into its bore in the hub."
     },
@@ -114,14 +114,14 @@
       "id": "blade_outboard_bearing_kp52bfs428",
       "name": "KP52BFS428 ball bearing",
       "display_name": "KP52BFS428 ball bearing, blade 1 outboard",
-      "note": "The blade's outboard bearing: 214373-003 find 1, 'BALL BEARING, SINGLE ROW, 2-5/16\" BORE, 3-1/16\" OD', qty 5, one per blade. Its outer ring is shrunk into the hub's Ø 106.310 bore (datum E) and the outboard fitting's Ø 82.515 seat turns in its inner ring. In ground, whole: Jeff (2026-12-02) models the blade root's axis as a line through two points, so the bearing's own tilt is not modelled and its runout and internal clearance are one offset, `blade_outboard_bearing_od_to_bore`. On the hub assembly's mesh (`asm217755_214373_002`), at blade 1 (along CAD X): solid 47 is the inner ring (bore faces 2356/2358, r 41.275, x 170.66 to 181.75; faces 169.475 to 182.931), solid 48 the outer ring (outside faces 2409/2410, r 53.181, x 171.47 to 180.93), and 46 balls of r 3.175 on a 47.218 radius at x 176.203. The mesh's rings are 3-1/4\" by 4-3/16\" (Ø 82.55 by Ø 106.36), which the fitting's seat and the hub's bore agree with; the parts list's 2-5/16\" by 3-1/16\" does not. A measurement of a mesh, never a value. No KP52BFS428 datasheet is in data/inbox/specs/."
+      "note": "The blade's outboard bearing: 214373-003 find 1, 'BALL BEARING, SINGLE ROW, 2-5/16\" BORE, 3-1/16\" OD', qty 5, one per blade. Its outer ring is shrunk into the hub's Ø 106.310 bore (datum E) and the outboard fitting's Ø 82.515 seat turns in its inner ring. In ground, whole: Jeff models the blade root's axis as a line through two points, so the bearing's own tilt is not modelled and its runout and internal clearance are one offset, `blade_outboard_bearing_od_to_bore`. On the hub assembly's mesh (`asm217755_214373_002`), at blade 1 (along CAD X): solid 47 is the inner ring (bore faces 2356/2358, r 41.275, x 170.66 to 181.75; faces 169.475 to 182.931), solid 48 the outer ring (outside faces 2409/2410, r 53.181, x 171.47 to 180.93), and 46 balls of r 3.175 on a 47.218 radius at x 176.203. The mesh's rings are 3-1/4\" by 4-3/16\" (Ø 82.55 by Ø 106.36), which the fitting's seat and the hub's bore agree with; the parts list's 2-5/16\" by 3-1/16\" does not. A measurement of a mesh, never a value. No KP52BFS428 datasheet is in the specs inbox."
     },
     {
       "id": "blade_inboard_bearing_outer_race_212475_003",
       "name": "212475-003 inboard bearing outer race",
       "drawing": "212475-003",
       "display_name": "212475-003 outer race, blade 1 inboard bearing",
-      "note": "214373-003 find 2, 'OUTER RACE, INBOARD BEARING, BLADE, PROPELLER', qty 5: the outer race of the blade's inboard angular contact bearing, whose inner race is integral to the inboard root fitting 211395-007 and whose balls are slot loaded (Jeff, 2026-12-02). Shrunk into the hub's Ø 92.030 bore (datum D). On the hub assembly's mesh (`asm217755_214373_002`), at blade 1: solid 49, outside faces 2440/2441 (r 46.038, x 101.36 to 109.38), raceway faces 2426/2428 (a torus the fitter reads as neither cylinder nor sphere, r 38.79 to 42.82, x 101.61 to 109.60), end face 2435 at x 112.500 on the hub's shoulder (face 118). The balls are in no installed mesh. 212475-003's drawing is in neither inbox. A measurement of a mesh, never a value."
+      "note": "214373-003 find 2, 'OUTER RACE, INBOARD BEARING, BLADE, PROPELLER', qty 5: the outer race of the blade's inboard angular contact bearing, whose inner race is integral to the inboard root fitting 211395-007 and whose balls are slot loaded (Jeff). Shrunk into the hub's Ø 92.030 bore (datum D). On the hub assembly's mesh (`asm217755_214373_002`), at blade 1: solid 49, outside faces 2440/2441 (r 46.038, x 101.36 to 109.38), raceway faces 2426/2428 (a torus the fitter reads as neither cylinder nor sphere, r 38.79 to 42.82, x 101.61 to 109.60), end face 2435 at x 112.500 on the hub's shoulder (face 118). The balls are in no installed mesh. 212475-003's drawing is in neither inbox. A measurement of a mesh, never a value."
     },
     {
       "id": "tan_link_mount_215175_002",
@@ -452,224 +452,7 @@
       ],
       "kind": "mating_surface",
       "interface": "revolute",
-      "note": "The blade turns in this bore about its pitch axis: the base's rotary joint with the blade, the joint the P2 sweep names. Since 2026-12-03 the joint has its two supports authored (Jeff, 2026-12-02: 'model the pin/shaft/blade root axis as a line passing through two points'): the outboard, the fitting's Ø 82.515 seat in the KP52BFS428's inner ring (`blade_root_outboard_seat_in_bearing_bore`), and the inboard, the integral race on the 212475-003 outer race (`blade_root_inboard_race_on_outer_raceway`), 70.6 apart along the axis on the meshes. Both sides' bindings are on the outboard support: the hub's is the bearing's inner ring bore (solid 47 of the hub assembly's mesh), the blade root's the outboard land."
-    },
-    {
-      "id": "hub_main_bearing_seat_face",
-      "name": "main bearing seat face (datum A)",
-      "parts": [
-        "hub"
-      ],
-      "kind": "datum_feature",
-      "face": {
-        "part": "hub",
-        "surface": "planar"
-      },
-      "note": "212966-006's datum A: the face at the inner end of the main bearing bore, ▱ 0.015 (sheet 3, DETAIL E, zone E12). Every frame the sheet puts on the blade bores, the blade-bore end faces and the mount's fastener holes starts here. On the hub assembly's mesh (`asm217755_214373_002`): face 1105 of solid 0, a flat annulus at z -54.35 (r 95.6 to 100.1), 54.35 below the blade bores' axes and 109.30 below the mount's seat face F (face 526, z 54.95). A measurement of a mesh, never a value."
-    },
-    {
-      "id": "hub_main_bearing_bore",
-      "name": "main bearing bore (datum B)",
-      "parts": [
-        "hub"
-      ],
-      "kind": "datum_feature",
-      "face": {
-        "part": "hub",
-        "surface": "cylindrical"
-      },
-      "note": "212966-006's datum B (sheet 3, DETAIL E, zone C9): Ø 202.140 ±0.015 with ⌭ 0.02 and ⊥ Ø0.015 A. The hub's own axis on the sheet. On the hub assembly's mesh: faces 918 and 919 of solid 0, r 101.070, z -77.14 to -55.35. A measurement of a mesh, never a value.",
-      "size": {
-        "id": "hub_main_bearing_bore_diameter",
-        "name": "main bearing bore diameter",
-        "nominal": 202.14,
-        "min": 202.125,
-        "max": 202.155,
-        "source_ref": {
-          "kind": "drawing",
-          "document": "212966-006",
-          "revision": "A",
-          "sheet": 3,
-          "zone": "C9",
-          "view": "DETAIL E",
-          "callout": "Ø 202.140 ±0.015 with ⌭ 0.02, ⊥ Ø0.015 A, datum B",
-          "export": {
-            "status": "established",
-            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
-            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
-            "runs": [
-              {
-                "run_id": "20261001_181931_212966-006-A",
-                "ts": "2026-10-02T01:21:20.842698+00:00"
-              },
-              {
-                "run_id": "20260813_180416_212966-006-A",
-                "ts": "2026-08-14T01:05:35.989237+00:00"
-              },
-              {
-                "run_id": "20260819_150150_212966-006-A",
-                "ts": "2026-08-19T22:03:13.880150+00:00"
-              }
-            ],
-            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
-          },
-          "confidence": "traced",
-          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL E, page 1683.78 x 1190.56 pt: Ø 202.140 at bbox [458.4, 857.2, 506.0, 873.3], ±0.015 at [511.1, 857.2, 550.2, 873.3], ⌭ at [451.7, 888.4, 465.3, 904.5], ⊥ Ø0.015 A at [473.8, 905.4, 530.7, 921.5], the datum B box at [485.0, 942.2, 491.8, 958.4]. The size band only."
-        }
-      }
-    },
-    {
-      "id": "hub_blade1_inboard_bearing_bore",
-      "name": "blade 1 inboard bearing bore (datum D)",
-      "parts": [
-        "hub"
-      ],
-      "kind": "datum_feature",
-      "face": {
-        "part": "hub",
-        "surface": "cylindrical"
-      },
-      "note": "The bore the inboard bearing's 212475-003 outer race is shrunk into: 212966-006 sheet 4, DETAIL F (5 PLACES), Ø 92.030 0.000/-0.022 (CC) ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY. D and E (the outboard bore) are the common axis D-E the sheet's runouts are to. On the hub assembly's mesh, at blade 1: faces 59 and 1981 of solid 0, r 46.015, x 97.41 to 110.10, the shoulder the race seats on at x 112.500 (face 118). A measurement of a mesh, never a value.",
-      "size": {
-        "id": "hub_blade1_inboard_bearing_bore_diameter",
-        "name": "inboard bearing bore diameter",
-        "nominal": 92.03,
-        "min": 92.008,
-        "max": 92.03,
-        "source_ref": {
-          "kind": "drawing",
-          "document": "212966-006",
-          "revision": "A",
-          "sheet": 4,
-          "zone": "C5",
-          "view": "DETAIL F (5 PLACES)",
-          "callout": "Ø 92.030 0.000/-0.022 (CC) with ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY",
-          "export": {
-            "status": "established",
-            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
-            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
-            "runs": [
-              {
-                "run_id": "20261001_181931_212966-006-A",
-                "ts": "2026-10-02T01:21:20.842698+00:00"
-              },
-              {
-                "run_id": "20260813_180416_212966-006-A",
-                "ts": "2026-08-14T01:05:35.989237+00:00"
-              },
-              {
-                "run_id": "20260819_150150_212966-006-A",
-                "ts": "2026-08-19T22:03:13.880150+00:00"
-              }
-            ],
-            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
-          },
-          "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F, page 1683.78 x 1190.56 pt: Ø 92.030 at bbox [1095.1, 830.4, 1135.8, 846.5], its frame ⌖ Ø0.10Ⓛ A B C at [1077.8, 858.7, 1166.2, 874.9], datum D at [1135.3, 901.2, 1142.1, 917.4], 5X INDIVIDUALLY. The size band only."
-        }
-      }
-    },
-    {
-      "id": "hub_blade1_outboard_bearing_bore",
-      "name": "blade 1 outboard bearing bore (datum E)",
-      "parts": [
-        "hub"
-      ],
-      "kind": "datum_feature",
-      "face": {
-        "part": "hub",
-        "surface": "cylindrical"
-      },
-      "note": "The bore the KP52BFS428's outer ring is shrunk into: 212966-006 sheet 4, DETAIL F (5 PLACES), Ø 106.310 0.000/-0.025 (CC) ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY. On the hub assembly's mesh, at blade 1: faces 237 and 238 of solid 0, r 53.155, x 171.15 to 187.79, the shoulder the ring seats on at x 170.250 (face 202, the Ø 102.20 step). A measurement of a mesh, never a value.",
-      "size": {
-        "id": "hub_blade1_outboard_bearing_bore_diameter",
-        "name": "outboard bearing bore diameter",
-        "nominal": 106.31,
-        "min": 106.285,
-        "max": 106.31,
-        "source_ref": {
-          "kind": "drawing",
-          "document": "212966-006",
-          "revision": "A",
-          "sheet": 4,
-          "zone": "B12",
-          "view": "DETAIL F (5 PLACES)",
-          "callout": "Ø 106.310 0.000/-0.025 (CC) with ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY",
-          "export": {
-            "status": "established",
-            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
-            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
-            "runs": [
-              {
-                "run_id": "20261001_181931_212966-006-A",
-                "ts": "2026-10-02T01:21:20.842698+00:00"
-              },
-              {
-                "run_id": "20260813_180416_212966-006-A",
-                "ts": "2026-08-14T01:05:35.989237+00:00"
-              },
-              {
-                "run_id": "20260819_150150_212966-006-A",
-                "ts": "2026-08-19T22:03:13.880150+00:00"
-              }
-            ],
-            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
-          },
-          "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F, page 1683.78 x 1190.56 pt: Ø 106.310 at bbox [119.9, 955.1, 164.9, 971.2], its frame ⌖ Ø0.10Ⓛ A B C at [116.8, 994.8, 205.2, 1010.9], datum E at [156.4, 1031.6, 162.3, 1047.8], 5X INDIVIDUALLY. The size band only."
-        }
-      }
-    },
-    {
-      "id": "blade_outboard_bearing_od",
-      "name": "outer ring",
-      "parts": [
-        "blade_outboard_bearing_kp52bfs428"
-      ],
-      "kind": "datum_feature",
-      "face": {
-        "part": "blade_outboard_bearing_kp52bfs428",
-        "surface": "cylindrical"
-      },
-      "size_gap": "KP52BFS428's datasheet is not in data/inbox/specs/: the outer ring's outside diameter and its band are the bearing maker's.",
-      "note": "The outer ring's outside cylinder. On the hub assembly's mesh: faces 2409 and 2410 of solid 48, r 53.181 (Ø 106.362, 4-3/16\"). Its band is KP52BFS428's, and no datasheet is in data/inbox/specs/: not cited. A measurement of a mesh, never a value."
-    },
-    {
-      "id": "blade_outboard_bearing_bore",
-      "name": "inner ring bore",
-      "parts": [
-        "blade_outboard_bearing_kp52bfs428"
-      ],
-      "kind": "datum_feature",
-      "face": {
-        "part": "blade_outboard_bearing_kp52bfs428",
-        "surface": "cylindrical"
-      },
-      "size_gap": "KP52BFS428's datasheet is not in data/inbox/specs/: the inner ring's bore and its band are the bearing maker's.",
-      "note": "The inner ring's bore, which the outboard fitting's Ø 82.515 seat turns in. On the hub assembly's mesh: faces 2356 and 2358 of solid 47, r 41.275 (Ø 82.55, 3-1/4\"), the faces Jeff bound as the hub's side of `hub_blade1_root_bearing_bore` (event 0082). Its band is KP52BFS428's: not cited. A measurement of a mesh, never a value."
-    },
-    {
-      "id": "blade_inboard_bearing_outer_race_od",
-      "name": "outer cylinder",
-      "parts": [
-        "blade_inboard_bearing_outer_race_212475_003"
-      ],
-      "kind": "datum_feature",
-      "face": {
-        "part": "blade_inboard_bearing_outer_race_212475_003",
-        "surface": "cylindrical"
-      },
-      "size_gap": "212475-003's drawing is in neither drawings inbox: the race's outside diameter is its sheet's.",
-      "note": "The race's outside cylinder. On the hub assembly's mesh: faces 2440 and 2441 of solid 49, r 46.038 (Ø 92.075). 212475-003's drawing is in neither inbox: not cited. A measurement of a mesh, never a value."
-    },
-    {
-      "id": "blade_inboard_bearing_outer_raceway",
-      "name": "raceway",
-      "parts": [
-        "blade_inboard_bearing_outer_race_212475_003"
-      ],
-      "kind": "datum_feature",
-      "note": "The race the slot-loaded balls run on: an angular contact groove. On the hub assembly's mesh: faces 2426 and 2428 of solid 49, a torus (r 38.79 to 42.82, x 101.61 to 109.60) the fitter reads as neither a cylinder nor a sphere, so it has no proposal; its axis is the outer cylinder's on the mesh. 212475-003's drawing is in neither inbox. A measurement of a mesh, never a value."
+      "note": "The blade turns in this bore about its pitch axis: the base's rotary joint with the blade, the joint the P2 sweep names. The joint has two supports (Jeff: 'model the pin/shaft/blade root axis as a line passing through two points'): the outboard, the fitting's Ø 82.515 seat in the KP52BFS428's inner ring (`blade_root_outboard_seat_in_bearing_bore`), and the inboard, the integral race on the 212475-003 outer race (`blade_root_inboard_race_on_outer_raceway`), 70.6 apart along the axis on the meshes. Both sides' bindings are on the outboard support: the hub's is the bearing's inner ring bore (solid 47 of the hub assembly's mesh), the blade root's the outboard land."
     },
     {
       "id": "tan_link_mount_hub_face",
@@ -1381,7 +1164,7 @@
         "part": "blade_root",
         "surface": "cylindrical"
       },
-      "note": "The outboard fitting's bearing seat, 213399-016's datum B (OUTBOARD FITTING, BLADE, PROPELLER; one of the metal fittings bonded into 216332). Jeff: 'Outboard fitting 213399-016: 82.515 ±0.01, the outer bearing seat', which is the sheet's number. It turns in the KP52BFS428's inner ring (`blade_root_outboard_seat_in_bearing_bore`). It is the land Jeff's binding of `hub_blade1_root_bearing_bore` fits (r 41.26, identity only), and 216332's ⌖ Ø0.08 A B on 'the land 88.70 ±0.15 from A' stays on that joint's edge, `blade_root_bearing_to_pitch_arm_boss` (2026-12-03), so it is counted once. On blade 1's mesh (`asm217755_551438_001`): faces 4156/4157 of solid 9, x 169.475 to 183.160; on the design mesh, faces 4033/4034 of solid 7.",
+      "note": "The outboard fitting's bearing seat, 213399-016's datum B (OUTBOARD FITTING, BLADE, PROPELLER; one of the metal fittings bonded into 216332). Jeff: 'Outboard fitting 213399-016: 82.515 ±0.01, the outer bearing seat', which is the sheet's number. It turns in the KP52BFS428's inner ring (`blade_root_outboard_seat_in_bearing_bore`). It is the land Jeff's binding of `hub_blade1_root_bearing_bore` fits (r 41.26, identity only), and 216332's ⌖ Ø0.08 A B on 'the land 88.70 ±0.15 from A' stays on that joint's edge, `blade_root_bearing_to_pitch_arm_boss`, so it is counted once. On blade 1's mesh (`asm217755_551438_001`): faces 4156/4157 of solid 9, x 169.475 to 183.160; on the design mesh, faces 4033/4034 of solid 7.",
       "size": {
         "id": "blade_root_outboard_bearing_seat_diameter",
         "name": "outboard bearing seat diameter",
@@ -3090,6 +2873,223 @@
         "part": "tan_link_upper_inner_race",
         "surface": "spherical"
       }
+    },
+    {
+      "id": "hub_main_bearing_seat_face",
+      "name": "main bearing seat face (datum A)",
+      "parts": [
+        "hub"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "hub",
+        "surface": "planar"
+      },
+      "note": "212966-006's datum A: the face at the inner end of the main bearing bore, ▱ 0.015 (sheet 3, DETAIL E, zone E12). Every frame the sheet puts on the blade bores, the blade-bore end faces and the mount's fastener holes starts here. On the hub assembly's mesh (`asm217755_214373_002`): face 1105 of solid 0, a flat annulus at z -54.35 (r 95.6 to 100.1), 54.35 below the blade bores' axes and 109.30 below the mount's seat face F (face 526, z 54.95). A measurement of a mesh, never a value."
+    },
+    {
+      "id": "hub_main_bearing_bore",
+      "name": "main bearing bore (datum B)",
+      "parts": [
+        "hub"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "hub",
+        "surface": "cylindrical"
+      },
+      "note": "212966-006's datum B (sheet 3, DETAIL E, zone C9): Ø 202.140 ±0.015 with ⌭ 0.02 and ⊥ Ø0.015 A. The hub's own axis on the sheet; the Ø 215.900 boss the mount pilots on is tied to it by nothing (`hub_blade_axis_offset`). On the hub assembly's mesh: faces 918 and 919 of solid 0, r 101.070, z -77.14 to -55.35. A measurement of a mesh, never a value.",
+      "size": {
+        "id": "hub_main_bearing_bore_diameter",
+        "name": "main bearing bore diameter",
+        "nominal": 202.14,
+        "min": 202.125,
+        "max": 202.155,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 3,
+          "zone": "C9",
+          "view": "DETAIL E",
+          "callout": "Ø 202.140 ±0.015 with ⌭ 0.02, ⊥ Ø0.015 A, datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL E, page 1683.78 x 1190.56 pt: Ø 202.140 at bbox [458.4, 857.2, 506.0, 873.3], ±0.015 at [511.1, 857.2, 550.2, 873.3], ⌭ at [451.7, 888.4, 465.3, 904.5], ⊥ Ø0.015 A at [473.8, 905.4, 530.7, 921.5], the datum B box at [485.0, 942.2, 491.8, 958.4]. The size band only."
+        }
+      }
+    },
+    {
+      "id": "hub_blade1_inboard_bearing_bore",
+      "name": "blade 1 inboard bearing bore (datum D)",
+      "parts": [
+        "hub"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "hub",
+        "surface": "cylindrical"
+      },
+      "note": "The bore the inboard bearing's 212475-003 outer race is shrunk into: 212966-006 sheet 4, DETAIL F (5 PLACES), Ø 92.030 0.000/-0.022 (CC) ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY. D and E (the outboard bore) are the common axis D-E the sheet's runouts are to. On the hub assembly's mesh, at blade 1: faces 59 and 1981 of solid 0, r 46.015, x 97.41 to 110.10, the shoulder the race seats on at x 112.500 (face 118). A measurement of a mesh, never a value.",
+      "size": {
+        "id": "hub_blade1_inboard_bearing_bore_diameter",
+        "name": "inboard bearing bore diameter",
+        "nominal": 92.03,
+        "min": 92.008,
+        "max": 92.03,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 4,
+          "zone": "C5",
+          "view": "DETAIL F (5 PLACES)",
+          "callout": "Ø 92.030 0.000/-0.022 (CC) with ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F, page 1683.78 x 1190.56 pt: Ø 92.030 at bbox [1095.1, 830.4, 1135.8, 846.5], its frame ⌖ Ø0.10Ⓛ A B C at [1077.8, 858.7, 1166.2, 874.9], datum D at [1135.3, 901.2, 1142.1, 917.4], 5X INDIVIDUALLY. The size band only."
+        }
+      }
+    },
+    {
+      "id": "hub_blade1_outboard_bearing_bore",
+      "name": "blade 1 outboard bearing bore (datum E)",
+      "parts": [
+        "hub"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "hub",
+        "surface": "cylindrical"
+      },
+      "note": "The bore the KP52BFS428's outer ring is shrunk into: 212966-006 sheet 4, DETAIL F (5 PLACES), Ø 106.310 0.000/-0.025 (CC) ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY. On the hub assembly's mesh, at blade 1: faces 237 and 238 of solid 0, r 53.155, x 171.15 to 187.79, the shoulder the ring seats on at x 170.250 (face 202, the Ø 102.20 step). A measurement of a mesh, never a value.",
+      "size": {
+        "id": "hub_blade1_outboard_bearing_bore_diameter",
+        "name": "outboard bearing bore diameter",
+        "nominal": 106.31,
+        "min": 106.285,
+        "max": 106.31,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 4,
+          "zone": "B12",
+          "view": "DETAIL F (5 PLACES)",
+          "callout": "Ø 106.310 0.000/-0.025 (CC) with ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F, page 1683.78 x 1190.56 pt: Ø 106.310 at bbox [119.9, 955.1, 164.9, 971.2], its frame ⌖ Ø0.10Ⓛ A B C at [116.8, 994.8, 205.2, 1010.9], datum E at [156.4, 1031.6, 162.3, 1047.8], 5X INDIVIDUALLY. The size band only."
+        }
+      }
+    },
+    {
+      "id": "blade_outboard_bearing_od",
+      "name": "outer ring",
+      "parts": [
+        "blade_outboard_bearing_kp52bfs428"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "blade_outboard_bearing_kp52bfs428",
+        "surface": "cylindrical"
+      },
+      "size_gap": "KP52BFS428's datasheet is not in the specs inbox: the outer ring's outside diameter and its band are the bearing maker's.",
+      "note": "The outer ring's outside cylinder. On the hub assembly's mesh: faces 2409 and 2410 of solid 48, r 53.181 (Ø 106.362, 4-3/16\"). Its band is KP52BFS428's, and no datasheet is in the specs inbox: not cited. A measurement of a mesh, never a value."
+    },
+    {
+      "id": "blade_outboard_bearing_bore",
+      "name": "inner ring bore",
+      "parts": [
+        "blade_outboard_bearing_kp52bfs428"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "blade_outboard_bearing_kp52bfs428",
+        "surface": "cylindrical"
+      },
+      "size_gap": "KP52BFS428's datasheet is not in the specs inbox: the inner ring's bore and its band are the bearing maker's.",
+      "note": "The inner ring's bore, which the outboard fitting's Ø 82.515 seat turns in. On the hub assembly's mesh: faces 2356 and 2358 of solid 47, r 41.275 (Ø 82.55, 3-1/4\"), the faces Jeff bound as the hub's side of `hub_blade1_root_bearing_bore` (event 0082). Its band is KP52BFS428's: not cited. A measurement of a mesh, never a value."
+    },
+    {
+      "id": "blade_inboard_bearing_outer_race_od",
+      "name": "outer cylinder",
+      "parts": [
+        "blade_inboard_bearing_outer_race_212475_003"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "blade_inboard_bearing_outer_race_212475_003",
+        "surface": "cylindrical"
+      },
+      "size_gap": "212475-003's drawing is in neither drawings inbox: the race's outside diameter is its sheet's.",
+      "note": "The race's outside cylinder. On the hub assembly's mesh: faces 2440 and 2441 of solid 49, r 46.038 (Ø 92.075). 212475-003's drawing is in neither inbox: not cited. A measurement of a mesh, never a value."
+    },
+    {
+      "id": "blade_inboard_bearing_outer_raceway",
+      "name": "raceway",
+      "parts": [
+        "blade_inboard_bearing_outer_race_212475_003"
+      ],
+      "kind": "datum_feature",
+      "note": "The race the slot-loaded balls run on: an angular contact groove. On the hub assembly's mesh: faces 2426 and 2428 of solid 49, a torus (r 38.79 to 42.82, x 101.61 to 109.60) the fitter reads as neither a cylinder nor a sphere, so it has no proposal; its axis is the outer cylinder's on the mesh. 212475-003's drawing is in neither inbox. A measurement of a mesh, never a value."
     }
   ],
   "edges": [
@@ -3166,342 +3166,7 @@
       "part": "hub",
       "from": "hub_spindle_bore_axis",
       "to": "hub_blade1_root_bearing_bore",
-      "note": "Open. 212966-006 squares the boss, Ø 215.900, to its seat face F and ties it to B nowhere, so no callout runs from it to the blade bores. Since 2026-12-03 the hub's chain runs from the sheet's datums instead: A and B to each blade bore (`hub_main_bearing_seat_face_to_blade1_*`, `hub_main_bearing_bore_to_blade1_*`), and B to the boss is the open `hub_main_bearing_bore_to_locating_boss`."
-    },
-    {
-      "id": "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
-      "name": "datum A to blade 1 inboard bearing bore",
-      "kind": "structural",
-      "part": "hub",
-      "from": "hub_main_bearing_seat_face",
-      "to": "hub_blade1_inboard_bearing_bore",
-      "dimension": {
-        "id": "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
-        "name": "inboard bearing bore's place from datum A",
-        "nominal": 0.0,
-        "min": -0.05,
-        "max": 0.05,
-        "plus_minus": 0.05,
-        "source_ref": {
-          "kind": "drawing",
-          "document": "212966-006",
-          "revision": "A",
-          "sheet": 4,
-          "zone": "C5",
-          "view": "DETAIL F (5 PLACES)",
-          "callout": "Ø 92.030 0.000/-0.022 (CC) with ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY",
-          "export": {
-            "status": "established",
-            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
-            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
-            "runs": [
-              {
-                "run_id": "20261001_181931_212966-006-A",
-                "ts": "2026-10-02T01:21:20.842698+00:00"
-              },
-              {
-                "run_id": "20260813_180416_212966-006-A",
-                "ts": "2026-08-14T01:05:35.989237+00:00"
-              },
-              {
-                "run_id": "20260819_150150_212966-006-A",
-                "ts": "2026-08-19T22:03:13.880150+00:00"
-              }
-            ],
-            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
-          },
-          "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [1077.8, 858.7, 1166.2, 874.9] under Ø 92.030 [1095.1, 830.4, 1135.8, 846.5], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component along the hub's axis from A, a radius of 0.05 about zero. The other component is hub_main_bearing_bore_to_blade1_inboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
-        }
-      },
-      "note": "The inboard bearing bore's place along the hub axis from A: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 92.030 bore, as +/-0.05."
-    },
-    {
-      "id": "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
-      "name": "datum B to blade 1 inboard bearing bore",
-      "kind": "structural",
-      "part": "hub",
-      "from": "hub_main_bearing_bore",
-      "to": "hub_blade1_inboard_bearing_bore",
-      "dimension": {
-        "id": "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
-        "name": "inboard bearing bore's place from datum B",
-        "nominal": 0.0,
-        "min": -0.05,
-        "max": 0.05,
-        "plus_minus": 0.05,
-        "source_ref": {
-          "kind": "drawing",
-          "document": "212966-006",
-          "revision": "A",
-          "sheet": 4,
-          "zone": "C5",
-          "view": "DETAIL F (5 PLACES)",
-          "callout": "Ø 92.030 0.000/-0.022 (CC) with ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY",
-          "export": {
-            "status": "established",
-            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
-            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
-            "runs": [
-              {
-                "run_id": "20261001_181931_212966-006-A",
-                "ts": "2026-10-02T01:21:20.842698+00:00"
-              },
-              {
-                "run_id": "20260813_180416_212966-006-A",
-                "ts": "2026-08-14T01:05:35.989237+00:00"
-              },
-              {
-                "run_id": "20260819_150150_212966-006-A",
-                "ts": "2026-08-19T22:03:13.880150+00:00"
-              }
-            ],
-            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
-          },
-          "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [1077.8, 858.7, 1166.2, 874.9] under Ø 92.030 [1095.1, 830.4, 1135.8, 846.5], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component across the hub's axis from B, a radius of 0.05 about zero. The other component is hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
-        }
-      },
-      "note": "The inboard bearing bore's place across the hub axis from B: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 92.030 bore, as +/-0.05."
-    },
-    {
-      "id": "hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore",
-      "name": "datum A to blade 1 outboard bearing bore",
-      "kind": "structural",
-      "part": "hub",
-      "from": "hub_main_bearing_seat_face",
-      "to": "hub_blade1_outboard_bearing_bore",
-      "dimension": {
-        "id": "hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore",
-        "name": "outboard bearing bore's place from datum A",
-        "nominal": 0.0,
-        "min": -0.05,
-        "max": 0.05,
-        "plus_minus": 0.05,
-        "source_ref": {
-          "kind": "drawing",
-          "document": "212966-006",
-          "revision": "A",
-          "sheet": 4,
-          "zone": "B12",
-          "view": "DETAIL F (5 PLACES)",
-          "callout": "Ø 106.310 0.000/-0.025 (CC) with ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY",
-          "export": {
-            "status": "established",
-            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
-            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
-            "runs": [
-              {
-                "run_id": "20261001_181931_212966-006-A",
-                "ts": "2026-10-02T01:21:20.842698+00:00"
-              },
-              {
-                "run_id": "20260813_180416_212966-006-A",
-                "ts": "2026-08-14T01:05:35.989237+00:00"
-              },
-              {
-                "run_id": "20260819_150150_212966-006-A",
-                "ts": "2026-08-19T22:03:13.880150+00:00"
-              }
-            ],
-            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
-          },
-          "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [116.8, 994.8, 205.2, 1010.9] under Ø 106.310 [119.9, 955.1, 164.9, 971.2], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component along the hub's axis from A, a radius of 0.05 about zero. The other component is hub_main_bearing_bore_to_blade1_outboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
-        }
-      },
-      "note": "The outboard bearing bore's place along the hub axis from A: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 106.310 bore, as +/-0.05."
-    },
-    {
-      "id": "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
-      "name": "datum B to blade 1 outboard bearing bore",
-      "kind": "structural",
-      "part": "hub",
-      "from": "hub_main_bearing_bore",
-      "to": "hub_blade1_outboard_bearing_bore",
-      "dimension": {
-        "id": "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
-        "name": "outboard bearing bore's place from datum B",
-        "nominal": 0.0,
-        "min": -0.05,
-        "max": 0.05,
-        "plus_minus": 0.05,
-        "source_ref": {
-          "kind": "drawing",
-          "document": "212966-006",
-          "revision": "A",
-          "sheet": 4,
-          "zone": "B12",
-          "view": "DETAIL F (5 PLACES)",
-          "callout": "Ø 106.310 0.000/-0.025 (CC) with ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY",
-          "export": {
-            "status": "established",
-            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
-            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
-            "runs": [
-              {
-                "run_id": "20261001_181931_212966-006-A",
-                "ts": "2026-10-02T01:21:20.842698+00:00"
-              },
-              {
-                "run_id": "20260813_180416_212966-006-A",
-                "ts": "2026-08-14T01:05:35.989237+00:00"
-              },
-              {
-                "run_id": "20260819_150150_212966-006-A",
-                "ts": "2026-08-19T22:03:13.880150+00:00"
-              }
-            ],
-            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
-          },
-          "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [116.8, 994.8, 205.2, 1010.9] under Ø 106.310 [119.9, 955.1, 164.9, 971.2], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component across the hub's axis from B, a radius of 0.05 about zero. The other component is hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
-        }
-      },
-      "note": "The outboard bearing bore's place across the hub axis from B: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 106.310 bore, as +/-0.05."
-    },
-    {
-      "id": "hub_main_bearing_seat_face_to_tan_link_mount_face",
-      "name": "datum A to tangential link mount base face",
-      "kind": "structural",
-      "part": "hub",
-      "from": "hub_main_bearing_seat_face",
-      "to": "tan_link_mount_hub_face",
-      "note": "Open. No callout on 212966-006 places F, the face the mount seats on, from A. F carries ▱ 0.05 alone (sheet 3, DETAIL AA, zone F1); the boss on it is 12.05 ±0.05 above it and ⊥ Ø0.05 F; note 6's ⌓ 1.6 ALL OVER names no datum, so it bounds F's form and not its place; note 8 leaves the rest to model 212966-006. The meshes put F 109.30 above A (face 526 at z 54.95, face 1105 at z -54.35), and the blade bores' axes 54.35 above A: a measurement, never a value. This is the edge that moves both stops with the blade angle (Jeff, 2026-10-29)."
-    },
-    {
-      "id": "hub_main_bearing_bore_to_locating_boss",
-      "name": "datum B to locating boss",
-      "kind": "structural",
-      "part": "hub",
-      "from": "hub_main_bearing_bore",
-      "to": "hub_spindle_bore_axis",
-      "note": "Open. Nothing on 212966-006 ties the Ø 215.900 boss the mount pilots on to the main bearing bore, datum B. The boss carries ⊥ Ø0.05 F alone (sheet 3, DETAIL D, zone H9), and F carries ▱ 0.05 alone. So the mount's radial place on the hub is held to the hub's axis by note 8's model and nothing toleranced."
-    },
-    {
-      "id": "hub_main_bearing_bore_to_tan_link_mount_fasteners",
-      "name": "datum B to tangential link mount fastener pattern",
-      "kind": "structural",
-      "part": "hub",
-      "from": "hub_main_bearing_bore",
-      "to": "tan_link_mount_fastener_clocking",
-      "dimension": {
-        "id": "hub_main_bearing_bore_to_tan_link_mount_fasteners",
-        "name": "mount fastener holes' position from datum B",
-        "nominal": 0.0,
-        "min": -0.05,
-        "max": 0.05,
-        "plus_minus": 0.05,
-        "source_ref": {
-          "kind": "drawing",
-          "document": "212966-006",
-          "revision": "A",
-          "sheet": 6,
-          "zone": "B9",
-          "view": "DETAIL M (10 PLACES)",
-          "callout": "Ø 5.50 ±0.10 with ⌖ Ø0.10Ⓜ A B C",
-          "export": {
-            "status": "established",
-            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
-            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
-            "runs": [
-              {
-                "run_id": "20261001_181931_212966-006-A",
-                "ts": "2026-10-02T01:21:20.842698+00:00"
-              },
-              {
-                "run_id": "20260813_180416_212966-006-A",
-                "ts": "2026-08-14T01:05:35.989237+00:00"
-              },
-              {
-                "run_id": "20260819_150150_212966-006-A",
-                "ts": "2026-08-19T22:03:13.880150+00:00"
-              }
-            ],
-            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
-          },
-          "confidence": "traced",
-          "note": "212966-006 sheet 6 (PART DEFINITION), DETAIL M (10 PLACES), page 1683.78 x 1190.56 pt: Ø 5.50 ±0.10 at bbox [523.6, 947.7, 585.7, 963.9], its frame ⌖ Ø0.10Ⓜ A B C at [495.3, 981.8, 583.7, 997.9]. Each hole's axis lies in a Ø0.10 zone at its basic place from A, B and C: a radius of 0.05 about zero, the component across the hub's axis, which is what clocks the mount. Ⓜ: the bonus as the holes depart from their smallest is not read."
-        }
-      },
-      "note": "The mount's fastener holes in the hub, from the hub's axis: 212966-006's ⌖ Ø0.10Ⓜ A B C on the 10X Ø 5.50 holes, as +/-0.05."
-    },
-    {
-      "id": "blade_outboard_bearing_shrink_fit",
-      "name": "outer ring in outboard bearing bore",
-      "kind": "gap",
-      "interface": "press_fit",
-      "from": "blade_outboard_bearing_od",
-      "to": "hub_blade1_outboard_bearing_bore",
-      "note": "Press fit: shrunk. 214373-003 A.1 (DUAL BEARING GEN5 HUB ASSEMBLY, MATURITY STATE In Work, the [PRELIM 2026-NOV-18_2] export in drawing-checker's inbox, sha256 ad824086...) note 2: 'INSTALL ITEM 1, 2, 3, 5, 6 AND 7 PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), SHRINK FIT.' The modelled hub is 214373-002, whose sheet is in neither inbox; -003 is the nearest dash in hand, and its parts list is the one that names the blade bearings. The hub's bore is cited (Ø 106.310 0.000/-0.025); the ring's is KP52BFS428's, not in hand. The meshes make it 0.052 tight (Ø 106.362 in Ø 106.310)."
-    },
-    {
-      "id": "blade_outboard_bearing_od_to_bore",
-      "name": "outer ring to inner ring bore",
-      "kind": "structural",
-      "part": "blade_outboard_bearing_kp52bfs428",
-      "from": "blade_outboard_bearing_od",
-      "to": "blade_outboard_bearing_bore",
-      "note": "Open. The bearing's radial runout and internal clearance, as one offset of the inner ring's axis from the outer ring's (Jeff, 2026-12-02: the blade root's axis is a line through two points, and a bearing's own tilt is ignored). Value to come from KP52BFS428's datasheet, which is not in data/inbox/specs/."
-    },
-    {
-      "id": "blade_root_outboard_seat_in_bearing_bore",
-      "name": "outboard bearing seat in inner ring bore",
-      "kind": "gap",
-      "interface": "pin_in_bore",
-      "from": "blade_root_outboard_bearing_seat",
-      "to": "blade_outboard_bearing_bore",
-      "note": "The blade's outboard support: 213399-016's seat in the KP52BFS428's inner ring. Value to come from the fit rule over its two ends' diameters: the seat's is cited (Ø 82.515 ±0.010), the ring's bore is KP52BFS428's, not in hand. The meshes make it 0.035 loose (Ø 82.515 in Ø 82.550). 214373-003 shrinks the bearing into the hub and says nothing of how the ring sits on the blade; neither does 216332."
-    },
-    {
-      "id": "blade_inboard_bearing_outer_race_shrink_fit",
-      "name": "outer race in inboard bearing bore",
-      "kind": "gap",
-      "interface": "press_fit",
-      "from": "blade_inboard_bearing_outer_race_od",
-      "to": "hub_blade1_inboard_bearing_bore",
-      "note": "Press fit: shrunk. 214373-003 A.1 (DUAL BEARING GEN5 HUB ASSEMBLY, MATURITY STATE In Work, the [PRELIM 2026-NOV-18_2] export in drawing-checker's inbox, sha256 ad824086...) note 2: 'INSTALL ITEM 1, 2, 3, 5, 6 AND 7 PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), SHRINK FIT.' The modelled hub is 214373-002, whose sheet is in neither inbox; -003 is the nearest dash in hand, and its parts list is the one that names the blade bearings. The hub's bore is cited (Ø 92.030 0.000/-0.022); the race's outside is 212475-003's, not in hand. The meshes make it 0.045 tight (Ø 92.075 in Ø 92.030)."
-    },
-    {
-      "id": "blade_inboard_bearing_outer_race_od_to_raceway",
-      "name": "outer cylinder to raceway",
-      "kind": "structural",
-      "part": "blade_inboard_bearing_outer_race_212475_003",
-      "from": "blade_inboard_bearing_outer_race_od",
-      "to": "blade_inboard_bearing_outer_raceway",
-      "note": "Open. The raceway's runout to the race's outside. Value to come from 212475-003's drawing, which is in neither inbox."
-    },
-    {
-      "id": "blade_root_inboard_race_on_outer_raceway",
-      "name": "integral race on outer raceway",
-      "kind": "gap",
-      "interface": "pin_in_bore",
-      "from": "blade_root_inboard_bearing_race",
-      "to": "blade_inboard_bearing_outer_raceway",
-      "note": "The blade's inboard support: the balls between 211395-007's integral race and the 212475-003 outer race. Zero clearance by Jeff's ruling: the slot-loaded balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. The ball diameter and the outer raceway are not in hand, so the value is the ruling's, not a citation. pin_in_bore: a radial support of the blade's axis, the reading Jeff's 'line through two points' asks for.",
-      "dimension": {
-        "id": "blade_root_inboard_race_on_outer_raceway",
-        "name": "the inboard bearing's radial play, zero by ruling",
-        "nominal": 0.0,
-        "min": 0.0,
-        "max": 0.0,
-        "plus_minus": 0.0,
-        "source_ref": {
-          "kind": "assumed",
-          "document": "forge note 20261202T173820_lb9fv7",
-          "revision": null,
-          "sheet": null,
-          "zone": null,
-          "view": null,
-          "cell": null,
-          "callout": null,
-          "export": null,
-          "element_id": null,
-          "run_id": null,
-          "confidence": "ruled",
-          "note": "Jeff: the balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. Jeff's note of 2026-12-02 (forge note 20261202T173820_lb9fv7) on the blade root. No sheet of the bearing is in hand (212475-003 is in neither inbox, and the balls are in no parts list read here)."
-        }
-      }
+      "note": "Open. 212966-006 squares the boss, Ø 215.900, to its seat face F (⊥ Ø0.05 F, sheet 3, DETAIL D) and ties it to none of A, B or C, so no callout runs from it to the blade bores, nor to the main bearing bore, datum B. The mount's radial place on the hub rides this boss. The hub's chain runs from the sheet's datums instead: A and B to each blade bore (`hub_main_bearing_seat_face_to_blade1_*`, `hub_main_bearing_bore_to_blade1_*`)."
     },
     {
       "id": "tan_link_mount_height",
@@ -4426,7 +4091,7 @@
       "part": "blade_root",
       "from": "blade_root_pitch_arm_locating_boss",
       "to": "blade_root_outboard_bearing_seat",
-      "note": "Open. On purpose: the seat is on 213399-016 and the boss on 211395-007: neither fitting's sheet relates the two. 216332's ⌖ Ø0.08 A B on the outboard land is the relation, and it is cited once, on `blade_root_bearing_to_pitch_arm_boss`, from the joint node whose blade-side feature is this same land (decided 2026-12-03, handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount; moving it here would need that edge emptied, and the study reads neither)."
+      "note": "Open. On purpose: the seat is on 213399-016 and the boss on 211395-007: neither fitting's sheet relates the two. 216332's ⌖ Ø0.08 A B on the outboard land is the relation, and it is cited once, on `blade_root_bearing_to_pitch_arm_boss`, from the joint node whose blade-side feature is this same land."
     },
     {
       "id": "blade_root_boss_in_pitch_arm_bore",
@@ -6687,6 +6352,332 @@
       "from": "tan_link_straight_bushing_bore",
       "to": "tan_link_upper_inner_race_clamp_seat",
       "note": "Open. 214820-002 bands the length 4.76 0.00/-0.13 and gives the end faces no frame; their squareness falls to the title block's ISO 2768-mK, whose table is not in data/inbox/specs/."
+    },
+    {
+      "id": "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
+      "name": "datum A to blade 1 inboard bearing bore",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_main_bearing_seat_face",
+      "to": "hub_blade1_inboard_bearing_bore",
+      "dimension": {
+        "id": "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
+        "name": "inboard bearing bore's place from datum A",
+        "nominal": 0.0,
+        "min": -0.05,
+        "max": 0.05,
+        "plus_minus": 0.05,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 4,
+          "zone": "C5",
+          "view": "DETAIL F (5 PLACES)",
+          "callout": "Ø 92.030 0.000/-0.022 (CC) with ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [1077.8, 858.7, 1166.2, 874.9] under Ø 92.030 [1095.1, 830.4, 1135.8, 846.5], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component along the hub's axis from A, a radius of 0.05 about zero. The other component is hub_main_bearing_bore_to_blade1_inboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
+        }
+      },
+      "note": "The inboard bearing bore's place along the hub axis from A: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 92.030 bore, as +/-0.05."
+    },
+    {
+      "id": "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
+      "name": "datum B to blade 1 inboard bearing bore",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_main_bearing_bore",
+      "to": "hub_blade1_inboard_bearing_bore",
+      "dimension": {
+        "id": "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
+        "name": "inboard bearing bore's place from datum B",
+        "nominal": 0.0,
+        "min": -0.05,
+        "max": 0.05,
+        "plus_minus": 0.05,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 4,
+          "zone": "C5",
+          "view": "DETAIL F (5 PLACES)",
+          "callout": "Ø 92.030 0.000/-0.022 (CC) with ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [1077.8, 858.7, 1166.2, 874.9] under Ø 92.030 [1095.1, 830.4, 1135.8, 846.5], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component across the hub's axis from B, a radius of 0.05 about zero. The other component is hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
+        }
+      },
+      "note": "The inboard bearing bore's place across the hub axis from B: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 92.030 bore, as +/-0.05."
+    },
+    {
+      "id": "hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore",
+      "name": "datum A to blade 1 outboard bearing bore",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_main_bearing_seat_face",
+      "to": "hub_blade1_outboard_bearing_bore",
+      "dimension": {
+        "id": "hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore",
+        "name": "outboard bearing bore's place from datum A",
+        "nominal": 0.0,
+        "min": -0.05,
+        "max": 0.05,
+        "plus_minus": 0.05,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 4,
+          "zone": "B12",
+          "view": "DETAIL F (5 PLACES)",
+          "callout": "Ø 106.310 0.000/-0.025 (CC) with ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [116.8, 994.8, 205.2, 1010.9] under Ø 106.310 [119.9, 955.1, 164.9, 971.2], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component along the hub's axis from A, a radius of 0.05 about zero. The other component is hub_main_bearing_bore_to_blade1_outboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
+        }
+      },
+      "note": "The outboard bearing bore's place along the hub axis from A: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 106.310 bore, as +/-0.05."
+    },
+    {
+      "id": "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
+      "name": "datum B to blade 1 outboard bearing bore",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_main_bearing_bore",
+      "to": "hub_blade1_outboard_bearing_bore",
+      "dimension": {
+        "id": "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
+        "name": "outboard bearing bore's place from datum B",
+        "nominal": 0.0,
+        "min": -0.05,
+        "max": 0.05,
+        "plus_minus": 0.05,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 4,
+          "zone": "B12",
+          "view": "DETAIL F (5 PLACES)",
+          "callout": "Ø 106.310 0.000/-0.025 (CC) with ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [116.8, 994.8, 205.2, 1010.9] under Ø 106.310 [119.9, 955.1, 164.9, 971.2], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component across the hub's axis from B, a radius of 0.05 about zero. The other component is hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
+        }
+      },
+      "note": "The outboard bearing bore's place across the hub axis from B: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 106.310 bore, as +/-0.05."
+    },
+    {
+      "id": "hub_main_bearing_seat_face_to_tan_link_mount_face",
+      "name": "datum A to tangential link mount base face",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_main_bearing_seat_face",
+      "to": "tan_link_mount_hub_face",
+      "note": "Open. No callout on 212966-006 places F, the face the mount seats on, from A. F carries ▱ 0.05 alone (sheet 3, DETAIL AA, zone F1); the boss on it is 12.05 ±0.05 above it and ⊥ Ø0.05 F; note 6's ⌓ 1.6 ALL OVER names no datum, so it bounds F's form and not its place; note 8 leaves the rest to model 212966-006. The meshes put F 109.30 above A (face 526 at z 54.95, face 1105 at z -54.35), and the blade bores' axes 54.35 above A: a measurement, never a value. This is the edge that moves both stops with the blade angle (Jeff)."
+    },
+    {
+      "id": "hub_main_bearing_bore_to_tan_link_mount_fasteners",
+      "name": "datum B to tangential link mount fastener pattern",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_main_bearing_bore",
+      "to": "tan_link_mount_fastener_clocking",
+      "dimension": {
+        "id": "hub_main_bearing_bore_to_tan_link_mount_fasteners",
+        "name": "mount fastener holes' position from datum B",
+        "nominal": 0.0,
+        "min": -0.05,
+        "max": 0.05,
+        "plus_minus": 0.05,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 6,
+          "zone": "B9",
+          "view": "DETAIL M (10 PLACES)",
+          "callout": "Ø 5.50 ±0.10 with ⌖ Ø0.10Ⓜ A B C",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 6 (PART DEFINITION), DETAIL M (10 PLACES), page 1683.78 x 1190.56 pt: Ø 5.50 ±0.10 at bbox [523.6, 947.7, 585.7, 963.9], its frame ⌖ Ø0.10Ⓜ A B C at [495.3, 981.8, 583.7, 997.9]. Each hole's axis lies in a Ø0.10 zone at its basic place from A, B and C: a radius of 0.05 about zero, the component across the hub's axis, which is what clocks the mount. Ⓜ: the bonus as the holes depart from their smallest is not read."
+        }
+      },
+      "note": "The mount's fastener holes in the hub, from the hub's axis: 212966-006's ⌖ Ø0.10Ⓜ A B C on the 10X Ø 5.50 holes, as +/-0.05."
+    },
+    {
+      "id": "blade_outboard_bearing_shrink_fit",
+      "name": "outer ring in outboard bearing bore",
+      "kind": "gap",
+      "interface": "press_fit",
+      "from": "blade_outboard_bearing_od",
+      "to": "hub_blade1_outboard_bearing_bore",
+      "note": "Press fit: shrunk. 214373-003 A.1 (DUAL BEARING GEN5 HUB ASSEMBLY, a preliminary sheet, in work) note 2: 'INSTALL ITEM 1, 2, 3, 5, 6 AND 7 PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), SHRINK FIT.' The modelled hub is 214373-002, whose sheet is in neither inbox; -003 is the nearest dash in hand, and its parts list is the one that names the blade bearings. The hub's bore is cited (Ø 106.310 0.000/-0.025); the ring's is KP52BFS428's, not in hand. The meshes make it 0.052 tight (Ø 106.362 in Ø 106.310)."
+    },
+    {
+      "id": "blade_outboard_bearing_od_to_bore",
+      "name": "outer ring to inner ring bore",
+      "kind": "structural",
+      "part": "blade_outboard_bearing_kp52bfs428",
+      "from": "blade_outboard_bearing_od",
+      "to": "blade_outboard_bearing_bore",
+      "note": "Open. The bearing's radial runout and internal clearance, as one offset of the inner ring's axis from the outer ring's (Jeff: the blade root's axis is a line through two points, and a bearing's own tilt is ignored). Value to come from KP52BFS428's datasheet, which is not in the specs inbox."
+    },
+    {
+      "id": "blade_root_outboard_seat_in_bearing_bore",
+      "name": "outboard bearing seat in inner ring bore",
+      "kind": "gap",
+      "interface": "pin_in_bore",
+      "from": "blade_root_outboard_bearing_seat",
+      "to": "blade_outboard_bearing_bore",
+      "note": "The blade's outboard support: 213399-016's seat in the KP52BFS428's inner ring. Value to come from the fit rule over its two ends' diameters: the seat's is cited (Ø 82.515 ±0.010), the ring's bore is KP52BFS428's, not in hand. The meshes make it 0.035 loose (Ø 82.515 in Ø 82.550). 214373-003 shrinks the bearing into the hub and says nothing of how the ring sits on the blade; neither does 216332."
+    },
+    {
+      "id": "blade_inboard_bearing_outer_race_shrink_fit",
+      "name": "outer race in inboard bearing bore",
+      "kind": "gap",
+      "interface": "press_fit",
+      "from": "blade_inboard_bearing_outer_race_od",
+      "to": "hub_blade1_inboard_bearing_bore",
+      "note": "Press fit: shrunk. 214373-003 A.1 (DUAL BEARING GEN5 HUB ASSEMBLY, a preliminary sheet, in work) note 2: 'INSTALL ITEM 1, 2, 3, 5, 6 AND 7 PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), SHRINK FIT.' The modelled hub is 214373-002, whose sheet is in neither inbox; -003 is the nearest dash in hand, and its parts list is the one that names the blade bearings. The hub's bore is cited (Ø 92.030 0.000/-0.022); the race's outside is 212475-003's, not in hand. The meshes make it 0.045 tight (Ø 92.075 in Ø 92.030)."
+    },
+    {
+      "id": "blade_inboard_bearing_outer_race_od_to_raceway",
+      "name": "outer cylinder to raceway",
+      "kind": "structural",
+      "part": "blade_inboard_bearing_outer_race_212475_003",
+      "from": "blade_inboard_bearing_outer_race_od",
+      "to": "blade_inboard_bearing_outer_raceway",
+      "note": "Open. The raceway's runout to the race's outside. Value to come from 212475-003's drawing, which is in neither inbox."
+    },
+    {
+      "id": "blade_root_inboard_race_on_outer_raceway",
+      "name": "integral race on outer raceway",
+      "kind": "gap",
+      "interface": "pin_in_bore",
+      "from": "blade_root_inboard_bearing_race",
+      "to": "blade_inboard_bearing_outer_raceway",
+      "note": "The blade's inboard support: the balls between 211395-007's integral race and the 212475-003 outer race. Zero clearance by Jeff's ruling: the slot-loaded balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. The ball diameter and the outer raceway are not in hand, so the value is the ruling's, not a citation. pin_in_bore: a radial support of the blade's axis, the reading Jeff's 'line through two points' asks for.",
+      "dimension": {
+        "id": "blade_root_inboard_race_on_outer_raceway",
+        "name": "the inboard bearing's radial play, zero by ruling",
+        "nominal": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "plus_minus": 0.0,
+        "source_ref": {
+          "kind": "assumed",
+          "document": "forge note 20261202T173820_lb9fv7",
+          "revision": null,
+          "sheet": null,
+          "zone": null,
+          "view": null,
+          "cell": null,
+          "callout": null,
+          "export": null,
+          "element_id": null,
+          "run_id": null,
+          "confidence": "ruled",
+          "note": "Jeff: the balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. Jeff's note of 2026-12-02 (forge note 20261202T173820_lb9fv7) on the blade root. No sheet of the bearing is in hand (212475-003 is in neither inbox, and the balls are in no parts list read here)."
+        }
+      }
     }
   ],
   "notes": [

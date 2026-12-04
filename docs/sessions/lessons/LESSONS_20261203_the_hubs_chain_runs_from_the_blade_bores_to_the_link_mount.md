@@ -28,8 +28,7 @@ Verbatim:
 
 So along the hub's axis nothing places F from A: the edge the stops move with
 (`hub_main_bearing_seat_face_to_tan_link_mount_face`) is open. Across the axis
-nothing places the boss from B (`hub_main_bearing_bore_to_locating_boss`,
-open). The mount's clocking is held, through the holes. Filed as
+nothing places the boss from B (`hub_blade_axis_offset`, open). The mount's clocking is held, through the holes. Filed as
 `ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md`.
 
 ## Missing sheets
@@ -75,7 +74,7 @@ is a band on file; "gap" names what is missing.
 | `hub_main_bearing_bore_to_blade1_inboard_bearing_bore` | 212966-006 sh 4, C5 | the same | cited, ±0.05 from B |
 | **Hub to mount** | | | |
 | `hub_main_bearing_seat_face_to_tan_link_mount_face` | 212966-006 | — (F carries `⏥ 0.05` alone) | **gap: no callout** |
-| `hub_main_bearing_bore_to_locating_boss` | 212966-006 | — (the boss carries `⊥ Ø0.05 F` alone) | **gap: no callout** |
+| `hub_blade_axis_offset` (the boss to the blade bore) | 212966-006 | — (the boss carries `⊥ Ø0.05 F` alone, and is tied to no datum) | **gap: no callout** |
 | `hub_spindle_to_tan_link_mount_face` | 212966-006 sh 3, H9 | `⊥ Ø0.05 F` | cited, ±0.025 (2026-12-01, inferred) |
 | `hub_boss_in_tan_link_mount_pilot` (pin in bore) | 212966-006 sh 3, H9; 215198-A sh 1, F5 | `Ø 215.900 0.000/-0.050`; `Ø 215.95 +0.03/0.00` | fit, both ends cited now: 0.050 to 0.130 loose |
 | `hub_main_bearing_bore_to_tan_link_mount_fasteners` | 212966-006 sh 6, B9 | `Ø 5.50 ±0.10 ⌖ Ø0.10Ⓜ A B C` | cited, ±0.05 |

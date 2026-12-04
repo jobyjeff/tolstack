@@ -1132,14 +1132,16 @@ def test_the_pistons_heads_and_cover_ride_the_bodies_they_sit_on():
 #: bodies in the loop's order, and the blade entered from the pitch link (arm
 #: before root). The page reads in this order (``walk_order``).
 MODEL_V2_BODIES = {
-    "base": ["hub", "tan_link_mount_215175_002", "gas_spring_mount_213668_002",
-             "piston_cover_214958_002",
+    # 2026-12-03: the blade's two bearings where the walk reaches them -- the
+    # mount's seat face leads to the hub's datum A, A to the blade bores, each
+    # bore to its bearing
+    "base": ["hub", "tan_link_mount_215175_002", "blade_outboard_bearing_kp52bfs428",
+             "gas_spring_mount_213668_002", "piston_cover_214958_002",
+             "blade_inboard_bearing_outer_race_212475_003",
              # 2026-12-02: the mount end's other cheek and the screw, where the
              # walk reaches them
              "countersunk_bushing_214936_002", "screw_nas1153e14d",
-             "sealed_bushing_214723_002", "tan_link_lower_inner_race",
-             # 2026-12-03: the blade's two bearings, in ground
-             "blade_outboard_bearing_kp52bfs428", "blade_inboard_bearing_outer_race_212475_003"],
+             "sealed_bushing_214723_002", "tan_link_lower_inner_race"],
     "tan_link": ["tan_link_lower_outer_race", "tan_link_213863_004", "tan_link_upper_outer_race"],
     "pitch_plate": ["tan_link_upper_inner_race",
                     "bolt_nas6403u14d",
@@ -1360,7 +1362,7 @@ V2_READ_OFF_THE_HUB_SHEET = {
     "blade_root_inboard_race_on_outer_raceway",
 }
 V2_LEFT_OPEN_HUB_CHAIN = {
-    "hub_main_bearing_seat_face_to_tan_link_mount_face", "hub_main_bearing_bore_to_locating_boss",
+    "hub_main_bearing_seat_face_to_tan_link_mount_face",
     "blade_outboard_bearing_od_to_bore", "blade_inboard_bearing_outer_race_od_to_raceway",
 }
 V2_HUB_CHAIN_SHRINK_FITS = {
