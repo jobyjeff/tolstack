@@ -705,3 +705,16 @@ the same order as `32779ece`'s 3222 s, so the tier is flat and over budget. Top
 suites: the annotate pane's browser check 399 s, the right-click menus 369 s,
 the model drawn alone 223 s, a feature's form 191 s. The one red is
 `ISSUE_20261203_the_right_click_menus_tree_accept_check_is_red_on_the_live_log_the_premise_keeps_a_high_proposal.md`.
+
+## Measurement 2026-12-04 (triage batch merge, contended)
+
+`node scripts/run_viewer_browser_tests.mjs`, main checkout at trunk `93a6ea28` right
+after the fast-forward merge and the actuator rebuild: **50/52 suites, 3843 s** wall
+(the runner's own row: 3841 s) against the 1800 s budget. **Contended**: other repos'
+merge workers were running at the same time. Top suites: a feature's form 618.9 s
+(0/2 under load, the page threw `TypeError: Cannot read properties of null (reading 'length')`;
+re-run alone straight afterwards it was **14/14**, so it was a load artifact, not a red), the annotate pane's browser check 390.5 s,
+the right-click menus 373.1 s (11/12, the known premise red), the model drawn alone
+245.8 s, topology http 165.1 s, the binding form keeps its width 160.3 s, 3D pane
+follows the selection 155.7 s, topology file:// 147.8 s, the map 135.4 s.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261204_triage_sweep.md)

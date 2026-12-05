@@ -180,3 +180,15 @@ in 29m11s, 60/60 witnessed, 59 left to the sweep, exit 0). `suite-time
 record` answered `OVER BUDGET by 0m01s`, the same overrun-by-the-last-entry
 shape this issue names. Slowest entry: `browser__real-a-bound-feature-s-body-is-one-line-naming-its-face__a2a7fb36`
 4m18s.
+
+## Measurement 2026-12-04 (triage batch merge, contended)
+
+`node scripts/run_mutation_witness_tests.mjs --changed-since 680d84bb --budget-min 30`,
+main checkout at trunk `39b85dca` (tree = merged `93a6ea28` plus docs-only triage commits):
+**1892 s** wall, the runner's row 1834 s (OVER by 34 s), runner: `67/100 witnessed,
+100/117 reached in 29m42s; 17 left to the sweep`, exit 1. The same overrun-by-the-last-entry
+shape. Every one of the 33 misses is a `fast__` entry reported "the tier was red before the
+mutation", which is the viewer fixture drift
+(`ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md`),
+not a decayed witness. **Contended**: other repos' merge workers were running at the same time.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261204_triage_sweep.md)
