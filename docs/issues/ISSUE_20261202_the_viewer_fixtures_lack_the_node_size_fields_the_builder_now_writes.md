@@ -1,13 +1,13 @@
 ---
 type: bug
-priority: med
+priority: high
 status: triaged
 area: viewer fixtures
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261202_a_high_confidence_proposal_stands_until_jeff_says_otherwise.md
 class: fixture_drift
 handoff: docs/sessions/HANDOFF_20261204_the_viewer_fixtures_carry_the_node_size_keys.md
-resolution: triage 2026-12-04: staged the_viewer_fixtures_carry_the_node_size_keys (re-arms the fast [real] witnesses; still red, size_crop_key/by_topology_node absent from both fixtures on 93a6ea28); twin ..._node_size_keys_the_size_handoff_added closed as its duplicate
+resolution: triage 2026-12-04: staged the_viewer_fixtures_carry_the_node_size_keys (re-arms the fast [real] witnesses; still red, size_crop_key/by_topology_node absent from both fixtures on 93a6ea28); twin ..._node_size_keys_the_size_handoff_added closed as its duplicate -- raised to high 2026-12-04 (triage batch merge): after the trunk rebuild it reddens trunk's default tier (test_viewer_js_suite_is_green) and voids ~33 fast mutation witnesses per gate run
 ---
 
 # The viewer's fixtures lack the node-size fields the builder now writes

@@ -1,5 +1,5 @@
 ---
-priority: med
+priority: high
 depends_on: []
 model: sonnet
 hitl: false
