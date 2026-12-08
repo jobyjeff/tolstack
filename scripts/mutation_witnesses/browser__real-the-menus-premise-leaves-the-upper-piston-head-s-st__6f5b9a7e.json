@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the right-click menus (a row's, a face's: in and out of the set, Bind to, isolate and show, Esc, a right-drag, the tree's accept against the form's tick)",
+  "expect_red": "[real] the menus' premise leaves the upper piston head's step face with one suggestion and no standing binding, whichever key addresses the proposal and its accept",
+  "mutations": [
+    {
+      "contract": "The menus suite's served log leaves the step face with one open suggestion and none standing as its binding, whichever key addresses the proposal.",
+      "issue": "docs/issues/ISSUE_20261203_the_right_click_menus_tree_accept_check_is_red_on_the_live_log_the_premise_keeps_a_high_proposal.md",
+      "note": "Declared with the guard by handoff the_right_click_premise_strips_the_step_faces_proposals_too (2026-12-04). Without the demotion the edge end's high proposal stands as the face's binding (feature_identity.standing_proposal) and the row is no longer the one-suggestion row the tree's accept is taken on.",
+      "file": "scripts/run_viewer_browser_tests.mjs",
+      "find": "stepEnd(e) && e.confidence === \"high\" ? { ...e, confidence: \"medium\" } : e",
+      "replace": "stepEnd(e) && e.confidence === \"never\" ? { ...e, confidence: \"medium\" } : e"
+    }
+  ]
+}
