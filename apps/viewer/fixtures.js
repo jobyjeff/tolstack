@@ -467,6 +467,34 @@
                                 edge: "post_bushing_offset", kind: null,
                                 document: null,
                                 reason: "edge carries no source_ref" }],
+        // A topology node's own size (2026-12-04, the_viewer_fixtures_carry_
+        // the_node_size_keys): its own space beside by_topology, keyed by
+        // {topology, node}, which build_viewer_crops.py has written since
+        // 3a802fc1 and this fixture did not carry. `arm_tip` is the demo node
+        // whose `size_crop_key` addresses this entry; a node with no size has
+        // no entry, so the unresolved list is empty here, as the builder writes
+        // it when every cited size crops.
+        by_topology_node: {
+          demo_mechanism: {
+            arm_tip: {
+              status: "resolved", reason: null,
+              png: "crops/demo_mechanism__node__arm_tip.png",
+              width: 800, height: 600, pdf: "C:/workspace/demo/215197.pdf",
+              pdf_name: "215197 A.1.pdf", page: 2,
+              resolved_by: "source_ref_export", run_dir: null, run_id: null,
+              sha256_verified: true, located_by: "sheet_full", needle: null,
+              cited_zone: null, zone_grid: "read", callout_text_in_zone: null,
+              region_label: null, region_match: null,
+              context_label: null, find_no: null,
+              drawing_no: null, drawing_revision: null, companion: null,
+              note: "whole sheet -- no zone cited and the callout text " +
+                "matches zero or many places",
+              rect_pt: [0, 0, 100, 100],
+              highlights: [],
+            },
+          },
+        },
+        unresolved_topology_node: [],
         summary_topology: {
           citations: 2,
           resolved: 1,
