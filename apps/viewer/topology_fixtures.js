@@ -129,6 +129,17 @@
 // number: every projected node's `interface` (`null` -- the demo's shared
 // nodes state no joint kind, so each is a seat), and the map layout's
 // `symbols: {}` gone, since the builder refuses a layout that carries it.
+//
+// The eleventh (the_viewer_fixtures_carry_the_node_size_keys, 2026-12-04), a
+// state and a demo value: every projected node's `size`, `size_gap` and
+// `size_crop_key`, which project_node() has written since 3a802fc1. The demo
+// documents are gone, so the three are stated directly, as the second patch
+// did. `arm_tip` carries a cited size (a 6.00 +/-.02 callout on the same
+// 215197 A.1 sheet the demo edges cite; the number is invented like every
+// other here) whose `size_crop_key` resolves to fixtures.js's
+// `by_topology_node.demo_mechanism.arm_tip`; `post_strut_bushing` carries a
+// `size_gap` and no size, the state the builder writes for a feature whose size
+// no sheet gives; the other four say neither, so all three are `null`.
 
 (function (VA) {
   "use strict";
@@ -470,7 +481,10 @@
             "branch": false,
             "face": null,
             "hardware_ref": null,
-            "interface": null
+            "interface": null,
+            "size": null,
+            "size_gap": null,
+            "size_crop_key": null
           },
           {
             "id": "base_post_seat",
@@ -487,7 +501,10 @@
             "branch": true,
             "face": null,
             "hardware_ref": null,
-            "interface": null
+            "interface": null,
+            "size": null,
+            "size_gap": null,
+            "size_crop_key": null
           },
           {
             "id": "post_arm_pin",
@@ -504,7 +521,10 @@
             "branch": false,
             "face": null,
             "hardware_ref": null,
-            "interface": null
+            "interface": null,
+            "size": null,
+            "size_gap": null,
+            "size_crop_key": null
           },
           {
             "id": "arm_tip",
@@ -520,7 +540,50 @@
             "branch": false,
             "face": null,
             "hardware_ref": null,
-            "interface": null
+            "interface": null,
+            "size": {
+              "id": "arm_tip_diameter",
+              "name": "arm tip diameter",
+              "nominal": 6.0,
+              "min": 5.98,
+              "max": 6.02,
+              "role": null,
+              "lmc": null,
+              "mmc": null,
+              "plus_minus": 0.02,
+              "hardware_ref": null,
+              "source_ref": {
+                "kind": "drawing",
+                "document": "215197",
+                "revision": "A.1",
+                "sheet": 2,
+                "zone": "D10",
+                "view": null,
+                "cell": null,
+                "callout": "6.00 +/-.02",
+                "export": {
+                  "status": "established",
+                  "pdf": "C:/workspace/demo/215197.pdf",
+                  "sha256": "1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff",
+                  "runs": [],
+                  "why": null,
+                  "note": null
+                },
+                "element_id": null,
+                "run_id": null,
+                "confidence": "traced",
+                "note": null,
+                "note_number": null,
+                "no_drawing_governs": null
+              },
+              "note": null,
+              "form": null
+            },
+            "size_gap": null,
+            "size_crop_key": {
+              "topology": "demo_mechanism",
+              "node": "arm_tip"
+            }
           },
           {
             "id": "post_strut_bushing",
@@ -537,7 +600,10 @@
             "branch": false,
             "face": null,
             "hardware_ref": null,
-            "interface": null
+            "interface": null,
+            "size": null,
+            "size_gap": "the bushing bore is not dimensioned on any sheet in hand",
+            "size_crop_key": null
           },
           {
             "id": "strut_end",
@@ -553,7 +619,10 @@
             "branch": false,
             "face": null,
             "hardware_ref": null,
-            "interface": null
+            "interface": null,
+            "size": null,
+            "size_gap": null,
+            "size_crop_key": null
           }
         ],
         "edges": [
