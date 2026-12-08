@@ -339,6 +339,12 @@ JOINT_EXPORT_PROSE_KEY = "assembly_export"
 #: (``build_viewer_projection.NO_SOURCE_REF``).
 CONFIDENCES = ("traced", "inferred", "ruled", "untraced")
 
+#: The word for Jeff's ruling, named so a reader that branches on it
+#: (``zone_rules``' ruled zero) keys on this rather than a literal.
+RULED = "ruled"
+if RULED not in CONFIDENCES:
+    raise ImportError(f"RULED {RULED!r} is not one of {CONFIDENCES}")
+
 #: What kind of thing a citation points at. **This tuple is the definition** --
 #: it was an end-of-line comment on :attr:`SourceRef.kind` until 2026-08-19, and
 #: the cost of that is the best-documented case in this repo: ``spec`` had to be

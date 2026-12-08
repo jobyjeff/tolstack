@@ -1851,6 +1851,7 @@ table against it, row for row:
 | `cylindrical_slide` | `cylindrical_slide` (the plate on its two guide rings) | the slide's axis: the line through the two rings' middles | `axis_two_points` | half the largest diametral clearance at each ring | the span between the two rings' middles: the bushing tipping term |
 | `two_supports` | a position or a fit on a bore in two coaxial pieces (a shaft held at two places by one part) | the shaft's axis: the line through the two pieces' middles | `axis_two_points` | half the callout's diameter, or half the largest diametral clearance, at each piece | the span between the two pieces' middles |
 | `support_shift` | a position on a bore, or a fit, at one support of a shaft held at two places by two parts | the support's point across the shaft's axis; the propagation draws the line through the two supports | `disk` | half the callout's diameter, or half the largest diametral clearance | nothing: the support's own tilt is not used |
+| `ruled_zero` | a structural edge Jeff ruled zero where no sheet prints one: a 0 / 0 / 0 dimension, confidence `ruled`, no callout | nothing: it holds every freedom of the far feature | `none` | — | — |
 
 **What an edge says.** A structural edge's kind comes from a field where one
 exists (`source_ref.note_number` makes it a general profile note) and otherwise
@@ -1891,6 +1892,18 @@ propagation draws the line. The point is the middle of each support
 (`zone_rules.SUPPORT_POINT`); Jeff also named the supports' edges, and
 `zone_rules.two_support_points` reads all three. Whole holes of one mesh on
 one axis are one cylinder in pieces (`feature_geometry.COAXIAL_TOLERANCES`).
+A `fastener_pattern` fit whose holes are one cylinder in two pieces (the pitch
+arm's two clocking holes, either side of the pitch axis, since 2026-12-04) has
+no pattern radius to read; it is read as `two_supports`, half the clearance at
+each piece, which turns the part by about the clearance over the span. Where its
+holes are neither a pattern nor two pieces, the gap's detail says which they are.
+
+**A value Jeff ruled is read as ruled** (2026-12-04). A structural edge whose
+citation is `ruled` and quotes no callout (the SOP's Step 5c, "A ruling") has
+no text to take a kind from. A band of zero on both sides is `ruled_zero`: the
+far feature held in every freedom, counted and printed with the ruling as its
+citation and `ruled` as its confidence. A ruled band that is not zero stays a
+`no_callout_text` gap that says so.
 
 **A footprint is the points the face reaches** (2026-12-02). The frames
 projection writes a disc or a ring as round, with its outer radius, and a
