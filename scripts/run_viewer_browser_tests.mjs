@@ -11377,13 +11377,26 @@ async function testFeatureForm(browser, label, topologies) {
 // since: nothing recorded about the upper piston head's step face (the row the
 // menu's "Bind the suggested faces" is taken on), and the tan link mount's pilot
 // bore carrying only its bound events (a later retraction or rejection would turn
-// the Unbind check red). Pure -- the history the suite reads is the one it is given.
+// the Unbind check red). The step face is addressed two ways, and the fold reads
+// both: by `feature_key` (Jeff's accept and anything after it), and by the edge
+// end the proposals name (`stack_key`, read through to the same feature). Both
+// are cut -- but the edge end's own proposal stays, served at `medium`, so the
+// face has one suggestion and none that stands as its binding (a `high` one
+// does, since 2026-12-02: feature_identity.standing_proposal). Pure -- the
+// history the suite reads is the one it is given.
+const STEP_FACE_EDGE = { topology_id: "vpa_pitch_linkage", edge_id: "piston_head_upper_thickness", end: "to" };
 function premiseLog(events) {
   const key = (e, part, node) => !!(e && e.feature_key && e.feature_key.part === part &&
     e.feature_key.node === node);
-  return events.filter((e) =>
-    !key(e, "piston_head_upper_214698_002", "piston_head_upper_step_face") &&
-    (!key(e, "tan_link_mount_215175_002", "tan_link_mount_pilot_bore") || e.verdict === "bound"));
+  const stepEnd = (e) => !!(e && !e.feature_key && e.stack_key &&
+    e.stack_key.topology_id === STEP_FACE_EDGE.topology_id && e.stack_key.edge_id === STEP_FACE_EDGE.edge_id &&
+    e.direction === STEP_FACE_EDGE.end);
+  return events
+    .filter((e) =>
+      !key(e, "piston_head_upper_214698_002", "piston_head_upper_step_face") &&
+      (!key(e, "tan_link_mount_215175_002", "tan_link_mount_pilot_bore") || e.verdict === "bound") &&
+      (!stepEnd(e) || e.verdict === "proposed"))
+    .map((e) => (stepEnd(e) && e.confidence === "high" ? { ...e, confidence: "medium" } : e));
 }
 
 // The served log with the history of the named features cut back to their
@@ -11616,6 +11629,31 @@ async function testContextMenus(browser, label, topologies) {
   try {
     await boot(V2);
     await showRow(PILOT);
+
+    // --- the premise itself, folded the way the page folds ------------------
+    // A `high` proposal addressed by its edge end plus Jeff's accept addressed by
+    // the feature, both given to premiseLog: the step face is left with one open
+    // suggestion and nothing standing as its binding (the state the row below
+    // is taken in). Red the next time the fold's rules move under this premise.
+    const stepProposal = { event_id: "p-step", seq: 1, created_at: "2026-10-29T08:35:10Z",
+      recorded_by: "agent:premise_check", verdict: "proposed", confidence: "high", direction: "to",
+      stack_key: { kind: "topology_edge", topology_id: STEP_FACE_EDGE.topology_id, edge_id: STEP_FACE_EDGE.edge_id },
+      geometry_key: { source_step_sha256: "0".repeat(64), face_id: 1, area_native2: 1, centroid_native: [0, 0, 0] } };
+    const stepAccept = { event_id: "a-step", seq: 2, created_at: "2026-12-03T01:03:59Z",
+      recorded_by: "annotate-app:jeff", verdict: "bound", ratifies: "p-step",
+      feature_key: { topology_id: STEP_FACE_EDGE.topology_id, part: "piston_head_upper_214698_002",
+        node: "piston_head_upper_step_face" },
+      geometry_keys: [stepProposal.geometry_key] };
+    const premised = await page.evaluate(({ events, topologies }) => {
+      const out = window.ViewerApp.foldIdentityEvents(events, null, { topologies }).features
+        .filter((r) => r.feature_key && r.feature_key.node === "piston_head_upper_step_face")
+        .map((r) => ({ proposals: r.proposals.length, standing: r.standing || null, bindings: r.bindings.length }));
+      return out;
+    }, { events: premiseLog([stepProposal, stepAccept]), topologies: (topologies && topologies.topologies) || [] });
+    console.log(`    the premise folded: ${JSON.stringify(premised)}`);
+    push("[real] the menus' premise leaves the upper piston head's step face with one suggestion and no standing " +
+      "binding, whichever key addresses the proposal and its accept",
+      premised.length === 1 && premised[0].proposals === 1 && !premised[0].standing && premised[0].bindings === 0);
 
     // --- a feature's row: Edit faces is the pencil ---------------------------
     const m0 = await rowMenu(row(PILOT));

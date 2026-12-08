@@ -878,7 +878,9 @@ export const DECLARED_GUARDS = {
   // Every check carries a spec but the suite's `(skipped: ...)` push. The armed
   // pick's hover check renamed ("on every occurrence" -> "on the occurrence under
   // the pointer"); its spec re-keyed under the new name.
-  browser: { declared: 809, enrollable: 782, names: "1fb698a8c576" },
+  // 2026-12-04 (the_right_click_premise_strips_the_step_faces_proposals_too): +1 -- the
+  // menus' premise folded: one suggestion, none standing. It carries a spec.
+  browser: { declared: 810, enrollable: 783, names: "0c96eb47eed6" },
 };
 
 
