@@ -1,13 +1,13 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: zone_rules
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
 class: zone_kind_cannot_express_the_callout
 handoff: docs/sessions/HANDOFF_20261204_a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes.md
-resolution: triage 2026-12-04: staged a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes (9 of the composed study's 25 missing rows; below the brief bar, the SOP already rules a ruled value)
+resolution: triage 2026-12-04: staged a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes (9 of the composed study's 25 missing rows; below the brief bar, the SOP already rules a ruled value) | fixed 2026-12-04 by a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes: zone_rules' ruled_zero row holds the far feature; the 9 study rows are held, no total moved
 ---
 
 # zone_rules reads a zero by ruling as an edge with no callout
