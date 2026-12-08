@@ -44,3 +44,16 @@ Proposal 0193 offers the inner fitting's hole alone (solid 25, four faces,
 way. What would close this: `fit_face_set` reads coaxial pieces that overlap
 as one cylinder, or the binding is taken to be the inner fitting's hole
 (216332 SECTION B-B dimensions that hole).
+
+## Addendum 2026-12-04 (handoff a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes)
+
+`blade_root_clocking_fastener_clearance` now waits on this issue alone. Its
+diameters are both cited (clearance 0.0404: the root's Ø 6.350 +0.015/0 less
+the NAS6304U10D shank min), and `zone_rules._pattern` reads a cylinder in two
+pieces as two supports. The root's holes are framed from the arm's across the
+fit (`source: mate`), which carries no `piece_lengths`, so the row stays
+`no_pattern_radius`, now saying "the holes are framed from their mate, which
+carries no pieces". A binding of the root's own holes that fits as one
+cylinder in two pieces (one either side of the pitch axis) would derive it,
+with no change to `zone_rules`. A binding of one hole alone (proposal 0193)
+gives one piece, and the row would still say it needs two.

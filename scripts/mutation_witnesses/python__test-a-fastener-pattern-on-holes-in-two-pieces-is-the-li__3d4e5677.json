@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_a_fastener_pattern_on_holes_in_two_pieces_is_the_line_through_them",
+  "mutations": [
+    {
+      "contract": "A fastener pattern whose holes are one cylinder in two pieces is read as two supports, never a no_pattern_radius gap.",
+      "note": "Declared with the guard by handoff a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes (2026-12-04). Skips the two-piece reading, so the row asks for a pattern radius again.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "    if not radius and two_support_points(record) is not None:\n",
+      "replace": "    if False:\n",
+      "issue": "docs/sessions/lessons/LESSONS_20261204_a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes.md"
+    }
+  ]
+}
