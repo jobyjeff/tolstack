@@ -1,0 +1,31 @@
+---
+type: chore
+priority: low
+status: open
+area: tests/browser
+reporter: agent
+found_by: docs/sessions/HANDOFF_20261208_the_tree_holds_still_check_is_red_only_under_load.md
+class: browser_check_timing_under_load
+---
+
+# The browser runner has ~46 waits that swallow their timeout
+
+`scripts/run_viewer_browser_tests.mjs` has 46 single-line
+`waitForSelector/waitForFunction(...).catch(() => {})` calls (multi-line ones
+not counted). Where the code after one reads the state it waited for, a
+slow-but-correct page and a wrong page look the same, which is how "the tree
+holds still" went red intermittently (fixed for that suite; cause and numbers in
+`docs/sessions/lessons/LESSONS_20261209_the_tree_holds_still_check_is_red_only_under_load.md`).
+
+Single-line counts by suite: `testThreeDPane` 7, `testAnnotateRailSuggestion` 5,
+`testAnnotateArmedPick` 4, `testPaneKeepsFramingScopeAndWidth` 3,
+`testFeatureForm` 3, `testBindingFormWidthViewAndGlow` 3, `testWindowResizeReclamps`
+2, `testTheMap` 2, `testKinematicStudyPage` 2, `testGridHandleInEveryView` 2,
+`testContextMenus` 2, `testAnnotateRailAndScene` 2, one each in
+`testTheTopologyPage`, `testScenePaneOverHttp`, `testRebuildAffordance`,
+`testModelDrawnAloneAndLed`, `testAnnotateSweepRail`.
+
+Each site wants a look: if the next read is the assertion's own state, wait on
+that state with a bounded wait that throws naming what it waited for (the shape
+in `testTreeHoldsStill`'s close). Setup waits whose result is used straight after
+fail loudly downstream and can stay.
