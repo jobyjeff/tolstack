@@ -28,3 +28,14 @@ needs a design call: whether the bolts' shift in the root's holes is carried to
 the arm's holes by the joint edge. Options: (1) treat the joint edge as the
 carrier and move the arm by the bolts' twist; (2) keep the root row a gap and
 fold the whole play in the arm's row. Recommended: 1.
+
+## Addendum 2026-12-09 (handoff the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore)
+
+Confirmed on real data. The root's holes now fit (Jeff's 0161 reads as one
+bore in two pieces). Proposal 0209 puts them on blade 1's own mesh, waiting
+for his tick. With that tick simulated in a scratch root (never in his log),
+the frame is the root's own, with pieces 9.434 / 9.434 and a gap of 45.132, at
+blade 1's declared occurrence. The row reads `unresolved_loop` with exactly
+the detail above. Until he ticks it, the row says `other_occurrence` (0161's
+mesh is a sibling blade's). So this issue is the row's last blocker after the
+tick.

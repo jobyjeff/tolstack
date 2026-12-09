@@ -1,13 +1,12 @@
 ---
 type: chore
 priority: med
-status: deferred
+status: resolved
 area: feature-identity/v2 plate lugs
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md
 class: feature_model_gap
-defer_until: 2026-12-18
-resolution: triage 2026-12-04: med beyond budget of 3, deferred 14d; class has no program, so a date; an agent proposal then Jeff's click, likely folded into night 3's binding work
+resolution: resolved 2026-12-09 by handoff the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore -- high proposals 0202 to 0205 (both far walls, both straight bushing bores) stand; both lug bolt rows carry values
 ---
 
 # The plate lugs' far walls are unbound, so both lug bolts stop as unframed supports
@@ -45,3 +44,21 @@ Bound in a scratch root only (never in Jeff's log), the two rows derive:
 **What would close it:** a proposal for each far wall, through
 `scripts/propose_bindings.py` (an agent may propose; the binding is Jeff's
 Accept). After that, a rebuild. No code change is needed.
+
+## Resolved 2026-12-09 (handoff the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore)
+
+Proposed at `high`, all four standing: 0202 (faces 1380/1381) and 0203
+(1370/1371) on the plate mesh, and 0204/0205 (faces 4/5 of the 214820-002
+mesh), the straight bushings' Ø4.826 bores, citing 214820-002 A.1. Measured on
+the mesh: both far walls Ø8.520 on the flanged bores' axes to 0.0015, 2.20 and
+**2.70** long (the tangential node's note says 2.20; it is 2.70, as this issue
+said). Rebuilt in a scratch root:
+
+| row | −7 | +72 |
+|---|---:|---:|
+| `pitch_link_bolt_in_flanged_bushing` | 0.02704 | 0.02649 |
+| `tan_link_bolt_in_flanged_bushing` | 0.00818 | 0.01282 |
+
+With the far walls alone the rows reproduce the table above to the digit. The
+bushing bores move each support's point to the middle of the fit's own hole,
+which the rule takes first.

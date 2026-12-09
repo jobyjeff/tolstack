@@ -1694,9 +1694,12 @@ def hole_pattern(records: Sequence[Dict[str, Any]],
 #: When whole holes of one mesh are ONE axis in pieces -- a cross-bore broken
 #: by what sits between, a pin's two tabs -- rather than holes side by side
 #: (2026-12-02, handoff ``a_shaft_held_at_two_places_takes_its_axis_from_both``,
-#: item 6). The holes share a radius and a direction, each hole's axis point is
-#: on the first hole's axis, and their spans along it do not overlap (a fact,
-#: not a threshold: two holes on one plane are a pattern's).
+#: item 6). The holes share a radius and a direction, each face's axis point is
+#: on the first face's axis, and the faces fall into two or more pieces along
+#: it: faces whose spans overlap are one piece, which must be one surface and
+#: go round (2026-12-09, :func:`coaxial_holes`; a fact, not a threshold -- no
+#: number here moved, and of the 55 multi-face sets in the feature-identity log
+#: that day only Jeff's 0161 changed class).
 #:
 #: Measured 2026-12-02 over every pair of whole holes of equal radius (to 1e-3)
 #: and parallel axes (to 1 degree) in the 49 meshes of ``data/meshes/`` that

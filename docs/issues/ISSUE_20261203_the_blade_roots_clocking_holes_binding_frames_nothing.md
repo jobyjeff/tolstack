@@ -1,13 +1,14 @@
 ---
 type: bug
 priority: med
-status: deferred
+status: open
 area: feature-geometry
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
 class: feature_model_gap
-defer_until: 2026-12-18
-resolution: triage 2026-12-04: med beyond budget of 3, deferred 14d; class has no program, so a date; proposal 0193 gives the feature a frame on Jeff's tick meanwhile
+resolution: 2026-12-09 the twelve faces now fit as one bore in two pieces; the row waits on Jeff's tick of 0209, then on ISSUE_20261209_the_root_side_clocking_clearance_has_no_path_to_the_arm_in_the_propagation.md
+needs: jeff
+ask: Tick the suggested correction for blade 1's pitch arm clocking holes in the annotator (it moves your twelve faces onto blade 1's mesh)
 ---
 
 # The blade root's clocking holes binding frames nothing
@@ -57,3 +58,33 @@ carries no pieces". A binding of the root's own holes that fits as one
 cylinder in two pieces (one either side of the pitch axis) would derive it,
 with no change to `zone_rules`. A binding of one hole alone (proposal 0193)
 gives one piece, and the row would still say it needs two.
+
+## Addendum 2026-12-09 (handoff the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore)
+
+**Why the pieces did not join.** Not a threshold. `coaxial_holes` took its
+pieces from `surface_groups`, which puts a face in the first group holding a
+face it is one surface with, and `same_surface` reads the first face's line.
+The inner fitting's long faces tilt by 0.0003 (float noise), which is 0.021
+off at the far side of the boss, past one surface's 0.0064. So the greedy pass
+made a group of ten faces spanning both sides and a group of the far inner
+fitting's two, and their spans overlapped. The pieces also really overlap:
+each layer's ring overlaps its neighbour's by about 0.2.
+
+**What changed.** A piece is now the faces whose spans along the axis
+overlap. It must be one surface (chained, in either order) and go round, and
+two or more such pieces apart are one cylinder in pieces. No number in
+`COAXIAL_TOLERANCES` moved. Of the 55 multi-face sets in the log, only 0161
+changed class. 0161 now fits as Ø6.350 in two 9.434 pieces 45.132 apart,
+64.000 end to end, through the pitch axis (`tests/test_hole_pattern.py`).
+
+**Why the row still stops.** 0161 is on the design blade mesh, which the
+assembly places at blades 2 to 5. Now that it fits, the frames builder takes
+its own fit, at a sibling blade's occurrence, and the row stops as
+`other_occurrence`. Proposal 0209 offers the same twelve faces on blade 1's
+own mesh (`a8845282…`, solids 25, 29, 31: 5775–5778, 8706–8709,
+8875–8878), which fit identically. It is a suggested correction, because 0161 is
+Jeff's, so it waits for his tick. With the tick simulated in a scratch root
+(an accept that supersedes 0161), the row moves on to `unresolved_loop`: the
+bolts' clearance in the holes of a part nearer the root. That is filed as
+`ISSUE_20261209_the_root_side_clocking_clearance_has_no_path_to_the_arm_in_the_propagation.md`.
+0193 is no longer needed.
