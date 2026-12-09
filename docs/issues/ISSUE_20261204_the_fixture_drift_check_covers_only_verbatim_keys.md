@@ -1,7 +1,7 @@
 ---
 type: chore
 priority: med
-status: triaged
+status: resolved
 area: tests/viewer fixtures
 reporter: agent
 class: fixture_drift
