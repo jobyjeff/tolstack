@@ -1,10 +1,10 @@
 ---
 type: chore
 priority: med
-status: open
+status: resolved
+resolution: both arrived 2026-12-09 -- 212475-003-B.pdf in drawing-checker's inbox (Jeff), and MS27642G.pdf in tolstack's specs inbox (the bearing meets MS27642-52G by Jeff's ruling; the strategy session fetched the public sheet with his leave). Reading them is the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps.
 area: topology/v2 hub chain
 reporter: agent
-needs: jeff
 ask: Put the MS27642 sheet (the KP52BFS428 bearing meets MS27642-52G) in tolstack's specs inbox, or say an agent may fetch the public copy
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
 todo: 20261204T145006_hexzpx
@@ -57,3 +57,9 @@ off the sheets that exist for this baseline).
 > What is still asked of Jeff is that sheet, or his leave to fetch it. The
 > handoff `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`
 > carries this.
+>
+> **Later the same day.** Jeff gave leave; the sheet is at
+> `C:\workspace\tolstack\data\inbox\specs\MS27642G.pdf` (sha256
+> `9b86fd814ab7e15ee62dac059cbcca7e1a4754c500ebc05a2cd7e2822cfc6ff5`). Its
+> Table I has the -52 row and its Table II the eccentricities, so nothing
+> about this bearing waits on MIL-B-7949.

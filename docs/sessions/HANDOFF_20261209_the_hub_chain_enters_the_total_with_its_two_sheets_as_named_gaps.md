@@ -61,13 +61,21 @@ beyond new proposals.
    their bands may be cited from the MS27642 sheet's -52 row, on that ruling
    (confidence `ruled`, his words quoted, dated). The sheet is public:
    MS27642G, 20 Jan 1998, "Bearing, Ball, Airframe, Extra Light Duty",
-   superseded by SAE AS27642, and it calls up MIL-B-7949 for the rest. Look
-   for it in `C:\workspace\tolstack\data\inbox\specs\` (the strategy
-   session asked Jeff's leave to fetch it). If it is there, read the -52 row
-   as a spec-library event and cite it; whatever the row does not print
-   (radial runout, internal clearance, if they sit in MIL-B-7949 and not on
-   the sheet) stays a named gap with that document named. If it is not
-   there, the whole bearing stays the one named gap.
+   superseded by SAE AS27642, and it calls up MIL-B-7949 for the rest. **It
+   is in the specs inbox since 2026-12-09 15:00**:
+   `C:\workspace\tolstack\data\inbox\specs\MS27642G.pdf` (27,480 bytes,
+   sha256 `9b86fd81…6ff5`, fetched from everyspec with Jeff's leave; three
+   pages, a text layer). The strategy session opened it: Table I has a -52
+   row (bore, its tolerance with and without suffix S, outside diameter,
+   both widths, radial internal clearance with and without suffix S) and
+   Table II gives the eccentricities, radial and lateral, inner and outer
+   ring, by dash-number group. So the bearing's bands, runout and clearance
+   are all on this sheet and none of them is a gap. Read it yourself as a
+   spec-library event and cite the cells; the table's merged cells make the
+   group boundaries easy to misread (note 3/ names the groups "-16 thru -49"
+   and "-52 thru -96"), so quote the row and say which group you took -52 to
+   be in. Jeff's part number has no S, so the columns are "without suffix S".
+   Requirement 2 on page 3 says the G is the MIL-G-23827 grease, as he said.
 3. **What places the boss across the axis.** The review found nothing does
    (`ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md`).
    Read 212966-006 again for the callout; if it is not on the sheet, that is
