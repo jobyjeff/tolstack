@@ -27,6 +27,7 @@ from tests.projection_freshness import stale_reason
 from tests.test_thermal_exception_list import combining_sites, element_value_fields
 from tolerance_stack import feature_dof as fd
 from tolerance_stack import zone_rules as zr
+from tolerance_stack.stack import RULED
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ZONE_RULES_PY = REPO_ROOT / "tolerance_stack" / "zone_rules.py"
@@ -46,6 +47,12 @@ EXPORT = {"status": "established", "pdf": "C:/nowhere/synthetic.pdf", "sha256": 
 def cite(callout, **more):
     return {"kind": "drawing", "document": "SYN-001", "revision": "A", "sheet": 1,
             "callout": callout, "export": EXPORT, "confidence": "traced", **more}
+
+
+def ruled(note="Jeff: 'model as zero'. Synthetic."):
+    """A ruling where no sheet prints the value (the SOP's Step 5c): no callout."""
+    return {"kind": "assumed", "document": "forge note SYN", "callout": None,
+            "confidence": "ruled", "note": note}
 
 
 def band(edge_id, nominal, half, ref):
@@ -143,6 +150,10 @@ SYNTHETIC = {
                    band("two_bands", 0.0, 0.025, cite("10.00 ±0.10 with ⊥ 0.05 A"))),
         structural("pm_from_bore", "block", "block_bore", "block_top",
                    band("pm_from_bore", 4.06, 0.08, cite("3X 4.06 ±0.08"))),
+        structural("ruled_wall", "block", "block_top", "block_bore",
+                   band("ruled_wall", 0.0, 0.0, ruled())),
+        structural("ruled_band", "block", "block_top", "block_bore",
+                   band("ruled_band", 0.0, 0.05, ruled("Jeff: 'call it 0.1 wide'. Synthetic."))),
         gap("seat", "planar", "plate_face", "block_top"),
         gap("cap_pilot", "pin_in_bore", "cap_boss", "block_pilot_bore"),
         gap("pin_fit", "pin_in_bore", "pin_od", "block_fit_bore"),
@@ -366,6 +377,63 @@ def test_rule_fastener_pattern_is_a_turn_of_half_the_clearance_over_the_radius(s
     # holes 6.20/6.30, shank 5.98/6.00: clearance 0.32, half of it over a radius of 40.
     assert r.zone.half_angle == pytest.approx(0.32 / 2.0 / 40.0)
     assert r.held_from == {"node": "syn:pin@pin_shank"}
+
+
+def test_rule_ruled_zero_a_ruled_zero_band_with_no_callout_holds_the_far_feature(syn):
+    """A 0 / 0 / 0 band Jeff ruled, no sheet printing it: every freedom of the
+    far feature held, the ruling its citation and its confidence -- not a gap
+    for want of a callout (ISSUE_20261202_zone_rules_reads_a_zero_by_ruling_...)."""
+    r = only(zones(syn, "ruled_wall"))
+    assert (r.rule, r.zone.kind, r.feature) == ("ruled_zero", "none", "syn:block@block_bore")
+    assert r.zone.freedoms == fd.FREEDOMS_BY_CLASS["cylinder"]
+    assert r.confidence == RULED == r.citation[0]["confidence"]
+    assert r.held_from == {"node": "syn:block@block_top"}
+
+
+def test_a_ruled_band_that_is_not_zero_has_no_callout_to_read_and_stays_a_gap(syn):
+    g = only(zones(syn, "ruled_band"), "gap")
+    assert g.reason == "no_callout_text" and g.confidence == RULED
+    assert "a ruled band (-0.05 to 0.05 about 0) has no callout to read a kind from" in g.detail
+
+
+def holes_in_two_pieces(pieces=(3.0, 3.0)):
+    """The block's holes as the pitch arm's clocking holes: one cylinder in two
+    pieces either side of the axis they clock about, 0..60 along Z."""
+    records = dict(RECORDS)
+    records["syn:block@block_holes"] = cylinder((0.0, 0.0), 0.0, 60.0, radius=3.1,
+                                                pieces=list(pieces))
+    return records
+
+
+def test_a_fastener_pattern_on_holes_in_two_pieces_is_the_line_through_them(syn):
+    """A bolt held at two coaxial holes: the two-support reading a pin in a bore
+    of two pieces takes, half the clearance at each support, the span between
+    the pieces' middles (1.5 and 58.5). It turns the part by about the
+    clearance over the span."""
+    r = only(zones(syn, "pattern", holes_in_two_pieces()))
+    assert (r.rule, r.zone.kind, r.feature) == ("two_supports", "axis_two_points",
+                                                 "syn:block@block_holes")
+    # holes 6.20/6.30, shank 5.98/6.00: clearance 0.32, half of it at each support.
+    assert (r.zone.radius_a, r.zone.radius_b) == (pytest.approx(0.16), pytest.approx(0.16))
+    assert r.zone.span == pytest.approx(57.0)
+    assert r.zone.worst_case({"tilt_1": 1.0}) == pytest.approx(0.32 / 57.0)
+    assert r.held_from == {"node": "syn:pin@pin_shank"} and r.feature_class == "cylinder"
+
+
+@pytest.mark.parametrize("record, says", [
+    (cylinder((0.0, 0.0), 0.0, 60.0, radius=3.1),
+     "the holes read as one cylinder in 1 piece(s), not a pattern"),
+    ({"class": "cylinder", "origin": [0.0, 0.0, 30.0], "direction": list(Z),
+      "in_plane": [list(X), list(Y)], "size": None, "source": "mate",
+      "size_absent": "its frame is its mate's"},
+     "framed from their mate, which carries no pieces"),
+], ids=["one piece", "framed from its mate"])
+def test_a_fastener_pattern_with_no_radius_says_what_the_holes_are(syn, record, says):
+    records = dict(RECORDS)
+    records["syn:block@block_holes"] = record
+    g = only(zones(syn, "pattern", records), "gap")
+    assert g.reason == "no_pattern_radius" and says in g.detail
+    assert "frame's source" not in g.detail
 
 
 def test_rule_cylindrical_slide_is_the_line_through_its_two_rings_middles(syn):
@@ -768,7 +836,7 @@ def test_real_the_reader_on_each_callout_the_study_cites(study_callouts, text, n
             assert have[key] == (pytest.approx(value) if isinstance(value, float) else value), key
 
 
-def test_real_every_study_edge_returns_a_zone_or_a_gap(model):
+def real_frames():
     if not FRAMES.exists():
         pytest.skip(f"[real] no frames projection at {FRAMES}")
     # frames.json's stamp names only the directory it was written to, so the
@@ -776,7 +844,11 @@ def test_real_every_study_edge_returns_a_zone_or_a_gap(model):
     stale = stale_reason(FRAMES, extra=("docs/topologies",))
     if stale:
         pytest.skip(f"[real] frames.json was not built from this tree: {stale}")
-    projection = json.loads(FRAMES.read_text(encoding="utf-8"))
+    return json.loads(FRAMES.read_text(encoding="utf-8"))
+
+
+def test_real_every_study_edge_returns_a_zone_or_a_gap(model):
+    projection = real_frames()
     records = zr.index_frames(projection)
     edges = zr.study_edges(model, STUDY)
     assert set(edges) == {(e["topology_id"], e["edge"]) for e in projection["edges"]}
@@ -785,6 +857,23 @@ def test_real_every_study_edge_returns_a_zone_or_a_gap(model):
         assert any(r.status in ("zone", "gap") for r in results), edge_id
         for r in results:
             json.dumps(r.as_dict())
+
+
+def test_real_every_ruled_zero_the_study_reaches_is_held(model):
+    """The study's structural edges Jeff ruled zero (a 0 / 0 / 0 band, no
+    callout) are each a held zone with its ruling's confidence: nine of the
+    composed study's rows were ``no_callout_text`` gaps until 2026-12-04."""
+    records = zr.index_frames(real_frames())
+    ruled = []
+    for topology_id, edge_id in zr.study_edges(model, STUDY):
+        edge = model.topologies[topology_id].edge(edge_id)
+        ref = zr._raw_dimension(model, topology_id, edge_id).get("source_ref") or {}
+        if edge.kind == "structural" and ref.get("confidence") == RULED:
+            ruled.append(edge_id)
+            r, = zr.edge_zones(model, topology_id, edge_id, records)
+            assert (r.status, r.rule, r.zone.kind, r.confidence) == (
+                "zone", "ruled_zero", "none", RULED), (edge_id, r.as_dict())
+    assert len(ruled) >= 9, ruled
 
 
 # --------------------------------------------------------------------------- #

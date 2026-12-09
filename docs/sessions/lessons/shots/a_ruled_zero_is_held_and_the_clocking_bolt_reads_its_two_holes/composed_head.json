@@ -1,0 +1,26 @@
+[
+ {
+  "t": 0,
+  "head": [
+   "stopfirst cutfrom the featuresnot derived yet",
+   "+72 deg stop (feather)±0.861±0.68616 rows · 1 chain (first cut ±0.312)",
+   "-7 deg stop (low pitch)±2.434±2.12116 rows · 1 chain (first cut ±0.432)"
+  ],
+  "verdicts": [
+   "+72 deg stop (feather) · from the features",
+   "-7 deg stop (low pitch) · from the features"
+  ]
+ },
+ {
+  "t": 3010,
+  "head": [
+   "stopfirst cutfrom the featuresnot derived yet",
+   "+72 deg stop (feather)±0.861±0.68616 rows · 1 chain (first cut ±0.312)",
+   "-7 deg stop (low pitch)±2.434±2.12116 rows · 1 chain (first cut ±0.432)"
+  ],
+  "verdicts": [
+   "+72 deg stop (feather) · from the features",
+   "-7 deg stop (low pitch) · from the features"
+  ]
+ }
+]

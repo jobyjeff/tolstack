@@ -106,7 +106,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from . import feature_dof as fd
 from .model_view import end_feature
-from .stack import CONFIDENCES, Term, fold
+from .stack import CONFIDENCES, RULED, Term, fold
 from .topology import (Dimension, Edge, Topology, feature_identity_key, load_study,
                        load_topology, traverse)
 
@@ -278,6 +278,9 @@ RULES: Tuple[Rule, ...] = (
          "the two supports", "disk",
          "half the callout's diameter, or half the largest diametral clearance",
          "nothing: the support's own tilt is not used"),
+    Rule("ruled_zero", "a structural edge Jeff ruled zero where no sheet prints one (a 0 / 0 / 0 "
+         "dimension, confidence ruled, no callout)",
+         "nothing: it holds every freedom of the far feature", "none", "-", "-"),
 )
 
 RULE_IDS = tuple(rule.id for rule in RULES)
@@ -1083,6 +1086,8 @@ def _structural(model: Model, topology: Topology, edge: Edge,
     common = dict(base, citation=citation, confidence=_confidence(citation))
     if _is_link_length(topology, edge):
         return [_link_length(dimension, records, near, far, common)]
+    if ref.get("confidence") == RULED and ref.get("callout") is None:
+        return [_ruled(dimension, records.get(far), far, near, common)]
     reading = read_callout(ref.get("callout"), ref.get("note_number"))
     if not reading.statements:
         reason = "no_callout_text" if ref.get("callout") is None else "unread_callout"
@@ -1095,6 +1100,25 @@ def _structural(model: Model, topology: Topology, edge: Edge,
         results.append(EdgeZone(**common, status="gap", reason="unread_callout", feature=far,
                                 detail=f"the reader could not read {reading.unread!r}"))
     return _flag_shared_features(results)
+
+
+def _ruled(dimension: Dimension, record: Optional[Mapping[str, Any]], far: str, near: str,
+           common: Dict[str, Any]) -> EdgeZone:
+    """A value Jeff ruled where no sheet prints one (the SOP's Step 5c, "A
+    ruling"): a band of zero on both sides is a zone of zero -- every freedom of
+    the far feature held, the ruling its citation. A ruled band that is not zero
+    has no callout to read a kind from, so it stays a gap."""
+    out = dict(common, feature=far, feature_class=(record or {}).get("class"),
+               held_from={"node": near})
+    if dimension.max != dimension.nominal or dimension.min != dimension.nominal:
+        return EdgeZone(**out, status="gap", reason="no_callout_text",
+                        detail=f"a ruled band ({dimension.min:g} to {dimension.max:g} about "
+                               f"{dimension.nominal:g}) has no callout to read a kind from")
+    freedoms = fd.FREEDOMS_BY_CLASS.get(out["feature_class"] or "")
+    if freedoms is None:
+        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+    return EdgeZone(**out, rule="ruled_zero", status="zone", zone=fd.Held(freedoms),
+                    frame=_frame(record), size="zero, by ruling", needed="nothing")
 
 
 def _flag_shared_features(results: List[EdgeZone]) -> List[EdgeZone]:
@@ -1574,10 +1598,15 @@ def _pattern(clearance: float, said: str, records: Mapping[str, Mapping[str, Any
     record = records.get(hole) or {}
     radius = (record.get("size") or {}).get("pattern_radius")
     out = dict(out, feature=hole, feature_class="pattern", held_from={"node": pin})
+    if not radius and two_support_points(record) is not None:
+        # The holes are one cylinder in two pieces (a bolt either side of the
+        # axis it clocks about): the line through the pieces, as a pin in a
+        # bore of two pieces reads it.
+        return _two_pieces(clearance / 2.0, f"half the clearance {clearance:.4g}", record,
+                           dict(out, rule="two_supports", feature_class="cylinder"))
     if not radius:
         return EdgeZone(**out, status="gap", reason="no_pattern_radius", size=said,
-                        detail=_why_no_frame(record) if record.get("class") != "pattern"
-                        else "no pattern radius measured")
+                        detail=_what_the_holes_are(record))
     frame = _frame(record)
     if frame is None:
         return EdgeZone(**out, status="gap", reason="no_frame", size=said,
@@ -1589,6 +1618,24 @@ def _pattern(clearance: float, said: str, records: Mapping[str, Mapping[str, Any
     return EdgeZone(**out, status="zone", frame=frame, zone=fd.Turn(half_angle),
                     size=f"half of {said} over the radius {radius:.4g}: {half_angle:.4g} rad",
                     needed=f"the pattern's radius {radius:.4g}")
+
+
+def _what_the_holes_are(record: Mapping[str, Any]) -> str:
+    """Why a fastener pattern's holes have no pattern radius, in what the record
+    is rather than where its frame came from."""
+    if not record or record.get("origin") is None:
+        return _why_no_frame(record)
+    cls = record.get("class")
+    if cls == "pattern":
+        return "no pattern radius measured"
+    pieces = len((record.get("size") or {}).get("piece_lengths") or [])
+    if cls == "cylinder" and record.get("source") == "mate" and not pieces:
+        return ("the holes are framed from their mate, which carries no pieces: neither a "
+                "pattern's radius nor two supports' span is measured")
+    if cls == "cylinder":
+        return (f"the holes read as one cylinder in {pieces or 1} piece(s), not a pattern: "
+                f"two supports need two")
+    return f"the holes read as a {cls}, not a pattern"
 
 
 def _spherical(model: Model, topology: Topology, edge: Edge,

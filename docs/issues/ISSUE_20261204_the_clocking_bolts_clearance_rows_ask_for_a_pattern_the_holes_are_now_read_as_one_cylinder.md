@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: zone_rules/fastener pattern
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_walk_reads_the_composed_study_and_prints_the_scope.md
 class: zone_kind_cannot_express_the_callout
 handoff: docs/sessions/HANDOFF_20261204_a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes.md
-resolution: triage 2026-12-04: staged a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes with the ruled-zero issue (same module, same composed count)
+resolution: triage 2026-12-04: staged a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes with the ruled-zero issue (same module, same composed count) | fixed 2026-12-04 by a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes: a pattern on holes in two pieces reads two_supports and the detail names what the holes are; the arm's row now stops in the propagation (ISSUE_20261204_the_clocking_bolts_held_by_two_patterns_stop_the_arms_clocking_row_in_the_propagation.md), the root's on its holes' frame (ISSUE_20261203_the_blade_roots_clocking_holes_binding_frames_nothing.md)
 ---
 
 # The clocking bolts' clearance rows ask for a pattern; the holes are now read as one cylinder
