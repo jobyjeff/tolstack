@@ -452,3 +452,12 @@ drawing-checker and forge/wiki/cadbom were running at the same time. Top of
 `test_topology_projection.py::test_installing_a_mesh_flips_exactly_that_parts_fact` 15.7 s.
 The face-classification test is still ~18% of the tier.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261208_triage_sweep.md)
+
+**2026-12-09** (tactical, `the_page_counts_what_the_features_leave_open`):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q`, single process, in the
+handoff worktree with its inputs bridged and its projections rebuilt from the branch:
+**3148 passed, 15 skipped, 4 deselected in 688.06 s** (690 s wall), OVER BUDGET by 1m30s
+on the ledger. **Contended**: the mutation-witness runner (`--only` x4, 2m38s, four fast
+suite runs in shadow trees) ran beside it for its first few minutes. Not run with
+`--durations`, so no new pareto; the 2026-12-08 entry's is the latest.
+(found_by for this entry: docs/sessions/HANDOFF_20261209_the_page_counts_what_the_features_leave_open.md)
