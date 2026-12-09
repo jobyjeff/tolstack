@@ -94,3 +94,29 @@ header, the first screen of rows and the totals; `open_tick_row`,
 `zero_row` shows a row held at zero; `plus72_header_and_rows` and `pose_30`
 show the other stop and a pose; `older_model_study` is v1's study, unchanged;
 `tick_link_lands` is where the link goes).
+
+## What was run, and where
+
+All in this worktree. Its declared read-only inputs and the interpreter were
+linked from the main checkout by `dispatch bridge-test-inputs` (7 linked), and
+the projections were rebuilt into the worktree's own `data/` from this branch
+(`scripts/rebuild_projections.ps1 -RepoRoot <worktree>`, exit 0, every stamp
+`dirty=False`). Nothing was written to the main checkout's `data/` except a
+scratch serving root under `data/scratch/`, which has since been removed.
+
+- `node apps/viewer/run_tests.cjs`: **630/630**, `[real]` armed, nothing
+  skipped. `node apps/annotate/run_tests.cjs`: **335/335**.
+- `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q`: **3148
+  passed, 15 skipped, 4 deselected in 688 s** (690 s wall). That is over the
+  10-minute budget, and the run was contended by the witness run below.
+  Recorded on the ledger and appended to
+  `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+  The run used `-q` without `-rs`, so the 15 skip reasons were not captured.
+  The 12-08 candidate had 14.
+- `node scripts/run_mutation_witness_tests.mjs` once, with `--only` for the
+  three new specs and the one re-pointed spec: **4/4 witnessed** (2m38s).
+- The browser runner was not run. No browser suite was added or changed, and
+  the suites that drive a kinematic page drive v1's study, which has no
+  composed block. The exploratory walk ran in a real Chrome under the browser
+  slot (`tests/debug_walk_merged_page_20261114.mjs`, port 8917, not 8000), at
+  3840 x 2160.
