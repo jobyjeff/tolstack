@@ -434,3 +434,21 @@ timed-out kill witness `[throw-True]` 157 s (its timeout, not its work);
 104 s; `test_annotate_js_suite_is_green` 59 s; the
 `test_mutation_witnesses.py` scan setup 39 s; the other two kill-witness
 cases 26 s and 20 s. Other agents were running on the box.
+
+## Measurement 2026-12-08 (triage batch merge, contended)
+
+`PYTHONIOENCODING=utf-8 C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs --durations=15`,
+single process, on the bridged merge candidate `7920f715` (projections rebuilt into it
+first): **3141 passed, 14 skipped, 4 deselected in 640.87 s** (642 s wall), OVER BUDGET
+by 0m42s on the ledger (`--role triage`). **Contended**: merge workers for
+drawing-checker and forge/wiki/cadbom were running at the same time. Top of
+`--durations=15`: `test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same`
+114.2 s; `test_mutation_witnesses.py::test_the_scan_and_the_run_agree_on_which_guards_exist`
+(setup) 57.3 s; `test_annotate_js_suite_is_green` 38.9 s;
+`test_closing_the_concatenation_seam_is_load_bearing` 23.8 s;
+`test_passing_over_the_skip_arm_is_load_bearing` 17.4 s;
+`test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree`
+17.3 s; `test_viewer_js_suite_is_green` 17.0 s;
+`test_topology_projection.py::test_installing_a_mesh_flips_exactly_that_parts_fact` 15.7 s.
+The face-classification test is still ~18% of the tier.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261208_triage_sweep.md)
