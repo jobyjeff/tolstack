@@ -53,6 +53,21 @@ beyond new proposals.
    page says the KP-BS series is built to SAE AS7949; that names the
    governing sheet, it supplies no number. A bearing runout or clearance is
    never recalled from memory.
+   **Jeff's ruling, 2026-12-09:** "RBC KP52BFS428 meets MS27642-52G, we use
+   it because it also ensures that it uses Type 1 (lithium soap) MIL-G-23827
+   grease, which is compatible with AMS3058 used throughout the propeller. A
+   datasheet for MS27642-52 or MS27642-52G should be dimensionally identical
+   (the grease is the only difference)." So the bearing's dimensions and
+   their bands may be cited from the MS27642 sheet's -52 row, on that ruling
+   (confidence `ruled`, his words quoted, dated). The sheet is public:
+   MS27642G, 20 Jan 1998, "Bearing, Ball, Airframe, Extra Light Duty",
+   superseded by SAE AS27642, and it calls up MIL-B-7949 for the rest. Look
+   for it in `C:\workspace	olstack\data\inbox\specs\` (the strategy
+   session asked Jeff's leave to fetch it). If it is there, read the -52 row
+   as a spec-library event and cite it; whatever the row does not print
+   (radial runout, internal clearance, if they sit in MIL-B-7949 and not on
+   the sheet) stays a named gap with that document named. If it is not
+   there, the whole bearing stays the one named gap.
 3. **What places the boss across the axis.** The review found nothing does
    (`ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md`).
    Read 212966-006 again for the callout; if it is not on the sheet, that is
