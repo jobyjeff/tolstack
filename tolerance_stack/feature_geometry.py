@@ -1726,43 +1726,76 @@ COAXIAL_TOLERANCES: Dict[str, float] = {
 COAXIAL_HOLES = "coaxial_holes"
 
 
+def _one_surface(records: Sequence[Dict[str, Any]]) -> bool:
+    """Are these fitted faces one surface by :func:`same_surface`, chained --
+    each joined to the rest through some face it is one surface with, in either
+    order? :func:`same_surface` reads the line of its first argument, so a long
+    face whose axis tilts by float noise can miss a face it is one bore with
+    that the reverse comparison finds."""
+    if not records:
+        return False
+    joined, rest = [records[0]], list(records[1:])
+    while rest:
+        nxt = next((r for r in rest if any(same_surface(r, j) or same_surface(j, r) for j in joined)), None)
+        if nxt is None:
+            return False
+        joined.append(nxt)
+        rest.remove(nxt)
+    return True
+
+
 def coaxial_holes(mesh: Mesh, records: Sequence[Dict[str, Any]], face_ids: Sequence[int],
                   tolerances: Optional[Dict[str, float]] = None) -> Optional[int]:
-    """How many holes a set of cylindrical faces is when every hole is whole and
-    all of them are on ONE axis, spaced along it (:data:`COAXIAL_TOLERANCES`);
-    ``None`` otherwise. ``records`` are the faces' :func:`surface_record`\\ s in
-    ``face_ids`` order."""
+    """How many pieces a set of cylindrical faces is when all of them are on
+    ONE axis, spaced along it, and every piece is a whole hole
+    (:data:`COAXIAL_TOLERANCES`); ``None`` otherwise. ``records`` are the
+    faces' :func:`surface_record`\\ s in ``face_ids`` order.
+
+    A piece is the faces whose spans along the axis overlap or touch (2026-12-09,
+    handoff ``the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore``):
+    a bore through three bonded layers is, either side of the boss, three
+    rings that overlap where the layers meet. Overlapping faces must be one
+    surface (:func:`_one_surface`) -- two holes on one line whose spans overlap
+    and are not are eccentric bores, never one -- and each piece must go round.
+    Until then the pieces were :func:`surface_groups`, which joined a face to
+    the first group it matched, so one bore's faces could fall into two groups
+    each spanning both sides, and the spans of the two overlapped."""
     tol = dict(COAXIAL_TOLERANCES)
     tol.update(tolerances or {})
     if len(records) < 2 or any(not r or r.get("surface") != "cylindrical" for r in records):
         return None
-    by_id = {id(r): fid for r, fid in zip(records, face_ids)}
-    holes = surface_groups(list(records))
-    if len(holes) < 2:
-        return None
-    if any(sum(r.get("arc_deg", 0.0) for r in h) < tol["whole_arc_deg"] for h in holes):
-        return None
-    first = holes[0][0]
+    first = records[0]
     axis, point = _unit(first["axis"]), first["axis_point"]
     radius = first["radius"]
     spans = []
-    for h in holes:
-        for r in h:
-            if abs(r["radius"] - radius) > tol["radius_fraction"] * max(r["radius"], radius):
-                return None
-            angle = _angle_between_deg(axis, r["axis"])
-            if min(angle, 180.0 - angle) > tol["axis_deg"]:
-                return None
-            delta = _sub(r["axis_point"], point)
-            off = _norm(_sub(delta, _scale(axis, _dot(delta, axis))))
-            if off > tol["axis_distance_fraction"] * radius:
-                return None
-        ts = [_dot(_sub(p, point), axis) for r in h for p in face_vertices(mesh, by_id[id(r)])]
-        spans.append((min(ts), max(ts)))
-    spans.sort()
-    if any(spans[i + 1][0] <= spans[i][1] for i in range(len(spans) - 1)):
+    for r, fid in zip(records, face_ids):
+        if abs(r["radius"] - radius) > tol["radius_fraction"] * max(r["radius"], radius):
+            return None
+        angle = _angle_between_deg(axis, r["axis"])
+        if min(angle, 180.0 - angle) > tol["axis_deg"]:
+            return None
+        delta = _sub(r["axis_point"], point)
+        off = _norm(_sub(delta, _scale(axis, _dot(delta, axis))))
+        if off > tol["axis_distance_fraction"] * radius:
+            return None
+        ts = [_dot(_sub(p, point), axis) for p in face_vertices(mesh, fid)]
+        spans.append((min(ts), max(ts), r))
+    spans.sort(key=lambda s: (s[0], s[1]))
+    pieces: List[List[Any]] = []
+    for lo, hi, r in spans:
+        if pieces and lo <= pieces[-1][1]:
+            pieces[-1][1] = max(pieces[-1][1], hi)
+            pieces[-1][2].append(r)
+        else:
+            pieces.append([lo, hi, [r]])
+    if len(pieces) < 2:
         return None
-    return len(holes)
+    for _lo, _hi, members in pieces:
+        if sum(r.get("arc_deg", 0.0) for r in members) < tol["whole_arc_deg"]:
+            return None
+        if not _one_surface(members):
+            return None
+    return len(pieces)
 
 
 def fit_face_set(mesh: Mesh, face_ids: Sequence[int],
