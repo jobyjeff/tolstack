@@ -140,6 +140,12 @@
 // `by_topology_node.demo_mechanism.arm_tip`; `post_strut_bushing` carries a
 // `size_gap` and no size, the state the builder writes for a feature whose size
 // no sheet gives; the other four say neither, so all three are `null`.
+//
+// The twelfth (the_fixture_drift_check_pairs_the_builders_keys, 2026-12-08),
+// found by the check that handoff added: `arm_tip`'s size carries `library`,
+// the `{subject, field}` row node_size() writes inside a size whose node names
+// a spec-library row (`Node.size_library`). The row is a demo value, and rides
+// beside the drawing citation only to carry the key.
 
 (function (VA) {
   "use strict";
@@ -577,7 +583,11 @@
                 "no_drawing_governs": null
               },
               "note": null,
-              "form": null
+              "form": null,
+              "library": {
+                "subject": "DEMO_ARM_TIP",
+                "field": "diameter"
+              }
             },
             "size_gap": null,
             "size_crop_key": {
