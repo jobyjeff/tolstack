@@ -421,3 +421,16 @@ not time. Top of `--durations=15`: `test_feature_geometry.py::test_real_both_rea
 18.7 s; `test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree`
 18.7 s. The single face-classification test is now 18% of the tier.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261204_triage_sweep.md)
+
+## Measurement 2026-12-08 (review of a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes)
+
+818 s (13m38s) against the 10-min budget, serial, review worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs --durations=15`
+→ 3 failed, 3130 passed, 22 skipped, 4 deselected (two expected worktree JS
+reds, one kill-witness timeout, `ISSUE_20261115_the_kill_witness_throw_case_reddens_again_after_its_fix.md`).
+The tactical run of the same branch took 600 s. Top of `--durations`: the
+timed-out kill witness `[throw-True]` 157 s (its timeout, not its work);
+`test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same`
+104 s; `test_annotate_js_suite_is_green` 59 s; the
+`test_mutation_witnesses.py` scan setup 39 s; the other two kill-witness
+cases 26 s and 20 s. Other agents were running on the box.

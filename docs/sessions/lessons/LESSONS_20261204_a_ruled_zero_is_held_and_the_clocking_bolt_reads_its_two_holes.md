@@ -126,6 +126,14 @@ them. The `[real]` check covers every one the study reaches.
   gave **628/628 passed, 0 SKIP**.
 - `node apps/annotate/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/rz1204`
   gave **333/333 passed**.
+
+  > **Correction (review, 2026-12-08):** that total is not fully armed. The
+  > annotate runner takes no `--repo` flag, so its two `[real]` checks
+  > (`planStudyTrace over the real projection`, `face suggestions over the
+  > live pitch-link joint`) read the main checkout's master-built
+  > `topologies.json` and print `SKIP`; the total stays green. With the
+  > scratch root's `topologies.json` copied into the worktree's gitignored
+  > `data/projections/viewer/` for one run, the review measured **335/335**.
 - `node scripts/run_mutation_witness_tests.mjs --repo C:/workspace/tolstack --only <both guards>`
   gave **2/2 witnessed** in 12 s.
 - Not run: the browser tier (no browser suite added or changed) and the

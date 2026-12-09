@@ -490,6 +490,12 @@ problem as an unrecorded full suite one step later.
   hardcoded main-checkout path, so from a worktree they usually run anyway — but
   when neither path resolves they print a `SKIP  [real] ...` line and the total
   stays green, so read the SKIP lines rather than the total.
+  **A diff that changes a projection input makes both of them SKIP** (the
+  fallback is master-built), and a lesson quoting `run_tests.cjs --repo
+  <scratch>` for this runner is quoting a flag it ignores (2026-12-08: the
+  lesson said 333/333, two of them skipped). To arm them, copy the scratch
+  root's `data/projections/viewer/topologies.json` into the worktree's
+  gitignored `data/projections/viewer/`, run, and `rm -rf` the copy: 335/335.
   **The annotate pane's own browser check,
   `node apps/annotate/run_browser_check.mjs`, is one suite of the whole browser
   tier since 2026-12-01** (`--only "the annotate pane's browser check"` runs it
