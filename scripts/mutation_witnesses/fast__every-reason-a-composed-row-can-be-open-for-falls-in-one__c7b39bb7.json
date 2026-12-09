@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "every reason a composed row can be open for falls in one of the three groups a count names",
+  "mutations": [
+    {
+      "contract": "Every reason in the reason-to-group table names a group a count can print.",
+      "note": "Declared with the guard by handoff the_page_counts_what_the_features_leave_open (2026-12-09). Places one reason in a group nothing prints.",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "    no_rule: { words: \"no rule for this callout yet\", group: \"built\" },",
+      "replace": "    no_rule: { words: \"no rule for this callout yet\", group: \"later\" },",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_page_counts_what_the_features_leave_open.md"
+    }
+  ]
+}

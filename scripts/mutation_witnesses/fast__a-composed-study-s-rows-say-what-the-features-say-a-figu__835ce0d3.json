@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a composed study's rows say what the features say -- a figure, a zero and why, or who an open row waits on -- and its headers and foot count the open rows",
+  "mutations": [
+    {
+      "contract": "On a composed study the linkage header counts its open rows, not the first cut's refusals.",
+      "note": "Declared with the guard by handoff the_page_counts_what_the_features_leave_open (2026-12-09). Drops the open count from the linkage header.",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "      contribution: linkageOpen ? linkageOpen.short",
+      "replace": "      contribution: false ? linkageOpen.short",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_page_counts_what_the_features_leave_open.md"
+    }
+  ]
+}

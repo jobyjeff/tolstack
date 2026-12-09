@@ -518,6 +518,24 @@ has not been built.
   study on a model that reuses another's ids treats that model's chains as
   its own (`VA.kinematicSameModel`), so their leaves this model has are rows
   and are lit.
+- **A study composed from the features says what they say** (2026-12-09,
+  `the_page_counts_what_the_features_leave_open`). Where the projection
+  carries a `composed` block, every row's **CONTRIBUTION** is the features':
+  a term's figure, a zero with why ("held by its fit · 0"), or, for a row they
+  leave open, who it waits on: **your tick** (a link to the edge's surfaces in
+  the 3D pane), **a drawing** (the sheet named on hover and in the row's
+  detail) or **being built**. Each sub-stack header counts its own open rows
+  ("_n_ open"), the foot every open row at the stop, and the totals table
+  under the verdicts names the groups ("_n_ open: _n_ your tick · _n_ a
+  drawing · _n_ being built", then the chains not authored). The
+  reason-to-group table is
+  `VA.KINEMATIC_COMPOSED_GAP_REASONS`' `group` column, keyed by Python's
+  reasons. The first cut drives no count, verdict or "incomplete" there: its
+  figure is in the totals table and each row's detail, and a value cell it
+  cannot fill reads "—" with its reason on hover. Off a stop the figures are
+  the first cut's at the pose, and an open row still says who it waits on and
+  a fit's zero still says so. A
+  study with no composed block keeps the first cut's words.
 - **The pose** (2026-11-05, `the_grid_and_the_dag_move_with_the_mechanism`).
   The transport is the 3D pane's alone (2026-11-08,
   `the_linkage_play_control_is_the_only_one_and_it_moves_everything`): its ◀ ▶ ▶|

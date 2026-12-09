@@ -5,10 +5,10 @@
   "mutations": [
     {
       "contract": "The composed verdicts read each stop's own holes from the live block.",
-      "note": "Declared with the guard by review round 1 of the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Reads the gap count under a name the builder does not write, so a stop with holes reads complete.",
+      "note": "Declared with the guard by review round 1 of the_study_is_composed_from_features_and_a_row_opens (2026-12-04). Reads the gap count under a name the builder does not write, so a stop with holes reads complete. Re-pointed 2026-12-09 (the_page_counts_what_the_features_leave_open): the holes are now the stop's open rows, read off its rows.",
       "file": "apps/viewer/views/kinematic.js",
-      "find": "      missing[s.id] = { rows: s.gap_count || 0, chains: (s.declared_gaps || []).length };",
-      "replace": "      missing[s.id] = { rows: s.gaps || 0, chains: (s.declared || []).length };",
+      "find": "      missing[s.id] = { open: VA.kinematicOpenCount(s.rows || []),\n                        chains: (s.declared_gaps || []).length };",
+      "replace": "      missing[s.id] = { open: VA.kinematicOpenCount(s.gap_rows || []),\n                        chains: (s.declared || []).length };",
       "issue": "docs/sessions/lessons/LESSONS_20261204_the_study_is_composed_from_features_and_a_row_opens.md"
     }
   ]

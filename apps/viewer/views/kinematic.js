@@ -1065,7 +1065,7 @@
       // A first-cut refusal on a composed study prints no "no value": the
       // contribution cell says what the features make of the row, and the
       // first cut's reason stays on hover.
-      if (refused && cell) {
+      if (refused && composed[row.edge]) {
         values = Object.assign({}, values, { nominal: "—", min: "—", max: "—" });
       }
       var entry = {
@@ -1729,7 +1729,9 @@
 
   // What a derived row is, where it is worth a word.
   VA.KINEMATIC_COMPOSED_QUALIFIERS = VOCAB.table("KINEMATIC_COMPOSED_QUALIFIERS", {
-    held: { words: "held by its fit" },
+    // `everyPose`: the zero holds wherever the mechanism is, so a pose
+    // between the stops says it too.
+    held: { words: "held by its fit", everyPose: true },
     locates_no_joint: { words: "moves the stop's contact" },
     past_first_order: { words: "past first order" },
     first_order: { words: null },
@@ -1821,7 +1823,8 @@
   // zero is the words for why and a 0; an open row is who it waits on, with
   // `open.href` the link to the edge's surfaces in the 3D pane when that is
   // Jeff's tick. Off a stop the figures are the first cut's at the pose, so
-  // only an open row (whose reason is the same at every pose) says anything.
+  // only an open row and a fit's zero (each the same at every pose) say
+  // anything.
   VA.kinematicFeatureCell = function (study, composedRow, firstCutRow, decimals, live) {
     var c = composedRow;
     if (!c) return null;
@@ -1846,9 +1849,9 @@
         },
       };
     }
-    if (live) return null;
+    var q = c.kind === "zero" ? VA.KINEMATIC_COMPOSED_QUALIFIERS[c.reason] : null;
+    if (live && !(q && q.everyPose)) return null;
     if (c.kind === "zero") {
-      var q = VA.KINEMATIC_COMPOSED_QUALIFIERS[c.reason];
       var why = (q && q.words) || VA.KINEMATIC_COMPOSED_ROW_KINDS.zero.words;
       return { kind: "zero", contribution: why + " · 0", unitless: false,
                title: "held at zero by the features: " + why, open: null };

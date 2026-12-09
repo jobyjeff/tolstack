@@ -9722,6 +9722,9 @@
         var live = kinematicGrid(c.study, { stop: stopId, pose: 1.5 }).stack;
         eq(live.terms[c.second].contribution, "your tick");
         eq(live.terms[c.first].fromFeatures, false);
+        // ...a fit's zero holds at every pose, and a refusal still prints no "no value"
+        eq(live.terms[c.fourth].contribution, "held by its fit · 0");
+        eq(live.terms[c.first].values.nominal, "—");
         // without the block, the first cut's words come back
         var plain = JSON.parse(JSON.stringify(c.study));
         delete plain.composed;
