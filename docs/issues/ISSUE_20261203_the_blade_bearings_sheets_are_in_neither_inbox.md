@@ -1,11 +1,11 @@
 ---
 type: chore
 priority: med
-status: open
+status: resolved
+resolution: both arrived 2026-12-09 -- 212475-003-B.pdf in drawing-checker's inbox (Jeff), and MS27642G.pdf in tolstack's specs inbox (the bearing meets MS27642-52G by Jeff's ruling; the strategy session fetched the public sheet with his leave). Reading them is the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps.
 area: topology/v2 hub chain
 reporter: agent
-needs: jeff
-ask: Export drawing 212475-003 and put the KP52BFS428 bearing's datasheet in tolstack's specs inbox
+ask: Put the MS27642 sheet (the KP52BFS428 bearing meets MS27642-52G) in tolstack's specs inbox, or say an agent may fetch the public copy
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
 todo: 20261204T145006_hexzpx
 ---
@@ -44,3 +44,22 @@ The model's hub is 214373-002 (216231 B.1's find 1). Only 214373-003's
 PRELIM sheets are in hand, and the hub detail is read off 212966-006, another
 dash than the 212966-007 that 214373-003 lists (Jeff, 2026-11-30: read the hub
 off the sheets that exist for this baseline).
+
+> **2026-12-09 (strategy session).** 212475-003 arrived
+> (`C:\workspace\drawing-checker\data\inbox\drawings\212475-003-B.pdf`).
+> For the bearing, Jeff: "RBC KP52BFS428 meets MS27642-52G, we use it because
+> it also ensures that it uses Type 1 (lithium soap) MIL-G-23827 grease, which
+> is compatible with AMS3058 used throughout the propeller. A datasheet for
+> MS27642-52 or MS27642-52G should be dimensionally identical (the grease is
+> the only difference)." So the MS27642 sheet's -52 row is the citation for
+> its dimensions, on his ruling. MS27642G (20 Jan 1998, superseded by SAE
+> AS27642, calls up MIL-B-7949) is public; it is not in the specs inbox yet.
+> What is still asked of Jeff is that sheet, or his leave to fetch it. The
+> handoff `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`
+> carries this.
+>
+> **Later the same day.** Jeff gave leave; the sheet is at
+> `C:\workspace\tolstack\data\inbox\specs\MS27642G.pdf` (sha256
+> `9b86fd814ab7e15ee62dac059cbcca7e1a4754c500ebc05a2cd7e2822cfc6ff5`). Its
+> Table I has the -52 row and its Table II the eccentricities, so nothing
+> about this bearing waits on MIL-B-7949.
