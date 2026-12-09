@@ -1,6 +1,6 @@
 ---
 priority: high
-depends_on: [a_tick_on_a_suggested_correction_writes_and_a_sliver_is_not_offered]
+depends_on: [the_same_faces_on_another_mesh_are_not_a_correction]
 model: opus   # design-sensitive 3D interaction; every step looked at with vision
 hitl: false
 ---

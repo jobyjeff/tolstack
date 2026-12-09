@@ -24,7 +24,7 @@ first lines list which are and which are not:
 `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`,
 `the_page_counts_what_the_features_leave_open`,
 `the_study_prints_as_one_sheet`,
-`a_tick_on_a_suggested_correction_writes_and_a_sliver_is_not_offered`,
+`the_same_faces_on_another_mesh_are_not_a_correction`,
 `a_suggestion_opens_on_its_own_view`. Scope: one new file,
 `docs/sessions/lessons/REVIEW_20261210_the_closing_study.md`, its shots
 folder, the Status column of `docs/SCOPE_end_stop_feature_solver.md`, issues
@@ -51,9 +51,10 @@ plain word exists; nothing about the page itself.
    the gas-spring mount's two ring grooves (proposal 0181), the pitch arm's
    locating boss on blade 1 (0192), drawings 212475-003 and 214936-002, and
    the KP52BFS428 datasheet. Since then (measured 2026-12-09 14:40): his
-   ring-groove tick is event 0201; his tick on the boss recorded nothing
-   (`a_tick_on_a_suggested_correction_writes_and_a_sliver_is_not_offered`), so
-   say plainly whether he must redo it and give the one line; both drawings
+   ring-groove tick is event 0201; on the boss he kept his own binding, which
+   was right (the proposal was the same four faces on blade 1's mesh, handled
+   by `the_same_faces_on_another_mesh_are_not_a_correction`), so he owes
+   nothing there unless that handoff did not land; both drawings
    arrived (`212475-003-B.pdf`, `214936-002-A.pdf`); the datasheet has not.
 3. **The 16 rows that were open on 2026-12-09**, one line each: closed (its
    figure at both stops) or still open (the reason now). A picture for each
@@ -74,7 +75,10 @@ plain word exists; nothing about the page itself.
    sheet shows the features alone; a clamp's floating face follows the race;
    a ring with cut-outs is round at its smallest reach; a straightness per
    inch is a band over the length it spans; a bore-to-seat edge takes the
-   squareness as tilt) and whatever tonight's lessons add.
+   squareness as tilt), its seventh (the same faces on another mesh of the
+   part are not a correction and stand without a tick), its three additions
+   to Jeff's view design (a derived view, what is drawn, a view is its own
+   event) and whatever tonight's lessons add.
 8. **Questions for Jeff**, only those the next step depends on.
 
 ## Definition of done
