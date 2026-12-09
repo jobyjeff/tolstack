@@ -198,3 +198,28 @@ script).
   (kept `open`). 0193 can then be rejected.
 - The root-side `unresolved_loop`: the issue above, owned by strategy.
 - The scratch root `data/scratch/last1209/` is safe to delete after review.
+
+## Test record
+
+- **Default tier**, from this worktree at `2dd667ab`:
+  `PYTHONIOENCODING=utf-8 C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs`
+  ran **2 failed, 3141 passed, 23 skipped, 4 deselected in 474.63 s**
+  (ledger: 476 s, inside budget). Both failures are the JS-suite wrappers
+  (`test_viewer_js_suite_is_green`, `test_annotate_js_suite_is_green`). Each
+  refuses the main checkout's projection, built from trunk `815efeeb`: the
+  worktree red CLAUDE.md describes. The skips have the same cause (the
+  `[real]` frames, zone-rules and contact checks read that projection), plus
+  one missing re-extraction in `test_fit_bound_features`.
+- **Viewer fast tier**, `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/last1209/final`
+  (a root rebuilt from `2dd667ab`, with crops, and a copy of this tree's
+  `docs/`): **628/628 passed**, `[real]` armed. Against the main checkout it is
+  526/527 with the node-fs tier refused, for the same reason.
+- **Annotate fast tier**, `node apps/annotate/run_tests.cjs`: **333/333 passed**,
+  but its two `[real]` tiers SKIPPED (planStudyTrace over the real projection,
+  face suggestions over the live pitch-link joint). They read the main
+  checkout's trunk-built `topologies.json`, and this runner takes no `--repo`,
+  so I could not arm them from here. Not run, not passed: the review's
+  post-merge run is the first that can.
+- **Witness**, `node scripts/run_mutation_witness_tests.mjs --repo C:/workspace/tolstack --only "test_overlapping_rings_that_are_not_one_surface_stay_other" --only "test_holes_off_one_axis_or_overlapping_along_it_are_not_one_cylinder"`:
+  **2/2 witnessed** in 39 s.
+- No browser suite was added or changed, and nothing under `apps/` was touched.
