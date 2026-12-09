@@ -1,6 +1,6 @@
 ---
 priority: high
-depends_on: [the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps, the_study_prints_as_one_sheet]
+depends_on: [the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps, the_study_prints_as_one_sheet, a_suggestion_opens_on_its_own_view]
 model: opus   # reads the merged tree and the page with vision; writes what Jeff reviews
 hitl: false
 ---
@@ -23,7 +23,9 @@ first lines list which are and which are not:
 `the_piston_body_is_held_in_the_end_stop_model`,
 `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`,
 `the_page_counts_what_the_features_leave_open`,
-`the_study_prints_as_one_sheet`. Scope: one new file,
+`the_study_prints_as_one_sheet`,
+`a_tick_on_a_suggested_correction_writes_and_a_sliver_is_not_offered`,
+`a_suggestion_opens_on_its_own_view`. Scope: one new file,
 `docs/sessions/lessons/REVIEW_20261210_the_closing_study.md`, its shots
 folder, the Status column of `docs/SCOPE_end_stop_feature_solver.md`, issues
 for what you find, and a `BIND_20261210_*.md` only if something new needs
@@ -48,7 +50,11 @@ plain word exists; nothing about the page itself.
    or datasheet (named), not built (with why). On 2026-12-09 Jeff's part was:
    the gas-spring mount's two ring grooves (proposal 0181), the pitch arm's
    locating boss on blade 1 (0192), drawings 212475-003 and 214936-002, and
-   the KP52BFS428 datasheet. Say which of those he has done since.
+   the KP52BFS428 datasheet. Since then (measured 2026-12-09 14:40): his
+   ring-groove tick is event 0201; his tick on the boss recorded nothing
+   (`a_tick_on_a_suggested_correction_writes_and_a_sliver_is_not_offered`), so
+   say plainly whether he must redo it and give the one line; both drawings
+   arrived (`212475-003-B.pdf`, `214936-002-A.pdf`); the datasheet has not.
 3. **The 16 rows that were open on 2026-12-09**, one line each: closed (its
    figure at both stops) or still open (the reason now). A picture for each
    row that closed with a figure over 0.02 deg: the part, the feature lit, the
@@ -57,6 +63,9 @@ plain word exists; nothing about the page itself.
    unchecked agent proposal.
 5. **The page and the sheet**: the study's header as it now reads, one open
    row of each group, and the sheet itself, at 3840 × 2160.
+5b. **A suggestion on its own view**: the blade root's locating boss opened
+   from the tree, its view, and a filmstrip of Next across three suggestions.
+   Say what of Jeff's design is not built.
 6. **The scope ledger**, S1 to S14 and O1 to O7, with the Status you measured
    and one line of evidence each. Update the scope file's Status column to
    match, nothing else.

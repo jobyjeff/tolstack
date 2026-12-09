@@ -46,8 +46,13 @@ beyond new proposals.
    (`ISSUE_20261202_the_214936_002_countersunk_bushings_drawing_is_in_neither_inbox.md`).
    Check both inboxes first (`C:\workspace\drawing-checker\data\inbox\drawings\`,
    `C:\workspace\tolstack\data\inbox\specs\`): if one has arrived, read it and
-   cite it instead. A bearing runout or clearance is never recalled from
-   memory.
+   cite it instead. **Both drawings arrived 2026-12-09 14:24**
+   (`212475-003-B.pdf`, `214936-002-A.pdf` in drawing-checker's inbox; the
+   workstation's eager pass processes them): read them and cite them. The
+   KP52BFS428 datasheet has not arrived; Jeff is looking for it. RBC's own
+   page says the KP-BS series is built to SAE AS7949; that names the
+   governing sheet, it supplies no number. A bearing runout or clearance is
+   never recalled from memory.
 3. **What places the boss across the axis.** The review found nothing does
    (`ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md`).
    Read 212966-006 again for the callout; if it is not on the sheet, that is
