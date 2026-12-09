@@ -718,3 +718,15 @@ the right-click menus 373.1 s (11/12, the known premise red), the model drawn al
 245.8 s, topology http 165.1 s, the binding form keeps its width 160.3 s, 3D pane
 follows the selection 155.7 s, topology file:// 147.8 s, the map 135.4 s.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261204_triage_sweep.md)
+
+## Measurement 2026-12-08 (triage batch merge, contended)
+
+`node scripts/run_viewer_browser_tests.mjs`, whole tier, main checkout at `815efeeb` after a clean
+projection rebuild: **51/52 passed, 991 checks, 3284.7 s (54m45s)** against the 30-min merge
+budget, OVER by 24m45s on the runner's own ledger row (`tier: merge`). **Contended**:
+drawing-checker and forge/wiki/cadbom merge workers were running at the same time. Slowest
+suites: the annotate pane's browser check 362.5 s; the right-click menus 251.3 s; the model
+drawn alone 233.5 s; the binding form keeps its width 182.1 s; a feature's form 180.9 s; 3D
+pane follows the selection 155.4 s. The one failure was "the tree holds still"
+(`ISSUE_20261208_the_tree_holds_still_browser_check_goes_red_intermittently_in_the_main_checkout_under_load.md`).
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261208_triage_sweep.md)
