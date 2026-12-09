@@ -1007,6 +1007,28 @@ def test_held_a_shaft_held_at_two_places_is_two_supports_when_it_is_the_pin_of_b
     assert "pilot pitch_link_bolt_in_flanged_bushing (flanged_bushing_nas77a3_015a)" in h.words()
 
 
+def test_held_a_part_with_a_pattern_on_each_of_two_parts_is_two_patterns(model):
+    """The clocking bolts: a fastener pattern in the arm's holes and another in
+    the root's (2026-12-09). Anything else beside a pattern on each -- a seat, a
+    pilot, a second pattern on one of the parts -- is not this shape."""
+    h = zr.hold_part("clocking_bolts_nas6304u10d", held_candidates(
+        model, "clocking_bolts_nas6304u10d", ["blade_root", "pitch_arm"]))
+    assert h.shape.id == "two_patterns"
+    assert {p: (r, keeps) for p, r, _, keeps in h.members} == {
+        p: ("pattern", ("shift_1", "shift_2", "turn_n")) for p in ("blade_root", "pitch_arm")}
+    # Two patterns on one part are a compound joint's business, not two parts'.
+    assert zr.hold_part("x", [("a", "pattern", "p1"), ("a", "pattern", "p2")]).shape is None
+    # A pattern on one part and a pilot on the other: no shape, still refused.
+    h = zr.hold_part("x", [("a", "pattern", "p1"), ("b", "pilot", "p2")], {"p2"})
+    assert (h.shape, h.flag) == (None, "no_shape")
+    # A pattern and a seat on two parts: refused as before.
+    h = zr.hold_part("x", [("a", "pattern", "p1"), ("b", "seat", "s1")])
+    assert (h.shape, h.flag) == (None, "no_shape")
+    # A press on one side holds the part whatever the pattern on the other does.
+    h = zr.hold_part("x", [("a", "pattern", "p1"), ("b", "press", "pr1")])
+    assert h.shape.id == "press"
+
+
 def test_held_a_set_no_shape_names_is_flagged_and_says_what_it_is():
     h = zr.hold_part("x", [("a", "seat", "s1"), ("b", "pattern", "p1")])
     assert (h.shape, h.flag) == (None, "no_shape")

@@ -637,6 +637,11 @@ HELD_SHAPES: Tuple[HeldShape, ...] = (
               "its axis the line through the two supports' middles (2026-12-02)",
               (("pilot", 2),), {"pilot": PILOT_KEEPS}, False,
               "bolt_nas6403u11d, in flanged_bushing_nas77a3_015a and bushing_214820_002"),
+    HeldShape("two_patterns", "a part that is the bolts of a fastener pattern on each of two "
+              "parts: it moves with whichever side the deviation moves, and each side's "
+              "clearance is its own row (2026-12-09)",
+              (("pattern", 2),), {"pattern": ("shift_1", "shift_2", "turn_n")}, False,
+              "clocking_bolts_nas6304u10d, in the holes of blade_root and pitch_arm"),
 )
 
 HELD_SHAPE_IDS = tuple(shape.id for shape in HELD_SHAPES)
@@ -720,6 +725,8 @@ def hold_part(part: str, candidates: Sequence[Tuple[str, str, str]],
         if counts == by_id["two_supports"].roles and len(pilot_parts) == 2 \
                 and all(m in pins for _, _, m in candidates):
             return holding(by_id["two_supports"], candidates)
+        if counts == by_id["two_patterns"].roles and len(pattern_parts) == 2:
+            return holding(by_id["two_patterns"], candidates)
     pilots = dict(counts).get("pilot", 0) + dict(counts).get("press", 0)
     flag = "second_pilot" if pilots >= 2 else "no_shape"
     return Holding(part, None, tuple((p, r, m, ()) for p, r, m in candidates), flag)

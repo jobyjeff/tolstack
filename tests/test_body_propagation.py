@@ -560,6 +560,96 @@ def test_a_feature_that_holds_its_own_part_turns_the_part_by_its_inverse(tmp_pat
     assert any("the feature is how arm is held" in n for n in r.as_dict()["notes"])
 
 
+def bolted_clocking_model():
+    """The clocking joint as the end-stop model authors it: the arm's holes
+    (``arm_holes``) and the ground's (``ground_holes``) on the same line, two
+    bolts through both -- one part with a pattern fit in each part's holes --
+    and the joint edge between the holes beside them."""
+    model = lever_model(True)
+    model["parts"].append({"id": "bolts", "name": "bolts"})
+    model["bodies"][0]["parts"].append("bolts")
+    drop = {"arm_clocking", "datum_to_clocking", "boss_to_clocking"}
+    model["nodes"] = [n for n in model["nodes"] if n["id"] not in drop] + [
+        node("arm_holes", "arm", size=size("ah", 6.35, 6.34, 6.36)),
+        node("ground_holes", "ground", size=size("gh", 6.35, 6.35, 6.365)),
+        node("shank_at_arm", "bolts", size=size("ba", 6.33, 6.32, 6.33)),
+        node("shank_at_ground", "bolts", size=size("bg", 6.33, 6.32, 6.33))]
+    model["edges"] = [e for e in model["edges"] if e["id"] not in drop] + [
+        structural("boss_to_holes", "arm", "arm_boss", "arm_holes"),
+        structural("datum_to_ground_holes", "ground", "ground_datum", "ground_holes"),
+        structural("bolts_between", "bolts", "shank_at_ground", "shank_at_arm"),
+        fit("arm_clearance", "fastener_pattern", "shank_at_arm", "arm_holes"),
+        fit("ground_clearance", "fastener_pattern", "shank_at_ground", "ground_holes"),
+        fit("holes_on_holes", "fastener_pattern", "ground_holes", "arm_holes")]
+    return model
+
+
+def bolted_records(*sides):
+    records = dict(RECORDS)
+    for side in sides:
+        records[f"lev:{side}@{side}_holes"] = CLOCKING_RECORDS["lev:arm@arm_clocking"]
+    return records
+
+
+def bolted_results(tmp_path, records, edge_id):
+    (tmp_path / "topology_lev.json").write_text(json.dumps(bolted_clocking_model()),
+                                                encoding="utf-8")
+    model = zr.load_model(tmp_path)
+    ctx = bp.Context(model=model, records=records, sweep=one_joint_sweep((0.0, 1.0, 0.0)),
+                     measure="m", stops={"low": 0}, roots={"frame": "ground_datum"},
+                     study_topology="lev")
+    return bp.edge_results(ctx, "lev", edge_id)
+
+
+def test_bolts_held_by_a_pattern_on_each_part_carry_the_arms_clearance_to_its_turn(tmp_path):
+    """The bolts are a pattern fit in the arm's holes and another in the
+    ground's: a part held by two patterns on two parts. The arm's clearance
+    (hole max 6.36 less shank min 6.32: 0.04, half 0.02 at each of the holes 37
+    apart) turns the arm about the pilot's axis as the holes' own position does,
+    the ball at x = 100 moving 100 * 0.04 / 37; the bolts stay with the ground."""
+    (r,) = bolted_results(tmp_path, bolted_records("arm"), "arm_clearance")
+    assert (r.status, r.zone.rule) == ("derived", "two_supports"), (r.reason, r.detail)
+    assert r.stops["low"].worst_case == pytest.approx(100.0 * 0.04 / 37.0)
+    assert r.stops["low"].gradient["tilt_1"] == pytest.approx(-100.0)
+    assert {h["shape"] for h in r.held} == {"seat_pilot_pattern", "two_patterns"}
+    bolts = next(h for h in r.held if h["part"] == "bolts")
+    assert bolts["stays_with"] == ["ground"]
+
+
+def test_a_side_of_the_bolts_without_a_zone_contributes_nothing(tmp_path):
+    """The ground's holes carry no pieces here, so its clearance has no zone: a
+    gap, no term -- and the arm's row is the same whether it is there or not."""
+    (ground,) = bolted_results(tmp_path, bolted_records("arm"), "ground_clearance")
+    assert ground.status == "gap" and ground.reason == "no_pattern_radius"
+    (arm,) = bolted_results(tmp_path, bolted_records("arm"), "arm_clearance")
+    assert arm.stops["low"].worst_case == pytest.approx(100.0 * 0.04 / 37.0)
+
+
+def test_the_bolts_clearance_in_the_nearer_holes_is_a_gap_not_a_zero(tmp_path):
+    """With the ground's holes framed too, its clearance has a zone but reaches
+    nothing the bolts hold: a gap that says so, never a derived row of zeros."""
+    records = bolted_records("arm", "ground")
+    (ground,) = bolted_results(tmp_path, records, "ground_clearance")
+    assert ground.status == "gap" and ground.reason == "unresolved_loop"
+    (arm,) = bolted_results(tmp_path, records, "arm_clearance")
+    assert arm.status == "derived"
+
+
+def test_bolts_with_a_pilot_on_one_side_are_still_refused(tmp_path):
+    """Not the two-patterns shape: a pilot (here, the ground's fit read as a pin
+    in a bore) beside a pattern leaves the bolts in no shape, and the arm's
+    clearance stays an unresolved loop."""
+    model = bolted_clocking_model()
+    for e in model["edges"]:
+        if e["id"] == "ground_clearance":
+            e["interface"] = "pin_in_bore"
+    (tmp_path / "topology_lev.json").write_text(json.dumps(model), encoding="utf-8")
+    ctx = bp.Context(model=zr.load_model(tmp_path), records=bolted_records("arm"),
+                     sweep=one_joint_sweep((0.0, 1.0, 0.0)), measure="m",
+                     stops={"low": 0}, roots={"frame": "ground_datum"}, study_topology="lev")
+    (r,) = bp.edge_results(ctx, "lev", "arm_clearance")
+    assert (r.status, r.reason) == ("gap", "unresolved_loop")
+
 
 # --------------------------------------------------------------------------- #
 # A stop: two faces of two bodies touching across a ring                      #
@@ -1118,6 +1208,22 @@ def test_real_the_clocking_holes_turn_the_arm_one_degree_of_pitch_per_degree(rea
         g = r["stops"][stop]["gradient"]
         assert math.hypot(g["tilt_1"], g["tilt_2"]) == pytest.approx(DEGREES_PER_RADIAN, rel=1e-6)
         assert math.hypot(g["shift_1"], g["shift_2"]) == pytest.approx(0.0, abs=1e-9)
+
+
+@needs_real
+def test_real_the_arms_clocking_clearance_turns_the_arm_by_the_hand_figure(real_projection):
+    """[real] The bolts held by a pattern on each of two parts: the arm's
+    clearance row (0.0354, 0.0177 at each hole, span 66.81) is ±0.0354 / 66.81
+    rad of pitch at both stops, 0.0304 deg (the issue's hand figure)."""
+    row = _edge(real_projection, "pitch_arm_clocking_fastener_clearance")
+    if row["status"] == "gap" and row.get("reason") in ("no_frame", "unframed_support"):
+        pytest.skip(f"[real] the clocking holes have no frame: {row.get('detail')}")
+    assert row["status"] == "derived", (row.get("reason"), row.get("detail"))
+    (r,) = row["results"]
+    for stop in ("minus7", "plus72"):
+        assert r["stops"][stop]["worst_case"] == pytest.approx(
+            0.0354 / 66.80764489999653 * DEGREES_PER_RADIAN, rel=1e-3)
+    assert any(h.get("shape") == "two_patterns" for h in r["held_through"])
 
 
 @needs_real

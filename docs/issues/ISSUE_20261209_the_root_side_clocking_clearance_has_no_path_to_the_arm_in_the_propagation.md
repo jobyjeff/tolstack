@@ -1,0 +1,30 @@
+---
+type: feature
+priority: low
+status: open
+area: tolerance_stack/body_propagation
+reporter: agent
+audience: strategy
+class: unresolved_loop
+found_by: docs/sessions/HANDOFF_20261208_the_clocking_bolts_carry_both_clearances_into_the_propagation.md
+---
+
+# The root-side clocking clearance, once framed, reaches nothing the propagation can follow
+
+`blade_root_clocking_fastener_clearance` is still a `no_pattern_radius` gap on
+the real data (its holes have no frame; `ISSUE_20261203_the_blade_roots_clocking_holes_binding_frames_nothing.md`).
+The propagation's `two_patterns` shape handles the **arm's** clearance (the
+holes' part turns, the bolts stay with the root). The mirror case -- the bolts'
+clearance in the holes of the part nearer the root -- moves the bolts, and the
+arm follows them only through `pitch_arm_clocking_holes_on_blade_root`, a gap
+edge no rule turns into motion. Rather than write a derived row of zeros,
+`propagate` returns `unresolved_loop` for it (pinned on the synthetic bolted
+lever, `test_the_bolts_clearance_in_the_nearer_holes_is_a_gap_not_a_zero`).
+
+Once the root's holes are bound, the row will read that gap. Giving it a size
+(the arm turning about the root by that clearance over the same span, so the
+joint's play is the sum of the two rows, as the note on the joint edge says)
+needs a design call: whether the bolts' shift in the root's holes is carried to
+the arm's holes by the joint edge. Options: (1) treat the joint edge as the
+carrier and move the arm by the bolts' twist; (2) keep the root row a gap and
+fold the whole play in the arm's row. Recommended: 1.

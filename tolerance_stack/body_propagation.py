@@ -1320,6 +1320,18 @@ def fit_moving_end(topology: Topology, edge: Edge, feature_node: str, held_node:
     return fallback + (None,)
 
 
+def _clearance_of_a_two_pattern_part(topology: Topology, edge: Edge,
+                                     holds: Mapping[str, zr.Holding]) -> bool:
+    """A fit in which a part held ``two_patterns`` (the clocking bolts) is one
+    end: the clearance between its shank and a hole. The bolts stay with their
+    other holder, so the hole's part is what the clearance turns -- as the
+    hole's own position does (:func:`_feature_holds_its_part`)."""
+    return edge.kind == "gap" and any(
+        len(parts) == 1 and _held_through(holds.get(parts[0]), edge.id)
+        and holds[parts[0]].shape.id == "two_patterns"
+        for parts in (topology.node(edge.from_node).parts, topology.node(edge.to_node).parts))
+
+
 def _member_twist_of(topology: Topology, motion: Motion, partner: str, member_id: str
                      ) -> Optional[Dict[str, Twist]]:
     """The twist one moved member carries: its node's, else its partner-side
@@ -1374,8 +1386,9 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         moving_end(graph, root, edge.id, feature_node, held_node))
     own = set()
     seeded: Optional[Motion] = None
-    if edge.kind == "structural":
-        own = set(topology.dimension_ends(edge))
+    if edge.kind == "structural" or _clearance_of_a_two_pattern_part(topology, edge, holds):
+        own = set(topology.dimension_ends(edge)) if edge.kind == "structural" else \
+            set(topology.node(feature_node).parts)
         seeded = _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,
                                          frame_of, holds, own)
         if seeded is not None and seeded.gap:
@@ -1467,12 +1480,42 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
             motion.detail = (f"the deviation moves {sorted(nodes & moved)} of {part}, which is "
                              f"held ({holding.shape.id}) by members it does not move: {words}")
             return motion
+        if holding.shape.id == "two_patterns" and edge.id in {f[2] for f in moved_flags
+                                                              if sources[f[2]] is None}:
+            # The deviation is this part's own clearance in one holder's holes:
+            # the holes' part turned (seeded above), the bolts stay with the
+            # other holder.
+            record["stays_with"] = sorted(f[0] for f in flags if f[2] != edge.id)
+            continue
         if None in sources.values():
             raise ValueError(f"a moved member of {part}'s holding carries no twist")
         if len(moved_flags) == len(flags) and len({id(t) for t in sources.values()}) == 1:
             twist_of = dict(next(iter(sources.values())))   # every holder moved as one with it
         elif set(fd.FREEDOM_LABELS) <= {k for f in moved_flags for k in f[3]}:
             twist_of = dict(next(iter(sources.values())))   # a press fit: held in everything
+        elif holding.shape.id == "two_patterns":
+            # The bolts ride whichever side the deviation moved; a side it
+            # left still contributes nothing, and two sides moved apart is a
+            # part held two ways.
+            if edge.id in sources:
+                # The bolts' own clearance in the holes of the part nearer the
+                # root: the bolts shift in them, and the arm follows only
+                # through the clocking joint, which nothing here reads -- no
+                # zero is written for a row that reaches nothing.
+                motion.gap = "unresolved_loop"
+                motion.detail = (f"the deviation is {part}'s own clearance in the holes of a "
+                                 f"part nearer the root ({words}): what follows the bolts is "
+                                 f"held by the clocking joint, not by them")
+                return motion
+            twists = list(sources.values())
+            if any(_disagree(twists[0][f], t[f]) > AGREEMENT for t in twists[1:] for f in base):
+                motion.gap = "faces_disagree"
+                motion.detail = (f"{part} is held ({holding.shape.id}) by a pattern on each "
+                                 f"of two parts, and the deviation moves them apart: {words}")
+                return motion
+            twist_of = dict(twists[0])
+            record.update(keeps=sorted({k for f in moved_flags for k in f[3]},
+                                       key=fd.FREEDOM_LABELS.index))
         elif holding.shape.id == "two_supports":
             line = _support_line(topology, holding, frame_of)
             if isinstance(line, str):

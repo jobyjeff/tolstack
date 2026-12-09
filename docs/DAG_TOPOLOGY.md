@@ -1631,8 +1631,11 @@ study folds. The arm's own pattern on the root's,
 `pitch_arm_clocking_holes_on_blade_root`, stays beside them with no value of
 its own: it is the joint by which the arm is held (seat, pilot and pattern on
 one part), so the clocking holes' position turns the arm. Without it the arm
-is held by the shoulder and the boss alone, and the bolts, held by a pattern
-on each of two parts, are in no shape `zone_rules.HELD_SHAPES` knows.
+is held by the shoulder and the boss alone. The bolts, held by a pattern on
+each of two parts, are the `two_patterns` shape of `zone_rules.HELD_SHAPES`
+(2026-12-09): the arm's clearance turns the arm about the root as its holes'
+position does, the bolts staying with the root's holes, and the root's
+clearance row adds its own turn once its holes have a frame.
 
 ---
 
@@ -1947,6 +1950,7 @@ with the parts nearer the root and in this order:
 | `clamped` | two faces it is clamped between, and a pilot on a third part (its bolt) | each face the normal shift and both tilts, the pilot the two shifts |
 | `seated_and_located` | a seat on one part, and a pilot and a pattern on another | as above |
 | `two_supports` | two pilots on two parts, the part the pin of both: a shaft held at two places | each pilot the two shifts across the axis at its own support |
+| `two_patterns` | a fastener pattern on each of two parts: the clocking bolts | it rides the side the deviation moves; the side it leaves contributes nothing |
 
 An interface one part's shape takes as holding it does not hold the part on its
 other side: a race clamped on its bolt is held by the bolt, never the bolt by
