@@ -62,7 +62,7 @@ beyond new proposals.
    (confidence `ruled`, his words quoted, dated). The sheet is public:
    MS27642G, 20 Jan 1998, "Bearing, Ball, Airframe, Extra Light Duty",
    superseded by SAE AS27642, and it calls up MIL-B-7949 for the rest. Look
-   for it in `C:\workspace	olstack\data\inbox\specs\` (the strategy
+   for it in `C:\workspace\tolstack\data\inbox\specs\` (the strategy
    session asked Jeff's leave to fetch it). If it is there, read the -52 row
    as a spec-library event and cite it; whatever the row does not print
    (radial runout, internal clearance, if they sit in MIL-B-7949 and not on

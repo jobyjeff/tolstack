@@ -46,7 +46,7 @@ dash than the 212966-007 that 214373-003 lists (Jeff, 2026-11-30: read the hub
 off the sheets that exist for this baseline).
 
 > **2026-12-09 (strategy session).** 212475-003 arrived
-> (`C:\workspace\drawing-checker\data\inbox\drawings475-003-B.pdf`).
+> (`C:\workspace\drawing-checker\data\inbox\drawings\212475-003-B.pdf`).
 > For the bearing, Jeff: "RBC KP52BFS428 meets MS27642-52G, we use it because
 > it also ensures that it uses Type 1 (lithium soap) MIL-G-23827 grease, which
 > is compatible with AMS3058 used throughout the propeller. A datasheet for
