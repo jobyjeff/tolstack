@@ -15149,9 +15149,15 @@ async function testTreeHoldsStill(browser, label, topologies) {
     const fSel = rowSel("feature", F);
     await pointAt(fSel);
     const f0 = await top(fSel);
+    const selectedAt = Date.now();
     await press();
-    const selected = await page.waitForSelector(fSel + ".navtree__row--on", { timeout: 5000 })
+    // The row lights when the redraw its press asks for runs, and a redraw
+    // waits for a fold's ease (navHeld), which the pane's first seconds of load
+    // hold on the thread for longer than 5 s on a loaded box. The wait is for
+    // the lit row itself, bounded, and the time it took is in the DIAG.
+    const selected = await page.waitForSelector(fSel + ".navtree__row--on", { timeout: 20000 })
       .then(() => 1).catch(() => 0);
+    const selectedMs = Date.now() - selectedAt;
     await settle();
     const f1 = await top(fSel);
     await pointAt(fSel);
@@ -15174,7 +15180,7 @@ async function testTreeHoldsStill(browser, label, topologies) {
     if (tree) await fromPane(tree);
     await settle();
     const f4 = await top(fSel);
-    Object.assign(diag, { features, f: [f0, f1, f2, f3, f4], selected, wrote, tree: !!tree });
+    Object.assign(diag, { features, f: [f0, f1, f2, f3, f4], selected, selectedMs, wrote, tree: !!tree });
     push("[real] ...selecting from the tree, a binding written from the pane and a tree update from " +
       "the pane keep the row under the pointer where it was",
       !!F && selected === 1 && wrote && !!tree && still(f0, f1) && still(f1, f2) && still(f3, f4));
@@ -15213,8 +15219,26 @@ async function testTreeHoldsStill(browser, label, topologies) {
     await settle();
     await page.mouse.move(1500, 850);
     const c0 = await top(partSel), cs0 = await scrollOf();
-    await page.locator("#flyout-collapse").click({ timeout: 5000 }).catch(() => {});
-    await page.waitForSelector("#annotate-flyout:not([open])", { timeout: 10000 }).catch(() => {});
+    // Each wait below is for the state the assertion reads, bounded, and fails
+    // the suite naming what it waited for: a timeout swallowed here read the
+    // column while the pane was still closing, and a slow close and a wrong
+    // one looked alike (handoff the_tree_holds_still_check_is_red_only_under_
+    // load). The pane's close is a task on the thread its first seconds load
+    // holds, so the bounds are seconds, not frames.
+    const waitedFor = async (what, ms, wait) => {
+      const t0 = Date.now();
+      try { await wait(); } catch (e) {
+        throw new Error(`the tree holds still: waited ${ms} ms for ${what} and it did not happen (${String(e).split("\n")[0]})`);
+      }
+      return Date.now() - t0;
+    };
+    const collapseClickMs = await waitedFor("the pane's close control to take its click", 15000,
+      () => page.locator("#flyout-collapse").click({ timeout: 15000 }));
+    const paneShutMs = await waitedFor("the pane to close (#annotate-flyout without [open])", 20000,
+      () => page.waitForSelector("#annotate-flyout:not([open])", { timeout: 20000, state: "attached" }));
+    const structGoneMs = await waitedFor("the structure to leave the column once the pane has closed", 20000,
+      () => page.waitForFunction(() => !document.querySelector("#navtree div.navtree__struct"), null,
+        { timeout: 20000, polling: 50 }));
     await settle();
     const gone = await page.locator("#navtree div.navtree__struct").count();
     const studies = await page.locator("#navtree .navtree__section--studies").count();
@@ -15223,11 +15247,13 @@ async function testTreeHoldsStill(browser, label, topologies) {
     await settle();
     const c1 = await top(partSel), cs1 = await scrollOf();
     const keptOpen = await page.locator(`#navtree [data-nav-under="p:${PART}"]`).count();
-    Object.assign(diag, { closedRows, gone, studies, c: [c0, c1], cs: [cs0, cs1], keptOpen });
+    Object.assign(diag, { closedRows, gone, studies, c: [c0, c1], cs: [cs0, cs1], keptOpen,
+      closeMs: { collapseClickMs, paneShutMs, structGoneMs } });
     push("[real] ...closing the pane takes the structure out of the column, and reopening it brings " +
       "it back with the same folds and the same scroll",
       closedRows === 0 && gone === 0 && studies === 1 && keptOpen === 1 && cs0 > 0 && cs0 === cs1 && still(c0, c1));
     if (checks.some((c) => !c.cond)) console.log(`      [${label}] DIAG ${JSON.stringify(diag)}`);
+    else console.log(`      [${label}] closeMs ${JSON.stringify(diag.closeMs)} shutLateMs ${diag.shutLateMs} selectedMs ${diag.selectedMs}`);
   } catch (err) {
     errors.push(String(err));
     console.log(`      [${label}] DIAG ${JSON.stringify(diag)}`);
