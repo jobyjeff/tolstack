@@ -7,8 +7,8 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261104_the_viewer_real_tier_follows_the_slide_re_author.md
 class: topology_authoring_gap
-defer_until: 2026-12-05
-resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date)
+defer_until: 2027-01-07
+resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date) | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # The pitch plate's boss and the piston's ID datum are not joined by any edge

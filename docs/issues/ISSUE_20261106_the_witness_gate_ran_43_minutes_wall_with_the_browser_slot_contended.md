@@ -1,13 +1,13 @@
 ---
 type: chore
-priority: med
+priority: low
 status: deferred
 area: tests
 reporter: agent
 class: suite_over_budget
 found_by: docs/sessions/HANDOFF_20261105_a_part_with_many_interfaces_is_drawn_as_a_component_with_pins.md
-defer_until: 2026-12-05
-resolution: woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): med beyond tolstack's budget of 3 (spent this sweep); deferred to 2026-12-05 | deferred 2026-11-06 (triage) -- med beyond tolstack's budget of 3 (two highs and one class-scoped handoff staged); 14 days
+defer_until: 2027-01-07
+resolution: woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): med beyond tolstack's budget of 3 (spent this sweep); deferred to 2026-12-05 | deferred 2026-11-06 (triage) -- med beyond tolstack's budget of 3 (two highs and one class-scoped handoff staged); 14 days | woke 2026-12-08 -- re-triaged (triage 2026-12-08): the 2026-12-08 changed-since witness gate ran 1075 s (18 min), inside its 30 min budget under contention; lowered to low; 30 days
 ---
 
 # The witness gate ran 43 minutes of wall time while the browser slot was contended

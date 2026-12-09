@@ -7,8 +7,8 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261105_a_tween_is_seen_and_zooms_out_before_it_zooms_in.md
 class: layout_motion
-defer_until: 2026-12-06
-resolution: deferred 2026-11-06 (triage) -- low defers by default; layout_motion has no program; 30 days
+defer_until: 2027-01-07
+resolution: deferred 2026-11-06 (triage) -- low defers by default; layout_motion has no program; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # Opening the 3D pane still jumps the drawing by the page layout (~410 px), then glides

@@ -6,9 +6,9 @@ area: design
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261105_the_rail_reads_as_a_tree_of_bodies_joints_and_faces.md
-defer_until: 2026-12-06
+defer_until: 2027-01-07
 class: unpaired_hand_copy
-resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days
+resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # The rail's indent step and the grid's brace inset are two numbers on two branches

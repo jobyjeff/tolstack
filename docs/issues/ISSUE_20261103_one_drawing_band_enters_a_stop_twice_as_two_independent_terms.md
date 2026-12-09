@@ -7,8 +7,8 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261103_each_stop_is_its_own_stack.md
 class: stack_term_double_count
-defer_until: 2026-12-05
-resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date)
+defer_until: 2027-01-07
+resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date) | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # One drawing band, 215198's 79.00 ±0.10, enters each stop twice as two independent terms

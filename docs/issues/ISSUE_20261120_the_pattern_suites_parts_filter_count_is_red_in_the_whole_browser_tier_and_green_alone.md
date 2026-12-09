@@ -1,9 +1,9 @@
 ---
 type: bug
-priority: med
+priority: low
 status: deferred
-defer_until: 2026-12-05
-resolution: deferred 2026-11-21 (triage) -- med beyond tolstack's budget of 3; one sighting, green alone
+defer_until: 2027-01-07
+resolution: deferred 2026-11-21 (triage) -- med beyond tolstack's budget of 3; one sighting, green alone | woke 2026-12-08 -- re-triaged (triage 2026-12-08): green in the 2026-12-08 whole browser tier (51/52, only tree_holds_still red); lowered to low on no new sighting; 30 days
 area: tests/browser annotate
 reporter: agent
 class: whole_tier_flake

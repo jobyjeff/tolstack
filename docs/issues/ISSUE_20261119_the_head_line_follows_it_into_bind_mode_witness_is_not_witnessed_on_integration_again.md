@@ -2,8 +2,8 @@
 type: bug
 priority: med
 status: deferred
-defer_until: 2026-12-05
-resolution: deferred 2026-11-21 (triage) -- med beyond tolstack's budget of 3; a decayed witness with no product exposure, the scheduled witness sweep's class
+defer_until: 2026-12-22
+resolution: deferred 2026-11-21 (triage) -- med beyond tolstack's budget of 3; a decayed witness with no product exposure, the scheduled witness sweep's class | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): med beyond tolstack's budget of 3 (spent: tree_holds_still, clocking bolts, fixture drift); deferred to 2026-12-22
 area: tests/mutation-witness (3D pane follows the selection)
 class: decayed_witness
 reporter: agent

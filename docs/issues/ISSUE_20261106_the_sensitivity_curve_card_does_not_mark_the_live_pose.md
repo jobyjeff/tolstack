@@ -5,9 +5,9 @@ status: deferred
 area: viewer/kinematic
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261105_the_grid_and_the_dag_move_with_the_mechanism.md
-defer_until: 2026-12-06
+defer_until: 2027-01-07
 class: pose_sync
-resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days
+resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # The sensitivity hover curve marks the stops, not the live pose

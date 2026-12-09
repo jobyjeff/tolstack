@@ -6,9 +6,9 @@ area: design/palette
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261105_the_dag_is_coloured_by_a_chosen_attribute_and_spaced_to_taste.md
-defer_until: 2026-12-06
+defer_until: 2027-01-07
 class: reading_surface_copy
-resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days
+resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # Traced green and inferred amber are hard to tell apart under protanopia

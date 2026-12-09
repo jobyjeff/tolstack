@@ -1,12 +1,14 @@
 ---
 type: feature
 priority: med
-status: open
+status: triaged
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 class: unresolved_loop
 found_by: docs/sessions/HANDOFF_20261204_a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes.md
+resolution: triaged 2026-12-08 (triage) into the_clocking_bolts_carry_both_clearances_into_the_propagation: triage took option 1 (the authored note on pitch_arm_clocking_holes_on_blade_root already says the joint's play is the bolts' two clearances)
+handoff: docs/sessions/HANDOFF_20261208_the_clocking_bolts_carry_both_clearances_into_the_propagation.md
 ---
 
 # The clocking bolts, held by two patterns, stop the arm's clocking row in the propagation

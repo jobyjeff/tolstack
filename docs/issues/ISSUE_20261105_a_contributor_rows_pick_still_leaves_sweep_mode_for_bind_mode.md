@@ -7,8 +7,8 @@ reporter: agent
 audience: strategy
 class: armed_pick_reach
 found_by: docs/sessions/active/HANDOFF_20261105_the_rail_holds_still_and_takes_the_face_jeff_picked.md
-defer_until: 2026-12-06
-resolution: deferred 2026-11-06 (triage) -- low defers by default; armed_pick_reach's program has landed, so a date
+defer_until: 2027-01-07
+resolution: deferred 2026-11-06 (triage) -- low defers by default; armed_pick_reach's program has landed, so a date | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # A contributor row's Pick still leaves sweep mode for bind mode

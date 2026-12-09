@@ -6,8 +6,8 @@ area: tests
 reporter: agent
 class: suite_over_budget
 found_by: docs/sessions/active/HANDOFF_20261105_the_grid_fits_the_screen_and_its_brackets_say_what_nests_in_what.md
-defer_until: 2026-12-06
-resolution: deferred 2026-11-06 (triage) -- low defers by default; suite_over_budget has no program; 30 days
+defer_until: 2027-01-07
+resolution: deferred 2026-11-06 (triage) -- low defers by default; suite_over_budget has no program; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # The `--changed-since` witness gate overruns its merge budget by the entry the cap let start

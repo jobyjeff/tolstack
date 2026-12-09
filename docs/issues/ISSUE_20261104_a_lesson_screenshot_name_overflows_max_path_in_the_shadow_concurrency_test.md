@@ -6,8 +6,8 @@ area: tests / mutation-witness shadow
 reporter: agent
 class: unbounded_path_length
 found_by: docs/sessions/reviews/REVIEW_20261103_coaxial_ends_share_one_3d_node.md
-defer_until: 2026-12-05
-resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date)
+defer_until: 2027-01-07
+resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date) | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # A lesson screenshot's name overflows MAX_PATH in the shadow-concurrency test

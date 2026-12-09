@@ -6,9 +6,9 @@ area: apps/annotate (scene occurrence visibility)
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261105_everything_in_3d_is_transparent_until_an_action_needs_a_face.md
-defer_until: 2026-12-06
+defer_until: 2027-01-07
 class: three_d_visibility_policy
-resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days
+resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # Hiding a detail hides its whole installation mesh

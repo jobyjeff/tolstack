@@ -5,9 +5,9 @@ status: deferred
 area: apps/annotate
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261105_the_piston_heads_and_cover_ride_with_their_bodies_in_the_kinematic_model.md
-defer_until: 2026-12-06
+defer_until: 2027-01-07
 class: decayed_witness
-resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days
+resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
 ---
 
 # The piston-heads handoff shipped without its exploratory click-around, and no still shows a head

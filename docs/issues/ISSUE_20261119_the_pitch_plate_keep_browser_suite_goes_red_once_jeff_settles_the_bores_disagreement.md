@@ -2,8 +2,8 @@
 type: bug
 priority: med
 status: deferred
-defer_until: 2026-12-05
-resolution: deferred 2026-11-21 (triage) -- med beyond tolstack's budget of 3; latent (the bore still folds to a disagreement); if Jeff settles it first, the red arrives at a review or batch merge and points here
+defer_until: 2026-12-22
+resolution: deferred 2026-11-21 (triage) -- med beyond tolstack's budget of 3; latent (the bore still folds to a disagreement); if Jeff settles it first, the red arrives at a review or batch merge and points here | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): med beyond tolstack's budget of 3 (spent: tree_holds_still, clocking bolts, fixture drift); deferred to 2026-12-22
 area: tests/browser (a press that writes says so at once)
 class: real_check_bound_to_live_log_state
 reporter: agent

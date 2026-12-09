@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: viewer/tree
 reporter: agent
 found_by: dispatch/docs/sessions/lessons/LESSONS_20261208_triage_sweep.md
 class: browser_check_timing_under_load
 handoff: docs/sessions/HANDOFF_20261208_the_tree_holds_still_check_is_red_only_under_load.md
+resolution: triaged 2026-12-08 (triage) into the_tree_holds_still_check_is_red_only_under_load (staged by the batch-merge worker)
 ---
 
 # The browser check "the tree holds still" goes red intermittently in the main checkout under load

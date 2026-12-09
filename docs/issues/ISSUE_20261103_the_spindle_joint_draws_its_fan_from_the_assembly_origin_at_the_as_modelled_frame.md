@@ -7,8 +7,8 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/reviews/REVIEW_20261103_coaxial_ends_share_one_3d_node.md
 strategy: docs/strategy/BRIEF_20261030_topology_layout_questions_the_redesign_left_open.md
-resolution: re-triaged 2026-11-21: its layout brief was consumed and names this issue (options a/b/c) as Q8's own carrier; med beyond tolstack's budget of 3, deferred to 2026-12-05 -- a strategy call for the session that writes F4 | triage 2026-11-05: folded into the layout brief as an addendum (Q7/Q8) rather than a new brief
-defer_until: 2026-12-05
+resolution: re-triaged 2026-11-21: its layout brief was consumed and names this issue (options a/b/c) as Q8's own carrier; med beyond tolstack's budget of 3, deferred to 2026-12-05 -- a strategy call for the session that writes F4 | triage 2026-11-05: folded into the layout brief as an addendum (Q7/Q8) rather than a new brief | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): med beyond tolstack's budget of 3 (spent: tree_holds_still, clocking bolts, fixture drift); deferred to 2026-12-22
+defer_until: 2026-12-22
 class: three_d_visibility_policy
 ---
 

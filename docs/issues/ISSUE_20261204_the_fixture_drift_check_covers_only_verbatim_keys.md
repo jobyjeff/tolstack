@@ -1,12 +1,14 @@
 ---
 type: chore
 priority: med
-status: open
+status: triaged
 area: tests/viewer fixtures
 reporter: agent
 class: fixture_drift
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261204_the_viewer_fixtures_carry_the_node_size_keys.md
+resolution: triaged 2026-12-08 (triage) into the_fixture_drift_check_pairs_the_builders_keys (one repo, five sightings; the projection-root question is answerable from the code)
+handoff: docs/sessions/HANDOFF_20261208_the_fixture_drift_check_pairs_the_builders_keys.md
 ---
 
 # The worktree-side fixture drift check covers only verbatim keys
