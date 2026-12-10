@@ -3981,7 +3981,7 @@
       "part": "clocking_bolts_nas6304u10d",
       "from": "pitch_arm_clocking_bolt_shanks_at_root",
       "to": "pitch_arm_clocking_bolt_shanks_at_arm",
-      "note": "NAS6304U10D's shank straightness, a rate per inch of length (per_length): the row's band is the rate times the shank length the two places span, read from the model's frames (zone_rules, straightness_per_length, 2026-12-09).",
+      "note": "Straightness per inch: NAS6304U10D's shank is straight within .0030 TIR per inch of length; the row's band is that rate over the shank length the two places span.",
       "per_length": {
         "characteristic": "straightness",
         "rate": 0.003,
@@ -4843,7 +4843,7 @@
       "part": "bolt_nas8703du8",
       "from": "pitch_arm_bolt_shank_at_link_bore",
       "to": "pitch_arm_bolt_shank_at_race",
-      "note": "NAS8703DU8's shank straightness, a rate per inch of length (per_length): the row's band is the rate times the shank length the two places span, read from the model's frames (zone_rules, straightness_per_length, 2026-12-09).",
+      "note": "Straightness per inch: NAS8703DU8's shank is straight within .0040 FIM per inch of length; the row's band is that rate over the shank length the two places span.",
       "per_length": {
         "characteristic": "straightness",
         "rate": 0.004,
@@ -5246,7 +5246,7 @@
       "part": "screw_nas1153e14d",
       "from": "tan_link_mount_screw_shank_at_sealed_bushing",
       "to": "tan_link_mount_screw_shank_at_race",
-      "note": "NAS1153E14D's shank straightness, a rate per inch of length capped at .005 over the whole (per_length): the row's band is the rate times the shank length the two places span, read from the model's frames (zone_rules, straightness_per_length, 2026-12-09).",
+      "note": "Straightness per inch: NAS1153E14D's shank is straight within .0040 per inch of length and .005 over the whole; the row's band is that rate over the shank length the two places span.",
       "per_length": {
         "characteristic": "straightness",
         "rate": 0.004,

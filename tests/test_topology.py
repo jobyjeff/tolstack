@@ -1395,9 +1395,16 @@ def test_v2_hub_folds_datum_a_to_the_mount_seat_as_the_sheet_and_the_mesh_measur
 #: new fasteners' shanks (a straightness rate), and the outboard seat's place,
 #: which 216332 already cites from the bearing node.
 V2_LEFT_OPEN_DECEMBER_2 = {
-    "pitch_arm_bolt_shank_link_bore_to_race", "pitch_arm_clocking_bolt_shank_root_to_arm",
-    "tan_link_mount_screw_shank_sealed_to_race", "tan_link_mount_screw_shank_race_to_countersunk",
+    "tan_link_mount_screw_shank_race_to_countersunk",
     "blade_root_boss_to_outboard_bearing_seat",
+}
+
+#: The three shank edges whose sheets print straightness per inch of length
+#: (2026-12-09, handoff four_rules_derive_the_rows_that_wait_on_no_one): no
+#: dimension, a cited ``per_length`` rate the zone rules read over the span.
+V2_STRAIGHTNESS_PER_INCH = {
+    "pitch_arm_bolt_shank_link_bore_to_race", "pitch_arm_clocking_bolt_shank_root_to_arm",
+    "tan_link_mount_screw_shank_sealed_to_race",
 }
 
 
@@ -1454,6 +1461,9 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
                        | V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND | V2_LEFT_OPEN_DECEMBER_2
                        | V2_LEFT_OPEN_HUB_CHAIN):
             assert (edge.note or "").startswith("Open. "), edge.id
+            continue
+        if edge.id in V2_STRAIGHTNESS_PER_INCH:
+            assert (edge.note or "").startswith("Straightness per inch: "), edge.id
             continue
         if edge.id in V2_PRESS_FITS_CITE_WHAT_MAKES_THEM_ONE | V2_HUB_CHAIN_SHRINK_FITS:
             assert (edge.note or "").startswith("Press fit: "), edge.id
