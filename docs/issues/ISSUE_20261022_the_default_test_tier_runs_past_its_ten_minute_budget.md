@@ -473,3 +473,7 @@ The same spelling, tactical worktree, single process, with no browser run beside
 ## Measurement 2026-12-10 (round 3 of `the_same_faces_on_another_mesh_are_not_a_correction`)
 
 Same spelling, tactical worktree, single process, uncontended: **628 s** (over by 0m28s). Result: `2 failed, 3175 passed, 23 skipped, 4 deselected`; the two reds are the worktree `[real]` class. The tree carries integration @ `0c6f1ec0`.
+
+## Measurement 2026-12-10 (review, round 3 of `the_same_faces_on_another_mesh_are_not_a_correction`)
+
+Same spelling, review worktree, single process, with no browser run beside it (the chain ran it before the browser tier): **620 s** (over by 0m20s). Result: `2 failed, 3175 passed, 23 skipped, 4 deselected`; the two reds are the worktree `[real]` class, and both fast tiers were green against the scratch root (633/633, 337/337). The review's figure agrees with the tactical 628 s within 8 s, so the earlier 730 s was contention.
