@@ -1,0 +1,133 @@
+---
+priority: high
+depends_on: [the_first_body_is_worked_down_the_hit_list, the_whole_model_is_read_once_more_against_the_drawings, view_defaults_sit_outside_the_binding_menu_and_overrides_inside]
+model: fable
+hitl: false
+needs_trunk: false
+---
+
+# HANDOFF 2026-12-10 — batch_1_is_walked_counted_and_the_next_is_staged: use the page as Jeff does, re-measure the count, report, and stage batch 2
+
+Source: Jeff's forge note `20261210T143025_hu14bf` (2026-12-10): "maybe we should
+chain a Fable orchestrator at the end of each tranche/cluster of handoffs, who
+reviews the results, gives a status update, proposes a path forward, and then
+writes the next batch of handoffs (with another orchestrator/reviewer at the
+end). Given that it usually takes me about 5 minutes of poking around to realize
+that it is nowhere near done, it seems like a Fable agent would be able to come
+to the same conclusion without my input, and then could come back to me for a
+live test when they are confident it is actually ready/done." Baseline:
+`integration` with batch 1 merged: `every_feature_and_edge_is_on_a_hit_list`,
+`the_first_body_is_worked_down_the_hit_list`,
+`the_whole_model_is_read_once_more_against_the_drawings`,
+`a_feature_shows_its_own_citation_or_none`,
+`the_display_buttons_act_and_the_active_path_is_one_heavy_line`,
+`view_defaults_sit_outside_the_binding_menu_and_overrides_inside`, and
+`a_slice_of_the_model_reads_its_values_from_the_parsed_drawing` if it has landed
+(it waits on drawing-checker; if it has not, say so and go on). Scope: one
+review page with shots, `docs/PLAN_many_streams.md` (State cells, the acceptance
+table's status column, one new row of the count), new handoffs in this repo's
+sessions root, issues. You change no code.
+
+## Read first
+
+`docs/PLAN_many_streams.md`, all of it. It is the plan of record: nine links, the
+acceptance list, the count, and the rules of this loop. You may not change a
+link, an acceptance line or a rule.
+
+## Why you exist
+
+Three strategy sessions read review pages that checked the study's arithmetic,
+told Jeff the work was nearly finished, and were wrong each time. On 2026-12-10
+he found, in five minutes on the page: rows reading "being built", a feature
+showing another callout as its picture, lit edges that joined nothing, and two
+buttons that did nothing. Every one of those was on the page while its handoff's
+tests were green. Your job is to be the five minutes.
+
+## Deliverables
+
+1. **Serve the merged tree and use it.** Build the projections from
+   `integration` into a scratch copy of the data and serve that tree on a spare
+   port, as `the_walk_reads_the_closing_study` did (its lesson has the
+   commands). Never serve, rebuild or write port 8000's data, and never write
+   Jeff's binding log: print the digest of
+   `C:\workspace\tolstack\data\inbox\feature-identity\` before and after.
+2. **Walk the acceptance list, A1 to A8, on that page.** For each line: do what
+   a person would do (click, hover, scroll, switch study, open a form), look at
+   the result with vision, and record pass or fail with one screenshot. A line
+   you could not look at is "not looked at", never a pass. Do not take a
+   handoff's lesson or tests as evidence for a line.
+3. **Then ten minutes off the list.** Use the page with no script: click what a
+   new reader would click, in both models and every study. Write down everything
+   that is broken, confusing, slow, or says something untrue, each with a
+   screenshot. This part has no pass mark; an empty list needs a sentence
+   saying what you tried.
+4. **Re-measure the count** exactly as the plan defines it (open rows of "Blade
+   pitch at the end stops", hit-list lines not signed, acceptance lines failing)
+   and add the row to the plan's table. If it went up, say so in the first line
+   of the review and say why.
+5. **Measure the rate** from this batch's lessons: lines signed per agent hour,
+   corrections per hundred lines, rows closed, wall-clock hours of the batch and
+   where they went. Arithmetic on these is allowed and is labelled arithmetic.
+   You give no estimate of your own and never write that a batch is the last,
+   that the work is closing, or that it is nearly done.
+6. **The review page**, `docs/sessions/reviews/REVIEW_<date>_batch_1.md`, read by
+   Jeff. First line: the count, last time and now. Then one table: the eight
+   acceptance lines, pass, fail or not looked at, each with its picture. Then
+   the off-list findings, a picture each. Then the count's history and the rate.
+   Then "not looked at". Long reasoning and arithmetic collapsed. No sentence
+   that explains the page. Give the deep link for anything Jeff should open.
+7. **Update the plan**: the State column of the nine links and the acceptance
+   table's status, each as measured today. Nothing else in that file.
+8. **Stage batch 2 in this repo**, unless a stop rule below applies. Start every
+   handoff from `C:\workspace\dispatch\docs\strategy\HANDOFF_TEMPLATE.md` (read
+   it; never model one on an existing handoff). Each is self-contained, carries
+   `model:` by the template's rubric (opus for anything in `apps/` or a topology
+   file, this repo's standing rule), names its scope and what it must not touch,
+   and gives a definition of done seen on the served page. Chain handoffs that
+   edit the same files; let disjoint ones run side by side. What goes in, in
+   this order:
+   - every acceptance line that failed today and every off-list finding that is
+     a defect;
+   - the findings of the whole-model read that need a change (its issues);
+   - the next slices of the hit-list, sized from the measured rate so each fits
+     one session;
+   - the study's open rows, only where the rule or ruling they wait on exists
+     (Jeff's answers, if he gave them, are recorded in the plan or the scope
+     doc; never guess one);
+   - then, if the above is small: edges coloured by contribution and animated
+     with the mechanism, and a picture of each bound face in the preview pane
+     (both Jeff's, 2026-12-10).
+   The batch ends with `batch_2_is_walked_counted_and_the_next_is_staged`: this
+   handoff's text with the batch number and the baseline list changed, and
+   `depends_on` naming the ends of batch 2's chains.
+   Write the files into the main checkout's sessions root
+   (`C:\workspace\tolstack\docs\sessions\`) and commit them there with a plain
+   `git add <those files>` and `git commit` (the server commits to that checkout
+   too: never amend, never reset). If the worktree guard refuses, commit them on
+   your branch, say so in the lesson, and file an issue with `audience: strategy`.
+9. **Work for another repo is an issue**, `audience: strategy`, with the handoff
+   you would have written as its body. You stage nothing outside this repo.
+
+## Stop rules (the plan's)
+
+Do not stage batch 2, and file one issue with `needs: jeff` saying which rule
+fired and what you would ask him, when: the acceptance list passes (he tests it
+live); or this is the second batch running whose count did not fall; or this
+would be the fourth batch since he last answered. With batch 1 only the first
+can apply.
+
+## Definition of done
+
+- The review page exists with the count in its first line and a picture for
+  every acceptance line and finding.
+- The plan's count table has today's row; its State and status cells are
+  today's.
+- Batch 2 is staged and committed with its own closing reviewer, every handoff's
+  frontmatter parses
+  (`C:\workspace\dispatch\.venv\Scripts\python.exe -c "from dispatch.lifecycle import parse_frontmatter"`
+  over each file; print what it returns), every `depends_on` names a real slug;
+  or the stop issue is filed.
+- No tracked file outside `docs/` changed; the two fast node tiers ran.
+- Lesson: what the off-list ten minutes found that no acceptance line would
+  have, and one change you would make to the acceptance list (for the strategy
+  session; you do not make it).
