@@ -7,8 +7,8 @@ reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261122_a_seat_and_a_pattern_get_contact_suggestions_too.md
 class: unsurfaced_or_buried_signal
-defer_until: 2026-12-09
-resolution: deferred 2026-11-25 (triage) -- med beyond BUDGET=3
+defer_until: 2026-12-24
+resolution: deferred 2026-11-25 (triage) -- med beyond BUDGET=3 | woke 2026-12-10 -- date trigger passed; re-triage | re-deferred (triage 2026-12-10): med beyond the 3-handoff budget
 ---
 
 # A feature's suggestions show only while the 3D pane is open

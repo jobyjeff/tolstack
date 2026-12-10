@@ -1,12 +1,14 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: tolerance_stack/zone_rules
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_piston_body_is_held_in_the_end_stop_model.md
 class: tilt_read_off_a_size_band
+defer_until: 2026-12-24
+resolution: deferred (triage 2026-12-10): med beyond the 3-handoff budget, 14 days
 ---
 
 # The piston body's two stop rows read their tilt off the top face, and the sheet's ∥ 0.05 A is carried by no edge

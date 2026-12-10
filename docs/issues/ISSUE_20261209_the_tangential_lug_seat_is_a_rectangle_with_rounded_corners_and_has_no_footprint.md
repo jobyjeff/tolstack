@@ -1,12 +1,14 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: tolerance_stack/feature_geometry
 reporter: agent
 audience: strategy
 class: footprint
 found_by: docs/sessions/HANDOFF_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md
+defer_until: 2026-12-24
+resolution: deferred (triage 2026-12-10): med beyond the 3-handoff budget, 14 days
 ---
 
 # The tangential lug seat is a rectangle with rounded corners, and has no footprint

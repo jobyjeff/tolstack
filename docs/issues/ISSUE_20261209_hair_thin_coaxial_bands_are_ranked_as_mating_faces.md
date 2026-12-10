@@ -1,11 +1,14 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: annotate/suggestions
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md
+defer_until: 2027-01-09
+class: feature_model_gap
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # Hair-thin coaxial bands are ranked as mating faces

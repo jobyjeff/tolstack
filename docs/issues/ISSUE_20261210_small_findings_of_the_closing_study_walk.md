@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: viewer/annotate pane
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261209_the_walk_reads_the_closing_study.md
+defer_until: 2027-01-09
+class: walk_findings
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # Small findings of the closing-study walk (2026-12-10)

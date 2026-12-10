@@ -1,10 +1,12 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: viewer/browser tier (annotate pane)
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261209_the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps.md
+class: browser_check_timing_under_load
+handoff: docs/sessions/HANDOFF_20261210_the_chevron_check_says_why_it_is_red.md
 ---
 
 # The scene-pane-over-HTTP suite's chevron check is red on integration

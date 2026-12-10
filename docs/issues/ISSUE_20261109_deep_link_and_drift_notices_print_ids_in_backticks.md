@@ -6,9 +6,9 @@ area: viewer/copy
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261109_the_demo_path_reads_cleanly_on_a_projector.md
-defer_until: 2026-12-10
+defer_until: 2027-01-09
 class: internals_on_a_user_surface
-resolution: deferred 2026-11-10 (triage) -- low defers by default
+resolution: deferred 2026-11-10 (triage) -- low defers by default | woke 2026-12-10 -- date trigger passed; re-triage | re-deferred (triage 2026-12-10): low by default
 ---
 
 # The viewer's deep-link and drift notices print ids in literal backticks

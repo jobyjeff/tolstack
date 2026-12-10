@@ -1,11 +1,14 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: kinematic/composed-reasons
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_page_counts_what_the_features_leave_open.md
+defer_until: 2027-01-09
+class: qualifier_wording
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # Two open reasons say who they wait on only in their detail prose, so the page cannot place them exactly

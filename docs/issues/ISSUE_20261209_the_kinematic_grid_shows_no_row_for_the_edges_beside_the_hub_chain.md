@@ -1,11 +1,14 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: viewer/kinematic
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps.md
+defer_until: 2027-01-09
+class: kinematic_grid_coverage
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # The kinematic grid shows no row for the edges beside the hub chain

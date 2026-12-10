@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: annotate/scene
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261209_a_suggestion_opens_on_its_own_view.md
+defer_until: 2027-01-09
+class: camera_glide
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # Reset view fits twice, so its glide slows to a stop half way and starts again

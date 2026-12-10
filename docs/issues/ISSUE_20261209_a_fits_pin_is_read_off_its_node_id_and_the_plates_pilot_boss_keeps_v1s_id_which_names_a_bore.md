@@ -1,12 +1,14 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: tolerance_stack/zone_rules
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_piston_body_is_held_in_the_end_stop_model.md
 class: role_read_off_an_id
+defer_until: 2027-01-09
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # A fit's pin is read off its node id, and the plate's pilot boss keeps v1's id, which names a bore

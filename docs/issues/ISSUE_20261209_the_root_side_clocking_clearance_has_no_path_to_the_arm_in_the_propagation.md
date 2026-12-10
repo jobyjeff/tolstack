@@ -1,12 +1,14 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 class: unresolved_loop
 found_by: docs/sessions/HANDOFF_20261208_the_clocking_bolts_carry_both_clearances_into_the_propagation.md
+defer_until: 2027-01-09
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # The root-side clocking clearance, once framed, reaches nothing the propagation can follow

@@ -1,10 +1,12 @@
 ---
 type: bug
 priority: high
-status: open
+status: triaged
 area: annotate/form
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261209_a_suggestion_opens_on_its_own_view.md
+class: form_arms_one_mesh
+handoff: docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md
 ---
 
 # An unchecked feature whose standing faces are on another mesh opens with an empty set, and its tick rejects the proposal

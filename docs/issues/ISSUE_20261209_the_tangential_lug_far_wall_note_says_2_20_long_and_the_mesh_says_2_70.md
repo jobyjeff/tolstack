@@ -1,11 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: topology/v2 notes
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261209_the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore.md
 class: topology_note_drift
+defer_until: 2027-01-09
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # The tangential link lug's far-wall note says 2.20 long; the mesh says 2.70

@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: feature-geometry
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
 class: feature_model_gap
-resolution: 2026-12-09 the twelve faces now fit as one bore in two pieces; 0209 (the same faces on blade 1's mesh) waits on handoff the_same_faces_on_another_mesh_are_not_a_correction, then the row on ISSUE_20261209_the_root_side_clocking_clearance_has_no_path_to_the_arm_in_the_propagation.md
+resolution: 2026-12-09 the twelve faces now fit as one bore in two pieces; 0209 (the same faces on blade 1's mesh) waits on handoff the_same_faces_on_another_mesh_are_not_a_correction, then the row on ISSUE_20261209_the_root_side_clocking_clearance_has_no_path_to_the_arm_in_the_propagation.md | deferred (triage 2026-12-10): med beyond the 3-handoff budget, 14 days
+defer_until: 2026-12-24
 ---
 
 # The blade root's clocking holes binding frames nothing

@@ -1,11 +1,14 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: zone_rules / stop contacts
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261209_the_walk_reads_the_closing_study.md
+defer_until: 2026-12-24
+class: feature_model_gap
+resolution: deferred (triage 2026-12-10): med beyond the 3-handoff budget, 14 days
 ---
 
 # The slide row has both ring grooves and stops on a contact with no closed form

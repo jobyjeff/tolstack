@@ -1,11 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: tolerance_stack/zone_rules
 reporter: agent
 class: feature_model_gap
 found_by: docs/sessions/HANDOFF_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md
+defer_until: 2027-01-09
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # The clocking bolts' straightness row cannot pair two shanks measured in pieces

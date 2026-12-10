@@ -1,5 +1,5 @@
 ---
-verdict: APPROVE (round 2; round 1 was REQUEST CHANGES)
+verdict: APPROVE (round 2)
 ---
 
 # Review — the_bind_mode_pencil_witness_reddens_its_own_check (2026-12-02)

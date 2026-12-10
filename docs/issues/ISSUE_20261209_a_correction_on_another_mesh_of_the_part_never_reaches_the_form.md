@@ -1,11 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: annotate/form
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md
+class: form_arms_one_mesh
+handoff: docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md
 ---
 
 # A suggested correction on another mesh of the part never reaches the form

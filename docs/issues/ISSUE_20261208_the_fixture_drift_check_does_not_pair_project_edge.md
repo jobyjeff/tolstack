@@ -1,11 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: tests/viewer fixtures
 reporter: agent
 class: fixture_drift
 found_by: docs/sessions/active/HANDOFF_20261208_the_fixture_drift_check_pairs_the_builders_keys.md
+defer_until: 2027-01-09
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # The worktree-side fixture drift check does not pair `project_edge()`

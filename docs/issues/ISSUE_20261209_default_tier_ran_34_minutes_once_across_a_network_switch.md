@@ -1,7 +1,8 @@
 ---
 type: chore
 priority: med
-status: open
+status: closed
+resolution: closed 2026-12-10 (triage) -- duplicate of ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md (one suite_over_budget issue per tier); the 2026-12-10 batch merge's quiet-machine run measured 638 s, so the 2050 s run was the network switch, not the suite
 area: tests
 reporter: agent
 class: suite_over_budget

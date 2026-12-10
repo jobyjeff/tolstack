@@ -1,12 +1,14 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 class: held_by_the_feature
 found_by: docs/sessions/active/HANDOFF_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md
+defer_until: 2026-12-24
+resolution: deferred (triage 2026-12-10): med beyond the 3-handoff budget, 14 days
 ---
 
 # The pitch arm locating boss, framed on blade 1 at last, stops as held_by_the_feature

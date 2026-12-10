@@ -1,11 +1,14 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: annotate/views
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261209_a_suggestion_opens_on_its_own_view.md
+defer_until: 2026-12-24
+class: curated_view_backlog
+resolution: deferred (triage 2026-12-10): med beyond the 3-handoff budget, 14 days
 ---
 
 # What of Jeff's curated-view design (2026-12-09) is not built

@@ -1,12 +1,14 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: tolerance_stack/zone_rules
 reporter: agent
 audience: strategy
 class: feature_model_gap
 found_by: docs/sessions/HANDOFF_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md
+defer_until: 2026-12-24
+resolution: deferred (triage 2026-12-10): med beyond the 3-handoff budget, 14 days
 ---
 
 # Nothing in the end-stop model places the tangential lug seat along the bolt

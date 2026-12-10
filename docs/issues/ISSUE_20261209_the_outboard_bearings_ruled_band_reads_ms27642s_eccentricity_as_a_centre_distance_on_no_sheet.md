@@ -1,11 +1,14 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: topology/v2 hub chain
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps.md
+class: ruled_band_reading
+defer_until: a_ruled_band_waits_on_a_rule_not_a_drawing
+resolution: deferred (triage 2026-12-10): low; wakes when a_ruled_band_waits_on_a_rule_not_a_drawing lands (same row)
 ---
 
 # The outboard bearing's ruled band reads MS27642's "eccentricity" as a centre distance, on no sheet

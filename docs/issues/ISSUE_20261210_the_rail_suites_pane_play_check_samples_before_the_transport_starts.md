@@ -1,11 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: tests/browser
 reporter: agent
 found_by: docs/sessions/reviews/REVIEW_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md
 class: timing_assertion_under_load
+defer_until: 2027-01-09
+resolution: deferred (triage 2026-12-10): low by default, 30 days
 ---
 
 # The rail suite's pane-play check samples before the pane's transport has started
