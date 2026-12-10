@@ -8,8 +8,8 @@
       "issue": "docs/sessions/lessons/LESSONS_20261122_editing_a_feature_opens_its_form_where_the_tree_was.md",
       "note": "Declared with the guard by handoff editing_a_feature_opens_its_form_where_the_tree_was (2026-11-23). It is added as a line of its own.",
       "file": "apps/annotate/app.js",
-      "find": "    if (line) {\n      // A pattern's other holes join the hole they were offered with, as one line.",
-      "replace": "    if (false) {\n      // A pattern's other holes join the hole they were offered with, as one line."
+      "find": "    } else if (line) {\n      // A pattern's other holes join the hole they were offered with, as one line.",
+      "replace": "    } else if (false) {\n      // A pattern's other holes join the hole they were offered with, as one line."
     }
   ]
 }
