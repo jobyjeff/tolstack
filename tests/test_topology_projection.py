@@ -1573,8 +1573,9 @@ def test_v2_projection_carries_every_size_and_gap_the_loader_reads(projection):
     sized = {n["id"] for n in row["nodes"] if n["size"]}
     assert sized == {n.id for n in v2.nodes if n.size is not None}
     # 2026-12-03: five sizes more off 212966-006 and 215198-A, and three gaps
-    # naming the blade bearings' missing sheets
-    assert len(sized) == 46
+    # naming the blade bearings' missing sheets; 2026-12-09 the plate's pilot
+    # boss and the piston body's bore (the_piston_body_is_held_in_the_end_stop_model)
+    assert len(sized) == 48
     assert sum(1 for n in row["nodes"] if n["size_gap"]) == 5
     assert sum(1 for n in row["nodes"] if n["size"] and n["size"].get("library")) == 23
     keyed = [n for n in row["nodes"] if n["size_crop_key"]]
