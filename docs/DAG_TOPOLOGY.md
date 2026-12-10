@@ -1918,7 +1918,8 @@ citation is `ruled` and quotes no callout (the SOP's Step 5c, "A ruling") has
 no text to take a kind from. A band of zero on both sides is `ruled_zero`: the
 far feature held in every freedom, counted and printed with the ruling as its
 citation and `ruled` as its confidence. A ruled band that is not zero stays a
-`no_callout_text` gap that says so.
+`no_ruled_rule` gap that says so (a distinct reason since 2026-12-10: the band
+waits on a rule, not on a drawing, so the study page counts it as being built).
 
 **A footprint is the points the face reaches** (2026-12-02). The frames
 projection writes a disc or a ring as round, with its outer radius, and a
@@ -2009,7 +2010,7 @@ the race. A part whose interfaces are none of these is not reduced; two pilots
 that are not a shaft's two supports (a bushing in a bore with a bolt through
 it) are flagged as such.
 
-A gap's reason is one of `no_value | no_callout_text | unread_callout | no_rule | class_mismatch | no_frame | no_footprint | no_length | no_diameter | no_pin | no_engagement | no_play | no_pattern_radius | no_ring_span`.
+A gap's reason is one of `no_value | no_callout_text | no_ruled_rule | unread_callout | no_rule | class_mismatch | no_frame | no_footprint | no_length | no_diameter | no_pin | no_engagement | no_play | no_pattern_radius | no_ring_span`.
 
 **Out, by name** (the scope's O1 to O3, each Jeff's to pull in). A datum
 feature's own form error moving the frame the other callouts hang from: the

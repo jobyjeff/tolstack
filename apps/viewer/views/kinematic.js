@@ -1746,6 +1746,7 @@
   VA.KINEMATIC_COMPOSED_GAP_REASONS = VOCAB.table("KINEMATIC_COMPOSED_GAP_REASONS", {
     no_value: { words: "no tolerance on file", group: "drawing" },
     no_callout_text: { words: "the citation quotes no callout", group: "drawing" },
+    no_ruled_rule: { words: "no rule reads a ruled band's kind yet", group: "built" },
     unread_callout: { words: "the callout could not be read", group: "drawing" },
     no_rule: { words: "no rule for this callout yet", group: "built" },
     class_mismatch: { words: "the callout does not fit the feature's shape", group: "built" },

@@ -9653,6 +9653,10 @@
         });
         eq(Object.keys(VA.KINEMATIC_OPEN_GROUPS).sort(),
            VA.KINEMATIC_OPEN_GROUP_ORDER.slice().sort());
+        // a ruled band has no callout by design: it waits on a rule, where a
+        // citation quoting no callout waits on a drawing (2026-12-10)
+        eq([VA.KINEMATIC_COMPOSED_GAP_REASONS.no_ruled_rule.group,
+            VA.KINEMATIC_COMPOSED_GAP_REASONS.no_callout_text.group], ["built", "drawing"]);
         eq(VA.kinematicOpenCount([]).words, "0 open");
       });
 
