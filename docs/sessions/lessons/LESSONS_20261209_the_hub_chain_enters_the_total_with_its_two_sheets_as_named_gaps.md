@@ -269,3 +269,43 @@ empty.
 ## Blocked actions
 
 None.
+
+## Test record
+
+- **Default tier, in this worktree, at `84d40f0c`** (the commit after it
+  touches only an issue and this lesson):
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs --no-header`.
+  - **Result: 2 failed, 3190 passed, 23 skipped, 4 deselected in 600 s**
+    (601 s wall).
+  - The two failures are `test_viewer_js_suite_is_green` and
+    `test_annotate_js_suite_is_green`, red in a worktree by design.
+  - The run is on the ledger, OVER BUDGET by 1 s. It is appended to
+    `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+  - **Skips (23):**
+    - 10 `[real]` frames/sensitivities readers in `test_body_propagation.py`
+      and `test_zone_rules.py`, because the main checkout's projections are
+      master's (`815efeeb`);
+    - 8 contact-suggestion checks, for the same reason;
+    - 1 mesh not installed.
+  - **An earlier run at `f982a1c8`** went 8 failed. Six of those were this
+    branch's, all fixed:
+    - dated notes on the reading surface;
+    - the frames pairing test, which did not know `beside`;
+    - one witness anchor on the line `check_at_stop` grew.
+- **The skipped `[real]` checks, against the scratch root** built from
+  `f982a1c8`, re-pointed by plugins in `tools/`:
+  - `test_body_propagation.py`: **16 passed**;
+  - `test_zone_rules.py`: **30 passed**;
+  - `test_feature_frames.py`'s loader pairing: **1 passed**.
+- **Fast node tiers, in this worktree:**
+  - viewer: 528/528, its `[real]` tier not run (worktree);
+  - annotate: 333/333.
+- **The viewer armed with `--repo` at the scratch root: 625/630.** The 5 reds
+  are the worksheet checks, which read `docs/` worksheets a scratch root does
+  not carry; the four-rules and piston sessions saw the same five.
+- **Witness runner, once**, `--repo C:/workspace/tolstack --only
+  "test_kinematic_py_combines_no_element_values_outside_fold"`, the one spec
+  this branch changed (its anchor was re-pointed): **1/1 witnessed in 18 s**.
+  - No JS guard was added or retitled, so there was nothing to enroll.
+- **Not run here (the review's):** the whole browser tier, and the witness
+  gate `--changed-since`. No browser suite was added or changed.
