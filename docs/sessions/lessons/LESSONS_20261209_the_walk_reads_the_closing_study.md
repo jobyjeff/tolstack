@@ -116,9 +116,9 @@ elsewhere.
   `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
   - The two failures are `test_viewer_js_suite` and `test_annotate_js_suite`, the documented
     worktree reds. Both tiers were run armed (above).
-  - The skips: 12 `[real]` frames readers (`test_body_propagation`, `test_zone_rules`) and 8
-    contact-suggestion checks, all because the main checkout's projections are trunk's 12-09
-    build. Also 1 mesh not installed, and 2 others.
+  - The 23 skips: 14 `[real]` frames readers (12 in `test_body_propagation`, 2 in
+    `test_zone_rules`) and 8 contact-suggestion checks, all because the main checkout's
+    projections are trunk's 12-09 build; and 1 mesh not installed.
 - **Those `[real]` readers, re-pointed at the scratch root** (`tools/run_real.py`, a pytest plugin
   over the three modules, with the staleness check left on): **182 passed, 8 skipped.** The 8 are
   the contact-suggestion checks. Their skip is decided when the module is imported, before any
