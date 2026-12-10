@@ -530,3 +530,11 @@ Default tier in a worktree, bare `venv-win/Scripts/python.exe -m pytest -q` (pyt
 This branch adds no Python test; two browser suites and the witness runner were
 sharing the box for part of the window. (found_by for this entry:
 docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)
+
+## 2026-12-10 — review of a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form
+
+653 s against the 600 s budget (over by 0m53s), post-merge in the review worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+— 2 failed (the two worktree-only js-suite wrappers), 3202 passed, 23 skipped. Ledger row recorded.
+The whole browser tier was starting under the slot for part of the window. (found_by for this entry:
+docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)

@@ -6797,6 +6797,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       words (forge note, or the strategy record when there is none), compare
       the quote, and read any band *derived* from the ruled cells as the
       author's derivation, not his — it is labelled `ruled` all the same.
+- [ ] **A write that lands on a mesh the page does not draw.** New
+      2026-12-10 (`a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form`):
+      a twinned accept writes the proposal's mesh, so a pitch-link feature
+      moves to the instrumented 546293-002 (`99d065c9`). The 2026-10-01 ruling
+      in `ISSUE_20260930_blade_1s_pitch_link_is_the_instrumented_546293_002.md`
+      says that is not the geometry to show. For any annotate write, fold the
+      walk's scratch events (`fold_with_models`) and read each feature's
+      `faces` sha against the part's alias mesh. Bound marks and fits follow
+      that sha.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
