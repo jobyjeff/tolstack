@@ -1562,6 +1562,38 @@ a proposal is never used until he accepts it.
 - **The one agent write path allows a suggested correction.**
   `scripts/propose_bindings.py` refuses a proposal naming exactly the faces a
   feature is bound to, and accepts a different set on a feature a human bound.
+- **The same surfaces on another mesh are not a correction (2026-12-09).**
+  Handoff `the_same_faces_on_another_mesh_are_not_a_correction`: Jeff was
+  asked to tick 0192, which named the four boss surfaces he bound in 0162 on
+  the design blade, on blade 1's own mesh -- a change the form could not show
+  him, because there was none. A high proposal written after every binding
+  of his on the feature, whose faces pair one for one with the set he bound
+  on another mesh of the part (same count; each face's area and every
+  centroid coordinate, in the part's own frame, within
+  `FACE_AREA_TOLERANCE` / `FACE_CENTROID_TOLERANCE`, the identity
+  tolerance `revalidate` uses), **stands on that mesh without a tick**. The
+  record names it in `restating`, holds it first in `bindings` with his
+  binding beside it -- so the sensitivities still find a person behind the
+  fit -- and its faces are `faces`. `standing` stays empty, so the feature
+  reads `checked`. A set that matches in part (a face more, a face fewer, one
+  face elsewhere) is a correction, as before. The rule is
+  `feature_identity.restating_proposal`; the browser's
+  `VA.restatingProposal` is paired against it. The tolerance was measured:
+  over every open proposal on a feature Jeff bound, faces that are one
+  surface differ by at most 4e-6 (the log keeps six decimals), and the
+  nearest pair that is not is 2.7 mm apart.
+- **A feature opens on the mesh its faces are on.** Where a part's alias
+  names one mesh and the feature holds faces on another installed mesh of it
+  (blade 1's own blade, where the alias names the design blade), the form
+  arms that mesh, so it opens on the set the feature holds.
+- **A real correction shows what differs.** A proposal on a feature a human
+  bound is a correction: its line in Suggested says what it changes
+  (`adds 2 · takes out 4`), hovering it washes the faces it adds in the
+  pre-selection yellow and the faces it takes out in grey, and taking it
+  makes the set the proposal's. The tick on a set that has not changed is
+  drawn quiet and only closes the form. Every line of the set and of
+  Suggested names the solid its faces are on, by number (the meshes carry no
+  solid names); hovering a line lights its faces alone.
 
 **The morning list -- `docs/sessions/lessons/BIND_<date>_<topic>.md`.** A BIND
 list is what an agent hands Jeff after proposing. From 2026-12-02 it holds the

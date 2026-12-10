@@ -1,0 +1,23 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "a suggested correction says what it changes, a line names its solid, and the drop faces ride the hover",
+  "mutations": [
+    {
+      "contract": "A correction says what it takes out, not only what it adds.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md",
+      "note": "Declared with the guard by handoff the_same_faces_on_another_mesh_are_not_a_correction (2026-12-09). Drops the taken-out count from the words.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "drops ? editWord(\"drops\", { n: drops }) : null]",
+      "replace": "null]"
+    },
+    {
+      "contract": "The faces after `drop` in a face hover are the dropped ones, apart from the lit ones.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md",
+      "note": "Declared with the guard by handoff the_same_faces_on_another_mesh_are_not_a_correction (2026-12-09). Reads no drop: the dropped faces are never washed.",
+      "file": "apps/annotate/commands.js",
+      "find": "      var at = words.indexOf(AA.HOVER_DROP_WORD);",
+      "replace": "      var at = -1;"
+    }
+  ]
+}
