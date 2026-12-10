@@ -489,3 +489,9 @@ review worktree, merged tree `5491ba8f`): same spelling, **2 failed (the JS-suit
 worktree), 3191 passed, 23 skipped, 4 deselected in 606.09 s** (607 s wall), OVER BUDGET by 0m07s on the
 ledger. The whole browser tier ran beside it under the slot for its whole length, so this is a contended
 figure. Not run with `--durations`; the 2026-12-08 entry's pareto is the latest.
+
+**2026-12-10 measurement** (handoff `the_walk_reads_the_closing_study`, worktree, at `d4cba3a8`):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`,
+**2 failed (the JS-suite wrappers, by design in a worktree), 3202 passed, 23 skipped, 4 deselected in
+616.21 s** (617 s wall), OVER BUDGET by 0m16s on the ledger. Both fast node tiers ran beside it for
+their first minute. Not run with `--durations`; the 2026-12-08 entry's pareto is the latest.
