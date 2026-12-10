@@ -29,6 +29,12 @@ Study `vpa_end_stop_v2_blade_pitch_at_the_stops`, degrees of blade pitch.
   - `before/` was built from the branch base `0c6f1ec0`, clean.
   - `after/` was built from `f982a1c8`, clean. Later commits touch docs,
     issues and tests only.
+
+    > **Correction (review, 2026-12-10).** They also touch
+    > `docs/topologies/topology_vpa_end_stop_v2.json`, a projection input:
+    > four edge `note`s lost their dates, and no value or band changed. The
+    > review rebuilt every projection from the merged tree (`5491ba8f`) and
+    > every figure in the tables below reproduced to the digit.
 - **Tools** (under `tools/`): `build.sh`, which runs every builder, crops
   included; `table.py`, which prints the tables below; `probe.py`, which runs
   `edge_results` on named edges; `edit_model.py`, the model edit as run.
