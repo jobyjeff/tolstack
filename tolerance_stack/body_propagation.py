@@ -48,6 +48,10 @@ What moves with it is what the moving end **dominates**: every feature no path
 from the root reaches without passing through it (:func:`dominated`). A loop
 entirely beyond the moving end (a bushing pressed into a bore and seated on a
 face located from that bore) moves as one with it; nothing needs resolving.
+Two refinements (2026-12-09): a dimension measured from a face its part is held
+by moves its other end (:func:`held_face_moving_end`), and of the dimension's
+own part, a path through a part it holds does not count (:func:`held_downstream`):
+the piston heads do not place the body's shoulder they sit on.
 
 A loop that straddles the boundary is a part reached from the moved region and
 from the still region at once. A part is rigid, so it cannot be split; it moves
@@ -952,12 +956,53 @@ def distances(adj: Mapping[str, Set[str]], root: str) -> Dict[str, int]:
     return out
 
 
-def dominated(graph: BodyGraph, root: str, node: str) -> Set[str]:
-    """``node`` and every node no path from ``root`` reaches without passing through it."""
+def dominated(graph: BodyGraph, root: str, node: str, without: Iterable[str] = ()) -> Set[str]:
+    """``node`` and every node no path from ``root`` reaches without passing through it.
+
+    ``without`` are nodes no path may use and none is returned: the features of
+    the parts the deviated part holds (:func:`held_downstream`), which their
+    holdings move."""
+    skip = set(without) - {node, root}
     if node == root:
-        return set(graph.nodes)
-    reach = distances(graph.adjacency(without_nodes=(node,)), root)
-    return {n for n in graph.nodes if n not in reach}
+        return set(graph.nodes) - skip
+    reach = distances(graph.adjacency(without_nodes={node} | skip), root)
+    return {n for n in graph.nodes if n not in reach and n not in skip}
+
+
+def held_downstream(topology: Topology, graph: BodyGraph, holds: Mapping[str, zr.Holding],
+                    own: Iterable[str]) -> Set[str]:
+    """The nodes only parts held by ``own`` carry -- held by it, or by a part
+    it holds, and so on (2026-12-09, handoff
+    ``the_piston_body_is_held_in_the_end_stop_model``).
+
+    A part a dimension's part holds cannot locate that part's features: the
+    piston heads sit on the body's shoulder and pilot on its boss, so a path
+    from the boss through a head to the shoulder does not place the shoulder.
+    :func:`propagate` reads it for the dimension's own part alone -- which of
+    the body's features its own graph places from the moving end (the
+    shoulder, five below the top face) -- and the heads then move by their
+    holdings, as every other part the deviation reaches does. The parts it
+    holds keep the plain rule: a bushing pressed in a moved bore still moves as
+    one with it."""
+    own = set(own)
+    held: Set[str] = set()
+    grew = True
+    while grew:
+        grew = False
+        for part, holding in holds.items():
+            if part in held or part in own or holding.shape is None:
+                continue
+            if any(partner in own | held for partner, _, _, _ in holding.members):
+                held.add(part)
+                grew = True
+    parts = _parts_of(topology, graph)
+    mine = set(_body_parts(topology, graph, parts))
+    out = set()
+    for node in graph.nodes:
+        here = {p for p in topology.node(node).parts if p in mine}
+        if here and here <= held:
+            out.add(node)
+    return out
 
 
 def moving_end(graph: BodyGraph, root: str, edge_id: str, feature: str, held: str
@@ -1323,6 +1368,28 @@ def fit_moving_end(topology: Topology, edge: Edge, feature_node: str, held_node:
     return fallback + (None,)
 
 
+def held_face_moving_end(topology: Topology, edge: Edge, feature_node: str, held_node: str,
+                         holds: Mapping[str, zr.Holding], fallback: Tuple[str, int]
+                         ) -> Tuple[str, int]:
+    """Which end of a dimension moves where it is measured from a face its part
+    is held by: the other end, the feature (2026-12-09, handoff
+    ``the_piston_body_is_held_in_the_end_stop_model``) -- the upper piston head's
+    thickness from the face it seats on moves its step face, however far round
+    the body's other paths reach either. :func:`fit_moving_end`'s rule for a
+    dimension; the distance rule (``fallback``) where neither end holds the part,
+    and a dimension TO a holding face is :func:`_feature_holds_its_part`'s."""
+    if edge.kind != "structural":
+        return fallback
+    ends = set()
+    for part in set(topology.dimension_ends(edge)):
+        holding = holds.get(part)
+        if holding is not None and holding.shape is not None:
+            ends |= {_part_end(topology, m, part) for _, _, m, _ in holding.members}
+    if held_node in ends and feature_node not in ends:
+        return feature_node, 1
+    return fallback
+
+
 def _clearance_of_a_two_pattern_part(topology: Topology, edge: Edge,
                                      holds: Mapping[str, zr.Holding]) -> bool:
     """A fit in which a part held ``two_patterns`` (the clocking bolts) is one
@@ -1386,7 +1453,8 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
     holds = holdings(topology, graph, root) if holds is None else holds
     moving, sign, fit_holds = fit_moving_end(
         topology, edge, feature_node, held_node, holds,
-        moving_end(graph, root, edge.id, feature_node, held_node))
+        held_face_moving_end(topology, edge, feature_node, held_node, holds,
+                             moving_end(graph, root, edge.id, feature_node, held_node)))
     own = set()
     seeded: Optional[Motion] = None
     if edge.kind == "structural" or _clearance_of_a_two_pattern_part(topology, edge, holds):
@@ -1409,6 +1477,12 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         own = own | {r for r, _, _, _ in holds[held_part].members}
     else:
         moved = dominated(graph, root, moving)
+        if edge.kind == "structural":
+            # The dimension's own part: what its own graph places from the
+            # moving end moves, however the parts it holds reach round.
+            mine = {n for n in graph.nodes if set(topology.node(n).parts) & own}
+            moved |= mine & dominated(graph, root, moving,
+                                      without=held_downstream(topology, graph, holds, own))
         motion = Motion(moving=moving, sign=sign, by_node={n: dict(base) for n in moved},
                         fit_holds=fit_holds)
     parts = _parts_of(topology, graph)

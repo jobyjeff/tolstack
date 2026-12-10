@@ -43,3 +43,14 @@ The NAS6403 shanks are already in the spec library. The same pattern applies
 to each: one `size` per end, pinned in
 `tests/test_topology.py::test_v2_each_fit_end_cites_its_own_diameter_or_names_its_gap`'s
 tables (widen `V2_STUDY_FITS` to these edges, or add a sibling set).
+
+## Addendum 2026-12-09 (handoff the_piston_body_is_held_in_the_end_stop_model)
+
+`pitch_plate_pilot_in_piston` now has a size on each end:
+
+- the boss, Ø 41.040 ±0.025 (215735-A);
+- the bore, Ø 41.072 ±0.025 (214700-002).
+
+Nine rows are left. The fit still reads `no_pin`, because the boss keeps v1's id,
+which names a bore:
+`ISSUE_20261209_a_fits_pin_is_read_off_its_node_id_and_the_plates_pilot_boss_keeps_v1s_id_which_names_a_bore.md`.

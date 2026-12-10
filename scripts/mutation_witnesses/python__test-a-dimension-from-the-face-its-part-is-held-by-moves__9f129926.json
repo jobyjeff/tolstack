@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_dimension_from_the_face_its_part_is_held_by_moves_its_other_end",
+  "mutations": [
+    {
+      "contract": "A dimension measured from a face its part is held by moves its other end, whatever the distance rule says.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_piston_body_is_held_in_the_end_stop_model.md",
+      "note": "Never applies the rule, so the upper head's thickness moves the face it seats on by the inverse and the row stops unresolved.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    if held_node in ends and feature_node not in ends:\n        return feature_node, 1",
+      "replace": "    if False:\n        return feature_node, 1"
+    }
+  ]
+}

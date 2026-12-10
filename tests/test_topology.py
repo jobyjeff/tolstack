@@ -1267,11 +1267,14 @@ V2_READ_OFF_THE_SHEETS_IN_HAND = {
     "tan_link_mount_sealed_bushing_flange_thickness",
 }
 
-#: The nineteen the same handoff read and left open; each note opens "Open. "
+#: The eighteen the same handoff read and left open; each note opens "Open. "
 #: and says what its sheet gives instead (test_kinematic.py
-#: LEFT_OPEN_ON_THE_SHEETS_IN_HAND names the document).
+#: LEFT_OPEN_ON_THE_SHEETS_IN_HAND names the document). The nineteenth,
+#: piston_body_id_datum_to_head_seat, left v2 on 2026-12-09
+#: (the_piston_body_is_held_in_the_end_stop_model): 214700-002 places the
+#: shoulder from the top face, V2_THE_PISTON_BODY_FROM_ITS_TOP.
 V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND = {
-    "piston_body_id_datum_to_head_seat", "piston_body_id_datum_to_fasteners",
+    "piston_body_id_datum_to_fasteners",
     "piston_body_id_datum_to_head_boss", "gas_spring_mount_boss_to_fasteners",
     "gas_spring_mount_cover_boss_to_flange", "gas_spring_mount_cover_boss_to_fasteners",
     "piston_head_upper_pilot_to_step_face", "piston_head_upper_fasteners_to_step_face",
@@ -1407,6 +1410,14 @@ V2_STRAIGHTNESS_PER_INCH = {
     "tan_link_mount_screw_shank_sealed_to_race",
 }
 
+#: The piston body placed as 214700-002 A dimensions it (2026-12-09, handoff
+#: the_piston_body_is_held_in_the_end_stop_model): from the flange face up to
+#: the top face, then down to the shoulder the lower head seats on. v1's two
+#: citations; the shoulder's edge keeps v1's id, the flange's starts on v2's seat.
+V2_THE_PISTON_BODY_FROM_ITS_TOP = {
+    "piston_body_flange_seat_to_top", "piston_body_shoulder_to_top",
+}
+
 
 def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
     """Jeff, 2026-11-08: the mount sits on the hub's top face, is located
@@ -1446,7 +1457,8 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
         if edge.id in (V2_TAKEN_FROM_V1 | V2_READ_OFF_THEIR_SHEETS
                        | V2_CITE_THEIR_SPEC_SHEETS | V2_READ_OFF_215071_C
                        | V2_READ_OFF_THE_SHEETS_IN_HAND | V2_RULED_ZERO
-                       | V2_READ_OFF_DECEMBER_2 | V2_READ_OFF_THE_HUB_SHEET):
+                       | V2_READ_OFF_DECEMBER_2 | V2_READ_OFF_THE_HUB_SHEET
+                       | V2_THE_PISTON_BODY_FROM_ITS_TOP):
             assert edge.dimension is not None, edge.id
             continue
         assert edge.dimension is None, edge.id
@@ -3715,8 +3727,10 @@ def test_v2_loads_every_cited_size_and_every_named_gap():
     v2 = load_topology(MODEL_V2)
     # 2026-12-03: the hub's datum B and two blade bores, its boss and the
     # mount's pilot bore cited; the KP52BFS428's two rings and the 212475-003
-    # race's outside each name the sheet that is missing
-    assert sum(n.size is not None for n in v2.nodes) == 46
+    # race's outside each name the sheet that is missing; 2026-12-09: the
+    # plate's pilot boss and the piston body's bore, the pilot that holds the
+    # body across the axis (the_piston_body_is_held_in_the_end_stop_model)
+    assert sum(n.size is not None for n in v2.nodes) == 48
     assert sum(n.size_gap is not None for n in v2.nodes) == 5
 
 

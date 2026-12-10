@@ -30,8 +30,8 @@
       "axial_stack": [
         {
           "study_ref": {
-            "topology": "vpa_pitch_linkage",
-            "study_id": "vpa_pitch_linkage_feather_stop_axial_position",
+            "topology": "vpa_end_stop_v2",
+            "study_id": "vpa_end_stop_v2_feather_stop_axial_position",
             "parameter": "actuator.value"
           },
           "note": "Where the feather contact puts the plate: the hub face up through both mounts to the mount's end-stop surface, then the piston body from the shoulder the lower head seats on to its flange on the plate. Shared by both stops: the low stop's contact is this one plus the travel."
@@ -71,8 +71,8 @@
       "axial_stack": [
         {
           "study_ref": {
-            "topology": "vpa_pitch_linkage",
-            "study_id": "vpa_pitch_linkage_feather_stop_axial_position",
+            "topology": "vpa_end_stop_v2",
+            "study_id": "vpa_end_stop_v2_feather_stop_axial_position",
             "parameter": "actuator.value"
           },
           "note": "Where the feather contact puts the plate: the hub face up through both mounts to the mount's end-stop surface, then the piston body from the shoulder the lower head seats on to its flange on the plate. Shared by both stops: the low stop's contact is this one plus the travel."
@@ -1109,12 +1109,12 @@
     "sweep": "The same P2 run as v1's study. Its geometry.features[] name v1's topology; v2 declares ids_from vpa_pitch_linkage and has every node and edge the run names under the same id, so the run is read on v2 (docs/DAG_TOPOLOGY.md, \"Models\").",
     "bands": "Each of the six contributors reads a band from v2's own edges: four were copied from v1 on 2026-11-23 (handoff v2_carries_the_ten_citations_v1_already_has_and_its_own_stop_stacks), and the two plate lugs' and the tangential link body's were read off 215735-A and 213863-004-A the same day (handoff v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets). The pitch arm's reads 215071-C's ⌖ Ø0.13Ⓛ A B C on pitch_arm_bore_to_link_bore since 2026-12-01 (handoff the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs), where v1 reads the end-stop workbook's B26, so v2's numbers part from v1's there and nowhere else; tests/test_kinematic.py folds both studies and compares them term by term.",
     "rows": "A row `route_of` a contributor is an edge of v2 on the route from that contributor's edge to the ball centre its sweep columns move: the parts v1 lumped into one step. Each reads its contributor's columns, shows that sensitivity and enters no term until it has a value. The lesson of the handoff (docs/sessions/lessons/LESSONS_20261122_the_blade_pitch_study_folds_on_v2_and_names_what_v2_adds.md) lists them, and the edges left out with why. The pitch arm's rows also carry the arm's own location on the blade root -- the bore on the boss, the clocking holes' position and the clocking fasteners' clearance (Jeff, 2026-11-30) -- and the bolt between the arm's tabs and the race (lesson LESSONS_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md). The slide row (pitch_plate_slide_bushings_to_piston_body, 2026-12-01, handoff the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets) is v2's own: v1 has no contributor on the slide, and the row is a gap until the ring's bore and the rings' spacing are cited.",
-    "stops": "The stops' axial stacks are v1's chain studies, by study_ref to v1: v2's own stop stacks come after the drawings are cited.",
+    "stops": "The stops' axial stacks are v2's own chain studies, each v1's study of the same bands on v2's edges: the travel's since 2026-11-23, the feather stop's since 2026-12-09 (handoff the_piston_body_is_held_in_the_end_stop_model, which carried the piston body's top face and its two dimensions into v2); the hub's chain is declared and not foldable yet.",
     "rulings": "Handoff the_december_2_rulings_are_entered, 2026-12-02 (Jeff's forge note 20261202T173820_lb9fv7): the 13 rows Jeff ruled zero (four ball joints, seven ball-centre rows, two bushing walls) read their edge's band, a zero by ruling, and enter as terms of zero width; the fit rows name the fit rule; and four rows are added for the parts now authored on two routes, the NAS1153E14D screw at the mount end and the two NAS6304U10D clocking bolts."
   },
   "notes": [
     "Variation only, as v1's: every band is about 0.0 and each stop's fold is the deviation of blade pitch from the sweep's own nominal there.",
-    "Each stop is its own stack, as v1's: the linkage terms at that pose plus v1's axial stack to the stop's contact.",
+    "Each stop is its own stack, as v1's: the linkage terms at that pose plus the axial stack to the stop's contact.",
     "Every band is read from v2's own edges. The rows with no value are v2's parts between a contributor's edge and its ball centre; their sensitivity is the contributor's, and a band cited on any of them enters as its own term."
   ]
 }
