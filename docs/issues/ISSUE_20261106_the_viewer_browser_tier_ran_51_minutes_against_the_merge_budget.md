@@ -744,3 +744,18 @@ form 179; topology http 156; 3D pane follows the selection 150; the right-click 
 the page 91; annotate flyout 89; a feature opens on its own view 86; every study opens in 3D 81.
 The two reds (the rail's pane-play check, the right-click menus' early page error) were each green
 run alone on the same tree (9/9, 13/13).
+
+## Measurement 2026-12-10 (triage batch merge)
+
+`node scripts/run_viewer_browser_tests.mjs`, main checkout at trunk `3799d3be` (merged `ec3e3f8e`
+plus one docs-only issue commit; moved_to `f2350be0`, docs-only), projections rebuilt first:
+**54/54 browser checks passed** (1005 sub-checks), runner's row 3480 s, OVER BUDGET by 28m00s
+against the 30m00s merge budget; wall 3482 s. Run because the merged tree differs from the last
+review's whole-tier tree `6994c14d` outside docs/sessions and docs/issues (by
+`docs/SCOPE_end_stop_feature_solver.md` and `docs/prompts/REVIEW_AGENT.md` only). Top 15 suites (s):
+the annotate pane's browser check 380; the right-click menus 276; the model drawn alone 243;
+the binding form keeps its width 189; a feature's form 187; topology http 153; 3D pane follows
+the selection 150; the map 142; topology file:// 118; the 3D pane keeps its framing 116;
+the DAG zoom 96; a feature opens on its own view 93; no nav click wedges the page 93;
+a saved folder the browser never answers about 90; every study opens in 3D 87.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261210_triage_sweep.md)
