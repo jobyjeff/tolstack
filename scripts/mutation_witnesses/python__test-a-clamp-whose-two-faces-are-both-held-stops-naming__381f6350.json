@@ -1,12 +1,12 @@
 {
   "tier": "python",
   "suite": "tests/test_body_propagation.py",
-  "expect_red": "test_a_clamp_whose_two_faces_move_apart_stops_naming_both",
+  "expect_red": "test_a_clamp_whose_two_faces_are_both_held_stops_naming_both",
   "mutations": [
     {
       "contract": "Two members holding one freedom of a part that the deviation moves apart stop the row; the moved one is never taken alone.",
       "issue": "docs/sessions/lessons/LESSONS_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md",
-      "note": "Widens the agreement past any deviation, so a clamp whose faces move apart follows the moved face.",
+      "note": "Widens the agreement past any deviation, so a clamp whose two faces are both held follows the moved face. Moved from the guard the 2026-12-09 floating clamp replaced (test_a_clamp_whose_two_faces_move_apart_stops_naming_both).",
       "file": "tolerance_stack/body_propagation.py",
       "find": "AGREEMENT = 1e-9",
       "replace": "AGREEMENT = 1e9"

@@ -169,7 +169,8 @@ def test_a_footprint_says_whether_the_face_reaches_its_rectangles_corners():
     """2026-12-02: a rectangle is a footprint only where the face reaches its
     corners. A rectangle does; an L-shaped face, and a round seat with notches
     in its rim (the gas-spring mount's base face), do not -- their rectangle's
-    corners are off the face, by the miss this records."""
+    corners are off the face, by the miss this records. (Since 2026-12-09 the
+    notched seat is round at its smallest reach instead: the next test.)"""
     t = math.radians(30)
     e1, e2 = (math.cos(t), math.sin(t), 0.0), (-math.sin(t), math.cos(t), 0.0)
     _fit, rect = _size([_grid((1.0, 2.0, 3.0), e1, e2, 6, 3, 10.0, 4.0)])
@@ -181,7 +182,60 @@ def test_a_footprint_says_whether_the_face_reaches_its_rectangles_corners():
     assert size["corner_miss"] > 1.0
     notched = _ring_with_gaps(128.0, [(20, 67), (110, 157), (200, 247), (290, 337)])
     _fit, size = _size([notched])
-    assert size["round"] is False and size["corners_reached"] is False
+    assert size["corners_reached"] is False
+
+
+#: The gas-spring mount's base face, drawn: a disc of R 128 whose rim skips four
+#: wedges. Its stations are 5 degrees apart, so each kept arc ends on a station
+#: and each gap is 50 degrees wide from station to station.
+NOTCHES = [(20, 67), (110, 157), (200, 247), (290, 337)]
+
+
+def test_a_ring_with_cut_outs_is_round_at_its_smallest_reach():
+    """2026-12-09 (option 2 of the ring-seat issue): a face whose hull is on one
+    circle with gaps wider than a rim allows is round, its ``reach_radius`` the
+    inscribed radius of the hull about the rim's centre -- the chord across the
+    widest gap, R cos(25 deg) here -- beside its outer radius. A closed ring
+    has none (its reach is its outer radius), and an L-shaped face, whose hull
+    is on no circle, is still not round."""
+    _fit, size = _size([_ring_with_gaps(128.0, NOTCHES)])
+    assert size["round"] is True and size["corners_reached"] is False
+    assert size["outer_radius"] == pytest.approx(128.0, rel=1e-6)
+    assert size["reach_radius"] == pytest.approx(128.0 * math.cos(math.radians(25.0)), rel=1e-6)
+    assert size["rim_gap_deg"] == pytest.approx(50.0, abs=1e-5)
+    _fit, ring = _size([_ring(10.0, 6.0)])
+    assert ring["round"] is True and "reach_radius" not in ring
+    ell = [_grid((0.0, 0.0, 0.0), (1, 0, 0), (0, 1, 0), 5, 3, 10.0, 4.0),
+           _grid((0.0, 4.0, 0.0), (1, 0, 0), (0, 1, 0), 3, 5, 4.0, 6.0)]
+    _fit, size = _size(ell)
+    assert size["round"] is False and "reach_radius" not in size
+    # A rectangle that fills its corners keeps its rectangle, though its four
+    # corners are on one circle with 90-degree gaps.
+    _fit, square = _size([_grid((0.0, 0.0, 0.0), (1, 0, 0), (0, 1, 0), 5, 5, 6.0, 6.0)])
+    assert square["round"] is False and square["corners_reached"] is True
+
+
+def test_a_ring_with_cut_outs_brute_forced_never_understates_its_tilt():
+    """The reach, sampled: over 20 000 tilts and three directions of tilt, the
+    largest lift of the face's own vertices (the support a slab over the real
+    face reads) is never less than the tilt times the reach radius, and never
+    more than outer over reach times it -- the closed form is on the safe side,
+    by at most 9.4% here (1 / cos 25 deg)."""
+    import random
+    mesh_points, _ = _ring_with_gaps(128.0, NOTCHES)
+    _fit, size = _size([_ring_with_gaps(128.0, NOTCHES)])
+    reach, outer = size["reach_radius"], size["outer_radius"]
+    rng = random.Random(1209)
+    worst_ratio, best_ratio = math.inf, 0.0
+    for _ in range(20000):
+        a = rng.uniform(0.0, 2 * math.pi)
+        tilt = (math.cos(a), math.sin(a))          # a unit tilt about this direction
+        lift = max(abs(y * tilt[0] - x * tilt[1]) for x, y, _z in mesh_points)
+        worst_ratio = min(worst_ratio, lift / reach)
+        best_ratio = max(best_ratio, lift / reach)
+    assert worst_ratio >= 1.0 - 1e-9
+    assert best_ratio <= outer / reach * (1.0 + 1e-6)   # the fitted rim is float32 noise off 128
+    assert outer / reach == pytest.approx(1.0 / math.cos(math.radians(25.0)), rel=1e-6)
 
 
 def test_a_frame_writes_a_rectangle_only_for_a_face_that_reaches_its_corners():
@@ -200,6 +254,10 @@ def test_a_frame_writes_a_rectangle_only_for_a_face_that_reaches_its_corners():
     assert "predates the corner check" in old["size_absent"]
     ring = bff.plane_size(dict(base, round=True, outer_radius=8.0, inner_radius=3.0))
     assert ring["size"]["outer_radius"] == 8.0 and "size_absent" not in ring
+    assert "reach_radius" not in ring["size"]
+    cut = bff.plane_size(dict(base, round=True, outer_radius=8.0, inner_radius=None,
+                              reach_radius=7.25, rim_gap_deg=50.0))
+    assert (cut["size"]["reach_radius"], cut["size"]["rim_gap_deg"]) == (7.25, 50.0)
 
 
 # --- a cylinder's axial span -------------------------------------------------------

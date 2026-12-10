@@ -67,8 +67,9 @@ Decisions this module takes, each printed on the result it affects
   model's own notes give it).
 * **A footprint is the points the face reaches**: the frames projection
   writes a round one for a disk or a ring and a rectangle only where the
-  face's corners are on the face (2026-12-02); a face that is neither has no
-  footprint, and its zone is a ``no_footprint`` gap.
+  face's corners are on the face (2026-12-02); a ring with cut-outs is round
+  at its smallest reach (:func:`round_reach`, 2026-12-09); a face that is
+  none of these has no footprint, and its zone is a ``no_footprint`` gap.
 * **A fit's size is its largest diametral clearance**, bore max less pin min,
   folded by :func:`~tolerance_stack.stack.fold` from the two cited diameters on
   the fit's end nodes (each node's ``size``, ``docs/DAG_TOPOLOGY.md``). Its
@@ -178,6 +179,30 @@ GAP_REASONS = (
     "no_ring_span",      # a slide's two rings are not measured apart
 )
 
+#: The form characteristics an edge may cite as a rate per unit of length in
+#: place of a band (its ``per_length`` field, 2026-12-09): ``{"characteristic",
+#: "rate", "reading", "overall", "source_ref"}`` -- the rate is a length per
+#: length (an inch per inch is a millimetre per millimetre), ``overall`` a
+#: printed cap in millimetres where the sheet prints one. The band is the rate
+#: times the length the edge's two places span (:func:`_per_length`).
+PER_LENGTH_CHARACTERISTICS = ("straightness",)
+
+#: How the sheet says the band is read, and how far it lets the far place's
+#: centre sit off the near place's axis, as a share of the band:
+#:
+#: * ``indicator`` -- FIM or TIR (NAS8703's note /6/, NAS6304's note (e)): an
+#:   indicator on the turning shank reads twice its axis's offset, so half;
+#: * ``surface_element`` -- a straightness frame with no ``Ø`` on the shank's
+#:   surface (NAS1153's ``⏤ .005 / TOL Z/1.00``): each line element lies
+#:   between two lines the band apart, and a bowed shank's line element bows as
+#:   far as its axis does, so the whole band.
+PER_LENGTH_READINGS: Dict[str, float] = {"indicator": 0.5, "surface_element": 1.0}
+
+#: The frames projection's ``occurrence.which`` words that name the occurrence
+#: the model poses (the part has one, or the model declares it). A length read
+#: between two places needs both on it.
+POSED_OCCURRENCES = ("only", "declared")
+
 #: The marks in a node id that say it is the pin of a fit, and the hole. A pin
 #: mark wins: ``shank_at_link_bore`` is a shank.
 PIN_MARKS = ("_od", "shank", "boss")
@@ -281,6 +306,16 @@ RULES: Tuple[Rule, ...] = (
     Rule("ruled_zero", "a structural edge Jeff ruled zero where no sheet prints one (a 0 / 0 / 0 "
          "dimension, confidence ruled, no callout)",
          "nothing: it holds every freedom of the far feature", "none", "-", "-"),
+    Rule("square_to_bore", "an edge from a bore to a face square to it, carrying the face's "
+         "perpendicularity to that bore",
+         "the face's tilts, from the bore: no shift (the edge places nothing along the bore)",
+         "orientation", "the callout's width", "the face's footprint"),
+    Rule("straightness_per_length", "a straightness a fastener's sheet prints per inch of "
+         "length, between two places on its shank",
+         "the far place's axis across it, from the near place's", "disk",
+         "the rate times the shank length the two places span (capped at a printed overall), "
+         "half of it for an indicator reading, all of it for a line element",
+         "the two places' measured spans, on one occurrence"),
 )
 
 RULE_IDS = tuple(rule.id for rule in RULES)
@@ -628,6 +663,14 @@ HELD_SHAPES: Tuple[HeldShape, ...] = (
               (("seat", 2), ("pilot", 1)), {"seat": SEAT_KEEPS, "pilot": PILOT_KEEPS}, False,
               "pitch_link_upper_inner_race, between flanged_bushing_nas77a3_015a and "
               "bushing_214820_002 on bolt_nas6403u11d"),
+    HeldShape("clamped_one_floating", "clamped between two faces, one of them on a part nothing "
+              "but the clamp holds along the bolt: the face held along it by something else wins "
+              "(its normal shift and both tilts), the far face follows the part, and its part "
+              "slides along the bolt with it (2026-12-09)",
+              (("seat", 2), ("pilot", 1)), {"seat": SEAT_KEEPS, "pilot": PILOT_KEEPS}, False,
+              "tan_link_upper_inner_race, between flanged_bushing_nas77a3_015a_tan_link (pressed "
+              "into the plate) and straight_bushing_214820_002 (held by its transition fit and "
+              "the bolt alone)"),
     HeldShape("seated_and_located", "seated on one part, and located on another by a pilot "
               "and a fastener pattern", (("seat", 1), ("pilot", 1), ("pattern", 1)),
               JOINT_SHAPES[(("seat", 1), ("pilot", 1), ("pattern", 1))], False,
@@ -673,6 +716,39 @@ class Holding:
 
     def words(self) -> str:
         return "; ".join(f"{role} {member} ({partner})" for partner, role, member, _ in self.members)
+
+
+def held_along(holding: Optional[Holding]) -> bool:
+    """Whether a part is held along a clamp's bolt by something other than the
+    clamp: a shape one of whose members keeps a normal shift (a press fit, a
+    seat). A part in no shape -- a bushing held by its transition fit alone, a
+    pilot that keeps only the two shifts across it -- is not; a part of the
+    body's root (``None``) is."""
+    if holding is None:
+        return True
+    return holding.shape is not None and any("shift_n" in keeps
+                                             for _, _, _, keeps in holding.members)
+
+
+def float_clamp(holding: Holding, holds: Mapping[str, Holding],
+                root_parts: Iterable[str] = ()) -> Holding:
+    """A ``clamped`` part whose two faces are not both held along the bolt by
+    something else: the ``clamped_one_floating`` shape, its floating face
+    keeping nothing (it follows the part); else the holding unchanged. Two
+    faces held, or neither, is still ``clamped`` -- and a deviation that moves
+    one face and not the other stops there (``faces_disagree``)."""
+    if holding.shape is None or holding.shape.id != "clamped":
+        return holding
+    root_parts = set(root_parts)
+    seats = [m for m in holding.members if m[1] == "seat"]
+    held = [m for m in seats
+            if held_along(None if m[0] in root_parts else holds.get(m[0]))]
+    if len(held) != 1:
+        return holding
+    shape = next(h for h in HELD_SHAPES if h.id == "clamped_one_floating")
+    return Holding(holding.part, shape,
+                   tuple((p, r, m, () if r == "seat" and (p, r, m, k) not in held else k)
+                         for p, r, m, k in holding.members))
 
 
 def hold_part(part: str, candidates: Sequence[Tuple[str, str, str]],
@@ -932,10 +1008,27 @@ def _why_no_frame(record: Optional[Mapping[str, Any]]) -> str:
     return record.get("note") or record.get("reason") or f"its frame's source is {record.get('source')!r}"
 
 
+def round_reach(size: Mapping[str, Any]) -> Optional[float]:
+    """The radius a round footprint reaches: a ring with cut-outs' ``reach_radius``
+    (the inscribed radius of its hull about the rim's centre, 2026-12-09), else
+    its outer radius; ``None`` for a footprint that is not round."""
+    if not size.get("round") or not size.get("outer_radius"):
+        return None
+    return float(size.get("reach_radius") or size["outer_radius"])
+
+
 def _footprint(record: Mapping[str, Any]) -> Tuple[Optional[fd.Footprint], str, Tuple[str, ...]]:
     size = record.get("size") or {}
-    if size.get("round") and size.get("outer_radius"):
-        r = size["outer_radius"]
+    r = round_reach(size)
+    if r is not None and size.get("reach_radius"):
+        outer = size["outer_radius"]
+        return (fd.Footprint.round(r),
+                f"a ring with cut-outs, round at its smallest reach: radius {r:.4g} (the chord "
+                f"across its widest gap, {size.get('rim_gap_deg', 0.0):.3g} deg), against "
+                f"{outer:.4g} outer",
+                (f"a ring with cut-outs is round at its smallest reach: the tilt is overstated "
+                 f"by at most {outer / r:.4g}x, never understated (2026-12-09)",))
+    if r is not None:
         return fd.Footprint.round(r), f"a round footprint, outer radius {r:.4g}", ()
     halves = size.get("half_extents")
     if halves and len(halves) == 2:
@@ -1087,6 +1180,9 @@ def _structural(model: Model, topology: Topology, edge: Edge,
     ref = dict(raw.get("source_ref") or {})
     near, far = _ends(model, topology, edge)
     if dimension is None:
+        spec = (model.raw_edges[topology.id].get(edge.id) or {}).get("per_length")
+        if spec:
+            return [_per_length(spec, records, near, far, base)]
         return [EdgeZone(**base, status="gap", reason="no_value", feature=far,
                          detail="the edge carries no band")]
     citation = (ref,) if ref else ()
@@ -1100,13 +1196,151 @@ def _structural(model: Model, topology: Topology, edge: Edge,
         reason = "no_callout_text" if ref.get("callout") is None else "unread_callout"
         return [EdgeZone(**common, status="gap", reason=reason, feature=far,
                          detail=reading.unread or "")]
-    results = [_statement_zone(model, s, dimension, records, near, far, common,
-                               supports.get(far))
-               for s in reading.statements]
+    if _square_to_bore(reading, records.get(near), records.get(far)):
+        results = [_square_to_bore_statement(s, records.get(far) or {}, near, far, common)
+                   for s in reading.statements]
+    else:
+        results = [_statement_zone(model, s, dimension, records, near, far, common,
+                                   supports.get(far))
+                   for s in reading.statements]
     if reading.unread:
         results.append(EdgeZone(**common, status="gap", reason="unread_callout", feature=far,
                                 detail=f"the reader could not read {reading.unread!r}"))
     return _flag_shared_features(results)
+
+
+def _square_to_bore(reading: Reading, near: Optional[Mapping[str, Any]],
+                    far: Optional[Mapping[str, Any]]) -> bool:
+    """An edge from a bore to a face, whose callout holds the face square to
+    something: the ``square_to_bore`` row (2026-12-09)."""
+    return ((near or {}).get("class") == "cylinder" and (far or {}).get("class") == "plane"
+            and any(s.kind == "perpendicularity" for s in reading.statements))
+
+
+def _square_to_bore_statement(s: Statement, record: Mapping[str, Any], near: str, far: str,
+                              common: Dict[str, Any]) -> EdgeZone:
+    """One statement of an edge from a bore to a face square to it (2026-12-09,
+    215735-A's ``⊥ 0.05 F`` on the lug ear that seats the tangential link's
+    flanged bushing). The perpendicularity is the face's two tilts over its
+    footprint, from the bore; a ``±`` is a size of another feature (the ear's
+    width runs between the ear's two faces, not from the bore), and a position
+    with no ``Ø`` places the face from its datum frame, not from this edge's
+    bore. Neither is moved onto this edge: each is ``no_zone`` and says what it
+    bounds instead. Anything else reads as any edge's would."""
+    cls = record.get("class")
+    out = dict(common, statement=s, feature=far, feature_class=cls, modifier=s.modifier)
+    if s.kind == "perpendicularity":
+        r = _face_orientation(s, record, cls, dict(out, held_from={"node": near,
+                                                                    "datums": list(s.datums)}))
+        return replace(r, rule="square_to_bore", notes=r.notes + (
+            "an edge from a bore to a face square to it: the squareness tilts the face and "
+            "places nothing along the bore (2026-12-09)",))
+    if s.kind in ("plus_minus", "general_profile"):
+        return EdgeZone(**out, rule="square_to_bore", status="no_zone",
+                        detail="a size of another feature: the edge runs from a bore to a face "
+                               "square to it, and this band does not run between them")
+    if s.kind == "position" and not s.diametral:
+        return EdgeZone(**out, rule="square_to_bore", status="no_zone",
+                        detail="places the face's centre plane from its datum frame, not from "
+                               "this edge's bore")
+    if s.kind == "size":
+        return EdgeZone(**out, status="no_zone",
+                        detail="a diameter's band: the fit at this feature reads it")
+    if s.kind in ("basic", "datum"):
+        return EdgeZone(**out, status="no_zone",
+                        detail="a basic is the nominal a zone is about" if s.kind == "basic"
+                        else "names the feature a datum")
+    return EdgeZone(**out, rule="square_to_bore", status="gap", reason="no_rule",
+                    detail=f"the square_to_bore row reads the face's perpendicularity; a "
+                           f"{s.kind} on such an edge has no row")
+
+
+def _place_span(record: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]]
+                ) -> Tuple[Optional[Mapping[str, Any]], str]:
+    """The record whose measured span is where a place on a shank is: its own,
+    else (a shank framed from its bore across a fit, a bolt with no mesh) its
+    mate's -- a shank is where the bore it passes through is."""
+    if (record.get("size") or {}).get("ends"):
+        return record, "its own"
+    mate = (record.get("mate") or {}).get("from")
+    if mate and ((records.get(mate) or {}).get("size") or {}).get("ends"):
+        return records[mate], f"its bore's ({mate.split('@')[-1]})"
+    return None, record.get("size_absent") or "no span measured"
+
+
+def _per_length(spec: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]], near: str,
+                far: str, base: Dict[str, Any]) -> EdgeZone:
+    """A form the sheet prints as a rate per unit of length (2026-12-09: NAS6304,
+    NAS8703 and NAS1153 give shank straightness per inch), between two places
+    on one shank. The band is the rate times the length the two places span
+    together, end to end along the far place's axis (each place's measured span,
+    or its bore's), capped at the sheet's overall figure where it prints one.
+    The far place's centre moves across its axis, from the near place's, within
+    the share of the band the sheet's reading gives (:data:`PER_LENGTH_READINGS`)
+    -- a ``disk``, no tilt. Two places on different occurrences, or both
+    measured in pieces (a pattern of shanks: which piece is which shank is not
+    read), have no length, a gap."""
+    ref = dict(spec.get("source_ref") or {})
+    citation = (ref,) if ref else ()
+    a, b = records.get(near) or {}, records.get(far) or {}
+    out = dict(base, rule="straightness_per_length", feature=far, feature_class=b.get("class"),
+               held_from={"node": near}, citation=citation,
+               confidence=_confidence(citation, derived=True))
+    rate, overall, reading = spec.get("rate"), spec.get("overall"), spec.get("reading")
+    if spec.get("characteristic") not in PER_LENGTH_CHARACTERISTICS or not rate or rate <= 0 \
+            or reading not in PER_LENGTH_READINGS:
+        return EdgeZone(**out, status="gap", reason="no_value",
+                        detail=f"the edge's per-length rate is not one this table reads "
+                               f"({spec.get('characteristic')!r}, {rate!r}, read as {reading!r})")
+    for token, record in ((near, a), (far, b)):
+        if record.get("class") != "cylinder":
+            return EdgeZone(**out, status="gap", reason="class_mismatch",
+                            detail=f"{token} is a {record.get('class')}; a shank's straightness "
+                                   f"runs between two places on its axis")
+    frame = _frame(b)
+    if frame is None or _frame(a) is None:
+        missing = far if frame is None else near
+        return EdgeZone(**out, status="gap", reason="no_frame",
+                        detail=f"{missing}: {_why_no_frame(records.get(missing))}")
+    spans = []
+    for token, record in ((near, a), (far, b)):
+        occurrence = record.get("occurrence") or {}
+        if occurrence.get("which") not in POSED_OCCURRENCES:
+            return EdgeZone(**out, status="gap", reason="no_length",
+                            detail=f"{token} is framed on {occurrence.get('instance_name')!r}, "
+                                   f"another occurrence than the one the model poses "
+                                   f"({occurrence.get('declared_absent') or 'none declared'}), "
+                                   f"so the shank length between the two places is not read")
+        measured, said = _place_span(record, records)
+        if measured is None:
+            return EdgeZone(**out, status="gap", reason="no_length", detail=f"{token}: {said}")
+        spans.append((token, measured, said))
+    if all(len((m.get("size") or {}).get("piece_lengths") or [1]) > 1 for _, m, _ in spans):
+        return EdgeZone(**out, status="gap", reason="no_length",
+                        detail="both places are measured in pieces (a pattern of shanks, or a "
+                               "split bore each side): which piece of one is the same shank as "
+                               "which of the other is not read")
+    along = [math.fsum((p[i] - frame.origin[i]) * frame.direction[i] for i in range(3))
+             for _, m, _ in spans for p in m["size"]["ends"]]
+    length = max(along) - min(along)
+    band = rate * length
+    capped = overall is not None and overall < band
+    if capped:
+        band = float(overall)
+    share = PER_LENGTH_READINGS[reading]
+    radius = band * share
+    said_share = "half of it (an indicator reads twice the offset)" if share == 0.5 else \
+        "all of it (a line element bows as far as the axis)"
+    size = (f"the rate {rate:g} per unit length over the {length:.4g} the two places span: a "
+            f"band {rate * length:.4g}" + (f", capped at the sheet's overall {overall:g}"
+                                           if capped else "")
+            + f"; the far place's centre within {said_share}, {radius:.4g}")
+    where = "; ".join(f"{token.split('@')[-1]} where {said} span is" for token, _, said in spans)
+    return EdgeZone(**out, status="zone", zone=fd.Disk(radius), frame=frame, size=size,
+                    needed=f"the length end to end, {length:.4g} ({where})",
+                    notes=("a rate per inch of length is a band over the length it spans: the "
+                           "far place's centre moves across its axis from the near place's, no "
+                           "tilt (2026-12-09)",))
 
 
 def _ruled(dimension: Dimension, record: Optional[Mapping[str, Any]], far: str, near: str,
