@@ -54,3 +54,10 @@ drawing-checker's inbox) or on a later revision of -006. Option 2: Jeff rules
 a value, entered as `assumed` / `ruled`. Option 3: read the fastener holes'
 `⌖ Ø0.10Ⓜ A B C` as what locates the mount radially too, which it does only
 if the holes, not the boss, carry the load. Recommendation: option 1 first.
+
+> **2026-12-09 (handoff `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`).**
+> Re-read for a frame on the boss: sheet 3's frames near it are `↗ 0.025 A B`
+> on the Ø 132.073 bore (DETAIL D) and `↗ 0.050 A B` on the Ø 190.500
+> diameter; the boss carries `⊥ Ø0.05 F` alone. The finding stands. It is now
+> a named gap row of the composed study at both stops,
+> `hub_blade_axis_offset`, whose new `open` field says it in words.
