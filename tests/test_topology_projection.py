@@ -1574,9 +1574,11 @@ def test_v2_projection_carries_every_size_and_gap_the_loader_reads(projection):
     assert sized == {n.id for n in v2.nodes if n.size is not None}
     # 2026-12-03: five sizes more off 212966-006 and 215198-A, and three gaps
     # naming the blade bearings' missing sheets; 2026-12-09 the plate's pilot
-    # boss and the piston body's bore (the_piston_body_is_held_in_the_end_stop_model)
-    assert len(sized) == 48
-    assert sum(1 for n in row["nodes"] if n["size_gap"]) == 5
+    # boss and the piston body's bore (the_piston_body_is_held_in_the_end_stop_model);
+    # later that day the arrived sheets close all five gaps
+    # (the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps)
+    assert len(sized) == 53
+    assert sum(1 for n in row["nodes"] if n["size_gap"]) == 0
     assert sum(1 for n in row["nodes"] if n["size"] and n["size"].get("library")) == 23
     keyed = [n for n in row["nodes"] if n["size_crop_key"]]
     assert all(n["size_crop_key"] == {"topology": "vpa_end_stop_v2", "node": n["id"]}

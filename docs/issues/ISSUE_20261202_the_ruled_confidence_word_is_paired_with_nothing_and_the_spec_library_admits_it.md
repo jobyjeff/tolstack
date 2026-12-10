@@ -44,3 +44,27 @@ that pairing, and the word reaches one stream it has no meaning in:
 
 None of these changes a number in the tree today. Item 1 is the one that
 matters: it is the guard that keeps a ruling from passing as a citation.
+
+> **Addendum 2026-12-09 (review of `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`).**
+> Item 1's proposed invariant (`ruled` implies `kind == "assumed"`) is now
+> wrong as written: the first three `kind: "spec"`, `confidence: "ruled"`
+> citations exist, on purpose. `topology_vpa_end_stop_v2.json`'s
+> `blade_outboard_bearing_od`, `blade_outboard_bearing_bore` (sizes) and
+> `blade_outboard_bearing_od_to_bore` (dimension) cite MS27642G's −52 row,
+> because Jeff ruled on 2026-12-09 that the KP52BFS428 is MS27642-52G and
+> dimensionally the −52 row; the handoff asked for exactly that form. So
+> there are now two kinds of ruling: **what to model** where no sheet prints
+> a number (`assumed`, the SOP's "A ruling"), and **which sheet governs a
+> part** whose own sheet is not in hand (`spec`, the number printed, the
+> applicability ruled). The SOP describes only the first. Two things follow
+> for whoever takes this:
+> - the invariant to enforce is the pair of forms, not `assumed` alone, and
+>   the SOP's "A ruling" gains the second form;
+> - the SOP says a ruling's `document` is his forge note, so a reader can
+>   re-find his words. This ruling has no forge note: it is recorded
+>   verbatim in `dispatch/docs/strategy/HANDOFF_20261209_strategy.md`
+>   (15:05) and `ISSUE_20261203_the_blade_bearings_sheets_are_in_neither_inbox.md`,
+>   and the three citations quote it but name neither. The second form needs
+>   a field (or a convention in `note`) saying where the ruling is recorded.
+> Nothing is wrong in the numbers: all three cells were re-read against
+> MS27642G page 2 in the review.

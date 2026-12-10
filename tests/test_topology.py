@@ -1355,8 +1355,9 @@ V2_READ_OFF_DECEMBER_2 = {
 #: and from B, and the mount's fastener holes from B, are valued; the inboard
 #: bearing's ball contact is Jeff's zero clearance; so is A to the mount's seat
 #: face F, through the top bearing bore's floor and the top of the boss (review
-#: round 2); the two bearings' own runouts are open ("Open. "); the two
-#: shrink fits quote 214373-003's note ("Press fit: ").
+#: round 2); the two shrink fits quote 214373-003's note ("Press fit: ").
+#: The two bearings' own runouts were open until their sheets arrived
+#: (2026-12-09, below).
 V2_READ_OFF_THE_HUB_SHEET = {
     "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
     "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
@@ -1368,8 +1369,17 @@ V2_READ_OFF_THE_HUB_SHEET = {
     "hub_main_bearing_seat_face_to_top_bearing_flange", "hub_top_flange_to_top_deck",
     "hub_tan_link_mount_seat_to_top_deck",
 }
-V2_LEFT_OPEN_HUB_CHAIN = {
+V2_LEFT_OPEN_HUB_CHAIN: set = set()
+
+#: The sheets that arrived 2026-12-09 (handoff
+#: the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps): the
+#: outboard bearing across itself off MS27642G's -52 row on Jeff's ruling, the
+#: inboard race's raceway off 212475-003-B, and the countersunk bushing's bore
+#: and inner end off 214936-002-A.
+V2_READ_OFF_THE_ARRIVED_SHEETS = {
     "blade_outboard_bearing_od_to_bore", "blade_inboard_bearing_outer_race_od_to_raceway",
+    "tan_link_mount_countersunk_bushing_wall",
+    "tan_link_mount_countersunk_bushing_bore_to_race_face",
 }
 V2_HUB_CHAIN_SHRINK_FITS = {
     "blade_outboard_bearing_shrink_fit", "blade_inboard_bearing_outer_race_shrink_fit",
@@ -1458,7 +1468,7 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
                        | V2_CITE_THEIR_SPEC_SHEETS | V2_READ_OFF_215071_C
                        | V2_READ_OFF_THE_SHEETS_IN_HAND | V2_RULED_ZERO
                        | V2_READ_OFF_DECEMBER_2 | V2_READ_OFF_THE_HUB_SHEET
-                       | V2_THE_PISTON_BODY_FROM_ITS_TOP):
+                       | V2_THE_PISTON_BODY_FROM_ITS_TOP | V2_READ_OFF_THE_ARRIVED_SHEETS):
             assert edge.dimension is not None, edge.id
             continue
         assert edge.dimension is None, edge.id
@@ -3729,9 +3739,13 @@ def test_v2_loads_every_cited_size_and_every_named_gap():
     # mount's pilot bore cited; the KP52BFS428's two rings and the 212475-003
     # race's outside each name the sheet that is missing; 2026-12-09: the
     # plate's pilot boss and the piston body's bore, the pilot that holds the
-    # body across the axis (the_piston_body_is_held_in_the_end_stop_model)
-    assert sum(n.size is not None for n in v2.nodes) == 48
-    assert sum(n.size_gap is not None for n in v2.nodes) == 5
+    # body across the axis (the_piston_body_is_held_in_the_end_stop_model);
+    # later on 2026-12-09 the sheets arrived: the KP52BFS428's two rings off
+    # MS27642G's -52 row (Jeff's ruling), the 212475-003-B race's outside and
+    # the 214936-002-A countersunk bushing's outside and bore, five gaps closed
+    # (the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps)
+    assert sum(n.size is not None for n in v2.nodes) == 53
+    assert sum(n.size_gap is not None for n in v2.nodes) == 0
 
 
 def test_v2_standard_part_edges_cite_the_library_value_they_name():

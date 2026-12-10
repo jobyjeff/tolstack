@@ -1076,6 +1076,12 @@ Three cases, and the difference matters:
    because a study cannot sum the answer it is being asked for. Name it in
    `closes` instead.
 
+A structural edge with no value because its sheet does not give one may say so
+in words in `open` (2026-12-09): the feature and the sheet that leaves it
+unplaced. The zone rules carry it as that edge's `no_value` reason, so the gap
+row reads it (the end-stop model's `hub_blade_axis_offset`: 212966-006 ties the
+boss to none of its datums).
+
 ### A study, in outline
 
 ```json
@@ -1405,7 +1411,7 @@ centre. They were a separate component until the viewer's `[real]` tier showed
 what a disconnected topology does to the rail serialisation; `Topology.cycle_rank`
 counts components rather than assuming one either way.
 
-**The one piece that does carry numbers is the end-stop travel chain** (handoff `the_travel_between_the_end_stops_is_a_study`, 2026-10-16): the two piston heads, the piston cover and the gas-spring mount's stop face, summed by `study_vpa_pitch_linkage_travel_between_end_stops.json`. Its sibling `study_vpa_pitch_linkage_feather_stop_axial_position.json` (2026-11-03) places the feather contact itself, from the tangential link mount's hub face through both mounts and the piston body to its flange on the plate: the feather stop's axial stack in the kinematic study, and with the travel added, the low stop's. Model v2 has its own `study_vpa_end_stop_v2_travel_between_end_stops.json` over the same four edges (2026-11-23, each carrying v1's dimension), read by v2's kinematic study, and since 2026-12-09 its own `study_vpa_end_stop_v2_feather_stop_axial_position.json` (handoff `the_piston_body_is_held_in_the_end_stop_model`): v1's five bands on v2's edges, the piston body placed as 214700-002 dimensions it -- from the flange face that seats on the plate up to the top face (113.67), then down to the shoulder the lower head seats on (5.00 ±0.05) -- so both stops' chains are v2's own. Since 2026-10-22 every band in it is a drawing's: two dimensions, and two general profile notes banding a mesh-fit nominal (the SOP's "What a term cites when its drawing does not band it"); a third mount edge, 213668-002's datum-A height, is recorded and selected by no study. And `docs/tolerance_stacks/WORKSHEET_gas_spring_end_stop_travel.md` carries the face order, the fits and the signs. It is modelled as a clearance at the second stop, not a contact, because a hard contact is one node and a walk that ended on one would close a ring.
+**The one piece that does carry numbers is the end-stop travel chain** (handoff `the_travel_between_the_end_stops_is_a_study`, 2026-10-16): the two piston heads, the piston cover and the gas-spring mount's stop face, summed by `study_vpa_pitch_linkage_travel_between_end_stops.json`. Its sibling `study_vpa_pitch_linkage_feather_stop_axial_position.json` (2026-11-03) places the feather contact itself, from the tangential link mount's hub face through both mounts and the piston body to its flange on the plate: the feather stop's axial stack in the kinematic study, and with the travel added, the low stop's. Model v2 has its own `study_vpa_end_stop_v2_travel_between_end_stops.json` over the same four edges (2026-11-23, each carrying v1's dimension), read by v2's kinematic study, and since 2026-12-09 its own `study_vpa_end_stop_v2_feather_stop_axial_position.json` (handoff `the_piston_body_is_held_in_the_end_stop_model`): v1's five bands on v2's edges, the piston body placed as 214700-002 dimensions it -- from the flange face that seats on the plate up to the top face (113.67), then down to the shoulder the lower head seats on (5.00 ±0.05) -- so both stops' chains are v2's own. Later the same day both stops' stacks took the hub's chain, `study_vpa_end_stop_v2_blade_bores_to_tan_link_mount_face.json` (handoff `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`; a declared gap until then): the blade 1 outboard bore placed from 212966-006's datum A, and A to the mount's seat face F (103.35 ±0.10, 18.00 ±0.05, 12.05 ±0.05 subtracted). A chain is one line of cited bands and the blade root sits on two bearings through fits that carry none, so the stack entry names the rest `beside` the chain -- the outboard bearing (MS27642-52, on Jeff's ruling), the inboard support, both bores across the hub's axis from datum B, the boss the mount pilots on (open: the sheet ties it to no datum) and the mount on it: rows of the study composed from the features, never leaves of the first cut. Since 2026-10-22 every band in it is a drawing's: two dimensions, and two general profile notes banding a mesh-fit nominal (the SOP's "What a term cites when its drawing does not band it"); a third mount edge, 213668-002's datum-A height, is recorded and selected by no study. And `docs/tolerance_stacks/WORKSHEET_gas_spring_end_stop_travel.md` carries the face order, the fits and the signs. It is modelled as a clearance at the second stop, not a contact, because a hard contact is one node and a walk that ended on one would close a ring.
 
 ### `topology_vpa_end_stop_v2.json` — model v2, the end stop in five bodies
 
@@ -1755,8 +1761,12 @@ parameter. A derivative of the output with respect to one input is exactly a
   and it zeroes nothing. A stack entry may be a **declared gap** (`gap` and
   `title`, no study behind it): it contributes nothing, leaves every check at
   its stop incomplete, sits on the gap list, and is refused once the study it
-  names exists — today the blade-root bores to the tangential link mount, at
-  both stops. **Superseded 2026-11-03:** the 2026-10-29 rule
+  names exists (the blade-root bores to the tangential link mount was one, at
+  both stops, until 2026-12-09). An entry may name edges **beside** its chain
+  (`beside`): edges of the chain's model that place what the chain places off
+  its line -- a shaft's second support, a bore's place across the axis. The
+  first cut folds the line and none of them, and says so on every check at
+  that stop; each is a row of the study composed from the features. **Superseded 2026-11-03:** the 2026-10-29 rule
   (`the_plus72_stop_is_the_travel_datum`) that a driver `study_ref` among the
   contributors is an x-interval of the stops its `applies_to` names, with the
   datum stop's interval 0; that form is now refused, naming this handoff.

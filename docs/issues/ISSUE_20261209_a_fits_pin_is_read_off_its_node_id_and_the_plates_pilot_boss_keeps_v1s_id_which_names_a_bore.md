@@ -39,3 +39,13 @@ would get a gap where the cited band is 0.082 (bore max less boss min).
 
 **Recommendation: (a).** A field is checkable and a vocabulary constant. It turns
 the id-matching heuristic into a fallback.
+
+> **2026-12-09 (handoff `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`): three more fits, now rows of the composed study.**
+> Both ends of each are cited, and each reads `no_pin`:
+> `blade_root_outboard_seat_in_bearing_bore` ("seat" and "bore": neither and
+> hole; 0.012 to 0.045 loose on 213399-016-A and MS27642-52),
+> `blade_root_inboard_race_on_outer_raceway` (neither and neither; Jeff's
+> ruled zero), and `hub_boss_in_tan_link_mount_pilot` (the boss keeps v1's id
+> `hub_spindle_bore_axis`, so hole and hole; 0.050 to 0.130 loose). None of
+> them moves a joint yet (see the blade-bearings issue's addendum of the same
+> date), so no number is wrong today.

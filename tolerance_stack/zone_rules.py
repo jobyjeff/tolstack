@@ -394,7 +394,7 @@ class Reading:
 _NUM = r"(?:\d+\.\d*|\.\d+|\d+)"
 _SYM = "[" + "".join(GDT_SYMBOLS) + "]"
 _MOD = "[" + "".join(MODIFIERS) + "]"
-_DATUMS = r"(?P<datums>(?:\s+[A-Z](?![A-Za-z]))*)"
+_DATUMS = r"(?P<datums>(?:\s+[A-Z](?![A-Za-z↔]))*)"
 
 #: The patterns the reader knows, tried in this order; each match is masked
 #: before the next pattern runs, so an earlier, more specific one wins.
@@ -407,8 +407,10 @@ CALLOUT_PATTERNS: Tuple[Tuple[str, str], ...] = (
                      rf"UNLESS OTHERWISE SPECIFIED\.?"),
     ("composite", rf"over\s+(?P<dia>Ø)?\s*(?P<val>{_NUM})(?:\s*(?P<mod>{_MOD}))?{_DATUMS}"),
     ("frame", rf"(?P<sym>{_SYM})\s*(?P<dia>Ø)?\s*(?P<val>{_NUM})(?:\s*(?P<mod>{_MOD}))?{_DATUMS}"),
+    # A band's upper limit may be printed unsigned ("Ø 106.310 0.000/-0.025"):
+    # its lower limit's minus sign is then required, so a bare ratio never reads.
     ("size", rf"(?:(?P<count>\d+)X\s+)?Ø\s*(?P<nom>{_NUM})\s*(?:±\s*(?P<pm>{_NUM})|"
-             rf"\+(?P<plus>{_NUM})\s*/\s*-?(?P<minus>{_NUM}))"),
+             rf"(?P<signed>\+)?(?P<plus>{_NUM})\s*/\s*(?(signed)-?|-)(?P<minus>{_NUM}))"),
     ("basic", rf"(?P<nom>{_NUM})\s*(?:\(basic(?:,\s*boxed)?\)|basic)"
               rf"(?:\s+from\s+datum\s+(?P<from>[A-Z])(?![A-Za-z]))?"),
     ("plus_minus", rf"(?:(?P<count>\d+)X\s+)?(?P<nom>{_NUM})\s*±\s*(?P<pm>{_NUM})"),
@@ -416,8 +418,10 @@ CALLOUT_PATTERNS: Tuple[Tuple[str, str], ...] = (
 )
 
 #: Words that join statements and say nothing a zone reads: a count with
-#: ``INDIVIDUALLY``, ``(CF)`` (a continuous feature), and the joining words.
-FILLER = re.compile(r"\b(?:with|over|on|INDIVIDUALLY|\d+X)\b|\(CF\)|[,;.]")
+#: ``INDIVIDUALLY``, ``(CF)`` (a continuous feature), ``(CC)`` (a controlled
+#: characteristic, an inspection flag), a between indicator (``J↔K``: where
+#: along the feature a frame applies, never a datum), and the joining words.
+FILLER = re.compile(r"\b(?:with|over|on|INDIVIDUALLY|\d+X)\b|\(C[FC]\)|[A-Z]↔[A-Z]|[,;.]")
 
 
 def _f(text: Optional[str]) -> Optional[float]:
@@ -867,7 +871,9 @@ def study_edges(model: Model, study_path: str | Path,
     """``(topology id, edge id)`` of every edge a kinematic study names: its
     contributors', and the chain of every chain study a contributor's
     ``study_ref`` or a stop's ``axial_stack`` refers to, walked by
-    :func:`~tolerance_stack.topology.traverse`. A declared gap ref adds nothing.
+    :func:`~tolerance_stack.topology.traverse`, then the edges a stack entry
+    names ``beside`` that chain (``tolerance_stack.kinematic``), once per chain.
+    A declared gap ref adds nothing.
     """
     study_path = Path(study_path)
     data = json.loads(study_path.read_text(encoding="utf-8"))
@@ -891,6 +897,8 @@ def study_edges(model: Model, study_path: str | Path,
         seen.add(ref["study_id"])
         chain = traverse(model.topologies[ref["topology"]], load_study(chains[ref["study_id"]]))
         named.extend((ref["topology"], c.edge.id) for c in chain)
+        named.extend((ref["topology"], edge_id) for edge_id in raw.get("beside") or ()
+                     if (ref["topology"], edge_id) not in named)
     return named
 
 
@@ -1183,8 +1191,11 @@ def _structural(model: Model, topology: Topology, edge: Edge,
         spec = (model.raw_edges[topology.id].get(edge.id) or {}).get("per_length")
         if spec:
             return [_per_length(spec, records, near, far, base)]
+        # An open edge may say why in words (its ``open``): the sheet that
+        # does not place the feature, named.
+        why = (model.raw_edges[topology.id].get(edge.id) or {}).get("open")
         return [EdgeZone(**base, status="gap", reason="no_value", feature=far,
-                         detail="the edge carries no band")]
+                         detail=why or "the edge carries no band")]
     citation = (ref,) if ref else ()
     common = dict(base, citation=citation, confidence=_confidence(citation))
     if _is_link_length(topology, edge):

@@ -512,11 +512,14 @@ def project_composed(study, layer: Optional[Dict[str, Any]],
         if stop.id not in (layer.get("stops") or {}):
             continue
         composed = compose_at_stop(study, layer, stop.id)
+        # a row named beside a chain of this stop's stack (no grid row of the
+        # first cut's): the chain's id, else None
+        beside = {edge: ref.study_id for ref in stop.axial_stack for edge in ref.beside}
         rows = []
         for r in composed.rows:
             rows.append({
                 "edge": r.edge, "name": names.get(r.edge, r.edge), "topology": r.topology,
-                "kind": r.kind, "reason": r.reason,
+                "kind": r.kind, "reason": r.reason, "beside": beside.get(r.edge),
                 "detail": r.detail, "contribution": r.interval.worst_case_half,
                 "first_cut": r.first_cut, "past_first_order": r.past_first_order,
                 "parts": [dict(p) for p in r.parts]})

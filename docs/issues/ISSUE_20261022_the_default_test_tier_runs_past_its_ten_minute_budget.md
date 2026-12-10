@@ -477,3 +477,15 @@ Same spelling, tactical worktree, single process, uncontended: **628 s** (over b
 ## Measurement 2026-12-10 (review, round 3 of `the_same_faces_on_another_mesh_are_not_a_correction`)
 
 Same spelling, review worktree, single process, with no browser run beside it (the chain ran it before the browser tier): **620 s** (over by 0m20s). Result: `2 failed, 3175 passed, 23 skipped, 4 deselected`; the two reds are the worktree `[real]` class, and both fast tiers were green against the scratch root (633/633, 337/337). The review's figure agrees with the tactical 628 s within 8 s, so the earlier 730 s was contention.
+
+**2026-12-10 measurement** (handoff `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`,
+worktree, at `84d40f0c`): `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs --no-header`,
+**2 failed (the JS-suite wrappers, by design in a worktree), 3190 passed, 23 skipped, 4 deselected in
+600.01 s** (601 s wall), OVER BUDGET by 0m01s on the ledger. Serial, no other runner beside it. Not run
+with `--durations`; the 2026-12-08 entry's pareto is the latest.
+
+**2026-12-10 measurement** (review of `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`,
+review worktree, merged tree `5491ba8f`): same spelling, **2 failed (the JS-suite wrappers, by design in a
+worktree), 3191 passed, 23 skipped, 4 deselected in 606.09 s** (607 s wall), OVER BUDGET by 0m07s on the
+ledger. The whole browser tier ran beside it under the slot for its whole length, so this is a contended
+figure. Not run with `--durations`; the 2026-12-08 entry's pareto is the latest.

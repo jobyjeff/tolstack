@@ -6780,6 +6780,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       (2026-12-09, `the_last_surfaces_are_…_one_bore`; `_one_surface` now tries
       both orders). For any new caller, ask which argument order it uses and
       whether the answer changes if the faces arrive in another order.
+- [ ] **A `ruled` citation on a kind the SOP does not describe.** New
+      2026-12-09 (`the_hub_chain_enters_…_named_gaps`): three
+      `kind: "spec"` / `ruled` citations (MS27642-52 on Jeff's equivalence
+      ruling) where the SOP's "A ruling" names only `assumed` + a forge note.
+      Nothing refuses the pair (`ISSUE_20261202_the_ruled_confidence_word_…`,
+      addendum). For each `ruled` citation: open the record that holds his
+      words (forge note, or the strategy record when there is none), compare
+      the quote, and read any band *derived* from the ruled cells as the
+      author's derivation, not his — it is labelled `ruled` all the same.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
