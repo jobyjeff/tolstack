@@ -97,3 +97,29 @@ Nothing. The worktree was clean at `076158ec`. Every write outside this worktree
 ## Blocked actions
 
 None.
+
+## Test record
+
+Every run was in this worktree, on `d4cba3a8` plus this lesson. The diff touches only `docs/`.
+No suite, guard or spec changed, so neither the browser runner nor the witness runner was run. The
+whole browser tier and the witness gate are the review's, and no tier result is cited from
+elsewhere.
+
+- **`node apps/annotate/run_tests.cjs`:** 339/339.
+- **`node apps/viewer/run_tests.cjs`:** 531/531, `[real]` tier skipped (worktree). With
+  `--repo C:/workspace/tolstack/data/scratch/walk1210` (projections built from this tree, plus a
+  copy of this tree's `docs/`): **634/634**.
+- **Default tier:**
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`
+  gave **2 failed, 3202 passed, 23 skipped, 4 deselected in 616.21 s**, single process. On the
+  ledger: OVER BUDGET by 0m16s, appended to
+  `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+  - The two failures are `test_viewer_js_suite` and `test_annotate_js_suite`, the documented
+    worktree reds. Both tiers were run armed (above).
+  - The skips: 12 `[real]` frames readers (`test_body_propagation`, `test_zone_rules`) and 8
+    contact-suggestion checks, all because the main checkout's projections are trunk's 12-09
+    build. Also 1 mesh not installed, and 2 others.
+- **Those `[real]` readers, re-pointed at the scratch root** (`tools/run_real.py`, a pytest plugin
+  over the three modules, with the staleness check left on): **182 passed, 8 skipped.** The 8 are
+  the contact-suggestion checks. Their skip is decided when the module is imported, before any
+  collection hook can re-point them, so they were **not armed** tonight.
