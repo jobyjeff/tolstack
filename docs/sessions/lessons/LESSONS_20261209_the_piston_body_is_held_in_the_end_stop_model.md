@@ -175,3 +175,36 @@ plus rule 1.
 - **Re-point the `[real]` propagation tests at a scratch root** with
   `stop1203/run_real.py`, copied to `tools/run_real.py`. `tools/run_real_nodown.py`
   is the same with `held_downstream` patched out.
+
+## Test record
+
+- **Default tier, twice, in this worktree:**
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs`.
+  - At `91f05c42`: 4 failed, 3167 passed, 23 skipped, 553 s. Two of the failures
+    were count pins this branch then fixed (`test_model_view.py`'s v2 counts,
+    `test_topology_projection.py`'s 46 sizes). The other two were the JS-suite
+    wrappers.
+  - At `ef671ea5`: **2 failed, 3169 passed, 23 skipped**, 2050 s. The two failures
+    are `test_viewer_js_suite_is_green` and `test_annotate_js_suite_is_green`,
+    red in a worktree by design.
+  - The 2050 s spanned Jeff's network switch. Both rows are on the ledger, and the
+    over-budget one is filed as
+    `ISSUE_20261209_default_tier_ran_34_minutes_once_across_a_network_switch.md`.
+  - **Skips (23):** `[real]` frames/sensitivities readers in `test_body_propagation.py`
+    and `test_zone_rules.py` (the main checkout's projection is master's,
+    `815efeeb`); 8 contact-suggestion checks (same reason); one mesh not
+    installed.
+- **The skipped `[real]` propagation checks, against the scratch root** built
+  from `91f05c42` (`tools/run_real.py`): **16 passed**. That includes the
+  rewritten `test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number`
+  and the lug's hand-value check.
+- **Fast node tiers, in the worktree:** viewer 528/528 (its `[real]` tier skipped:
+  worktree); annotate 333/333.
+- **The viewer with `--repo` at the scratch root:** 625/630. The 5 failures are
+  the worksheet checks, which read `docs/` worksheets the scratch root does not
+  carry; the four-rules session saw the same five.
+- **Witness runner, once,** with `--repo C:/workspace/tolstack` and three `--only`:
+  **3/3 witnessed in 27 s**. No spec anchors on a line this branch changed in an
+  older guard.
+- **Not run here (the review's):** the whole browser tier, and the witness gate
+  `--changed-since`. No browser suite was added or changed.
