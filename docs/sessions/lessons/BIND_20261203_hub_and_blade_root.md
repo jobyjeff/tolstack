@@ -33,3 +33,21 @@ The two supports, from the side, through the hub: the inboard outer race in its 
 | pitch link plate-end ball | blades 2 to 5's link, 140 | 62/63 | [open](http://127.0.0.1:8000/tolstack/viewer/topology.html?topology=vpa_end_stop_v2&node=pitch_link_upper_sphere_centre&pane=1) |
 | pitch link arm-end eye bore | 213861-002 at blades 2 to 5, 14/16/36/37 | 80/81 | [open](http://127.0.0.1:8000/tolstack/viewer/topology.html?topology=vpa_end_stop_v2&node=pitch_link_lower_race_bore&pane=1) |
 | pitch link plate-end eye bore | an open proposal on blades 2 to 5's (0119), which stands | 74/75 | [open](http://127.0.0.1:8000/tolstack/viewer/topology.html?topology=vpa_end_stop_v2&node=pitch_link_upper_race_bore&pane=1) |
+
+## Pictures from the app's own views (2026-12-10)
+
+Handoff `a_suggestion_opens_on_its_own_view`. Each picture below is the 3D
+pane as a link above opens it with **Snap to the suggested view** on (Display
+settings): the feature's saved view where it has one, else the one its faces
+give. Taken by `scripts/bind_list_pictures.mjs` over a scratch copy of the
+data, so a picture and the page show the same thing. The section pictures
+above are kept.
+
+<img src="shots/a_suggestion_opens_on_its_own_view/bind_20261203/01_blade_root_inboard_bearing_race.png" width="480" alt="blade root inboard bearing race, as the app opens it">
+<img src="shots/a_suggestion_opens_on_its_own_view/bind_20261203/02_blade_root_pitch_arm_clocking_holes.png" width="480" alt="blade root pitch arm clocking holes, as the app opens it">
+<img src="shots/a_suggestion_opens_on_its_own_view/bind_20261203/03_hub_blade1_root_bearing_bore.png" width="480" alt="hub blade 1 root bearing bore, as the app opens it">
+<img src="shots/a_suggestion_opens_on_its_own_view/bind_20261203/04_blade_root_pitch_arm_locating_boss.png" width="480" alt="blade root pitch arm locating boss, as the app opens it">
+<img src="shots/a_suggestion_opens_on_its_own_view/bind_20261203/05_pitch_link_lower_sphere_centre.png" width="480" alt="pitch link lower sphere, as the app opens it">
+<img src="shots/a_suggestion_opens_on_its_own_view/bind_20261203/06_pitch_link_upper_sphere_centre.png" width="480" alt="pitch link upper sphere, as the app opens it">
+<img src="shots/a_suggestion_opens_on_its_own_view/bind_20261203/07_pitch_link_lower_race_bore.png" width="480" alt="pitch link lower race bore, as the app opens it">
+<img src="shots/a_suggestion_opens_on_its_own_view/bind_20261203/08_pitch_link_upper_race_bore.png" width="480" alt="pitch link upper race bore, as the app opens it">

@@ -286,6 +286,12 @@ scripts/
                                per-frame probe beside it; takes the browser
                                slot itself. Run by hand, never by a tier.
                                Added 2026-11-03.
+  bind_list_pictures.mjs       a BIND list's pictures, taken from the views
+                               the app opens: every link of the list opened
+                               in the viewer with Snap to the suggested view
+                               on, the 3D pane screenshotted. Takes the
+                               browser slot itself; run by hand, never by a
+                               tier. Added 2026-12-09.
   browser_cpu_cap.py           the cap: puts a just-launched Chrome in a job
                                whose CPU rate is held to BROWSER_CORES of the
                                machine. stdlib only (ctypes). Added 2026-10-21.
