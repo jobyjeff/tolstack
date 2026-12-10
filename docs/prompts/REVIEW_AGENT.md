@@ -496,6 +496,8 @@ problem as an unrecorded full suite one step later.
   lesson said 333/333, two of them skipped). To arm them, copy the scratch
   root's `data/projections/viewer/topologies.json` into the worktree's
   gitignored `data/projections/viewer/`, run, and `rm -rf` the copy: 335/335.
+  Remove `data/projections/viewer/` only, never `data/projections/`: that
+  directory holds a tracked `.gitkeep` (2026-12-10: deleted that way, restored).
   **The annotate pane's own browser check,
   `node apps/annotate/run_browser_check.mjs`, is one suite of the whole browser
   tier since 2026-12-01** (`--only "the annotate pane's browser check"` runs it
@@ -6731,6 +6733,26 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       `t.standing[0]` as `target`). It throws "only a binding can be taken
       back" and writes nothing. For any new reader of `record.bindings`, run
       `git grep -n "\.bindings\|standing\[0\]" -- apps/annotate`.
+      **Since 2026-12-09 `bindings` can hold a proposal AND a human binding
+      together** (`restating`: the agent's proposal first, his beside it).
+      So `AA.humanBindings(x).length > 0` no longer means "no proposal
+      here", and a planner keyed on `ids.length === 1` (`cmdFlip`) now
+      refuses on a restated feature. On a new reader, ask what it does when
+      both kinds are present, and plant that case.
+- [ ] **A fold rule that moves a feature's `faces` onto another mesh of its
+      part, while the page still draws the alias mesh.** New 2026-12-10
+      (`the_same_faces_on_another_mesh_are_not_a_correction`, two blockers).
+      0191 put `hub_blade1_root_bearing_bore` on blade 1's own mesh, and
+      hovering the hub in `the model drawn alone` then lit 34 of its 36
+      touching faces. The design blade fell from ghost to faint, because the
+      two faces are on a mesh that view never draws. The arm's new "pick on
+      the held mesh" branch also broke `annotate rail holds still`'s
+      pitch-link framing. With the hunk reverted the framing check passed,
+      and with it in it failed 3 of 3. When `faces` can change mesh, grep every
+      reader that lights or frames by `(sha256, face_id)` (`listMarks`,
+      `washFace`, the hover tiers, `cmdArm`'s targets). Run `--only` on every
+      browser suite that hovers or arms a part the rule reaches, not only the
+      annotate pane's own check.
 - [ ] **A `[real]` row test that `continue`s past a gap.** New 2026-12-03
       (`each_stop_is_a_contact_between_two_faces`).
       `test_real_each_stop_row_moves_…` accepts any `GAP_REASONS` word for its

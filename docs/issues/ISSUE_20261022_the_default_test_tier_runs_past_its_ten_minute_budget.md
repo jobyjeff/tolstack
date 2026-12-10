@@ -461,3 +461,7 @@ on the ledger. **Contended**: the mutation-witness runner (`--only` x4, 2m38s, f
 suite runs in shadow trees) ran beside it for its first few minutes. Not run with
 `--durations`, so no new pareto; the 2026-12-08 entry's is the latest.
 (found_by for this entry: docs/sessions/HANDOFF_20261209_the_page_counts_what_the_features_leave_open.md)
+
+## Measurement 2026-12-10 (review of `the_same_faces_on_another_mesh_are_not_a_correction`)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, review worktree, single process: **730 s** (over by 2m10s), `2 failed, 3161 passed, 23 skipped, 4 deselected`. The two reds are the worktree `[real]` class. It ran **beside the whole browser tier** in the same minutes, so this is a contended figure, not a clean one. The tactical run of the same tree, uncontended, was 498 s. No contention header lines: this repo's conftest does not print them.

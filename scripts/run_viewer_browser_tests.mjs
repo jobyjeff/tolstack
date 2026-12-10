@@ -11312,7 +11312,8 @@ async function testFeatureForm(browser, label, topologies) {
     console.log(`    the pattern taken: ${JSON.stringify(c2.lines.map((l) => [l.text, l.faces.length]))}`);
     push("[real] hovering the suggestion lights its faces in the scene, and a click makes the hole and the " +
       "rest ONE pattern line",
-      washed && c2.lines.length === 1 && /^\d+ holes/.test(c2.lines[0].text) && !!rest &&
+      // A line leads with its solid on a mesh of several (2026-12-09).
+      washed && c2.lines.length === 1 && /^(solids? [\d, ]+ · )?\d+ holes/.test(c2.lines[0].text) && !!rest &&
       hole.every((f) => all.indexOf(f) !== -1) && rest.faces.every((f) => all.indexOf(f) !== -1) &&
       (await writes()) === before);
     const hadNext = !!(await form()) && (await form()).next;

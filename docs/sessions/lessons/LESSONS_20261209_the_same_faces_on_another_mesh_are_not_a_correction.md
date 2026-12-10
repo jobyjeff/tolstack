@@ -45,6 +45,16 @@ uses, and I checked it against every open proposal on a feature Jeff bound
 So 1e-3 sits about 250 times above the largest match and about 2700 times
 below the nearest miss.
 
+> **Correction, 2026-12-10 (review).** 0180 face 769 against his 1571 is
+> not the nearest miss. By the rule's own measure, the largest centroid
+> coordinate difference, the nearest is face 768 against his 1570, at
+> 1.896 mm. Face 769 against 1569 is 1.956 mm. On centroid alone the margin
+> is about 1900 times, not 2700. The rule needs area and centroid together.
+> On that measure every other face is at least 28 off, in mm² or mm, from
+> each face he bound (nearest: 0181 face 53). This was re-derived from the
+> review's scratch `bindings.json`, over every open proposal on a feature
+> with a human binding, and 25 faces match at 0. The conclusion stands.
+
 **Partial matches stay corrections.** That covers a face more, a face fewer,
 one face off by more than the tolerance (pinned in
 `tests/test_same_faces_on_another_mesh.py` and the annotate tier), a
