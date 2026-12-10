@@ -4379,7 +4379,14 @@ function editSuggestions(a) {
     if (s.replaces ? faces.length === held.size && faces.every((f) => held.has(f))
       : faces.every((f) => held.has(f))) return;
     const key = faces.slice().sort((x, y) => x - y).join("-");
-    if (seen.has(key)) return;
+    if (seen.has(key)) {
+      // A proposal's twins name exactly these faces, where an earlier line got
+      // them by widening one face to its surface (0195 against 0008's face
+      // 104): the twinned line is the one taken, so it stands.
+      const widened = s.twins ? out.findIndex((o) => o.key === key && !o.twins) : -1;
+      if (widened === -1) return;
+      out.splice(widened, 1);
+    }
     seen.add(key);
     const line = pattern ? { kind: AA.EDIT_LINE_KINDS[1], faces, holes: s.holes - (s.with != null ? 1 : 0) }
       : { kind: AA.EDIT_LINE_KINDS[0], faces };

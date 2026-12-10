@@ -1389,8 +1389,12 @@
       body.appendChild(views);
     }
 
+    // A line with no face on the drawn mesh (one naming another mesh of the
+    // part) lights nothing.
     var hoverable = function (row, faces, drops) {
-      row.onmouseenter = function () { h.onHover({ sha256: plan.sha256, faceIds: faces, dropIds: drops || [] }); };
+      row.onmouseenter = function () {
+        h.onHover((faces || []).length ? { sha256: plan.sha256, faceIds: faces, dropIds: drops || [] } : null);
+      };
       row.onmouseleave = function () { h.onHover(null); };
     };
     var faces = VA.el("div", "navform__group");
