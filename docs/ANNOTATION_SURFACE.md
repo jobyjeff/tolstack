@@ -839,7 +839,7 @@ being edited, and the tick or the X drops back to the tree.
 | click a line in **Suggested** | puts its faces in the set as one line (`edit take <key>`); a pattern's other holes join the hole they were offered with as one pattern line |
 | ✕ on a proposal's line | turns it down — written at the tick, with the rest (`edit dismiss <id>`) |
 | **✓** or **Enter** | writes (`edit ok`, `AA.planEditCommit`): ONE event holding the whole set, superseding every feature-keyed binding standing, ratifying the surest open proposal the set holds; a `rejected` for each proposal dismissed; and, because a proposal is ratified by one event only, one more `bound` with the same set for each further proposal the set holds (the same face proposed on a sibling edge). A set equal to what is bound, answering and dismissing nothing, writes nothing. An empty set over a bound feature lets it go. The form closes either way |
-| **Next** | the tick, then the form of the next unbound feature after this one in the part's order; none past the last, where Next is not shown and the tick returns to the tree |
+| **Next** | the tick, then the form of the next feature of the run: under the tree's Unchecked or Bound filter every feature it keeps, otherwise the unbound ones after this one in the part's order ("A feature's view", below, which also has the form's "3 of 14", **Save view**, **Suggested view** and the Display panel's **Snap to the suggested view**, **Other parts** and **Section**); none past the last, where Next is not shown and the tick returns to the tree |
 | **✕** or **Esc** | leaves without writing (`arm off`) |
 | **Unbind** | lets the feature go now (`unbind`, one `retracted`), and closes the form. A refusal (busy behind another write, a log error) leaves the form open with "not written" and the reason under its head, the Unbind marked; a row menu's Unbind runs through this form, so it says the same |
 | ▶, a step, the scrubber or Space (sweep mode) | held while a feature's form is open: disabled with the reason on hover, and the verbs refuse in the same words. A move of the pose closes the arm, so it would drop the set unwritten; leave the form (✓ or ✕) first |
@@ -918,6 +918,104 @@ end reads one line under its citation in the viewer's Preview: "Bound in 3D;
 the value is the drawing's." (`VA.DRAWING_WINS_TEXT`, the record's
 `drawingWins` in `apps/viewer/element_record.js`, the ends read through
 `VA.boundEdgeIds`). It wears no chip, and no other surface says it.
+
+### A feature's view (2026-12-09)
+
+Handoff `a_suggestion_opens_on_its_own_view`, from Jeff checking a suggestion
+on the blade root: "the blade itself has multiple concentric layers (metallic
+root, composite etc) and it's all buried inside of a transparent assembly."
+Every feature has a **view** -- the camera and what is drawn that show its
+faces -- and with **Snap to the suggested view** on, opening its form goes
+there, and so does Next. The scope row is
+`docs/SCOPE_end_stop_feature_solver.md`'s S15.
+
+**Which view a form opens on**, first that exists: the one saved for the
+feature (Save view); the one an agent gave with the surest open proposal the
+form lists; the one its faces give (the derived view) -- from the set, else
+the surest proposal's faces, else the first suggestion's. A form opened before
+any of those faces is read goes to the derived view when they land, unless the
+reader has moved the camera meanwhile. Faces a view was framed on that the set
+does not hold wear the suggestion colour (scene.js's `view` mark).
+
+**The record** -- one immutable event a file in `data/inbox/feature-views/`,
+`joby.tolerance_stack/feature-view/v0`, beside the bindings and never inside
+one: re-binding a feature keeps its view, and saving a view rewrites no
+binding. Folded latest-wins by `seq`, then log order
+(`AA.foldFeatureViews`, `apps/annotate/feature_view.js`; the Python half is
+`scripts/feature_views.py`, and `tests/test_feature_views.py` folds one log in
+both).
+
+| field | what it holds |
+|---|---|
+| `feature_key` | `{topology_id, part, node}`, the binding fold's own key for the feature |
+| `action` | `saved` (this is the feature's view from now on) or `cleared` (back to the suggested one) |
+| `proposal` | optional: the proposal event the view travels with -- an agent's view, written by `scripts/propose_bindings.py` from a report row's `view`. A view naming a proposal is that proposal's and never the feature's own |
+| `view.frame` | `{sha256, occurrence}`: the mesh the view is in, and the recorded occurrence it was looked at on |
+| `view.camera` | `{position, target, up, fov, zoom}`, in that mesh's own frame |
+| `view.draw` | `part` (the feature's part: `solid`, `transparent`, `wireframe` or `hidden`), `solids` (a look per solid of that part, by `solid_id`), `others` (every other part: `ghost`, `hide` or `wireframe`, the arm's own modes), `parts` (a look per other part, by sha256, where one differs) |
+| `view.cut` | null, or `{point, normal}` in the same frame: everything on the side the normal points to is cut away |
+
+**The frame.** A view is stored in the feature's part frame, with the
+occurrence it was on, and drawn through that occurrence's placement as the
+scene holds it now. The assembly frame would not survive the re-pose a sweep
+makes (the part moves and the camera would stay); the screen would not survive
+a resize. A part drawn five times round the hub is looked at on the occurrence
+the arm is on. A saved view on another mesh of the part (a swap) keeps its
+camera, and its solids are the faces' own. The scene's `up` is the assembly's
+(the orbit turns about it); `up` is recorded for a reader that can roll.
+
+**The derived view** (`AA.deriveFeatureView`, the numbers in `AA.VIEW_RULE`):
+
+| the faces | the camera | the section |
+|---|---|---|
+| face one way (mean normal at least `facing`) | along their mean normal, tilted up `tilt` degrees; a face up or down the orbit's axis `offUp` degrees off it | none |
+| wrap one axis (a bore, a pin, a cone) | along the axis from the end away from the part's middle, `offAxis` degrees off it | through the faces' middle, facing the camera |
+| wrap several parallel axes (a pattern of holes: normals point at the set's own axis less than `radial`) | the same, `offPattern` degrees off it | none: a cut through a pattern's middle misses its holes |
+| neither (a ball) | from the part's middle outward; a ball at its part's middle from a fixed oblique | through the faces' middle |
+
+framed on the faces with room round them, and drawing the solids the faces are
+on solid, the rest of their part see-through, and the other parts as **Other
+parts** says. Where it was poor when first walked, and what changed, is the
+lesson's (`LESSONS_20261209_a_suggestion_opens_on_its_own_view.md`).
+
+**The controls**, in the pane's Display settings beside **Frame the part being
+bound** (the two stay apart: Frame turns to the part, Snap goes to the
+feature's view and wins where both are on), and in the form:
+
+| control | what it does |
+|---|---|
+| **Snap to the suggested view** (off by default, remembered) | opening a feature's form, or Next onto one, goes to its view; leaving puts the camera back, as Frame does (`view snap`) |
+| **Other parts**: others transparent, only this part, others wireframe | how every part but the feature's is drawn while a form is open (`arm others ghost\|hide\|wireframe`); the open view follows, and Save view keeps it |
+| **Section** | cuts the scene through the point the camera turns about, facing the camera (`view cut`); an open view's section is this, and Save view keeps it |
+| the form's **Save view** | writes the camera and the drawing on screen as this feature's view (`view save`, one `saved` event) |
+| the form's **Suggested view** (only when the feature has its own) | puts it back to the one its faces give (`view clear`, one `cleared` event) |
+
+**Every camera move the app makes is eased** (`scene.js`'s `_moveCamera`): a
+fit, a view, Reset view, a camera put back, the orbit point. The direction
+turns at an even rate (a slerp) and the speed follows a sine, over
+`AA.CAMERA_EASE_MS`, up to twice that for a turn right round. The reader
+pressing or wheeling over the scene stops it where it is, so a click is never
+held back and picks what is on screen; mid-move `cameraState()` is where the
+move is going. Under automation the move takes 0 ms (the suites read where a
+camera lands) and `camera ease <ms>` sets it.
+
+**Next walks a run** (`VA.formRun`, `apps/viewer/views/nav.js`): with the
+tree's filter on **Unchecked** or **Bound**, every feature that filter keeps,
+in the model's order, that can be edited -- each suggestion an agent made, or
+each binding of a finished model; otherwise, as before, the unbound features
+after this one on its part. The run is taken when the first form opens and
+carried by Next, so the form's "3 of 14" counts one run as the ticks go by.
+A tick that changes nothing writes nothing, so walking a finished model's
+bindings writes nothing. **Next never lets a feature go**: on an empty set over a feature
+that holds faces (which the tick reads as a let-go) it opens the next form and
+writes nothing -- walking the Unchecked run, a feature whose standing faces are
+on another mesh of the part opens with an empty set
+(`ISSUE_20261210_an_unchecked_feature_whose_faces_are_on_another_mesh_opens_with_an_empty_set.md`).
+
+**A BIND list's pictures** are taken from these views:
+`node scripts/bind_list_pictures.mjs --list <BIND list> --root <data root>`
+opens each link of the list with Snap on and screenshots the pane, so a
+picture is what the link opens.
 
 ### Picking a face — how it began (2026-10-29)
 

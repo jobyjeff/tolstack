@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "a feature's view is one event shape, folded latest-wins by seq: Save view replaces the last, Put back (cleared) returns the feature to its derived view, and an agent's view travels with the proposal it names",
+  "mutations": [
+    {
+      "contract": "A cleared event takes the feature's own view away.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_a_suggestion_opens_on_its_own_view.md",
+      "note": "Declared with the guard by handoff a_suggestion_opens_on_its_own_view (2026-12-09). Cleared is read and ignored: Suggested view writes an event and the saved view still opens.",
+      "file": "apps/annotate/feature_view.js",
+      "find": "      if (e.action === AA.FEATURE_VIEW_ACTIONS[1]) delete into[at];",
+      "replace": "      if (false) delete into[at];"
+    }
+  ]
+}

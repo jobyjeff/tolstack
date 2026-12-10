@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
+  "expect_red": "[real] Save view writes the screen's camera as the feature's view: a form reopened after the camera has moved comes back to it, and Suggested view puts it back to the one its faces give",
+  "mutations": [
+    {
+      "contract": "A feature's own saved view is the one its form opens on.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_a_suggestion_opens_on_its_own_view.md",
+      "note": "Declared with the guard by handoff a_suggestion_opens_on_its_own_view (2026-12-09). The saved view is written and never chosen: a reopened form goes to the derived view.",
+      "file": "apps/annotate/feature_view.js",
+      "find": "    if (f.saved[key]) return { source: AA.VIEW_SOURCES[0], event: f.saved[key] };",
+      "replace": "    if (false) return { source: AA.VIEW_SOURCES[0], event: f.saved[key] };"
+    }
+  ]
+}

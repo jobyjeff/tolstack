@@ -119,7 +119,11 @@ traced ratio" — never restate the rule elsewhere).
   2026-12-01 binding leaves the camera where the reader put it unless the
   pane's **Frame the part being bound** is on, the form keeps a width of its
   own, and the hover's glow lights the occurrence under the pointer (same
-  table).
+  table). Since 2026-12-09 every feature has a view -- saved, an agent's, or
+  derived from its faces -- that its form opens on with **Snap to the
+  suggested view** on, every app camera move is eased, and Next walks the
+  tree's Unchecked or Bound run; a view is its own event stream,
+  `data/inbox/feature-views/` (same document, "A feature's view").
 - **Where a feature is, in the assembly** → `scripts/fit_bound_features.py`
   and `tolerance_stack/feature_geometry.py` (2026-09-30). A committed binding
   becomes a *fitted nominal* — a sphere centre, a bore axis — in the part's

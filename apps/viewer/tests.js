@@ -10660,6 +10660,57 @@
           return b.getAttribute("data-nav-filter") === VA.NAV_FILTERS[2]; }).length, 0);
       });
 
+    await test("Next walks a run: under the Unchecked or the Bound filter every feature it keeps, in the " +
+      "model's order, the open one wherever it falls; the form says where in the run it is, and offers " +
+      "Save view and, once a view is saved, Suggested view", function () {
+        var proj = bodiedProj();
+        proj.nodes = [{ id: "n1", parts: ["p1"] }, { id: "n2", parts: ["p1", "p2"] }, { id: "n3", parts: ["p2"] },
+                      { id: "n4", parts: ["p3"] }, { id: "n5", parts: ["p2"] }];
+        proj.model.features.forEach(function (f) { f.identity = { topology_id: "mini", part: f.part, node: f.node }; });
+        var face = function (id) {
+          return [{ source_step_sha256: "ab".repeat(32), face_id: id, area_native2: 1, centroid_native: [0, 0, 0] }];
+        };
+        var events = [
+          { schema: "joby.tolerance_stack/feature-identity/v1", event_id: "pa", seq: 1,
+            created_at: "2026-12-02T00:00:00Z", recorded_by: "agent:tests",
+            feature_key: { topology_id: "mini", part: "p3", node: "n4" }, verdict: "proposed",
+            geometry_keys: face(1), confidence: VA.STANDING_CONFIDENCES[0], basis: "synthetic",
+            surface_class: "spherical" },
+          { schema: "joby.tolerance_stack/feature-identity/v1", event_id: "jb", seq: 2,
+            created_at: "2026-12-02T00:00:00Z", recorded_by: "annotate-app:jeff",
+            feature_key: { topology_id: "mini", part: "p1", node: "n1" }, verdict: "bound", geometry_keys: face(2) },
+        ];
+        var identity = VA.foldIdentityEvents(events, null, { topologies: [proj] });
+        eq(VA.featureRecordOf(identity, { topology_id: "mini", part: "p3", node: "n4" }).standing, "pa");
+        var model = VA.buildModel(proj, identity);
+        // Next's run (a_suggestion_opens_on_its_own_view, 2026-12-09): under
+        // Unchecked or Bound, every feature the filter keeps, in the model's
+        // order, the open one wherever it falls.
+        var editable = Object.create(model);
+        editable.hasMesh = function () { return true; };
+        editable.endsOf = function () { return [{}]; };
+        eq(VA.formRun(editable, "p3@n4", VA.NAV_FILTERS[2]), ["p3@n4"], "Unchecked: the one unchecked");
+        eq(VA.formRun(editable, "p1@n1", VA.NAV_FILTERS[3]), ["p1@n1", "p3@n4"], "Bound: both bound, in order");
+        eq(VA.formRun(editable, "p2@n5", VA.NAV_FILTERS[3]), ["p1@n1", "p2@n5", "p3@n4"],
+          "the open feature is in its run wherever it falls");
+        var drawn = render(function (r) {
+          var plan = VA.featureFormPlan(editable, "p1@n1", { featureId: "p1@n1", lines: [], suggestions: [],
+            view: { saved: true } }, "p3@n4");
+          plan.run = { index: 0, count: 2 };
+          VA.renderFeatureForm(r, plan, { onSaveView: function () {}, onResetView: function () {} }, null);
+        });
+        eq(drawn.querySelector("span.navform__run").textContent, "1 of 2", "the form says where in the run");
+        eq(all(drawn, "button.navform__view").map(function (b) { return b.textContent; }),
+           [VA.FEATURE_FORM_WORDS.saveView, VA.FEATURE_FORM_WORDS.resetView], "a saved view can be put back");
+        var unsaved = render(function (r) {
+          VA.renderFeatureForm(r, VA.featureFormPlan(editable, "p1@n1", { featureId: "p1@n1", lines: [],
+            suggestions: [], view: { saved: false } }, null), { onSaveView: function () {} }, null);
+        });
+        eq(all(unsaved, "button.navform__view").map(function (b) { return b.textContent; }),
+           [VA.FEATURE_FORM_WORDS.saveView], "nothing to put back");
+        eq(unsaved.querySelector("span.navform__run"), null, "a run of one says nothing");
+      });
+
     await test("the left column is the model's tree, beside the 3D scene only: by part, bodies " +
       "open to parts and parts to features with one mark each, each listed once; by joint, " +
       "bodies to the joints inside them, the joints between bodies and a compound joint to its " +

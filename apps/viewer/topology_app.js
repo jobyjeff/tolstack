@@ -2377,6 +2377,16 @@
   function formOk(next) {
     if (!form || (formWrite && formWrite.state === VA.WRITE_PRESS_STATES[0])) return;
     form.next = !!next;
+    // NEXT NEVER LETS A FEATURE GO (2026-12-10): an empty set over a feature
+    // that holds faces is the tick's let-go, and walking the Unchecked run a
+    // feature whose standing faces are on another mesh opens empty -- one
+    // press rejected an agent's proposal unasked. Next moves on, writing
+    // nothing; the tick still lets go.
+    var e = sceneTree && sceneTree.edit;
+    if (next && e && e.featureId === form.fid && e.holds && !(e.lines || []).length) {
+      closeFeatureForm(false);
+      return;
+    }
     formPress(["edit", "ok"]);
   }
 

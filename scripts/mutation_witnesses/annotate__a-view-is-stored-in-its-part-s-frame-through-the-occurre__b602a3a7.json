@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "a view is stored in its part's frame: through the occurrence's placement it lands on the part wherever that occurrence is, and Save view takes the screen's camera back into the frame",
+  "mutations": [
+    {
+      "contract": "The placement's inverse turns its translation back.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_a_suggestion_opens_on_its_own_view.md",
+      "note": "Declared with the guard by handoff a_suggestion_opens_on_its_own_view (2026-12-09). The inverse keeps the rotation and drops the move, so a saved camera lands beside the part.",
+      "file": "apps/annotate/feature_view.js",
+      "find": "    out[12] = -(out[0] * t[0] + out[4] * t[1] + out[8] * t[2]);",
+      "replace": "    out[12] = 0;"
+    }
+  ]
+}

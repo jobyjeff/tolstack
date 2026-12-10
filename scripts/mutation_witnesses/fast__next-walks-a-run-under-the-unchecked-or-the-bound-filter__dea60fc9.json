@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "Next walks a run: under the Unchecked or the Bound filter every feature it keeps, in the model's order, the open one wherever it falls; the form says where in the run it is, and offers Save view and, once a view is saved, Suggested view",
+  "mutations": [
+    {
+      "contract": "The feature a form is open on is in its own run, kept by the filter or not.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_a_suggestion_opens_on_its_own_view.md",
+      "note": "Declared with the guard by handoff a_suggestion_opens_on_its_own_view (2026-12-09). The run is the filter's alone: a form opened on a feature the filter does not keep has no place in it.",
+      "file": "apps/viewer/views/nav.js",
+      "find": "        return id === fid || (kept(model, id, state) && VA.featureEditable(model, id));",
+      "replace": "        return kept(model, id, state) && VA.featureEditable(model, id);"
+    }
+  ]
+}

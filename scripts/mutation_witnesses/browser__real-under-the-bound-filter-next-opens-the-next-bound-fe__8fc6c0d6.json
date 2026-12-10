@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
+  "expect_red": "[real] under the Bound filter Next opens the next bound feature on its own view, and the form says where in the run it is",
+  "mutations": [
+    {
+      "contract": "Next's run is the tree's filter's.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_a_suggestion_opens_on_its_own_view.md",
+      "note": "Declared with the guard by handoff a_suggestion_opens_on_its_own_view (2026-12-09). The run ignores the filter: under Bound, Next goes to the part's next unbound feature.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "    var run = (then && then.run) || VA.formRun(model, fid, state.navFilter);",
+      "replace": "    var run = (then && then.run) || VA.formRun(model, fid, VA.NAV_FILTERS[0]);"
+    }
+  ]
+}
