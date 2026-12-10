@@ -1,0 +1,40 @@
+---
+type: bug
+priority: med
+status: open
+area: annotate/form
+reporter: agent
+audience: strategy
+found_by: docs/sessions/active/HANDOFF_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md
+---
+
+# A suggested correction on another mesh of the part never reaches the form
+
+The feature form arms one mesh of the feature's part (since 2026-12-09, the
+mesh the feature's faces are on) and lists only the proposals whose faces are
+on that mesh (`editSuggestions` in `apps/annotate/app.js` filters by
+`e.sha256`). A proposal on a feature Jeff bound, naming **different** surfaces
+on **another** mesh of the part, is therefore in no line of the form: he is
+asked to tick something he cannot see or take.
+
+Measured on the live log, 2026-12-09 (all still open, all on blade 1's own
+instrumented meshes, where his binding is on the design part's):
+
+| proposal | feature | his binding | why it differs |
+|---|---|---|---|
+| 0195 (high) | `pitch_link_lower_sphere_centre` | 0059, face 104 on 213862-002 | adds the ball's other half: one face matches 104 exactly, the second is 5.47 mm away |
+| 0196 (high) | `pitch_link_upper_sphere_centre` | 0056, face 140 on 213862-002 | the same, plate end |
+| 0197 (high) | `pitch_link_lower_race_bore` | 0175, four faces on 213861-002 | a different link part (546293-002); no face matches |
+| 0198 (high) | `pitch_link_upper_race_bore` | 0145, four faces on 213861-002 | the same, plate end |
+| 0190 (medium) | `blade_root_inboard_bearing_race` | 0210, two faces on the design blade | different surfaces on blade 1's mesh |
+
+The 2026-12-09 restating rule (`feature_identity.restating_proposal`) takes
+the proposals that name his very surfaces off this list (0191, 0192, 0209
+stand now); these five are real corrections and still need his word.
+
+**Options.** (a) List such a proposal as a line that, taken, re-arms the form
+on its mesh with the proposal's faces as the set (the line says which mesh in
+everyday words); (b) show it on the other mesh in the scene beside the bound
+set; (c) leave the form alone and let `a_suggestion_opens_on_its_own_view`'s
+per-suggestion view carry the mesh. Recommendation: (a), since it is a form
+change of one line kind and ends the trap today; (c) builds on it.
