@@ -53,3 +53,23 @@ against 0.0279 for `pitch_arm_bolt_in_link_bore`) with every case `ok`.
   tolerance): stated nowhere on the composed block.
 - **Provenance in one line**: the sweep run, the tree the layer was built
   from (in the projection as `composed.built_from`, not printed), and the date.
+
+## Addendum 2026-12-09 (handoff `the_study_prints_as_one_sheet`)
+
+Section 2 is built: `topology.html?kinematic=<id>&sheet=1` prints the
+composed result, the open rows by group, the chains not authored, the
+exclusions by name, the largest rows and the rulings
+(`apps/viewer/views/sheet.js`). The sheet reads the projection as it is, so
+four things the handoff asked for are not on it, each for want of a key.
+Section 1 is untouched.
+
+| asked for | why it is not printed | the key that would carry it |
+|---|---|---|
+| the first cut's date ("first cut, 2026-10-16: …") | the projection carries no date for the first cut; v2's study was authored 2026-11-22 and the sweep is 2026-11-05 | a `first_cut` date (or the handoff that wrote the first-cut fold) on the study |
+| the press-fit ruling's date | the seven press-fit rows have no citation on the first-cut row or the topology edge, so the line reads "held by their fit · 7 rows" with no date (the ball joints and the zero offsets carry a ruled `forge note 20261202…` citation, and theirs is printed) | a `source_ref` with `confidence: ruled` on the press-fit edges, as the zeros have |
+| "the composite position's lower segment bounding tilt only" | `composed.edges[].statements` carries the upper segment alone (`⌖ Ø0.2 A B C`); the lower segment's `no_zone` statement (zone_rules) is not in the projection | the lower segment's statement, with its status, in `composed.edges[].statements` |
+| the exclusions, from the projection | the composed block names none of O1 to O6; the sheet holds them in a page table (`VA.SHEET_EXCLUSIONS`) paired to the scope's O rows by `tests/test_sheet_exclusions_are_paired.py` | an `excluded` list on `composed`, written by the builder, which the sheet would read instead |
+
+Recommendation: the second and third are builder changes in
+`tolerance_stack/` (fenced out of that handoff); the fourth is a nice-to-have,
+since the pairing test already holds the two lists together.

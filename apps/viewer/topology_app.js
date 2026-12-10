@@ -194,6 +194,9 @@
   // The `?pose=` the page was opened with (VA.parsePoseParam), until the
   // first load applies it.
   var poseWanted = null;
+  // `?sheet=1` beside `?kinematic=` -- the study's one sheet in the shell's
+  // place (views/sheet.js), for as long as the page is open on that address.
+  var sheetWanted = false;
   var bootLoaded = false;
   // Which transport `adapter` is -- one of VA.TRANSPORT (storage/adapter.js),
   // never a literal spelled here -- for the banner's own plain-words line
@@ -256,6 +259,7 @@
       flyoutTitle: document.getElementById("flyout-title"),
       flyoutStatus: document.getElementById("flyout-status"),
       paneHandle: document.getElementById("pane-handle"),
+      sheet: document.getElementById("sheet"),
     };
     applyDensity();
     state.dagView = VA.readDagView(widthStore());
@@ -435,6 +439,7 @@
     // ?pose=<angle> -- a kinematic page's pose, as the measure there (the
     // blade angle), applied once the study it is a pose of is known.
     poseWanted = VA.parsePoseParam(window.location.search);
+    sheetWanted = VA.parseSheetParam(window.location.search);
 
     chooseAdapter(mock).then(function (picked) {
       adapter = picked.adapter;
@@ -3456,7 +3461,41 @@
     return "../../" + path;
   }
 
+  function pageIsMock() {
+    return typeof window !== "undefined" && window.location &&
+      /[?&]mock=1/.test(window.location.search);
+  }
+
+  // The study's one sheet, drawn in the shell's place when the address asks
+  // for it and the study has one; true when it is drawn. Anything else --
+  // no data yet, a folder still to connect, a study with no sheet -- is the
+  // page as it always is.
+  function paintSheet() {
+    var study = sheetWanted && state.mode === "kinematic"
+      ? VA.findKinematicStudy(state.kinematic, state.kinematicId) : null;
+    var model = study ? VA.kinematicSheet(study, {
+      decimals: state.kinematic && state.kinematic.display_decimals,
+      topologies: state.topologies, crops: state.crops, config: VA.CONFIG,
+    }) : null;
+    var root = document.documentElement;
+    if (!model || !nodes.sheet) {
+      if (nodes.sheet) nodes.sheet.hidden = true;
+      if (root && root.classList) root.classList.remove("sheet-on");
+      return false;
+    }
+    VA.renderKinematicSheet(nodes.sheet, model, {
+      backHref: VA.viewerLink({ kinematic: study.id, mock: pageIsMock() }),
+      onPrint: function () { window.print(); },
+    });
+    nodes.sheet.hidden = false;
+    if (root && root.classList) root.classList.add("sheet-on");
+    // The print dialog names its file after the page.
+    document.title = model.title;
+    return true;
+  }
+
   function paint() {
+    if (paintSheet()) return;
     VA.renderBanner(nodes.banner, bannerState(), {
       // Guarded: the banner only ever offers these when an FSA adapter exists,
       // but a no-adapter boot still renders a banner, and a button whose
@@ -3766,6 +3805,8 @@
             ? "The 3D pane shows run " + paneRunMismatch + ", not this study's; its poses are not applied"
             : null,
           annotateMount: state.annotateMount,
+          // The study's one sheet, where it has one (views/sheet.js).
+          sheetHref: VA.kinematicSheetHref(kinematicStudy, pageIsMock()),
           onAttach3d: launchAnnotate,
           onCardShow: showCard,
           // The repo's documents are reachable exactly where a worksheet is.

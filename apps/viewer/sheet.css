@@ -1,0 +1,80 @@
+/* The one sheet of a kinematic study (views/sheet.js; the_study_prints_as_
+   one_sheet, 2026-12-09). Paper, on screen as in print: one landscape letter
+   page, its content laid out at the printed width, so what the screen shows
+   is what the print dialog sends. Sizes are steps on the scale
+   (apps/viewer/style.css :root; docs/DESIGN_TYPE_AND_COLOUR.md). The colours
+   are the paper's own: the page's dark palette would print as a black page.
+   Red, amber and green mean a result's state here as everywhere. */
+@page { size: letter landscape; margin: 0.4in; }
+
+.sheet[hidden] { display: none; }
+/* While the sheet is shown it is the document: the shell's fixed, unscrolled
+   layout steps aside and the page scrolls like any other. */
+html.sheet-on, html.sheet-on body { height: auto; overflow: visible; }
+html.sheet-on body { display: block; background: var(--panel2); }
+html.sheet-on main.tv, html.sheet-on #croppop { display: none; }
+
+.sheet {
+  --sheet-paper: #ffffff; --sheet-ink: #1b1d22; --sheet-muted: #5b6270;
+  --sheet-rule: #d6d9df; --sheet-pass: #2e7d32; --sheet-marginal: #a35d00;
+  --sheet-fail: #c62828;
+  box-sizing: border-box; width: 11in; min-height: 8.5in; margin: 16px auto;
+  padding: 0.4in; background: var(--sheet-paper); color: var(--sheet-ink);
+  font: var(--t-dense)/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
+}
+.sheet .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.sheet a { color: inherit; text-decoration: underline; text-decoration-color: var(--sheet-muted); }
+
+.sheet__controls { display: flex; gap: 16px; align-items: center; margin: 0 0 12px; }
+.sheet__controls .sheet__print {
+  background: transparent; color: var(--sheet-ink); border: 1px solid var(--sheet-rule);
+}
+
+.sheet__header { margin: 0 0 8px; }
+.sheet__title { font-size: var(--t-title); margin: 0; }
+.sheet__provenance { font-size: var(--t-meta); color: var(--sheet-muted); margin: 2px 0 0; }
+
+.sheet table { border-collapse: collapse; width: 100%; font-size: var(--t-dense); }
+.sheet th {
+  font-size: var(--t-micro); font-weight: 400; color: var(--sheet-muted);
+  text-align: left; padding: 0 10px 2px 0; border-bottom: 1px solid var(--sheet-rule);
+}
+.sheet td { padding: 2px 10px 2px 0; vertical-align: top; border-bottom: 0; }
+.sheet__result { font-size: var(--t-body); }
+.sheet__result td { padding: 3px 8px 3px 0; border-bottom: 1px solid var(--sheet-rule); }
+.sheet__result td:first-child { white-space: nowrap; }
+.sheet__verdict, .sheet__open { font-weight: 600; }
+.sheet__verdict--pass { color: var(--sheet-pass); }
+.sheet__verdict--marginal, .sheet__open { color: var(--sheet-marginal); }
+.sheet__verdict--fail { color: var(--sheet-fail); }
+.sheet__firstcut { font-size: var(--t-meta); color: var(--sheet-muted); margin: 4px 0 0; }
+
+.sheet__section { margin: 10px 0 0; }
+.sheet__head { font-size: var(--t-body); font-weight: 600; margin: 0 0 4px; }
+/* What the result leaves out: the open rows in two columns, and beside them
+   the chains not authored and the method's exclusions. */
+.sheet__cols {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px;
+}
+.sheet__section--open { column-count: 2; column-gap: 24px; }
+.sheet__section--open .sheet__head { column-span: all; }
+.sheet__side { padding-top: 22px; }
+.sheet__group { margin: 0 0 6px; break-inside: avoid-column; }
+.sheet h3.sheet__subhead {
+  font-size: var(--t-meta); font-weight: 600; margin: 0 0 1px;
+  text-transform: none; letter-spacing: normal; color: var(--sheet-ink);
+}
+.sheet__list { font-size: var(--t-meta); margin: 0; }
+.sheet__list { padding: 0 0 0 14px; }
+.sheet__list li { margin: 0; }
+/* The largest rows: one line each -- the callout is the one column that wraps. */
+.sheet table.sheet__rows { font-size: var(--t-meta); }
+.sheet__rows tr + tr td { border-top: 1px solid var(--sheet-rule); }
+.sheet__rows td { white-space: nowrap; }
+.sheet__rows td.sheet__callout { white-space: normal; }
+
+@media print {
+  html.sheet-on body { background: #ffffff; }
+  .sheet { width: auto; min-height: 0; margin: 0; padding: 0; }
+  .sheet__controls { display: none; }
+}
