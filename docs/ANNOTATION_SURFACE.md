@@ -1603,7 +1603,8 @@ a proposal is never used until he accepts it.
 **The morning list -- `docs/sessions/lessons/BIND_<date>_<topic>.md`.** A BIND
 list is what an agent hands Jeff after proposing. From 2026-12-02 it holds the
 **medium and low proposals** and the **suggested corrections** (an open
-proposal whose faces are not the set he bound), each a row with its picture
+proposal whose faces are not the set he bound, nor -- since 2026-12-09 -- the
+same surfaces on another mesh, which stand), each a row with its picture
 and its link, the correction whose value moves furthest first. The **high**
 ones are counted in one line and not listed: they stand, and the tree's
 Unchecked filter is where he reviews them.
