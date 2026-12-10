@@ -39,3 +39,14 @@ blade 1's declared occurrence. The row reads `unresolved_loop` with exactly
 the detail above. Until he ticks it, the row says `other_occurrence` (0161's
 mesh is a sibling blade's). So this issue is the row's last blocker after the
 tick.
+
+## Addendum 2026-12-09 (handoff the_same_faces_on_another_mesh_are_not_a_correction)
+
+No tick is needed any more. 0209 names the very twelve surfaces of 0161 on
+blade 1's own mesh (each face's area and centroid equal to the logged six
+decimals), so under the restating rule (`feature_identity.restating_proposal`)
+it stands on that mesh and the feature stays checked. On a scratch root built
+from that branch @ `9f1711b6` over the live log through 0210, with no new
+event of Jeff's, `blade_root_clocking_fastener_clearance` reads
+`unresolved_loop` at both stops, as the simulated tick above did. This issue
+is now that row's only blocker.

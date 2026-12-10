@@ -17,7 +17,9 @@ in that feature's ``bindings``, marked unchecked
 (``tolerance_stack.feature_identity.standing_proposal``) -- and a ``medium``
 or ``low`` one stands nowhere. On a feature a human bound, a proposal is a
 suggested correction: shown, listed for him, and never used until he ticks
-it. A human's Accept writes the ``bound`` event. An ``agent:`` actor cannot write
+it -- unless (2026-12-09) a ``high`` one names the very surfaces he bound on
+another mesh of the part, which stands there and leaves the feature checked
+(``feature_identity.restating_proposal``). A human's Accept writes the ``bound`` event. An ``agent:`` actor cannot write
 ``bound`` or ``rejected`` at all -- the schema refuses it, so this is not a
 convention this script happens to follow.
 

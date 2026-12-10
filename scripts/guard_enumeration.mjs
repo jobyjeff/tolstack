@@ -546,7 +546,10 @@ export const DECLARED_GUARDS = {
   // an assembly its members' meshes cover, the meshes that draw a part, a member
   // carried at its assembly's path, and v2's covered links on the real store. Each
   // carries a spec.
-  annotate: { declared: 335, enrollable: 335, names: "0c01b913acc0" },
+  // 2026-12-09 (the_same_faces_on_another_mesh_are_not_a_correction): +2 -- the
+  // restated feature (fold, tick) and a correction's words, solid and drop hover.
+  // Each carries a spec.
+  annotate: { declared: 337, enrollable: 337, names: "e4462e5a6908" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the

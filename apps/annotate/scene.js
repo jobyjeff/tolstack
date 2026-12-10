@@ -71,6 +71,10 @@ const HOVER_OPACITY = 0.45;
 // not bound green, not the suggestion accent.
 const PRESELECT_COLOR = 0xffd84d;
 const PRESELECT_OPACITY = 0.6;
+// ...and beside a suggested correction's faces, the bound faces it would
+// take out of the set (2026-12-09): a neutral grey -- "these go", which is a
+// change the reader has not made, not a state.
+const DROP_COLOR = 0x9aa3ad;
 // ...and what every OTHER part is drawn at while a pick is armed: far fainter
 // than GHOST_OPACITY, because here the other parts are only where-am-I context
 // and the part being picked on has to read as the one solid thing on screen.
@@ -1461,15 +1465,22 @@ export class AnnotateScene {
   // camera. Every drawn occurrence of the part; null takes it down. A part
   // that is not open washes nothing. `face.faceIds` (2026-11-18) washes a
   // set -- a whole pattern a row offers -- as one wash.
+  // `face.dropIds` (2026-12-09): the faces a suggested correction would take
+  // out of the set, washed beside it in the drop grey.
   washFace(face) {
     const was = this._wash;
     const ids = face ? (face.faceIds && face.faceIds.length ? face.faceIds : [face.faceId]) : [];
-    if (was && face && was.sha256 === face.sha256 && was.faceIds.join(",") === ids.join(",")) return this.washed();
+    const drops = (face && face.dropIds) || [];
+    if (was && face && was.sha256 === face.sha256 && was.faceIds.join(",") === ids.join(",") &&
+        was.dropIds.join(",") === drops.join(",")) return this.washed();
     this._disposeWash();
     if (face && this.parts.has(face.sha256)) {
-      const drawn = ids.map((id) => this._drawWash(face.sha256, id)).filter(Boolean);
+      const lit = ids.map((id) => this._drawWash(face.sha256, id)).filter(Boolean);
+      const dropped = drops.map((id) => this._drawWash(face.sha256, id, undefined, DROP_COLOR)).filter(Boolean);
+      const drawn = lit.concat(dropped);
       if (drawn.length) {
-        this._wash = { sha256: face.sha256, faceId: drawn[0].faceId, faceIds: drawn.map((d) => d.faceId),
+        this._wash = { sha256: face.sha256, faceId: drawn[0].faceId, faceIds: lit.map((d) => d.faceId),
+          dropIds: dropped.map((d) => d.faceId),
           geometries: [].concat(...drawn.map((d) => d.geometries)),
           materials: [].concat(...drawn.map((d) => d.materials)),
           meshes: [].concat(...drawn.map((d) => d.meshes)) };
@@ -1485,7 +1496,8 @@ export class AnnotateScene {
     const p = this._wash;
     if (!p) return null;
     const fill = p.materials[0];
-    return { sha256: p.sha256, faceId: p.faceId, faceIds: p.faceIds.slice(),
+    return { sha256: p.sha256, faceId: p.faceId, faceIds: p.faceIds.slice(), dropIds: p.dropIds.slice(),
+      dropColor: DROP_COLOR,
       overlays: p.meshes.filter((m) => m.parent).length,
       color: fill.color.getHex(), opacity: fill.opacity,
       preselectColor: PRESELECT_COLOR, preselectOpacity: PRESELECT_OPACITY };
@@ -1504,7 +1516,7 @@ export class AnnotateScene {
   // -- or on the one numbered `occurrence` (pick()'s) -- or null when the
   // part has no such face. Pre-selection and a candidate row's hover both
   // draw with this; a row names no occurrence, so it lights them all.
-  _drawWash(sha256, faceId, occurrence) {
+  _drawWash(sha256, faceId, occurrence, color = PRESELECT_COLOR) {
     const parent = this.parts.get(sha256);
     const range = parent && parent.userData.faceRanges[faceId];
     if (!range) return null;
@@ -1526,11 +1538,11 @@ export class AnnotateScene {
     const outline = new THREE.BufferGeometry();
     outline.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
     const fillMaterial = new THREE.MeshBasicMaterial({
-      color: PRESELECT_COLOR, transparent: true, opacity: PRESELECT_OPACITY,
+      color, transparent: true, opacity: PRESELECT_OPACITY,
       depthWrite: false, side: THREE.DoubleSide,
       polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
     });
-    const lineMaterial = new THREE.LineBasicMaterial({ color: PRESELECT_COLOR, depthTest: false });
+    const lineMaterial = new THREE.LineBasicMaterial({ color, depthTest: false });
     const meshes = [];
     const one = typeof occurrence === "number";
     for (const node of this._occurrenceNodes(sha256)) {
