@@ -133,3 +133,41 @@ Also filed: `ISSUE_20261210_reset_view_fits_twice_so_its_glide_restarts_half_way
 
 Nothing: the worktree was clean. The main checkout was touched only in its
 gitignored `data/scratch/` (the scratch root, logs).
+
+## What was run (for the review)
+
+- **Default tier**, from the worktree: `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+  The result was 2 failed, 3202 passed, 23 skipped, in 596 s (ledger row
+  recorded, inside budget). Both reds are the skip-means-red wrappers:
+  - `test_viewer_js_suite` fails on the node-fs tier, which a worktree never
+    has data for.
+  - `test_annotate_js_suite` fails on two `[real]` checks that refuse the main
+    checkout's `topologies.json` (built from `815efeeb`). Nine of its inputs
+    differ in this tree: topology files and `tolerance_stack/` modules that
+    integration changed, none of them by this branch.
+
+  Neither wrapper had a failing check inside. An earlier run also showed two
+  rotted witness anchors (`MARK_COLORS`, `orbitAt`) and a third, the framing
+  box. All three were fixed, and `tests/test_mutation_witnesses.py` is
+  49/49.
+- **Fast tiers**:
+  - in the worktree, `node apps/viewer/run_tests.cjs` was 531/531 with the
+    node-fs tier skipped, and `node apps/annotate/run_tests.cjs` was 339/339;
+  - against `data/scratch/view1210`, rebuilt from this branch by its nine
+    builders (`data/scratch/view1210_tools/build.sh`, contact suggestions
+    copied), with `--repo`, the two were 634/634 and 339/339 with every tier
+    armed.
+- **Browser, `--only`, `--repo C:/workspace/tolstack`**:
+  - "a feature opens on its own view": 4/4 (new);
+  - "the annotate pane's browser check": 1/1, after its Display-panel guard
+    learnt the view's three settings. It was red before that;
+  - "the binding form keeps its width…": 7/7;
+  - "a feature's form…": 14/14.
+- **Witness, `--only` for every spec added or changed** (9 new, 2
+  re-anchored): 10/11 with `--repo C:/workspace/tolstack`, the viewer entry
+  "red before the mutation" there, as the projections predict. Re-run with
+  `--repo data/scratch/view1210`, it was 1/1 witnessed. All 11 witnessed.
+- **Jeff's live log**: `(ls; cat *.json) | sha256sum` over
+  `data/inbox/feature-identity/` was `8779dfe0…bfd5ea` before and after. No
+  `data/inbox/feature-views/` exists in the main checkout. Every write went
+  to `data/scratch/view1210`.
