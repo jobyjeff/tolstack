@@ -75,7 +75,10 @@ def v1_view():
 # --- the counts the strategy session derived by hand --------------------------
 
 MODEL_V2_COUNTS = {
-    "bodies": 5, "parts": 40, "features": 136, "dimensions": 108,
+    # 2026-12-09 (the_piston_body_is_held_in_the_end_stop_model): the piston
+    # body's top face, one feature; its two dimensions in and the bore-to-shoulder
+    # edge out, one dimension more.
+    "bodies": 5, "parts": 40, "features": 137, "dimensions": 109,
     "interfaces": 67, "contacts": 25, "gaps": 42,
     "between_bodies": 10, "within_bodies": 57, "joints": 50,
     # Since 2026-12-03 (the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount)
@@ -174,7 +177,7 @@ def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
     assert v2_view["counts"] == MODEL_V2_COUNTS
     assert len(v2_view["bodies"]) == 5
     assert len(v2_view["parts"]) == 40
-    assert len(v2_view["features"]) == 136
+    assert len(v2_view["features"]) == MODEL_V2_COUNTS["features"]
     assert sum(1 for f in v2_view["features"] if f["shared"]) == 50, \
         "25 nodes on two parts are 50 shared features, two each"
     assert len(v2_view["dimensions"]) == MODEL_V2_COUNTS["dimensions"]

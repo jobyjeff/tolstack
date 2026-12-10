@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_v2_holds_the_piston_body_on_its_flange_its_pilot_and_its_bolt_circle",
+  "mutations": [
+    {
+      "contract": "The piston body is placed as 214700-002 dimensions it: the 113.67 runs from the flange face that seats on the plate to the top face, and the shoulder hangs 5.00 off the top.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_piston_body_is_held_in_the_end_stop_model.md",
+      "note": "Starts the flange dimension at the bore instead of the seat, as the open edge it replaced did, so the body is no longer placed from its flange.",
+      "file": "docs/topologies/topology_vpa_end_stop_v2.json",
+      "find": "      \"from\": \"piston_body_plate_flange_seat\",\n      \"to\": \"piston_body_top_face\",",
+      "replace": "      \"from\": \"pitch_plate_pilot_in_piston_id\",\n      \"to\": \"piston_body_top_face\","
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_the_heads_do_not_place_the_shoulder_the_body_dimensions_from_its_top",
+  "mutations": [
+    {
+      "contract": "A part a dimension's part holds cannot place that part's features: the heads do not place the body's shoulder.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_piston_body_is_held_in_the_end_stop_model.md",
+      "note": "Counts no node as held downstream, so the path from the boss through the lower head reaches the shoulder round the top face and the 113.67 moves the top face alone.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "        if here and here <= held:",
+      "replace": "        if here and here <= held and False:"
+    }
+  ]
+}

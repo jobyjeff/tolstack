@@ -1824,7 +1824,41 @@
         "part": "pitch_plate_215735_001",
         "surface": "cylindrical"
       },
-      "note": "The gas-spring and piston axis: the plate's boss pilots into the piston body's ID (`pitch_plate_pilot_in_piston`). On 215735-001, the machined plate: v1 states it on the 215177-001 assembly, and a binding made there is this feature's (docs/ANNOTATION_SURFACE.md, \"A feature on a member\")."
+      "note": "The gas-spring and piston axis: the plate's boss pilots into the piston body's ID (`pitch_plate_pilot_in_piston`). On 215735-001, the machined plate: v1 states it on the 215177-001 assembly, and a binding made there is this feature's (docs/ANNOTATION_SURFACE.md, \"A feature on a member\").",
+      "size": {
+        "id": "pitch_plate_spindle_bore_axis_diameter",
+        "name": "pilot boss diameter",
+        "nominal": 41.04,
+        "min": 41.015,
+        "max": 41.065,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "215735-A",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "D8",
+          "view": "front view (-001 SHOWN (CW ROTATION))",
+          "callout": "Ø 41.040 ±0.025 with ⊥ Ø0.1 A, datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/215735-A.pdf",
+            "sha256": "a06526c2682de7a91cd76e3aa9463b043f50061da316ccecbf544b46a921c004",
+            "runs": [
+              {
+                "run_id": "20260813_180734_215735-A",
+                "ts": "2026-08-14T01:07:56.112994+00:00"
+              },
+              {
+                "run_id": "20260819_153213_215735-A",
+                "ts": "2026-08-19T22:32:36.201417+00:00"
+              }
+            ],
+            "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
+          },
+          "confidence": "traced",
+          "note": "215735-A sheet 1 (OVERVIEW), page 1683.78 x 1190.56 pt: Ø 41.040 ±0.025 at bbox [608.76, 596.32, 710.27, 612.47] (re-read 2026-12-09 off the text layer: 41.040 at [623.6, 596.32, 664.38, 612.47]), datum B. The size band only; the ⊥ Ø0.1 A is pitch_plate_pilot_to_piston_flange's."
+        }
+      }
     },
     {
       "id": "pitch_plate_link_flanged_bushing_bore",
@@ -2422,6 +2456,36 @@
       "face": {
         "part": "gas_spring_piston_214700_002",
         "surface": "cylindrical"
+      },
+      "size": {
+        "id": "pitch_plate_pilot_in_piston_id_diameter",
+        "name": "inner diameter",
+        "nominal": 41.072,
+        "min": 41.047,
+        "max": 41.097,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214700-002",
+          "revision": "A",
+          "sheet": 2,
+          "zone": "D8",
+          "view": "SECTION A-A",
+          "callout": "Ø 41.072 ±0.025 with ⌖ Ø0.2 A B, M to N",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214700-002-A.pdf",
+            "sha256": "795b557ed1fa29123f3fb785274e19efb3a66ee580361d206bf56e970775d9f2",
+            "runs": [
+              {
+                "run_id": "20260904_181232_214700-002-A",
+                "ts": "2026-09-05T01:12:55.159701+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
+          },
+          "confidence": "traced",
+          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 41.072 ±0.025 at bbox [103.9, 334.8, 189.7, 350.9] over the M to N length (re-read 2026-12-09 off the text layer). The size band only; the ⌖ Ø0.2 A B is piston_body_id_datum_to_od's and piston_body_id_datum_to_flange's."
+        }
       }
     },
     {
@@ -2495,6 +2559,15 @@
         "gas_spring_piston_214700_002"
       ],
       "kind": "mating_surface"
+    },
+    {
+      "id": "piston_body_top_face",
+      "name": "top face",
+      "parts": [
+        "gas_spring_piston_214700_002"
+      ],
+      "kind": "datum_feature",
+      "note": "The body's +Z end face, inside the upper head's recess and 0.100 below its floor, so it touches nothing. It is here because 214700-002 A dimensions the body from it: 113.67 to the flange face (datum A) and 5.00 ±0.05 down to the shoulder the lower head seats on (SECTION A-A), each face ∥ 0.05 A. On the 214700-002 mesh (`asm217755_214700_002`): face 1 (z 215.835, +Z, in the assembly frame; 239.169 in the part's own). The plate, the piston body and both heads carry one placement, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
     },
     {
       "id": "piston_body_head_locating_boss",
@@ -4395,7 +4468,7 @@
       "interface": "pin_in_bore",
       "from": "pitch_plate_spindle_bore_axis",
       "to": "pitch_plate_pilot_in_piston_id",
-      "note": "The plate's boss pilots into the piston body's ID and the two are bolted together, so it is a fit inside one body, not a joint; v1 joins the plate and the piston only through the bodies list. Value to come from 215177-001's boss and 214700-002's ID datum."
+      "note": "The plate's boss pilots into the piston body's bore and the two are bolted together: with the flange seat and the bolt circle it is how the body is held to the plate, the pilot holding the two shifts across the axis. Value to come from the fit rule over its two ends' diameters, both cited: the boss's (215735-A, Ø 41.040 ±0.025, datum B) and the bore's (214700-002, Ø 41.072 ±0.025), bore max less boss min 0.082. The rule reads it as no pin today: the boss keeps v1's node id, which names a bore."
     },
     {
       "id": "piston_body_id_datum_to_od",
@@ -4438,15 +4511,6 @@
       "note": "The bore the plate pilots into, about the outer cylinder the guide rings ride on: 214700-002's ⌖ Ø0.2 A B on the Ø 41.072 bore, as +/-0.1. On this sheet datum B is the outer cylinder, not the bore."
     },
     {
-      "id": "piston_body_id_datum_to_head_seat",
-      "name": "inner diameter datum to lower head seat face",
-      "kind": "structural",
-      "part": "gas_spring_piston_214700_002",
-      "from": "pitch_plate_pilot_in_piston_id",
-      "to": "piston_body_head_seat",
-      "note": "Open. 214700-002 sheet 2 gives the lower head seat face // 0.05 A (zone A5), to the flange face, and the bore ⌖ Ø0.2 A B; the two meet only through datum A, and joining them is a derivation."
-    },
-    {
       "id": "piston_body_id_datum_to_flange",
       "name": "inner diameter datum to piston body flange face",
       "kind": "structural",
@@ -4485,6 +4549,86 @@
         }
       },
       "note": "The bore's squareness to the flange face that seats on the pitch plate: 214700-002's ⌖ Ø0.2 A B on the Ø 41.072 bore, A primary, as +/-0.1."
+    },
+    {
+      "id": "piston_body_flange_seat_to_top",
+      "name": "flange face to top face",
+      "kind": "structural",
+      "part": "gas_spring_piston_214700_002",
+      "from": "piston_body_plate_flange_seat",
+      "to": "piston_body_top_face",
+      "note": "Authored in +Z: the flange face that seats on the plate (datum A) to the top face, 214700-002's 113.67 at the general tolerance (SECTION A-A). Mesh: 215.835 - 102.166 = 113.669, the callout's 113.67. With piston_body_shoulder_to_top it is how the sheet places the shoulder the lower head seats on: 113.67 up from A to the top, 5.00 back down. v1 carries this dimension as piston_body_flange_to_top, from its flange node on the body alone; here it starts at the seat both parts share, so it has its own id.",
+      "dimension": {
+        "id": "piston_body_flange_seat_to_top",
+        "name": "piston body flange face to top face",
+        "nominal": 113.67,
+        "min": 113.57,
+        "max": 113.77,
+        "plus_minus": 0.1,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214700-002-A",
+          "revision": "A",
+          "sheet": 2,
+          "zone": null,
+          "view": "SECTION A-A",
+          "callout": "113.67 (no tolerance printed); sheet 1 general-tolerance block X.XX = ±0.10",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214700-002-A.pdf",
+            "sha256": "795b557ed1fa29123f3fb785274e19efb3a66ee580361d206bf56e970775d9f2",
+            "runs": [
+              {
+                "run_id": "20260904_181232_214700-002-A",
+                "ts": "2026-09-05T01:12:55.159701+00:00"
+              }
+            ],
+            "note": "Read 2026-11-03 off the run's page_2.png render (SECTION A-A), handoff each_stop_is_its_own_stack; the run recorded the sheet's notes and no dimensions, so the callout was read by eye."
+          },
+          "confidence": "inferred",
+          "note": "The overall length is printed with no tolerance of its own, so the sheet's general-tolerance block for a two-place callout applies -- the same derivation, and the same `inferred`, as `piston_length` (SOP CONFIDENCES: derived from something traced, the derivation written down)."
+        }
+      }
+    },
+    {
+      "id": "piston_body_shoulder_to_top",
+      "name": "shoulder to top face",
+      "kind": "structural",
+      "part": "gas_spring_piston_214700_002",
+      "from": "piston_body_head_seat",
+      "to": "piston_body_top_face",
+      "note": "Authored in +Z. The shoulder the lower head seats on (`piston_body_head_seat`) to the body's top face: 214700-002's 5.00 ±0.05. Mesh: 215.835 - 210.835 = 5.000, the callout's nominal. With `piston_body_flange_seat_to_top` it is how the drawing places the shoulder from datum A: 113.67 up to the top, 5.00 back down.",
+      "dimension": {
+        "id": "piston_body_shoulder_to_top",
+        "name": "piston body shoulder to top face",
+        "nominal": 5.0,
+        "min": 4.95,
+        "max": 5.05,
+        "plus_minus": 0.05,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214700-002-A",
+          "revision": "A",
+          "sheet": 2,
+          "zone": null,
+          "view": "SECTION A-A",
+          "callout": "5.00 ±0.05",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214700-002-A.pdf",
+            "sha256": "795b557ed1fa29123f3fb785274e19efb3a66ee580361d206bf56e970775d9f2",
+            "runs": [
+              {
+                "run_id": "20260904_181232_214700-002-A",
+                "ts": "2026-09-05T01:12:55.159701+00:00"
+              }
+            ],
+            "note": "Read 2026-11-03 off the run's page_2.png render (SECTION A-A), handoff each_stop_is_its_own_stack; the run recorded the sheet's notes and no dimensions, so the callout was read by eye."
+          },
+          "confidence": "traced",
+          "note": "214700-002 A sheet 2, SECTION A-A: 5.00 ±0.05 between the step at the body's +Z end and its end face -- a dimension with its own tolerance."
+        }
+      }
     },
     {
       "id": "piston_body_id_datum_to_fasteners",

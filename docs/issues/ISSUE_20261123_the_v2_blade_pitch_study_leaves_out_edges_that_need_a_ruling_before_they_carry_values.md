@@ -122,3 +122,20 @@ depends on 214700-002's own dimensioning:
 Recommendation: (a) if the sheet's flange-to-shoulder length is read through
 datum A (the flange), as the 2026-12-01 reading of section A-A says. The
 feature layer then propagates them with no code change.
+
+## Addendum 2026-12-09 (handoff the_piston_body_is_held_in_the_end_stop_model): item 5 closed
+
+Option (b) was taken, because the sheet supports it. 214700-002 A SECTION A-A
+dimensions the body from its top face: 113.67 from the flange face (datum A) to
+the top, and 5.00 ±0.05 from the shoulder to the top.
+
+What v2 carries now:
+
+- `piston_body_top_face`, v1's id, keyed to Jeff's binding 0152;
+- `piston_body_shoulder_to_top`, v1's edge;
+- `piston_body_flange_seat_to_top`, the 113.67 from v2's seat.
+
+The open edge `piston_body_id_datum_to_head_seat` is gone. The feather stop's
+chain is now v2's own study, `study_vpa_end_stop_v2_feather_stop_axial_position.json`,
+and both rows derive at both stops. They come out tilt-led:
+`ISSUE_20261209_the_piston_body_rows_read_their_tilt_off_the_top_face_and_the_sheets_parallelisms_are_carried_by_no_edge.md`.

@@ -250,6 +250,83 @@ def test_the_far_end_moves_and_a_root_on_the_features_side_moves_the_other_by_th
     assert bp.dominated(graph, "ground_datum", "arm_seat") == {"arm_seat", "arm_ball"}
 
 
+def _v2_plate():
+    model = zr.load_model(TOPOLOGIES)
+    v2 = model.topologies["vpa_end_stop_v2"]
+    graph = bp.body_graph(v2, "pitch_plate")
+    root = bfs.BODY_ROOTS["pitch_plate"]
+    return v2, graph, root, bp.holdings(v2, graph, root)
+
+
+PISTON_BODY = "gas_spring_piston_214700_002"
+
+
+def test_v2_holds_the_piston_body_on_its_flange_its_pilot_and_its_bolt_circle():
+    """Handoff the_piston_body_is_held_in_the_end_stop_model: the body seats on
+    the plate by its flange face (the normal shift and both tilts), pilots on the
+    plate's boss (the two shifts across) and is clocked by its bolt circle; and
+    the sheet places its shoulder from its top face, so nothing in the body runs
+    from its bore to the shoulder."""
+    v2, graph, root, holds = _v2_plate()
+    held = holds[PISTON_BODY]
+    assert held.shape.id == "seat_pilot_pattern"
+    assert {(m, tuple(k)) for _, _, m, k in held.members} == {
+        ("piston_body_plate_flange_seat", ("shift_n", "tilt_1", "tilt_2")),
+        ("pitch_plate_pilot_in_piston", ("shift_1", "shift_2")),
+        ("gas_spring_piston_fastener_clocking", ("turn_n",))}
+    into_seat = {e.id: e.other_end("piston_body_head_seat")
+                 for e in v2.incident("piston_body_head_seat") if e.part == PISTON_BODY}
+    assert into_seat == {"piston_body_shoulder_to_top": "piston_body_top_face"}
+    flange = v2.edge("piston_body_flange_seat_to_top")
+    assert (flange.from_node, flange.to_node) == ("piston_body_plate_flange_seat",
+                                                  "piston_body_top_face")
+
+
+def test_the_heads_do_not_place_the_shoulder_the_body_dimensions_from_its_top():
+    """The heads sit on the body's shoulder and pilot on its boss: through them
+    the shoulder is reached round the top face, so the plain rule moves the top
+    face alone. Of the body's own nodes, a path through a part the body holds
+    does not count, and the 113.67 moves the shoulder too."""
+    v2, graph, root, holds = _v2_plate()
+    own = set(v2.dimension_ends(v2.edge("piston_body_flange_seat_to_top")))
+    assert own == {PISTON_BODY}
+    assert bp.dominated(graph, root, "piston_body_top_face") == {"piston_body_top_face"}
+    downstream = bp.held_downstream(v2, graph, holds, own)
+    assert {"piston_head_lower_pilot_bore", "piston_heads_seat",
+            "piston_head_upper_step_face"} <= downstream
+    assert not downstream & {n for n in graph.nodes
+                             if set(v2.node(n).parts) & (own | {"pitch_plate_215735_001"})}
+    moved = bp.dominated(graph, root, "piston_body_top_face", without=downstream)
+    assert moved == {"piston_body_top_face", "piston_body_head_seat"}
+    # the plate holds every part of the body, so on it nothing is left
+    assert bp.held_downstream(v2, graph, holds, {"pitch_plate_215735_001"}) >= downstream
+
+
+def test_a_dimension_from_the_face_its_part_is_held_by_moves_its_other_end():
+    """The upper head seats on the lower: its thickness, from that face, moves
+    its step face, though the distance rule -- the step face reached through
+    the boss's pilot, the seat round through the lower head -- would move the
+    seat. A dimension neither end of which holds its part keeps the distance
+    rule; a fit keeps fit_moving_end's."""
+    v2, graph, root, holds = _v2_plate()
+    edge = v2.edge("piston_head_upper_thickness")
+    plain = bp.moving_end(graph, root, edge.id, "piston_head_upper_step_face",
+                          "piston_heads_seat")
+    assert plain == ("piston_heads_seat", -1)
+    assert bp.held_face_moving_end(v2, edge, "piston_head_upper_step_face",
+                                   "piston_heads_seat", holds, plain) == (
+        "piston_head_upper_step_face", 1)
+    shoulder = v2.edge("piston_body_shoulder_to_top")
+    plain = bp.moving_end(graph, root, shoulder.id, "piston_body_top_face",
+                          "piston_body_head_seat")
+    assert plain == ("piston_body_head_seat", -1)
+    assert bp.held_face_moving_end(v2, shoulder, "piston_body_top_face",
+                                   "piston_body_head_seat", holds, plain) == plain
+    pilot = v2.edge("pitch_plate_pilot_in_piston")
+    assert bp.held_face_moving_end(v2, pilot, pilot.to_node, pilot.from_node, holds,
+                                   ("x", 1)) == ("x", 1)
+
+
 # --------------------------------------------------------------------------- #
 # A part held by several: a synthetic lug                                     #
 # --------------------------------------------------------------------------- #
@@ -1414,8 +1491,11 @@ def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(rea
     row the contact reaches moves its stop by exactly the first cut's
     contribution: every face is at least as wide as the ring it meets, so a
     slab's shift reaches further than its tilt. A row the first cut gives one
-    stop moves only that one. The v1 rows on the piston body are not reached
-    from the plate in v1's graph, and say so."""
+    stop moves only that one. The piston body's two rows (2026-12-09, handoff
+    the_piston_body_is_held_in_the_end_stop_model) reach both contacts through
+    the shoulder the top face places: their slab is on the top face, whose
+    reach (19) is narrower than the ring it tilts, so the tilt governs -- the
+    first cut's number times the ring's radius over that reach."""
     contacts = real_projection["contacts"]
     assert (contacts["plus72"]["source"], contacts["plus72"]["interface"]) == \
         ("crossing", "endstop_feather_contact")
@@ -1436,9 +1516,18 @@ def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(rea
                 assert "actuator.value" in result["moves"]
             else:
                 assert got["worst_case"] == 0.0, (edge_id, stop)
-    for edge_id in ("piston_body_flange_to_top", "piston_body_shoulder_to_top"):
+    for edge_id in ("piston_body_flange_seat_to_top", "piston_body_shoulder_to_top"):
         row = _edge(real_projection, edge_id)
-        assert row["status"] == "gap" and row["reason"] in ("unreached", "no_frame"), edge_id
+        assert (row["status"], row["topology_id"]) == ("derived", "vpa_end_stop_v2"), edge_id
+        (result,) = row["results"]
+        reach = result["zone"]["footprint"]["half_1"]
+        for stop in ("minus7", "plus72"):
+            got = result["stops"][stop]
+            want = row["first_cut"][stop]["contribution"]
+            assert got["contact"]["radius"] > reach, (edge_id, stop)
+            assert got["worst_case"] == pytest.approx(got["tilt_part"], rel=1e-12)
+            assert got["worst_case"] == pytest.approx(
+                want * got["contact"]["radius"] / reach, rel=1e-6), (edge_id, stop)
 
 
 def _lug_row(status, reason=None, worst=1.0):

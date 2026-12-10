@@ -18041,8 +18041,10 @@
                "some of the model is off the route and some on it");
             eq(VA.mapRouteKeys(model, null), null, "no lit set, nothing quieted");
             var stack = VA.kinematicStack(v2Study, topo, "plus72", 3, {});
-            ok(stack.terms.tan_link_mount_overall_height.borrowed,
-               "a v1 chain's leaf v2 has is a borrowed row");
+            // Since 2026-12-09 (the_piston_body_is_held_in_the_end_stop_model)
+            // both stops' chains are v2's own studies: no leaf is borrowed.
+            eq(stack.terms.tan_link_mount_overall_height.borrowed, null,
+               "a v2 chain's leaf reads v2's own edge");
             eq(stack.terms.pitch_link_length.borrowed, null,
                "a contributor reading v2's own edge is not a borrowed row");
             eq(stack.terms.pitch_link_upper_ball_joint.borrowed, null);

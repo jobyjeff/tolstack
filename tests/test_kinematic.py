@@ -1882,7 +1882,16 @@ def test_value_from_is_none_for_a_gap_and_other_model_for_a_cross_model_ref(tmp_
 V1_TO_V2_STUDY = {
     "vpa_pitch_linkage_travel_between_end_stops":
         "vpa_end_stop_v2_travel_between_end_stops",
+    # 2026-12-09 (the_piston_body_is_held_in_the_end_stop_model): v2 carries the
+    # piston body's top face, so the feather chain walks v2's own edges
+    "vpa_pitch_linkage_feather_stop_axial_position":
+        "vpa_end_stop_v2_feather_stop_axial_position",
 }
+
+#: A stop stack's edge v2 carries under its own id: v1's flange node is on the
+#: body alone and v2's flange is the seat both parts share, so the edge's ends,
+#: and with them its id, differ. Same citation, same band.
+V1_TO_V2_STACK_EDGES = {"piston_body_flange_to_top": "piston_body_flange_seat_to_top"}
 
 #: The chain declared under v2 and not foldable yet (2026-12-03, handoff
 #: the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount): authored, with
@@ -1963,7 +1972,9 @@ def _terms_by_edge(result, rename=None):
         for child in group.children:
             if child.term is not None:
                 out[(V1_TO_V2_STUDY.get(group.ref.study_id, group.ref.study_id)
-                     if rename else group.ref.study_id, child.sub.edge)] = (
+                     if rename else group.ref.study_id,
+                     V1_TO_V2_STACK_EDGES.get(child.sub.edge, child.sub.edge)
+                     if rename else child.sub.edge)] = (
                     child.term.sign, child.term.coefficient,
                     child.term.element.min, child.term.element.max)
     return out
@@ -2013,7 +2024,7 @@ def test_real_v2_folds_to_v1s_numbers_at_both_stops_and_over_the_range():
     assert {k[0] for k in ruled} == V2_RULED_ZERO_ROWS
     assert all(half == 0.0 for _, half in ruled.values())
     keep = lambda terms: {k: v for k, v in terms.items() if k not in moved and k not in ruled}
-    assert keep(_range_terms(r2, {})) == keep(_range_terms(r1, V1_TO_V2))
+    assert keep(_range_terms(r2, {})) == keep(_range_terms(r1, {**V1_TO_V2, **V1_TO_V2_STACK_EDGES}))
     for check in s1.checks:
         c2 = check_at_stop(s2, w2, check["check_id"])
         assert c2.margin == pytest.approx(V2_REAL[c2.check_id.rsplit("_", 1)[-1]][2],
@@ -2031,7 +2042,7 @@ def test_real_v2_reads_the_v1_run_and_every_contributor_is_v2s_edge():
     # v2's own rows have no band yet: their value comes from nowhere.
     assert {words.pop(edge) for edge in V2_OWN_ROWS} == {"none"}
     assert set(words.values()) == {"this_model"}, words
-    assert {r.topology for r in s2.study_refs} == {"vpa_pitch_linkage", "vpa_end_stop_v2"}
+    assert {r.topology for r in s2.study_refs} == {"vpa_end_stop_v2"}
     assert {r.study_id for r in s2.study_refs if r.topology == "vpa_end_stop_v2"} == set(
         V1_TO_V2_STUDY.values()) | V2_DECLARED_GAP_STUDIES
 
@@ -2073,8 +2084,8 @@ def test_real_the_projection_says_where_each_v2_value_comes_from():
     assert set(words.values()) == {"this_model", "none"}
     leaves = {g["study"]: {c["value_from"] for c in g["children"]}
               for g in stop["groups"] if g["children"]}
-    assert leaves[V1_TO_V2_STUDY["vpa_pitch_linkage_travel_between_end_stops"]] == {"this_model"}
-    assert leaves["vpa_pitch_linkage_feather_stop_axial_position"] == {"other_model"}
+    assert {study: leaves[study] for study in V1_TO_V2_STUDY.values()} == {
+        study: {"this_model"} for study in V1_TO_V2_STUDY.values()}
     tan = next(r for r in stop["rows"] if r["edge"] == "tan_link_length")
     assert tan["display"]["nominal_source"]["kind"] == "cited"
     assert tan["display"]["nominal"] == pytest.approx(61.40)
@@ -2224,7 +2235,6 @@ READ_OFF_THE_SHEETS.update({
 #: The edges the same handoff read and left open, each with the document its
 #: note names: what the sheet gives instead, and why that is not the edge.
 LEFT_OPEN_ON_THE_SHEETS_IN_HAND = {
-    "piston_body_id_datum_to_head_seat": "214700-002",
     "piston_body_id_datum_to_fasteners": "214700-002",
     "piston_body_id_datum_to_head_boss": "214700-002",
     "gas_spring_mount_boss_to_fasteners": "213668-002",
@@ -2289,7 +2299,8 @@ def test_real_each_v2_stop_stack_folds_to_its_v1_twin():
         a = summarize(t1, load_study(d / f"study_{v1_id}.json"))
         b = summarize(t2, load_study(d / f"study_{v2_id}.json"))
         assert b.interval.as_dict() == a.interval.as_dict(), v2_id
-        assert [(c.edge.id, c.sign) for c in b.chain] == [(c.edge.id, c.sign) for c in a.chain]
+        assert [(c.edge.id, c.sign) for c in b.chain] == [
+            (V1_TO_V2_STACK_EDGES.get(c.edge.id, c.edge.id), c.sign) for c in a.chain]
 
 
 #: P2's sensitivity of blade pitch to the slide axis's tilt, at each stop: the
