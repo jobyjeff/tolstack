@@ -1125,6 +1125,7 @@
     editTitle: "edit this feature's faces (double-click the row, or Enter)",
     ok: "✓",
     okTitle: "bind these faces (Enter)",
+    okIdleTitle: "nothing changed: close (Enter)",
     next: "Next",
     nextTitle: "bind these faces and open the next unbound feature of this part",
     cancel: "✕",
@@ -1290,6 +1291,12 @@
       ok.setAttribute("title", W.failed + ": " + (write.reason || ""));
     }
     if (!plan.ready) ok.disabled = true;
+    // Nothing changed: the tick only closes the form, and looks it.
+    else if (!plan.changed && !writing) {
+      ok.setAttribute("data-form-idle", "true");
+      ok.setAttribute("title", W.okIdleTitle);
+      ok.setAttribute("aria-label", W.okIdleTitle);
+    }
     head.appendChild(ok);
     if (plan.next) {
       var nx = button("navform__next", W.next, W.nextTitle, function () { h.onOk(true); }, "next");
@@ -1319,8 +1326,8 @@
     plan.mates.forEach(function (m) { aboutLine("navform__mate", m); });
     body.appendChild(about);
 
-    var hoverable = function (row, faces) {
-      row.onmouseenter = function () { h.onHover({ sha256: plan.sha256, faceIds: faces }); };
+    var hoverable = function (row, faces, drops) {
+      row.onmouseenter = function () { h.onHover({ sha256: plan.sha256, faceIds: faces, dropIds: drops || [] }); };
       row.onmouseleave = function () { h.onHover(null); };
     };
     var faces = VA.el("div", "navform__group");
@@ -1360,7 +1367,7 @@
             "dismiss"));
         }
         li.onclick = function () { h.onTake(s.key); };
-        hoverable(li, s.faces);
+        hoverable(li, s.faces, s.drops);
         list.appendChild(li);
       });
       sug.appendChild(list);

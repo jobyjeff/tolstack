@@ -2396,7 +2396,8 @@
   // once); leaving it lets them go.
   function formHover(face) {
     if (face && face.sha256) {
-      postToPane(["hover", "face", face.sha256].concat((face.faceIds || []).map(String)));
+      var drops = (face.dropIds || []).length ? ["drop"].concat(face.dropIds.map(String)) : [];
+      postToPane(["hover", "face", face.sha256].concat((face.faceIds || []).map(String), drops));
       return;
     }
     postToPane(HOVER_CLEAR);

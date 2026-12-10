@@ -627,6 +627,57 @@ check("the tick answers every open proposal its set holds -- the same face propo
   assertEqual(again.map((e) => [e.verdict, e.ratifies, e.supersedes]), [["bound", "p9", "b1"]]);
   assertEqual(boreRecord(bound.concat(again)).proposals.length, 0);
 });
+// The same surfaces, on another mesh of the part (2026-12-09): faces 20 and
+// 21 on OTHER_SHA carry faces 1380 and 1381's fingerprints.
+const OTHER_SHA = "ab".repeat(32);
+function otherProposal(id, seq, pairs, confidence) {
+  const p = boreProposal(id, seq, [], confidence);
+  p.geometry_keys = pairs.map(([faceId, like, nudge]) => ({ source_step_sha256: OTHER_SHA, face_id: faceId,
+    area_native2: 29.4 + (nudge || 0), centroid_native: [0, 0, like] }));
+  return p;
+}
+check("the same faces on another mesh are not a correction: the agent's restatement stands beside Jeff's " +
+  "binding, the feature reads checked, an unchanged tick writes nothing, and an emptied one lets both go", () => {
+  const log = [boreBind("b1", 1, [1380, 1381]), otherProposal("p1", 2, [[20, 1380], [21, 1381]])];
+  const record = boreRecord(log);
+  assertEqual([record.state, record.standing, record.restating, record.bindings.map((b) => b.event_id),
+    record.faces.map((f) => [f.source_step_sha256 === OTHER_SHA, f.face_id])],
+  ["bound", null, "p1", ["p1", "b1"], [[true, 20], [true, 21]]]);
+  const tickOn = (faces) => AA.planEditCommit({ featureKey: BORE_KEY, standing: record.bindings,
+    proposals: record.proposals, dismissed: [], faces: faces.map((faceId) => ({ sourceStepSha256: OTHER_SHA, faceId })),
+    fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
+  assertEqual(tickOn([20, 21]), [], "the surface Jeff checked is the surface used: nothing to tick");
+  const go = tickOn([]);
+  assertEqual(go.map((e) => [e.verdict, e.retracts || e.rejects]), [["retracted", "b1"], ["rejected", "p1"]]);
+  assertEqual(boreRecord(log.concat(go)).state, "unbound");
+  const changed = tickOn([20]);
+  assertEqual(changed.map((e) => [e.verdict, e.supersedes]), [["bound", "b1"]], "a changed set supersedes Jeff's");
+  // Not the same surfaces: one face off by more than the tolerance, a face
+  // fewer, a medium proposal, a proposal older than the binding -- each a
+  // suggested correction, as before.
+  [[otherProposal("p2", 2, [[20, 1380], [21, 1381, 0.01]])], [otherProposal("p3", 2, [[20, 1380]])],
+    [otherProposal("p4", 2, [[20, 1380], [21, 1381]], "medium")]].forEach((more) => {
+    const r = boreRecord([boreBind("b1", 1, [1380, 1381])].concat(more));
+    assertEqual([r.restating, r.bindings.map((b) => b.event_id)], [null, ["b1"]], more[0].event_id);
+  });
+  const older = boreRecord([otherProposal("p5", 1, [[20, 1380], [21, 1381]]), boreBind("b1", 2, [1380, 1381])]);
+  assertEqual(older.restating, null, "a proposal written before the binding does not restate it");
+});
+check("a suggested correction says what it changes, a line names its solid, and the drop faces ride the " +
+  "hover", () => {
+  assertEqual(AA.editChangeWords(2, 4), "adds 2 · takes out 4");
+  assertEqual(AA.editChangeWords(0, 1), "takes out 1");
+  assertEqual(AA.editChangeWords(3, 0), "adds 3");
+  const solids = []; solids[1060] = 2; solids[1061] = 2; solids[6439] = 17;
+  assertEqual(AA.editSolidWords([1060, 1061], solids), "solid 2");
+  assertEqual(AA.editSolidWords([6439, 1060, 1061], solids), "solids 2, 17");
+  assertEqual(AA.editSolidWords([5], solids), "");
+  assertEqual(AA.parseHover("face", "hub", "1", "2", "drop", "3", "4"),
+    { kind: "face", name: "hub", faceIds: [1, 2], dropIds: [3, 4], faceId: 1 });
+  let threw = 0;
+  try { AA.parseHover("face", "hub", "drop", "3"); } catch (_) { threw++; }
+  assertEqual(threw, 1, "a drop names the faces beside a face, never alone");
+});
 check("a tick answering several proposals leaves the standing binding the note, modifier and owner the " +
   "first recorded -- each further answer corrects the one before, not a bare bind", () => {
   const kept = AA.buildBoundEvent({ eventId: "b1", seq: 1, createdAt: "2026-11-18T06:37:01Z",

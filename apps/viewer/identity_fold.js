@@ -315,7 +315,7 @@
   function emptyFeature(key) {
     return { feature_key: key, state: VA.FEATURE_STATES[4], outcome: null, faces: [], bindings: [],
       disagreement: [], proposals: [], rejected_proposals: [], accepted_proposals: [], superseded: [],
-      retracted: [], replaced: [], owner_not_in_set: [], read_through: [], history: [], standing: null };
+      retracted: [], replaced: [], owner_not_in_set: [], read_through: [], history: [], standing: null, restating: null };
   }
 
   // feature_identity.actor_kind: the ACTOR_KINDS word `recordedBy` starts with.
@@ -338,6 +338,56 @@
     var open = (r.proposals || []).filter(function (p) { return p.event_id === newest.event_id; })[0];
     if (newest.verdict !== "proposed" || !open) return null;
     return VA.STANDING_CONFIDENCES.indexOf(newest.confidence) !== -1 ? open : null;
+  };
+
+  // feature_identity.FACE_AREA_TOLERANCE / FACE_CENTROID_TOLERANCE, paired by
+  // tests/test_identity_fold_is_paired.py: how close two faces' fingerprints
+  // are when they are one surface.
+  VA.FACE_AREA_TOLERANCE = 1e-3;
+  VA.FACE_CENTROID_TOLERANCE = 1e-3;
+
+  // feature_identity.face_matches, on two geometry keys.
+  function sameFace(a, b) {
+    if (!(Math.abs(Number(a.area_native2) - Number(b.area_native2)) < VA.FACE_AREA_TOLERANCE)) return false;
+    var p = a.centroid_native || [], q = b.centroid_native || [];
+    return p.length === 3 && q.length === 3 && p.every(function (x, i) {
+      return Math.abs(Number(x) - Number(q[i])) < VA.FACE_CENTROID_TOLERANCE;
+    });
+  }
+
+  // feature_identity.same_surfaces_on_another_mesh: `proposed` names exactly
+  // the surfaces `held` does, one for one, on another mesh of the part.
+  VA.sameSurfacesOnAnotherMesh = function (proposed, held) {
+    if (!proposed.length || proposed.length !== held.length) return false;
+    var meshes = function (fs) {
+      var out = [];
+      fs.forEach(function (f) { if (out.indexOf(f.source_step_sha256) === -1) out.push(f.source_step_sha256); });
+      return out;
+    };
+    var m = meshes(proposed), h = meshes(held);
+    if (m.length !== 1 || h.length !== 1 || m[0] === h[0]) return false;
+    var left = held.slice();
+    return proposed.every(function (f) {
+      for (var i = 0; i < left.length; i++) {
+        if (sameFace(left[i], f)) { left.splice(i, 1); return true; }
+      }
+      return false;
+    });
+  };
+
+  // feature_identity.restating_proposal: the open proposal at a standing
+  // confidence, written after every binding a human made on the feature,
+  // that names the surfaces they bound on another mesh of the part -- or null.
+  VA.restatingProposal = function (r, pos) {
+    if (r.standing || !r.bindings.length || r.outcome === VA.FEATURE_OUTCOMES[2]) return null;
+    if (r.bindings.some(function (b) { return VA.isAgentEvent(b); })) return null;
+    var last = Math.max.apply(null, r.bindings.map(function (b) { return pos[b.event_id]; }));
+    for (var i = r.proposals.length - 1; i >= 0; i--) {
+      var p = r.proposals[i];
+      if (VA.STANDING_CONFIDENCES.indexOf(p.confidence) === -1 || pos[p.event_id] < last) continue;
+      if (VA.sameSurfacesOnAnotherMesh(VA.eventFaces(p), r.faces)) return p;
+    }
+    return null;
   };
 
   // feature_identity._fold_features, over the records the per-subject fold
@@ -402,6 +452,13 @@
       }
       var o = outcomeOf(r.bindings, newShape, shared);
       r.outcome = o[0]; r.faces = o[1]; r.disagreement = o[2];
+      var restating = VA.restatingProposal(r, pos);
+      if (restating) {
+        r.restating = restating.event_id;
+        r.bindings = [restating].concat(r.bindings);
+        o = outcomeOf([restating], !!restating.feature_key, shared);
+        r.outcome = o[0]; r.faces = o[1]; r.disagreement = o[2];
+      }
       r.state = VA.featureRecordState(r);
     });
     return Object.keys(out).map(function (t) { return out[t]; }).sort(function (a, b) {

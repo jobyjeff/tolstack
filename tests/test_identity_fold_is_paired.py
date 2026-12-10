@@ -58,6 +58,7 @@ process.stdout.write(JSON.stringify({ folded, written: [flip, unbind] }));
 """
 
 _SHA = "cd" * 32
+_OTHER_SHA = "ef" * 32
 _HUMAN = "annotate-app:tester"
 
 
@@ -241,7 +242,8 @@ def _new(event_id, seq, part, node, verdict, faces=(), topology=_V1, **extra):
     return FeatureIdentityEvent(
         event_id=event_id, seq=seq, created_at="2026-11-12T00:00:00Z", recorded_by=extra.pop("by", _HUMAN),
         stack_key=None, feature_key=FeatureKey(topology, part, node), verdict=verdict,
-        geometry_keys=tuple(_face(f) for f in faces) if faces else None, **extra)
+        geometry_keys=extra.pop("geometry_keys", None) or (tuple(_face(f) for f in faces) if faces else None),
+        **extra)
 
 
 def _feature_log():
@@ -305,6 +307,17 @@ def _feature_log():
         _new("y1", 31, "pitch_arm", "pitch_arm_link_bore", "proposed", (1,)),
         _new("y2", 32, "pitch_arm", "pitch_arm_link_bore", "rejected", rejects="y1"),
         _new("y3", 33, "pitch_arm", "pitch_arm_link_bore", "proposed", (3,), confidence=_HIGH),
+        # the same surfaces a human bound, on another mesh of the part
+        # (2026-12-09): the agent's restatement stands beside his binding
+        _new("rb", 34, "blade_root", "hub_blade1_root_bearing_bore", "bound", (40, 41)),
+        _new("rp", 35, "blade_root", "hub_blade1_root_bearing_bore", "proposed", (), confidence=_HIGH,
+             geometry_keys=(GeometryKey(_OTHER_SHA, 50, 1.0, (0.0, 0.0, 0.0)),
+                            GeometryKey(_OTHER_SHA, 51, 1.0, (0.0, 0.0, 0.0)))),
+        # ...and a face fewer on that mesh is a correction, as before
+        _new("qb", 36, "blade_root", "blade_root_pitch_arm_locating_boss", "bound", (42, 43), topology=_V2),
+        _new("qp", 37, "blade_root", "blade_root_pitch_arm_locating_boss", "proposed", (), confidence=_HIGH,
+             topology=_V2,
+             geometry_keys=(GeometryKey(_OTHER_SHA, 52, 1.0, (0.0, 0.0, 0.0)),)),
     ]
 
 
@@ -347,7 +360,7 @@ def test_the_browser_feature_fold_equals_pythons_feature_for_feature():
     assert list(py_rows) == list(js_rows), "the same features, in the same order"
     for key, py in py_rows.items():
         mine = js_rows[key]
-        for name in ("state", "outcome", "read_through", "history", "accepted_proposals", "standing"):
+        for name in ("state", "outcome", "read_through", "history", "accepted_proposals", "standing", "restating"):
             assert mine[name] == py[name], f"{key}: {name}"
         assert faces(mine["faces"]) == faces(py["faces"]), f"{key}: faces"
         for name in ("bindings", "proposals", "rejected_proposals", "superseded", "retracted", "replaced",
@@ -393,6 +406,12 @@ def test_the_browser_feature_fold_equals_pythons_feature_for_feature():
     assert stand("hub_blade_axis") == ("proposed", None, [], [])
     assert stand("pitch_arm_link_bore") == ("proposed", None, [], [])
     assert python["summary"]["features_standing_on_a_proposal"] == 2
+    # the restating rule (feature_identity.restating_proposal)
+    restated = rows["hub_blade1_root_bearing_bore"]
+    assert (restated["restating"], _ids(restated["bindings"]), faces(restated["faces"])) == \
+        ("rp", ["rp", "rb"], ["efef:50", "efef:51"])
+    boss = rows["blade_root_pitch_arm_locating_boss"]
+    assert (boss["restating"], _ids(boss["bindings"]), _ids(boss["proposals"])) == (None, ["qb"], ["qp"])
 
     # an end asks its feature: on v2, the pilot's hub end is the hub boss,
     # and nothing is bound there any more; the plate's bore reads both faces
@@ -673,3 +692,18 @@ def test_the_annotator_answers_an_unchecked_surface_and_never_supersedes_it():
     assert picked.superseded_ids == () and picked.verdict == "bound"
     build_projection([proposal, picked])
     assert out["letGo"] and "nothing is bound" in out["letGo"]
+
+
+def test_the_browser_fold_matches_faces_at_pythons_tolerance():
+    """The restating rule (2026-12-09) pairs faces by fingerprint in both
+    folds; the tolerances it pairs them at are Python's, copied once."""
+    import re
+
+    from tolerance_stack.feature_identity import FACE_AREA_TOLERANCE, FACE_CENTROID_TOLERANCE
+
+    source = (REPO / "apps" / "viewer" / "identity_fold.js").read_text(encoding="utf-8")
+    for name, value in (("FACE_AREA_TOLERANCE", FACE_AREA_TOLERANCE),
+                        ("FACE_CENTROID_TOLERANCE", FACE_CENTROID_TOLERANCE)):
+        found = re.search(rf"VA\.{name} = ([0-9.eE+-]+);", source)
+        assert found, f"identity_fold.js declares no VA.{name}"
+        assert float(found.group(1)) == value, name

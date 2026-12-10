@@ -94,7 +94,7 @@ import json
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from tolerance_stack.feature_geometry import SURFACE_CLASSES, same_surface
 
@@ -796,6 +796,12 @@ class FeatureBindings:
     # as they read any binding -- while it stays in ``proposals``, open for a
     # human's tick. ``None`` for a feature a human bound, or none stands on.
     standing: Optional[str] = None
+    # The open proposal naming the surfaces a human bound, on another mesh of
+    # the part (:func:`restating_proposal`): its id. It stands without a tick
+    # -- first in ``bindings``, its faces are ``faces`` -- and the human's
+    # binding stays beside it, so the feature reads checked and a reader of
+    # who stands behind the fit still finds the human. ``None`` otherwise.
+    restating: Optional[str] = None
 
     @property
     def state(self) -> str:
@@ -827,6 +833,7 @@ class FeatureBindings:
             "read_through": list(self.read_through),
             "history": list(self.history),
             "standing": self.standing,
+            "restating": self.restating,
         }
 
 
@@ -1129,6 +1136,62 @@ def standing_proposal(record: FeatureBindings, by_id: Dict[str, FeatureIdentityE
     return newest if newest.confidence in STANDING_CONFIDENCES else None
 
 
+def same_surfaces_on_another_mesh(proposed: Sequence[GeometryKey], held: Sequence[GeometryKey]) -> bool:
+    """Does ``proposed`` name exactly the surfaces ``held`` does, on another
+    mesh of the part (2026-12-09)?
+
+    Both sets are on one mesh each, and not the same one; they are the same
+    size; and each proposed face pairs with its own held face by fingerprint
+    (:func:`face_matches`: area and every centroid coordinate, in the part's
+    own frame, within :data:`FACE_AREA_TOLERANCE` /
+    :data:`FACE_CENTROID_TOLERANCE`). Measured over every open proposal on a
+    feature Jeff bound, 2026-12-09: the pairs that are one surface differ by
+    at most 4e-6 (the log keeps six decimals); the nearest pair that is not
+    is 2.7 mm apart. A set that matches only in part is not this.
+    """
+    if not proposed or len(proposed) != len(held):
+        return False
+    meshes = {f.source_step_sha256 for f in proposed}
+    held_meshes = {f.source_step_sha256 for f in held}
+    if len(meshes) != 1 or len(held_meshes) != 1 or meshes == held_meshes:
+        return False
+    left = list(held)
+    for face in proposed:
+        twin = next((h for h in left if face_matches(h, face.as_dict())), None)
+        if twin is None:
+            return False
+        left.remove(twin)
+    return True
+
+
+def restating_proposal(record: FeatureBindings, by_id: Dict[str, FeatureIdentityEvent],
+                       position: Dict[str, int]) -> Optional[FeatureIdentityEvent]:
+    """The open proposal that repeats a human's binding on another mesh of
+    the part, or ``None`` (2026-12-09, handoff
+    ``the_same_faces_on_another_mesh_are_not_a_correction``).
+
+    A feature a human bound, holding one set (not a disagreement), and an
+    open proposal at one of :data:`STANDING_CONFIDENCES`, written after every
+    binding it repeats, whose faces are that set's surfaces on another mesh
+    (:func:`same_surfaces_on_another_mesh`). It is not a correction -- there
+    is no judgement of his to correct -- so it stands on its mesh without a
+    tick, and the feature stays checked: the surface he checked is the
+    surface used. The newest such proposal, when there are several. A set
+    that differs in any face is a suggested correction, as before.
+    """
+    if record.standing is not None or not record.bindings or record.outcome == "disagreement":
+        return None
+    if any(actor_kind(b.recorded_by) == AGENT_ACTOR for b in record.bindings):
+        return None
+    last = max(position[b.event_id] for b in record.bindings)
+    for proposal in reversed(record.proposals):
+        if proposal.confidence not in STANDING_CONFIDENCES or position[proposal.event_id] < last:
+            continue
+        if same_surfaces_on_another_mesh(proposal.faces, record.faces):
+            return proposal
+    return None
+
+
 def _fold_features(projection: FeatureIdentityProjection,
                    surface_of: Optional[Callable[[GeometryKey], Optional[Dict[str, Any]]]],
                    by_id: Dict[str, FeatureIdentityEvent]) -> None:
@@ -1211,6 +1274,12 @@ def _fold_features(projection: FeatureIdentityProjection,
             target.bindings = [standing]
             new_shape = standing.feature_key is not None
         target.outcome, target.faces, target.disagreement = _outcome(target.bindings, new_shape, share)
+        restating = restating_proposal(target, by_id, order)
+        if restating is not None:
+            target.restating = restating.event_id
+            target.bindings = [restating] + target.bindings
+            target.outcome, target.faces, target.disagreement = _outcome(
+                [restating], restating.feature_key is not None, share)
     projection.by_feature = out
     projection.same_surface = sorted(shared)
 

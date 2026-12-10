@@ -3414,9 +3414,17 @@ async function cmdArm(what, direction, topologyId, partId) {
     .sort((a, b) => (b === partId) - (a === partId));
   // Every named part with an installed mesh, in AA.pickEndPartIds' order: the
   // first is armed, and the row offers a switch to the other.
+  // A feature held on another installed mesh of its part than the one the
+  // part names (blade 1's own blade, where the alias names the design one)
+  // is picked on that mesh: its form opens on the faces it holds.
+  const heldKey = endFeature(topology, edge.id, direction);
+  const heldRecord = heldKey ? window.ViewerApp.featureRecordOf(sessionIdentityProjection(), heldKey) : null;
+  const heldShas = Array.from(new Set(((heldRecord && heldRecord.faces) || []).map((f) => f.source_step_sha256)));
+  const heldMesh = heldShas.length === 1 ? (state.meshList || []).find((m) => m.sha256 === heldShas[0]) : null;
   const targets = [];
   for (const id of partIds) {
-    const mesh = AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases);
+    const mesh = heldMesh && heldKey.part === id ? heldMesh
+      : AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases);
     if (mesh && !targets.some((t) => t.sha256 === mesh.sha256)) {
       targets.push({ partId: id, sha256: mesh.sha256, mesh });
     }
@@ -3559,29 +3567,26 @@ async function cmdUnbind(edgeId, direction, topologyId) {
   if (state.armed) disarmPick("cancel");
   const toast = AA.BODY_VERB_WORDS.unbound.replace("{end}", t.names[direction] || direction);
   const id = "annotate-" + Date.now() + "-" + slugify(t.edge.id) + "-unbind";
-  // An agent's surface nobody checked is let go by turning it down: there is
-  // no binding of a human's to take back (AA.humanBindings).
-  if (!AA.humanBindings(standing).length) {
-    const unchecked = AA.uncheckedBindings(standing);
-    let seq = await nextEventSeq(unchecked.length);
-    const events = unchecked.map((p, i) => AA.buildRejectEvent(p, { eventId: id + "-rejected-" + (i + 1),
-      seq: seq++, createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer) }));
-    for (const event of events) {
-      await writeIdentityEvent(AA.eventFilename(event.seq, slugify(t.edge.id) + "_rejected"), event, toast);
-    }
-    showToast(toast);
-    renderSweepRail();
-    postEmbedTree(false);
-    return { retracted: [], rejected: unchecked.map((p) => p.event_id), events: events.map((e) => e.event_id) };
+  // An agent's surface is let go by turning it down: there is no binding of
+  // a human's to take back for it (AA.humanBindings). A feature standing on
+  // the surfaces a human bound, on another mesh (the fold's `restating`),
+  // holds both: the human's is taken back and the agent's turned down.
+  const human = AA.humanBindings(standing);
+  const unchecked = AA.uncheckedBindings(standing);
+  let seq = await nextEventSeq((human.length ? 1 : 0) + unchecked.length);
+  const fields = (eventId) => ({ eventId, seq: seq++, createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer) });
+  const events = [];
+  if (human.length) events.push(AA.buildLetGoEvent(key, standing, fields(id)));
+  unchecked.forEach((p, i) => events.push(AA.buildRejectEvent(p, fields(id + "-rejected-" + (i + 1)))));
+  for (const event of events) {
+    const suffix = event.verdict === "rejected" ? "_rejected" : "_unbound";
+    await writeIdentityEvent(AA.eventFilename(event.seq, slugify(t.edge.id) + suffix), event, toast);
   }
-  const seq = await nextEventSeq();
-  const event = AA.buildLetGoEvent(key, standing, { eventId: id, seq, createdAt: nowIso(),
-    recordedBy: AA.humanActor(AA.CONFIG.reviewer) });
-  await writeIdentityEvent(AA.eventFilename(event.seq, slugify(t.edge.id) + "_unbound"), event, toast);
   showToast(toast);
   renderSweepRail();
   postEmbedTree(false);
-  return { retracted: standing.map((b) => b.event_id), events: [event.event_id] };
+  return { retracted: human.map((b) => b.event_id), rejected: unchecked.map((p) => p.event_id),
+    events: events.map((e) => e.event_id) };
 }
 
 // The feature an end names, its record, and the face a body verb names on it
@@ -3989,32 +3994,47 @@ function editSuggestions(a) {
   const held = new Set(AA.editFaces(e.lines));
   const out = [];
   const seen = new Set();
+  const words = (line) => editLineWords(e.sha256, line, classes);
   const put = (s) => {
     const given = s.faces.map(Number).filter((f) => isFinite(f));
     // A suggested face stands for its surface, as a click does; a pattern's
     // holes are already each whole.
     const pattern = s.holes > 1;
     const faces = pattern ? given : surfaceNow(e.sha256, given);
-    if (!faces.length || faces.every((f) => held.has(f))) return;
+    if (!faces.length) return;
+    // A correction replaces the set, so it is offered unless it IS the set;
+    // anything else adds to it, so it is offered unless the set holds it.
+    if (s.replaces ? faces.length === held.size && faces.every((f) => held.has(f))
+      : faces.every((f) => held.has(f))) return;
     const key = faces.slice().sort((x, y) => x - y).join("-");
     if (seen.has(key)) return;
     seen.add(key);
     const line = pattern ? { kind: AA.EDIT_LINE_KINDS[1], faces, holes: s.holes - (s.with != null ? 1 : 0) }
       : { kind: AA.EDIT_LINE_KINDS[0], faces };
-    const text = (pattern && s.text) || AA.editLineText(line, classes);
-    out.push(Object.assign({ key, text, why: s.why || "", faces, holes: s.holes || 0,
-      title: [text, s.why, s.detail, AA.editLineIds(line)].filter(Boolean).join("\n") },
-    s.proposal ? { proposal: s.proposal } : {}, s.with != null ? { with: s.with } : {}));
+    const text = (pattern && s.text) || words(line);
+    // What a correction changes, against the set the feature holds now.
+    const drops = s.replaces ? Array.from(held).filter((f) => faces.indexOf(f) === -1).sort((x, y) => x - y) : [];
+    const adds = s.replaces ? faces.filter((f) => !held.has(f)).length : 0;
+    const why = [s.why].concat(s.replaces ? [AA.editChangeWords(adds, drops.length)] : []).filter(Boolean).join(" · ");
+    out.push(Object.assign({ key, text, why, faces, holes: s.holes || 0,
+      title: [text, why, s.detail, AA.editLineIds(line)].filter(Boolean).join("\n") },
+    s.proposal ? { proposal: s.proposal } : {}, s.with != null ? { with: s.with } : {},
+    s.replaces ? { replaces: true, drops } : {}));
   };
   const record = e.key ? VA.featureRecordOf(sessionIdentityProjection(), e.key) : null;
+  // A proposal on a feature a human bound is a suggested correction: taken,
+  // it is the set.
+  const corrects = !!record && AA.humanBindings(record.bindings || []).length > 0;
   if (record && record.state === VA.FEATURE_STATES[1]) {
     (record.disagreement || []).forEach((g) => put({ faces: g.faces.filter((f) => f.source_step_sha256 === e.sha256)
       .map((f) => f.face_id), why: W.disagree }));
   }
   AA.surestFirst(editRecord(a).proposals).forEach((p) => {
-    if (e.dismissed.indexOf(p.event_id) !== -1) return;
+    // The proposal a restated feature stands on is its set already.
+    if (e.dismissed.indexOf(p.event_id) !== -1 || (record && p.event_id === record.restating)) return;
     const faces = AA.eventFaceDicts(p).filter((d) => d.source_step_sha256 === e.sha256).map((d) => d.face_id);
     put({ faces, why: AA.editWord("proposal", { confidence: p.confidence }), proposal: p.event_id,
+      replaces: corrects,
       detail: AA.proposalHoverText({ actor: AA.actorWords(p.recorded_by), confidence: p.confidence, basis: p.basis || "" }) });
   });
   e.offers.forEach(put);
@@ -4040,10 +4060,20 @@ function editSuggestions(a) {
     twin.faces = Array.from(new Set(twin.faces.concat(s.faces))).sort((x, y) => x - y);
     twin.key = twin.faces.join("-");
     const line = { kind: AA.EDIT_LINE_KINDS[0], faces: twin.faces };
-    twin.text = AA.editLineText(line, classes);
+    twin.text = words(line);
     twin.title = [twin.text, twin.why, AA.editLineIds(line)].filter(Boolean).join("\n");
   }
   return merged.slice(0, AA.CANDIDATES_LISTED);
+}
+
+// A line in words with the solid its faces are on (2026-12-09: the blade's
+// layers sit one inside another, and a line has to say which it is). The
+// meshes carry no solid names, so a solid is named by its number.
+function editLineWords(sha256, line, classes) {
+  const solids = state.faceSolids[sha256];
+  const text = AA.editLineText(line, classes);
+  const where = solids && solids.count > 1 ? AA.editSolidWords(line.faces, solids.solids) : "";
+  return where ? text + " · " + where : text;
 }
 
 // "10 of 10 holes Ø5, …" -> 10: how many holes a pattern row binds.
@@ -4071,13 +4101,16 @@ function editSnapshot() {
   const same = faces.length === initial.size && faces.every((f) => initial.has(f));
   let answers = 0;
   try {
-    answers = AA.editAnswers(editRecord(a).proposals, faces.map((f) => ({ sourceStepSha256: e.sha256, faceId: f })),
-      e.dismissed).length;
+    // The agent's proposal a restated feature stands on is already its set:
+    // the unchanged set answers nothing (AA.planEditCommit).
+    const restating = same && record ? record.restating : null;
+    answers = AA.editAnswers(editRecord(a).proposals.filter((p) => p.event_id !== restating),
+      faces.map((f) => ({ sourceStepSha256: e.sha256, faceId: f })), e.dismissed).length;
   } catch (_) { answers = 0; }
   return {
     topologyId: a.topologyId, edgeId: a.edgeId, direction: a.direction, featureId: e.featureId,
     sha256: e.sha256, part: a.partWords, read: e.read,
-    lines: e.lines.map((line) => ({ key: line.faces.join("-"), text: AA.editLineText(line, classes),
+    lines: e.lines.map((line) => ({ key: line.faces.join("-"), text: editLineWords(e.sha256, line, classes),
       title: AA.editLineIds(line), faces: line.faces.slice(), holes: line.holes || 0,
       held: line.faces.every((f) => initial.has(f)) })),
     suggestions: editSuggestions(a),
@@ -4119,7 +4152,11 @@ async function cmdEdit(what, arg) {
     const s = editSuggestions(a).find((x) => x.key === arg);
     if (!s) throw new Error("no suggestion " + JSON.stringify(arg) + " is listed");
     const line = s.with != null ? e.lines.find((l) => l.faces.indexOf(s.with) !== -1) : null;
-    if (line) {
+    if (s.replaces) {
+      // A correction taken is the set: what it adds goes in, what it does
+      // not name comes out.
+      e.lines = AA.editLinesOf(s.faces, (f) => ({ swept: surfaceNow(e.sha256, [f]), pattern: [] }));
+    } else if (line) {
       // A pattern's other holes join the hole they were offered with, as one line.
       e.lines = e.lines.filter((l) => l !== line).concat([{ kind: AA.EDIT_LINE_KINDS[1],
         faces: AA.editFaces([line, { faces: s.faces }]), holes: s.holes }]);
@@ -4324,7 +4361,7 @@ async function hoverFace(target) {
     if (token !== state.washToken) return null;
   }
   window.__lastWash = state.scene.washFace({ sha256: mesh.sha256, faceId: target.faceId,
-    faceIds: target.faceIds });
+    faceIds: target.faceIds, dropIds: target.dropIds });
   // ...and the face's part is what the scene is about while the pointer
   // rests there, in either mode: at its resting look, the rest faint
   // (applyLooks). The camera stays.
