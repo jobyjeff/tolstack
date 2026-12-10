@@ -556,6 +556,14 @@ problem as an unrecorded full suite one step later.
   `feature_geometry.py` above). Re-derive the lesson's counts from
   `summary` and read each `derived` row's `notes`: a `derived` 0 can mean
   "locates no joint" (`ISSUE_20261202_eight_of_the_eleven_derived_…`).
+- **A feature's view: `apps/annotate/feature_view.js`, `scripts/feature_views.py`,
+  or a `view` on `scripts/propose_bindings.py`** (added 2026-12-10) → `pytest -q
+  tests/test_feature_views.py tests/test_propose_bindings.py` (the first folds
+  one log in both languages), the annotate fast tier, and the browser suite
+  `--only "a feature opens on its own view"`. Every app camera move is eased
+  except under automation (`navigator.webdriver` sets it to 0), so a probe that
+  should see a glide runs `camera ease <ms>` in the pane first; `cameraState()`
+  mid-move is the destination, `__scene.camera.position` the true place.
 - **The contact engine: `tolerance_stack/interface_contact.py` or
   `scripts/build_contact_suggestions.py`** (added 2026-11-23) → `pytest -q
   tests/test_interface_contact.py tests/test_contact_suggestions.py

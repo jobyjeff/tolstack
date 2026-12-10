@@ -157,6 +157,12 @@ gitignored `data/scratch/` (the scratch root, logs).
     builders (`data/scratch/view1210_tools/build.sh`, contact suggestions
     copied), with `--repo`, the two were 634/634 and 339/339 with every tier
     armed.
+
+    > **Correction (review, 2026-12-10).** The annotate runner takes no
+    > `--repo`, so its 339/339 was not armed: two `[real]` checks skipped and
+    > the total omits them. Armed with the scratch root's `topologies.json`
+    > copied into the worktree, the merged tree is 341/341 (`DECLARED_GUARDS`
+    > pins `annotate: 341`).
 - **Browser, `--only`, `--repo C:/workspace/tolstack`**:
   - "a feature opens on its own view": 4/4 (new);
   - "the annotate pane's browser check": 1/1, after its Display-panel guard

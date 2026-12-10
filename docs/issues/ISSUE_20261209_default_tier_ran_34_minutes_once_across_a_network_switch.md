@@ -32,3 +32,12 @@ through the second run, and nothing between the two shas changed a test's work
 **Not measured:** neither run used `--durations`, so there is no top-15. If a
 rerun on a quiet machine stays near 9 minutes, close this. If it does not, take
 `--durations=15` from that rerun.
+
+## Addendum 2026-12-10 (review of `a_suggestion_opens_on_its_own_view`)
+
+Merged tree `d1e2aea5`, review worktree, single process:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+took **611 s** (2 failed -- the two worktree JS wrappers --, 3202 passed, 23
+skipped), `OVER BUDGET by 0m11s`. Not a quiet machine: the whole browser tier
+ran under the slot at the same time. The tactical run on the same code was
+596 s. No `--durations` taken; the reading stays "about 10 minutes, at the line".
