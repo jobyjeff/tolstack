@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: med
-status: deferred
+status: resolved
 area: tolerance_stack/feature_geometry
 reporter: agent
 audience: strategy
 class: footprint
 found_by: docs/sessions/HANDOFF_20261202_a_part_held_by_several_resolves_and_two_zones_intersect.md
-defer_until: 2026-12-18
-resolution: triage 2026-12-04: end-stop design call for the night-3 strategy chain (docs/SCOPE_end_stop_feature_solver.md), not staged by triage so it does not race that chain; med beyond budget of 3, deferred 14d; class has no program, so a date
+resolution: resolved 2026-12-09 by handoff four_rules_derive_the_rows_that_wait_on_no_one -- option 2: round at its smallest reach (reach_radius, the inscribed radius of the hull about the rim's centre); 9 bound faces moved from no footprint to it, and tan_link_mount_overall_height is 0.155547 / 0.148931 deg (docs/sessions/lessons/LESSONS_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md)
 ---
 
 # A ring seat with cut-outs has no footprint under the "points it reaches" rule
@@ -42,3 +41,18 @@ gap:
 Recommendation: 2 now and 3 when a second face needs it. Option 2 is always on
 the safe side, and it equals the outer radius on a true ring. The handoff's
 literal rule is option 1, which is why it shipped that way.
+
+## Resolved 2026-12-09
+
+Option 2, in `feature_geometry.plane_footprint` (`hull_reach`): a face that
+fills neither a closed rim nor its rectangle's corners, whose hull lies on one
+circle, is round with `reach_radius` beside its `outer_radius`; the frames
+projection writes both and `zone_rules.round_reach` is what a zone and a stop's
+contact read. The mount's own base face (the far feature of
+`tan_link_mount_overall_height`) reads R 117.7 against 128.5 outer, a 47.4 deg
+gap. Re-measured over every bound planar face: nine moved from no footprint to
+a ring with cut-outs, none the other way; the two left without one are the
+pitch arm's datum A (27% corner miss) and the plate's tangential lug seat
+(2.06%, a rectangle with filleted corners), which is
+`ISSUE_20261209_the_tangential_lug_seat_is_a_rectangle_with_rounded_corners_and_has_no_footprint.md`.
+Option 3 (an exact polygon support) was not built.

@@ -199,7 +199,7 @@ GAP_REASONS = zr.GAP_REASONS + PROPAGATION_GAP_REASONS
 
 #: The frames projection's ``occurrence.which`` words that name the occurrence
 #: linkage's sweep poses (the part has one, or the model declares it).
-SWEPT_OCCURRENCES = ("only", "declared")
+SWEPT_OCCURRENCES = zr.POSED_OCCURRENCES
 
 #: How a joint parameter is read: a point (moved by a twist) or a direction
 #: (turned by one). The sweep's attribute names, by kind.
@@ -781,10 +781,11 @@ def _contact(model: zr.Model, topology: Topology, stop: str, found: Tuple[str, s
         size = (rec or {}).get("size") or {}
         if frame is None:
             return f"the face {token} has no frame: {zr._why_no_frame(rec)}"
-        if not (size.get("round") and size.get("outer_radius")):
+        reach = zr.round_reach(size)
+        if reach is None:
             return f"the face {token} is not a ring the contact can be read on (no round footprint)"
         frames[token] = frame
-        radii[token] = (float(size.get("inner_radius") or 0.0), float(size["outer_radius"]))
+        radii[token] = (float(size.get("inner_radius") or 0.0), reach)
     base_frame, plate_frame = frames[base_token], frames[plate_token]
     approach = _scale(-1.0, _v(base_frame.direction))
     facing = _dot(plate_frame.direction, approach)
@@ -1217,7 +1218,9 @@ def holdings(topology: Topology, graph: BodyGraph, root: str) -> Dict[str, zr.Ho
         if new == claims:
             break
         claims = new
-    return out
+    # A clamp whose one face's part nothing else holds along the bolt: that
+    # face follows (2026-12-09), read once every part's own holding is known.
+    return {part: zr.float_clamp(holding, out, root_parts) for part, holding in out.items()}
 
 
 def _part_end(topology: Topology, member_id: str, part: str) -> Optional[str]:
@@ -1430,6 +1433,7 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         remaining.remove(pick)
         pending.append(pick)
     for part in pending:
+        clamp_frame: Optional[fd.Frame] = None
         nodes = parts[part]
         current = set(motion.by_node)
         if nodes <= current:
@@ -1536,7 +1540,7 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         else:
             joint = zr.Joint((part, part), tuple((role, mid) for _, role, mid, _, _ in flags),
                              {})
-            frame = joint_frame(topology, joint, frame_of)
+            frame = clamp_frame = joint_frame(topology, joint, frame_of)
             if frame is None:
                 motion.gap = "no_joint_frame"
                 motion.detail = (f"{part}'s holding ({holding.shape.id}) has no framed member "
@@ -1567,7 +1571,34 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         beyond = {n for n in graph.nodes if n not in reach}
         for n in beyond | nodes:
             motion.by_node[n] = dict(twist_of)
+        if holding.shape.id == "clamped_one_floating" and clamp_frame is not None:
+            _follow_the_clamp(topology, motion, holding, twist_of, clamp_frame, parts, record)
     return motion
+
+
+def _follow_the_clamp(topology: Topology, motion: Motion, holding: zr.Holding,
+                      twist_of: Mapping[str, Twist], frame: fd.Frame,
+                      parts: Mapping[str, Set[str]], record: Dict[str, Any]) -> None:
+    """What the floating face's part does once its clamped part has moved
+    (2026-12-09): it slides along the bolt with it -- the clamped part's motion
+    along the clamp's normal (the same at either face: both sit on the bolt's
+    axis, which is the normal), a translation and nothing
+    else (its shifts across the bolt and its tilts stay with what holds it,
+    its transition fit). Written on each of its nodes the motion has not
+    already written."""
+    for partner, role, member, keeps in holding.members:
+        if role != "seat" or keeps:
+            continue
+        at = topology.node(member).id
+        point = frame.origin
+        n = _v(frame.direction)
+        slide = {f: Twist(point, _scale(_dot(t.at(point), n), n), (0.0, 0.0, 0.0))
+                 for f, t in twist_of.items()}
+        for node in parts.get(partner, set()):
+            if node != at and node not in motion.by_node:
+                motion.by_node[node] = dict(slide)
+        record["follows"] = {"part": partner, "face": member,
+                             "moves": "along the bolt with the clamped part"}
 
 
 def _support_line(topology: Topology, holding: zr.Holding, frame_of

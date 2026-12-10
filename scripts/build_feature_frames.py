@@ -201,7 +201,9 @@ def _across(direction: Sequence[float], toward: Optional[Sequence[float]] = None
 
 def plane_size(g: Dict[str, Any]) -> Dict[str, Any]:
     """A plane's footprint is the points the face reaches (2026-12-02): a disc
-    or a ring is ``round`` with its outer radius; a rectangle is written only
+    or a ring is ``round`` with its outer radius -- a ring with cut-outs also
+    with its ``reach_radius``, the footprint a zone reads (2026-12-09); a
+    rectangle is written only
     where the face reaches its four corners
     (``feature_geometry.FOOTPRINT_TOLERANCES``, ``corner_fraction``); any other
     face has no footprint, and ``size_absent`` says why -- the zone on it is a
@@ -209,8 +211,11 @@ def plane_size(g: Dict[str, Any]) -> Dict[str, Any]:
     A face with no footprint keeps its rectangle as ``bounding_half_extents``,
     for a reader that draws it."""
     if g["round"]:
-        return {"size": {"half_extents": g["half_extents"], "round": True,
-                         "outer_radius": g["outer_radius"], "inner_radius": g["inner_radius"]}}
+        size = {"half_extents": g["half_extents"], "round": True,
+                "outer_radius": g["outer_radius"], "inner_radius": g["inner_radius"]}
+        if g.get("reach_radius") is not None:
+            size.update(reach_radius=g["reach_radius"], rim_gap_deg=g["rim_gap_deg"])
+        return {"size": size}
     if g.get("corners_reached"):
         return {"size": {"half_extents": g["half_extents"], "round": False}}
     h1, h2 = g["half_extents"]

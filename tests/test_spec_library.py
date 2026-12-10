@@ -54,6 +54,8 @@ ALL_EVENT_FILES = [
     "0013_nas8702_nas8716_rev2_agent_manual_v0.json",
     "0014_nas6303_nas6320_rev4_agent_manual_v0.json",
     "0015_nas1151_nas1158_2012_agent_manual_v0_nas1153e14d.json",
+    "0016_nas6303_nas6320_rev4_agent_manual_v0_nas6304_straightness.json",
+    "0017_nas1151_nas1158_2012_agent_manual_v0_nas1153_straightness.json",
 ]
 
 
@@ -89,6 +91,8 @@ def test_the_library_rebuilds_from_the_event_log(library):
         "20261202-nas8702-nas8716-rev2-agentmanual-v0",
         "20261202-nas6303-nas6320-rev4-agentmanual-v0",
         "20261202-nas1151-nas1158-2012-agentmanual-v0-nas1153e14d",
+        "20261209-nas6303-nas6320-rev4-agentmanual-v0-nas6304-straightness",
+        "20261209-nas1151-nas1158-2012-agentmanual-v0-nas1153-straightness",
     ]
     assert set(library.subjects) == {
         "NAS6403 thru NAS6420",
@@ -1166,6 +1170,45 @@ def test_the_three_fasteners_jeff_named_on_2026_12_02_carry_their_shank(library,
     shank = library.value(subject, field).value
     assert (shank.max, shank.min) == limits and shank.at.column == column
     assert shank.units == "in" and shank.confidence == "traced"
+
+
+@pytest.mark.parametrize("subject, field, rate, column", [
+    ("NAS8703DU8", "shank_straightness_Z", 0.004, "Z /6/"),
+    ("NAS6304U10D", "shank_straightness_BB", 0.003, "BB"),
+    ("NAS1153E14D", "shank_straightness_Z", 0.004, "Z"),
+])
+def test_the_three_fasteners_shank_straightness_is_a_rate_off_its_own_row(library, subject, field,
+                                                                         rate, column):
+    """2026-12-09: each straightness the end-stop model's three shank rows read
+    is a per-inch rate off the fastener's own row; NAS6304's is the .0030 cell
+    merged across NAS6304 and NAS6305, not NAS6303's .0040."""
+    value = library.value(subject, field).value
+    assert value.max == rate and value.at.column == column
+    assert value.units == "in" and value.confidence == "traced"
+    frame = library.value("NAS1151 thru NAS1158", "shank_straightness_frame").value
+    assert frame.max == 0.005 and "Z/1.00" in frame.at.callout
+
+
+def test_each_per_length_edge_cites_the_library_rate_it_carries(library):
+    """An edge's ``per_length`` rate is the library's value (an inch per inch is a
+    millimetre per millimetre), and a printed overall cap is the library's, in
+    millimetres at exactly 25.4: the edge's number and the sheet's are one fact."""
+    data = json.loads((REPO_ROOT / "docs" / "topologies" / "topology_vpa_end_stop_v2.json")
+                      .read_text(encoding="utf-8"))
+    seen = 0
+    for edge in data["edges"]:
+        spec = edge.get("per_length")
+        if not spec:
+            continue
+        seen += 1
+        ref = spec["library"]
+        value = library.value(ref["subject"], ref["field"]).value
+        assert value.units == "in" and spec["rate"] == value.max, edge["id"]
+        if "overall" in spec:
+            family = library.value("NAS1151 thru NAS1158", "shank_straightness_frame").value
+            assert spec["overall"] == pytest.approx(family.max * 25.4, abs=1e-12), edge["id"]
+        assert spec["source_ref"]["document"] == library.value(ref["subject"], ref["field"]).document
+    assert seen == 3
 
 
 def test_nas8703du8s_grip_and_length_are_dash_8_and_length_is_grip_plus_t(library):
