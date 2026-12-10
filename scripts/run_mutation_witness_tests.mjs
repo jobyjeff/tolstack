@@ -198,6 +198,9 @@ const SHADOWED = [["apps"], ["scripts"], ["docs", "topologies"],
                   ["tests"], ["tolerance_stack"], [".gitignore"],
                   ["README.md"], ["CLAUDE.md"], ["ARCHITECTURE.md"], ["PROVENANCE.md"],
                   ["docs", "DAG_TOPOLOGY.md"], ["docs", "SOP_TOLERANCE_STACK.md"],
+                  // the scope of record: tests/test_sheet_exclusions_are_paired.py
+                  // pairs the one sheet's exclusions against its O rows
+                  ["docs", "SCOPE_end_stop_feature_solver.md"],
                   ["docs", "prompts"], ["docs", "sessions"],
                   ["data", "inbox", "specs", "README.md"]];
 
