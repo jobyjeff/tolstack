@@ -204,3 +204,11 @@ lesson names them. No app code moved.
 Everything else I wrote is a review artifact: this report, the overlay entry
 ("A `ruled` citation on a kind the SOP does not describe"), and the issue
 addenda and files above.
+
+## Blocked actions
+
+- `git push origin integration`: refused by the auto-mode classifier
+  (`[Sensitive Information Leakage]`), in the same call as the local
+  fast-forward. That landing re-ran alone and holds: `integration` → `37697c73`,
+  the handoff contained. The push is left for the operator; it changes only
+  `origin/integration` to match local, and is safe any time.
