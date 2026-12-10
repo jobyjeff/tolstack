@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="./topology.css" />
   <link rel="stylesheet" href="./map.css" />
+  <link rel="stylesheet" href="./sheet.css" />
 </head>
 <body>
   <!-- The fixed shell (the_page_is_a_fixed_layout_and_nothing_scrolls_the_
@@ -135,6 +136,9 @@
     </div>
   </main>
   <div id="croppop" class="croppop"></div>
+  <!-- A kinematic study's one sheet (views/sheet.js), shown in the shell's
+       place when the address asks for it (`sheet=1`). -->
+  <article id="sheet" class="sheet" hidden></article>
 
   <!-- The legend (the map and the grid since 2026-11-17), a help affordance rather than always-on layout
        (deliverable 2): the content is the same words the old <details class="tv__legend">
@@ -263,6 +267,7 @@
   <script src="./views/topology.js"></script>
   <script src="./views/map.js"></script>
   <script src="./views/kinematic.js"></script>
+  <script src="./views/sheet.js"></script>
   <script src="./topology_app.js"></script>
 </body>
 </html>

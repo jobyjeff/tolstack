@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "the one sheet prints each stop's result from the features with what it leaves open beside it, the first cut once, the open rows by who they wait on, the method's exclusions, each stop's largest rows with their drawings, and the rulings",
+  "mutations": [
+    {
+      "contract": "A stop's result says whether it meets its requirement or misses it, and by how much.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_study_prints_as_one_sheet.md",
+      "note": "Declared with the guard by handoff the_study_prints_as_one_sheet (2026-12-09). Swaps the two words, so a margin above the limit reads as a miss.",
+      "file": "apps/viewer/views/sheet.js",
+      "find": "    return (margin >= 0 ? \"meets by \" : \"misses by \") + n(Math.abs(margin));",
+      "replace": "    return (margin >= 0 ? \"misses by \" : \"meets by \") + n(Math.abs(margin));"
+    }
+  ]
+}

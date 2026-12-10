@@ -1405,14 +1405,14 @@ centre. They were a separate component until the viewer's `[real]` tier showed
 what a disconnected topology does to the rail serialisation; `Topology.cycle_rank`
 counts components rather than assuming one either way.
 
-**The one piece that does carry numbers is the end-stop travel chain** (handoff `the_travel_between_the_end_stops_is_a_study`, 2026-10-16): the two piston heads, the piston cover and the gas-spring mount's stop face, summed by `study_vpa_pitch_linkage_travel_between_end_stops.json`. Its sibling `study_vpa_pitch_linkage_feather_stop_axial_position.json` (2026-11-03) places the feather contact itself, from the tangential link mount's hub face through both mounts and the piston body to its flange on the plate: the feather stop's axial stack in the kinematic study, and with the travel added, the low stop's. Model v2 has its own `study_vpa_end_stop_v2_travel_between_end_stops.json` over the same four edges (2026-11-23, each carrying v1's dimension), read by v2's kinematic study; the feather stop's stack stays v1's there until v2's piston body edges are valued. Since 2026-10-22 every band in it is a drawing's: two dimensions, and two general profile notes banding a mesh-fit nominal (the SOP's "What a term cites when its drawing does not band it"); a third mount edge, 213668-002's datum-A height, is recorded and selected by no study. And `docs/tolerance_stacks/WORKSHEET_gas_spring_end_stop_travel.md` carries the face order, the fits and the signs. It is modelled as a clearance at the second stop, not a contact, because a hard contact is one node and a walk that ended on one would close a ring.
+**The one piece that does carry numbers is the end-stop travel chain** (handoff `the_travel_between_the_end_stops_is_a_study`, 2026-10-16): the two piston heads, the piston cover and the gas-spring mount's stop face, summed by `study_vpa_pitch_linkage_travel_between_end_stops.json`. Its sibling `study_vpa_pitch_linkage_feather_stop_axial_position.json` (2026-11-03) places the feather contact itself, from the tangential link mount's hub face through both mounts and the piston body to its flange on the plate: the feather stop's axial stack in the kinematic study, and with the travel added, the low stop's. Model v2 has its own `study_vpa_end_stop_v2_travel_between_end_stops.json` over the same four edges (2026-11-23, each carrying v1's dimension), read by v2's kinematic study, and since 2026-12-09 its own `study_vpa_end_stop_v2_feather_stop_axial_position.json` (handoff `the_piston_body_is_held_in_the_end_stop_model`): v1's five bands on v2's edges, the piston body placed as 214700-002 dimensions it -- from the flange face that seats on the plate up to the top face (113.67), then down to the shoulder the lower head seats on (5.00 ±0.05) -- so both stops' chains are v2's own. Since 2026-10-22 every band in it is a drawing's: two dimensions, and two general profile notes banding a mesh-fit nominal (the SOP's "What a term cites when its drawing does not band it"); a third mount edge, 213668-002's datum-A height, is recorded and selected by no study. And `docs/tolerance_stacks/WORKSHEET_gas_spring_end_stop_travel.md` carries the face order, the fits and the signs. It is modelled as a clearance at the second stop, not a contact, because a hard contact is one node and a walk that ended on one would close a ring.
 
 ### `topology_vpa_end_stop_v2.json` — model v2, the end stop in five bodies
 
 Handoff `model_v2_is_the_end_stop_linkage_in_five_bodies_and_the_nav_switches_models`
 (2026-11-08): the first rung of the reset in
 `dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md`.
-The graph: 40 parts, 111 interfaces, 150 edges, 52 branch points, 40 grounded
+The graph: 40 parts, 112 interfaces, 151 edges, 52 branch points, 40 grounded
 loops, 42 gap edges. No edge carried a dimension at founding, and each said what
 would close it. Its one study is the blade-pitch kinematic study on borrowed bands
 (2026-11-22, "A kinematic study on a model that reuses another's ids", below);
@@ -2035,9 +2035,15 @@ edges inside it (dimensions, fits, shared seats) connect them. Each body has a
 root; the edge's end farther from it moves, by the zone's deviation or, where
 the root lies on the bounded feature's side, by its inverse. A fit's moving end
 is the one whose part the fit holds, where it holds one (a race on its bolt
-moves on the bolt). What moves with that end is what it dominates: everything
-no path from the root reaches without passing through it. A loop wholly beyond
-it moves as one. A part reached from both the moved and the still side moves
+moves on the bolt), and a dimension measured from a face its part is held by
+moves its other end (the upper piston head's thickness, from the face it seats
+on, moves its step face). What moves with that end is what it dominates:
+everything no path from the root reaches without passing through it. A loop
+wholly beyond it moves as one. Of the dimension's own part, a path through a
+part it holds does not count (2026-12-09): the piston heads sit on the body's
+shoulder and pilot on its boss, so a path from the boss through a head does not
+place the shoulder, and the body's 113.67 from its flange to its top face moves
+the shoulder 5.00 below the top, and the heads with it. A part reached from both the moved and the still side moves
 by what holds it (the shapes above), holders first: the deviation projected
 onto the freedoms its moved holding members keep, at the point where the
 pilot's axis crosses the seat's plane (midway between the two faces of a
@@ -2054,8 +2060,10 @@ keeps, and every part that part holds -- wholly, or through one member of
 several, as the upper piston head seats on the lower and is located on the
 body -- moves by its own holding. An axial stack's edge borrowed from v1
 is propagated in v2's graph where v2 carries the same edge between the same
-features; where neither model's graph reaches the feature from its body's root
-(v1 draws the piston body with no interface to the plate), the row says so.
+features; where neither model's graph reaches the feature from its body's root,
+the row says so (v1 draws the piston body with no interface to the plate; since
+2026-12-09 the feather stop's chain is v2's own and nothing borrowed is left
+unreached).
 
 **Each stop is a contact between two faces** (2026-12-03, scope row S9). At a
 stop the plate is held along its slide by the contact, not by the driver: a

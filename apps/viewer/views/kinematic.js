@@ -246,6 +246,7 @@
     }
     return "limit ±" + withUnit(VA.kinematicNumber(v, decimals), check.limit.units);
   }
+  VA.kinematicLimitWords = limitWords;
 
   VA.kinematicVerdicts = function (study, decimals) {
     var stops = {};
@@ -1775,11 +1776,12 @@
   // Who an open row waits on, in the order a count names them: a surface
   // Jeff binds (the row opens his form), a drawing or sheet not in hand, or
   // a rule the builder does not have yet. `lead` is what a sentence about
-  // the row puts before the words.
+  // the row puts before the words; `sheet` is what the one sheet says of a
+  // count of them, to a reader other than Jeff (views/sheet.js).
   VA.KINEMATIC_OPEN_GROUPS = Object.freeze({
-    tick: { words: "your tick", lead: "waits on " },
-    drawing: { words: "a drawing", lead: "waits on " },
-    built: { words: "being built", lead: "" },
+    tick: { words: "your tick", lead: "waits on ", sheet: "a surface being bound" },
+    drawing: { words: "a drawing", lead: "waits on ", sheet: "a drawing" },
+    built: { words: "being built", lead: "", sheet: "a rule being built" },
   });
   VA.KINEMATIC_OPEN_GROUP_ORDER = Object.freeze(["tick", "drawing", "built"]);
 
@@ -1868,6 +1870,8 @@
     var status = c ? VA.KINEMATIC_COMPOSED_STATUSES[c.status] : null;
     return status && status.shown ? c : null;
   }
+  // The study's composed block where the page shows one, else null.
+  VA.kinematicComposed = composedOf;
 
   function composedReasonWords(reason) {
     var known = VA.KINEMATIC_COMPOSED_GAP_REASONS[reason];
@@ -2160,7 +2164,17 @@
     var decimals = ctx.kinematic && ctx.kinematic.display_decimals;
     var head = VA.el("h2", "kmhead__title", study.title || study.id);
     head.setAttribute("title", study.id);
-    root.appendChild(head);
+    if (ctx.sheetHref) {
+      // The study's one sheet, to print or send (views/sheet.js).
+      var row = VA.el("div", "kmhead__row");
+      row.appendChild(head);
+      var sheet = VA.el("a", "kmhead__sheet", "One-page summary");
+      sheet.setAttribute("href", ctx.sheetHref);
+      row.appendChild(sheet);
+      root.appendChild(row);
+    } else {
+      root.appendChild(head);
+    }
 
     if (studyFailed(study)) {
       var status = VA.KINEMATIC_STUDY_STATUSES[study.status];

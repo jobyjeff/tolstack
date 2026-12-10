@@ -2568,7 +2568,7 @@
     // reads -- NOT the document's own `parts` list. In the parts' own names.
     //
     // It printed `node.parts` until handoff surfaces_that_state_something_
-    // false, and on 138 of the 190 live nodes the same dot answered differently
+    // false, and on 138 of the 191 live nodes the same dot answered differently
     // hovered and clicked. (That is the STRING count, which is what "answered
     // differently" means; 110 is the smaller count of nodes that differ as a
     // SET. The other 28 name the same two parts in the opposite order --

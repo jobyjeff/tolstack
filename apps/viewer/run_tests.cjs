@@ -400,6 +400,7 @@ const files = [
   "views/topology.js",
   "views/map.js",
   "views/kinematic.js",
+  "views/sheet.js",
   "tests.js",
 ];
 for (const f of files) {

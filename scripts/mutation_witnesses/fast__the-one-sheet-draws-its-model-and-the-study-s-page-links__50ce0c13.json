@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "the one sheet draws its model and the study's page links to it, and a study with no composed block has neither",
+  "mutations": [
+    {
+      "contract": "A composed study's page carries the one control that opens its sheet.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_study_prints_as_one_sheet.md",
+      "note": "Declared with the guard by handoff the_study_prints_as_one_sheet (2026-12-09). Drops the control from the study's page.",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "    if (ctx.sheetHref) {",
+      "replace": "    if (false) {"
+    }
+  ]
+}

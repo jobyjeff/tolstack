@@ -1478,6 +1478,11 @@ dialog#legend-dialog::backdrop, dialog#worksheet-dialog::backdrop {
    is the verdict chip. */
 .kmresults { min-width: 0; }
 .kmhead__title { font-size: var(--t-title); margin: 0 0 8px; }
+/* The title and the study's one quiet link, on one line. */
+.kmhead__row { display: flex; align-items: baseline; gap: 12px; }
+.kmhead__row .kmhead__title { flex: 1 1 auto; min-width: 0; }
+.kmhead__sheet { font-size: var(--t-meta); color: var(--muted); white-space: nowrap; }
+.kmhead__sheet:hover, .kmhead__sheet:focus { color: var(--accent); }
 /* The pane's results, then the selection's preview under them: separated
    by space and one rule, never a box. */
 .kmresults, .detail__results { margin-bottom: 14px; }

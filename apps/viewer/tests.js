@@ -9732,6 +9732,133 @@
         eq(bare.result.contribution, "incomplete · 3 refused");
       });
 
+    // the_study_prints_as_one_sheet (2026-12-09): the one sheet a study is
+    // sent as -- the composed result per stop, what it leaves out, the largest
+    // rows and the rulings -- every figure the projection's.
+    function sheetStudy() {
+      var c = composedStudy();
+      c.study.composed.built_from = { sha: "815efeebac85b5ddede1820adde0262363e3dd76",
+        built_at: "2026-12-09T03:53:59+00:00", sweep: "demo-sweep-run" };
+      c.study.composed.edges[c.fourth] = { status: "derived", qualifier: "held",
+        statements: [{ statement: null, rule: "spherical", status: "derived",
+                       qualifier: "held" }] };
+      c.study.stops.forEach(function (stop) {
+        stop.rows[0].citation = { kind: "drawing", document: "215735-A", sheet: 2,
+          callout: "5X Ø 7.950 with ⌖ Ø0.2 A B C", confidence: "traced" };
+        stop.rows[3].citation = { kind: "assumed", confidence: "ruled",
+          document: "forge note 20261202T173820_lb9fv7" };
+      });
+      c.crops = { by_topology: {} };
+      c.crops.by_topology[c.study.topology] = {};
+      c.crops.by_topology[c.study.topology][c.first] = { run_dir: "20260813_180734_215735-A" };
+      c.config = { drawingCheckerWebui: "http://127.0.0.1:8000" };
+      return c;
+    }
+
+    await test("the one sheet prints each stop's result from the features with what it " +
+      "leaves open beside it, the first cut once, the open rows by who they wait on, the " +
+      "method's exclusions, each stop's largest rows with their drawings, and the rulings",
+      function () {
+        var c = sheetStudy();
+        var model = VA.kinematicSheet(c.study, { decimals: 3, topologies: KIN_TOPOLOGIES,
+          crops: c.crops, config: c.config });
+        eq(model.title, c.study.title);
+        eq(model.provenance, "Demo mechanism · sweep demo-sweep-run · built from 815efeeb · 2026-12-09");
+        eq(model.result.head, ["stop", "requirement", "nominal (deg)", "worst case (deg)",
+          "RSS (deg)", "result", "left open"]);
+        // in the checks' order, one row per stop, the composed block's figures
+        eq(model.result.rows.map(function (r) { return r.stop; }),
+           c.study.checks.map(function (ch) { return ch.stop; }));
+        var row = model.result.rows[0];
+        var stop = c.study.composed.stops.filter(function (s) { return s.id === row.stop; })[0];
+        eq(row.cells.slice(2), [VA.kinematicNumber(stop.nominal_measure, 3), "±0.020", "±0.015",
+          "meets by 0.500 · RSS meets by 0.600", "3 rows · 1 chain"]);
+        has(row.cells[1], ", R-1");
+        eq([row.verdict, row.open], ["pass", true]);
+        // a margin under the requirement says by how much it misses
+        c.study.composed.checks[0].margin = -0.129136;
+        has(VA.kinematicSheet(c.study, { decimals: 3 }).result.rows[0].cells[5],
+            "misses by 0.129 · RSS");
+        // the first cut, once, in one line
+        has(model.firstCut, "First cut, from the bands alone: ");
+        has(model.firstCut, c.study.stops[0].label + " ±" +
+            VA.kinematicNumber(c.study.stops[0].worst_case_half, 3));
+        // what it leaves out: open rows grouped as the page groups them, counted
+        eq(model.open.groups.map(function (g) { return [g.group, g.words, g.rows.length]; }), [
+          ["tick", "1 row waits on a surface being bound", 1],
+          ["drawing", "1 row waits on a drawing", 1],
+          ["built", "1 row waits on a rule being built", 1]]);
+        has(model.open.groups[0].rows[0].text, "second row");
+        eq(model.open.groups[0].rows[0].title, "its surface is not bound");
+        eq(model.open.chains, [{ title: "The hub chain", gap: "two sheets" }]);
+        eq(model.exclusions, VA.SHEET_EXCLUSIONS.map(function (x) { return x.words; }));
+        // the largest rows of each stop, as one table with a share per stop,
+        // the drawing a link into drawing-checker
+        eq(model.largest.head, ["part", "feature", "callout", "drawing"].concat(
+          model.result.rows.map(function (r) { return r.cells[0]; })));
+        eq(model.largest.rows.length, 1, "only the terms are listed, each once");
+        var top = model.largest.rows[0];
+        eq([top.edge, top.feature, top.callout, top.shares],
+           [c.first, "first row", "5X Ø 7.950 with ⌖ Ø0.2 A B C", ["±0.020", "±0.020"]]);
+        eq(top.drawing, { text: "215735-A sheet 2",
+                          href: "http://127.0.0.1:8000/run/20260813_180734_215735-A" });
+        ok(top.part !== "—", "the row names its part");
+        // a row among one stop's largest shows what it is at the other stop too
+        c.study.composed.stops[1].rows[0] = Object.assign({}, c.study.composed.stops[1].rows[0],
+          { kind: "zero", reason: "held", contribution: 0 });
+        eq(VA.kinematicSheet(c.study, { decimals: 3 }).largest.rows[0].shares, ["±0.020", "0"]);
+        // the rulings: each held rule, its rows and the date its citation gives
+        eq(model.rulings, [{ rule: "spherical",
+          text: "the ball joints: zero radial play · 1 row · ruled 2026-12-02" }]);
+        // a row open at one stop only says which
+        c.study.composed.stops[1].rows = c.study.composed.stops[1].rows.filter(function (r) {
+          return r.edge !== c.second;
+        });
+        has(VA.kinematicSheet(c.study, { decimals: 3, topologies: KIN_TOPOLOGIES })
+          .open.groups[0].rows[0].text, "(" + c.study.stops[0].label + " only)");
+      });
+
+    await test("the one sheet draws its model and the study's page links to it, and a " +
+      "study with no composed block has neither", function () {
+        var c = sheetStudy();
+        var model = VA.kinematicSheet(c.study, { decimals: 3, topologies: KIN_TOPOLOGIES,
+          crops: c.crops, config: c.config });
+        var root = render(function (r) {
+          VA.renderKinematicSheet(r, model, { backHref: "topology.html?kinematic=x",
+                                              onPrint: function () {} });
+        });
+        eq(all(root, "h1.sheet__title")[0].textContent, model.title);
+        eq(all(all(root, "table.sheet__result")[0], "tr").length, 1 + model.result.rows.length);
+        eq(all(root, "td.sheet__open").length, model.result.rows.length);
+        eq(all(root, "td.sheet__verdict--pass").length, model.result.rows.length);
+        eq(all(root, "table.sheet__rows").length, 1);
+        var link = all(all(root, "td.sheet__drawing")[0], "a")[0];
+        eq([link.textContent, link.getAttribute("href")],
+           ["215735-A sheet 2", "http://127.0.0.1:8000/run/20260813_180734_215735-A"]);
+        eq(all(root, "li").filter(function (li) { return li.getAttribute("data-rule"); }).length, 1);
+        eq(all(root, "a.sheet__back")[0].getAttribute("href"), "topology.html?kinematic=x");
+        bannedIn(root.textContent, "the one sheet");
+        // its address, and the study page's one control to it
+        var href = VA.kinematicSheetHref(c.study);
+        eq(href, "topology.html?kinematic=" + c.study.id + "&sheet=1");
+        eq(VA.kinematicSheetHref(c.study, true),
+           "topology.html?kinematic=" + c.study.id + "&mock=1&sheet=1");
+        ok(VA.parseSheetParam("?" + href.split("?")[1]), "the address asks for the sheet");
+        ok(!VA.parseSheetParam("?kinematic=x&sheet=10"), "only sheet=1 does");
+        var page = render(function (r) {
+          VA.renderKinematicResults(r, { study: c.study, kinematic: KIN, sheetHref: href });
+        });
+        eq(all(page, "a.kmhead__sheet").map(function (a) { return a.getAttribute("href"); }),
+           [href]);
+        var plain = JSON.parse(JSON.stringify(c.study));
+        delete plain.composed;
+        eq([VA.kinematicSheet(plain, {}), VA.kinematicSheetHref(plain)], [null, null]);
+        var bare = render(function (r) {
+          VA.renderKinematicResults(r, { study: plain, kinematic: KIN, sheetHref: null });
+        });
+        eq(all(bare, "a.kmhead__sheet").length, 0);
+      });
+
     await test("the kinematic nav groups studies under their topology's name and " +
       "offers a model row only to a topology with runs and no study", function () {
         var groups = VA.kinematicNav(KIN, KIN_TOPOLOGIES);
@@ -17914,8 +18041,10 @@
                "some of the model is off the route and some on it");
             eq(VA.mapRouteKeys(model, null), null, "no lit set, nothing quieted");
             var stack = VA.kinematicStack(v2Study, topo, "plus72", 3, {});
-            ok(stack.terms.tan_link_mount_overall_height.borrowed,
-               "a v1 chain's leaf v2 has is a borrowed row");
+            // Since 2026-12-09 (the_piston_body_is_held_in_the_end_stop_model)
+            // both stops' chains are v2's own studies: no leaf is borrowed.
+            eq(stack.terms.tan_link_mount_overall_height.borrowed, null,
+               "a v2 chain's leaf reads v2's own edge");
             eq(stack.terms.pitch_link_length.borrowed, null,
                "a contributor reading v2's own edge is not a borrowed row");
             eq(stack.terms.pitch_link_upper_ball_joint.borrowed, null);
@@ -17977,6 +18106,55 @@
                 });
               });
             });
+          });
+
+        await test("[real] v2's one sheet prints the composed block's own figures, a " +
+          "drawing for every largest row, and words for every open row and ruling", async function () {
+            var v2 = VA.findKinematicStudy(realKinematic,
+              "vpa_end_stop_v2_blade_pitch_at_the_stops");
+            var d = realKinematic.display_decimals;
+            var n = function (v) { return VA.kinematicNumber(v, d); };
+            var model = VA.kinematicSheet(v2, { decimals: d, topologies: realKinTopologies,
+              crops: await real.readCrops(), config: VA.CONFIG });
+            ok(model, "the v2 study has a sheet");
+            var c = v2.composed;
+            has(model.provenance, String(c.built_from.sha).slice(0, 8));
+            eq(model.result.rows.length, c.checks.length);
+            model.result.rows.forEach(function (row) {
+              var s = c.stops.filter(function (x) { return x.id === row.stop; })[0];
+              var ch = c.checks.filter(function (x) { return x.stop === row.stop; })[0];
+              eq(row.cells.slice(2, 5), [n(s.nominal_measure), "±" + n(s.worst_case_half),
+                "±" + n(s.rss_half)], row.stop);
+              has(row.cells[5], n(Math.abs(ch.margin)));
+              has(row.cells[5], n(Math.abs(ch.rss_margin)));
+              eq(row.verdict, ch.verdict);
+            });
+            var openEdges = {};
+            c.stops.forEach(function (s) {
+              s.rows.forEach(function (r) { if (r.kind === "gap") openEdges[r.edge] = true; });
+            });
+            var listed = [].concat.apply([], model.open.groups.map(function (g) { return g.rows; }));
+            eq(listed.map(function (r) { return r.edge; }).sort(), Object.keys(openEdges).sort());
+            listed.forEach(function (r) { ok(r.text.indexOf(": ") > 0, r.edge + " names its part"); });
+            var listedLargest = model.largest.rows.map(function (r) { return r.edge; });
+            c.stops.forEach(function (s) {
+              s.rows.filter(function (r) { return r.kind === "term" && r.contribution > 0; })
+                .sort(function (a, b) { return b.contribution - a.contribution; })
+                .slice(0, VA.SHEET_LARGEST).forEach(function (r) {
+                  ok(listedLargest.indexOf(r.edge) !== -1, s.id + ": " + r.edge + " is listed");
+                });
+            });
+            model.largest.rows.forEach(function (r) {
+              ok(r.drawing && r.drawing.text, r.edge + " names its drawing");
+              ok(r.part !== "—", r.edge + " names its part");
+              eq(r.shares.length, c.stops.length);
+            });
+            ok(model.rulings.length > 0, "the zeros name the rulings they stand on");
+            model.rulings.forEach(function (r) {
+              ok(VA.SHEET_RULINGS[r.rule], r.rule + " has words on the sheet");
+            });
+            var root = render(function (r) { VA.renderKinematicSheet(r, model, {}); });
+            bannedIn(root.textContent, "v2's one sheet");
           });
 
         await test("[real] the kinematic projection carries the blade-pitch study, " +

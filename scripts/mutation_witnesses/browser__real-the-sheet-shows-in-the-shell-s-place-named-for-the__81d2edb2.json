@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the study's one sheet (one landscape letter page, the projection's numbers)",
+  "expect_red": "[real] the sheet shows in the shell's place, named for the study",
+  "mutations": [
+    {
+      "contract": "While the sheet is shown the shell steps aside, so the print is the sheet alone.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_study_prints_as_one_sheet.md",
+      "note": "Declared with the guard by handoff the_study_prints_as_one_sheet (2026-12-09). Leaves the shell laid out under the sheet.",
+      "file": "apps/viewer/sheet.css",
+      "find": "html.sheet-on main.tv, html.sheet-on #croppop { display: none; }",
+      "replace": "html.sheet-on #croppop { display: none; }"
+    }
+  ]
+}

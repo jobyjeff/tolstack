@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the study's one sheet (one landscape letter page, the projection's numbers)",
+  "expect_red": "[real] every open row is listed once, and every listed share is a composed row's",
+  "mutations": [
+    {
+      "contract": "Every row the features leave open is on the sheet.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_study_prints_as_one_sheet.md",
+      "note": "Declared with the guard by handoff the_study_prints_as_one_sheet (2026-12-09). Drops the rows open for want of a band.",
+      "file": "apps/viewer/views/sheet.js",
+      "find": "        if (r.kind !== \"gap\") return;",
+      "replace": "        if (r.kind !== \"gap\" || r.reason === \"no_value\") return;"
+    }
+  ]
+}
