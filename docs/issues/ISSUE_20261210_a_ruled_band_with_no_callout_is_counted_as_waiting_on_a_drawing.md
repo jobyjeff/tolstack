@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: viewer/kinematic open groups
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261209_the_walk_reads_the_closing_study.md
 class: qualifier_wording
 handoff: docs/sessions/HANDOFF_20261210_a_ruled_band_waits_on_a_rule_not_a_drawing.md
+resolution: handoff completed 2026-12-10 -- closed automatically by dispatch when handoff `a_ruled_band_waits_on_a_rule_not_a_drawing` moved to completed/; not independently verified.
 ---
 
 # A ruled band with no callout is counted as waiting on a drawing
