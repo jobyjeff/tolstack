@@ -354,6 +354,9 @@
       return Math.abs(Number(x) - Number(q[i])) < VA.FACE_CENTROID_TOLERANCE;
     });
   }
+  // The same test for the pane, which pairs a face on another mesh of the
+  // part with its twin on the mesh it draws (AA.twinFaces).
+  VA.faceMatches = sameFace;
 
   // feature_identity.same_surfaces_on_another_mesh: `proposed` names exactly
   // the surfaces `held` does, one for one, on another mesh of the part.

@@ -556,7 +556,10 @@ export const DECLARED_GUARDS = {
   // Each carries a spec.
   // 2026-12-09 (a_suggestion_opens_on_its_own_view): +4 -- a feature's view:
   // the fold, the derived view, the part frame, what it draws. Each carries a spec.
-  annotate: { declared: 341, enrollable: 341, names: "f728f369334b" },
+  // 2026-12-10 (a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form): +2 --
+  // a face's twin on the drawn mesh, and the tick that never lets go of what the
+  // form did not show. Each carries a spec.
+  annotate: { declared: 343, enrollable: 343, names: "5c24cb6ea641" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the

@@ -8,7 +8,7 @@
       "issue": "docs/sessions/lessons/LESSONS_20261122_editing_a_feature_opens_its_form_where_the_tree_was.md",
       "note": "Declared with the guard by handoff editing_a_feature_opens_its_form_where_the_tree_was (2026-11-23). Always says it would.",
       "file": "apps/annotate/app.js",
-      "find": "    changed: !same || answers > 0 || e.dismissed.length > 0,",
+      "find": "    changed: holdsBack ? e.dismissed.length > 0 : !same || answers > 0 || e.dismissed.length > 0,",
       "replace": "    changed: true,"
     }
   ]

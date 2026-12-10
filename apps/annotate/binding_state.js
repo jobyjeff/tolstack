@@ -991,6 +991,8 @@
     drops: "takes out {n}",
     solid: "solid {n}",
     solids: "solids {list}",
+    onMesh: "on {mesh}",
+    standing: "bound",
   });
 
   // What a suggested correction changes, in a few words: "adds 2 · takes out 4".
@@ -1142,6 +1144,31 @@
     return lines;
   };
 
+  // Faces on another mesh of the part, found on the mesh the page draws
+  // (2026-12-10): each face's twin is the drawn face with its fingerprint
+  // (`matches`, VA.faceMatches -- the restating rule's area and centroid),
+  // the one with its own id where that matches, else the lowest id; a drawn
+  // face twins one face only. `dicts` are event face dicts, `records` the
+  // drawn mesh's manifest faces by id. {faces: [drawn id], twins: {drawn id:
+  // dict}, paired: every dict has a twin}.
+  AA.twinFaces = function (dicts, records, matches) {
+    var faces = [];
+    var twins = {};
+    var paired = (dicts || []).length > 0;
+    (dicts || []).forEach(function (d) {
+      var found = null;
+      var own = records ? records[d.face_id] : null;
+      if (own && !twins[d.face_id] && matches(own, d)) found = Number(d.face_id);
+      for (var i = 0; found === null && records && i < records.length; i++) {
+        if (records[i] && !twins[i] && matches(records[i], d)) found = i;
+      }
+      if (found === null) { paired = false; return; }
+      twins[found] = d;
+      faces.push(found);
+    });
+    return { faces: ascending(faces), twins: twins, paired: paired };
+  };
+
   function faceToken(g) { return g.sourceStepSha256 + "#" + g.faceId; }
   function dictToken(d) { return d.source_step_sha256 + "#" + d.face_id; }
 
@@ -1174,7 +1201,7 @@
   // order to write it. `a` is {featureKey, standing (the feature's bindings),
   // proposals (its open ones), dismissed (proposal ids the reader turned
   // down), faces (the set, as geometry fields), fields {eventId, seq,
-  // createdAt, recordedBy}}.
+  // createdAt, recordedBy}}, and `unshown`/`untouched` (below).
   //
   //   - each dismissed proposal: a `rejected` naming it;
   //   - a set holding faces: ONE event holding the whole set, superseding
@@ -1217,6 +1244,13 @@
       return { eventId: id, seq: seq++, createdAt: f.createdAt, recordedBy: f.recordedBy };
     };
     dismissed.forEach(function (p, i) { out.push(AA.buildRejectEvent(p, at(f.eventId + "-rejected-" + (i + 1)))); });
+    // THE TICK NEVER LETS GO OF WHAT THE FORM DID NOT SHOW (2026-12-10): with
+    // faces standing on a mesh the form could not show them on (`unshown`),
+    // an empty set is not a let-go -- Unbind is -- and a set the reader left
+    // as it opened (`untouched`) changes nothing. Walking the Unchecked run,
+    // two features opened empty this way and a press rejected the agent's
+    // proposal on each.
+    if (a.unshown && (!faces.length || a.untouched)) return out;
     if (same && !answers.length && !(unchecked.length && !faces.length)) return out;
     if (!faces.length) {
       if (standing.length) out.push(AA.buildLetGoEvent(a.featureKey, standing, at(f.eventId)));

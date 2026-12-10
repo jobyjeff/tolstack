@@ -1,0 +1,23 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "a proposal on another mesh of the part is found on the mesh the page draws: each face's twin by the restating rule's fingerprint, its own id first among coincident twins, and paired only when every face is",
+  "mutations": [
+    {
+      "contract": "Among coincident twins the face with the proposed face's own id is the twin.",
+      "issue": "docs/issues/ISSUE_20261210_a_feature_standing_on_blade_1s_mesh_opens_an_empty_form.md",
+      "note": "Declared with the guard by handoff a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form (2026-12-10). The design blade carries two coincident solids, so 0190 and 0194 each have two twins; without the preference the lowest wins and the form lights the other solid's face.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "      if (own && !twins[d.face_id] && matches(own, d)) found = Number(d.face_id);",
+      "replace": "      if (false) found = Number(d.face_id);"
+    },
+    {
+      "contract": "A set pairs only when every face has a twin.",
+      "issue": "docs/issues/ISSUE_20261210_a_feature_standing_on_blade_1s_mesh_opens_an_empty_form.md",
+      "note": "Declared with the guard by handoff a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form (2026-12-10). A partly paired set would open as a part of what stands, and its tick would write the part.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "      if (found === null) { paired = false; return; }",
+      "replace": "      if (found === null) { return; }"
+    }
+  ]
+}

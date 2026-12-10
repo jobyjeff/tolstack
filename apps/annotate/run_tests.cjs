@@ -674,6 +674,49 @@ check("the same faces on another mesh are not a correction: the agent's restatem
   assertEqual(tick(subset, [1380, 1381, 1509]), [], "an unchanged set accepts no correction it merely holds");
   assertEqual(tick(subset, [1380]).map((e) => [e.verdict, e.ratifies, e.supersedes]), [["bound", "p6", "b1"]]);
 });
+check("a proposal on another mesh of the part is found on the mesh the page draws: each face's twin by " +
+  "the restating rule's fingerprint, its own id first among coincident twins, and paired only when every " +
+  "face is", () => {
+  const records = [];
+  [1380, 1381, 1509, 6413].forEach((f) => { records[f] = { area_native2: 29.4, centroid_native: [0, 0, f === 6413 ? 1381 : f] }; });
+  const p = otherProposal("p1", 1, [[20, 1380], [21, 1381]]);
+  const t = AA.twinFaces(p.geometry_keys, records, VA.faceMatches);
+  assertEqual([t.paired, t.faces, Object.keys(t.twins).map(Number), t.twins[1380].face_id], [true, [1380, 1381], [1380, 1381], 20]);
+  // 0190/0194 on the design blade: two coincident solids, so two twins; the
+  // one with the face's own id wins, else the lowest.
+  const own = Object.assign({}, p.geometry_keys[1], { face_id: 6413 });
+  assertEqual(AA.twinFaces([own], records, VA.faceMatches).faces, [6413], "its own id");
+  assertEqual(AA.twinFaces([p.geometry_keys[1]], records, VA.faceMatches).faces, [1381], "else the lowest");
+  const off = otherProposal("p2", 1, [[20, 1380], [21, 1381, 0.01]]);
+  assertEqual(AA.twinFaces(off.geometry_keys, records, VA.faceMatches).paired, false, "one face off: not paired");
+  assertEqual(AA.twinFaces([], records, VA.faceMatches).paired, false);
+  assertEqual(AA.twinFaces(p.geometry_keys, null, VA.faceMatches).paired, false, "the part not open");
+});
+check("THE TICK NEVER LETS GO OF WHAT THE FORM DID NOT SHOW: a feature standing on an agent's proposal on " +
+  "another mesh is accepted on that mesh's faces, and an empty or untouched set over faces the form could " +
+  "not show writes nothing but what was dismissed", () => {
+  const p = otherProposal("p1", 1, [[20, 1380], [21, 1381]]);
+  const record = boreRecord([p]);
+  assertEqual([record.standing, record.faces.map((f) => f.face_id)], ["p1", [20, 21]]);
+  const tickOn = (faces, more) => AA.planEditCommit(Object.assign({ featureKey: BORE_KEY, standing: record.bindings,
+    proposals: record.proposals, dismissed: [], faces,
+    fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } }, more || {}));
+  // Shown on its twins, the tick writes the faces they twin: an accept.
+  const twinned = p.geometry_keys.map((d) => ({ sourceStepSha256: d.source_step_sha256, faceId: d.face_id,
+    areaNative2: d.area_native2, centroidNative: d.centroid_native }));
+  const accept = tickOn(twinned, { untouched: true });
+  assertEqual(accept.map((e) => [e.verdict, e.ratifies]), [["bound", "p1"]]);
+  const after = boreRecord([p].concat(accept));
+  assertEqual([after.state, after.standing, after.proposals.length], ["bound", null, 0]);
+  // Not shown: neither the emptied nor the untouched set lets it go.
+  assertEqual(tickOn([]).map((e) => [e.verdict, e.rejects]), [["rejected", "p1"]], "shown and emptied: the let-go");
+  assertEqual(tickOn([], { unshown: true, untouched: true }), [], "empty because unshown: nothing");
+  assertEqual(tickOn(boreFaces([1509]), { unshown: true, untouched: true }), [], "untouched: nothing");
+  assertEqual(tickOn([], { unshown: true, dismissed: ["p1"] }).map((e) => [e.verdict, e.rejects]), [["rejected", "p1"]],
+    "turned down by name: that is said, and only that");
+  const changed = tickOn(boreFaces([1509]), { unshown: true, untouched: false });
+  assertEqual(changed.map((e) => [e.verdict, e.ratifies || null]), [["bound", null]], "a set the reader made is written");
+});
 check("a suggested correction says what it changes, a line names its solid, and the drop faces ride the " +
   "hover", () => {
   assertEqual(AA.editChangeWords(2, 4), "adds 2 · takes out 4");
