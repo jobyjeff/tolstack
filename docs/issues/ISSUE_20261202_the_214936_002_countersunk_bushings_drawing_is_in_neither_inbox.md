@@ -1,13 +1,14 @@
 ---
 type: chore
 priority: low
-status: open
+status: resolved
 area: drawings inbox
 reporter: agent
 needs: jeff
 ask: Export the 214936-002 countersunk bushing drawing into the drawing-checker inbox
 found_by: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
 todo: 20261204T145007_yp7wwe
+resolution: triage 2026-12-09 -- Jeff exported it; 214936-002-A.pdf is in drawing-checker data/inbox/drawings (arrived 2026-12-09 14:24, strategy 2026-12-09), todo retired; reading its bands rides the hub chain handoff, which was told the drawings are in
 ---
 
 # The 214936-002 countersunk bushing's drawing is in neither inbox
