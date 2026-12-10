@@ -192,3 +192,17 @@ mutation", which is the viewer fixture drift
 (`ISSUE_20261202_the_viewer_fixtures_lack_the_node_size_fields_the_builder_now_writes.md`),
 not a decayed witness. **Contended**: other repos' merge workers were running at the same time.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261204_triage_sweep.md)
+
+## Measurement 2026-12-10 (triage batch merge)
+
+`node scripts/run_mutation_witness_tests.mjs --changed-since ee7fed8e7fccb8682ca4bef7fdbf7d443e251cfd --budget-min 30`,
+main checkout at trunk `3799d3be` (merged `ec3e3f8e` plus one docs-only issue commit), projections
+rebuilt first: **1868 s** wall, the runner's row 1832 s (OVER by 32 s against the 30m00s budget),
+runner: `57/57 witnessed, 57/174 reached in 29m52s; 117 left to the sweep`, exit 0. Same
+overrun-by-the-last-entry shape. The annotate entries dominate: one at 1m36s
+(`annotate__a-feature-s-view-is-one-event-shape-folded-latest-wins-b__9252022f`) and a long
+run of ~39 s each, so only a third of the reachable entries fit under the cap.
+A prior run of the same gate from the merge candidate's worktree (`--repo C:/workspace/tolstack`)
+wrote a 1596 s `merge` row for sha `2a061be1`; that run was red on all 109 misses for the stale
+main-checkout projection, not decay — discount it.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261210_triage_sweep.md)
