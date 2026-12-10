@@ -469,3 +469,7 @@ suite runs in shadow trees) ran beside it for its first few minutes. Not run wit
 ## Measurement 2026-12-10 (round 2 of `the_same_faces_on_another_mesh_are_not_a_correction`)
 
 The same spelling, tactical worktree, single process, with no browser run beside it: **618 s**, over by 0m18s. Result: `2 failed, 3161 passed, 23 skipped, 4 deselected`; the two reds are the worktree `[real]` class. The tree now carries integration @ `c67d305d`, 16 tests more than the 498 s run on 12-09. It was not run with `--durations`, so this entry has no pareto.
+
+## Measurement 2026-12-10 (round 3 of `the_same_faces_on_another_mesh_are_not_a_correction`)
+
+Same spelling, tactical worktree, single process, uncontended: **628 s** (over by 0m28s). Result: `2 failed, 3175 passed, 23 skipped, 4 deselected`; the two reds are the worktree `[real]` class. The tree carries integration @ `0c6f1ec0`.

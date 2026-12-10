@@ -299,3 +299,26 @@ The witness spec swapped its tick anchor and gained a `drawnFaces` mutation.
 - **Study rows** on that root: boss `held_by_the_feature` and clocking `unresolved_loop` at both stops, with 7 gaps, the same as the review's root.
 - **Browser**, each with `--only`: `annotate rail holds still` 9/9, `the model drawn alone` 25/25, `a feature's form` 14/14, the annotate pane's check 1/1. Note that the runner honours only the first of several `--only` flags, so run them one at a time.
 - **Witness**: my spec 5/5 (`--repo` main). The re-pointed `58573bdd` 1/1 (`--repo` the root, 6m22s).
+
+## Re-run 2026-12-10: review round 2 (REQUEST CHANGES, one blocker)
+
+I merged the review branch, which brings integration @ `0c6f1ec0`.
+
+**The blocker:** the scene's bound marks (`AA.planBoundMarks`) mapped over `r.faces` alone, so 0191, 0192 and 0209 drew no mark on the design blade. It now maps over `VA.drawnFaces(r)`. The restated case is planted beside the existing bound-marks assertions: with the alias mesh open it marks his faces, and with the other mesh open it marks the restatement's. The witness mutation went into the bound-marks guard's own spec (`2ae7e150`) rather than `a42b6d23`, because a mutation has to redden its own spec's guard.
+
+**The `.faces` sweep** (`git grep -n "\.faces\b" -- apps/annotate apps/viewer`). Of the readers that take a feature record:
+
+- `setFitWords` reads `faces` for the fit words, which is the right set;
+- `cmdDropFace` and `editRecord` both read `drawnFaces`;
+- `identity_fold`'s own fold reads `faces`.
+
+Every other hit is a plan, light, line or pattern structure, not a record.
+
+**Tests (round 3):**
+
+- **Root:** rebuilt from `ef7ba709`, all nine builders exit 0.
+- **Viewer fast tier** (`--repo` the root): 633/633.
+- **Annotate fast tier:** 335/335.
+- **Browser**, each with `--only`: the annotate pane's check 1/1, `the model drawn alone` 25/25.
+- **Witness** (`--only` bound marks and `a42b6d23`, `--repo` main): 7/7.
+- **Default tier:** 2 failed (the worktree `[real]` class), 3175 passed, 23 skipped, in 628 s. That is over by 28 s; it is on the ledger and in `ISSUE_20261022`.
