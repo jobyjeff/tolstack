@@ -233,3 +233,27 @@ sha256-of-sha256s was
   (16 study gaps where the dependency's tip gives 11). A "before" read
   there would have credited this change with four rows it did not move. Use
   the dependency's own root instead.
+
+## Test record
+
+- **Default tier**, worktree: `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+  Result: 3 failed, 3145 passed, 23 skipped, 4 deselected in 498 s, which is
+  inside budget and on the ledger. The three failures:
+  - `test_viewer_js_suite` and `test_annotate_js_suite` are the worktree
+    `[real]` skip class (see CLAUDE.md).
+  - `test_mutation_witnesses::test_every_anchor_resolves_to_exactly_one_place`
+    was mine. My `} else if (line)` rotted the anchor of
+    `browser__real-hovering-the-suggestion-lights-its-faces-in-the-sce__58573bdd`.
+    I re-pointed it, and the file then passed (49 passed).
+- **Viewer fast tier**: `node apps/viewer/run_tests.cjs --repo data/scratch/same1209/after`
+  (a root built from this branch, with this tree's `docs/` copied in).
+  Result: 628/628, `[real]` included.
+- **Annotate fast tier**: `node apps/annotate/run_tests.cjs`.
+  Result: 335/335. **2 `[real]` checks skipped** (`planStudyTrace over the
+  real projection`, `face suggestions over the live pitch-link joint`). They
+  read the main checkout's `topologies.json`, which is built from trunk, and
+  this runner takes no `--repo`. They are the review's to run after the merge.
+- **Browser**: `node scripts/run_viewer_browser_tests.mjs --repo data/scratch/same1209/after --only "the annotate pane's browser check"`.
+  Result: 1/1, with 79/79 sub-checks.
+- **Witness**: `node scripts/run_mutation_witness_tests.mjs --repo C:/workspace/tolstack --only <the two new guards>`.
+  Result: 6/6 witnessed in 4m04s.
