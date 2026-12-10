@@ -1157,6 +1157,19 @@
     });
   };
 
+  // The proposals a tick answers (2026-12-09): AA.editAnswers, except that
+  // on a feature a human bound (`corrects`) a set he has not changed (`same`)
+  // answers only a proposal naming exactly that set -- a correction it merely
+  // holds is not accepted by a press that changes nothing -- and never one
+  // in `skip` (the agent's restatement the feature stands on).
+  AA.tickAnswers = function (proposals, faces, dismissed, same, corrects, skip) {
+    var n = (faces || []).length;
+    return AA.editAnswers(proposals, faces, dismissed).filter(function (p) {
+      if ((skip || []).indexOf(p.event_id) !== -1) return false;
+      return !(same && corrects) || eventFaceDicts(p).length === n;
+    });
+  };
+
   // THE TICK, planned once: what one press of the form's tick writes, in the
   // order to write it. `a` is {featureKey, standing (the feature's bindings),
   // proposals (its open ones), dismissed (proposal ids the reader turned
@@ -1192,9 +1205,8 @@
     var same = faces.length === Object.keys(held).length && faces.every(function (g) { return held[faceToken(g)]; });
     var open = AA.distinctEvents(a.proposals || []);
     var dismissed = open.filter(function (p) { return (a.dismissed || []).indexOf(p.event_id) !== -1; });
-    var answers = AA.editAnswers(open, faces, a.dismissed).filter(function (p) {
-      return !(restated && same && unchecked.some(function (u) { return u.event_id === p.event_id; }));
-    });
+    var answers = AA.tickAnswers(open, faces, a.dismissed, same, standing.length > 0,
+      restated && same ? unchecked.map(function (u) { return u.event_id; }) : null);
     var out = [];
     var seq = f.seq;
     var at = function (id) {

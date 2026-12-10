@@ -1585,13 +1585,18 @@ a proposal is never used until he accepts it.
 - **A feature opens on the mesh its faces are on.** Where a part's alias
   names one mesh and the feature holds faces on another installed mesh of it
   (blade 1's own blade, where the alias names the design blade), the form
-  arms that mesh, so it opens on the set the feature holds.
+  arms that mesh, so it opens on the set the feature holds, and its mating
+  faces are ranked on that mesh too.
 - **A real correction shows what differs.** A proposal on a feature a human
   bound is a correction: its line in Suggested says what it changes
   (`adds 2 · takes out 4`), hovering it washes the faces it adds in the
   pre-selection yellow and the faces it takes out in grey, and taking it
-  makes the set the proposal's. The tick on a set that has not changed is
-  drawn quiet and only closes the form. Every line of the set and of
+  makes the set the proposal's. On a feature he bound, a set he has not
+  changed answers only a proposal naming exactly that set
+  (`AA.tickAnswers`): a correction it merely holds -- 0193, four of the
+  clocking holes' twelve faces -- is not accepted by a press that changes
+  nothing. The tick on a set that has not changed is drawn quiet and only
+  closes the form. Every line of the set and of
   Suggested names the solid its faces are on, by number (the meshes carry no
   solid names); hovering a line lights its faces alone.
 

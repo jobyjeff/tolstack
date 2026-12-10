@@ -1440,8 +1440,10 @@ function partIdsOfMesh(topology, sha256) {
 // bound on the other side, both where `topology` draws them. Candidate rows
 // (AA.endCandidates' shape, kind `mate`); [] when nothing is bound opposite,
 // either part has no place in the assembly, or nothing mates.
-async function rankMatesAt(topology, ends, partId, view, placements) {
-  const mesh = AA.resolveMeshIdentifier(state.meshList, partId, state.partMeshAliases);
+async function rankMatesAt(topology, ends, partId, view, placements, onMesh) {
+  // `onMesh`: the mesh an armed end is picked on, where it is not the one
+  // the part names (a feature held on blade 1's own blade).
+  const mesh = onMesh || AA.resolveMeshIdentifier(state.meshList, partId, state.partMeshAliases);
   // Each part where IT is, never at every slot its mesh is drawn at: two lugs'
   // bushings share one mesh, and a bore ranked against both would offer the
   // other lug's (AA.partPlacements, 2026-11-21). A part whose place is not
@@ -3487,7 +3489,7 @@ async function cmdArm(what, direction, topologyId, partId) {
   // are ranked, listed under the armed end and pre-lit (AA.rankMatingFaces);
   // the pick still takes any face of the part. Read after the arm returns:
   // a part's shapes may still be being read.
-  armMates(state.armed, topology, edge, direction, targets[0].partId);
+  armMates(state.armed, topology, edge, direction, targets[0].partId, targets[0].mesh);
   readEditLines(state.armed).catch((err) => console.warn("reading the feature's surfaces failed:", err));
   paintEdit();
   // The pre-selection line reads the suggestion engine's fit; classify now,
@@ -3508,11 +3510,11 @@ async function cmdArm(what, direction, topologyId, partId) {
 
 // The armed end's mates, once its feature's ranking lands (rankMatesAt), if
 // the same pick is still armed.
-function armMates(armed, topology, edge, direction, partId) {
+function armMates(armed, topology, edge, direction, partId, mesh) {
   const feature = featureAt(topology, edge.id, direction);
   if (!feature) return;
   rankMatesAt(topology, featureEnds(topology, feature), partId,
-    AA.identityReadThrough(sessionIdentityProjection(), topology), placementsOf(topology)).then((rows) => {
+    AA.identityReadThrough(sessionIdentityProjection(), topology), placementsOf(topology), mesh).then((rows) => {
     if (state.armed !== armed || !rows.length) return;
     armed.mates = rows;
     paintArmedMates();
@@ -4068,12 +4070,13 @@ function editSuggestions(a) {
 
 // A line in words with the solid its faces are on (2026-12-09: the blade's
 // layers sit one inside another, and a line has to say which it is). The
-// meshes carry no solid names, so a solid is named by its number.
+// meshes carry no solid names, so a solid is named by its number -- first,
+// so the form's rest width never clips it.
 function editLineWords(sha256, line, classes) {
   const solids = state.faceSolids[sha256];
   const text = AA.editLineText(line, classes);
   const where = solids && solids.count > 1 ? AA.editSolidWords(line.faces, solids.solids) : "";
-  return where ? text + " · " + where : text;
+  return where ? where + " · " + text : text;
 }
 
 // "10 of 10 holes Ø5, …" -> 10: how many holes a pattern row binds.
@@ -4101,17 +4104,17 @@ function editSnapshot() {
   const same = faces.length === initial.size && faces.every((f) => initial.has(f));
   let answers = 0;
   try {
-    // The agent's proposal a restated feature stands on is already its set:
-    // the unchanged set answers nothing (AA.planEditCommit).
-    const restating = same && record ? record.restating : null;
-    answers = AA.editAnswers(editRecord(a).proposals.filter((p) => p.event_id !== restating),
-      faces.map((f) => ({ sourceStepSha256: e.sha256, faceId: f })), e.dismissed).length;
+    // What the tick would answer, as AA.planEditCommit decides it.
+    const corrects = !!record && AA.humanBindings(record.bindings || []).length > 0;
+    answers = AA.tickAnswers(editRecord(a).proposals, faces.map((f) => ({ sourceStepSha256: e.sha256, faceId: f })),
+      e.dismissed, same, corrects, same && record && record.restating ? [record.restating] : null).length;
   } catch (_) { answers = 0; }
   return {
     topologyId: a.topologyId, edgeId: a.edgeId, direction: a.direction, featureId: e.featureId,
     sha256: e.sha256, part: a.partWords, read: e.read,
     lines: e.lines.map((line) => ({ key: line.faces.join("-"), text: editLineWords(e.sha256, line, classes),
-      title: AA.editLineIds(line), faces: line.faces.slice(), holes: line.holes || 0,
+      title: editLineWords(e.sha256, line, classes) + "\n" + AA.editLineIds(line), faces: line.faces.slice(),
+      holes: line.holes || 0,
       held: line.faces.every((f) => initial.has(f)) })),
     suggestions: editSuggestions(a),
     // What a tick would do: write the set, answer proposals, record a dismissal.

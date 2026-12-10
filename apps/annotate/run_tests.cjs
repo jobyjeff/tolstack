@@ -662,6 +662,11 @@ check("the same faces on another mesh are not a correction: the agent's restatem
   });
   const older = boreRecord([otherProposal("p5", 1, [[20, 1380], [21, 1381]]), boreBind("b1", 2, [1380, 1381])]);
   assertEqual(older.restating, null, "a proposal written before the binding does not restate it");
+  // 0193 on the clocking holes: a correction naming 4 of the 12 faces bound.
+  // His unchanged set does not accept it; the proposal's own set does.
+  const subset = boreRecord([boreBind("b1", 1, [1380, 1381, 1509]), boreProposal("p6", 2, [1380], "medium")]);
+  assertEqual(tick(subset, [1380, 1381, 1509]), [], "an unchanged set accepts no correction it merely holds");
+  assertEqual(tick(subset, [1380]).map((e) => [e.verdict, e.ratifies, e.supersedes]), [["bound", "p6", "b1"]]);
 });
 check("a suggested correction says what it changes, a line names its solid, and the drop faces ride the " +
   "hover", () => {
