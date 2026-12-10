@@ -53,9 +53,10 @@ const GHOST_OPACITY = 0.22;
 //
 // run_tests.cjs pairs `suggested` against that stylesheet's own `--accent`
 // declaration, so the two cannot drift.
+const MARK_COLORS = { bound: 0x35c26e, suggested: 0x6ea8fe, picked: 0xff8c1a, contact: 0xb48cf2 };
 // `view`: the faces a feature's view was framed on that its set does not
-// hold -- a suggestion's colour, a role of its own so it comes down alone.
-const MARK_COLORS = { bound: 0x35c26e, suggested: 0x6ea8fe, picked: 0xff8c1a, contact: 0xb48cf2, view: 0x6ea8fe };
+// hold -- the suggestion's colour, a role of its own so it comes down alone.
+MARK_COLORS.view = MARK_COLORS.suggested;
 // THE HOVER TINT (handoff the_rail_and_the_scene_point_at_each_other): what
 // the pointer resting on a sweep-rail row lights -- a whole part at one
 // occurrence, a bound face, a joint's bead. A pale wash drawn OVER the part
