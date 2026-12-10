@@ -131,6 +131,36 @@ def test_a_proposal_is_written_as_a_proposed_event_with_the_faces_fingerprint(st
     assert list(key.centroid_native) == pytest.approx(face["centroid_native"])
 
 
+def test_a_row_with_a_view_writes_the_view_as_its_own_event_naming_the_proposal(store):
+    # 2026-12-09 (a_suggestion_opens_on_its_own_view): the view is never inside
+    # the proposal, and the served copy of the views is rewritten with it.
+    data, _ = store
+    view = {"frame": {"sha256": BOLT, "occurrence": None},
+            "camera": {"position": [0, -40, 10], "target": [0, 0, 0], "up": [0, 0, 1]},
+            "draw": {"solids": {"0": "solid"}, "others": "hide"}}
+    ((filename, event),) = pb.propose_all([row(view=view)], ctx(store), ACTOR)
+    on_disk = json.loads((data / "inbox" / "feature-identity" / filename).read_text(encoding="utf-8"))
+    assert "view" not in on_disk
+    (path,) = sorted((data / "inbox" / "feature-views").glob("*.json"))
+    written = json.loads(path.read_text(encoding="utf-8"))
+    assert path.name == "0001_shank_n_view.json"
+    assert (written["proposal"], written["recorded_by"], written["action"]) == (event.event_id, ACTOR, "saved")
+    assert written["feature_key"] == {"topology_id": "fixture", "part": "bolt_part", "node": "shank_n"}
+    assert written["view"]["draw"]["others"] == "hide"
+    served = json.loads((data / "projections" / "viewer" / "feature-views" / "log.json").read_text(encoding="utf-8"))
+    assert [e["event_id"] for e in served["events"]] == [written["event_id"]]
+
+
+def test_a_view_the_annotator_cannot_draw_is_refused_and_nothing_is_written(store):
+    data, _ = store
+    bad = {"frame": {"sha256": BOLT}, "camera": {"position": [0, 0], "target": [0, 0, 0]}}
+    assert refusal_of(store, row(view=bad)) == "bad_view"
+    elsewhere = {"frame": {"sha256": PLATE}, "camera": {"position": [0, 1, 0], "target": [0, 0, 0]}}
+    assert refusal_of(store, row(view=elsewhere)) == "bad_view"
+    assert events_in(store) == []
+    assert not (data / "inbox" / "feature-views").exists()
+
+
 def test_the_second_proposal_takes_the_next_number_and_seq(store):
     pb.propose_all([row()], ctx(store), ACTOR)
     ((filename, event),) = pb.propose_all(

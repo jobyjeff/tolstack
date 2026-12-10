@@ -171,6 +171,22 @@
     return this._writer.listFeatureIdentityEventSeqs();
   };
 
+  // The views: the folder's inbox once granted, else the served copy; a
+  // missing copy is no views yet.
+  HttpAdapter.prototype.readFeatureViewLog = async function () {
+    if (this.writeGranted()) return this._writer.readFeatureViewLog();
+    var doc = await this._va.readDataJson(servedRelative(AA.CONFIG.servedViewLog)).catch(function () { return null; });
+    return doc && Array.isArray(doc.events) ? doc : { schema: AA.FEATURE_VIEW_LOG_SCHEMA, events: [] };
+  };
+  HttpAdapter.prototype.writeFeatureViewEvent = async function (filename, eventObject) {
+    var writer = await this.ensureWriter();
+    return writer.writeFeatureViewEvent(filename, eventObject);
+  };
+  HttpAdapter.prototype.writeServedViewLog = function (doc) {
+    if (!this.writeGranted()) throw new Error(AA.READ_ONLY_WRITE);
+    return this._writer.writeServedViewLog(doc);
+  };
+
   HttpAdapter.prototype.writeFeatureIdentityEvent = async function (filename, eventObject) {
     var writer = await this.ensureWriter();
     return writer.writeFeatureIdentityEvent(filename, eventObject);

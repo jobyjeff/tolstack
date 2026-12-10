@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "the derived view looks at a flat face along its normal, tilted up; into a bore along its axis from the end away from the part's middle, turned off it and cut through its middle; at a pattern of holes nearer its axis, uncut; and frames the faces whatever their size",
+  "mutations": [
+    {
+      "contract": "A pattern of holes is told from one bore.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_a_suggestion_opens_on_its_own_view.md",
+      "note": "Declared with the guard by handoff a_suggestion_opens_on_its_own_view (2026-12-09). Every wrapped set reads as one bore, so a pattern is cut through its middle and its holes are lost.",
+      "file": "apps/annotate/feature_view.js",
+      "find": "      kind = AA.viewRadiality(o.tris, shape.centre, axis) >= R.radial ? \"axial\" : \"pattern\";",
+      "replace": "      kind = \"axial\";"
+    }
+  ]
+}

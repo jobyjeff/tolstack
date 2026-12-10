@@ -425,7 +425,9 @@ export const DECLARED_GUARDS = {
   // 2026-12-09 (the_study_prints_as_one_sheet): +3 -- the one sheet's model, its
   // drawing and the study page's control to it, and v2's sheet over the real
   // projection. Each carries a spec.
-  fast: { declared: 633, enrollable: 633, names: "cde06397b13d" },
+  // 2026-12-09 (a_suggestion_opens_on_its_own_view): +1 -- Next's run and the
+  // form's view controls. It carries a spec.
+  fast: { declared: 634, enrollable: 634, names: "726cbee993b2" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -552,7 +554,9 @@ export const DECLARED_GUARDS = {
   // 2026-12-09 (the_same_faces_on_another_mesh_are_not_a_correction): +2 -- the
   // restated feature (fold, tick) and a correction's words, solid and drop hover.
   // Each carries a spec.
-  annotate: { declared: 337, enrollable: 337, names: "e4462e5a6908" },
+  // 2026-12-09 (a_suggestion_opens_on_its_own_view): +4 -- a feature's view:
+  // the fold, the derived view, the part frame, what it draws. Each carries a spec.
+  annotate: { declared: 341, enrollable: 341, names: "f728f369334b" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the
@@ -895,7 +899,11 @@ export const DECLARED_GUARDS = {
   // rows against the projection, one landscape letter page printed, no sheet for a
   // study the features do not compose. Every check carries a spec but the suite's
   // `(skipped: ...)` push.
-  browser: { declared: 817, enrollable: 790, names: "e7d79db983c4" },
+  // 2026-12-09 (a_suggestion_opens_on_its_own_view): +5 -- "a feature opens on
+  // its own view": Snap, Save view, the eased move, Next under Bound, each with
+  // a spec; and its `[real] ... (skipped: ...)` push, whose condition is the
+  // literal `true`, so no mutation can redden it.
+  browser: { declared: 822, enrollable: 795, names: "c1faff40509e" },
 };
 
 

@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
+  "expect_red": "[real] a form's camera move is eased, never a jump, and the reader pressing on the scene stops it where it is",
+  "mutations": [
+    {
+      "contract": "The reader pressing on the scene stops an app move.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_a_suggestion_opens_on_its_own_view.md",
+      "note": "Declared with the guard by handoff a_suggestion_opens_on_its_own_view (2026-12-09). The move runs on under the reader's drag, and the camera fights the hand.",
+      "file": "apps/annotate/scene.js",
+      "find": "    this.controls.addEventListener(\"start\", () => { this._readerGesture = true; this._stopEase(); });",
+      "replace": "    this.controls.addEventListener(\"start\", () => { this._readerGesture = true; });"
+    }
+  ]
+}

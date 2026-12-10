@@ -94,6 +94,8 @@
     filterCountTitle: "features in this model not bound to a face",
     filterUnchecked: "Unchecked",
     filterUncheckedTitle: "show only the features an agent chose that you have not checked",
+    filterBound: "Bound",
+    filterBoundTitle: "show only the features bound to a face",
     // The grouping (handoff the_tree_sits_beside_the_3d_canvas_and_holds_
     // still, deliverable 7): one at a time, each thing once.
     byPart: "By part",
@@ -119,7 +121,9 @@
   // one. It filters the tree and nothing else.
   // Since 2026-12-02 a third: the features bound on an agent's choice
   // nobody has checked (VA.BINDING_CHECKS.unchecked).
-  VA.NAV_FILTERS = Object.freeze(["all", "unbound", "unchecked"]);
+  // Since 2026-12-09 a fourth: every bound feature, which Next walks
+  // through a finished model on (a_suggestion_opens_on_its_own_view).
+  VA.NAV_FILTERS = Object.freeze(["all", "unbound", "unchecked", "bound"]);
 
   // A feature the filter keeps: anything not bound (a suggestion, a
   // disagreement and nothing at all among them).
@@ -136,11 +140,36 @@
     return ((model && model.features) || []).filter(function (f) { return unchecked(model, f.id); }).length;
   };
 
+  // How many of the model's features are bound.
+  VA.boundFeatureCount = function (model) {
+    return ((model && model.features) || []).filter(function (f) { return !unbound(model, f.id); }).length;
+  };
+
   // The feature test the page's filter applies.
   function kept(model, fid, state) {
     if (state.navFilter === VA.NAV_FILTERS[2]) return unchecked(model, fid);
+    if (state.navFilter === VA.NAV_FILTERS[3]) return !unbound(model, fid);
     return unbound(model, fid);
   }
+
+  // THE RUN Next walks (a_suggestion_opens_on_its_own_view, 2026-12-09):
+  // under Unchecked or Bound, every feature the filter keeps, in the model's
+  // order, that can be edited -- so Next steps through each suggestion, or
+  // each binding of a finished model; otherwise, as before, this feature and
+  // the unbound ones after it on its part. `fid` is in it wherever it falls.
+  VA.formRun = function (model, fid, navFilter) {
+    if (!model || !model.feature(fid)) return [];
+    if (navFilter === VA.NAV_FILTERS[2] || navFilter === VA.NAV_FILTERS[3]) {
+      var state = { navFilter: navFilter };
+      return (model.features || []).map(function (f) { return f.id; }).filter(function (id) {
+        return id === fid || (kept(model, id, state) && VA.featureEditable(model, id));
+      });
+    }
+    var out = [fid];
+    for (var next = VA.nextUnboundFeature(model, fid); next && out.indexOf(next) === -1;
+      next = VA.nextUnboundFeature(model, next)) out.push(next);
+    return out;
+  };
 
   // How many of the model's features are not bound -- the number beside the
   // filter.
@@ -310,6 +339,15 @@
     n.setAttribute("title", W.filterCountTitle);
     n.setAttribute("data-nav-filter-count", "true");
     strip.appendChild(n);
+    // Bound, while something is bound (or it is the filter on).
+    var b = VA.boundFeatureCount(model);
+    if (b || state.navFilter === VA.NAV_FILTERS[3]) {
+      chip(VA.NAV_FILTERS[3], W.filterBound, W.filterBoundTitle);
+      var bc = count(String(b));
+      bc.setAttribute("title", W.filterBoundTitle);
+      bc.setAttribute("data-nav-filter-count", VA.NAV_FILTERS[3]);
+      strip.appendChild(bc);
+    }
     // Unchecked, while there is something unchecked (or it is the filter on).
     var m = VA.uncheckedFeatureCount(model);
     if (m || state.navFilter === VA.NAV_FILTERS[2]) {
@@ -1127,7 +1165,14 @@
     okTitle: "bind these faces (Enter)",
     okIdleTitle: "nothing changed: close (Enter)",
     next: "Next",
-    nextTitle: "bind these faces and open the next unbound feature of this part",
+    nextTitle: "bind these faces and open the next feature",
+    // The run Next walks, and the feature's view (2026-12-09).
+    runOf: "{n} of {m}",
+    runTitle: "where this feature is among the ones Next steps through",
+    saveView: "Save view",
+    saveViewTitle: "open this feature on the camera and the drawing on screen now",
+    resetView: "Suggested view",
+    resetViewTitle: "open this feature on the view its faces give again",
     cancel: "✕",
     cancelTitle: "leave without binding (Esc)",
     faces: "Faces",
@@ -1247,6 +1292,8 @@
       holds: ready && !!edit.holds,
       history: ready ? edit.history || [] : [],
       next: next || null,
+      view: ready ? edit.view || null : null,
+      run: null,
     };
   };
 
@@ -1303,6 +1350,12 @@
       if (writing || !plan.ready) nx.disabled = true;
       head.appendChild(nx);
     }
+    if (plan.run && plan.run.count > 1) {
+      var at = VA.el("span", "navform__run", fill(W.runOf, { n: plan.run.index + 1, m: plan.run.count }));
+      at.setAttribute("title", W.runTitle);
+      at.setAttribute("data-form-run", (plan.run.index + 1) + "/" + plan.run.count);
+      head.appendChild(at);
+    }
     head.appendChild(button("navform__cancel", W.cancel, W.cancelTitle, h.onCancel, "cancel"));
     form.appendChild(head);
     // A press the pane did not write says so where the reader is, with the
@@ -1325,6 +1378,16 @@
     aboutLine("navform__part", plan.part);
     plan.mates.forEach(function (m) { aboutLine("navform__mate", m); });
     body.appendChild(about);
+    // The feature's view: Save view always (an open form has a camera), and
+    // the way back to the suggested one when this feature has its own.
+    if (plan.ready && h.onSaveView) {
+      var views = VA.el("div", "navform__views");
+      views.appendChild(button("navform__view", W.saveView, W.saveViewTitle, h.onSaveView, "save-view"));
+      if (plan.view && plan.view.saved) {
+        views.appendChild(button("navform__view", W.resetView, W.resetViewTitle, h.onResetView, "reset-view"));
+      }
+      body.appendChild(views);
+    }
 
     var hoverable = function (row, faces, drops) {
       row.onmouseenter = function () { h.onHover({ sha256: plan.sha256, faceIds: faces, dropIds: drops || [] }); };

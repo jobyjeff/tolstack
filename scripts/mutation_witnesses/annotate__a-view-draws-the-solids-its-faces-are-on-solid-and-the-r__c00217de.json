@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "a view draws the solids its faces are on solid and the rest of their part see-through, and the other parts as Other parts says: ghost keeps a neighbour above the rest, only this part hides them, wireframe draws their edges; a part the view names is drawn as named",
+  "mutations": [
+    {
+      "contract": "Others wireframe draws the other parts' edges.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_a_suggestion_opens_on_its_own_view.md",
+      "note": "Declared with the guard by handoff a_suggestion_opens_on_its_own_view (2026-12-09). Wireframe draws them faint and whole, the same as transparent.",
+      "file": "apps/annotate/feature_view.js",
+      "find": "      else if (draw.others === AA.ARM_OTHERS_MODES[2]) out[sha] = { look: L[2], visible: true, wire: true };",
+      "replace": "      else if (draw.others === AA.ARM_OTHERS_MODES[2]) out[sha] = { look: L[2], visible: true, wire: false };"
+    }
+  ]
+}
