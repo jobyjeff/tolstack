@@ -1581,12 +1581,17 @@ a proposal is never used until he accepts it.
   `VA.restatingProposal` is paired against it. The tolerance was measured:
   over every open proposal on a feature Jeff bound, faces that are one
   surface differ by at most 4e-6 (the log keeps six decimals), and the
-  nearest pair that is not is 2.7 mm apart.
-- **A feature opens on the mesh its faces are on.** Where a part's alias
-  names one mesh and the feature holds faces on another installed mesh of it
-  (blade 1's own blade, where the alias names the design blade), the form
-  arms that mesh, so it opens on the set the feature holds, and its mating
-  faces are ranked on that mesh too.
+  nearest pair that is not is 1.9 mm apart.
+- **A restated feature is drawn on his faces.** The page draws the mesh
+  a part names (the design blade, for the blade root), and the restatement
+  is on blade 1's own mesh. So everything that lights, marks or edits bound
+  faces by `(sha256, face id)` reads `VA.drawnFaces`: the record's `faces`
+  and, for a restated feature, the faces of the binding it restates -- one
+  surface, by the rule's premise. The form opens on his set, a tick on it
+  unchanged writes nothing, and the hub's hover still lights the blade's
+  bore. The fit, the frames and the sensitivities read `faces` alone. (Round
+  1 of the review: arming blade 1's mesh instead broke the pitch link's
+  framing, and left the drawn mesh's surfaces dark.)
 - **A real correction shows what differs.** A proposal on a feature a human
   bound is a correction: its line in Suggested says what it changes
   (`adds 2 · takes out 4`), hovering it washes the faces it adds in the

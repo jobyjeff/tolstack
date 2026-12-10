@@ -647,6 +647,12 @@ check("the same faces on another mesh are not a correction: the agent's restatem
     proposals: record.proposals, dismissed: [], faces: faces.map((faceId) => ({ sourceStepSha256: OTHER_SHA, faceId })),
     fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
   assertEqual(tickOn([20, 21]), [], "the surface Jeff checked is the surface used: nothing to tick");
+  // Review round 1, blocker 2: the page draws the mesh the part names --
+  // his -- so the feature is drawn on his faces too, and his set unchanged
+  // there is not a change either.
+  assertEqual(VA.drawnFaces(record).map((f) => [f.source_step_sha256 === OTHER_SHA, f.face_id]),
+    [[true, 20], [true, 21], [false, 1380], [false, 1381]]);
+  assertEqual(tick(record, [1380, 1381]), [], "his own set, on the mesh the page draws, is unchanged too");
   const go = tickOn([]);
   assertEqual(go.map((e) => [e.verdict, e.retracts || e.rejects]), [["retracted", "b1"], ["rejected", "p1"]]);
   assertEqual(boreRecord(log.concat(go)).state, "unbound");

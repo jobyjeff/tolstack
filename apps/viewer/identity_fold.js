@@ -375,6 +375,27 @@
     });
   };
 
+  // The faces a feature is drawn on: `faces`, and for a restated feature the
+  // faces of the human binding it restates too. They are one surface by the
+  // rule's premise, and the page draws the mesh the part names -- his, where
+  // the restatement is on blade 1's own mesh -- so every surface that lights
+  // or marks bound faces by (sha256, face id) reads this, while the fit
+  // reads `faces` alone (review round 1, 2026-12-10).
+  VA.drawnFaces = function (r) {
+    if (!r) return [];
+    var out = (r.faces || []).slice();
+    if (!r.restating) return out;
+    var seen = {};
+    out.forEach(function (f) { seen[VA.faceToken(f)] = true; });
+    (r.bindings || []).forEach(function (b) {
+      if (b.event_id === r.restating) return;
+      VA.eventFaces(b).forEach(function (f) {
+        if (!seen[VA.faceToken(f)]) { seen[VA.faceToken(f)] = true; out.push(f); }
+      });
+    });
+    return out;
+  };
+
   // feature_identity.restating_proposal: the open proposal at a standing
   // confidence, written after every binding a human made on the feature,
   // that names the surfaces they bound on another mesh of the part -- or null.
@@ -595,9 +616,10 @@
         var r = key ? byToken[VA.featureToken(key)] : null;
         if (!r) return;
         if (r.state === VA.FEATURE_STATES[0]) {
+          var drawn = VA.drawnFaces(r);
           r.bindings.forEach(function (b) {
             VA.eventFaces(b).forEach(function (f) {
-              if (r.faces.some(function (h) { return VA.faceToken(h) === VA.faceToken(f); })) {
+              if (drawn.some(function (h) { return VA.faceToken(h) === VA.faceToken(f); })) {
                 row.bindings.push(atEnd(b, d, f, r.feature_key));
               }
             });

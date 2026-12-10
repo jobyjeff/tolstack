@@ -1197,12 +1197,16 @@
     var standing = AA.distinctEvents(AA.humanBindings(a.standing));
     var unchecked = AA.uncheckedBindings(a.standing);
     var restated = standing.length > 0 && unchecked.length > 0;
-    var held = {};
-    (restated ? unchecked : standing).forEach(function (b) {
-      eventFaceDicts(b).forEach(function (d) { held[dictToken(d)] = true; });
-    });
     var faces = a.faces || [];
-    var same = faces.length === Object.keys(held).length && faces.every(function (g) { return held[faceToken(g)]; });
+    // Unchanged: the set is the one a list of events holds. A restated
+    // feature is one surface on two meshes, so the set is unchanged when it
+    // is either -- his on the mesh the page draws, the agent's on its own.
+    var holds = function (list) {
+      var held = {};
+      list.forEach(function (b) { eventFaceDicts(b).forEach(function (d) { held[dictToken(d)] = true; }); });
+      return faces.length === Object.keys(held).length && faces.every(function (g) { return held[faceToken(g)]; });
+    };
+    var same = holds(standing) || (restated && holds(unchecked));
     var open = AA.distinctEvents(a.proposals || []);
     var dismissed = open.filter(function (p) { return (a.dismissed || []).indexOf(p.event_id) !== -1; });
     var answers = AA.tickAnswers(open, faces, a.dismissed, same, standing.length > 0,

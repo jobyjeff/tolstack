@@ -1440,10 +1440,8 @@ function partIdsOfMesh(topology, sha256) {
 // bound on the other side, both where `topology` draws them. Candidate rows
 // (AA.endCandidates' shape, kind `mate`); [] when nothing is bound opposite,
 // either part has no place in the assembly, or nothing mates.
-async function rankMatesAt(topology, ends, partId, view, placements, onMesh) {
-  // `onMesh`: the mesh an armed end is picked on, where it is not the one
-  // the part names (a feature held on blade 1's own blade).
-  const mesh = onMesh || AA.resolveMeshIdentifier(state.meshList, partId, state.partMeshAliases);
+async function rankMatesAt(topology, ends, partId, view, placements) {
+  const mesh = AA.resolveMeshIdentifier(state.meshList, partId, state.partMeshAliases);
   // Each part where IT is, never at every slot its mesh is drawn at: two lugs'
   // bushings share one mesh, and a bore ranked against both would offer the
   // other lug's (AA.partPlacements, 2026-11-21). A part whose place is not
@@ -3416,17 +3414,9 @@ async function cmdArm(what, direction, topologyId, partId) {
     .sort((a, b) => (b === partId) - (a === partId));
   // Every named part with an installed mesh, in AA.pickEndPartIds' order: the
   // first is armed, and the row offers a switch to the other.
-  // A feature held on another installed mesh of its part than the one the
-  // part names (blade 1's own blade, where the alias names the design one)
-  // is picked on that mesh: its form opens on the faces it holds.
-  const heldKey = endFeature(topology, edge.id, direction);
-  const heldRecord = heldKey ? window.ViewerApp.featureRecordOf(sessionIdentityProjection(), heldKey) : null;
-  const heldShas = Array.from(new Set(((heldRecord && heldRecord.faces) || []).map((f) => f.source_step_sha256)));
-  const heldMesh = heldShas.length === 1 ? (state.meshList || []).find((m) => m.sha256 === heldShas[0]) : null;
   const targets = [];
   for (const id of partIds) {
-    const mesh = heldMesh && heldKey.part === id ? heldMesh
-      : AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases);
+    const mesh = AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases);
     if (mesh && !targets.some((t) => t.sha256 === mesh.sha256)) {
       targets.push({ partId: id, sha256: mesh.sha256, mesh });
     }
@@ -3489,7 +3479,7 @@ async function cmdArm(what, direction, topologyId, partId) {
   // are ranked, listed under the armed end and pre-lit (AA.rankMatingFaces);
   // the pick still takes any face of the part. Read after the arm returns:
   // a part's shapes may still be being read.
-  armMates(state.armed, topology, edge, direction, targets[0].partId, targets[0].mesh);
+  armMates(state.armed, topology, edge, direction, targets[0].partId);
   readEditLines(state.armed).catch((err) => console.warn("reading the feature's surfaces failed:", err));
   paintEdit();
   // The pre-selection line reads the suggestion engine's fit; classify now,
@@ -3510,11 +3500,11 @@ async function cmdArm(what, direction, topologyId, partId) {
 
 // The armed end's mates, once its feature's ranking lands (rankMatesAt), if
 // the same pick is still armed.
-function armMates(armed, topology, edge, direction, partId, mesh) {
+function armMates(armed, topology, edge, direction, partId) {
   const feature = featureAt(topology, edge.id, direction);
   if (!feature) return;
   rankMatesAt(topology, featureEnds(topology, feature), partId,
-    AA.identityReadThrough(sessionIdentityProjection(), topology), placementsOf(topology), mesh).then((rows) => {
+    AA.identityReadThrough(sessionIdentityProjection(), topology), placementsOf(topology)).then((rows) => {
     if (state.armed !== armed || !rows.length) return;
     armed.mates = rows;
     paintArmedMates();
@@ -3637,7 +3627,9 @@ async function cmdKeep(edgeId, direction, topologyId, sha256, faceText, ...more)
 // through). The last face is an Unbind, not this.
 async function cmdDropFace(edgeId, direction, topologyId, sha256, faceText) {
   const t = featureTarget("drop-face", edgeId, direction, topologyId, sha256, faceText);
-  const held = t.record.faces || [];
+  // A restated feature's set on the mesh the face is on (VA.drawnFaces).
+  const held = t.record.restating ? window.ViewerApp.drawnFaces(t.record)
+    .filter((f) => f.source_step_sha256 === t.sha256) : t.record.faces || [];
   const rest = held.filter((f) => !(f.source_step_sha256 === t.sha256 && f.face_id === t.faceId));
   if (rest.length === held.length) throw new Error("face " + t.faceId + " is not in this feature's set");
   if (!rest.length) throw new Error("that is the feature's only face -- unbind it instead");
@@ -3675,8 +3667,12 @@ async function writeFeatureSet(key, record, faces, idWord, fileWord, toast) {
 // never what a one-click flip should make).
 async function cmdFlip(edgeId, direction, topologyId) {
   const t = bodyTarget("flip", edgeId, direction, topologyId);
-  // An end reads its feature's binding once per face: count events.
-  const ids = Array.from(new Set(t.standing.map((b) => b.event_id)));
+  // An end reads its feature's binding once per face: count events. A
+  // restated feature holds the agent's restatement beside his binding: the
+  // binding to move is his.
+  const human = AA.humanBindings(t.standing);
+  const mine = human.length ? human : t.standing;
+  const ids = Array.from(new Set(mine.map((b) => b.event_id)));
   if (ids.length !== 1) {
     throw new Error("flip needs exactly one binding at " + (t.names[direction] || direction) +
       ", found " + ids.length);
@@ -3685,7 +3681,7 @@ async function cmdFlip(edgeId, direction, topologyId) {
   if (AA.endBindings(t.record, other).length) {
     throw new Error((t.names[other] || other) + " already has a face, so this one cannot move there");
   }
-  const binding = t.standing[0];
+  const binding = mine[0];
   const seq = await nextEventSeq(2);
   // The face belongs to the other end's FEATURE: bound there with the same
   // faces, taken back here (AA.planFeatureWrite, the bind form's planner too).
@@ -3906,7 +3902,8 @@ function editRecord(a) {
     });
     atEnds.push(...AA.endBindings(rec, end.direction));
   }
-  let faces = (record && record.faces) || [];
+  // A restated feature is one surface on two meshes: the page draws his.
+  let faces = record ? window.ViewerApp.drawnFaces(record) : [];
   if (!record) {
     standing = AA.distinctEvents(atEnds);
     faces = atEnds.map((b) => b.geometry_key).filter(Boolean);

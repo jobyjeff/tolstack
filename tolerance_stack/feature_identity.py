@@ -1147,7 +1147,8 @@ def same_surfaces_on_another_mesh(proposed: Sequence[GeometryKey], held: Sequenc
     :data:`FACE_CENTROID_TOLERANCE`). Measured over every open proposal on a
     feature Jeff bound, 2026-12-09: the pairs that are one surface differ by
     at most 4e-6 (the log keeps six decimals); the nearest pair that is not
-    is 2.7 mm apart. A set that matches only in part is not this.
+    is 1.9 mm apart (0180's 768 against his 1570; review round 1). A set
+    that matches only in part is not this.
     """
     if not proposed or len(proposed) != len(held):
         return False
@@ -1455,6 +1456,8 @@ def face_matches(geometry_key: GeometryKey, manifest_face: Dict[str, Any]) -> bo
     """
     if abs(geometry_key.area_native2 - float(manifest_face["area_native2"])) >= FACE_AREA_TOLERANCE:
         return False
+    if len(manifest_face["centroid_native"]) != 3:
+        return False  # the browser's sameFace refuses it too; zip would read it short
     return all(
         abs(a - float(b)) < FACE_CENTROID_TOLERANCE
         for a, b in zip(geometry_key.centroid_native, manifest_face["centroid_native"])
