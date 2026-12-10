@@ -266,10 +266,23 @@ export class AnnotateScene {
     // framing per width and never two; a reader's own framing is kept.
     this._fitBox = null;
     this._readerGesture = false;
-    this.controls.addEventListener("start", () => { this._readerGesture = true; });
+    this.controls.addEventListener("start", () => { this._readerGesture = true; this._stopEase(); });
     this.controls.addEventListener("end", () => { this._readerGesture = false; });
     this.controls.addEventListener("change", () => { if (this._readerGesture) this._fitBox = null; });
     this._width = hostEl.clientWidth;
+    // EVERY CAMERA MOVE THE APP MAKES IS EASED (handoff a_suggestion_opens_on_
+    // its_own_view, 2026-12-09; Jeff: "it can be pretty jarring when the view
+    // suddenly jumps"): a fit, a view, a camera put back, a reset -- all go
+    // through _moveCamera, which glides there over cameraEaseMs. The reader
+    // taking the camera (a press, a wheel) stops it where it is, so a click
+    // is never held back and picks what is on screen. Under automation the
+    // knob starts at 0 -- the suites read where a camera lands, not how --
+    // and `camera ease <ms>` sets it (the move's own suite turns it on).
+    this.cameraEaseMs = (typeof navigator !== "undefined" && navigator.webdriver) ? 0
+      : window.AnnotateApp.CAMERA_EASE_MS;
+    this._ease = null;
+    // The section (setCutPlane), in the assembly frame, or null.
+    this._cut = null;
     // While held (withoutFraming), an opened part does not frame the scene:
     // the caller frames once when its loads are done.
     this._frameHold = 0;
@@ -463,6 +476,7 @@ export class AnnotateScene {
     this.controls.addEventListener("change", () => this.requestRender());
     const animate = () => {
       requestAnimationFrame(animate);
+      this._stepEase();
       this.controls.update();
       if (!this.dirty) return;
       this.dirty = false;
@@ -530,11 +544,7 @@ export class AnnotateScene {
   orbitAt(ndcX, ndcY) {
     const hit = this.pick(ndcX, ndcY, { all: true });
     if (!hit) return null;
-    this.controls.target.fromArray(hit.point);
-    this.camera.lookAt(this.controls.target);
-    this.controls.update();
-    this._fitBox = null;
-    this.requestRender();
+    this._moveCamera(this.camera.position.clone(), new THREE.Vector3(...hit.point), null);
     return hit.point;
   }
 
@@ -659,6 +669,7 @@ export class AnnotateScene {
     const mesh = this.parts.get(sha256);
     if (!mesh) return;
     this._disposeMarks((m) => m.sha256 === sha256);
+    this._disposeSolids(sha256);
     this._disposeHoverOf(sha256);
     if (this._focus) {
       this._syncFocus(sha256, true);
@@ -1289,20 +1300,77 @@ export class AnnotateScene {
     const size = overall.getSize(new THREE.Vector3());
     const aspect = this.camera.aspect > 0 ? this.camera.aspect : 1;
     const dist = (Math.max(size.x, size.y, size.z) * 1.5 + 50) / Math.min(1, aspect);
-    this.camera.position.copy(center)
+    const position = center.clone()
       .addScaledVector(UP_AXIS, size.dot(UP_AXIS) * 0.3)
       .addScaledVector(BACK_AXIS, dist);
-    this.camera.lookAt(center);
-    this.controls.target.copy(center);
-    // A fit landing mid-gesture is still a fit: the change it dispatches is
-    // not the reader's.
+    this._moveCamera(position, center, overall.clone());
+  }
+
+  // THE ONE WAY THE APP MOVES THE CAMERA: to `position` looking at
+  // `target`, eased over cameraEaseMs (0: at once), standing at the fit
+  // `fitBox` (null: no fit -- the refit rule's "the reader has moved it").
+  // A move started during another starts from where the camera is.
+  _moveCamera(position, target, fitBox) {
+    this._ease = null;
+    const to = { position: position.clone(), target: target.clone(), fit: fitBox || null };
+    const ms = this.cameraEaseMs;
+    const from = { position: this.camera.position.clone(), target: this.controls.target.clone() };
+    if (!(ms > 0) || (from.position.distanceTo(to.position) < 1e-6 && from.target.distanceTo(to.target) < 1e-6)) {
+      this._placeCamera(to.position, to.target);
+      this._fitBox = to.fit;
+      this.requestRender();
+      return;
+    }
+    // The fit is the move's from its start: a resize mid-move refits to it.
+    this._fitBox = to.fit;
+    this._ease = { from, to, start: performance.now(), ms };
+    this.requestRender();
+  }
+
+  // The camera at a pose, as a fit sets it: the change it dispatches is not
+  // the reader's, mid-gesture or not.
+  _placeCamera(position, target) {
+    this.camera.position.copy(position);
+    this.controls.target.copy(target);
+    this.camera.lookAt(this.controls.target);
     const gesture = this._readerGesture;
     this._readerGesture = false;
     this.controls.update();
     this._readerGesture = gesture;
-    this._fitBox = overall.clone();
+  }
+
+  // One frame of the move: the target slides, and the camera swings round it
+  // (direction turned, distance eased) rather than cutting across it.
+  _stepEase() {
+    const e = this._ease;
+    if (!e) return;
+    const k = Math.min(1, (performance.now() - e.start) / e.ms);
+    const s = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const target = e.from.target.clone().lerp(e.to.target, s);
+    const a = e.from.position.clone().sub(e.from.target);
+    const b = e.to.position.clone().sub(e.to.target);
+    const la = a.length();
+    const lb = b.length();
+    const dir = la > 1e-9 && lb > 1e-9
+      ? a.clone().normalize().lerp(b.clone().normalize(), s) : b.clone();
+    if (dir.lengthSq() < 1e-12) dir.copy(b);
+    dir.normalize().multiplyScalar(la + (lb - la) * s);
+    const fit = this._fitBox;
+    this._placeCamera(target.clone().add(dir), target);
+    this._fitBox = fit;
+    if (k >= 1) this._ease = null;
     this.requestRender();
   }
+
+  // The reader took the camera: the move stops where it is.
+  _stopEase() {
+    if (!this._ease) return;
+    this._ease = null;
+    this._fitBox = null;
+  }
+
+  // Whether an app move is still under way (what a test waits on).
+  cameraMoving() { return !!this._ease; }
 
   // Frames some faces of one part on every drawn occurrence of it -- a
   // suggestion line's click in the shell (`camera face`). False when none of
@@ -1370,7 +1438,9 @@ export class AnnotateScene {
       if (filter && !filter.has(sha256)) continue;
       for (const node of this._occurrenceNodes(sha256)) if (node.visible) meshes.push(node);
     }
-    const hits = this.raycaster.intersectObjects(meshes, false);
+    const cut = this._cut;
+    const hits = this.raycaster.intersectObjects(meshes, false)
+      .filter((h) => !cut || cut.distanceToPoint(h.point) >= 0);
     if (!hits.length) return null;
     const hit = hits[0];
     const faceId = hit.object.userData.faceIdPerTriangle[hit.faceIndex];
@@ -1589,19 +1659,161 @@ export class AnnotateScene {
   // The camera, as numbers -- what an armed pick puts back when it ends.
   // ...with the fit it stands at (null once the reader has moved it), so a
   // camera put back keeps or drops the refit rule as it had it.
+  // Mid-move it is where the move is going: the camera the app set is what
+  // a pick puts back and what a view saved means.
   cameraState() {
-    return { position: this.camera.position.toArray(), target: this.controls.target.toArray(),
-      fit: this._fitBox ? [this._fitBox.min.toArray(), this._fitBox.max.toArray()] : null };
+    const e = this._ease;
+    const position = e ? e.to.position : this.camera.position;
+    const target = e ? e.to.target : this.controls.target;
+    return { position: position.toArray(), target: target.toArray(),
+      fit: this._fitBox ? [this._fitBox.min.toArray(), this._fitBox.max.toArray()] : null,
+      fov: this.camera.fov, zoom: this.camera.zoom, up: this.camera.up.toArray() };
   }
 
   setCameraState(s) {
     if (!s) return;
-    this.camera.position.fromArray(s.position);
-    this.controls.target.fromArray(s.target);
-    this.camera.lookAt(this.controls.target);
-    this.controls.update();
-    this._fitBox = s.fit ? new THREE.Box3(new THREE.Vector3(...s.fit[0]), new THREE.Vector3(...s.fit[1])) : null;
+    this._moveCamera(new THREE.Vector3(...s.position), new THREE.Vector3(...s.target),
+      s.fit ? new THREE.Box3(new THREE.Vector3(...s.fit[0]), new THREE.Vector3(...s.fit[1])) : null);
+  }
+
+  // --- a feature's view (handoff a_suggestion_opens_on_its_own_view) --------
+
+  // An occurrence's placement now, as 16 numbers (column-major): the frame a
+  // view is stored in, applied. `key` null is the part's first occurrence;
+  // a key it is not drawn at falls back to that too. Null: no such part.
+  occurrenceMatrix(sha256, key) {
+    const nodes = this._occurrenceNodes(sha256);
+    if (!nodes.length) return null;
+    const node = (key != null && nodes.find((n) => n.userData.key === key)) || nodes[0];
+    return { key: node.userData.key == null ? null : node.userData.key, elements: node.matrix.elements.slice() };
+  }
+
+  // Some faces' triangles, flat corners in the part's frame (9 a triangle),
+  // what the derived view is computed from; the solids they are on; and the
+  // part's own middle.
+  faceTriangles(sha256, faceIds) {
+    const mesh = this.parts.get(sha256);
+    if (!mesh) return null;
+    const want = new Set((faceIds || []).map(Number));
+    const pos = mesh.geometry.attributes.position.array;
+    const idx = mesh.geometry.index.array;
+    const per = mesh.userData.faceIdPerTriangle;
+    const out = [];
+    for (let t = 0; t < per.length; t++) {
+      if (!want.has(per[t])) continue;
+      for (let k = 0; k < 3; k++) {
+        const v = idx[t * 3 + k] * 3;
+        out.push(pos[v], pos[v + 1], pos[v + 2]);
+      }
+    }
+    const faces = mesh.userData.manifest.faces || [];
+    const solids = [];
+    for (const f of want) {
+      const s = faces[f] && faces[f].solid_id;
+      if (s != null && solids.indexOf(s) === -1) solids.push(s);
+    }
+    const box = mesh.geometry.boundingBox;
+    return { tris: out, solids: solids.sort((a, b) => a - b),
+      partCentre: box.getCenter(new THREE.Vector3()).toArray() };
+  }
+
+  // Some solids of a part drawn opaque over the part, whatever its look:
+  // the layer a feature's faces are on, inside a part drawn see-through. One
+  // overlay per drawn occurrence, as a child of it. The overlay SHARES the
+  // part's positions, normals and colours -- so the set's tint and every
+  // colour the part takes show on it at once -- and owns only its index,
+  // which is all its disposal releases (_disposeSolids). Never raycast: a
+  // pick goes to the part. An empty list takes it down.
+  setSolidEmphasis(sha256, solidIds) {
+    this._disposeSolids(sha256);
+    const mesh = this.parts.get(sha256);
+    const ids = new Set((solidIds || []).map(Number));
+    if (!mesh || !ids.size) { this.requestRender(); return 0; }
+    const faces = mesh.userData.manifest.faces || [];
+    const per = mesh.userData.faceIdPerTriangle;
+    const src = mesh.geometry.index.array;
+    const keep = [];
+    for (let t = 0; t < per.length; t++) {
+      const f = faces[per[t]];
+      if (f && ids.has(Number(f.solid_id))) keep.push(src[t * 3], src[t * 3 + 1], src[t * 3 + 2]);
+    }
+    if (!keep.length) { this.requestRender(); return 0; }
+    const geometry = new THREE.BufferGeometry();
+    for (const name of ["position", "normal", "color"]) {
+      if (mesh.geometry.attributes[name]) geometry.setAttribute(name, mesh.geometry.attributes[name]);
+    }
+    geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(keep), 1));
+    geometry.boundingBox = mesh.geometry.boundingBox;
+    geometry.boundingSphere = mesh.geometry.boundingSphere;
+    const material = new THREE.MeshStandardMaterial({
+      vertexColors: true, side: THREE.DoubleSide, roughness: 0.7, metalness: 0.05,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    });
+    const overlays = this._occurrenceNodes(sha256).map((node) => {
+      const o = new THREE.Mesh(geometry, material);
+      node.add(o);
+      return o;
+    });
+    this._solids = this._solids || new Map();
+    this._solids.set(sha256, { ids: Array.from(ids).sort((a, b) => a - b), geometry, material, overlays });
     this.requestRender();
+    return keep.length / 3;
+  }
+
+  solidEmphasis(sha256) {
+    const s = this._solids && this._solids.get(sha256);
+    return s ? s.ids.slice() : [];
+  }
+
+  _disposeSolids(sha256) {
+    const s = this._solids && this._solids.get(sha256);
+    if (!s) return;
+    for (const o of s.overlays) if (o.parent) o.parent.remove(o);
+    // The shared attributes leave first, so disposing frees the index alone.
+    for (const name of Object.keys(s.geometry.attributes)) s.geometry.deleteAttribute(name);
+    s.geometry.dispose();
+    s.material.dispose();
+    this._solids.delete(sha256);
+  }
+
+  // A part drawn as its triangles' edges (the setting "Other parts").
+  setWireframe(sha256, on) {
+    const mesh = this.parts.get(sha256);
+    if (!mesh) return false;
+    if (!!mesh.material.wireframe === !!on) return true;
+    mesh.material.wireframe = !!on;
+    mesh.material.needsUpdate = true;
+    this.requestRender();
+    return true;
+  }
+
+  isWireframe(sha256) {
+    const mesh = this.parts.get(sha256);
+    return !!(mesh && mesh.material.wireframe);
+  }
+
+  // THE SECTION: everything on the side `normal` points to, of the plane
+  // through `point` (assembly frame), is cut away, and a pick passes through
+  // what is cut. Null takes it down.
+  setCutPlane(cut) {
+    if (!cut) {
+      this._cut = null;
+      this.renderer.clippingPlanes = [];
+    } else {
+      const n = new THREE.Vector3(...cut.normal).normalize();
+      const p = new THREE.Vector3(...cut.point);
+      // three.js keeps the side a plane's normal points to: the far side.
+      this._cut = new THREE.Plane().setFromNormalAndCoplanarPoint(n.negate(), p);
+      this.renderer.clippingPlanes = [this._cut];
+    }
+    this.requestRender();
+    return this.cutPlane();
+  }
+
+  cutPlane() {
+    if (!this._cut) return null;
+    return { point: this._cut.coplanarPoint(new THREE.Vector3()).toArray(),
+      normal: this._cut.normal.clone().negate().toArray() };
   }
 
   // Each part in its body's colour (the `model tint` verb): `tints` is a Map
@@ -2770,13 +2982,8 @@ export class AnnotateScene {
     const centre = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     const dist = Math.max(size.x, size.y, size.z, 1) * 1.25 + 40;
-    this.camera.position.copy(centre).addScaledVector(SWEEP_VIEW_AXIS, dist);
-    this.camera.lookAt(centre);
-    this.controls.target.copy(centre);
-    this.controls.update();
     // Not a fit the refit rule redoes: sweep mode keeps its framing (resize).
-    this._fitBox = null;
-    this.requestRender();
+    this._moveCamera(centre.clone().addScaledVector(SWEEP_VIEW_AXIS, dist), centre, null);
     return true;
   }
 
