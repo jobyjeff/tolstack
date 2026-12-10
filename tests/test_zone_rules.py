@@ -423,7 +423,7 @@ def test_rule_ruled_zero_a_ruled_zero_band_with_no_callout_holds_the_far_feature
 
 def test_a_ruled_band_that_is_not_zero_has_no_callout_to_read_and_stays_a_gap(syn):
     g = only(zones(syn, "ruled_band"), "gap")
-    assert g.reason == "no_callout_text" and g.confidence == RULED
+    assert g.reason == "no_ruled_rule" and g.confidence == RULED
     assert "a ruled band (-0.05 to 0.05 about 0) has no callout to read a kind from" in g.detail
 
 
@@ -1055,7 +1055,7 @@ def test_real_every_ruled_zero_the_study_reaches_is_held(model):
         edge = model.topologies[topology_id].edge(edge_id)
         ref = zr._raw_dimension(model, topology_id, edge_id).get("source_ref") or {}
         # a ruled band with width (MS27642-52's, 2026-12-09) is a derivation
-        # with no callout, not a zero: its gap is no_callout_text
+        # with no callout, not a zero: its gap is no_ruled_rule
         zero = edge.dimension is not None and edge.dimension.min == edge.dimension.max == 0.0
         if edge.kind == "structural" and ref.get("confidence") == RULED and zero:
             ruled.append(edge_id)

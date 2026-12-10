@@ -165,6 +165,7 @@ RESULT_STATUSES = ("zone", "gap", "no_zone")
 GAP_REASONS = (
     "no_value",          # the edge carries no band and no fit
     "no_callout_text",   # the citation quotes no callout to read a kind from
+    "no_ruled_rule",     # a ruled band with width: no rule reads its kind (no callout by design)
     "unread_callout",    # the reader could not read the text
     "no_rule",           # the table has no row for what the edge says
     "class_mismatch",    # the row needs a class of feature this one is not
@@ -1363,7 +1364,7 @@ def _ruled(dimension: Dimension, record: Optional[Mapping[str, Any]], far: str, 
     out = dict(common, feature=far, feature_class=(record or {}).get("class"),
                held_from={"node": near})
     if dimension.max != dimension.nominal or dimension.min != dimension.nominal:
-        return EdgeZone(**out, status="gap", reason="no_callout_text",
+        return EdgeZone(**out, status="gap", reason="no_ruled_rule",
                         detail=f"a ruled band ({dimension.min:g} to {dimension.max:g} about "
                                f"{dimension.nominal:g}) has no callout to read a kind from")
     freedoms = fd.FREEDOMS_BY_CLASS.get(out["feature_class"] or "")
