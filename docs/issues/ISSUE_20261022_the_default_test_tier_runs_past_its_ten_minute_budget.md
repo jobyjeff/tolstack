@@ -461,3 +461,9 @@ on the ledger. **Contended**: the mutation-witness runner (`--only` x4, 2m38s, f
 suite runs in shadow trees) ran beside it for its first few minutes. Not run with
 `--durations`, so no new pareto; the 2026-12-08 entry's is the latest.
 (found_by for this entry: docs/sessions/HANDOFF_20261209_the_page_counts_what_the_features_leave_open.md)
+
+**2026-12-10 measurement** (handoff `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`,
+worktree, at `84d40f0c`): `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs --no-header`,
+**2 failed (the JS-suite wrappers, by design in a worktree), 3190 passed, 23 skipped, 4 deselected in
+600.01 s** (601 s wall), OVER BUDGET by 0m01s on the ledger. Serial, no other runner beside it. Not run
+with `--durations`; the 2026-12-08 entry's pareto is the latest.
