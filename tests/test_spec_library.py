@@ -54,6 +54,8 @@ ALL_EVENT_FILES = [
     "0013_nas8702_nas8716_rev2_agent_manual_v0.json",
     "0014_nas6303_nas6320_rev4_agent_manual_v0.json",
     "0015_nas1151_nas1158_2012_agent_manual_v0_nas1153e14d.json",
+    "0016_nas6303_nas6320_rev4_agent_manual_v0_nas6304_straightness.json",
+    "0017_nas1151_nas1158_2012_agent_manual_v0_nas1153_straightness.json",
 ]
 
 

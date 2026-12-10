@@ -3981,7 +3981,32 @@
       "part": "clocking_bolts_nas6304u10d",
       "from": "pitch_arm_clocking_bolt_shanks_at_root",
       "to": "pitch_arm_clocking_bolt_shanks_at_arm",
-      "note": "Open. NAS6304U10D's sheet (NAS6303-NAS6320 Rev 4, library NAS6304U10D) gives the one shank diameter (.2495/.2490 in) and straightness 'Within \"BB\" values TIR per inch of length' (note (e)). That is a rate; the sheet does not say over which length, and this span's length is not the sheet's to give, so no band is cited."
+      "note": "NAS6304U10D's shank straightness, a rate per inch of length (per_length): the row's band is the rate times the shank length the two places span, read from the model's frames (zone_rules, straightness_per_length, 2026-12-09).",
+      "per_length": {
+        "characteristic": "straightness",
+        "rate": 0.003,
+        "library": {
+          "subject": "NAS6304U10D",
+          "field": "shank_straightness_BB"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS6303-NAS6320 Rev 4.pdf",
+          "sheet": 1,
+          "view": "second table (U/W/X/Y/AA/BB/CC)",
+          "cell": "rows NAS6304 and NAS6305 (one merged cell), column BB",
+          "callout": ".0030",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS6303-NAS6320 Rev 4.pdf",
+            "sha256": "571e114d6403ff7a471325d948d1ba9d027c3f958002a17d643bd57beeeb32a3",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS6304U10D shank_straightness_BB, event 20261209-nas6303-nas6320-rev4-agentmanual-v0-nas6304-straightness. Sheet 2 note (e): 'Shank straightness: Within \"BB\" values TIR per inch of length.' (the family's shank_straightness_rule). A rate: .0030 in per inch is 0.0030 mm per mm. The sheet prints no overall figure."
+        }
+      }
     },
     {
       "id": "pitch_arm_clocking_holes_on_blade_root",
@@ -4817,7 +4842,32 @@
       "part": "bolt_nas8703du8",
       "from": "pitch_arm_bolt_shank_at_link_bore",
       "to": "pitch_arm_bolt_shank_at_race",
-      "note": "Open. NAS8703DU8's sheet (NAS8702-8716.pdf, library NAS8703DU8) gives the one shank diameter (.1895/.1890 in) and straightness 'WITHIN \"Z\" FIM PER INCH OF LENGTH' (note /6/; Z .0040 in for NAS8703, library shank_straightness_Z). That is a rate; the sheet does not say over which length, and this span's length is not the sheet's to give, so no band is cited, as on the plate ends' bolts."
+      "note": "NAS8703DU8's shank straightness, a rate per inch of length (per_length): the row's band is the rate times the shank length the two places span, read from the model's frames (zone_rules, straightness_per_length, 2026-12-09).",
+      "per_length": {
+        "characteristic": "straightness",
+        "rate": 0.004,
+        "library": {
+          "subject": "NAS8703DU8",
+          "field": "shank_straightness_Z"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS8702-8716.pdf",
+          "sheet": 2,
+          "view": "TABLE I – DIMENSIONS (CONTINUED)",
+          "cell": "row NAS8703, column Z /6/",
+          "callout": ".0040",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS8702-8716.pdf",
+            "sha256": "947b97bf30e43468c870d000763b84a6e9de5e33dbef05155e309120dcbd4865",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS8703DU8 shank_straightness_Z, event 20261202-nas8702-nas8716-rev2-agentmanual-v0. Sheet 3 note /6/: 'SHANK STRAIGHTNESS: WITHIN \"Z\" FIM PER INCH OF LENGTH.' (the family's shank_straightness_rule). A rate: .0040 in per inch is 0.0040 mm per mm. The sheet prints no overall figure."
+        }
+      }
     },
     {
       "id": "pitch_arm_bolt_head_to_shank",
@@ -5194,7 +5244,33 @@
       "part": "screw_nas1153e14d",
       "from": "tan_link_mount_screw_shank_at_sealed_bushing",
       "to": "tan_link_mount_screw_shank_at_race",
-      "note": "Open. NAS1153E14D's sheet (NAS1151- NAS1158.PDF, library NAS1153E14D) gives the one shank diameter (.1895/.1885 in) and, on sheet 1's figure, a straightness 'TOL Z/1.00' with Z .0040 for NAS1153 (TABLE II): a rate per inch, and this span's length is not the sheet's to give, so no band is cited."
+      "note": "NAS1153E14D's shank straightness, a rate per inch of length capped at .005 over the whole (per_length): the row's band is the rate times the shank length the two places span, read from the model's frames (zone_rules, straightness_per_length, 2026-12-09).",
+      "per_length": {
+        "characteristic": "straightness",
+        "rate": 0.004,
+        "overall": 0.127,
+        "library": {
+          "subject": "NAS1153E14D",
+          "field": "shank_straightness_Z"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS1151- NAS1158.PDF",
+          "sheet": 2,
+          "view": "TABLE II - DIMENSIONS",
+          "cell": "row NAS1153, column Z",
+          "callout": ".0040",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS1151- NAS1158.PDF",
+            "sha256": "5b380132e5375a5e0bb8587402edca958b9532a3bb224a8509fef38d5df22983",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS1153E14D shank_straightness_Z, event 20261209-nas1151-nas1158-2012-agentmanual-v0-nas1153-straightness. Sheet 1's frame on the shank, '⏤ .005 / TOL Z/1.00' (the family's shank_straightness_frame): Z per 1.00 of length, and .005 over the whole. A rate: .0040 in per inch is 0.0040 mm per mm; overall is .005 in, 0.127 mm at exactly 25.4 mm/in."
+        }
+      }
     },
     {
       "id": "tan_link_mount_screw_shank_race_to_countersunk",
