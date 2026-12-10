@@ -53,7 +53,8 @@ const MOUNTS = [
 // The "repo root" the fake folder grant sees: writes land only under <root>/data.
 function folderPath(rel) {
   const r = rel.replace(/^\/+/, "");
-  if (r.startsWith("data/inbox/feature-identity") || r.startsWith("data/projections")) {
+  if (r.startsWith("data/inbox/feature-identity") || r.startsWith("data/inbox/feature-views") ||
+    r.startsWith("data/projections")) {
     return { full: join(ROOT, r), write: true };
   }
   if (r.startsWith("data/")) return { full: join(ROOT, r), write: false };

@@ -6928,10 +6928,11 @@ check("a feature's view is one event shape, folded latest-wins by seq: Save view
   assertEqual(AA.nextViewSeq([saved3, saved1]), 4, "numbered past the folder");
 });
 
-check("the derived view looks at a flat face along its normal, tilted up; into a bore along its axis from the end away from the part's middle, turned off it; and frames the faces whatever their size", () => {
+check("the derived view looks at a flat face along its normal, tilted up; into a bore along its axis from the end away from the part's middle, turned off it and cut through its middle; at a pattern of holes nearer its axis, uncut; and frames the faces whatever their size", () => {
   const flat = [0, 0, 0, 10, 0, 0, 10, 0, 10, 0, 0, 0, 10, 0, 10, 0, 0, 10]; // in y = 0, normal -y
   const f = AA.deriveFeatureView({ tris: flat, partCentre: [5, 20, 5], up: [0, 0, 1], fov: 45, aspect: 1.5 });
   assertEqual(f.kind, "facing", "a flat face faces one way");
+  assertEqual(f.cut, null, "a face open to the camera is not cut");
   const fd = f.camera.position.map((x, i) => x - f.camera.target[i]);
   const len = Math.hypot(...fd);
   const along = -fd[1] / len;
@@ -6941,11 +6942,22 @@ check("the derived view looks at a flat face along its normal, tilted up; into a
   assertEqual(f.camera.target.map((x) => Math.round(x * 1e6) / 1e6), [5, 0, 5], "aimed at the faces' middle");
   const bore = AA.deriveFeatureView({ tris: boreTris([0, 0, 2], 3, 6, 48), partCentre: [0, 0, -20], up: [0, 0, 1], fov: 45 });
   assertEqual(bore.kind, "axial", "a bore wraps an axis");
+  assertEqual(bore.cut.point.map((x) => Math.round(x * 1e6) / 1e6), [0, 0, 5], "a bore is cut through its middle");
+  assertEqual(bore.cut.normal.map((x) => Math.round(x * 1e9)), bore.camera.position.map((x, i) => x - bore.camera.target[i])
+    .map((x, i, v) => Math.round(x / Math.hypot(...v) * 1e9)), "...facing the camera");
   const bd = bore.camera.position.map((x, i) => x - bore.camera.target[i]);
   const off = Math.acos(bd[2] / Math.hypot(...bd)) * 180 / Math.PI;
   if (Math.abs(off - AA.VIEW_RULE.offAxis) > 1) throw new Error("the bore is looked at " + off + " degrees off its axis");
   // The part's middle is below the bore: the camera is above it.
   if (!(bd[2] > 0)) throw new Error("the bore is looked at from the part's middle: " + JSON.stringify(bd));
+  // Five holes round a circle: one direction, five axes -- a pattern, uncut.
+  const holes = [];
+  for (let k = 0; k < 5; k++) holes.push(...boreTris([40 * Math.cos(k * 1.2566), 40 * Math.sin(k * 1.2566), 0], 2.6, 4, 24));
+  const pattern = AA.deriveFeatureView({ tris: holes, partCentre: [0, 0, -10], up: [0, 0, 1], fov: 45 });
+  assertEqual([pattern.kind, pattern.cut], ["pattern", null], "a pattern of holes is not cut through its middle");
+  const pd = pattern.camera.position.map((x, i) => x - pattern.camera.target[i]);
+  const poff = Math.acos(pd[2] / Math.hypot(...pd)) * 180 / Math.PI;
+  if (Math.abs(poff - AA.VIEW_RULE.offPattern) > 1) throw new Error("the pattern is looked at " + poff + " degrees off its axis");
   const small = AA.deriveFeatureView({ tris: boreTris([0, 0, 0], 0.5, 0.2, 24), partCentre: [0, 0, -5], up: [0, 0, 1] });
   const big = AA.deriveFeatureView({ tris: boreTris([0, 0, 0], 60, 10, 24), partCentre: [0, 0, -5], up: [0, 0, 1] });
   const dist = (v) => Math.hypot(...v.camera.position.map((x, i) => x - v.camera.target[i]));

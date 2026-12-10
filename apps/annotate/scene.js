@@ -53,7 +53,9 @@ const GHOST_OPACITY = 0.22;
 //
 // run_tests.cjs pairs `suggested` against that stylesheet's own `--accent`
 // declaration, so the two cannot drift.
-const MARK_COLORS = { bound: 0x35c26e, suggested: 0x6ea8fe, picked: 0xff8c1a, contact: 0xb48cf2 };
+// `view`: the faces a feature's view was framed on that its set does not
+// hold -- a suggestion's colour, a role of its own so it comes down alone.
+const MARK_COLORS = { bound: 0x35c26e, suggested: 0x6ea8fe, picked: 0xff8c1a, contact: 0xb48cf2, view: 0x6ea8fe };
 // THE HOVER TINT (handoff the_rail_and_the_scene_point_at_each_other): what
 // the pointer resting on a sweep-rail row lights -- a whole part at one
 // occurrence, a bound face, a joint's bead. A pale wash drawn OVER the part
@@ -1718,13 +1720,15 @@ export class AnnotateScene {
   }
 
   // Some solids of a part drawn opaque over the part, whatever its look:
-  // the layer a feature's faces are on, inside a part drawn see-through. One
-  // overlay per drawn occurrence, as a child of it. The overlay SHARES the
+  // the layer a feature's faces are on, inside a part drawn see-through. On
+  // the occurrence `key` alone (undefined: every drawn one), as a child of it:
+  // the same solids opaque on the four other blades stood between the camera
+  // and the one it looked at. The overlay SHARES the
   // part's positions, normals and colours -- so the set's tint and every
   // colour the part takes show on it at once -- and owns only its index,
   // which is all its disposal releases (_disposeSolids). Never raycast: a
   // pick goes to the part. An empty list takes it down.
-  setSolidEmphasis(sha256, solidIds) {
+  setSolidEmphasis(sha256, solidIds, key) {
     this._disposeSolids(sha256);
     const mesh = this.parts.get(sha256);
     const ids = new Set((solidIds || []).map(Number));
@@ -1749,7 +1753,10 @@ export class AnnotateScene {
       vertexColors: true, side: THREE.DoubleSide, roughness: 0.7, metalness: 0.05,
       polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
     });
-    const overlays = this._occurrenceNodes(sha256).map((node) => {
+    const nodes = this._occurrenceNodes(sha256);
+    const at = key === undefined ? nodes : nodes.filter((n, i) => (n.userData.key == null ? null : n.userData.key) === key ||
+      (key === null && i === 0));
+    const overlays = (at.length ? at : nodes.slice(0, 1)).map((node) => {
       const o = new THREE.Mesh(geometry, material);
       node.add(o);
       return o;

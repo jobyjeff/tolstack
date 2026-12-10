@@ -3891,7 +3891,7 @@ function derivedFeatureView(a) {
   if (!derived) return null;
   return { source: AA.VIEW_SOURCES[2], eventId: null, kind: derived.kind, faces, matrix: occ.elements, key: occ.key,
     view: { frame: { sha256: e.sha256, occurrence: occ.key }, camera: derived.camera,
-      draw: AA.derivedViewDraw(shape.solids, a.others), cut: null } };
+      draw: AA.derivedViewDraw(shape.solids, a.others), cut: derived.cut } };
 }
 
 // The view a form opens on: saved, an agent's, or derived (AA.chooseFeatureView).
@@ -3926,6 +3926,10 @@ function applyFeatureView(a, v) {
   state.scene.setCameraState({ position: world.position, target: world.target, fit: null });
   a.viewCamera = state.scene.cameraState();
   drawFeatureView(a);
+  // Faces a view was framed on that the set does not hold (a proposal's, a
+  // suggestion's) wear the suggestion colour, so what it is about is lit.
+  a.viewMarked = (v.faces || []).slice();
+  markViewFaces(a);
   window.__featureView = { source: v.source, kind: v.kind, eventId: v.eventId, faces: v.faces || null,
     camera: a.viewCamera, solids: state.scene.solidEmphasis(a.edit.sha256), cut: state.scene.cutPlane() };
 }
@@ -3935,13 +3939,22 @@ function drawFeatureView(a) {
   const v = a.view;
   if (!v) return;
   const solids = Object.keys(v.view.draw.solids).filter((id) => v.view.draw.solids[id] === AA.VIEW_LOOKS[0]);
-  state.scene.setSolidEmphasis(a.edit.sha256, solids);
+  state.scene.setSolidEmphasis(a.edit.sha256, solids, v.key == null ? null : v.key);
   state.scene.setCutPlane(AA.viewCutToWorld(v.view.cut, v.matrix));
   applyArmDisplay();
 }
 
 // The view's own drawing taken down (the arm ending, or the view going).
+// The view's faces the set does not hold, marked; the ones it holds wear the
+// set's tint instead.
+function markViewFaces(a) {
+  state.scene.clearMarks("view");
+  const held = new Set(AA.editFaces(a.edit.lines));
+  for (const f of a.viewMarked || []) if (!held.has(f)) state.scene.markFace(a.edit.sha256, f, "view");
+}
+
 function undrawFeatureView(a) {
+  state.scene.clearMarks("view");
   if (a.edit) state.scene.setSolidEmphasis(a.edit.sha256, []);
   for (const sha of state.scene.listOpenParts()) state.scene.setWireframe(sha, false);
   state.scene.setCutPlane(a.restore.cut || null);
@@ -4251,6 +4264,7 @@ async function readEditLines(a) {
 function paintEdit() {
   const a = state.armed;
   if (!a || !a.edit) return;
+  if (a.viewMarked && a.viewMarked.length) markViewFaces(a);
   state.scene.highlightFaces(AA.editFaces(a.edit.lines).map((faceId) => ({ sha256: a.edit.sha256, faceId })));
   window.__edit = editSnapshot();
   postEmbedTree(false);

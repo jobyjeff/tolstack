@@ -58,8 +58,21 @@
     // Degrees off the axis a wrapped set is looked at from, so the wall of a
     // bore shows and not only its rim.
     offAxis: 40,
+    // A wrapped set whose normals point at its own axis less than this (of
+    // 1, area-weighted) wraps several axes: a pattern of holes, each round
+    // its own. One bore reads about 1; holes far apart about 2/pi.
+    radial: 0.85,
+    // ...and a pattern is looked at this far off its axis, uncut: a section
+    // through the middle of a pattern misses most of its holes (walked
+    // 2026-12-10 on the pitch plate's piston body fastener pattern).
+    offPattern: 25,
     // Degrees a facing set is tilted up from straight on, for depth.
     tilt: 20,
+    // ...and, a set facing up or down the orbit's axis (which the camera
+    // cannot look straight along), degrees off that axis: 40, so a seat
+    // facing up is looked down on and not skimmed (12 read edge-on, walked
+    // 2026-12-10 on the pitch plate's piston body seat).
+    offUp: 40,
     // The faces' radius, at least (mm), and how much room round them.
     minRadius: 3,
     margin: 1.6,
@@ -355,6 +368,27 @@
     };
   };
 
+  // How much the faces' normals point at (or away from) the line through
+  // `centre` along `axis`, area-weighted, 0..1.
+  AA.viewRadiality = function (tris, centre, axis) {
+    var sum = 0, area = 0;
+    for (var t = 0; t + 8 < tris.length; t += 9) {
+      var a = [tris[t], tris[t + 1], tris[t + 2]];
+      var b = [tris[t + 3], tris[t + 4], tris[t + 5]];
+      var c = [tris[t + 6], tris[t + 7], tris[t + 8]];
+      var n = cross(sub(b, a), sub(c, a));
+      var w = length(n) / 2;
+      if (w <= 0) continue;
+      var mid = scale(add(add(a, b), c), 1 / 3);
+      var r = sub(mid, centre);
+      r = sub(r, scale(axis, dot(r, axis)));
+      if (length(r) < 1e-9) continue;
+      sum += w * Math.abs(dot(normalise(n), normalise(r)));
+      area += w;
+    }
+    return area > 0 ? sum / area : 0;
+  };
+
   // THE DERIVED VIEW, in the part's frame: the camera looking at the faces
   // from the side they are open to, framed on them. `o` is {tris, partCentre,
   // up, fallback, fov, aspect}: `up` and `fallback` (a direction to look
@@ -364,11 +398,17 @@
   // The side a set is open to:
   //   * a set that faces one way (a flat face, a shoulder) is looked at along
   //     its mean normal, tilted up a little;
-  //   * a set that wraps an axis (a bore, a pin, a pattern of holes) along
-  //     that axis from the end away from the part's middle, turned off it so
-  //     the wall shows;
+  //   * a set that wraps an axis (a bore, a pin) along that axis from the
+  //     end away from the part's middle, turned off it so the wall shows; a
+  //     pattern of holes (several axes, one direction) nearer along it;
   //   * anything else (a ball) from the part's middle outwards -- or, a ball
   //     at the middle of its own part, from `fallback`.
+  // A set that wraps one middle (a bore, a pin, a ball) is cut through it,
+  // facing the camera: it sits inside what it mates with -- a bore through
+  // bonded layers, a ball in its race -- and seen whole it is behind them.
+  // The section shows it, and each layer round it, edge on (walked
+  // 2026-12-10 on the blade root's locating boss: uncut, the metal fitting it
+  // is on stood between the camera and the boss).
   AA.deriveFeatureView = function (o) {
     var shape = AA.viewFaceShape(o.tris || []);
     if (!shape) return null;
@@ -384,22 +424,23 @@
       dir = normalise(shape.mean);
       if (Math.abs(dot(dir, up)) < 0.95) dir = turn(dir, across(dir, up), R.tilt);
     } else if (ax.values[0] < R.axial * ax.values[1]) {
-      kind = "axial";
       var axis = ax.axis;
       if (dot(axis, out) < 0) axis = scale(axis, -1);
-      dir = turn(axis, across(axis, length(out) > 1e-6 ? out : up), R.offAxis);
+      kind = AA.viewRadiality(o.tris, shape.centre, axis) >= R.radial ? "axial" : "pattern";
+      dir = turn(axis, across(axis, length(out) > 1e-6 ? out : up), kind === "axial" ? R.offAxis : R.offPattern);
     } else {
       kind = "round";
       dir = length(out) > Math.max(shape.radius, 1e-6) * 0.25 ? normalise(out) : normalise(o.fallback || [0, -1, 0.5]);
     }
     // Never straight down the up axis: the orbit turns about it.
-    if (Math.abs(dot(dir, up)) > 0.98) dir = turn(up, across(up, [0, -1, 0]), 90 - 12);
+    if (Math.abs(dot(dir, up)) > 0.98) dir = turn(dot(dir, up) > 0 ? up : scale(up, -1), across(up, [0, -1, 0]), R.offUp);
     var fov = (o.fov || 45) * Math.PI / 180;
     var aspect = o.aspect > 0 ? o.aspect : 1;
     var radius = Math.max(shape.radius, R.minRadius) * R.margin;
     var dist = radius / Math.sin(fov / 2) / Math.min(1, aspect);
     return {
       kind: kind,
+      cut: kind === "facing" || kind === "pattern" ? null : { point: shape.centre.slice(), normal: dir.slice() },
       camera: {
         position: add(shape.centre, scale(dir, dist)),
         target: shape.centre.slice(),
