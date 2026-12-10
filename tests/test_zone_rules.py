@@ -1284,3 +1284,18 @@ def test_every_held_shape_has_a_test_naming_the_models_part_that_is_it():
     assert zr.HELD_SHAPE_IDS == tuple(s.id for s in zr.HELD_SHAPES)
     for shape in zr.HELD_SHAPES:
         assert set(shape.keeps) == {r for r, _ in shape.roles}, shape.id
+
+
+def test_an_open_edge_says_why_in_its_own_words(model):
+    """2026-12-09: an edge whose sheet leaves it unplaced names the sheet in its
+    ``open`` field, and its ``no_value`` gap reads it; an edge without one keeps
+    the plain words."""
+    (r,) = zr.edge_zones(model, "vpa_end_stop_v2", "hub_blade_axis_offset", {})
+    assert (r.status, r.reason) == ("gap", "no_value")
+    assert r.detail.startswith("212966-006 places the Ø 215.900 boss")
+    raw = model.raw_edges["vpa_end_stop_v2"]
+    plain = next(e for e, d in raw.items()
+                 if d.get("kind") == "structural" and "dimension" not in d
+                 and "open" not in d and "per_length" not in d)
+    (r,) = zr.edge_zones(model, "vpa_end_stop_v2", plain, {})
+    assert (r.reason, r.detail) == ("no_value", "the edge carries no band")

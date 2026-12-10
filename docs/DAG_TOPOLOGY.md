@@ -1076,6 +1076,12 @@ Three cases, and the difference matters:
    because a study cannot sum the answer it is being asked for. Name it in
    `closes` instead.
 
+A structural edge with no value because its sheet does not give one may say so
+in words in `open` (2026-12-09): the feature and the sheet that leaves it
+unplaced. The zone rules carry it as that edge's `no_value` reason, so the gap
+row reads it (the end-stop model's `hub_blade_axis_offset`: 212966-006 ties the
+boss to none of its datums).
+
 ### A study, in outline
 
 ```json
