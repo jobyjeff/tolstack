@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md
 reviewer: agent
 date: 2026-12-10
-verdict: REQUEST CHANGES
-blockers: 2
+verdict: REQUEST CHANGES (round 2)
+blockers: 1
 ---
 
 # Review — the_same_faces_on_another_mesh_are_not_a_correction
@@ -150,3 +150,65 @@ whose anchor the author re-pointed but never ran.
   blockquote, the overlay entry and the budget addendum. Merge
   `review/the_same_faces_on_another_mesh_are_not_a_correction` into the
   handoff, or rebase onto it, so they are not lost.
+
+## Re-run 2026-12-10 (round 2)
+
+Round 1 was REQUEST CHANGES, with 2 blockers. Both are closed, and the frontmatter now holds round 2's verdict.
+
+Reviewed `handoff/…` @ `a52d83df`, which contains round 1's review branch. The review branch fast-forwarded to it, and then `integration` @ `0c6f1ec0` (the piston-body and hub-chain landings) merged in cleanly: `318b3159`, with no markers. Not landed.
+
+### What round 2 changed
+
+- **Blocker 1, closed.** `cmdArm` / `rankMatesAt` no longer pick on the held mesh, so the arm stays on the mesh the part names. The form instead reads `VA.drawnFaces`, so on the drawn mesh a restated feature opens on Jeff's own faces. The case this reopens, a feature standing on a high proposal on blade 1's mesh opening an empty form, is not new. The author filed it: `ISSUE_20261209_a_feature_standing_on_blade_1s_mesh_opens_an_empty_form.md`.
+- **Blocker 2, partly closed.** `VA.drawnFaces(r)` returns `faces` plus, for a restated feature, the faces of the human binding it restates. It is read by the end projection (`identity_fold.js`, `atEnd` rows), `model.js`'s face holders, `editRecord`, `cmdDropFace` and `planEditCommit`'s "unchanged" test. It carries a planted test in `run_tests.cjs` and a witness mutation (`if (!r.restating) return out;` → `return out;`).
+- **Nits closed.** The docstring now says 1.9 mm (and the doc too). `face_matches` refuses a manifest centroid that is not length 3. `cmdFlip` moves the human binding on a restated feature.
+
+### Tests (round-2 merge `318b3159`, scratch root rebuilt from it, 9 of 9 builders exit 0, stamped clean)
+
+| tier | result |
+|---|---|
+| pytest subset (`test_same_faces_on_another_mesh`, `test_identity_fold_is_paired`, `test_feature_identity`, `test_mutation_witnesses`, `test_js_vocabulary_is_generated`, `test_architecture_inventory`) | 217 passed |
+| viewer fast, `--repo <root>` | 633/633 |
+| annotate fast, root's `topologies.json` copied in | 337/337, no SKIP |
+| browser `--only "annotate rail holds still"` | 9/9 (round 1: 6/9 and 8/9) |
+| browser `--only "the model drawn alone"` | 25/25 (round 1: 24/25 twice) |
+| browser `--only "a feature's form"` | 14/14 |
+
+**Not run in round 2**, because no merge follows: the default tier, the whole browser tier and the witness gate. All three are owed at the APPROVE round.
+
+### Blocker (round 2)
+
+1. **The scene's bound marks still read `r.faces` alone, so a restated feature loses its marks on the mesh the page draws.**
+   `apps/annotate/binding_state.js:670`, `AA.planBoundMarks`, does
+   `identity.features.filter(bound).map(r => r.faces…)`. Its one caller is
+   the scene's bound-mark painter, `app.js:6844`, which marks only faces on
+   open parts. I probed it in node against the handoff tree, with the same
+   fold the round-2 test uses (`b1` bound on the alias mesh, high `p1`
+   restating it on another mesh, `restating: "p1"`):
+   - with the alias mesh open, `planBoundMarks` returns `[]`;
+   - with the other mesh open, it returns faces 20 and 21.
+
+   On the live log this means 0191, 0192 and 0209 (the hub bore, the boss
+   and the twelve clocking holes) draw no bound mark on the design blade the
+   page shows. That is the reader class round 1's blocker 2 named ("every
+   surface that lights bound faces by `(sha256, face_id)`").
+   `VA.drawnFaces`'s own comment says every surface that "lights or marks"
+   bound faces reads it, and this one does not.
+
+   *Fix:* map over `VA.drawnFaces(r)` in `planBoundMarks`. Plant the
+   restated case beside the existing `planBoundMarks` assertions in
+   `run_tests.cjs:731`, with the alias mesh open and the faces expected. Add
+   a mutation to the `a42b6d23` spec. Then run `--only "the annotate pane's
+   browser check"` and `"the model drawn alone"`. I am not fixing it inline,
+   because it wants that test to be trustworthy (prong 2).
+
+   Before you hand back, run `git grep -n "\.faces\b" -- apps/annotate apps/viewer`.
+   The other hits I read are fine: `setFitWords` and `identity_fold`'s own
+   fold. Confirm no reader added since then marks or lights from `faces`.
+
+### For round 3
+
+The rest is green, so round 3 is this one fix. Then the post-merge default
+tier, the whole browser tier (or a `merge` ledger row for the same tree), and
+the witness gate `--changed-since integration --budget-min 10`, plus `--only`
+on `browser__real-hovering-the-suggestion-lights-its-faces-in-the-sce__58573bdd`.
