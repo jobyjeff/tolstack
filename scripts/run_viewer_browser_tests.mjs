@@ -14750,6 +14750,123 @@ async function testKinematicStudyPage(browser, fileBase, label, realProjection,
   }
 }
 
+// --- a kinematic study's one sheet (the_study_prints_as_one_sheet) ----------
+//
+// The sheet Jeff sends: one landscape letter page from the print dialog, the
+// same page on screen, every number the projection's. Over the real
+// projection (v2's study is the composed one); the PDF is Chrome's own print,
+// and its page count is read off the file.
+async function testTheOneSheet(browser, fileBase, label, realProjection, realCrops) {
+  const realKinematic = await readProjection("kinematic/kinematic_studies.json");
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const STUDY = "vpa_end_stop_v2_blade_pitch_at_the_stops";
+  const boot = async (search) => {
+    await page.goto(fileBase + "/topology.html" + search, { waitUntil: "load" });
+    await page.evaluate(({ topologies, crops, kinematic }) => {
+      const VA = window.ViewerApp;
+      const Fake = function () {
+        return new VA.MemoryAdapter({ startState: VA.STATE.READY, topologies,
+          results: { stacks: [] }, crops, kinematic, images: {}, texts: {} });
+      };
+      Fake.isSupported = () => true;
+      VA.FsaAdapter = Fake;
+      VA.bootTopology();
+    }, { topologies: realProjection, crops: realCrops, kinematic: realKinematic });
+  };
+  try {
+    const study = realKinematic &&
+      (realKinematic.studies || []).find((st) => st.id === STUDY);
+    if (!realProjection || !study || !study.composed) {
+      push("[real] the one sheet (skipped: the projections are not built, or the v2 " +
+        "study is not composed -- build them, or pass --repo <main checkout>)", true);
+      return reportSuite(label, checks, errors);
+    }
+    const d = realKinematic.display_decimals;
+    const n = (v) => {
+      const text = v.toFixed(d);
+      return /^-0\.?0*$/.test(text) ? text.slice(1) : text;
+    };
+
+    // The study's page offers it by one control.
+    await boot("?kinematic=" + STUDY);
+    await page.waitForSelector("div.kmverdict", { timeout: 15000 });
+    const href = await page.locator("a.kmhead__sheet").getAttribute("href").catch(() => null);
+    push("[real] the study's page links to its one sheet by one control",
+      await page.locator("a.kmhead__sheet").count() === 1 &&
+      href === "topology.html?kinematic=" + STUDY + "&sheet=1");
+
+    // ...and the sheet is its own address.
+    await boot("?kinematic=" + STUDY + "&sheet=1");
+    await page.waitForSelector("article.sheet h1.sheet__title", { timeout: 15000 });
+    const shown = await page.evaluate(() => ({
+      shell: getComputedStyle(document.querySelector("main.tv")).display,
+      sheet: !document.getElementById("sheet").hidden,
+      title: document.title,
+      rows: [...document.querySelectorAll("table.sheet__result tr[data-stop]")].map((tr) => ({
+        stop: tr.getAttribute("data-stop"),
+        cells: [...tr.querySelectorAll("td")].map((td) => td.textContent),
+      })),
+      open: [...document.querySelectorAll(".sheet__group li[data-edge]")]
+        .map((li) => li.getAttribute("data-edge")),
+      largest: [...document.querySelectorAll("table.sheet__rows tr[data-edge]")].map((tr) => ({
+        edge: tr.getAttribute("data-edge"),
+        share: tr.querySelector("td.num").textContent,
+      })),
+      drawings: document.querySelectorAll("td.sheet__drawing").length,
+      width: document.documentElement.scrollWidth,
+    }));
+    push("[real] the sheet shows in the shell's place, named for the study",
+      shown.shell === "none" && shown.sheet && shown.title === study.title);
+    const c = study.composed;
+    push("[real] every figure in the result is the composed block's",
+      shown.rows.length === c.checks.length && shown.rows.every((row) => {
+        const s = c.stops.find((x) => x.id === row.stop);
+        const ch = c.checks.find((x) => x.stop === row.stop);
+        return s && ch && row.cells[2] === n(s.nominal_measure) &&
+          row.cells[3] === "±" + n(s.worst_case_half) && row.cells[4] === "±" + n(s.rss_half) &&
+          row.cells[5].includes(n(Math.abs(ch.margin))) &&
+          row.cells[5].includes(n(Math.abs(ch.rss_margin)));
+      }));
+    const openEdges = new Set();
+    c.stops.forEach((s) => s.rows.forEach((r) => { if (r.kind === "gap") openEdges.add(r.edge); }));
+    push("[real] every open row is listed once, and every listed share is a composed row's",
+      shown.open.length === openEdges.size && shown.open.every((e) => openEdges.has(e)) &&
+      shown.largest.length > 0 && shown.largest.every((r) => c.stops.some((s) =>
+        s.rows.some((x) => x.edge === r.edge && "±" + n(x.contribution) === r.share))) &&
+      shown.drawings === shown.largest.length);
+
+    // One landscape letter page from the print dialog, with no setup.
+    await page.emulateMedia({ media: "print" });
+    const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true }))
+      .toString("latin1");
+    const pages = (pdf.match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
+    const box = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(pdf);
+    push("[real] the sheet prints on one landscape letter page",
+      pages === 1 && box && Math.round(Number(box[1])) === 792 &&
+      Math.round(Number(box[2])) === 612);
+    await page.emulateMedia({ media: "screen" });
+
+    // A study with no composed block has no control and no sheet.
+    const v1 = (realKinematic.studies || []).find((st) => !st.composed);
+    if (v1) {
+      await boot("?kinematic=" + v1.id + "&sheet=1");
+      await page.waitForSelector("div.kmverdict", { timeout: 15000 });
+      push("[real] a study the features do not compose has no link and opens as its page",
+        await page.locator("a.kmhead__sheet").count() === 0 &&
+        await page.evaluate(() => document.getElementById("sheet").hidden));
+    }
+    return reportSuite(label, checks, errors);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    await page.close();
+  }
+}
+
 // --- index.html: a redirect stub, not a second copy of the app -------------
 //
 // The retired stack viewer's entry point still has to land somewhere — an old
@@ -16436,6 +16553,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
       ["kinematic study page (deep link, chart hover, contributors, no projection)",
         (label) => testKinematicStudyPage(browser, fileBase, label, topologies,
           realResults, crops)],
+      ["the study's one sheet (one landscape letter page, the projection's numbers)", (label) =>
+        testTheOneSheet(browser, fileBase, label, topologies, crops)],
       ["point export (pick two points, download, parse the file)", (label) =>
         testSweepExport(browser, fileBase, label, topologies, crops)],
       ["annotate renders on demand (a still scene draws nothing, an orbit draws)", (label) =>

@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the study's one sheet (one landscape letter page, the projection's numbers)",
+  "expect_red": "[real] the study's page links to its one sheet by one control",
+  "mutations": [
+    {
+      "contract": "The study's page reaches its sheet by one control.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_study_prints_as_one_sheet.md",
+      "note": "Declared with the guard by handoff the_study_prints_as_one_sheet (2026-12-09). The app stops handing the page the sheet's address.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "          sheetHref: VA.kinematicSheetHref(kinematicStudy, pageIsMock()),",
+      "replace": "          sheetHref: null,"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_sheet_exclusions_are_paired.py",
+  "expect_red": "test_the_sheet_names_every_exclusion_the_scope_lists",
+  "mutations": [
+    {
+      "contract": "The one sheet names every exclusion the scope of record lists.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_study_prints_as_one_sheet.md",
+      "note": "Declared with the guard by handoff the_study_prints_as_one_sheet (2026-12-09). Drops the profile exclusion (scope O3) from the sheet.",
+      "file": "apps/viewer/views/sheet.js",
+      "find": "    { scope: \"O3\", words: \"profile of a surface other than a plane, cylinder or sphere\" },\n",
+      "replace": ""
+    }
+  ]
+}

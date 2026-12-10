@@ -422,7 +422,10 @@ export const DECLARED_GUARDS = {
   // every open reason has a group, and a composed study's rows and counts are the
   // features'; the composed header's guard now counts open rows by group. Each carries
   // a spec (the renamed one a new one: its old anchor is gone).
-  fast: { declared: 630, enrollable: 630, names: "b5b7aae08310" },
+  // 2026-12-09 (the_study_prints_as_one_sheet): +3 -- the one sheet's model, its
+  // drawing and the study page's control to it, and v2's sheet over the real
+  // projection. Each carries a spec.
+  fast: { declared: 633, enrollable: 633, names: "cde06397b13d" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -884,7 +887,12 @@ export const DECLARED_GUARDS = {
   // the pointer"); its spec re-keyed under the new name.
   // 2026-12-04 (the_right_click_premise_strips_the_step_faces_proposals_too): +1 -- the
   // menus' premise folded: one suggestion, none standing. It carries a spec.
-  browser: { declared: 810, enrollable: 783, names: "0c96eb47eed6" },
+  // 2026-12-09 (the_study_prints_as_one_sheet): +7 -- one new suite, the study's one
+  // sheet: the page's control, the sheet in the shell's place, its figures and open
+  // rows against the projection, one landscape letter page printed, no sheet for a
+  // study the features do not compose. Every check carries a spec but the suite's
+  // `(skipped: ...)` push.
+  browser: { declared: 817, enrollable: 790, names: "e7d79db983c4" },
 };
 
 
