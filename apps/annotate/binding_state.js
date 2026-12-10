@@ -667,7 +667,7 @@
     var out = [];
     var rows = (identity && identity.features)
       ? identity.features.filter(function (r) { return r.state === "bound"; })
-        .map(function (r) { return { bindings: r.faces.map(function (f) { return { geometry_key: f }; }) }; })
+        .map(function (r) { return { bindings: window.ViewerApp.drawnFaces(r).map(function (f) { return { geometry_key: f }; }) }; })
       : ((identity && identity.stack_keys) || []);
     rows.forEach(function (row) {
       (row.bindings || []).forEach(function (b) {

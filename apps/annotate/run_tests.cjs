@@ -730,6 +730,14 @@ check("the bound marks are every standing binding on an open part, each face onc
   const open = (sha) => sha !== "closed";
   assertEqual(AA.planBoundMarks(identity, open), [{ sha256: "a".repeat(64), faceId: 110 }]);
   assertEqual(AA.planBoundMarks(null, open), []);
+  // A restated feature is marked on the mesh the page draws (his), and on
+  // the restatement's own mesh where that one is open (review round 2).
+  const restated = boreRecord([boreBind("b1", 1, [1380, 1381]), otherProposal("p1", 2, [[20, 1380], [21, 1381]])]);
+  assertEqual(restated.restating, "p1");
+  assertEqual(AA.planBoundMarks({ features: [restated] }, (sha) => sha === BORE_SHA),
+    [{ sha256: BORE_SHA, faceId: 1380 }, { sha256: BORE_SHA, faceId: 1381 }]);
+  assertEqual(AA.planBoundMarks({ features: [restated] }, (sha) => sha === OTHER_SHA),
+    [{ sha256: OTHER_SHA, faceId: 20 }, { sha256: OTHER_SHA, faceId: 21 }]);
 });
 check("the served log the page writes is Python's shape: events in log order, meshes sorted", () => {
   const doc = AA.servedLogDoc([boundFixture("b", 2, 1, "to"), boundFixture("a", 1, 1, "from"),
