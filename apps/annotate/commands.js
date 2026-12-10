@@ -1149,6 +1149,7 @@
     armOthers: "tolstack.annotate.armOthers",
     boundFaces: "tolstack.annotate.boundFaces",
     bindFraming: "tolstack.annotate.bindFraming",
+    viewSnap: "tolstack.annotate.viewSnap",
   });
 
   // Translucent by default: a scope entry is transparent by Jeff's own

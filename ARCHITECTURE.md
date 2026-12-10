@@ -234,8 +234,16 @@ scripts/
                                the shape rule and the log (rejected, bound,
                                already proposed) first. Never a binding. Added
                                2026-10-28; stdlib plus feature_identity,
-                               feature_geometry, topology and
-                               build_topology_projection.
+                               feature_geometry, topology,
+                               build_topology_projection and feature_views.
+                               Since 2026-12-09 a row may carry its view,
+                               written as a view event naming the proposal.
+  feature_views.py             a feature's view, the Python side of
+                               apps/annotate/feature_view.js: the event's
+                               format and writer, the latest-wins fold, the
+                               inbox data/inbox/feature-views/ (never rewritten) and its
+                               served copy under data/projections/viewer/.
+                               Added 2026-12-09; stdlib only.
   record_spec_crop_region.py   the verb behind docs/spec_library/crop_regions.json:
                                validates a rect against the pile document and the
                                sheet it names, previews it, and appends the entry.

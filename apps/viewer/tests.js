@@ -10573,9 +10573,11 @@
         eq(ids(only, "body"), ["b1"], "...and its body with it");
         var chips = all(only, "button.navtree__tag").filter(function (b) { return b.getAttribute("data-nav-filter"); });
         eq(chips.map(function (c) { return [c.textContent, c.getAttribute("aria-pressed")]; }),
-           [[VA.NAV_WORDS.filterAll, "false"], [VA.NAV_WORDS.filterUnbound, "true"]]);
+           [[VA.NAV_WORDS.filterAll, "false"], [VA.NAV_WORDS.filterUnbound, "true"],
+            [VA.NAV_WORDS.filterBound, "false"]]);
         eq(all(only, "span.navtree__count").filter(function (c) { return c.getAttribute("data-nav-filter-count"); })
-          .map(function (c) { return c.textContent; }), [String(unboundIds.length)]);
+          .map(function (c) { return c.textContent; }), [String(unboundIds.length), String(6 - unboundIds.length)],
+          "the unbound count, then the bound one");
         eq(all(only, "div.navtree__head").length, 1, "one control, at the tree's head");
         chips[0].click();
         eq(asked, [VA.NAV_FILTERS[0]]);
@@ -10636,7 +10638,7 @@
         eq(human.querySelector("span.navtree__check"), null, "a checked row shows no word beside its name");
         var chips = all(everything, "button.navtree__tag").filter(function (b) { return b.getAttribute("data-nav-filter"); });
         eq(chips.map(function (c) { return c.textContent; }),
-           [VA.NAV_WORDS.filterAll, VA.NAV_WORDS.filterUnbound, VA.NAV_WORDS.filterUnchecked]);
+           [VA.NAV_WORDS.filterAll, VA.NAV_WORDS.filterUnbound, VA.NAV_WORDS.filterBound, VA.NAV_WORDS.filterUnchecked]);
         eq(all(everything, "span.navtree__count").filter(function (c) {
           return c.getAttribute("data-nav-filter-count") === VA.NAV_FILTERS[2]; }).map(function (c) { return c.textContent; }), ["1"]);
         var only = draw(VA.NAV_FILTERS[2]);

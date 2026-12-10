@@ -2293,7 +2293,11 @@
     if (!VA.sameFocus(state.focus.selected, { kind: VA.FOCUS_KINDS.feature, id: fid })) {
       selectEntity({ kind: VA.FOCUS_KINDS.feature, id: fid });
     }
-    form = { fid: fid, anchor: takeNavAnchor(), seen: false, next: false, then: then || null };
+    // The run Next walks is the one this form opened into: Next carries it
+    // on, so "3 of 14" counts the same run as the binds go by.
+    var run = (then && then.run) || VA.formRun(model, fid, state.navFilter);
+    form = { fid: fid, anchor: takeNavAnchor(), seen: false, next: false, then: then && then.run ? null : (then || null),
+      run: run };
     formWrite = null;
     navColumn();
     renderForm();
@@ -2315,8 +2319,8 @@
     renderNav();
     if (was.next) {
       var model = currentModel();
-      var next = model ? VA.nextUnboundFeature(model, was.fid) : null;
-      if (next) openFeatureForm(next);
+      var next = model ? formNext(model, was) : null;
+      if (next) openFeatureForm(next, { run: was.run });
     }
   }
 
@@ -2327,12 +2331,25 @@
     if (nodes.navform) nodes.navform.style.display = form ? "" : "none";
   }
 
+  // The feature after this one in the form's run that can still be edited,
+  // or null past the last.
+  function formNext(model, f) {
+    var run = f.run || [];
+    for (var i = run.indexOf(f.fid) + 1; i > 0 && i < run.length; i++) {
+      if (VA.featureEditable(model, run[i])) return run[i];
+    }
+    return null;
+  }
+
   function renderForm() {
     if (!form || !nodes.navform) return;
     var model = currentModel();
     var edit = sceneTree && sceneTree.edit;
-    var plan = VA.featureFormPlan(model, form.fid, edit, model ? VA.nextUnboundFeature(model, form.fid) : null);
+    var plan = VA.featureFormPlan(model, form.fid, edit, model ? formNext(model, form) : null);
+    if (plan) plan.run = { index: Math.max(0, (form.run || []).indexOf(form.fid)), count: (form.run || []).length };
     VA.renderFeatureForm(nodes.navform, plan, {
+      onSaveView: function () { postToPane(["view", "save"]); },
+      onResetView: function () { postToPane(["view", "clear"]); },
       onOk: formOk,
       onCancel: function () { closeFeatureForm(false); },
       onDrop: function (key) { postToPane(["edit", "drop", key]); },
