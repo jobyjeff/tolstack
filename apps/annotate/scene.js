@@ -1248,6 +1248,12 @@ export class AnnotateScene {
     return mesh.userData.manifest.faces[faceId] || null;
   }
 
+  // Every face record of an open part, by face id (null when it is not open).
+  faceRecords(sha256) {
+    const mesh = this.parts.get(sha256);
+    return mesh ? mesh.userData.manifest.faces : null;
+  }
+
   // Frames the given parts (sha256s), or every loaded part when omitted --
   // the `camera` command's `reset`/`frame` verbs and every `loadPart` call
   // share this one camera placement, so "camera reset" and "just opened a

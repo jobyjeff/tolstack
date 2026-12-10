@@ -521,3 +521,12 @@ from 3141 to 3212 tests since 2026-12-08 at about the same wall time.
 ## Addendum 2026-12-10 (a_ruled_band_waits_on_a_rule_not_a_drawing)
 
 Default tier in a worktree, bare `venv-win/Scripts/python.exe -m pytest -q` (pytest-xdist not installed here, `-n` refused): 13m03s, 3202 passed, 23 skipped, 2 failed (the documented worktree-only js-suite tests). Over the 10-minute budget.
+
+## 2026-12-10 — a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form
+
+675 s against the 600 s budget (over by 1m15s), from the worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+— 1 failed (the worktree node-fs skip wrapper), 3225 passed, 1 skipped. Ledger row recorded.
+This branch adds no Python test; two browser suites and the witness runner were
+sharing the box for part of the window. (found_by for this entry:
+docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)

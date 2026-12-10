@@ -3852,15 +3852,18 @@ function surestProposals(a) {
 }
 
 // The faces a view is derived from: the set; else the surest proposal's on
-// this mesh; else the first suggestion's. [] when there are none yet.
+// this mesh, or their twins here; else the first suggestion's. [] when there
+// are none yet.
 function viewFaces(a) {
   const e = a.edit;
   const held = AA.editFaces(e.lines);
   if (held.length) return held;
   for (const p of surestProposals(a)) {
-    const faces = (p.geometry_keys || (p.geometry_key ? [p.geometry_key] : []))
-      .filter((g) => g && g.source_step_sha256 === e.sha256).map((g) => g.face_id);
+    const dicts = AA.eventFaceDicts(p).filter(Boolean);
+    const faces = dicts.filter((g) => g.source_step_sha256 === e.sha256).map((g) => g.face_id);
     if (faces.length) return faces;
+    const twins = dicts.length ? twinsOn(e.sha256, dicts) : null;
+    if (twins && twins.paired) return twins.faces;
   }
   let first = [];
   try { first = editSuggestions(a).find((sug) => (sug.faces || []).length) || null; } catch (_) { first = null; }
@@ -4192,6 +4195,14 @@ function onPreselect(face) {
 // (as lines once the part's surfaces are read, readEditLines), and nothing
 // offered or dismissed. A feature whose faces disagree opens empty, each set
 // that disagrees a suggestion.
+//
+// Faces standing on another mesh of the part (an agent's proposal on blade
+// 1's own mesh, where the page draws the design blade) are held as their
+// twins on the armed mesh (AA.twinFaces), and the tick writes them back as
+// the faces they twin (editPlanFaces). Where they do not all pair, the set
+// leaves them out, `unshown` names their mesh, a line of the form offers it
+// (editSuggestions), and the tick will not read the set as a let-go
+// (2026-12-10: two such features opened empty and a press rejected both).
 function openEdit(a) {
   const VA = window.ViewerApp;
   const key = endFeature(a.topology, a.edgeId, a.direction);
@@ -4200,10 +4211,45 @@ function openEdit(a) {
   const record = known.record;
   const sha = a.parts[a.active].sha256;
   const disagree = !!(record && record.state === VA.FEATURE_STATES[1]);
-  const held = disagree ? [] : known.faces
-    .filter((f) => f.source_step_sha256 === sha).map((f) => f.face_id);
+  const standing = disagree ? [] : known.faces;
+  const held = standing.filter((f) => f.source_step_sha256 === sha).map((f) => f.face_id);
+  const away = standing.filter((f) => f.source_step_sha256 !== sha);
+  let twins = null;
+  let unshown = null;
+  if (away.length) {
+    const meshes = Array.from(new Set(away.map((f) => f.source_step_sha256)));
+    const t = meshes.length === 1 ? twinsOn(sha, away) : null;
+    if (t && t.paired) {
+      // A restated feature's his faces are on this mesh already: those twin nothing.
+      const fresh = t.faces.filter((f) => held.indexOf(f) === -1);
+      if (fresh.length) twins = { sha256: meshes[0], map: pickTwins(t.twins, fresh) };
+      held.push(...fresh);
+    } else {
+      unshown = { meshes, faces: away };
+    }
+  }
   return { key, featureId: feature ? feature.id : null, sha256: sha, initial: held.slice(),
-    lines: AA.editLinesOf(held, null), dismissed: [], offers: [], read: false, queue: Promise.resolve() };
+    lines: AA.editLinesOf(held, null), dismissed: [], offers: [], read: false, queue: Promise.resolve(),
+    twins, unshown };
+}
+
+// Faces on another mesh of the part, found on `sha256` (AA.twinFaces with the
+// restating rule's fingerprint). [] twins when the part is not open.
+function twinsOn(sha256, dicts) {
+  return AA.twinFaces(dicts, state.scene.faceRecords(sha256), window.ViewerApp.faceMatches);
+}
+
+// {drawn id: dict} kept for `ids` only.
+function pickTwins(map, ids) {
+  const out = {};
+  ids.forEach((f) => { if (map[f]) out[f] = map[f]; });
+  return out;
+}
+
+// The everyday name of a mesh, for a line that names it.
+function meshWords(sha256) {
+  const mesh = AA.resolveMeshIdentifier(state.meshList, sha256, state.partMeshAliases);
+  return mesh ? AA.partRowWords(mesh, state.partNames).text : String(sha256).slice(0, 12);
 }
 
 // What the feature holds and what is proposed for it: its record's, and --
@@ -4324,15 +4370,23 @@ function editSuggestions(a) {
     const given = s.faces.map(Number).filter((f) => isFinite(f));
     // A suggested face stands for its surface, as a click does; a pattern's
     // holes are already each whole.
+    // A proposal's twins name what it names, no more.
     const pattern = s.holes > 1;
-    const faces = pattern ? given : surfaceNow(e.sha256, given);
+    const faces = pattern || s.twins ? given : surfaceNow(e.sha256, given);
     if (!faces.length) return;
     // A correction replaces the set, so it is offered unless it IS the set;
     // anything else adds to it, so it is offered unless the set holds it.
     if (s.replaces ? faces.length === held.size && faces.every((f) => held.has(f))
       : faces.every((f) => held.has(f))) return;
     const key = faces.slice().sort((x, y) => x - y).join("-");
-    if (seen.has(key)) return;
+    if (seen.has(key)) {
+      // A proposal's twins name exactly these faces, where an earlier line got
+      // them by widening one face to its surface (0195 against 0008's face
+      // 104): the twinned line is the one taken, so it stands.
+      const widened = s.twins ? out.findIndex((o) => o.key === key && !o.twins) : -1;
+      if (widened === -1) return;
+      out.splice(widened, 1);
+    }
     seen.add(key);
     const line = pattern ? { kind: AA.EDIT_LINE_KINDS[1], faces, holes: s.holes - (s.with != null ? 1 : 0) }
       : { kind: AA.EDIT_LINE_KINDS[0], faces };
@@ -4344,7 +4398,20 @@ function editSuggestions(a) {
     out.push(Object.assign({ key, text, why, faces, holes: s.holes || 0,
       title: [text, why, s.detail, AA.editLineIds(line)].filter(Boolean).join("\n") },
     s.proposal ? { proposal: s.proposal } : {}, s.with != null ? { with: s.with } : {},
-    s.replaces ? { replaces: true, drops } : {}));
+    s.replaces ? { replaces: true, drops } : {}, s.twins ? { twins: s.twins } : {}));
+  };
+  // A set on another mesh of the part that has no twin here: a line naming
+  // that mesh, which, taken, re-arms the form there (rearmOn).
+  const elsewhere = (s) => {
+    const ids = s.faces.map((d) => d.face_id).sort((x, y) => x - y);
+    const key = "mesh-" + s.sha256.slice(0, 12) + "-" + ids.join("-");
+    if (seen.has(key)) return;
+    seen.add(key);
+    const text = AA.editWord("onMesh", { mesh: meshWords(s.sha256) }) + " · " +
+      (ids.length === 1 ? AA.editWord("face", { face: ids[0] }) : AA.editWord("faces", { n: ids.length }));
+    out.push(Object.assign({ key, text, why: s.why || "", faces: [], holes: 0,
+      title: [text, s.why, s.detail, AA.editLineIds({ faces: ids })].filter(Boolean).join("\n"),
+      elsewhere: { sha256: s.sha256, faces: ids } }, s.proposal ? { proposal: s.proposal } : {}));
   };
   const record = e.key ? VA.featureRecordOf(sessionIdentityProjection(), e.key) : null;
   // A proposal on a feature a human bound is a suggested correction: taken,
@@ -4354,14 +4421,32 @@ function editSuggestions(a) {
     (record.disagreement || []).forEach((g) => put({ faces: g.faces.filter((f) => f.source_step_sha256 === e.sha256)
       .map((f) => f.face_id), why: W.disagree }));
   }
+  const unshown = e.unshown ? e.unshown.faces : [];
   AA.surestFirst(editRecord(a).proposals).forEach((p) => {
     // The proposal a restated feature stands on is its set already.
     if (e.dismissed.indexOf(p.event_id) !== -1 || (record && p.event_id === record.restating)) return;
-    const faces = AA.eventFaceDicts(p).filter((d) => d.source_step_sha256 === e.sha256).map((d) => d.face_id);
-    put({ faces, why: AA.editWord("proposal", { confidence: p.confidence }), proposal: p.event_id,
+    const dicts = AA.eventFaceDicts(p);
+    const base = { why: AA.editWord("proposal", { confidence: p.confidence }), proposal: p.event_id,
       replaces: corrects,
-      detail: AA.proposalHoverText({ actor: AA.actorWords(p.recorded_by), confidence: p.confidence, basis: p.basis || "" }) });
+      detail: AA.proposalHoverText({ actor: AA.actorWords(p.recorded_by), confidence: p.confidence, basis: p.basis || "" }) };
+    const away = dicts.filter((d) => d.source_step_sha256 !== e.sha256);
+    if (!away.length) {
+      put(Object.assign({ faces: dicts.map((d) => d.face_id) }, base));
+      return;
+    }
+    // On another mesh of the part (an event names one): its twins here, or
+    // -- none pairing -- a line naming that mesh.
+    const t = twinsOn(e.sha256, away);
+    if (t.paired) {
+      put(Object.assign({ faces: t.faces, twins: { sha256: away[0].source_step_sha256, map: t.twins } }, base));
+    } else {
+      elsewhere(Object.assign({ sha256: away[0].source_step_sha256, faces: away }, base));
+    }
   });
+  // What stands there with no proposal to say it (a binding on that mesh).
+  if (unshown.length && e.unshown.meshes.length === 1) {
+    elsewhere({ sha256: e.unshown.meshes[0], faces: unshown, why: AA.editWord("standing", {}) });
+  }
   e.offers.forEach(put);
   const mates = e.featureId ? treeMates()[e.featureId] : null;
   ((mates && mates.rows) || []).forEach((r) => {
@@ -4408,10 +4493,19 @@ function holesIn(text) {
   return m ? parseInt(m[1], 10) : 0;
 }
 
-// The proposals the set answers and the ones dismissed: what the tick will
-// write beside the set.
+// The set as the tick writes it: each face's geometry key -- or, a set every
+// face of which twins a face on another mesh of the part, the faces it twins,
+// so an accept names the very faces proposed (an event is on one mesh).
 function editPlanFaces(e) {
-  return AA.editFaces(e.lines).map((f) => faceGeometryKey(e.sha256, f));
+  const faces = AA.editFaces(e.lines);
+  const map = e.twins ? e.twins.map : null;
+  if (map && faces.length && faces.every((f) => map[f])) return faces.map((f) => heldFaceFields(map[f]));
+  return faces.map((f) => faceGeometryKey(e.sha256, f));
+}
+
+// The set is the one the form opened with.
+function editUntouched(e) {
+  return AA.editFaces(e.lines).join(",") === e.initial.slice().sort((x, y) => x - y).join(",");
 }
 
 // The edit as the shell's form reads it (the tree message's `edit`), or null.
@@ -4429,9 +4523,12 @@ function editSnapshot() {
   try {
     // What the tick would answer, as AA.planEditCommit decides it.
     const corrects = !!record && AA.humanBindings(record.bindings || []).length > 0;
-    answers = AA.tickAnswers(editRecord(a).proposals, faces.map((f) => ({ sourceStepSha256: e.sha256, faceId: f })),
+    answers = AA.tickAnswers(editRecord(a).proposals, editPlanFaces(e),
       e.dismissed, same, corrects, same && record && record.restating ? [record.restating] : null).length;
   } catch (_) { answers = 0; }
+  // A set that leaves out faces standing elsewhere changes nothing emptied
+  // or untouched (AA.planEditCommit's `unshown`).
+  const holdsBack = !!e.unshown && (!faces.length || same);
   return {
     topologyId: a.topologyId, edgeId: a.edgeId, direction: a.direction, featureId: e.featureId,
     sha256: e.sha256, part: a.partWords, read: e.read,
@@ -4441,7 +4538,7 @@ function editSnapshot() {
       held: line.faces.every((f) => initial.has(f)) })),
     suggestions: editSuggestions(a),
     // What a tick would do: write the set, answer proposals, record a dismissal.
-    changed: !same || answers > 0 || e.dismissed.length > 0,
+    changed: holdsBack ? e.dismissed.length > 0 : !same || answers > 0 || e.dismissed.length > 0,
     holds: editRecord(a).standing.length > 0,
     dismissed: e.dismissed.length,
     history: editHistory(record),
@@ -4478,7 +4575,16 @@ async function cmdEdit(what, arg) {
   if (what === "take") {
     const s = editSuggestions(a).find((x) => x.key === arg);
     if (!s) throw new Error("no suggestion " + JSON.stringify(arg) + " is listed");
+    if (s.elsewhere) return rearmOn(a, s.elsewhere);
     const line = s.with != null ? e.lines.find((l) => l.faces.indexOf(s.with) !== -1) : null;
+    // Twins taken stand for the faces they twin: a correction's are the
+    // set's own, anything else's join those of the same mesh.
+    if (s.twins) {
+      const kept = s.replaces || !e.twins || e.twins.sha256 !== s.twins.sha256 ? {} : e.twins.map;
+      e.twins = { sha256: s.twins.sha256, map: Object.assign({}, kept, s.twins.map) };
+    } else if (s.replaces) {
+      e.twins = null;
+    }
     if (s.replaces) {
       // A correction taken is the set: what it adds goes in, what it does
       // not name comes out.
@@ -4510,6 +4616,39 @@ async function cmdEdit(what, arg) {
   throw new Error("edit takes " + AA.EDIT_VERBS.join(", ") + ", got " + JSON.stringify(what));
 }
 
+// A line on another mesh of the part, taken: the form re-arms on that mesh
+// with the line's faces as the set. The mesh is opened where the assembly
+// records it (the camera stays, unless the reader asked for framing) and
+// let go with the arm. A tick posted behind the take waits for it (the
+// edit's queue).
+function rearmOn(a, where) {
+  const mesh = AA.resolveMeshIdentifier(state.meshList, where.sha256, state.partMeshAliases);
+  if (!mesh) throw new Error("the mesh " + where.sha256.slice(0, 12) + " is not installed");
+  const run = (async () => {
+    if (state.scene.listOpenParts().indexOf(mesh.sha256) === -1) {
+      if (a.framed) await state.scene.loadPart(mesh.sha256);
+      else await state.scene.withoutFraming(() => state.scene.loadPart(mesh.sha256));
+      a.restore.opened.push(mesh.sha256);
+    }
+    await ensureFaceClasses(mesh.sha256).catch(() => null);
+    if (state.armed !== a) return { action: "stay" };
+    let i = a.parts.findIndex((t) => t.sha256 === mesh.sha256);
+    if (i === -1) {
+      a.parts.push({ partId: a.parts[a.active].partId, sha256: mesh.sha256, mesh });
+      i = a.parts.length - 1;
+    }
+    switchArmedPart(i);
+    const e = a.edit;
+    // The set is this mesh's own faces now, twinning nothing.
+    e.twins = null;
+    e.lines = AA.editLinesOf(where.faces, (f) => ({ swept: surfaceNow(e.sha256, [f]), pattern: [] }));
+    paintEdit();
+    return { taken: where.faces, sha256: mesh.sha256, set: AA.editFaces(e.lines) };
+  })();
+  a.edit.queue = run.catch(() => null);
+  return run;
+}
+
 // THE TICK: the set as one event (AA.planEditCommit), with every dismissal
 // and every proposal it answers; nothing when nothing changed. The form
 // closes either way.
@@ -4520,7 +4659,7 @@ async function editCommit(a) {
   const known = editRecord(a);
   const plan = (seq) => AA.planEditCommit({
     featureKey: e.key, standing: known.standing, proposals: known.proposals,
-    dismissed: e.dismissed, faces: editPlanFaces(e),
+    dismissed: e.dismissed, faces: editPlanFaces(e), unshown: !!e.unshown, untouched: editUntouched(e),
     fields: { eventId: "annotate-" + Date.now() + "-" + slugify(e.key ? e.key.node : a.edgeId) + "-edit", seq,
       createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer) },
   });
