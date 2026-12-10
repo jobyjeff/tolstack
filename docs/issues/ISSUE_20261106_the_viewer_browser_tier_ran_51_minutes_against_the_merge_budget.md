@@ -759,3 +759,10 @@ the selection 150; the map 142; topology file:// 118; the 3D pane keeps its fram
 the DAG zoom 96; a feature opens on its own view 93; no nav click wedges the page 93;
 a saved folder the browser never answers about 90; every study opens in 3D 87.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261210_triage_sweep.md)
+
+## 2026-12-10 — review of a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv1210m`
+(merged tree `e623ee5f`): 54/54 green, 3399 s on the runner's own ledger row against the 1800 s budget.
+The default pytest tier shared the box for its first ~8 minutes. (found_by for this entry:
+docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)
