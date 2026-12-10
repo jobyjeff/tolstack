@@ -465,3 +465,7 @@ suite runs in shadow trees) ran beside it for its first few minutes. Not run wit
 ## Measurement 2026-12-10 (review of `the_same_faces_on_another_mesh_are_not_a_correction`)
 
 `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, review worktree, single process: **730 s** (over by 2m10s), `2 failed, 3161 passed, 23 skipped, 4 deselected`. The two reds are the worktree `[real]` class. It ran **beside the whole browser tier** in the same minutes, so this is a contended figure, not a clean one. The tactical run of the same tree, uncontended, was 498 s. No contention header lines: this repo's conftest does not print them.
+
+## Measurement 2026-12-10 (round 2 of `the_same_faces_on_another_mesh_are_not_a_correction`)
+
+The same spelling, tactical worktree, single process, with no browser run beside it: **618 s**, over by 0m18s. Result: `2 failed, 3161 passed, 23 skipped, 4 deselected`; the two reds are the worktree `[real]` class. The tree now carries integration @ `c67d305d`, 16 tests more than the 498 s run on 12-09. It was not run with `--durations`, so this entry has no pareto.

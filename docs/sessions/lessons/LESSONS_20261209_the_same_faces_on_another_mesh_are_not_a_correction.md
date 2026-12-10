@@ -267,3 +267,35 @@ sha256-of-sha256s was
   Result: 1/1, with 79/79 sub-checks.
 - **Witness**: `node scripts/run_mutation_witness_tests.mjs --repo C:/workspace/tolstack --only <the two new guards>`.
   Result: 6/6 witnessed in 4m04s.
+
+## Re-run 2026-12-10: review round 1 (REQUEST CHANGES, two blockers)
+
+I merged `review/the_same_faces_on_another_mesh_are_not_a_correction`, which brings the reviewer's harness fix, the lesson blockquote and integration @ `c67d305d`.
+
+**Blocker 1. The arm's "pick on the held mesh" branch is reverted.** The page draws the mesh a part names, and the arm has to stay on it. When the pitch link's end was armed on blade 1's instrumented mesh, that mesh is drawn once and nowhere near the posed occurrence, so the framing check went red. Decision 3 of the first run ("the arm opens a feature on the mesh its faces are on") is withdrawn, along with the matching `rankMatesAt` change. The cost: a feature that stands only on an agent's proposal on blade 1's mesh (`blade_root_outboard_bearing_seat`, `blade_root_pitch_arm_shoulder`) opens on the design blade with an empty set again, as it did before this handoff. That is filed below.
+
+**Blocker 2. A restated feature is drawn on his faces.** `VA.drawnFaces(r)` returns `faces`, plus the human binding's faces when the feature restates. Four readers now use it:
+
+- the end view, so marks and the hub's hover light the design blade's bore again;
+- the model's shared-face check;
+- the form's held set (`editRecord`);
+- the console drop-face.
+
+`planEditCommit` treats the set as unchanged when it equals either his set or the restatement's, so opening the boss form on the design blade and ticking writes nothing. The fit, the frames and the sensitivities still read `faces` alone. This is the reviewer's option (a), and it rests on the rule's premise that the two sets are one surface. The design blade's form now shows his four faces; the shots `02`–`04` from the first run show the reverted blade-1 form.
+
+**Nits fixed:**
+
+- `flip` counts and moves his binding, not the restatement.
+- The docstring and the doc now say 1.9 mm.
+- `face_matches` refuses a centroid that is not three long.
+
+The witness spec swapped its tick anchor and gained a `drawnFaces` mutation.
+
+**Tests (round 2):**
+
+- **Default tier**, worktree: 2 failed (the worktree `[real]` class), 3161 passed, 23 skipped, in 618 s. That is over budget by 18 s; the measurement is on the ledger and appended to the deferred `ISSUE_20261022`.
+- **Viewer fast tier**, `--repo data/scratch/same1209/after` (rebuilt from `760f6cd6`, all nine builders exit 0): 630/630.
+- **Annotate fast tier**: 335/335. Its two `[real]` checks skip, because they read the main checkout's trunk projection.
+- **Study rows** on that root: boss `held_by_the_feature` and clocking `unresolved_loop` at both stops, with 7 gaps, the same as the review's root.
+- **Browser**, each with `--only`: `annotate rail holds still` 9/9, `the model drawn alone` 25/25, `a feature's form` 14/14, the annotate pane's check 1/1. Note that the runner honours only the first of several `--only` flags, so run them one at a time.
+- **Witness**: my spec 5/5 (`--repo` main). The re-pointed `58573bdd` 1/1 (`--repo` the root, 6m22s).
