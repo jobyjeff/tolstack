@@ -730,3 +730,17 @@ drawn alone 233.5 s; the binding form keeps its width 182.1 s; a feature's form 
 pane follows the selection 155.4 s. The one failure was "the tree holds still"
 (`ISSUE_20261208_the_tree_holds_still_browser_check_goes_red_intermittently_in_the_main_checkout_under_load.md`).
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261208_triage_sweep.md)
+
+## Measurement 2026-12-10 (review a_suggestion_opens_on_its_own_view)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_sugview`,
+whole tier, review merge `d1e2aea5` (tree `6994c14d`), root built from that tree:
+**52/54 passed, 993 checks, 3316.9 s (55m17s)**, OVER the 30-min merge budget on the runner's own
+ledger row. Contended: the default pytest tier ran beside it for its first 10 minutes. This
+handoff added one suite, "a feature opens on its own view", 86 s. Slowest: the annotate pane's
+browser check 368 s; the model drawn alone 233; the binding form keeps its width 186; a feature's
+form 179; topology http 156; 3D pane follows the selection 150; the right-click menus 150; the map
+132; the 3D pane keeps its framing 118; topology file:// 114; the DAG zoom 96; no nav click wedges
+the page 91; annotate flyout 89; a feature opens on its own view 86; every study opens in 3D 81.
+The two reds (the rail's pane-play check, the right-click menus' early page error) were each green
+run alone on the same tree (9/9, 13/13).

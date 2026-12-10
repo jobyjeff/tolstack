@@ -496,6 +496,8 @@ problem as an unrecorded full suite one step later.
   lesson said 333/333, two of them skipped). To arm them, copy the scratch
   root's `data/projections/viewer/topologies.json` into the worktree's
   gitignored `data/projections/viewer/`, run, and `rm -rf` the copy: 335/335.
+  Remove `data/projections/viewer/` only, never `data/projections/`: that
+  directory holds a tracked `.gitkeep` (2026-12-10: deleted that way, restored).
   **The annotate pane's own browser check,
   `node apps/annotate/run_browser_check.mjs`, is one suite of the whole browser
   tier since 2026-12-01** (`--only "the annotate pane's browser check"` runs it
@@ -538,6 +540,12 @@ problem as an unrecorded full suite one step later.
   Re-derive the coverage counts the lesson quotes with `build()` into a
   scratch out dir (`coverage.by_source`, `coverage.proposed` -- the latter
   counts proposed ends of every source, not only `none`).
+  A change to how a face SET is read (`fit_face_set`, `coaxial_holes`,
+  `hole_pattern`, `surface_groups`) adds `tests/test_hole_pattern.py
+  tests/test_feature_bound_once.py`, and owes a re-fit of every multi-face
+  set in Jeff's log, old module vs new (export both `tolerance_stack/` trees
+  with `git archive`, import each by `sys.path`, compare `surface` +
+  `pieces_of`): 2026-12-09 reproduced 55 sets, one changed, in ~2 min.
 - **Body propagation: `tolerance_stack/body_propagation.py` or
   `scripts/build_feature_sensitivities.py`** (added 2026-12-02) → `pytest -q
   tests/test_body_propagation.py tests/test_zone_rules.py
@@ -548,6 +556,14 @@ problem as an unrecorded full suite one step later.
   `feature_geometry.py` above). Re-derive the lesson's counts from
   `summary` and read each `derived` row's `notes`: a `derived` 0 can mean
   "locates no joint" (`ISSUE_20261202_eight_of_the_eleven_derived_…`).
+- **A feature's view: `apps/annotate/feature_view.js`, `scripts/feature_views.py`,
+  or a `view` on `scripts/propose_bindings.py`** (added 2026-12-10) → `pytest -q
+  tests/test_feature_views.py tests/test_propose_bindings.py` (the first folds
+  one log in both languages), the annotate fast tier, and the browser suite
+  `--only "a feature opens on its own view"`. Every app camera move is eased
+  except under automation (`navigator.webdriver` sets it to 0), so a probe that
+  should see a glide runs `camera ease <ms>` in the pane first; `cameraState()`
+  mid-move is the destination, `__scene.camera.position` the true place.
 - **The contact engine: `tolerance_stack/interface_contact.py` or
   `scripts/build_contact_suggestions.py`** (added 2026-11-23) → `pytest -q
   tests/test_interface_contact.py tests/test_contact_suggestions.py
@@ -6725,6 +6741,26 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       `t.standing[0]` as `target`). It throws "only a binding can be taken
       back" and writes nothing. For any new reader of `record.bindings`, run
       `git grep -n "\.bindings\|standing\[0\]" -- apps/annotate`.
+      **Since 2026-12-09 `bindings` can hold a proposal AND a human binding
+      together** (`restating`: the agent's proposal first, his beside it).
+      So `AA.humanBindings(x).length > 0` no longer means "no proposal
+      here", and a planner keyed on `ids.length === 1` (`cmdFlip`) now
+      refuses on a restated feature. On a new reader, ask what it does when
+      both kinds are present, and plant that case.
+- [ ] **A fold rule that moves a feature's `faces` onto another mesh of its
+      part, while the page still draws the alias mesh.** New 2026-12-10
+      (`the_same_faces_on_another_mesh_are_not_a_correction`, two blockers).
+      0191 put `hub_blade1_root_bearing_bore` on blade 1's own mesh, and
+      hovering the hub in `the model drawn alone` then lit 34 of its 36
+      touching faces. The design blade fell from ghost to faint, because the
+      two faces are on a mesh that view never draws. The arm's new "pick on
+      the held mesh" branch also broke `annotate rail holds still`'s
+      pitch-link framing. With the hunk reverted the framing check passed,
+      and with it in it failed 3 of 3. When `faces` can change mesh, grep every
+      reader that lights or frames by `(sha256, face_id)` (`listMarks`,
+      `washFace`, the hover tiers, `cmdArm`'s targets). Run `--only` on every
+      browser suite that hovers or arms a part the rule reaches, not only the
+      annotate pane's own check.
 - [ ] **A `[real]` row test that `continue`s past a gap.** New 2026-12-03
       (`each_stop_is_a_contact_between_two_faces`).
       `test_real_each_stop_row_moves_…` accepts any `GAP_REASONS` word for its
@@ -6744,6 +6780,23 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       total, list the fields that renderer reads (`git grep -n "stop\.\w*"` in
       it) and check the new object has each one. Then look at the two chips
       side by side in the shots.
+- [ ] **`feature_geometry.same_surface(a, b)` is not symmetric.** It measures
+      b's axis point off **a's** line, so a long face tilted by float noise
+      misses a face it is one bore with, and a first-match grouping
+      (`surface_groups`) can split one bore across groups whose spans then
+      straddle each other. Jeff's 0161 read `other` for a week because of it
+      (2026-12-09, `the_last_surfaces_are_…_one_bore`; `_one_surface` now tries
+      both orders). For any new caller, ask which argument order it uses and
+      whether the answer changes if the faces arrive in another order.
+- [ ] **A `ruled` citation on a kind the SOP does not describe.** New
+      2026-12-09 (`the_hub_chain_enters_…_named_gaps`): three
+      `kind: "spec"` / `ruled` citations (MS27642-52 on Jeff's equivalence
+      ruling) where the SOP's "A ruling" names only `assumed` + a forge note.
+      Nothing refuses the pair (`ISSUE_20261202_the_ruled_confidence_word_…`,
+      addendum). For each `ruled` citation: open the record that holds his
+      words (forge note, or the strategy record when there is none), compare
+      the quote, and read any band *derived* from the ruled cells as the
+      author's derivation, not his — it is labelled `ruled` all the same.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since

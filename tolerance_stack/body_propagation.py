@@ -48,6 +48,10 @@ What moves with it is what the moving end **dominates**: every feature no path
 from the root reaches without passing through it (:func:`dominated`). A loop
 entirely beyond the moving end (a bushing pressed into a bore and seated on a
 face located from that bore) moves as one with it; nothing needs resolving.
+Two refinements (2026-12-09): a dimension measured from a face its part is held
+by moves its other end (:func:`held_face_moving_end`), and of the dimension's
+own part, a path through a part it holds does not count (:func:`held_downstream`):
+the piston heads do not place the body's shoulder they sit on.
 
 A loop that straddles the boundary is a part reached from the moved region and
 from the still region at once. A part is rigid, so it cannot be split; it moves
@@ -199,7 +203,7 @@ GAP_REASONS = zr.GAP_REASONS + PROPAGATION_GAP_REASONS
 
 #: The frames projection's ``occurrence.which`` words that name the occurrence
 #: linkage's sweep poses (the part has one, or the model declares it).
-SWEPT_OCCURRENCES = ("only", "declared")
+SWEPT_OCCURRENCES = zr.POSED_OCCURRENCES
 
 #: How a joint parameter is read: a point (moved by a twist) or a direction
 #: (turned by one). The sweep's attribute names, by kind.
@@ -781,10 +785,11 @@ def _contact(model: zr.Model, topology: Topology, stop: str, found: Tuple[str, s
         size = (rec or {}).get("size") or {}
         if frame is None:
             return f"the face {token} has no frame: {zr._why_no_frame(rec)}"
-        if not (size.get("round") and size.get("outer_radius")):
+        reach = zr.round_reach(size)
+        if reach is None:
             return f"the face {token} is not a ring the contact can be read on (no round footprint)"
         frames[token] = frame
-        radii[token] = (float(size.get("inner_radius") or 0.0), float(size["outer_radius"]))
+        radii[token] = (float(size.get("inner_radius") or 0.0), reach)
     base_frame, plate_frame = frames[base_token], frames[plate_token]
     approach = _scale(-1.0, _v(base_frame.direction))
     facing = _dot(plate_frame.direction, approach)
@@ -951,12 +956,53 @@ def distances(adj: Mapping[str, Set[str]], root: str) -> Dict[str, int]:
     return out
 
 
-def dominated(graph: BodyGraph, root: str, node: str) -> Set[str]:
-    """``node`` and every node no path from ``root`` reaches without passing through it."""
+def dominated(graph: BodyGraph, root: str, node: str, without: Iterable[str] = ()) -> Set[str]:
+    """``node`` and every node no path from ``root`` reaches without passing through it.
+
+    ``without`` are nodes no path may use and none is returned: the features of
+    the parts the deviated part holds (:func:`held_downstream`), which their
+    holdings move."""
+    skip = set(without) - {node, root}
     if node == root:
-        return set(graph.nodes)
-    reach = distances(graph.adjacency(without_nodes=(node,)), root)
-    return {n for n in graph.nodes if n not in reach}
+        return set(graph.nodes) - skip
+    reach = distances(graph.adjacency(without_nodes={node} | skip), root)
+    return {n for n in graph.nodes if n not in reach and n not in skip}
+
+
+def held_downstream(topology: Topology, graph: BodyGraph, holds: Mapping[str, zr.Holding],
+                    own: Iterable[str]) -> Set[str]:
+    """The nodes only parts held by ``own`` carry -- held by it, or by a part
+    it holds, and so on (2026-12-09, handoff
+    ``the_piston_body_is_held_in_the_end_stop_model``).
+
+    A part a dimension's part holds cannot locate that part's features: the
+    piston heads sit on the body's shoulder and pilot on its boss, so a path
+    from the boss through a head to the shoulder does not place the shoulder.
+    :func:`propagate` reads it for the dimension's own part alone -- which of
+    the body's features its own graph places from the moving end (the
+    shoulder, five below the top face) -- and the heads then move by their
+    holdings, as every other part the deviation reaches does. The parts it
+    holds keep the plain rule: a bushing pressed in a moved bore still moves as
+    one with it."""
+    own = set(own)
+    held: Set[str] = set()
+    grew = True
+    while grew:
+        grew = False
+        for part, holding in holds.items():
+            if part in held or part in own or holding.shape is None:
+                continue
+            if any(partner in own | held for partner, _, _, _ in holding.members):
+                held.add(part)
+                grew = True
+    parts = _parts_of(topology, graph)
+    mine = set(_body_parts(topology, graph, parts))
+    out = set()
+    for node in graph.nodes:
+        here = {p for p in topology.node(node).parts if p in mine}
+        if here and here <= held:
+            out.add(node)
+    return out
 
 
 def moving_end(graph: BodyGraph, root: str, edge_id: str, feature: str, held: str
@@ -1217,7 +1263,9 @@ def holdings(topology: Topology, graph: BodyGraph, root: str) -> Dict[str, zr.Ho
         if new == claims:
             break
         claims = new
-    return out
+    # A clamp whose one face's part nothing else holds along the bolt: that
+    # face follows (2026-12-09), read once every part's own holding is known.
+    return {part: zr.float_clamp(holding, out, root_parts) for part, holding in out.items()}
 
 
 def _part_end(topology: Topology, member_id: str, part: str) -> Optional[str]:
@@ -1320,6 +1368,40 @@ def fit_moving_end(topology: Topology, edge: Edge, feature_node: str, held_node:
     return fallback + (None,)
 
 
+def held_face_moving_end(topology: Topology, edge: Edge, feature_node: str, held_node: str,
+                         holds: Mapping[str, zr.Holding], fallback: Tuple[str, int]
+                         ) -> Tuple[str, int]:
+    """Which end of a dimension moves where it is measured from a face its part
+    is held by: the other end, the feature (2026-12-09, handoff
+    ``the_piston_body_is_held_in_the_end_stop_model``) -- the upper piston head's
+    thickness from the face it seats on moves its step face, however far round
+    the body's other paths reach either. :func:`fit_moving_end`'s rule for a
+    dimension; the distance rule (``fallback``) where neither end holds the part,
+    and a dimension TO a holding face is :func:`_feature_holds_its_part`'s."""
+    if edge.kind != "structural":
+        return fallback
+    ends = set()
+    for part in set(topology.dimension_ends(edge)):
+        holding = holds.get(part)
+        if holding is not None and holding.shape is not None:
+            ends |= {_part_end(topology, m, part) for _, _, m, _ in holding.members}
+    if held_node in ends and feature_node not in ends:
+        return feature_node, 1
+    return fallback
+
+
+def _clearance_of_a_two_pattern_part(topology: Topology, edge: Edge,
+                                     holds: Mapping[str, zr.Holding]) -> bool:
+    """A fit in which a part held ``two_patterns`` (the clocking bolts) is one
+    end: the clearance between its shank and a hole. The bolts stay with their
+    other holder, so the hole's part is what the clearance turns -- as the
+    hole's own position does (:func:`_feature_holds_its_part`)."""
+    return edge.kind == "gap" and any(
+        len(parts) == 1 and _held_through(holds.get(parts[0]), edge.id)
+        and holds[parts[0]].shape.id == "two_patterns"
+        for parts in (topology.node(edge.from_node).parts, topology.node(edge.to_node).parts))
+
+
 def _member_twist_of(topology: Topology, motion: Motion, partner: str, member_id: str
                      ) -> Optional[Dict[str, Twist]]:
     """The twist one moved member carries: its node's, else its partner-side
@@ -1371,11 +1453,13 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
     holds = holdings(topology, graph, root) if holds is None else holds
     moving, sign, fit_holds = fit_moving_end(
         topology, edge, feature_node, held_node, holds,
-        moving_end(graph, root, edge.id, feature_node, held_node))
+        held_face_moving_end(topology, edge, feature_node, held_node, holds,
+                             moving_end(graph, root, edge.id, feature_node, held_node)))
     own = set()
     seeded: Optional[Motion] = None
-    if edge.kind == "structural":
-        own = set(topology.dimension_ends(edge))
+    if edge.kind == "structural" or _clearance_of_a_two_pattern_part(topology, edge, holds):
+        own = set(topology.dimension_ends(edge)) if edge.kind == "structural" else \
+            set(topology.node(feature_node).parts)
         seeded = _feature_holds_its_part(topology, graph, root, edge, feature_node, twists,
                                          frame_of, holds, own)
         if seeded is not None and seeded.gap:
@@ -1393,6 +1477,12 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         own = own | {r for r, _, _, _ in holds[held_part].members}
     else:
         moved = dominated(graph, root, moving)
+        if edge.kind == "structural":
+            # The dimension's own part: what its own graph places from the
+            # moving end moves, however the parts it holds reach round.
+            mine = {n for n in graph.nodes if set(topology.node(n).parts) & own}
+            moved |= mine & dominated(graph, root, moving,
+                                      without=held_downstream(topology, graph, holds, own))
         motion = Motion(moving=moving, sign=sign, by_node={n: dict(base) for n in moved},
                         fit_holds=fit_holds)
     parts = _parts_of(topology, graph)
@@ -1417,6 +1507,7 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         remaining.remove(pick)
         pending.append(pick)
     for part in pending:
+        clamp_frame: Optional[fd.Frame] = None
         nodes = parts[part]
         current = set(motion.by_node)
         if nodes <= current:
@@ -1467,12 +1558,42 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
             motion.detail = (f"the deviation moves {sorted(nodes & moved)} of {part}, which is "
                              f"held ({holding.shape.id}) by members it does not move: {words}")
             return motion
+        if holding.shape.id == "two_patterns" and edge.id in {f[2] for f in moved_flags
+                                                              if sources[f[2]] is None}:
+            # The deviation is this part's own clearance in one holder's holes:
+            # the holes' part turned (seeded above), the bolts stay with the
+            # other holder.
+            record["stays_with"] = sorted(f[0] for f in flags if f[2] != edge.id)
+            continue
         if None in sources.values():
             raise ValueError(f"a moved member of {part}'s holding carries no twist")
         if len(moved_flags) == len(flags) and len({id(t) for t in sources.values()}) == 1:
             twist_of = dict(next(iter(sources.values())))   # every holder moved as one with it
         elif set(fd.FREEDOM_LABELS) <= {k for f in moved_flags for k in f[3]}:
             twist_of = dict(next(iter(sources.values())))   # a press fit: held in everything
+        elif holding.shape.id == "two_patterns":
+            # The bolts ride whichever side the deviation moved; a side it
+            # left still contributes nothing, and two sides moved apart is a
+            # part held two ways.
+            if edge.id in sources:
+                # The bolts' own clearance in the holes of the part nearer the
+                # root: the bolts shift in them, and the arm follows only
+                # through the clocking joint, which nothing here reads -- no
+                # zero is written for a row that reaches nothing.
+                motion.gap = "unresolved_loop"
+                motion.detail = (f"the deviation is {part}'s own clearance in the holes of a "
+                                 f"part nearer the root ({words}): what follows the bolts is "
+                                 f"held by the clocking joint, not by them")
+                return motion
+            twists = list(sources.values())
+            if any(_disagree(twists[0][f], t[f]) > AGREEMENT for t in twists[1:] for f in base):
+                motion.gap = "faces_disagree"
+                motion.detail = (f"{part} is held ({holding.shape.id}) by a pattern on each "
+                                 f"of two parts, and the deviation moves them apart: {words}")
+                return motion
+            twist_of = dict(twists[0])
+            record.update(keeps=sorted({k for f in moved_flags for k in f[3]},
+                                       key=fd.FREEDOM_LABELS.index))
         elif holding.shape.id == "two_supports":
             line = _support_line(topology, holding, frame_of)
             if isinstance(line, str):
@@ -1493,7 +1614,7 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         else:
             joint = zr.Joint((part, part), tuple((role, mid) for _, role, mid, _, _ in flags),
                              {})
-            frame = joint_frame(topology, joint, frame_of)
+            frame = clamp_frame = joint_frame(topology, joint, frame_of)
             if frame is None:
                 motion.gap = "no_joint_frame"
                 motion.detail = (f"{part}'s holding ({holding.shape.id}) has no framed member "
@@ -1524,7 +1645,34 @@ def propagate(topology: Topology, graph: BodyGraph, root: str, edge: Edge,
         beyond = {n for n in graph.nodes if n not in reach}
         for n in beyond | nodes:
             motion.by_node[n] = dict(twist_of)
+        if holding.shape.id == "clamped_one_floating" and clamp_frame is not None:
+            _follow_the_clamp(topology, motion, holding, twist_of, clamp_frame, parts, record)
     return motion
+
+
+def _follow_the_clamp(topology: Topology, motion: Motion, holding: zr.Holding,
+                      twist_of: Mapping[str, Twist], frame: fd.Frame,
+                      parts: Mapping[str, Set[str]], record: Dict[str, Any]) -> None:
+    """What the floating face's part does once its clamped part has moved
+    (2026-12-09): it slides along the bolt with it -- the clamped part's motion
+    along the clamp's normal (the same at either face: both sit on the bolt's
+    axis, which is the normal), a translation and nothing
+    else (its shifts across the bolt and its tilts stay with what holds it,
+    its transition fit). Written on each of its nodes the motion has not
+    already written."""
+    for partner, role, member, keeps in holding.members:
+        if role != "seat" or keeps:
+            continue
+        at = topology.node(member).id
+        point = frame.origin
+        n = _v(frame.direction)
+        slide = {f: Twist(point, _scale(_dot(t.at(point), n), n), (0.0, 0.0, 0.0))
+                 for f, t in twist_of.items()}
+        for node in parts.get(partner, set()):
+            if node != at and node not in motion.by_node:
+                motion.by_node[node] = dict(slide)
+        record["follows"] = {"part": partner, "face": member,
+                             "moves": "along the bolt with the clamped part"}
 
 
 def _support_line(topology: Topology, holding: zr.Holding, frame_of

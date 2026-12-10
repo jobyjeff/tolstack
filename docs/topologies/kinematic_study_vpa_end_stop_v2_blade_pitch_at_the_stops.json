@@ -30,8 +30,8 @@
       "axial_stack": [
         {
           "study_ref": {
-            "topology": "vpa_pitch_linkage",
-            "study_id": "vpa_pitch_linkage_feather_stop_axial_position",
+            "topology": "vpa_end_stop_v2",
+            "study_id": "vpa_end_stop_v2_feather_stop_axial_position",
             "parameter": "actuator.value"
           },
           "note": "Where the feather contact puts the plate: the hub face up through both mounts to the mount's end-stop surface, then the piston body from the shoulder the lower head seats on to its flange on the plate. Shared by both stops: the low stop's contact is this one plus the travel."
@@ -50,9 +50,23 @@
             "study_id": "vpa_end_stop_v2_blade_bores_to_tan_link_mount_face",
             "parameter": "actuator.value"
           },
-          "title": "Blade-root bores to the tan link mount",
-          "gap": "The blade bearings' own runouts and clearances wait on two sheets not in hand",
-          "note": "Authored in vpa_end_stop_v2, and not foldable yet. The chain: the blade root's two bearings (the outboard seat in the KP52BFS428, the integral race on the 212475-003 outer race) into the hub's Ø 106.310 and Ø 92.030 bores, each placed ⌖ Ø0.10Ⓛ A B C from datum A (`hub_main_bearing_seat_face_to_blade1_*`, +/-0.05 each), then A to the face F the mount seats on: 103.35 ±0.10 to the top bearing bore's floor, 18.00 ±0.05 to the top of the boss, 12.05 ±0.05 from F up to the top of the boss, subtracted (`hub_main_bearing_seat_face_to_top_bearing_flange`, `hub_top_flange_to_top_deck`, `hub_tan_link_mount_seat_to_top_deck`), all cited off 212966-006. What is missing is in the bearings: KP52BFS428's datasheet (its runout and internal clearance, its bore and outside) and 212475-003's drawing (its raceway to its outside). Both stops move with this chain. Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.'"
+          "beside": [
+            "blade_root_outboard_seat_in_bearing_bore",
+            "blade_outboard_bearing_od_to_bore",
+            "blade_outboard_bearing_shrink_fit",
+            "blade_root_boss_to_inboard_bearing_race",
+            "blade_root_inboard_race_on_outer_raceway",
+            "blade_inboard_bearing_outer_race_od_to_raceway",
+            "blade_inboard_bearing_outer_race_shrink_fit",
+            "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
+            "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
+            "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
+            "hub_blade_axis_offset",
+            "hub_spindle_to_tan_link_mount_face",
+            "hub_boss_in_tan_link_mount_pilot",
+            "hub_main_bearing_bore_to_tan_link_mount_fasteners"
+          ],
+          "note": "Where the hub's blade 1 outboard bore (Ø 106.310, datum E) sits along the hub's axis from the mount's seat face F: the bore placed ⌖ Ø0.10Ⓛ A B C from datum A, then A to F: 103.35 ±0.10, 18.00 ±0.05, 12.05 ±0.05 subtracted, all off 212966-006. Both stops move with it. `beside` names what places the blade's axis off that line: the fitting's seat in the outboard bearing, the bearing across itself and its shrink fit (MS27642-52, on Jeff's ruling of 2026-12-09), the inboard support (the integral race on the 212475-003-B outer race, shrunk into the Ø 92.030 bore, placed from A), both bores across the hub's axis from datum B, the boss the mount pilots on (open: 212966-006 ties it to no datum) and the mount on its boss. Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.'"
         }
       ]
     },
@@ -71,8 +85,8 @@
       "axial_stack": [
         {
           "study_ref": {
-            "topology": "vpa_pitch_linkage",
-            "study_id": "vpa_pitch_linkage_feather_stop_axial_position",
+            "topology": "vpa_end_stop_v2",
+            "study_id": "vpa_end_stop_v2_feather_stop_axial_position",
             "parameter": "actuator.value"
           },
           "note": "Where the feather contact puts the plate: the hub face up through both mounts to the mount's end-stop surface, then the piston body from the shoulder the lower head seats on to its flange on the plate. Shared by both stops: the low stop's contact is this one plus the travel."
@@ -83,9 +97,23 @@
             "study_id": "vpa_end_stop_v2_blade_bores_to_tan_link_mount_face",
             "parameter": "actuator.value"
           },
-          "title": "Blade-root bores to the tan link mount",
-          "gap": "The blade bearings' own runouts and clearances wait on two sheets not in hand",
-          "note": "Authored in vpa_end_stop_v2, and not foldable yet. The chain: the blade root's two bearings (the outboard seat in the KP52BFS428, the integral race on the 212475-003 outer race) into the hub's Ø 106.310 and Ø 92.030 bores, each placed ⌖ Ø0.10Ⓛ A B C from datum A (`hub_main_bearing_seat_face_to_blade1_*`, +/-0.05 each), then A to the face F the mount seats on: 103.35 ±0.10 to the top bearing bore's floor, 18.00 ±0.05 to the top of the boss, 12.05 ±0.05 from F up to the top of the boss, subtracted (`hub_main_bearing_seat_face_to_top_bearing_flange`, `hub_top_flange_to_top_deck`, `hub_tan_link_mount_seat_to_top_deck`), all cited off 212966-006. What is missing is in the bearings: KP52BFS428's datasheet (its runout and internal clearance, its bore and outside) and 212475-003's drawing (its raceway to its outside). Both stops move with this chain. Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.'"
+          "beside": [
+            "blade_root_outboard_seat_in_bearing_bore",
+            "blade_outboard_bearing_od_to_bore",
+            "blade_outboard_bearing_shrink_fit",
+            "blade_root_boss_to_inboard_bearing_race",
+            "blade_root_inboard_race_on_outer_raceway",
+            "blade_inboard_bearing_outer_race_od_to_raceway",
+            "blade_inboard_bearing_outer_race_shrink_fit",
+            "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
+            "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
+            "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
+            "hub_blade_axis_offset",
+            "hub_spindle_to_tan_link_mount_face",
+            "hub_boss_in_tan_link_mount_pilot",
+            "hub_main_bearing_bore_to_tan_link_mount_fasteners"
+          ],
+          "note": "Where the hub's blade 1 outboard bore (Ø 106.310, datum E) sits along the hub's axis from the mount's seat face F: the bore placed ⌖ Ø0.10Ⓛ A B C from datum A, then A to F: 103.35 ±0.10, 18.00 ±0.05, 12.05 ±0.05 subtracted, all off 212966-006. Both stops move with it. `beside` names what places the blade's axis off that line: the fitting's seat in the outboard bearing, the bearing across itself and its shrink fit (MS27642-52, on Jeff's ruling of 2026-12-09), the inboard support (the integral race on the 212475-003-B outer race, shrunk into the Ø 92.030 bore, placed from A), both bores across the hub's axis from datum B, the boss the mount pilots on (open: 212966-006 ties it to no datum) and the mount on its boss. Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.'"
         }
       ]
     }
@@ -1109,12 +1137,12 @@
     "sweep": "The same P2 run as v1's study. Its geometry.features[] name v1's topology; v2 declares ids_from vpa_pitch_linkage and has every node and edge the run names under the same id, so the run is read on v2 (docs/DAG_TOPOLOGY.md, \"Models\").",
     "bands": "Each of the six contributors reads a band from v2's own edges: four were copied from v1 on 2026-11-23 (handoff v2_carries_the_ten_citations_v1_already_has_and_its_own_stop_stacks), and the two plate lugs' and the tangential link body's were read off 215735-A and 213863-004-A the same day (handoff v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets). The pitch arm's reads 215071-C's ⌖ Ø0.13Ⓛ A B C on pitch_arm_bore_to_link_bore since 2026-12-01 (handoff the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs), where v1 reads the end-stop workbook's B26, so v2's numbers part from v1's there and nowhere else; tests/test_kinematic.py folds both studies and compares them term by term.",
     "rows": "A row `route_of` a contributor is an edge of v2 on the route from that contributor's edge to the ball centre its sweep columns move: the parts v1 lumped into one step. Each reads its contributor's columns, shows that sensitivity and enters no term until it has a value. The lesson of the handoff (docs/sessions/lessons/LESSONS_20261122_the_blade_pitch_study_folds_on_v2_and_names_what_v2_adds.md) lists them, and the edges left out with why. The pitch arm's rows also carry the arm's own location on the blade root -- the bore on the boss, the clocking holes' position and the clocking fasteners' clearance (Jeff, 2026-11-30) -- and the bolt between the arm's tabs and the race (lesson LESSONS_20261130_the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_clocking_holes_and_clamps_the_race_between_its_tabs.md). The slide row (pitch_plate_slide_bushings_to_piston_body, 2026-12-01, handoff the_bushing_tipping_term_cites_the_slydring_catalog_and_the_two_sheets) is v2's own: v1 has no contributor on the slide, and the row is a gap until the ring's bore and the rings' spacing are cited.",
-    "stops": "The stops' axial stacks are v1's chain studies, by study_ref to v1: v2's own stop stacks come after the drawings are cited.",
+    "stops": "The stops' axial stacks are v2's own chain studies, each v1's study of the same bands on v2's edges: the travel's since 2026-11-23, the feather stop's since 2026-12-09 (handoff the_piston_body_is_held_in_the_end_stop_model, which carried the piston body's top face and its two dimensions into v2); the hub's chain, v2's own, since 2026-12-09 (handoff the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps), with the edges off its line named beside it.",
     "rulings": "Handoff the_december_2_rulings_are_entered, 2026-12-02 (Jeff's forge note 20261202T173820_lb9fv7): the 13 rows Jeff ruled zero (four ball joints, seven ball-centre rows, two bushing walls) read their edge's band, a zero by ruling, and enter as terms of zero width; the fit rows name the fit rule; and four rows are added for the parts now authored on two routes, the NAS1153E14D screw at the mount end and the two NAS6304U10D clocking bolts."
   },
   "notes": [
     "Variation only, as v1's: every band is about 0.0 and each stop's fold is the deviation of blade pitch from the sweep's own nominal there.",
-    "Each stop is its own stack, as v1's: the linkage terms at that pose plus v1's axial stack to the stop's contact.",
+    "Each stop is its own stack, as v1's: the linkage terms at that pose plus the axial stack to the stop's contact.",
     "Every band is read from v2's own edges. The rows with no value are v2's parts between a contributor's edge and its ball centre; their sensitivity is the contributor's, and a band cited on any of them enters as its own term."
   ]
 }

@@ -1,0 +1,44 @@
+{
+  "schema": "joby.tolstack/spec-parse/v0",
+  "event_id": "20261209-nas6303-nas6320-rev4-agentmanual-v0-nas6304-straightness",
+  "seq": 16,
+  "mode": "correction",
+  "supersedes": "20261202-nas6303-nas6320-rev4-agentmanual-v0",
+  "reason": "Adds the one value event 0014 did not read: NAS6304's shank straightness rate, column BB of sheet 1's second table, which note (e) on sheet 2 (already recorded as the family's shank_straightness_rule) makes a rate per inch of length. Needed by the clocking bolts' shank row (handoff four_rules_derive_the_rows_that_wait_on_no_one). Nothing 0014 recorded is changed.",
+  "document": "NAS6303-NAS6320 Rev 4.pdf",
+  "parsed_at": "2026-12-09",
+  "parser": {
+    "name": "agent-manual",
+    "version": "v0",
+    "agent": "handoff four_rules_derive_the_rows_that_wait_on_no_one",
+    "recipe": "A scanned photocopy with no text layer. Read off a PyMuPDF render from drawing-checker's venv: sheet 1 at 1.3x whole, then the second table (BASIC NUMBER, U, W, X, Y, AA, BB, CC) at 2.78x clipped to pt rect [85, 480, 300, 535]."
+  },
+  "document_meta": {
+    "title": "BOLT, HEX HEAD, CLOSE TOLERANCE, A-286, SELF-LOCKING & NONLOCKING",
+    "designation": "NAS6303 thru NAS6320",
+    "issuer": "National Aerospace Standard / Aerospace Industries Association of America",
+    "revision": "4"
+  },
+  "entries": [
+    {
+      "subject": "NAS6304U10D",
+      "subject_kind": "part_number",
+      "values": {
+        "shank_straightness_BB": {
+          "max": 0.003,
+          "units": "in",
+          "at": {
+            "sheet": 1,
+            "pdf_page": 1,
+            "table": "second table (U/W/X/Y/AA/BB/CC)",
+            "row": "NAS6304",
+            "column": "BB",
+            "callout": ".0030"
+          },
+          "confidence": "traced",
+          "note": "TIR per inch of length (family shank_straightness_rule, sheet 2 note (e)). NAS6303 has its own .0040 cell; the .0030 cell below it is merged across the NAS6304 and NAS6305 rows, the same layout event 0007 recorded on the NAS6403 sheet."
+        }
+      }
+    }
+  ]
+}

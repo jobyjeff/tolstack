@@ -213,6 +213,73 @@ def test_holes_off_one_axis_or_overlapping_along_it_are_not_one_cylinder():
     assert fg.fit_face_set(half, range(2)).surface == "other"
 
 
+def _layered_bore(b_inner_off=0.015):
+    """One Ø6.35 bore through three bonded layers, read as each side's inner
+    fitting and outer layer: rings that overlap 0.2 where the layers meet, at
+    z 0..9.4 and 54.6..64. Every ring's axis is a little further along X than
+    the last -- 0, 0.005, 0.010 and ``b_inner_off`` -- so neighbours are one
+    surface and the ends are not (``same_surface`` holds 0.00635 at this
+    radius). Built so that :func:`fg.surface_groups`, joining each face to the
+    first group it matches, puts side B's outer ring with side A: the shape of
+    Jeff's 0161, whose two groups' spans overlapped."""
+    r = 3.175
+    rings = [((0.0, 0.0), 0.0, 7.6), ((b_inner_off, 0.0), 56.4, 64.0),      # the two inner fittings
+             ((0.005, 0.0), 7.4, 9.4), ((0.010, 0.0), 54.6, 56.6)]          # the two outer layers
+    return _mesh([_half(r, c, z0, z1, a) for c, z0, z1 in rings for a in (0, 180)])
+
+
+def test_overlapping_pieces_of_one_bore_read_as_one_cylinder_in_two_pieces():
+    """Item 4 of ``the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore``:
+    rings whose spans overlap along the axis are one piece when they are one
+    surface, and two such pieces apart are one cylinder in pieces."""
+    mesh = _layered_bore()
+    records = [fg.surface_record(fg.fit_face(mesh, f)) for f in range(8)]
+    groups = fg.surface_groups(records)
+    assert len(groups) == 2 and len(groups[0]) == 6, "the greedy groups straddle the boss"
+    fit = fg.fit_face_set(mesh, range(8))
+    assert fit.surface == "cylindrical", fit.why
+    assert fit.geometry["pieces_of"] == fg.COAXIAL_HOLES
+    assert fit.geometry["radius"] == pytest.approx(3.175, rel=1e-3)
+    size = fg.feature_size(mesh, range(8), fit)
+    assert size["piece_lengths"] == [pytest.approx(9.4, abs=0.01)] * 2
+    assert size["piece_gaps"] == [pytest.approx(45.2, abs=0.01)]
+    assert size["length"] == pytest.approx(64.0, abs=0.01)
+
+
+def test_overlapping_rings_that_are_not_one_surface_stay_other():
+    """The same bore with side B's inner ring 0.02 off its outer layer (0.6%
+    of the radius, three times what one surface allows): two eccentric bores
+    overlapping along the axis, so the set is no one shape."""
+    fit = fg.fit_face_set(_layered_bore(b_inner_off=0.030), range(8))
+    assert fit.surface == "other"
+    assert "not one pattern" in fit.why
+
+
+BLADE = "bb3745d2764b4f70dd30ed58f9058191ec320485af8500c8f250489fd393605c"
+BLADE_DIR = next((m / BLADE for m in (REPO / "data" / "meshes", Path("C:/workspace/tolstack/data/meshes")) if (m / BLADE / "manifest.json").is_file()), None)
+#: Jeff's 0161: the blade root's clocking holes, solids 15 (the inner fitting),
+#: 17 and 19 of the design blade mesh, two halves each side of the pitch axis.
+CLOCKING_0161 = [4558, 4559, 4560, 4561, 6403, 6404, 6405, 6406, 6572, 6573, 6574, 6575]
+
+
+@pytest.mark.skipif(BLADE_DIR is None, reason="the blade mesh is not installed (data/ is gitignored, main checkout only)")
+def test_real_jeffs_twelve_clocking_faces_are_one_bore_in_two_pieces():
+    """[real] Event 0161's twelve faces: one Ø6.350 cylinder through the pitch
+    axis in two 9.43 pieces 45.13 apart -- 64.00 end to end."""
+    mesh = fg.read_mesh(BLADE_DIR)
+    fit = fg.fit_face_set(mesh, CLOCKING_0161)
+    assert fit.surface == "cylindrical", fit.why
+    assert fit.geometry["pieces_of"] == fg.COAXIAL_HOLES
+    assert 2 * fit.geometry["radius"] == pytest.approx(6.350, abs=1e-3)
+    assert fit.geometry["axis_point"][1:] == pytest.approx([0.0, 0.0], abs=1e-3)   # through the pitch axis
+    size = fg.feature_size(mesh, CLOCKING_0161, fit)
+    assert size["piece_lengths"] == [pytest.approx(9.434, abs=1e-3)] * 2
+    assert size["piece_gaps"] == [pytest.approx(45.132, abs=1e-3)]
+    assert size["length"] == pytest.approx(64.000, abs=1e-3)
+    inner = fg.fit_face_set(mesh, CLOCKING_0161[:4])
+    assert inner.surface == "cylindrical" and inner.geometry["pieces_of"] == fg.COAXIAL_HOLES
+
+
 def test_the_coaxial_thresholds_sit_between_the_measured_populations():
     """``COAXIAL_TOLERANCES``' comment: the six spaced pairs of whole holes in
     ``data/meshes/`` are at most 0.0128 of a radius off one axis and 0.0063

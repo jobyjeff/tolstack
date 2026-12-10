@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_clamp_with_one_floating_face_follows_the_held_one",
+  "mutations": [
+    {
+      "contract": "A clamp whose one face's part nothing else holds along the bolt follows the held face; the floating part slides with it.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md",
+      "note": "Never reads a clamp as having one floating face, so the flange's thickness stops on faces_disagree again.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "    if len(held) != 1:\n        return holding",
+      "replace": "    if len(held) != 0:\n        return holding"
+    }
+  ]
+}

@@ -96,5 +96,24 @@
     return filename;
   };
 
+  // The views, in memory: the fixture's (`featureViewEvents`) plus those
+  // written since (`viewsWritten`).
+  MemoryAdapter.prototype.readFeatureViewLog = async function () {
+    var written = (this.viewsWritten || []).map(function (w) { return w.event; });
+    return { schema: AA.FEATURE_VIEW_LOG_SCHEMA, events: (this._fixtures.featureViewEvents || []).concat(written) };
+  };
+
+  MemoryAdapter.prototype.writeFeatureViewEvent = async function (filename, eventObject) {
+    if (!this.canWrite()) throw new Error("storage cannot write (read-only transport, or not ready)");
+    this.viewsWritten = this.viewsWritten || [];
+    while (this.viewsWritten.some(function (w) { return w.filename === filename; })) {
+      filename = AA.bumpEventFilename(filename);
+    }
+    this.viewsWritten.push({ filename: filename, event: eventObject });
+    return filename;
+  };
+
+  MemoryAdapter.prototype.writeServedViewLog = async function () { return null; };
+
   AA.MemoryAdapter = MemoryAdapter;
 })(window.AnnotateApp = window.AnnotateApp || {});

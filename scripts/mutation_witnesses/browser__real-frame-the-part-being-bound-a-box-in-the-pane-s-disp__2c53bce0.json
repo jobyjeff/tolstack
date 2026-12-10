@@ -6,10 +6,10 @@
     {
       "contract": "The setting is a box among the pane's Display settings.",
       "issue": "docs/sessions/lessons/LESSONS_20261201_the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows.md",
-      "note": "Declared with the guard by handoff the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows (2026-12-01). The box is not drawn: the setting is reachable only from the console.",
+      "note": "Declared with the guard by handoff the_binding_form_keeps_its_width_the_view_stays_put_and_one_instance_glows (2026-12-01). The box is not drawn: the setting is reachable only from the console. Re-anchored 2026-12-09 (a_suggestion_opens_on_its_own_view): the box is now the first of a group with the view's settings.",
       "file": "apps/annotate/app.js",
-      "find": "  return settingCheckbox(AA.BIND_FRAMING_SETTING_LABEL, state.bindFraming,",
-      "replace": "  return document.createElement(\"span\") || settingCheckbox(AA.BIND_FRAMING_SETTING_LABEL, state.bindFraming,"
+      "find": "  group.appendChild(settingCheckbox(AA.BIND_FRAMING_SETTING_LABEL, state.bindFraming,",
+      "replace": "  group.appendChild(document.createElement(\"span\") || settingCheckbox(AA.BIND_FRAMING_SETTING_LABEL, state.bindFraming,"
     }
   ]
 }

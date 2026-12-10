@@ -1694,9 +1694,12 @@ def hole_pattern(records: Sequence[Dict[str, Any]],
 #: When whole holes of one mesh are ONE axis in pieces -- a cross-bore broken
 #: by what sits between, a pin's two tabs -- rather than holes side by side
 #: (2026-12-02, handoff ``a_shaft_held_at_two_places_takes_its_axis_from_both``,
-#: item 6). The holes share a radius and a direction, each hole's axis point is
-#: on the first hole's axis, and their spans along it do not overlap (a fact,
-#: not a threshold: two holes on one plane are a pattern's).
+#: item 6). The holes share a radius and a direction, each face's axis point is
+#: on the first face's axis, and the faces fall into two or more pieces along
+#: it: faces whose spans overlap are one piece, which must be one surface and
+#: go round (2026-12-09, :func:`coaxial_holes`; a fact, not a threshold -- no
+#: number here moved, and of the 55 multi-face sets in the feature-identity log
+#: that day only Jeff's 0161 changed class).
 #:
 #: Measured 2026-12-02 over every pair of whole holes of equal radius (to 1e-3)
 #: and parallel axes (to 1 degree) in the 49 meshes of ``data/meshes/`` that
@@ -1726,43 +1729,76 @@ COAXIAL_TOLERANCES: Dict[str, float] = {
 COAXIAL_HOLES = "coaxial_holes"
 
 
+def _one_surface(records: Sequence[Dict[str, Any]]) -> bool:
+    """Are these fitted faces one surface by :func:`same_surface`, chained --
+    each joined to the rest through some face it is one surface with, in either
+    order? :func:`same_surface` reads the line of its first argument, so a long
+    face whose axis tilts by float noise can miss a face it is one bore with
+    that the reverse comparison finds."""
+    if not records:
+        return False
+    joined, rest = [records[0]], list(records[1:])
+    while rest:
+        nxt = next((r for r in rest if any(same_surface(r, j) or same_surface(j, r) for j in joined)), None)
+        if nxt is None:
+            return False
+        joined.append(nxt)
+        rest.remove(nxt)
+    return True
+
+
 def coaxial_holes(mesh: Mesh, records: Sequence[Dict[str, Any]], face_ids: Sequence[int],
                   tolerances: Optional[Dict[str, float]] = None) -> Optional[int]:
-    """How many holes a set of cylindrical faces is when every hole is whole and
-    all of them are on ONE axis, spaced along it (:data:`COAXIAL_TOLERANCES`);
-    ``None`` otherwise. ``records`` are the faces' :func:`surface_record`\\ s in
-    ``face_ids`` order."""
+    """How many pieces a set of cylindrical faces is when all of them are on
+    ONE axis, spaced along it, and every piece is a whole hole
+    (:data:`COAXIAL_TOLERANCES`); ``None`` otherwise. ``records`` are the
+    faces' :func:`surface_record`\\ s in ``face_ids`` order.
+
+    A piece is the faces whose spans along the axis overlap or touch (2026-12-09,
+    handoff ``the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore``):
+    a bore through three bonded layers is, either side of the boss, three
+    rings that overlap where the layers meet. Overlapping faces must be one
+    surface (:func:`_one_surface`) -- two holes on one line whose spans overlap
+    and are not are eccentric bores, never one -- and each piece must go round.
+    Until then the pieces were :func:`surface_groups`, which joined a face to
+    the first group it matched, so one bore's faces could fall into two groups
+    each spanning both sides, and the spans of the two overlapped."""
     tol = dict(COAXIAL_TOLERANCES)
     tol.update(tolerances or {})
     if len(records) < 2 or any(not r or r.get("surface") != "cylindrical" for r in records):
         return None
-    by_id = {id(r): fid for r, fid in zip(records, face_ids)}
-    holes = surface_groups(list(records))
-    if len(holes) < 2:
-        return None
-    if any(sum(r.get("arc_deg", 0.0) for r in h) < tol["whole_arc_deg"] for h in holes):
-        return None
-    first = holes[0][0]
+    first = records[0]
     axis, point = _unit(first["axis"]), first["axis_point"]
     radius = first["radius"]
     spans = []
-    for h in holes:
-        for r in h:
-            if abs(r["radius"] - radius) > tol["radius_fraction"] * max(r["radius"], radius):
-                return None
-            angle = _angle_between_deg(axis, r["axis"])
-            if min(angle, 180.0 - angle) > tol["axis_deg"]:
-                return None
-            delta = _sub(r["axis_point"], point)
-            off = _norm(_sub(delta, _scale(axis, _dot(delta, axis))))
-            if off > tol["axis_distance_fraction"] * radius:
-                return None
-        ts = [_dot(_sub(p, point), axis) for r in h for p in face_vertices(mesh, by_id[id(r)])]
-        spans.append((min(ts), max(ts)))
-    spans.sort()
-    if any(spans[i + 1][0] <= spans[i][1] for i in range(len(spans) - 1)):
+    for r, fid in zip(records, face_ids):
+        if abs(r["radius"] - radius) > tol["radius_fraction"] * max(r["radius"], radius):
+            return None
+        angle = _angle_between_deg(axis, r["axis"])
+        if min(angle, 180.0 - angle) > tol["axis_deg"]:
+            return None
+        delta = _sub(r["axis_point"], point)
+        off = _norm(_sub(delta, _scale(axis, _dot(delta, axis))))
+        if off > tol["axis_distance_fraction"] * radius:
+            return None
+        ts = [_dot(_sub(p, point), axis) for p in face_vertices(mesh, fid)]
+        spans.append((min(ts), max(ts), r))
+    spans.sort(key=lambda s: (s[0], s[1]))
+    pieces: List[List[Any]] = []
+    for lo, hi, r in spans:
+        if pieces and lo <= pieces[-1][1]:
+            pieces[-1][1] = max(pieces[-1][1], hi)
+            pieces[-1][2].append(r)
+        else:
+            pieces.append([lo, hi, [r]])
+    if len(pieces) < 2:
         return None
-    return len(holes)
+    for _lo, _hi, members in pieces:
+        if sum(r.get("arc_deg", 0.0) for r in members) < tol["whole_arc_deg"]:
+            return None
+        if not _one_surface(members):
+            return None
+    return len(pieces)
 
 
 def fit_face_set(mesh: Mesh, face_ids: Sequence[int],
@@ -1890,6 +1926,17 @@ def fit_face_set(mesh: Mesh, face_ids: Sequence[int],
 #:   (the tangential link flanged bushing's plate seat, a lug), the rest by 40%
 #:   and more. The same 2% as the rim's radial fraction: float32 noise over a
 #:   length, nothing else.
+#: * **A ring with cut-outs is round at its smallest reach** (2026-12-09,
+#:   handoff ``four_rules_derive_the_rows_that_wait_on_no_one``, option 2 of
+#:   ``ISSUE_20261202_a_ring_seat_with_cut_outs_has_no_footprint_under_the_points_it_reaches_rule.md``):
+#:   a face that does not fill its rectangle's corners but whose hull lies on
+#:   one circle to ``radial_fraction``, with wedges wider than ``max_gap_deg``
+#:   empty, is round with its ``reach_radius``: the inscribed radius of the
+#:   hull about the rim's centre, the chord across its widest gap. A disc of
+#:   that radius lies inside the hull, whose support in every direction is the
+#:   face's own, so the tilt it bounds is never understated (overstated by at
+#:   most ``outer_radius / reach_radius``). Nothing new is measured to decide
+#:   it: the same radial fraction, the same gap.
 FOOTPRINT_TOLERANCES: Dict[str, float] = {
     "radial_fraction": FIT_TOLERANCES["cylinder_radial_fraction"],
     "max_gap_deg": 20.0,
@@ -1968,17 +2015,45 @@ def min_area_rectangle(hull: Sequence[Tuple[float, float]]) -> Optional[Dict[str
     return {"angle": angle, "centre": (ma * ex - mb * ey, ma * ey + mb * ex), "half": half}
 
 
+def _on_circle(xs: Sequence[float], ys: Sequence[float], cx: float, cy: float,
+               radius: float, tol: Dict[str, float]) -> bool:
+    """Do the points sit on one circle about ``(cx, cy)`` of ``radius``
+    (:data:`FOOTPRINT_TOLERANCES`' ``radial_fraction``), however far round?"""
+    if not radius > 0 or len(xs) < 3:
+        return False
+    return all(abs(math.hypot(x - cx, y - cy) - radius) <= tol["radial_fraction"] * radius
+               for x, y in zip(xs, ys))
+
+
+def _rim_gap_deg(xs: Sequence[float], ys: Sequence[float], cx: float, cy: float) -> float:
+    """The widest empty wedge between the points, seen from ``(cx, cy)``."""
+    return 360.0 - angular_spread_deg([math.atan2(y - cy, x - cx) for x, y in zip(xs, ys)])
+
+
 def _rim(xs: Sequence[float], ys: Sequence[float], cx: float, cy: float,
          radius: float, tol: Dict[str, float]) -> bool:
     """Do the points sit on one circle about ``(cx, cy)`` of ``radius``, all
     the way round (:data:`FOOTPRINT_TOLERANCES`)?"""
-    if not radius > 0 or len(xs) < 3:
-        return False
-    if any(abs(math.hypot(x - cx, y - cy) - radius) > tol["radial_fraction"] * radius
-           for x, y in zip(xs, ys)):
-        return False
-    spread = angular_spread_deg([math.atan2(y - cy, x - cx) for x, y in zip(xs, ys)])
-    return 360.0 - spread <= tol["max_gap_deg"]
+    return (_on_circle(xs, ys, cx, cy, radius, tol)
+            and _rim_gap_deg(xs, ys, cx, cy) <= tol["max_gap_deg"])
+
+
+def hull_reach(hull: Sequence[Tuple[float, float]], cx: float, cy: float) -> Optional[float]:
+    """The inscribed radius of a convex hull about ``(cx, cy)``: the distance
+    from that point to the nearest of the hull's edges -- or ``None`` when the
+    point is not strictly inside it (no disc about it fits)."""
+    if len(hull) < 3:
+        return None
+    nearest = math.inf
+    for i in range(len(hull)):
+        (x0, y0), (x1, y1) = hull[i], hull[(i + 1) % len(hull)]
+        length = math.hypot(x1 - x0, y1 - y0)
+        if not length > 0:
+            continue
+        # The hull is counter-clockwise: a point inside is to the left of every edge.
+        inside = ((x1 - x0) * (cy - y0) - (y1 - y0) * (cx - x0)) / length
+        nearest = min(nearest, inside)
+    return nearest if 0.0 < nearest < math.inf else None
 
 
 def plane_footprint(vertices: Sequence[Vec], point: Sequence[float], normal: Sequence[float],
@@ -2000,8 +2075,11 @@ def plane_footprint(vertices: Sequence[Vec], point: Sequence[float], normal: Seq
     radii. ``corner_miss`` is how far the rectangle's farthest corner is from
     the face (from the nearest hull node: a corner the face reaches is a hull
     node), and ``corners_reached`` whether every corner is on the face; only
-    then is the rectangle a footprint. ``None`` when the projection has no
-    area.
+    then is the rectangle a footprint. A face that reaches neither but whose
+    hull lies on one circle with gaps (a ring with cut-outs) is round too, and
+    carries ``reach_radius`` (:func:`hull_reach`, the footprint a zone reads)
+    and ``rim_gap_deg`` beside its ``outer_radius``. ``None`` when the
+    projection has no area.
     """
     tol = dict(FOOTPRINT_TOLERANCES)
     tol.update(tolerances or {})
@@ -2028,9 +2106,13 @@ def plane_footprint(vertices: Sequence[Vec], point: Sequence[float], normal: Seq
         "corner_miss": corner_miss,
         "corners_reached": corner_miss <= tol["corner_fraction"] * math.hypot(h1, h2),
     }
-    circle = fit_circle2([h[0] for h in hull], [h[1] for h in hull])
-    if circle and _rim([h[0] for h in hull], [h[1] for h in hull],
-                       circle["cx"], circle["cy"], circle["r"], tol):
+    hx, hy = [h[0] for h in hull], [h[1] for h in hull]
+    circle = fit_circle2(hx, hy)
+    closed = circle is not None and _rim(hx, hy, circle["cx"], circle["cy"], circle["r"], tol)
+    reach = None
+    if circle is not None and not closed and not out["corners_reached"]             and _on_circle(hx, hy, circle["cx"], circle["cy"], circle["r"], tol):
+        reach = hull_reach(hull, circle["cx"], circle["cy"])
+    if closed or reach is not None:
         cx, cy = circle["cx"], circle["cy"]
         outer = circle["r"]
         distances = [math.hypot(x - cx, y - cy) for x, y in zip(xs, ys)]
@@ -2043,6 +2125,8 @@ def plane_footprint(vertices: Sequence[Vec], point: Sequence[float], normal: Seq
             if _rim([x for x, _ in ring], [y for _, y in ring], cx, cy, radius, tol):
                 inner = radius
         out.update({"round": True, "outer_radius": outer, "inner_radius": inner})
+        if reach is not None:
+            out.update({"reach_radius": reach, "rim_gap_deg": _rim_gap_deg(hx, hy, cx, cy)})
     out["footprint_centre"] = [point[k] + cx * u[k] + cy * v[k] for k in range(3)]
     return out
 

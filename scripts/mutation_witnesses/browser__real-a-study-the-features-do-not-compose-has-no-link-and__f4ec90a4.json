@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the study's one sheet (one landscape letter page, the projection's numbers)",
+  "expect_red": "[real] a study the features do not compose has no link and opens as its page",
+  "mutations": [
+    {
+      "contract": "A study with no composed block has no sheet and no control to one.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_study_prints_as_one_sheet.md",
+      "note": "Declared with the guard by handoff the_study_prints_as_one_sheet (2026-12-09). Offers the sheet to every study.",
+      "file": "apps/viewer/views/sheet.js",
+      "find": "    if (!VA.kinematicComposed(study)) return null;\n    return VA.viewerLink",
+      "replace": "    if (!study) return null;\n    return VA.viewerLink"
+    }
+  ]
+}

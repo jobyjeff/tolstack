@@ -309,18 +309,23 @@ async function main() {
       frames.push({ t, png });
       if (scenario.probe) samples.push({ t, ...(await scenario.probe(page, h)) });
     };
+    // Every frame's clock, not the page's alone: the 3D pane is an iframe
+    // with its own (2026-12-10, a_suggestion_opens_on_its_own_view -- its
+    // camera's glide was not filmed while only the page's clock stepped).
+    const clocks = (fn, arg) => Promise.all(page.frames().map((f) =>
+      f.evaluate(fn, arg).catch(() => null)));
     const t0 = Date.now();
-    if (virtual) await page.evaluate(() => window.__clock.freeze());
+    if (virtual) await clocks(() => window.__clock && window.__clock.freeze());
     await take();
     const fired = scenario.trigger(page, h);
     if (virtual) {
       await fired;
       for (let i = 1; i < opts.frames; i++) {
-        await page.evaluate((ms) => window.__clock.step(ms), opts.interval);
+        await clocks((ms) => window.__clock && window.__clock.step(ms), opts.interval);
         t += opts.interval;
         await take();
       }
-      await page.evaluate(() => window.__clock.thaw());
+      await clocks(() => window.__clock && window.__clock.thaw());
     } else {
       for (let i = 1; i < opts.frames; i++) {
         const due = t0 + i * opts.interval;

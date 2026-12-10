@@ -17,7 +17,9 @@ in that feature's ``bindings``, marked unchecked
 (``tolerance_stack.feature_identity.standing_proposal``) -- and a ``medium``
 or ``low`` one stands nowhere. On a feature a human bound, a proposal is a
 suggested correction: shown, listed for him, and never used until he ticks
-it. A human's Accept writes the ``bound`` event. An ``agent:`` actor cannot write
+it -- unless (2026-12-09) a ``high`` one names the very surfaces he bound on
+another mesh of the part, which stands there and leaves the feature checked
+(``feature_identity.restating_proposal``). A human's Accept writes the ``bound`` event. An ``agent:`` actor cannot write
 ``bound`` or ``rejected`` at all -- the schema refuses it, so this is not a
 convention this script happens to follow.
 
@@ -77,6 +79,18 @@ set whose every face is already in one open proposal is ``already_there``.
 ``--from-report`` is all-or-nothing: every row is checked, against the log and
 against the rows before it, and one refusal writes none.
 
+A proposal may carry its view (2026-12-09)
+------------------------------------------
+
+Handoff ``a_suggestion_opens_on_its_own_view``. A report row's optional ``view``
+is the camera and the drawing that show the proposed faces, in the part's own
+frame (``docs/ANNOTATION_SURFACE.md``, "A feature's view"; checked by
+``feature_views.normalise_view`` -- anything it refuses is ``bad_view``, before
+anything is written). It is written as a ``feature-view/v0`` event naming the
+proposal, into ``data/inbox/feature-views/`` and never into the proposal, and
+the served copy of that inbox is rewritten. The annotator opens the proposal's
+feature on it while no human has saved a view of his own for the feature.
+
 Usage -- from a worktree the inbox is the MAIN checkout's::
 
     C:\\workspace\\tolstack\\venv-win\\Scripts\\python.exe scripts/propose_bindings.py \\
@@ -87,8 +101,8 @@ Usage -- from a worktree the inbox is the MAIN checkout's::
     ... --actor agent:<slug> --from-report proposals.json [--dry-run]
 
 A report is ``{"proposals": [{"topology", "edge", "direction", "sha256",
-"face_ids" (or "face_id"), "confidence", "basis", "contact_rank"?, "note"?},
-...]}``; ``--face`` takes one face id or several.
+"face_ids" (or "face_id"), "confidence", "basis", "contact_rank"?, "note"?,
+"view"?}, ...]}``; ``--face`` takes one face id or several.
 
 Stdlib only.
 """
@@ -109,6 +123,7 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import build_topology_projection as btp  # noqa: E402 -- resolved from scripts/
+import feature_views as fv  # noqa: E402 -- resolved from scripts/
 
 from tolerance_stack import feature_geometry as fg  # noqa: E402
 from tolerance_stack import feature_identity as fi  # noqa: E402
@@ -121,7 +136,7 @@ MESHES_SUBDIR = Path("meshes")
 #: The refusal classes, one word each -- what a test asserts on, and what a
 #: report row's refusal starts with.
 REFUSALS = ("no_such_key", "unknown_sha", "wrong_part", "wrong_shape",
-            "rejected_before", "already_there", "bad_actor")
+            "rejected_before", "already_there", "bad_actor", "bad_view")
 
 _NUMBERED = re.compile(r"^(\d{4})_")
 
@@ -151,6 +166,8 @@ class Proposal:
     #: The feature's other faces, after ``face_id`` (2026-12-02): a split
     #: bore's other half, a pattern's other holes.
     more_face_ids: Tuple[int, ...] = ()
+    #: The view that shows the faces (2026-12-09), or None.
+    view: Optional[Dict[str, Any]] = None
 
     @property
     def face_ids(self) -> Tuple[int, ...]:
@@ -165,7 +182,7 @@ class Proposal:
             sha256=d["sha256"], face_id=faces[0], confidence=d["confidence"],
             basis=d["basis"],
             contact_rank=int(d["contact_rank"]) if d.get("contact_rank") is not None else None,
-            note=d.get("note"), more_face_ids=tuple(faces[1:]),
+            note=d.get("note"), more_face_ids=tuple(faces[1:]), view=d.get("view"),
         )
 
 
@@ -341,6 +358,13 @@ def build_event(proposal: Proposal, ctx: Context, actor: str,
     if fi.actor_kind(actor) != fi.AGENT_ACTOR or not actor.split(":", 1)[1]:
         raise Refused("bad_actor", f"an agent writes as 'agent:<handoff-slug>', got {actor!r}")
     found = check(proposal, ctx, planned)
+    if proposal.view is not None:
+        try:
+            view = fv.normalise_view(proposal.view)
+        except ValueError as err:
+            raise Refused("bad_view", str(err)) from None
+        if view["frame"]["sha256"] != proposal.sha256:
+            raise Refused("bad_view", "a view is in the frame of the mesh its faces are on")
     file_no, seq = _next_numbers(ctx, len(planned))
     key = found["key"]
     filename = f"{file_no:04d}_{key.node}_proposed.json"
@@ -379,6 +403,7 @@ def propose_all(proposals: Sequence[Proposal], ctx: Context, actor: str, *,
                           + str(refusal).split(": ", 1)[1]) from None
         planned.append(event)
         out.append((filename, event))
+    views = view_events(proposals, out, ctx, actor)
     if write:
         ctx.events_dir.mkdir(parents=True, exist_ok=True)
         for filename, event in out:
@@ -386,6 +411,27 @@ def propose_all(proposals: Sequence[Proposal], ctx: Context, actor: str, *,
             if path.exists():
                 raise FileExistsError(f"{path} exists -- the inbox is append-only")
             path.write_text(json.dumps(event.as_dict(), indent=2) + "\n", encoding="utf-8")
+        if views:
+            fv.write_events(ctx.data_root, views)
+            fv.write_served_log(ctx.data_root)
+    return out
+
+
+def view_events(proposals: Sequence[Proposal], written: Sequence[tuple], ctx: Context,
+                actor: str, created_at: Optional[str] = None) -> List[tuple]:
+    """``(filename, view event)`` for every row that carries a view, each naming
+    the proposal written for it."""
+    out: List[tuple] = []
+    at = created_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for proposal, (_name, event) in zip(proposals, written):
+        if proposal.view is None:
+            continue
+        file_no, seq = fv.next_numbers(ctx.data_root, len(out))
+        key = event.feature_key
+        out.append((fv.filename(file_no, key.node), fv.build_event(
+            event_id=f"view-{file_no:04d}-{key.part}-{key.node}", seq=seq, created_at=at,
+            recorded_by=actor, feature_key={"topology_id": key.topology_id, "part": key.part, "node": key.node},
+            action="saved", view=proposal.view, proposal=event.event_id)))
     return out
 
 
@@ -431,10 +477,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"refused: {refusal}", file=sys.stderr)
         return 2
     verb = "would write" if args.dry_run else "wrote"
-    for filename, event in written:
+    for proposal, (filename, event) in zip(proposals, written):
         ids = ", ".join(str(f.face_id) for f in event.faces)
         print(f"{verb} {filename}: {event.feature_key.part}@{event.feature_key.node} "
-              f"face{'s' if len(event.faces) > 1 else ''} {ids} ({event.surface_class}, {event.confidence})")
+              f"face{'s' if len(event.faces) > 1 else ''} {ids} ({event.surface_class}, {event.confidence})"
+              + (", with its view" if proposal.view is not None else ""))
     print(f"{len(written)} proposal(s); a high one stands where no human has bound or answered, "
           "the rest wait for a human in the annotator")
     return 0

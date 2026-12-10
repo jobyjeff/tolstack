@@ -1149,6 +1149,7 @@
     armOthers: "tolstack.annotate.armOthers",
     boundFaces: "tolstack.annotate.boundFaces",
     bindFraming: "tolstack.annotate.bindFraming",
+    viewSnap: "tolstack.annotate.viewSnap",
   });
 
   // Translucent by default: a scope entry is transparent by Jeff's own
@@ -1443,6 +1444,7 @@
   // More ids after the first (2026-11-18) wash the set as one: a whole
   // pattern a row offers, before its Take.
   AA.HOVER_TARGETS = Object.freeze(["body", "part", "joint", "feature", "contributor", "face", "clear"]);
+  AA.HOVER_DROP_WORD = "drop";
   AA.parseHover = function (what, name, extra) {
     var more = Array.prototype.slice.call(arguments, 3);
     if (AA.HOVER_TARGETS.indexOf(what) === -1) {
@@ -1460,13 +1462,20 @@
       out.direction = extra === undefined ? null : extra;
     }
     if (what === "face") {
-      out.faceIds = [extra].concat(more).map(function (text) {
+      // `hover face <mesh> <id>... drop <id>...`: the ids after `drop` are the
+      // faces a suggested correction would take out of the set.
+      var words = [extra].concat(more);
+      var at = words.indexOf(AA.HOVER_DROP_WORD);
+      var number = function (text) {
         var faceId = parseInt(text, 10);
         if (!isFinite(faceId) || String(faceId) !== String(text)) {
           throw new Error("hover face needs <mesh> <face id>..., got face " + JSON.stringify(text));
         }
         return faceId;
-      });
+      };
+      if (at === 0) throw new Error("hover face needs a face before " + AA.HOVER_DROP_WORD);
+      out.faceIds = (at === -1 ? words : words.slice(0, at)).map(number);
+      if (at !== -1) out.dropIds = words.slice(at + 1).map(number);
       out.faceId = out.faceIds[0];
     }
     return out;

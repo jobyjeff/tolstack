@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "[real] v2's one sheet prints the composed block's own figures, a drawing for every largest row, and words for every open row and ruling",
+  "mutations": [
+    {
+      "contract": "The sheet's worst case per stop is the composed block's, never the first cut's.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_study_prints_as_one_sheet.md",
+      "note": "Declared with the guard by handoff the_study_prints_as_one_sheet (2026-12-09). Prints the first cut's worst case in the result's column.",
+      "file": "apps/viewer/views/sheet.js",
+      "find": "            \"±\" + n(s.worst_case_half),",
+      "replace": "            \"±\" + n((firstStops[s.id] || s).worst_case_half),"
+    }
+  ]
+}

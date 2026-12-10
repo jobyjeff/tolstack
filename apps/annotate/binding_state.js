@@ -667,7 +667,7 @@
     var out = [];
     var rows = (identity && identity.features)
       ? identity.features.filter(function (r) { return r.state === "bound"; })
-        .map(function (r) { return { bindings: r.faces.map(function (f) { return { geometry_key: f }; }) }; })
+        .map(function (r) { return { bindings: window.ViewerApp.drawnFaces(r).map(function (f) { return { geometry_key: f }; }) }; })
       : ((identity && identity.stack_keys) || []);
     rows.forEach(function (row) {
       (row.bindings || []).forEach(function (b) {
@@ -987,7 +987,30 @@
     sameSurface: "same surface, apart",
     pattern: "like holes on one plane",
     disagree: "bound before",
+    adds: "adds {n}",
+    drops: "takes out {n}",
+    solid: "solid {n}",
+    solids: "solids {list}",
   });
+
+  // What a suggested correction changes, in a few words: "adds 2 · takes out 4".
+  AA.editChangeWords = function (adds, drops) {
+    return [adds ? editWord("adds", { n: adds }) : null, drops ? editWord("drops", { n: drops }) : null]
+      .filter(Boolean).join(" · ");
+  };
+
+  // The solid or solids a line's faces are on, by number: "solid 2",
+  // "solids 2, 17". `solidOf` is the mesh's solid id by face id.
+  AA.editSolidWords = function (faces, solidOf) {
+    var ids = [];
+    (faces || []).forEach(function (f) {
+      var s = solidOf ? solidOf[f] : undefined;
+      if (s !== undefined && s !== null && ids.indexOf(s) === -1) ids.push(s);
+    });
+    ids.sort(function (a, b) { return a - b; });
+    if (!ids.length) return "";
+    return ids.length === 1 ? editWord("solid", { n: ids[0] }) : editWord("solids", { list: ids.join(", ") });
+  };
 
   //: The form's verbs (`edit <verb> ...`, apps/annotate/app.js cmdEdit): take a
   //: suggestion, drop a line, dismiss a proposal, click a face by id, the
@@ -1134,6 +1157,19 @@
     });
   };
 
+  // The proposals a tick answers (2026-12-09): AA.editAnswers, except that
+  // on a feature a human bound (`corrects`) a set he has not changed (`same`)
+  // answers only a proposal naming exactly that set -- a correction it merely
+  // holds is not accepted by a press that changes nothing -- and never one
+  // in `skip` (the agent's restatement the feature stands on).
+  AA.tickAnswers = function (proposals, faces, dismissed, same, corrects, skip) {
+    var n = (faces || []).length;
+    return AA.editAnswers(proposals, faces, dismissed).filter(function (p) {
+      if ((skip || []).indexOf(p.event_id) !== -1) return false;
+      return !(same && corrects) || eventFaceDicts(p).length === n;
+    });
+  };
+
   // THE TICK, planned once: what one press of the form's tick writes, in the
   // order to write it. `a` is {featureKey, standing (the feature's bindings),
   // proposals (its open ones), dismissed (proposal ids the reader turned
@@ -1150,17 +1186,31 @@
   //   - an empty set over a bound feature: the let-go (AA.buildLetGoEvent);
   //   - a set equal to what is bound, answering nothing and dismissing
   //     nothing: no events at all.
+  //
+  // A feature standing on the surfaces a human bound, on another mesh (the
+  // fold's `restating`: the agent's proposal and the human's binding both in
+  // `standing`), holds the agent's faces: that set unchanged writes nothing
+  // -- the surface was already checked -- and emptied, it turns the agent's
+  // proposal down beside the let-go.
   AA.planEditCommit = function (a) {
     var f = a.fields;
     var standing = AA.distinctEvents(AA.humanBindings(a.standing));
     var unchecked = AA.uncheckedBindings(a.standing);
-    var held = {};
-    standing.forEach(function (b) { eventFaceDicts(b).forEach(function (d) { held[dictToken(d)] = true; }); });
+    var restated = standing.length > 0 && unchecked.length > 0;
     var faces = a.faces || [];
-    var same = faces.length === Object.keys(held).length && faces.every(function (g) { return held[faceToken(g)]; });
+    // Unchanged: the set is the one a list of events holds. A restated
+    // feature is one surface on two meshes, so the set is unchanged when it
+    // is either -- his on the mesh the page draws, the agent's on its own.
+    var holds = function (list) {
+      var held = {};
+      list.forEach(function (b) { eventFaceDicts(b).forEach(function (d) { held[dictToken(d)] = true; }); });
+      return faces.length === Object.keys(held).length && faces.every(function (g) { return held[faceToken(g)]; });
+    };
+    var same = holds(standing) || (restated && holds(unchecked));
     var open = AA.distinctEvents(a.proposals || []);
     var dismissed = open.filter(function (p) { return (a.dismissed || []).indexOf(p.event_id) !== -1; });
-    var answers = AA.editAnswers(open, faces, a.dismissed);
+    var answers = AA.tickAnswers(open, faces, a.dismissed, same, standing.length > 0,
+      restated && same ? unchecked.map(function (u) { return u.event_id; }) : null);
     var out = [];
     var seq = f.seq;
     var at = function (id) {
@@ -1170,15 +1220,13 @@
     if (same && !answers.length && !(unchecked.length && !faces.length)) return out;
     if (!faces.length) {
       if (standing.length) out.push(AA.buildLetGoEvent(a.featureKey, standing, at(f.eventId)));
-      // An emptied set over an agent's surface nobody checked turns it down:
-      // there is no binding of a human's to let go.
-      else {
-        unchecked.filter(function (p) {
-          return dismissed.every(function (d) { return d.event_id !== p.event_id; });
-        }).forEach(function (p, i) {
-          out.push(AA.buildRejectEvent(p, at(f.eventId + "-rejected-" + (dismissed.length + i + 1))));
-        });
-      }
+      // An emptied set over an agent's surface turns it down: there is no
+      // binding of a human's to let go for it.
+      unchecked.filter(function (p) {
+        return dismissed.every(function (d) { return d.event_id !== p.event_id; });
+      }).forEach(function (p, i) {
+        out.push(AA.buildRejectEvent(p, at(f.eventId + "-rejected-" + (dismissed.length + i + 1))));
+      });
       return out;
     }
     var fields = at(f.eventId);

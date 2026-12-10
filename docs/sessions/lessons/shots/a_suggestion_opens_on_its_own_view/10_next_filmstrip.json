@@ -1,0 +1,170 @@
+[
+ {
+  "t": 0,
+  "run": "2/84",
+  "feature": "hub@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    575,
+    0,
+    335
+   ],
+   "moving": false,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 50,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 100,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 150,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 200,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 250,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 300,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 350,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 400,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 450,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 500,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": false,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 550,
+  "run": "3/84",
+  "feature": "blade_root@hub_blade1_root_bearing_bore",
+  "camera": {
+   "position": [
+    -223,
+    56,
+    331
+   ],
+   "moving": false,
+   "view": "derived"
+  }
+ }
+]

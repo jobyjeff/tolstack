@@ -1,0 +1,170 @@
+[
+ {
+  "t": 0,
+  "run": "6/21",
+  "feature": "blade_root@blade_root_outboard_bearing_seat",
+  "camera": {
+   "position": [
+    -224,
+    57,
+    334
+   ],
+   "moving": false,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 50,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 100,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 150,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 200,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 250,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 300,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 350,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 400,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 450,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 500,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ },
+ {
+  "t": 550,
+  "run": "7/21",
+  "feature": "pitch_link_upper_outer_race@pitch_link_upper_outer_race_od",
+  "camera": {
+   "position": [
+    156,
+    -45,
+    36
+   ],
+   "moving": true,
+   "view": "derived"
+  }
+ }
+]

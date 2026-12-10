@@ -4,12 +4,12 @@
   "expect_red": "test_holes_off_one_axis_or_overlapping_along_it_are_not_one_cylinder",
   "mutations": [
     {
-      "contract": "Two holes whose spans overlap along the axis are side by side, never one axis in pieces.",
-      "issue": "docs/sessions/lessons/LESSONS_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md",
-      "note": "Drops the overlap test, so holes side by side on one line read as one cylinder.",
+      "contract": "Whole holes half a radius off one line are two holes, not one axis in pieces.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore.md",
+      "note": "Drops the off-axis test, so two holes half a radius apart read as one cylinder. Re-pointed 2026-12-09: the overlap it used to witness is now a piece's one-surface test, witnessed by test_overlapping_rings_that_are_not_one_surface_stay_other.",
       "file": "tolerance_stack/feature_geometry.py",
-      "find": "    if any(spans[i + 1][0] <= spans[i][1] for i in range(len(spans) - 1)):",
-      "replace": "    if False and any(spans[i + 1][0] <= spans[i][1] for i in range(len(spans) - 1)):"
+      "find": "        if off > tol[\"axis_distance_fraction\"] * radius:",
+      "replace": "        if False:"
     }
   ]
 }

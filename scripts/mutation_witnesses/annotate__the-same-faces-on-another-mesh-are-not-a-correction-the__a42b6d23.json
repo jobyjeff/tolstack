@@ -1,0 +1,47 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "the same faces on another mesh are not a correction: the agent's restatement stands beside Jeff's binding, the feature reads checked, an unchanged tick writes nothing, and an emptied one lets both go",
+  "mutations": [
+    {
+      "contract": "A proposal naming the bound surfaces on another mesh stands beside the human's binding.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md",
+      "note": "Declared with the guard by handoff the_same_faces_on_another_mesh_are_not_a_correction (2026-12-09). The browser fold never restates: 0192 waits for a tick again.",
+      "file": "apps/viewer/identity_fold.js",
+      "find": "      var restating = VA.restatingProposal(r, pos);",
+      "replace": "      var restating = null;"
+    },
+    {
+      "contract": "Only the same surfaces restate: one face off is a correction.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md",
+      "note": "Declared with the guard by handoff the_same_faces_on_another_mesh_are_not_a_correction (2026-12-09). Matches by count alone: any set of the same size on another mesh restates.",
+      "file": "apps/viewer/identity_fold.js",
+      "find": "        if (sameFace(left[i], f)) { left.splice(i, 1); return true; }",
+      "replace": "        if (true) { left.splice(i, 1); return true; }"
+    },
+    {
+      "contract": "An unchanged tick on a restated feature writes nothing.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md",
+      "note": "Declared with the guard by handoff the_same_faces_on_another_mesh_are_not_a_correction (2026-12-09). Compares the set with the human's faces only: the tick writes a set on blade 1's mesh.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "    var same = holds(standing) || (restated && holds(unchecked));",
+      "replace": "    var same = holds(standing);"
+    },
+    {
+      "contract": "A restated feature is drawn on his faces where the page draws his mesh.",
+      "issue": "docs/sessions/reviews/REVIEW_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md",
+      "note": "Review round 1, blocker 2 (2026-12-10). Draws the restatement's faces alone: the design blade's surfaces stop lighting the hub bore, the boss and the clocking holes.",
+      "file": "apps/viewer/identity_fold.js",
+      "find": "    if (!r.restating) return out;",
+      "replace": "    return out;"
+    },
+    {
+      "contract": "An unchanged set on a feature a human bound accepts no correction it merely holds.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md",
+      "note": "Declared with the guard by handoff the_same_faces_on_another_mesh_are_not_a_correction (2026-12-09). Answers by containment alone: ticking the twelve clocking holes unchanged would ratify 0193.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "      return !(same && corrects) || eventFaceDicts(p).length === n;",
+      "replace": "      return true;"
+    }
+  ]
+}

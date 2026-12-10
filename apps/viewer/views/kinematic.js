@@ -246,6 +246,7 @@
     }
     return "limit ±" + withUnit(VA.kinematicNumber(v, decimals), check.limit.units);
   }
+  VA.kinematicLimitWords = limitWords;
 
   VA.kinematicVerdicts = function (study, decimals) {
     var stops = {};
@@ -1056,11 +1057,18 @@
       var values = VA.kinematicRowValues(row.display) ||
         (borrowed ? VA.kinematicLeafValues(row, borrowed) : null);
       var refused = !!(values && values.refused);
-      // A row the first cut cannot value and the features do: their figure,
-      // in the contribution cell, and no gap mark.
-      var feature = composed[row.edge];
-      var fromFeatures = (refused || row.kind === "gap") && !live && feature &&
-        feature.kind !== "gap" ? feature : null;
+      // On a study composed from the features every row says what they say
+      // (VA.kinematicFeatureCell): its figure, its zero and why, or who it
+      // waits on. The first cut's own figure is one click away, in the
+      // row's detail.
+      var cell = VA.kinematicFeatureCell(study, composed[row.edge], row, decimals, live);
+      var fromFeatures = cell && cell.kind !== "gap" ? cell : null;
+      // A first-cut refusal on a composed study prints no "no value": the
+      // contribution cell says what the features make of the row, and the
+      // first cut's reason stays on hover.
+      if (refused && composed[row.edge]) {
+        values = Object.assign({}, values, { nominal: "—", min: "—", max: "—" });
+      }
       var entry = {
         kind: "term", edge: row.edge, depth: depth, parent: parent,
         // A refusal row has no contribution: a confident number over a
@@ -1073,8 +1081,13 @@
         borrowed: borrowed,
         sensitivity: refused && row.kind !== "gap" ? ""
           : (row.sign < 0 ? "−" : "") + n(row.coefficient),
-        contribution: fromFeatures ? "±" + n(fromFeatures.contribution)
+        contribution: cell ? cell.contribution
           : !refused && typeof row.magnitude === "number" ? "±" + n(row.magnitude) : "",
+        unitless: !!(cell && cell.unitless),
+        words: !!(cell && cell.kind !== "term"),
+        contributionTitle: cell ? cell.title : null,
+        open: cell ? cell.open : null,
+        openRow: cell && cell.kind === "gap" ? composed[row.edge] : null,
         fromFeatures: !!fromFeatures,
         muted: row.kind === "zero_sensitivity",
         // A contributor with no band on file: the gap words, on its chip.
@@ -1093,24 +1106,36 @@
         name: spec.name, detail: spec.detail || null, count: spec.count,
         open: VA.subStackOpen(choices, spec.id, spec.count, spec.depth), gap: !!spec.gap,
         sensitivity: spec.sensitivity || "", contribution: spec.contribution || "",
+        contributionTitle: spec.contributionTitle || null,
         nominal: spec.nominal || "", min: spec.min || "", max: spec.max || "",
       };
+    };
+    // On a composed study a sub-stack's count is its own rows' open ones
+    // (VA.kinematicOpenCount); null keeps the first cut's words.
+    var hasComposed = !!composedOf(study);
+    var openOf = function (rows) {
+      if (!hasComposed) return null;
+      var count = VA.kinematicOpenCount(rows.map(function (r) { return composed[r.edge]; }));
+      return count.count ? count : null;
     };
     var linkageFold = poseFold || subStack(stop, SUB_LINKAGE);
     var linkageRows = (stop.rows || []).map(atPose).sort(function (a, b) {
       return rank(a.edge) - rank(b.edge);
     });
     var linkageWords = VA.KINEMATIC_SUB_STACK_KINDS[SUB_LINKAGE].words;
-    var linkageRefused = linkageRows.filter(function (r) {
+    var linkageRefused = hasComposed ? 0 : linkageRows.filter(function (r) {
       return !!(r.display && r.display.refused);
     }).length;
+    var linkageOpen = openOf(linkageRows);
     entries.push(sub({
       id: SUB_LINKAGE, depth: 0, count: linkageRows.length,
       name: linkageWords.charAt(0).toUpperCase() + linkageWords.slice(1),
       detail: linkageRows.length + " terms",
-      contribution: linkageRefused ? "incomplete · " + linkageRefused + " refused"
+      contribution: linkageOpen ? linkageOpen.short
+        : linkageRefused ? "incomplete · " + linkageRefused + " refused"
         : typeof linkageFold.worst_case_half === "number"
           ? "±" + n(linkageFold.worst_case_half) : "",
+      contributionTitle: linkageOpen ? linkageOpen.words + "\n\n" + linkageOpen.title : null,
     }));
     linkageRows.forEach(function (row) {
       entries.push(term(row, 1, SUB_LINKAGE, curves[row.edge]));
@@ -1121,6 +1146,9 @@
     });
     var positionWords = VA.KINEMATIC_SUB_STACK_KINDS[SUB_POSITION].words;
     var position = positionFold.position || {};
+    var positionOpen = openOf([].concat.apply([], groups.map(function (g) {
+      return g.children || [];
+    })));
     // A stop with no position stack (a study with no stops' chains) has no
     // header for one.
     if (groups.length) entries.push(sub({
@@ -1130,8 +1158,10 @@
         (typeof position.worst_case_half === "number"
           ? " · ±" + VA.fmt(position.worst_case_half) + " mm" : "") +
         (live ? " · at the " + stopWords(study, stop) : ""),
-      contribution: typeof positionFold.worst_case_half === "number"
-        ? "±" + n(positionFold.worst_case_half) : "",
+      contribution: positionOpen ? positionOpen.short
+        : typeof positionFold.worst_case_half === "number"
+          ? "±" + n(positionFold.worst_case_half) : "",
+      contributionTitle: positionOpen ? positionOpen.words + "\n\n" + positionOpen.title : null,
     }));
     var refOf = {};
     (study.study_refs || []).forEach(function (ref) { refOf[ref.study] = ref; });
@@ -1144,6 +1174,7 @@
         return rank(a.edge) - rank(b.edge);
       });
       var at = "at the " + stopWords(study, stop);
+      var kidsOpen = openOf(kids);
       entries.push(sub({
         id: g.study, depth: 1, parent: SUB_POSITION, count: kids.length, gap: gap,
         name: ref.title || g.title || g.study,
@@ -1153,7 +1184,8 @@
               withUnit(n(g.reach), study.units) + " " + at
             : null,
         sensitivity: (g.sign < 0 ? "−" : "") + n(Math.abs(g.entry)),
-        contribution: gap ? "" : "±" + n(g.reach),
+        contribution: gap ? "" : kidsOpen ? kidsOpen.short : "±" + n(g.reach),
+        contributionTitle: kidsOpen ? kidsOpen.words + "\n\n" + kidsOpen.title : null,
         nominal: total ? VA.fmt(total.nominal) : "",
         min: total ? VA.fmt(total.worst_case_min) : "",
         max: total ? VA.fmt(total.worst_case_max) : "",
@@ -1167,11 +1199,24 @@
     var check = null;
     (study.checks || []).forEach(function (c) { if (c.stop === stop.id) check = c; });
     var verdict = null;
-    VA.kinematicVerdicts(study, decimals).forEach(function (v) {
+    // A composed study's foot carries the features' verdict, as its strip does.
+    (hasComposed ? VA.kinematicComposedVerdicts(study, decimals)
+      : VA.kinematicVerdicts(study, decimals)).forEach(function (v) {
       if (v.stop === stop.id) verdict = v;
     });
-    var foot = poseFold || stop;
-    var refusedAtFoot = linkageRefused;
+    // The foot of a composed study at a stop is the features' fold and counts
+    // every row they leave open there; off a stop it is the linkage at the
+    // pose, and counts the linkage's.
+    var composedStop = null;
+    if (hasComposed && !live) {
+      (composedOf(study).stops || []).forEach(function (s) {
+        if (s.id === stop.id) composedStop = s;
+      });
+    }
+    var footOpen = composedStop ? openOf(composedStop.rows || [])
+      : hasComposed ? linkageOpen : null;
+    var foot = poseFold || composedStop || stop;
+    var refusedAtFoot = footOpen ? footOpen.count : linkageRefused;
     return {
       // Off a stop, the stop's label is the POSE's: the grid's contribution
       // hover says where the share is taken ("at the 23.0 deg pose").
@@ -1191,8 +1236,10 @@
         nominal: n(foot.nominal_measure),
         min: n(foot.worst_case_min),
         max: n(foot.worst_case_max),
-        contribution: refusedAtFoot ? "incomplete · " + refusedAtFoot + " refused"
+        contribution: footOpen ? footOpen.short
+          : refusedAtFoot ? "incomplete · " + refusedAtFoot + " refused"
           : "±" + n(foot.worst_case_half),
+        contributionTitle: footOpen ? footOpen.words + "\n\n" + footOpen.title : null,
         rss: refusedAtFoot ? "" : "RSS ±" + n(foot.rss_half),
         verdict: verdict,
         check: check,
@@ -1683,48 +1730,148 @@
 
   // What a derived row is, where it is worth a word.
   VA.KINEMATIC_COMPOSED_QUALIFIERS = VOCAB.table("KINEMATIC_COMPOSED_QUALIFIERS", {
-    held: { words: "held by its fit" },
+    // `everyPose`: the zero holds wherever the mechanism is, so a pose
+    // between the stops says it too.
+    held: { words: "held by its fit", everyPose: true },
     locates_no_joint: { words: "moves the stop's contact" },
     past_first_order: { words: "past first order" },
     first_order: { words: null },
   });
 
-  // Why a row is not derived, in everyday words.
+  // Why a row is not derived, in everyday words, and who it waits on
+  // (`group`, a key of VA.KINEMATIC_OPEN_GROUPS): the one reason-to-group
+  // table (the_page_counts_what_the_features_leave_open, 2026-12-09). Its keys
+  // are Python's (VOCAB.table throws on a reason nobody placed); the group is
+  // this page's reading of the reason.
   VA.KINEMATIC_COMPOSED_GAP_REASONS = VOCAB.table("KINEMATIC_COMPOSED_GAP_REASONS", {
-    no_value: { words: "no tolerance on file" },
-    no_callout_text: { words: "the citation quotes no callout" },
-    unread_callout: { words: "the callout could not be read" },
-    no_rule: { words: "no rule for this callout yet" },
-    class_mismatch: { words: "the callout does not fit the feature's shape" },
-    no_frame: { words: "its surface is not bound" },
-    no_footprint: { words: "the face's size is not measured" },
-    no_length: { words: "the bore's length is not measured" },
-    no_diameter: { words: "a fit diameter is not cited" },
-    no_pin: { words: "the fit does not read as a pin in a hole" },
-    no_engagement: { words: "the two cylinders do not overlap" },
-    no_play: { words: "the joint's play is not cited" },
-    no_pattern_radius: { words: "the hole pattern's radius is not measured" },
-    no_ring_span: { words: "the two rings are not measured apart" },
-    no_body: { words: "its part moves with nothing the sweep poses" },
-    other_occurrence: { words: "bound on another copy of the part" },
-    unresolved_loop: { words: "its part is reached two ways" },
-    no_joint_frame: { words: "a joint member has no surface" },
-    no_link_end: { words: "a link end has no surface" },
-    held_by_the_feature: { words: "the feature is how its own part is held" },
-    second_pilot: { words: "its part is held by two pilots" },
-    faces_disagree: { words: "two faces hold the same freedom" },
-    unframed_support: { words: "a support of its shaft is not bound" },
-    unreached: { words: "nothing ties it to its body's datum" },
-    unframed_contact: { words: "the stop's faces are not bound" },
-    contact_no_closed_form: { words: "it tilts the stop in a way no rule covers" },
-    locates_no_joint: { words: "moves no joint and not the stop's contact" },
+    no_value: { words: "no tolerance on file", group: "drawing" },
+    no_callout_text: { words: "the citation quotes no callout", group: "drawing" },
+    unread_callout: { words: "the callout could not be read", group: "drawing" },
+    no_rule: { words: "no rule for this callout yet", group: "built" },
+    class_mismatch: { words: "the callout does not fit the feature's shape", group: "built" },
+    no_frame: { words: "its surface is not bound", group: "tick" },
+    no_footprint: { words: "the face's size is not measured", group: "built" },
+    no_length: { words: "the bore's length is not measured", group: "built" },
+    no_diameter: { words: "a fit diameter is not cited", group: "drawing" },
+    no_pin: { words: "the fit does not read as a pin in a hole", group: "built" },
+    no_engagement: { words: "the two cylinders do not overlap", group: "built" },
+    no_play: { words: "the joint's play is not cited", group: "drawing" },
+    no_pattern_radius: { words: "the hole pattern's radius is not measured", group: "built" },
+    no_ring_span: { words: "the two rings are not measured apart", group: "built" },
+    no_body: { words: "its part moves with nothing the sweep poses", group: "built" },
+    other_occurrence: { words: "bound on another copy of the part", group: "tick" },
+    unresolved_loop: { words: "its part is reached two ways", group: "built" },
+    no_joint_frame: { words: "a joint member has no surface", group: "tick" },
+    no_link_end: { words: "a link end has no surface", group: "tick" },
+    held_by_the_feature: { words: "the feature is how its own part is held", group: "built" },
+    second_pilot: { words: "its part is held by two pilots", group: "built" },
+    faces_disagree: { words: "two faces hold the same freedom", group: "built" },
+    unframed_support: { words: "a support of its shaft is not bound", group: "tick" },
+    unreached: { words: "nothing ties it to its body's datum", group: "built" },
+    unframed_contact: { words: "the stop's faces are not bound", group: "tick" },
+    contact_no_closed_form: { words: "it tilts the stop in a way no rule covers", group: "built" },
+    locates_no_joint: { words: "moves no joint and not the stop's contact", group: "built" },
   });
+
+  // Who an open row waits on, in the order a count names them: a surface
+  // Jeff binds (the row opens his form), a drawing or sheet not in hand, or
+  // a rule the builder does not have yet. `lead` is what a sentence about
+  // the row puts before the words; `sheet` is what the one sheet says of a
+  // count of them, to a reader other than Jeff (views/sheet.js).
+  VA.KINEMATIC_OPEN_GROUPS = Object.freeze({
+    tick: { words: "your tick", lead: "waits on ", sheet: "a surface being bound" },
+    drawing: { words: "a drawing", lead: "waits on ", sheet: "a drawing" },
+    built: { words: "being built", lead: "", sheet: "a rule being built" },
+  });
+  VA.KINEMATIC_OPEN_GROUP_ORDER = Object.freeze(["tick", "drawing", "built"]);
+
+  // The group an open composed row falls in: its reason's, or "built" for a
+  // reason the table cannot read (that reason still shows its own words).
+  VA.kinematicOpenGroup = function (reason) {
+    var known = VA.KINEMATIC_COMPOSED_GAP_REASONS[reason];
+    return known && VA.KINEMATIC_OPEN_GROUPS[known.group] ? known.group : "built";
+  };
+
+  // The count of a set of composed rows' open ones, as a cell and its hover:
+  // { count, short: "16 open", words: "16 open: 5 your tick · 3 a drawing ·
+  // 8 being built", title: one line per open row }. A group with no row is
+  // left out of the words.
+  VA.kinematicOpenCount = function (rows) {
+    var open = (rows || []).filter(function (r) { return r && r.kind === "gap"; });
+    var by = {};
+    open.forEach(function (r) {
+      var g = VA.kinematicOpenGroup(r.reason);
+      by[g] = (by[g] || 0) + 1;
+    });
+    var parts = VA.KINEMATIC_OPEN_GROUP_ORDER.filter(function (g) { return by[g]; })
+      .map(function (g) { return by[g] + " " + VA.KINEMATIC_OPEN_GROUPS[g].words; });
+    var short = open.length + " open";
+    return {
+      count: open.length,
+      byGroup: by,
+      short: short,
+      words: parts.length ? short + ": " + parts.join(" · ") : short,
+      title: open.map(function (r) {
+        return (r.name || r.edge) + ": " +
+          VA.KINEMATIC_OPEN_GROUPS[VA.kinematicOpenGroup(r.reason)].words + " — " +
+          composedReasonWords(r.reason);
+      }).join("\n"),
+    };
+  };
+
+  // What one grid row shows from the features, at a stop (`live` false) or
+  // at a pose between them: `{ kind, contribution, unitless, title, open }`,
+  // or null when the features carry no row for it. A term is its figure; a
+  // zero is the words for why and a 0; an open row is who it waits on, with
+  // `open.href` the link to the edge's surfaces in the 3D pane when that is
+  // Jeff's tick. Off a stop the figures are the first cut's at the pose, so
+  // only an open row and a fit's zero (each the same at every pose) say
+  // anything.
+  VA.kinematicFeatureCell = function (study, composedRow, firstCutRow, decimals, live) {
+    var c = composedRow;
+    if (!c) return null;
+    var n = function (v) { return VA.kinematicNumber(v, decimals); };
+    if (c.kind === "gap") {
+      var group = VA.kinematicOpenGroup(c.reason);
+      var words = VA.KINEMATIC_OPEN_GROUPS[group].words;
+      // A drawing not in hand is named by the first cut's own gap words (the
+      // sheet it lacks); for the other groups those words are the first cut's.
+      var named = group === "drawing" && firstCutRow && firstCutRow.gap ? firstCutRow.gap : null;
+      return {
+        kind: "gap", contribution: words, unitless: true,
+        title: VA.KINEMATIC_OPEN_GROUPS[group].lead + words + ": " +
+          composedReasonWords(c.reason) +
+          (c.detail ? "\n" + c.detail : "") + (named ? "\n" + named : ""),
+        open: {
+          group: group, words: words,
+          href: group === "tick"
+            ? VA.viewerLink({ topology: c.topology || study.topology, edge: c.edge }) +
+              "&pane=1"
+            : null,
+        },
+      };
+    }
+    var q = c.kind === "zero" ? VA.KINEMATIC_COMPOSED_QUALIFIERS[c.reason] : null;
+    if (live && !(q && q.everyPose)) return null;
+    if (c.kind === "zero") {
+      var why = (q && q.words) || VA.KINEMATIC_COMPOSED_ROW_KINDS.zero.words;
+      return { kind: "zero", contribution: why + " · 0", unitless: false,
+               title: "held at zero by the features: " + why, open: null };
+    }
+    return { kind: "term", contribution: "±" + n(c.contribution), unitless: false,
+             title: "its worst-case share, from the features" +
+               (typeof c.first_cut === "number" ? " (first cut ±" + n(c.first_cut) + ")"
+                 : ": the first cut has no band for it"),
+             open: null };
+  };
 
   function composedOf(study) {
     var c = study && study.composed;
     var status = c ? VA.KINEMATIC_COMPOSED_STATUSES[c.status] : null;
     return status && status.shown ? c : null;
   }
+  // The study's composed block where the page shows one, else null.
+  VA.kinematicComposed = composedOf;
 
   function composedReasonWords(reason) {
     var known = VA.KINEMATIC_COMPOSED_GAP_REASONS[reason];
@@ -1758,44 +1905,47 @@
       return i === -1 ? order.length : i;
     };
     return {
-      head: ["stop", "first cut", "from the features", "not derived yet"],
+      head: ["stop", "first cut", "from the features", "open"],
       rows: (c.stops || []).slice().sort(function (a, b) {
         return rank(a) - rank(b);
       }).map(function (s) {
         var cut = first[s.id] || {};
         var missing = [];
-        if (s.gap_count) missing.push(s.gap_count + " rows");
+        var open = VA.kinematicOpenCount(s.rows || []);
+        if (open.count) missing.push(open.words);
         if ((s.declared_gaps || []).length) {
           missing.push(s.declared_gaps.length +
             (s.declared_gaps.length === 1 ? " chain" : " chains"));
         }
-        var gapRows = (s.rows || []).filter(function (r) { return r.kind === "gap"; });
         return {
           stop: s.id,
           cells: [
             cut.label || s.label,
             "±" + n(cut.worst_case_half),
             "±" + n(s.worst_case_half),
-            missing.join(" · ") + (s.gap_first_cut_count
-              ? " (first cut ±" + n(s.gap_first_cut.worst_case_half) + ")" : ""),
+            missing.join(" · "),
           ],
           titles: [
             null,
             "RSS ±" + n(cut.rss_half),
             "RSS ±" + n(s.rss_half) + " · " + s.term_count + " terms, " + s.zero_count +
               " zero",
-            gapRows.map(function (r) {
-              return (r.name || r.edge) + ": " + composedReasonWords(r.reason);
-            }).concat((s.declared_gaps || []).map(function (g) {
-              return g.title + ": " + g.gap;
-            })).join("\n"),
+            (s.gap_first_cut_count
+              ? ["the first cut's figure for them: ±" + n(s.gap_first_cut.worst_case_half)]
+              : []).concat(open.count ? [open.title] : [],
+              (s.declared_gaps || []).map(function (g) {
+                return g.title + ": " + g.gap;
+              })).join("\n"),
           ],
         };
       }),
     };
   };
 
-  // The composed checks as the verdict strip's items, beside the first cut's.
+  // The composed checks as the verdict strip's items. They replace the first
+  // cut's: on a composed study the first cut drives no verdict, count or
+  // "incomplete" (the_page_counts_what_the_features_leave_open); its figures
+  // stay in the totals table and in each row's detail.
   VA.kinematicComposedVerdicts = function (study, decimals) {
     var c = composedOf(study);
     if (!c) return [];
@@ -1808,15 +1958,16 @@
     });
     var missing = {};
     (c.stops || []).forEach(function (s) {
-      missing[s.id] = { rows: s.gap_count || 0, chains: (s.declared_gaps || []).length };
+      missing[s.id] = { open: VA.kinematicOpenCount(s.rows || []),
+                        chains: (s.declared_gaps || []).length };
     });
     // A composed stop with holes reads incomplete, as the first cut's does:
     // its verdict is a budget for what it misses, never a pass or a fail.
     return VA.kinematicVerdicts({ stops: c.stops, checks: checks }, decimals)
       .map(function (v) {
-        v.stopLabel = (labels[v.stop] || v.stopLabel) + " · from the features";
-        var m = missing[v.stop] || { rows: 0, chains: 0 };
-        if (m.rows || m.chains) {
+        v.stopLabel = labels[v.stop] || v.stopLabel;
+        var m = missing[v.stop] || { open: VA.kinematicOpenCount([]), chains: 0 };
+        if (m.open.count || m.chains) {
           v.verdict = "incomplete";
           v.incomplete = true;
           v.title = composedMissingWords(m) + " — " + v.title;
@@ -1825,12 +1976,13 @@
       });
   };
 
-  // The words an incomplete composed total carries: what it does not derive.
+  // The words an incomplete composed total carries: what it leaves open.
   function composedMissingWords(m) {
     var parts = [];
-    if (m.rows) parts.push(m.rows + (m.rows === 1 ? " row" : " rows"));
-    if (m.chains) parts.push(m.chains + (m.chains === 1 ? " chain" : " chains"));
-    return parts.join(" and ") + " not derived yet";
+    if (m.open.count) parts.push(m.open.words);
+    if (m.chains) parts.push(m.chains + (m.chains === 1 ? " chain" : " chains") +
+      " not authored");
+    return parts.join(" · ");
   }
 
   // What a study row opens to: per stop the figure from the features, its
@@ -1873,14 +2025,35 @@
     // (the state line) and the first cut's.
     if (edge.status === "gap") rows = rows.slice(3);
     var qualifier = VA.KINEMATIC_COMPOSED_QUALIFIERS[edge.qualifier];
+    // A row waiting on a drawing names it: the first cut's own gap words
+    // for the edge (the sheet it lacks), from whichever stop carries them.
+    var group = edge.status === "gap" ? VA.kinematicOpenGroup(edge.reason) : null;
+    var named = null;
+    if (group === "drawing") {
+      (study.stops || []).forEach(function (s) {
+        (s.rows || []).concat([].concat.apply([], (s.groups || []).map(function (g) {
+          return g.children || [];
+        }))).forEach(function (r) { if (r.edge === edgeId && r.gap && !named) named = r.gap; });
+      });
+    }
     return {
       edge: edgeId,
       units: study.units || null,
       head: [""].concat(stops.map(function (s) { return s.label; })),
       rows: rows,
-      state: edge.status === "gap" ? composedReasonWords(edge.reason)
+      state: edge.status === "gap" ? named || composedReasonWords(edge.reason)
         : qualifier ? qualifier.words : null,
-      stateTitle: edge.detail || null,
+      stateTitle: [named ? composedReasonWords(edge.reason) : null, edge.detail || null]
+        .filter(Boolean).join("\n") || null,
+      // An open row says who it waits on; Jeff's tick links to the pane.
+      waits: group ? (function () {
+        var topology = null;
+        stops.forEach(function (s) { if (s.row && s.row.topology) topology = s.row.topology; });
+        return { words: VA.KINEMATIC_OPEN_GROUPS[group].words,
+                 lead: VA.KINEMATIC_OPEN_GROUPS[group].lead,
+                 href: group === "tick" ? VA.viewerLink({
+                   topology: topology || study.topology, edge: edgeId }) + "&pane=1" : null };
+      })() : null,
       statements: (edge.status === "gap" ? edge.statements || [] : derived).map(function (st) {
         var from = VA.KINEMATIC_DIRECTION_SOURCES[st.direction_from];
         return {
@@ -1902,7 +2075,19 @@
       (model.units ? ", " + model.units : ""));
     box.appendChild(title);
     if (model.state) {
-      var state = VA.el("p", "muted kmcomposed__state", model.state);
+      var state = VA.el("p", "muted kmcomposed__state");
+      if (model.waits) {
+        if (model.waits.lead) state.appendChild(VA.el("span", null, model.waits.lead));
+        if (model.waits.href) {
+          var tick = VA.el("a", "tvcell__tick", model.waits.words);
+          tick.setAttribute("href", model.waits.href);
+          state.appendChild(tick);
+        } else {
+          state.appendChild(VA.el("span", null, model.waits.words));
+        }
+        state.appendChild(VA.el("span", null, " · "));
+      }
+      state.appendChild(VA.el("span", null, model.state));
       if (model.stateTitle) state.setAttribute("title", model.stateTitle);
       box.appendChild(state);
     }
@@ -1954,7 +2139,8 @@
       var tr = VA.el("tr", "kmreadouts__row");
       tr.setAttribute("data-stop", row.stop);
       row.cells.forEach(function (text, i) {
-        var td = VA.el("td", i ? "num" : null, text);
+        // The open column is words: right-aligned with the figures, in the body face.
+        var td = VA.el("td", i === 3 ? "kmcompose__open" : i ? "num" : null, text);
         if (row.titles[i]) td.setAttribute("title", row.titles[i]);
         tr.appendChild(td);
       });
@@ -1978,7 +2164,17 @@
     var decimals = ctx.kinematic && ctx.kinematic.display_decimals;
     var head = VA.el("h2", "kmhead__title", study.title || study.id);
     head.setAttribute("title", study.id);
-    root.appendChild(head);
+    if (ctx.sheetHref) {
+      // The study's one sheet, to print or send (views/sheet.js).
+      var row = VA.el("div", "kmhead__row");
+      row.appendChild(head);
+      var sheet = VA.el("a", "kmhead__sheet", "One-page summary");
+      sheet.setAttribute("href", ctx.sheetHref);
+      row.appendChild(sheet);
+      root.appendChild(row);
+    } else {
+      root.appendChild(head);
+    }
 
     if (studyFailed(study)) {
       var status = VA.KINEMATIC_STUDY_STATUSES[study.status];
@@ -2197,8 +2393,8 @@
   }
 
   function verdictStrip(study, decimals, ctx) {
-    var verdicts = VA.kinematicVerdicts(study, decimals)
-      .concat(VA.kinematicComposedVerdicts(study, decimals));
+    var composed = VA.kinematicComposedVerdicts(study, decimals);
+    var verdicts = composed.length ? composed : VA.kinematicVerdicts(study, decimals);
     if (!verdicts.length) {
       var strip = VA.el("div", "kmhead__verdicts");
       strip.appendChild(VA.el("span", "muted", study.no_checks_reason ||

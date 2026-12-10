@@ -478,19 +478,24 @@ async function checkEverything(browser, base) {
   // pane left it 2026-11-24), so what it offers is the layers the `layer` verb
   // parses plus the three settings the panel adds: the app's own see-through
   // setting, which sweep mode honours rather than answering twice, Bound
-  // faces, and Frame the part being bound (2026-12-01). The layer count is read from the verb's own table, so a layer added
+  // faces, and Frame the part being bound (2026-12-01); and beside Frame, a
+  // feature's view's three (2026-12-09): Snap to the suggested view, Other
+  // parts and Section. The layer count is read from the verb's own table, so a layer added
   // there cannot redden this; a setting added to the panel does, on purpose.
   await page.evaluate(() => window.AnnotateApp.exec(["help", "on"]));
   const boxes = await page.locator("#hint-panel label").allInnerTexts();
   const layerLabels = await page.evaluate(() => window.AnnotateApp.SWEEP_LAYERS.length);
   const boundFacesLabel = await page.evaluate(() => window.AnnotateApp.BOUND_FACES_SETTING_LABEL);
   const framingLabel = await page.evaluate(() => window.AnnotateApp.BIND_FRAMING_SETTING_LABEL);
+  const viewLabels = await page.evaluate(() => [window.AnnotateApp.VIEW_SNAP_SETTING_LABEL,
+    window.AnnotateApp.VIEW_OTHERS_SETTING_LABEL, window.AnnotateApp.VIEW_CUT_SETTING_LABEL]);
   check("the Display panel offers exactly the layers the verb parses, plus " +
-    "the see-through, bound-faces and bind-framing settings and nothing else",
-    boxes.length === layerLabels + 3 &&
+    "the see-through, bound-faces, bind-framing and view settings and nothing else",
+    boxes.length === layerLabels + 6 &&
     boxes.some((t) => t.indexOf("See-through") !== -1) &&
     boxes.some((t) => t.indexOf(boundFacesLabel) !== -1) &&
-    boxes.some((t) => t.indexOf(framingLabel) !== -1), JSON.stringify(boxes));
+    boxes.some((t) => t.indexOf(framingLabel) !== -1) &&
+    viewLabels.every((v) => boxes.some((t) => t.indexOf(v) === 0)), JSON.stringify(boxes));
   await page.evaluate(() => window.AnnotateApp.exec(["help", "off"]));
 
   // The model layer (handoff the_model_is_drawn_in_the_scene): on by

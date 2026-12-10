@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_rule_straightness_per_length_is_the_rate_over_the_span_the_two_places_cover",
+  "mutations": [
+    {
+      "contract": "An indicator reading (FIM, TIR) lets the far place sit off the near place's axis by half the band, a line element by all of it.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md",
+      "note": "Reads an indicator's band as the axis's own offset, doubling the row.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "PER_LENGTH_READINGS: Dict[str, float] = {\"indicator\": 0.5, \"surface_element\": 1.0}",
+      "replace": "PER_LENGTH_READINGS: Dict[str, float] = {\"indicator\": 1.0, \"surface_element\": 1.0}"
+    }
+  ]
+}

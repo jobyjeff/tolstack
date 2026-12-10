@@ -30,7 +30,8 @@ const VALUED = ["piston_body_id_datum_to_od", "piston_body_id_datum_to_flange",
   "blade_root_bearing_to_pitch_arm_shoulder", "blade_root_bearing_to_pitch_arm_boss",
   "blade_root_boss_to_clocking", "hub_spindle_to_tan_link_mount_face",
   "tan_link_mount_sealed_bushing_wall", "tan_link_mount_sealed_bushing_flange_thickness"];
-const OPEN = ["piston_body_id_datum_to_head_seat", "piston_body_id_datum_to_fasteners",
+// piston_body_id_datum_to_head_seat left v2 on 2026-12-09 (the_piston_body_is_held_in_the_end_stop_model)
+const OPEN = ["piston_body_id_datum_to_fasteners",
   "piston_body_id_datum_to_head_boss", "gas_spring_mount_boss_to_fasteners",
   "gas_spring_mount_cover_boss_to_flange", "gas_spring_mount_cover_boss_to_fasteners",
   "piston_head_upper_pilot_to_step_face", "piston_head_upper_fasteners_to_step_face",

@@ -88,7 +88,7 @@ vm.runInContext(fs.readFileSync(path.join(here, "..", "viewer", "identity_fold.j
   { filename: "../viewer/identity_fold.js" });
 
 const files = ["config.js", "storage/adapter.js", "storage/memory.js", "binding_state.js",
-  "commands.js", "face_geometry.js", "suggestions.js", "sweep.js", "model_layer.js",
+  "commands.js", "face_geometry.js", "suggestions.js", "sweep.js", "feature_view.js", "model_layer.js",
   "exec_queue.js", "fixtures.js"];
 for (const f of files) {
   vm.runInContext(fs.readFileSync(path.join(here, f), "utf8"), sandbox, { filename: f });
@@ -627,6 +627,68 @@ check("the tick answers every open proposal its set holds -- the same face propo
   assertEqual(again.map((e) => [e.verdict, e.ratifies, e.supersedes]), [["bound", "p9", "b1"]]);
   assertEqual(boreRecord(bound.concat(again)).proposals.length, 0);
 });
+// The same surfaces, on another mesh of the part (2026-12-09): faces 20 and
+// 21 on OTHER_SHA carry faces 1380 and 1381's fingerprints.
+const OTHER_SHA = "ab".repeat(32);
+function otherProposal(id, seq, pairs, confidence) {
+  const p = boreProposal(id, seq, [], confidence);
+  p.geometry_keys = pairs.map(([faceId, like, nudge]) => ({ source_step_sha256: OTHER_SHA, face_id: faceId,
+    area_native2: 29.4 + (nudge || 0), centroid_native: [0, 0, like] }));
+  return p;
+}
+check("the same faces on another mesh are not a correction: the agent's restatement stands beside Jeff's " +
+  "binding, the feature reads checked, an unchanged tick writes nothing, and an emptied one lets both go", () => {
+  const log = [boreBind("b1", 1, [1380, 1381]), otherProposal("p1", 2, [[20, 1380], [21, 1381]])];
+  const record = boreRecord(log);
+  assertEqual([record.state, record.standing, record.restating, record.bindings.map((b) => b.event_id),
+    record.faces.map((f) => [f.source_step_sha256 === OTHER_SHA, f.face_id])],
+  ["bound", null, "p1", ["p1", "b1"], [[true, 20], [true, 21]]]);
+  const tickOn = (faces) => AA.planEditCommit({ featureKey: BORE_KEY, standing: record.bindings,
+    proposals: record.proposals, dismissed: [], faces: faces.map((faceId) => ({ sourceStepSha256: OTHER_SHA, faceId })),
+    fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
+  assertEqual(tickOn([20, 21]), [], "the surface Jeff checked is the surface used: nothing to tick");
+  // Review round 1, blocker 2: the page draws the mesh the part names --
+  // his -- so the feature is drawn on his faces too, and his set unchanged
+  // there is not a change either.
+  assertEqual(VA.drawnFaces(record).map((f) => [f.source_step_sha256 === OTHER_SHA, f.face_id]),
+    [[true, 20], [true, 21], [false, 1380], [false, 1381]]);
+  assertEqual(tick(record, [1380, 1381]), [], "his own set, on the mesh the page draws, is unchanged too");
+  const go = tickOn([]);
+  assertEqual(go.map((e) => [e.verdict, e.retracts || e.rejects]), [["retracted", "b1"], ["rejected", "p1"]]);
+  assertEqual(boreRecord(log.concat(go)).state, "unbound");
+  const changed = tickOn([20]);
+  assertEqual(changed.map((e) => [e.verdict, e.supersedes]), [["bound", "b1"]], "a changed set supersedes Jeff's");
+  // Not the same surfaces: one face off by more than the tolerance, a face
+  // fewer, a medium proposal, a proposal older than the binding -- each a
+  // suggested correction, as before.
+  [[otherProposal("p2", 2, [[20, 1380], [21, 1381, 0.01]])], [otherProposal("p3", 2, [[20, 1380]])],
+    [otherProposal("p4", 2, [[20, 1380], [21, 1381]], "medium")]].forEach((more) => {
+    const r = boreRecord([boreBind("b1", 1, [1380, 1381])].concat(more));
+    assertEqual([r.restating, r.bindings.map((b) => b.event_id)], [null, ["b1"]], more[0].event_id);
+  });
+  const older = boreRecord([otherProposal("p5", 1, [[20, 1380], [21, 1381]]), boreBind("b1", 2, [1380, 1381])]);
+  assertEqual(older.restating, null, "a proposal written before the binding does not restate it");
+  // 0193 on the clocking holes: a correction naming 4 of the 12 faces bound.
+  // His unchanged set does not accept it; the proposal's own set does.
+  const subset = boreRecord([boreBind("b1", 1, [1380, 1381, 1509]), boreProposal("p6", 2, [1380], "medium")]);
+  assertEqual(tick(subset, [1380, 1381, 1509]), [], "an unchanged set accepts no correction it merely holds");
+  assertEqual(tick(subset, [1380]).map((e) => [e.verdict, e.ratifies, e.supersedes]), [["bound", "p6", "b1"]]);
+});
+check("a suggested correction says what it changes, a line names its solid, and the drop faces ride the " +
+  "hover", () => {
+  assertEqual(AA.editChangeWords(2, 4), "adds 2 · takes out 4");
+  assertEqual(AA.editChangeWords(0, 1), "takes out 1");
+  assertEqual(AA.editChangeWords(3, 0), "adds 3");
+  const solids = []; solids[1060] = 2; solids[1061] = 2; solids[6439] = 17;
+  assertEqual(AA.editSolidWords([1060, 1061], solids), "solid 2");
+  assertEqual(AA.editSolidWords([6439, 1060, 1061], solids), "solids 2, 17");
+  assertEqual(AA.editSolidWords([5], solids), "");
+  assertEqual(AA.parseHover("face", "hub", "1", "2", "drop", "3", "4"),
+    { kind: "face", name: "hub", faceIds: [1, 2], dropIds: [3, 4], faceId: 1 });
+  let threw = 0;
+  try { AA.parseHover("face", "hub", "drop", "3"); } catch (_) { threw++; }
+  assertEqual(threw, 1, "a drop names the faces beside a face, never alone");
+});
 check("a tick answering several proposals leaves the standing binding the note, modifier and owner the " +
   "first recorded -- each further answer corrects the one before, not a bare bind", () => {
   const kept = AA.buildBoundEvent({ eventId: "b1", seq: 1, createdAt: "2026-11-18T06:37:01Z",
@@ -668,6 +730,14 @@ check("the bound marks are every standing binding on an open part, each face onc
   const open = (sha) => sha !== "closed";
   assertEqual(AA.planBoundMarks(identity, open), [{ sha256: "a".repeat(64), faceId: 110 }]);
   assertEqual(AA.planBoundMarks(null, open), []);
+  // A restated feature is marked on the mesh the page draws (his), and on
+  // the restatement's own mesh where that one is open (review round 2).
+  const restated = boreRecord([boreBind("b1", 1, [1380, 1381]), otherProposal("p1", 2, [[20, 1380], [21, 1381]])]);
+  assertEqual(restated.restating, "p1");
+  assertEqual(AA.planBoundMarks({ features: [restated] }, (sha) => sha === BORE_SHA),
+    [{ sha256: BORE_SHA, faceId: 1380 }, { sha256: BORE_SHA, faceId: 1381 }]);
+  assertEqual(AA.planBoundMarks({ features: [restated] }, (sha) => sha === OTHER_SHA),
+    [{ sha256: OTHER_SHA, faceId: 20 }, { sha256: OTHER_SHA, faceId: 21 }]);
 });
 check("the served log the page writes is Python's shape: events in log order, meshes sorted", () => {
   const doc = AA.servedLogDoc([boundFixture("b", 2, 1, "to"), boundFixture("a", 1, 1, "from"),
@@ -6799,6 +6869,141 @@ check("model: a bound round face is a feature in the assembly frame; a flat face
   assertEqual([ball.point, ball.axis], [[10, 20, 35], null], "a ball: its centre, no axis");
   assertEqual(AA.modelBoundFeature({ surface: "planar", point: [0, 0, 0], normal: [0, 0, 1] }, placement), null,
     "a flat face is a linear stack's, not a joint's");
+});
+
+// --- a feature's view (handoff a_suggestion_opens_on_its_own_view) ---------
+
+// A cylinder's wall about +Z (axis through `c`), `n` facets, normals inward
+// (a bore's: the material outside), as flat triangle corners.
+function boreTris(c, r, h, n, outward) {
+  const tris = [];
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * 2 * Math.PI, a1 = ((i + 1) / n) * 2 * Math.PI;
+    const p = (a, z) => [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), c[2] + z];
+    const q = [p(a0, 0), p(a1, 0), p(a1, h), p(a0, h)];
+    // Inward-facing winding by default; `outward` turns it.
+    const t1 = outward ? [q[0], q[1], q[2]] : [q[0], q[2], q[1]];
+    const t2 = outward ? [q[0], q[2], q[3]] : [q[0], q[3], q[2]];
+    tris.push(...t1.flat(), ...t2.flat());
+  }
+  return tris;
+}
+
+const VIEW_SHA = "ab".repeat(32);
+const VIEW_KEY = { topology_id: "vpa_end_stop_v2", part: "blade_root", node: "boss" };
+function viewEvent(seq, action, extra) {
+  return AA.buildFeatureViewEvent(Object.assign({
+    eventId: "view-" + seq, seq, createdAt: "2026-12-10T00:00:0" + (seq % 10) + "Z", recordedBy: "annotate-app:tester",
+    featureKey: VIEW_KEY, action,
+    view: action === "saved" ? { frame: { sha256: VIEW_SHA, occurrence: "blade1" },
+      camera: { position: [seq, 0, 0], target: [0, 0, 0], up: [0, 0, 1] }, draw: { solids: { 29: "solid" } } } : undefined,
+  }, extra || {}));
+}
+
+check("a feature's view is one event shape, folded latest-wins by seq: Save view replaces the last, Put back (cleared) returns the feature to its derived view, and an agent's view travels with the proposal it names", () => {
+  const saved1 = viewEvent(1, "saved");
+  assertEqual(saved1.schema, AA.FEATURE_VIEW_SCHEMA, "the schema");
+  assertEqual(saved1.view.draw, { part: "transparent", solids: { 29: "solid" }, others: AA.ARM_OTHERS_MODES[0], parts: {} },
+    "an unsaid look is the derived view's");
+  const agent = viewEvent(2, "saved", { recordedBy: "agent:tests", proposal: "proposal-0209" });
+  const saved3 = viewEvent(3, "saved");
+  // Written out of order on disk: the fold reads the numbers, not the listing.
+  let folded = AA.foldFeatureViews([saved3, agent, saved1]);
+  const key = AA.featureViewKey(VIEW_KEY);
+  assertEqual(folded.saved[key].event_id, "view-3", "the latest saved view stands");
+  assertEqual(folded.proposed["proposal-0209"].event_id, "view-2", "the agent's view is its proposal's");
+  assertEqual(AA.chooseFeatureView(folded, VIEW_KEY, ["proposal-0209"]).source, "saved", "the feature's own wins");
+  folded = AA.foldFeatureViews([saved1, agent, saved3, viewEvent(4, "cleared")]);
+  assertEqual(folded.saved[key], undefined, "cleared takes the feature's own away");
+  assertEqual(AA.chooseFeatureView(folded, VIEW_KEY, ["proposal-0209"]).source, "proposed", "then the agent's");
+  assertEqual(AA.chooseFeatureView(folded, VIEW_KEY, []).source, "derived", "then the faces'");
+  // What the format refuses never half-reads.
+  const bad = JSON.parse(JSON.stringify(saved3));
+  bad.seq = 9; bad.view.draw.others = "translucent";
+  assertEqual(AA.foldFeatureViews([saved1, bad]).saved[key].event_id, "view-1", "a refused event is skipped");
+  let threw = null;
+  try { viewEvent(5, "cleared", { view: saved1.view }); } catch (err) { threw = err.message; }
+  if (!threw) throw new Error("a cleared view carrying a view was written");
+  assertEqual(AA.featureViewFilename(7, "blade_root_pitch_arm_locating_boss"), "0007_blade_root_pitch_arm_locating_boss_view.json");
+  assertEqual(AA.nextViewSeq([saved3, saved1]), 4, "numbered past the folder");
+});
+
+check("the derived view looks at a flat face along its normal, tilted up; into a bore along its axis from the end away from the part's middle, turned off it and cut through its middle; at a pattern of holes nearer its axis, uncut; and frames the faces whatever their size", () => {
+  const flat = [0, 0, 0, 10, 0, 0, 10, 0, 10, 0, 0, 0, 10, 0, 10, 0, 0, 10]; // in y = 0, normal -y
+  const f = AA.deriveFeatureView({ tris: flat, partCentre: [5, 20, 5], up: [0, 0, 1], fov: 45, aspect: 1.5 });
+  assertEqual(f.kind, "facing", "a flat face faces one way");
+  assertEqual(f.cut, null, "a face open to the camera is not cut");
+  const fd = f.camera.position.map((x, i) => x - f.camera.target[i]);
+  const len = Math.hypot(...fd);
+  const along = -fd[1] / len;
+  const tilt = Math.asin(fd[2] / len) * 180 / Math.PI;
+  if (!(along > 0.9)) throw new Error("the camera is not on the side the face is open to: " + JSON.stringify(fd));
+  if (Math.abs(tilt - AA.VIEW_RULE.tilt) > 1) throw new Error("the tilt is " + tilt);
+  assertEqual(f.camera.target.map((x) => Math.round(x * 1e6) / 1e6), [5, 0, 5], "aimed at the faces' middle");
+  const bore = AA.deriveFeatureView({ tris: boreTris([0, 0, 2], 3, 6, 48), partCentre: [0, 0, -20], up: [0, 0, 1], fov: 45 });
+  assertEqual(bore.kind, "axial", "a bore wraps an axis");
+  assertEqual(bore.cut.point.map((x) => Math.round(x * 1e6) / 1e6), [0, 0, 5], "a bore is cut through its middle");
+  assertEqual(bore.cut.normal.map((x) => Math.round(x * 1e9)), bore.camera.position.map((x, i) => x - bore.camera.target[i])
+    .map((x, i, v) => Math.round(x / Math.hypot(...v) * 1e9)), "...facing the camera");
+  const bd = bore.camera.position.map((x, i) => x - bore.camera.target[i]);
+  const off = Math.acos(bd[2] / Math.hypot(...bd)) * 180 / Math.PI;
+  if (Math.abs(off - AA.VIEW_RULE.offAxis) > 1) throw new Error("the bore is looked at " + off + " degrees off its axis");
+  // The part's middle is below the bore: the camera is above it.
+  if (!(bd[2] > 0)) throw new Error("the bore is looked at from the part's middle: " + JSON.stringify(bd));
+  // Five holes round a circle: one direction, five axes -- a pattern, uncut.
+  const holes = [];
+  for (let k = 0; k < 5; k++) holes.push(...boreTris([40 * Math.cos(k * 1.2566), 40 * Math.sin(k * 1.2566), 0], 2.6, 4, 24));
+  const pattern = AA.deriveFeatureView({ tris: holes, partCentre: [0, 0, -10], up: [0, 0, 1], fov: 45 });
+  assertEqual([pattern.kind, pattern.cut], ["pattern", null], "a pattern of holes is not cut through its middle");
+  const pd = pattern.camera.position.map((x, i) => x - pattern.camera.target[i]);
+  const poff = Math.acos(pd[2] / Math.hypot(...pd)) * 180 / Math.PI;
+  if (Math.abs(poff - AA.VIEW_RULE.offPattern) > 1) throw new Error("the pattern is looked at " + poff + " degrees off its axis");
+  const small = AA.deriveFeatureView({ tris: boreTris([0, 0, 0], 0.5, 0.2, 24), partCentre: [0, 0, -5], up: [0, 0, 1] });
+  const big = AA.deriveFeatureView({ tris: boreTris([0, 0, 0], 60, 10, 24), partCentre: [0, 0, -5], up: [0, 0, 1] });
+  const dist = (v) => Math.hypot(...v.camera.position.map((x, i) => x - v.camera.target[i]));
+  if (!(dist(small) > 0 && dist(big) > 10 * dist(small))) throw new Error("the distance does not follow the faces' size");
+  const ball = AA.deriveFeatureView({ tris: (() => {
+    const t = []; // an octahedron, normals out: no one side, no axis
+    const v = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+    for (const [a, b] of [[0, 2], [2, 1], [1, 3], [3, 0]]) for (const c of [4, 5]) {
+      t.push(...(c === 4 ? [v[a], v[b], v[c]] : [v[b], v[a], v[c]]).flat());
+    }
+    return t;
+  })(), partCentre: [0, 0, 0], up: [0, 0, 1], fallback: [0, -1, 0.5] });
+  assertEqual(ball.kind, "round", "a ball has no side and no axis");
+  const bb = ball.camera.position.map((x) => x / Math.hypot(...ball.camera.position));
+  if (!(bb[1] < -0.8)) throw new Error("a ball at its part's middle is not looked at from the fallback: " + JSON.stringify(bb));
+  assertEqual(AA.deriveFeatureView({ tris: [], partCentre: [0, 0, 0] }), null, "no faces, no view");
+});
+
+check("a view is stored in its part's frame: through the occurrence's placement it lands on the part wherever that occurrence is, and Save view takes the screen's camera back into the frame", () => {
+  // A quarter turn about z, then a move: blade 3's root, say.
+  const m = [0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 100, 50, 7, 1];
+  const local = { position: [10, 0, 0], target: [0, 0, 0], up: [0, 0, 1], fov: 45, zoom: 1 };
+  const world = AA.viewCameraToWorld(local, m);
+  assertEqual(world.position.map(Math.round), [100, 60, 7], "the camera on the placed part");
+  assertEqual(world.target, [100, 50, 7], "the target on the placed part");
+  const back = AA.viewCameraToLocal(world, m);
+  assertEqual(back.position.map((x) => Math.round(x * 1e9) / 1e9), [10, 0, 0], "the round trip");
+  const cut = AA.viewCutToWorld({ point: [1, 0, 0], normal: [1, 0, 0] }, m);
+  assertEqual([cut.point.map(Math.round), cut.normal.map(Math.round)], [[100, 51, 7], [0, 1, 0]], "the section turns with it");
+});
+
+check("a view draws the solids its faces are on solid and the rest of their part see-through, and the other parts as Other parts says: ghost keeps a neighbour above the rest, only this part hides them, wireframe draws their edges; a part the view names is drawn as named", () => {
+  const draw = AA.derivedViewDraw([29, 2], AA.ARM_OTHERS_MODES[0]);
+  assertEqual(draw.solids, { 29: "solid", 2: "solid" }, "the faces' solids");
+  const open = ["own", "near", "far"];
+  const plan = (d) => AA.planViewDisplay(d, open, ["own"], ["near"]);
+  assertEqual(plan(draw), {
+    own: { look: "ghost", visible: true, wire: false },
+    near: { look: "ghost", visible: true, wire: false },
+    far: { look: "faint", visible: true, wire: false },
+  }, "others transparent");
+  assertEqual(plan(AA.derivedViewDraw([], "hide")).near.visible, false, "only this part");
+  assertEqual(plan(AA.derivedViewDraw([], "wireframe")).far, { look: "faint", visible: true, wire: true }, "others wireframe");
+  const named = Object.assign(AA.derivedViewDraw([], "hide"), { parts: { far: "solid" } });
+  assertEqual(plan(named).far, { look: "solid", visible: true, wire: false }, "a named part");
+  assertEqual(Object.keys(AA.VIEW_OTHERS_WORDS).sort(), AA.ARM_OTHERS_MODES.slice().sort(), "a word for every mode");
 });
 
 // --- [real] the published sweep runs ---------------------------------------

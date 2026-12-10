@@ -250,6 +250,83 @@ def test_the_far_end_moves_and_a_root_on_the_features_side_moves_the_other_by_th
     assert bp.dominated(graph, "ground_datum", "arm_seat") == {"arm_seat", "arm_ball"}
 
 
+def _v2_plate():
+    model = zr.load_model(TOPOLOGIES)
+    v2 = model.topologies["vpa_end_stop_v2"]
+    graph = bp.body_graph(v2, "pitch_plate")
+    root = bfs.BODY_ROOTS["pitch_plate"]
+    return v2, graph, root, bp.holdings(v2, graph, root)
+
+
+PISTON_BODY = "gas_spring_piston_214700_002"
+
+
+def test_v2_holds_the_piston_body_on_its_flange_its_pilot_and_its_bolt_circle():
+    """Handoff the_piston_body_is_held_in_the_end_stop_model: the body seats on
+    the plate by its flange face (the normal shift and both tilts), pilots on the
+    plate's boss (the two shifts across) and is clocked by its bolt circle; and
+    the sheet places its shoulder from its top face, so nothing in the body runs
+    from its bore to the shoulder."""
+    v2, graph, root, holds = _v2_plate()
+    held = holds[PISTON_BODY]
+    assert held.shape.id == "seat_pilot_pattern"
+    assert {(m, tuple(k)) for _, _, m, k in held.members} == {
+        ("piston_body_plate_flange_seat", ("shift_n", "tilt_1", "tilt_2")),
+        ("pitch_plate_pilot_in_piston", ("shift_1", "shift_2")),
+        ("gas_spring_piston_fastener_clocking", ("turn_n",))}
+    into_seat = {e.id: e.other_end("piston_body_head_seat")
+                 for e in v2.incident("piston_body_head_seat") if e.part == PISTON_BODY}
+    assert into_seat == {"piston_body_shoulder_to_top": "piston_body_top_face"}
+    flange = v2.edge("piston_body_flange_seat_to_top")
+    assert (flange.from_node, flange.to_node) == ("piston_body_plate_flange_seat",
+                                                  "piston_body_top_face")
+
+
+def test_the_heads_do_not_place_the_shoulder_the_body_dimensions_from_its_top():
+    """The heads sit on the body's shoulder and pilot on its boss: through them
+    the shoulder is reached round the top face, so the plain rule moves the top
+    face alone. Of the body's own nodes, a path through a part the body holds
+    does not count, and the 113.67 moves the shoulder too."""
+    v2, graph, root, holds = _v2_plate()
+    own = set(v2.dimension_ends(v2.edge("piston_body_flange_seat_to_top")))
+    assert own == {PISTON_BODY}
+    assert bp.dominated(graph, root, "piston_body_top_face") == {"piston_body_top_face"}
+    downstream = bp.held_downstream(v2, graph, holds, own)
+    assert {"piston_head_lower_pilot_bore", "piston_heads_seat",
+            "piston_head_upper_step_face"} <= downstream
+    assert not downstream & {n for n in graph.nodes
+                             if set(v2.node(n).parts) & (own | {"pitch_plate_215735_001"})}
+    moved = bp.dominated(graph, root, "piston_body_top_face", without=downstream)
+    assert moved == {"piston_body_top_face", "piston_body_head_seat"}
+    # the plate holds every part of the body, so on it nothing is left
+    assert bp.held_downstream(v2, graph, holds, {"pitch_plate_215735_001"}) >= downstream
+
+
+def test_a_dimension_from_the_face_its_part_is_held_by_moves_its_other_end():
+    """The upper head seats on the lower: its thickness, from that face, moves
+    its step face, though the distance rule -- the step face reached through
+    the boss's pilot, the seat round through the lower head -- would move the
+    seat. A dimension neither end of which holds its part keeps the distance
+    rule; a fit keeps fit_moving_end's."""
+    v2, graph, root, holds = _v2_plate()
+    edge = v2.edge("piston_head_upper_thickness")
+    plain = bp.moving_end(graph, root, edge.id, "piston_head_upper_step_face",
+                          "piston_heads_seat")
+    assert plain == ("piston_heads_seat", -1)
+    assert bp.held_face_moving_end(v2, edge, "piston_head_upper_step_face",
+                                   "piston_heads_seat", holds, plain) == (
+        "piston_head_upper_step_face", 1)
+    shoulder = v2.edge("piston_body_shoulder_to_top")
+    plain = bp.moving_end(graph, root, shoulder.id, "piston_body_top_face",
+                          "piston_body_head_seat")
+    assert plain == ("piston_body_head_seat", -1)
+    assert bp.held_face_moving_end(v2, shoulder, "piston_body_top_face",
+                                   "piston_body_head_seat", holds, plain) == plain
+    pilot = v2.edge("pitch_plate_pilot_in_piston")
+    assert bp.held_face_moving_end(v2, pilot, pilot.to_node, pilot.from_node, holds,
+                                   ("x", 1)) == ("x", 1)
+
+
 # --------------------------------------------------------------------------- #
 # A part held by several: a synthetic lug                                     #
 # --------------------------------------------------------------------------- #
@@ -364,11 +441,16 @@ def test_the_lugs_parts_are_each_held_by_their_own_shape(lug):
     bolt at two places, the pin of both bushings (two supports, 2026-12-02);
     the race's seat and pilot being the race's and the bolt's fit in the
     straight bushing the bolt's, the straight bushing is left with its own fit
-    in the plate, no shape."""
+    in the plate, no shape. So nothing but the clamp holds the straight bushing
+    along the bolt, and the race's clamp has one floating face (2026-12-09):
+    the flange's face keeps its freedoms, the straight bushing's keeps none."""
     topology = lug.topologies["lug"]
     holds = bp.holdings(topology, bp.body_graph(topology, "plate_body"), "plate_datum")
     assert {part: (h.shape.id if h.shape else h.flag) for part, h in holds.items()} == {
-        "bushing": "press", "race": "clamped", "bolt": "two_supports", "spacer": "no_shape"}
+        "bushing": "press", "race": "clamped_one_floating", "bolt": "two_supports",
+        "spacer": "no_shape"}
+    assert {m: k for _, _, m, k in holds["race"].members} == {
+        "race_flange_seat": zr.SEAT_KEEPS, "race_clamp_seat": (), "race_on_bolt": zr.PILOT_KEEPS}
     assert {m for _, _, m, _ in holds["bolt"].members} == {"bolt_in_bushing", "bolt_in_spacer"}
     assert {m for _, _, m, _ in holds["spacer"].members} == {"spacer_fit"}
     assert bp.two_support_shafts(topology, holds) == {"bolt": {
@@ -389,7 +471,7 @@ def test_a_race_on_its_bolt_moves_on_the_bolt_by_the_two_shifts_its_clamp_leaves
     g = r.stops["low"].gradient
     assert g["shift_1"] == pytest.approx(-1.0) and g["shift_2"] == pytest.approx(0.0)
     (held,) = r.held
-    assert (held["part"], held["shape"], held["keeps"]) == ("race", "clamped",
+    assert (held["part"], held["shape"], held["keeps"]) == ("race", "clamped_one_floating",
                                                             ["shift_1", "shift_2"])
     assert {m["member"]: m["moved"] for m in held["members"]} == {
         "race_flange_seat": False, "race_clamp_seat": False, "race_on_bolt": True}
@@ -434,10 +516,98 @@ def test_a_support_with_no_frame_stops_the_row_naming_what_is_not_bound(lug):
     assert "spacer_bore, plate_spacer_bore are not bound" in r.detail
 
 
-def test_a_clamp_whose_two_faces_move_apart_stops_naming_both(lug):
-    """The flange's thickness moves the face the race is clamped on and not the
-    other: the race cannot be held by both, and which gives way is no rule here."""
-    (r,) = lug_results(lug, "flange")
+#: A joint on the race off its bolt, read along the bolt: the flange's tilt
+#: about the face's own diameter moves it by its arm, 9, and the face's shift
+#: by one.
+OFF_BOLT_JOINT = ("race_ball", (9.0, 0.0, 15.0))
+
+
+def test_a_clamp_with_one_floating_face_follows_the_held_one(lug):
+    """2026-12-09 (``ISSUE_20261202_a_clamped_race_whose_flange_moves_stops_because_its_far_face_floats.md``,
+    option 1). The flange's thickness moves the face the race is clamped on and
+    not the other. The flange is pressed into the plate and the straight
+    bushing (the spacer) is held by its transition fit alone, so the flange's
+    face wins: the race takes its normal shift and both tilts, keeps its place
+    across the bolt, and the spacer slides along the bolt with it."""
+    sweep = one_joint_sweep((0.0, 0.0, 1.0), at=OFF_BOLT_JOINT[1], node_id=OFF_BOLT_JOINT[0],
+                            body="plate_body")
+    ctx = bp.Context(model=lug, records=LUG_RECORDS, sweep=sweep, measure="m",
+                     stops={"low": 0}, roots={"plate_body": "plate_datum"}, study_topology="lug")
+    (r,) = bp.edge_results(ctx, "lug", "flange")
+    assert (r.status, r.zone.rule, r.zone.zone.kind) == ("derived", "plus_minus", "slab")
+    race = next(h for h in r.held if h["part"] == "race")
+    assert race["shape"] == "clamped_one_floating"
+    assert {m["member"]: m["moved"] for m in race["members"]} == {
+        "race_flange_seat": True, "race_clamp_seat": False, "race_on_bolt": False}
+    assert race["follows"]["part"] == "spacer" and race["follows"]["face"] == "race_clamp_seat"
+    # The face's tilt about its second axis (Y) moves the joint along Z by -9 per
+    # radian, its shift by 1 per mm; the slab's round footprint is R 6.
+    g = r.stops["low"].gradient
+    assert g["shift_n"] == pytest.approx(1.0) and g["tilt_2"] == pytest.approx(-9.0)
+    assert g["tilt_1"] == pytest.approx(0.0, abs=1e-12)
+    assert r.stops["low"].worst_case == pytest.approx(0.05 * 9.0 / 6.0)
+    # What the spacer does: it slides along the bolt by the race's motion there,
+    # and nothing else.
+    topology = lug.topologies["lug"]
+    graph = bp.body_graph(topology, "plate_body")
+    face = LUG_RECORDS["lug:bushing@race_flange_seat"]
+    frame = zr._frame(face)
+    motion = bp.propagate(topology, graph, "plate_datum", topology.edge("flange"),
+                          "race_flange_seat", "bushing_plate_seat",
+                          bp.freedom_twists("plane", frame), ctx.frame_of(topology))
+    for node_id in ("spacer_od", "spacer_bore"):
+        shift = motion.by_node[node_id]["shift_n"]
+        assert shift.theta == (0.0, 0.0, 0.0)
+        assert shift.d == pytest.approx((0.0, 0.0, 1.0))
+        assert motion.by_node[node_id]["tilt_1"].d == pytest.approx((0.0, 0.0, 0.0))
+
+
+def test_a_floating_clamp_brute_forced_is_the_closed_form(lug):
+    """The same row, by a physical reading sampled over the zone: the race's
+    clamped face lies on the moved flange face (its normal shift and two tilts)
+    and its bore stays on the bolt, so a point of the race at ``p`` moves along
+    the bolt by ``shift_n + (tilt x (p - c))_z`` about the bore's centre ``c``.
+    The largest over 20 000 deviations of the slab (``|shift_n| + 6 ||tilt||
+    <= 0.05``, boundary-weighted) reaches the closed form from below."""
+    import random
+    sweep = one_joint_sweep((0.0, 0.0, 1.0), at=OFF_BOLT_JOINT[1], node_id=OFF_BOLT_JOINT[0],
+                            body="plate_body")
+    ctx = bp.Context(model=lug, records=LUG_RECORDS, sweep=sweep, measure="m",
+                     stops={"low": 0}, roots={"plate_body": "plate_datum"}, study_topology="lug")
+    (r,) = bp.edge_results(ctx, "lug", "flange")
+    rng = random.Random(1209)
+    best = 0.0
+    p, c = OFF_BOLT_JOINT[1], (0.0, 0.0, 15.0)
+    for _ in range(20000):
+        share = rng.random() ** 0.25
+        angle = rng.uniform(0.0, 2 * math.pi)
+        shift = (1.0 - share) * 0.05 * rng.choice((-1.0, 1.0))
+        tilt = share * 0.05 / 6.0
+        t1, t2 = tilt * math.cos(angle), tilt * math.sin(angle)
+        theta = (t1, t2, 0.0)          # about the face's first (X) and second (Y)
+        arm = tuple(p[i] - c[i] for i in range(3))
+        along = shift + (theta[0] * arm[1] - theta[1] * arm[0])
+        best = max(best, along)
+    closed = r.stops["low"].worst_case
+    assert best <= closed + 1e-12
+    assert best == pytest.approx(closed, rel=2e-3)
+
+
+def test_a_clamp_whose_two_faces_are_both_held_stops_naming_both(tmp_path):
+    """With the spacer pressed into the plate too, both faces are held along the
+    bolt by something other than the race: which gives way is no rule here, and
+    the flange's thickness, moving one face and not the other, still stops."""
+    data = lug_model()
+    for edge in data["edges"]:
+        if edge["id"] == "spacer_fit":
+            edge["interface"] = "press_fit"
+    (tmp_path / "topology_lug.json").write_text(json.dumps(data, ensure_ascii=False),
+                                                encoding="utf-8")
+    model = zr.load_model(tmp_path)
+    topology = model.topologies["lug"]
+    holds = bp.holdings(topology, bp.body_graph(topology, "plate_body"), "plate_datum")
+    assert holds["spacer"].shape.id == "press" and holds["race"].shape.id == "clamped"
+    (r,) = lug_results(model, "flange")
     assert (r.status, r.reason) == ("gap", "faces_disagree")
     assert "race_flange_seat on bushing and seat race_clamp_seat on spacer" in r.detail
 
@@ -559,6 +729,96 @@ def test_a_feature_that_holds_its_own_part_turns_the_part_by_its_inverse(tmp_pat
     assert held["origin"] == pytest.approx([0.0, 0.0, 0.0])
     assert any("the feature is how arm is held" in n for n in r.as_dict()["notes"])
 
+
+def bolted_clocking_model():
+    """The clocking joint as the end-stop model authors it: the arm's holes
+    (``arm_holes``) and the ground's (``ground_holes``) on the same line, two
+    bolts through both -- one part with a pattern fit in each part's holes --
+    and the joint edge between the holes beside them."""
+    model = lever_model(True)
+    model["parts"].append({"id": "bolts", "name": "bolts"})
+    model["bodies"][0]["parts"].append("bolts")
+    drop = {"arm_clocking", "datum_to_clocking", "boss_to_clocking"}
+    model["nodes"] = [n for n in model["nodes"] if n["id"] not in drop] + [
+        node("arm_holes", "arm", size=size("ah", 6.35, 6.34, 6.36)),
+        node("ground_holes", "ground", size=size("gh", 6.35, 6.35, 6.365)),
+        node("shank_at_arm", "bolts", size=size("ba", 6.33, 6.32, 6.33)),
+        node("shank_at_ground", "bolts", size=size("bg", 6.33, 6.32, 6.33))]
+    model["edges"] = [e for e in model["edges"] if e["id"] not in drop] + [
+        structural("boss_to_holes", "arm", "arm_boss", "arm_holes"),
+        structural("datum_to_ground_holes", "ground", "ground_datum", "ground_holes"),
+        structural("bolts_between", "bolts", "shank_at_ground", "shank_at_arm"),
+        fit("arm_clearance", "fastener_pattern", "shank_at_arm", "arm_holes"),
+        fit("ground_clearance", "fastener_pattern", "shank_at_ground", "ground_holes"),
+        fit("holes_on_holes", "fastener_pattern", "ground_holes", "arm_holes")]
+    return model
+
+
+def bolted_records(*sides):
+    records = dict(RECORDS)
+    for side in sides:
+        records[f"lev:{side}@{side}_holes"] = CLOCKING_RECORDS["lev:arm@arm_clocking"]
+    return records
+
+
+def bolted_results(tmp_path, records, edge_id):
+    (tmp_path / "topology_lev.json").write_text(json.dumps(bolted_clocking_model()),
+                                                encoding="utf-8")
+    model = zr.load_model(tmp_path)
+    ctx = bp.Context(model=model, records=records, sweep=one_joint_sweep((0.0, 1.0, 0.0)),
+                     measure="m", stops={"low": 0}, roots={"frame": "ground_datum"},
+                     study_topology="lev")
+    return bp.edge_results(ctx, "lev", edge_id)
+
+
+def test_bolts_held_by_a_pattern_on_each_part_carry_the_arms_clearance_to_its_turn(tmp_path):
+    """The bolts are a pattern fit in the arm's holes and another in the
+    ground's: a part held by two patterns on two parts. The arm's clearance
+    (hole max 6.36 less shank min 6.32: 0.04, half 0.02 at each of the holes 37
+    apart) turns the arm about the pilot's axis as the holes' own position does,
+    the ball at x = 100 moving 100 * 0.04 / 37; the bolts stay with the ground."""
+    (r,) = bolted_results(tmp_path, bolted_records("arm"), "arm_clearance")
+    assert (r.status, r.zone.rule) == ("derived", "two_supports"), (r.reason, r.detail)
+    assert r.stops["low"].worst_case == pytest.approx(100.0 * 0.04 / 37.0)
+    assert r.stops["low"].gradient["tilt_1"] == pytest.approx(-100.0)
+    assert {h["shape"] for h in r.held} == {"seat_pilot_pattern", "two_patterns"}
+    bolts = next(h for h in r.held if h["part"] == "bolts")
+    assert bolts["stays_with"] == ["ground"]
+
+
+def test_a_side_of_the_bolts_without_a_zone_contributes_nothing(tmp_path):
+    """The ground's holes carry no pieces here, so its clearance has no zone: a
+    gap, no term -- and the arm's row is the same whether it is there or not."""
+    (ground,) = bolted_results(tmp_path, bolted_records("arm"), "ground_clearance")
+    assert ground.status == "gap" and ground.reason == "no_pattern_radius"
+    (arm,) = bolted_results(tmp_path, bolted_records("arm"), "arm_clearance")
+    assert arm.stops["low"].worst_case == pytest.approx(100.0 * 0.04 / 37.0)
+
+
+def test_the_bolts_clearance_in_the_nearer_holes_is_a_gap_not_a_zero(tmp_path):
+    """With the ground's holes framed too, its clearance has a zone but reaches
+    nothing the bolts hold: a gap that says so, never a derived row of zeros."""
+    records = bolted_records("arm", "ground")
+    (ground,) = bolted_results(tmp_path, records, "ground_clearance")
+    assert ground.status == "gap" and ground.reason == "unresolved_loop"
+    (arm,) = bolted_results(tmp_path, records, "arm_clearance")
+    assert arm.status == "derived"
+
+
+def test_bolts_with_a_pilot_on_one_side_are_still_refused(tmp_path):
+    """Not the two-patterns shape: a pilot (here, the ground's fit read as a pin
+    in a bore) beside a pattern leaves the bolts in no shape, and the arm's
+    clearance stays an unresolved loop."""
+    model = bolted_clocking_model()
+    for e in model["edges"]:
+        if e["id"] == "ground_clearance":
+            e["interface"] = "pin_in_bore"
+    (tmp_path / "topology_lev.json").write_text(json.dumps(model), encoding="utf-8")
+    ctx = bp.Context(model=zr.load_model(tmp_path), records=bolted_records("arm"),
+                     sweep=one_joint_sweep((0.0, 1.0, 0.0)), measure="m",
+                     stops={"low": 0}, roots={"frame": "ground_datum"}, study_topology="lev")
+    (r,) = bp.edge_results(ctx, "lev", "arm_clearance")
+    assert (r.status, r.reason) == ("gap", "unresolved_loop")
 
 
 # --------------------------------------------------------------------------- #
@@ -1121,6 +1381,22 @@ def test_real_the_clocking_holes_turn_the_arm_one_degree_of_pitch_per_degree(rea
 
 
 @needs_real
+def test_real_the_arms_clocking_clearance_turns_the_arm_by_the_hand_figure(real_projection):
+    """[real] The bolts held by a pattern on each of two parts: the arm's
+    clearance row (0.0354, 0.0177 at each hole, span 66.81) is ±0.0354 / 66.81
+    rad of pitch at both stops, 0.0304 deg (the issue's hand figure)."""
+    row = _edge(real_projection, "pitch_arm_clocking_fastener_clearance")
+    if row["status"] == "gap" and row.get("reason") in ("no_frame", "unframed_support"):
+        pytest.skip(f"[real] the clocking holes have no frame: {row.get('detail')}")
+    assert row["status"] == "derived", (row.get("reason"), row.get("detail"))
+    (r,) = row["results"]
+    for stop in ("minus7", "plus72"):
+        assert r["stops"][stop]["worst_case"] == pytest.approx(
+            0.0354 / 66.80764489999653 * DEGREES_PER_RADIAN, rel=1e-3)
+    assert any(h.get("shape") == "two_patterns" for h in r["held_through"])
+
+
+@needs_real
 @pytest.mark.parametrize("edge_id", ["pitch_link_bolt_in_flanged_bushing",
                                      "tan_link_bolt_in_flanged_bushing"])
 def test_real_a_lug_bolt_is_held_at_two_supports(real_projection, edge_id):
@@ -1215,8 +1491,11 @@ def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(rea
     row the contact reaches moves its stop by exactly the first cut's
     contribution: every face is at least as wide as the ring it meets, so a
     slab's shift reaches further than its tilt. A row the first cut gives one
-    stop moves only that one. The v1 rows on the piston body are not reached
-    from the plate in v1's graph, and say so."""
+    stop moves only that one. The piston body's two rows (2026-12-09, handoff
+    the_piston_body_is_held_in_the_end_stop_model) reach both contacts through
+    the shoulder the top face places: their slab is on the top face, whose
+    reach (19) is narrower than the ring it tilts, so the tilt governs -- the
+    first cut's number times the ring's radius over that reach."""
     contacts = real_projection["contacts"]
     assert (contacts["plus72"]["source"], contacts["plus72"]["interface"]) == \
         ("crossing", "endstop_feather_contact")
@@ -1237,9 +1516,18 @@ def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(rea
                 assert "actuator.value" in result["moves"]
             else:
                 assert got["worst_case"] == 0.0, (edge_id, stop)
-    for edge_id in ("piston_body_flange_to_top", "piston_body_shoulder_to_top"):
+    for edge_id in ("piston_body_flange_seat_to_top", "piston_body_shoulder_to_top"):
         row = _edge(real_projection, edge_id)
-        assert row["status"] == "gap" and row["reason"] in ("unreached", "no_frame"), edge_id
+        assert (row["status"], row["topology_id"]) == ("derived", "vpa_end_stop_v2"), edge_id
+        (result,) = row["results"]
+        reach = result["zone"]["footprint"]["half_1"]
+        for stop in ("minus7", "plus72"):
+            got = result["stops"][stop]
+            want = row["first_cut"][stop]["contribution"]
+            assert got["contact"]["radius"] > reach, (edge_id, stop)
+            assert got["worst_case"] == pytest.approx(got["tilt_part"], rel=1e-12)
+            assert got["worst_case"] == pytest.approx(
+                want * got["contact"]["radius"] / reach, rel=1e-6), (edge_id, stop)
 
 
 def _lug_row(status, reason=None, worst=1.0):

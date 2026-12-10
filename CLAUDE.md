@@ -82,7 +82,9 @@ traced ratio" — never restate the rule elsewhere).
   `high` proposal on a feature he has not written on stands as its binding,
   marked `unchecked` until his tick; one on a feature he bound is a suggested
   correction, never used (same section, "A high proposal stands until Jeff
-  says otherwise"). Since 2026-10-29 a joint end's Pick in sweep mode arms a
+  says otherwise") -- unless, since 2026-12-09, it names the very surfaces he
+  bound on another mesh of the part: that one stands, and the feature stays
+  checked (same section). Since 2026-10-29 a joint end's Pick in sweep mode arms a
   CAD-style pick — isolate, filter, pre-select, click
   (`docs/ANNOTATION_SURFACE.md`, "Picking a face — how it began"). Since
   2026-11-03 every end with a proposal or contact faces opens to that list,
@@ -117,7 +119,11 @@ traced ratio" — never restate the rule elsewhere).
   2026-12-01 binding leaves the camera where the reader put it unless the
   pane's **Frame the part being bound** is on, the form keeps a width of its
   own, and the hover's glow lights the occurrence under the pointer (same
-  table).
+  table). Since 2026-12-09 every feature has a view -- saved, an agent's, or
+  derived from its faces -- that its form opens on with **Snap to the
+  suggested view** on, every app camera move is eased, and Next walks the
+  tree's Unchecked or Bound run; a view is its own event stream,
+  `data/inbox/feature-views/` (same document, "A feature's view").
 - **Where a feature is, in the assembly** → `scripts/fit_bound_features.py`
   and `tolerance_stack/feature_geometry.py` (2026-09-30). A committed binding
   becomes a *fitted nominal* — a sphere centre, a bore axis — in the part's

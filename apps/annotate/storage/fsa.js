@@ -321,6 +321,59 @@
     return filename;
   };
 
+  // A feature's views (handoff a_suggestion_opens_on_its_own_view): their own
+  // inbox, read whole every time -- it is small, and an agent may have
+  // written since. A missing folder is no views yet.
+  FsaAdapter.prototype.readFeatureViewLog = async function () {
+    AA.requireReady(this);
+    var segs = AA.CONFIG.featureViewEventsDir;
+    var dir = await this._dir(segs, false);
+    var events = [];
+    if (dir) {
+      var names = [];
+      for await (var entry of dir.entries()) {
+        if (entry[1].kind === "file" && /\.json$/i.test(entry[0])) names.push(entry[0]);
+      }
+      names.sort();
+      var self = this;
+      events = await inParallel(names, PARALLEL_READS, function (name) { return self._readJson(segs.concat([name])); });
+    }
+    return { schema: AA.FEATURE_VIEW_LOG_SCHEMA, events: events.filter(Boolean) };
+  };
+
+  // Append-only, as an identity event is: a taken name is bumped.
+  FsaAdapter.prototype.writeFeatureViewEvent = async function (filename, eventObject) {
+    AA.requireReady(this);
+    var dir = await this._dir(AA.CONFIG.featureViewEventsDir, /* create */ true);
+    for (;;) {
+      try {
+        await dir.getFileHandle(filename, { create: false });
+        filename = AA.bumpEventFilename(filename);
+      } catch (err) {
+        if (err && err.name !== "NotFoundError") throw err;
+        break;
+      }
+    }
+    var fileHandle = await dir.getFileHandle(filename, { create: true });
+    var writable = await fileHandle.createWritable();
+    await writable.write(JSON.stringify(eventObject, null, 2) + "\n");
+    await writable.close();
+    return filename;
+  };
+
+  // The served copy of the views (AA.CONFIG.servedViewLog), replaced whole.
+  FsaAdapter.prototype.writeServedViewLog = async function (doc) {
+    AA.requireReady(this);
+    var segs = AA.CONFIG.servedViewLog.slice();
+    var leaf = segs.pop();
+    var dir = await this._dir(segs, /* create */ true);
+    var fileHandle = await dir.getFileHandle(leaf, { create: true });
+    var writable = await fileHandle.createWritable();
+    await writable.write(JSON.stringify(doc, null, 2) + "\n");
+    await writable.close();
+    return leaf;
+  };
+
   FsaAdapter.prototype._readJson = async function (segments) {
     AA.requireReady(this);
     var handle = await this._file(segments);

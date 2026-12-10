@@ -2653,7 +2653,7 @@
     onPart: "picking on {part}",
     switchTo: "Pick on {part}",
     switchTitle: "the face is on the other part of this joint",
-    others: { ghost: "ghost others", hide: "hide others" },
+    others: { ghost: "ghost others", hide: "hide others", wireframe: "wireframe others" },
     othersTitle: "how the parts you are not picking on are drawn",
     //: A press that writes (Take, the form's tick, ...), on
     //: the pressed control from the press until the write lands; then, if it
@@ -2666,8 +2666,9 @@
   });
 
   //: How the parts an armed pick is NOT on are drawn: ghosted (very low
-  //: opacity, no depth write) or hidden. Ghost first: it is the default.
-  AA.ARM_OTHERS_MODES = Object.freeze(["ghost", "hide"]);
+  //: opacity, no depth write), hidden, or (2026-12-09, the setting "Other
+  //: parts") drawn as wireframe. Ghost first: it is the default.
+  AA.ARM_OTHERS_MODES = Object.freeze(["ghost", "hide", "wireframe"]);
 
   AA.readArmOthers = function (store) {
     var raw = null;

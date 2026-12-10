@@ -6,10 +6,10 @@
     {
       "contract": "With no surface under the pointer the orbit point stays where it was.",
       "issue": "docs/issues/ISSUE_20261114_the_3d_pane_has_no_way_to_reset_its_orbit_point.md",
-      "note": "A miss moves the orbit point to the origin.",
+      "note": "A miss moves the orbit point to the origin. Re-anchored 2026-12-09 (a_suggestion_opens_on_its_own_view): the orbit point is now set through the scene's one eased camera move.",
       "file": "apps/annotate/scene.js",
-      "find": "    if (!hit) return null;\n    this.controls.target.fromArray(hit.point);",
-      "replace": "    if (!hit) { this.controls.target.set(0, 0, 0); this.controls.update(); return null; }\n    this.controls.target.fromArray(hit.point);"
+      "find": "    if (!hit) return null;\n    this._moveCamera(this.camera.position.clone(), new THREE.Vector3(...hit.point), null);",
+      "replace": "    if (!hit) { this.controls.target.set(0, 0, 0); this.controls.update(); return null; }\n    this._moveCamera(this.camera.position.clone(), new THREE.Vector3(...hit.point), null);"
     }
   ]
 }

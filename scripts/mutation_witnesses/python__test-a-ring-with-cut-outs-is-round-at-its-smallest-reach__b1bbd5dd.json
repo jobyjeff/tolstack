@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_frames.py",
+  "expect_red": "test_a_ring_with_cut_outs_is_round_at_its_smallest_reach",
+  "mutations": [
+    {
+      "contract": "A face whose hull lies on one circle with gaps is round at the inscribed radius of its hull about the rim's centre.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md",
+      "note": "Drops the reach, so a ring with cut-outs has no footprint again.",
+      "file": "tolerance_stack/feature_geometry.py",
+      "find": "        reach = hull_reach(hull, circle[\"cx\"], circle[\"cy\"])",
+      "replace": "        reach = None"
+    }
+  ]
+}

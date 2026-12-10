@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the study's one sheet (one landscape letter page, the projection's numbers)",
+  "expect_red": "[real] the sheet prints on one landscape letter page",
+  "mutations": [
+    {
+      "contract": "The print dialog sends one landscape letter page with no setup.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_study_prints_as_one_sheet.md",
+      "note": "Declared with the guard by handoff the_study_prints_as_one_sheet (2026-12-09). Turns the page to portrait.",
+      "file": "apps/viewer/sheet.css",
+      "find": "@page { size: letter landscape; margin: 0.4in; }",
+      "replace": "@page { size: letter portrait; margin: 0.4in; }"
+    }
+  ]
+}

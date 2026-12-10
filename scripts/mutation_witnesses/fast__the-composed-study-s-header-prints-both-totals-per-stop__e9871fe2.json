@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "the composed study's header prints both totals per stop and counts what the features leave open by who it waits on, and its checks are the strip's",
+  "mutations": [
+    {
+      "contract": "The header's open cell counts the open rows by who they wait on.",
+      "note": "Declared with the guard by handoff the_page_counts_what_the_features_leave_open (2026-12-09). Prints the bare count without its groups.",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "        if (open.count) missing.push(open.words);",
+      "replace": "        if (open.count) missing.push(open.short);",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_page_counts_what_the_features_leave_open.md"
+    }
+  ]
+}

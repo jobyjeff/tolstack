@@ -1,0 +1,63 @@
+{
+  "schema": "joby.tolstack/spec-parse/v0",
+  "event_id": "20261209-nas1151-nas1158-2012-agentmanual-v0-nas1153-straightness",
+  "seq": 17,
+  "mode": "correction",
+  "supersedes": "20261202-nas1151-nas1158-2012-agentmanual-v0-nas1153e14d",
+  "reason": "Adds the shank straightness event 0015 did not read: sheet 1's straightness frame on the shank (.005 over the whole, and Z per 1.00 of length) and NAS1153's Z in sheet 2's TABLE II. Needed by the tangential link mount screw's shank row (handoff four_rules_derive_the_rows_that_wait_on_no_one). Nothing 0015 recorded is changed.",
+  "document": "NAS1151- NAS1158.PDF",
+  "parsed_at": "2026-12-09",
+  "parser": {
+    "name": "agent-manual",
+    "version": "v0",
+    "agent": "handoff four_rules_derive_the_rows_that_wait_on_no_one",
+    "recipe": "Read off PyMuPDF renders from drawing-checker's venv, never the OCR text layer: sheet 1 at 1.2x whole and its straightness frame at 3.5x clipped to pt rect [400, 140, 612, 260]; sheet 2 (TABLE II) at 1.2x whole."
+  },
+  "document_meta": {
+    "title": "SCREW, TENSION, MACHINE, FLAT 100° FLUSH HEAD, CLOSE TOLERANCE, SHORT THREAD, OFFSET CRUCIFORM AND OFFSET CRUCIFORM- RIBBED, 160 KSI Ftu",
+    "designation": "NAS1151 thru NAS1158",
+    "issuer": "National Aerospace Standard, Aerospace Industries Association of America",
+    "revision": "15"
+  },
+  "entries": [
+    {
+      "subject": "NAS1151 thru NAS1158",
+      "subject_kind": "family",
+      "values": {
+        "shank_straightness_frame": {
+          "max": 0.005,
+          "units": "in",
+          "text": "⏤ .005 over TOL Z/1.00",
+          "at": {
+            "sheet": 1,
+            "pdf_page": 1,
+            "figure": "head/shank profile",
+            "callout": "⏤ .005 / TOL Z/1.00"
+          },
+          "confidence": "traced",
+          "note": "A two-segment straightness frame on the shank: .005 over the whole feature, and Z (TABLE II, per basic number) over any 1.00 of its length. max is the whole-feature figure; Z is the rate per inch."
+        }
+      }
+    },
+    {
+      "subject": "NAS1153E14D",
+      "subject_kind": "part_number",
+      "values": {
+        "shank_straightness_Z": {
+          "max": 0.004,
+          "units": "in",
+          "at": {
+            "sheet": 2,
+            "pdf_page": 2,
+            "table": "TABLE II - DIMENSIONS",
+            "row": "NAS1153",
+            "column": "Z",
+            "callout": ".0040"
+          },
+          "confidence": "traced",
+          "note": "Straightness per 1.00 of length (sheet 1's frame, family shank_straightness_frame): a rate, not a band."
+        }
+      }
+    }
+  ]
+}

@@ -9481,18 +9481,25 @@
     // from_features_and_a_row_opens) ------------------------------------------
     // KIN_STUDY with a `composed` block by hand: at every stop its first row
     // derived (shift 0.010, tilt 0.020, total 0.020), its second a gap with a
-    // first-cut figure, and one declared chain not authored.
+    // first-cut figure waiting on Jeff's tick, its third (post_height) a gap
+    // waiting on a drawing, its fourth (strut_length) held at zero, one row
+    // off the grid waiting on work not built yet, and one declared chain not
+    // authored: every row kind and every open group
+    // (the_page_counts_what_the_features_leave_open).
     function composedStudy() {
       var study = JSON.parse(JSON.stringify(KIN_STUDY));
       var first = study.stops[0].rows[0].edge;
       var second = study.stops[0].rows[1].edge;
+      var third = study.stops[0].rows[2].edge;
+      var fourth = study.stops[0].rows[3].edge;
       study.composed = {
         status: "ok", reason: null,
         stops: study.stops.map(function (s) {
           return {
             id: s.id, label: s.label, index: s.index, nominal_measure: s.nominal_measure,
-            worst_case_half: 0.02, rss_half: 0.015, term_count: 1, zero_count: 0,
-            gap_count: 1, gap_first_cut_count: 1, gap_first_cut: { worst_case_half: 0.03 },
+            worst_case_half: 0.02, rss_half: 0.015, term_count: 1, zero_count: 1,
+            worst_case_min: -0.5, worst_case_max: 0.5,
+            gap_count: 3, gap_first_cut_count: 1, gap_first_cut: { worst_case_half: 0.03 },
             declared_gaps: [{ study: "chain", title: "The hub chain", gap: "two sheets" }],
             complete: false,
             rows: [
@@ -9500,7 +9507,16 @@
                 contribution: 0.02, first_cut: 0.025, past_first_order: false,
                 parts: [{ shift: -0.01, tilt: 0.02, worst_case: 0.02 }] },
               { edge: second, name: "second row", kind: "gap", reason: "no_frame",
+                detail: "its part has a mesh; the feature is not bound",
                 contribution: 0, first_cut: 0.03, past_first_order: false, parts: [] },
+              { edge: third, name: "third row", kind: "gap", reason: "no_value",
+                detail: "the edge carries no band",
+                contribution: 0, first_cut: null, past_first_order: false, parts: [] },
+              { edge: fourth, name: "fourth row", kind: "zero", reason: "held",
+                contribution: 0, first_cut: 0, past_first_order: false,
+                parts: [{ shift: 0, tilt: 0, worst_case: 0 }] },
+              { edge: "off_the_grid", name: "off the grid", kind: "gap", reason: "no_rule",
+                contribution: 0, first_cut: null, past_first_order: false, parts: [] },
             ],
           };
         }),
@@ -9517,31 +9533,44 @@
         detail: "its part has a mesh; the feature is not bound",
         statements: [{ statement: "⌖ Ø0.03 A B", status: "gap", reason: "no_frame",
                        direction_from: "none" }] };
-      return { study: study, first: first, second: second };
+      study.composed.edges[third] = { status: "gap", reason: "no_value",
+        detail: "the edge carries no band",
+        statements: [{ statement: null, status: "gap", reason: "no_value",
+                       direction_from: "mate" }] };
+      return { study: study, first: first, second: second, third: third, fourth: fourth };
     }
 
-    await test("the composed study's header prints both totals per stop and what the " +
-      "features miss, and its checks join the strip after the first cut's", function () {
+    await test("the composed study's header prints both totals per stop and counts what " +
+      "the features leave open by who it waits on, and its checks are the strip's", function () {
         var c = composedStudy();
         var head = VA.kinematicComposedHead(c.study, 3);
-        eq(head.head, ["stop", "first cut", "from the features", "not derived yet"]);
+        eq(head.head, ["stop", "first cut", "from the features", "open"]);
         eq(head.rows.length, c.study.stops.length);
         var row = head.rows[0];
         eq(row.cells[2], "±0.020");
-        eq(row.cells[3], "1 rows · 1 chain (first cut ±0.030)");
-        has(row.titles[3], "second row: its surface is not bound");
+        eq(row.cells[3], "3 open: 1 your tick · 1 a drawing · 1 being built · 1 chain");
+        // the first cut's figure for the open rows is on hover, out of the way
+        has(row.titles[3], "the first cut's figure for them: ±0.030");
+        has(row.titles[3], "second row: your tick — its surface is not bound");
+        has(row.titles[3], "third row: a drawing — no tolerance on file");
+        has(row.titles[3], "off the grid: being built — no rule for this callout yet");
         has(row.titles[3], "The hub chain: two sheets");
         var verdicts = VA.kinematicComposedVerdicts(c.study, 3);
         eq(verdicts.length, (c.study.checks || []).length);
         verdicts.forEach(function (v) {
-          has(v.stopLabel, "· from the features");
+          // the strip holds the features' verdicts alone, so nothing tells them apart
+          eq(v.stopLabel.indexOf("from the features"), -1);
           // a composed stop with holes never reads pass or fail (review round 1)
           eq([v.verdict, v.incomplete], ["incomplete", true]);
-          has(v.title, "1 row and 1 chain not derived yet");
+          has(v.title, "3 open: 1 your tick · 1 a drawing · 1 being built · 1 chain not authored");
+          eq(v.title.indexOf("refused"), -1);
         });
         // ...and one that misses nothing reads its check's own verdict
         var whole = JSON.parse(JSON.stringify(c.study));
-        whole.composed.stops.forEach(function (s) { s.gap_count = 0; s.declared_gaps = []; });
+        whole.composed.stops.forEach(function (s) {
+          s.gap_count = 0; s.declared_gaps = [];
+          s.rows = s.rows.filter(function (r) { return r.kind !== "gap"; });
+        });
         VA.kinematicComposedVerdicts(whole, 3).forEach(function (v) {
           eq([v.verdict, v.incomplete], ["pass", true]);
         });
@@ -9569,6 +9598,19 @@
         eq(gap.rows.map(function (r) { return r.label; }), ["first cut"]);
         eq(gap.state, "its surface is not bound");
         eq(gap.statements[0].direction, "no surface");
+        // an open row's detail says who it waits on, and Jeff's tick links to the pane
+        eq(gap.waits.words, "your tick");
+        var opened = render(function (r) { r.appendChild(VA.renderKinematicComposedRow(gap)); });
+        has(opened.querySelector(".kmcomposed__state").textContent,
+            "waits on your tick · its surface is not bound");
+        eq(all(opened.querySelector(".kmcomposed__state"), "a")[0].getAttribute("href"),
+           "topology.html?topology=demo_mechanism&edge=" + c.second + "&pane=1");
+        var drawing = VA.kinematicComposedRow(c.study, c.third, 3);
+        eq(drawing.waits, { words: "a drawing", lead: "waits on ", href: null });
+        // ...and a drawing not in hand is named, by the first cut's gap words
+        eq(drawing.state, "No band for the post height is cited anywhere yet.");
+        has(drawing.stateTitle, "no tolerance on file");
+        eq(model.waits, null);
         eq(VA.kinematicComposedRow(KIN_STUDY, c.first, 3), null);
         var box = render(function (r) { r.appendChild(VA.renderKinematicComposedRow(model)); });
         var tables = all(box, "table");
@@ -9598,6 +9640,223 @@
         var bare = kinematicGrid(plain, { stop: plain.stops[0].id }).stack.terms[c.first];
         eq([bare.contribution, bare.fromFeatures], ["", false]);
         eq(bare.flag, VA.KINEMATIC_ROW_KINDS.gap.flag);
+      });
+
+    // the_page_counts_what_the_features_leave_open (2026-12-09): on a composed
+    // study the counts are the features' open rows, never the first cut's
+    // refusals, and every row says what the features say.
+    await test("every reason a composed row can be open for falls in one of the three " +
+      "groups a count names", function () {
+        Object.keys(VA.KINEMATIC_COMPOSED_GAP_REASONS).forEach(function (reason) {
+          var group = VA.KINEMATIC_COMPOSED_GAP_REASONS[reason].group;
+          ok(VA.KINEMATIC_OPEN_GROUPS[group], reason + " is placed in a group");
+        });
+        eq(Object.keys(VA.KINEMATIC_OPEN_GROUPS).sort(),
+           VA.KINEMATIC_OPEN_GROUP_ORDER.slice().sort());
+        eq(VA.kinematicOpenCount([]).words, "0 open");
+      });
+
+    await test("a composed study's rows say what the features say -- a figure, a zero and " +
+      "why, or who an open row waits on -- and its headers and foot count the open rows",
+      function () {
+        var c = composedStudy();
+        c.study.stops.forEach(function (stop) {
+          // the first cut refuses the first, third and fourth rows
+          [0, 2, 3].forEach(function (i) {
+            stop.rows[i].display = { refused: true, reason: "no band on file" };
+          });
+          stop.refused_count = 3;
+        });
+        var stopId = c.study.stops[0].id;
+        var grid = kinematicGrid(c.study, { stop: stopId });
+        var t = grid.stack.terms;
+        eq(t[c.first].contribution, "±0.020");
+        eq(t[c.fourth].contribution, "held by its fit · 0");
+        eq([t[c.second].contribution, t[c.second].unitless], ["your tick", true]);
+        eq([t[c.third].contribution, t[c.third].open.group], ["a drawing", "drawing"]);
+        // a refusal the features value prints no "no value"
+        [c.first, c.fourth].forEach(function (edge) {
+          eq([t[edge].values.nominal, t[edge].values.min, t[edge].values.max],
+             ["—", "—", "—"]);
+        });
+        var cellOf = function (edge) {
+          return grid.rows.filter(function (r) {
+            return r.getAttribute("data-id") === edge;
+          })[0].querySelector("td.tvcell--contribution");
+        };
+        eq(cellOf(c.fourth).textContent, "held by its fit · 0 deg");
+        // an open row waiting on Jeff's tick links to the edge in the 3D pane
+        var tick = cellOf(c.second).querySelector("a");
+        eq(tick.textContent, "your tick");
+        eq(tick.getAttribute("href"),
+           "topology.html?topology=demo_mechanism&edge=" + c.second + "&pane=1");
+        has(cellOf(c.second).getAttribute("title"), "its surface is not bound");
+        // a drawing names what is not in hand: the first cut's gap words
+        eq(cellOf(c.third).querySelector("a"), null);
+        has(cellOf(c.third).getAttribute("title"), "No band for the post height");
+        // the linkage header counts its own open rows; the foot every open row
+        // at the stop, the one off the grid too
+        var linkage = grid.stack.entries.filter(function (e) {
+          return e.kind === "sub" && e.depth === 0;
+        })[0];
+        eq(linkage.contribution, "2 open");
+        has(linkage.contributionTitle, "2 open: 1 your tick · 1 a drawing");
+        eq(grid.stack.result.contribution, "3 open");
+        has(grid.stack.result.contributionTitle,
+            "3 open: 1 your tick · 1 a drawing · 1 being built");
+        eq(grid.stack.result.verdict.title.indexOf("refused"), -1);
+        eq(grid.root.textContent.indexOf("refused"), -1);
+        grid.rows.forEach(function (r) {
+          all(r, "td.tvcell--nominal, td.tvcell--min, td.tvcell--max").forEach(function (td) {
+            ok(td.textContent !== "no value", r.getAttribute("data-id") + " prints no value cell");
+          });
+        });
+        // the strip shows the features' verdicts alone
+        var strip = render(function (r) {
+          VA.renderKinematicResults(r, { study: c.study, kinematic: KIN });
+        });
+        eq(all(strip, ".kmverdict").length, (c.study.composed.checks || []).length);
+        eq(strip.textContent.indexOf("could not name their numbers"), -1);
+        // off a stop the figures are the first cut's at the pose, and an open
+        // row still says who it waits on
+        var live = kinematicGrid(c.study, { stop: stopId, pose: 1.5 }).stack;
+        eq(live.terms[c.second].contribution, "your tick");
+        eq(live.terms[c.first].fromFeatures, false);
+        // ...a fit's zero holds at every pose, and a refusal still prints no "no value"
+        eq(live.terms[c.fourth].contribution, "held by its fit · 0");
+        eq(live.terms[c.first].values.nominal, "—");
+        // without the block, the first cut's words come back
+        var plain = JSON.parse(JSON.stringify(c.study));
+        delete plain.composed;
+        var bare = kinematicGrid(plain, { stop: stopId }).stack;
+        eq(bare.result.contribution, "incomplete · 3 refused");
+      });
+
+    // the_study_prints_as_one_sheet (2026-12-09): the one sheet a study is
+    // sent as -- the composed result per stop, what it leaves out, the largest
+    // rows and the rulings -- every figure the projection's.
+    function sheetStudy() {
+      var c = composedStudy();
+      c.study.composed.built_from = { sha: "815efeebac85b5ddede1820adde0262363e3dd76",
+        built_at: "2026-12-09T03:53:59+00:00", sweep: "demo-sweep-run" };
+      c.study.composed.edges[c.fourth] = { status: "derived", qualifier: "held",
+        statements: [{ statement: null, rule: "spherical", status: "derived",
+                       qualifier: "held" }] };
+      c.study.stops.forEach(function (stop) {
+        stop.rows[0].citation = { kind: "drawing", document: "215735-A", sheet: 2,
+          callout: "5X Ø 7.950 with ⌖ Ø0.2 A B C", confidence: "traced" };
+        stop.rows[3].citation = { kind: "assumed", confidence: "ruled",
+          document: "forge note 20261202T173820_lb9fv7" };
+      });
+      c.crops = { by_topology: {} };
+      c.crops.by_topology[c.study.topology] = {};
+      c.crops.by_topology[c.study.topology][c.first] = { run_dir: "20260813_180734_215735-A" };
+      c.config = { drawingCheckerWebui: "http://127.0.0.1:8000" };
+      return c;
+    }
+
+    await test("the one sheet prints each stop's result from the features with what it " +
+      "leaves open beside it, the first cut once, the open rows by who they wait on, the " +
+      "method's exclusions, each stop's largest rows with their drawings, and the rulings",
+      function () {
+        var c = sheetStudy();
+        var model = VA.kinematicSheet(c.study, { decimals: 3, topologies: KIN_TOPOLOGIES,
+          crops: c.crops, config: c.config });
+        eq(model.title, c.study.title);
+        eq(model.provenance, "Demo mechanism · sweep demo-sweep-run · built from 815efeeb · 2026-12-09");
+        eq(model.result.head, ["stop", "requirement", "nominal (deg)", "worst case (deg)",
+          "RSS (deg)", "result", "left open"]);
+        // in the checks' order, one row per stop, the composed block's figures
+        eq(model.result.rows.map(function (r) { return r.stop; }),
+           c.study.checks.map(function (ch) { return ch.stop; }));
+        var row = model.result.rows[0];
+        var stop = c.study.composed.stops.filter(function (s) { return s.id === row.stop; })[0];
+        eq(row.cells.slice(2), [VA.kinematicNumber(stop.nominal_measure, 3), "±0.020", "±0.015",
+          "meets by 0.500 · RSS meets by 0.600", "3 rows · 1 chain"]);
+        has(row.cells[1], ", R-1");
+        eq([row.verdict, row.open], ["pass", true]);
+        // a margin under the requirement says by how much it misses
+        c.study.composed.checks[0].margin = -0.129136;
+        has(VA.kinematicSheet(c.study, { decimals: 3 }).result.rows[0].cells[5],
+            "misses by 0.129 · RSS");
+        // the first cut, once, in one line
+        has(model.firstCut, "First cut, from the bands alone: ");
+        has(model.firstCut, c.study.stops[0].label + " ±" +
+            VA.kinematicNumber(c.study.stops[0].worst_case_half, 3));
+        // what it leaves out: open rows grouped as the page groups them, counted
+        eq(model.open.groups.map(function (g) { return [g.group, g.words, g.rows.length]; }), [
+          ["tick", "1 row waits on a surface being bound", 1],
+          ["drawing", "1 row waits on a drawing", 1],
+          ["built", "1 row waits on a rule being built", 1]]);
+        has(model.open.groups[0].rows[0].text, "second row");
+        eq(model.open.groups[0].rows[0].title, "its surface is not bound");
+        eq(model.open.chains, [{ title: "The hub chain", gap: "two sheets" }]);
+        eq(model.exclusions, VA.SHEET_EXCLUSIONS.map(function (x) { return x.words; }));
+        // the largest rows of each stop, as one table with a share per stop,
+        // the drawing a link into drawing-checker
+        eq(model.largest.head, ["part", "feature", "callout", "drawing"].concat(
+          model.result.rows.map(function (r) { return r.cells[0]; })));
+        eq(model.largest.rows.length, 1, "only the terms are listed, each once");
+        var top = model.largest.rows[0];
+        eq([top.edge, top.feature, top.callout, top.shares],
+           [c.first, "first row", "5X Ø 7.950 with ⌖ Ø0.2 A B C", ["±0.020", "±0.020"]]);
+        eq(top.drawing, { text: "215735-A sheet 2",
+                          href: "http://127.0.0.1:8000/run/20260813_180734_215735-A" });
+        ok(top.part !== "—", "the row names its part");
+        // a row among one stop's largest shows what it is at the other stop too
+        c.study.composed.stops[1].rows[0] = Object.assign({}, c.study.composed.stops[1].rows[0],
+          { kind: "zero", reason: "held", contribution: 0 });
+        eq(VA.kinematicSheet(c.study, { decimals: 3 }).largest.rows[0].shares, ["±0.020", "0"]);
+        // the rulings: each held rule, its rows and the date its citation gives
+        eq(model.rulings, [{ rule: "spherical",
+          text: "the ball joints: zero radial play · 1 row · ruled 2026-12-02" }]);
+        // a row open at one stop only says which
+        c.study.composed.stops[1].rows = c.study.composed.stops[1].rows.filter(function (r) {
+          return r.edge !== c.second;
+        });
+        has(VA.kinematicSheet(c.study, { decimals: 3, topologies: KIN_TOPOLOGIES })
+          .open.groups[0].rows[0].text, "(" + c.study.stops[0].label + " only)");
+      });
+
+    await test("the one sheet draws its model and the study's page links to it, and a " +
+      "study with no composed block has neither", function () {
+        var c = sheetStudy();
+        var model = VA.kinematicSheet(c.study, { decimals: 3, topologies: KIN_TOPOLOGIES,
+          crops: c.crops, config: c.config });
+        var root = render(function (r) {
+          VA.renderKinematicSheet(r, model, { backHref: "topology.html?kinematic=x",
+                                              onPrint: function () {} });
+        });
+        eq(all(root, "h1.sheet__title")[0].textContent, model.title);
+        eq(all(all(root, "table.sheet__result")[0], "tr").length, 1 + model.result.rows.length);
+        eq(all(root, "td.sheet__open").length, model.result.rows.length);
+        eq(all(root, "td.sheet__verdict--pass").length, model.result.rows.length);
+        eq(all(root, "table.sheet__rows").length, 1);
+        var link = all(all(root, "td.sheet__drawing")[0], "a")[0];
+        eq([link.textContent, link.getAttribute("href")],
+           ["215735-A sheet 2", "http://127.0.0.1:8000/run/20260813_180734_215735-A"]);
+        eq(all(root, "li").filter(function (li) { return li.getAttribute("data-rule"); }).length, 1);
+        eq(all(root, "a.sheet__back")[0].getAttribute("href"), "topology.html?kinematic=x");
+        bannedIn(root.textContent, "the one sheet");
+        // its address, and the study page's one control to it
+        var href = VA.kinematicSheetHref(c.study);
+        eq(href, "topology.html?kinematic=" + c.study.id + "&sheet=1");
+        eq(VA.kinematicSheetHref(c.study, true),
+           "topology.html?kinematic=" + c.study.id + "&mock=1&sheet=1");
+        ok(VA.parseSheetParam("?" + href.split("?")[1]), "the address asks for the sheet");
+        ok(!VA.parseSheetParam("?kinematic=x&sheet=10"), "only sheet=1 does");
+        var page = render(function (r) {
+          VA.renderKinematicResults(r, { study: c.study, kinematic: KIN, sheetHref: href });
+        });
+        eq(all(page, "a.kmhead__sheet").map(function (a) { return a.getAttribute("href"); }),
+           [href]);
+        var plain = JSON.parse(JSON.stringify(c.study));
+        delete plain.composed;
+        eq([VA.kinematicSheet(plain, {}), VA.kinematicSheetHref(plain)], [null, null]);
+        var bare = render(function (r) {
+          VA.renderKinematicResults(r, { study: plain, kinematic: KIN, sheetHref: null });
+        });
+        eq(all(bare, "a.kmhead__sheet").length, 0);
       });
 
     await test("the kinematic nav groups studies under their topology's name and " +
@@ -10314,9 +10573,11 @@
         eq(ids(only, "body"), ["b1"], "...and its body with it");
         var chips = all(only, "button.navtree__tag").filter(function (b) { return b.getAttribute("data-nav-filter"); });
         eq(chips.map(function (c) { return [c.textContent, c.getAttribute("aria-pressed")]; }),
-           [[VA.NAV_WORDS.filterAll, "false"], [VA.NAV_WORDS.filterUnbound, "true"]]);
+           [[VA.NAV_WORDS.filterAll, "false"], [VA.NAV_WORDS.filterUnbound, "true"],
+            [VA.NAV_WORDS.filterBound, "false"]]);
         eq(all(only, "span.navtree__count").filter(function (c) { return c.getAttribute("data-nav-filter-count"); })
-          .map(function (c) { return c.textContent; }), [String(unboundIds.length)]);
+          .map(function (c) { return c.textContent; }), [String(unboundIds.length), String(6 - unboundIds.length)],
+          "the unbound count, then the bound one");
         eq(all(only, "div.navtree__head").length, 1, "one control, at the tree's head");
         chips[0].click();
         eq(asked, [VA.NAV_FILTERS[0]]);
@@ -10377,7 +10638,7 @@
         eq(human.querySelector("span.navtree__check"), null, "a checked row shows no word beside its name");
         var chips = all(everything, "button.navtree__tag").filter(function (b) { return b.getAttribute("data-nav-filter"); });
         eq(chips.map(function (c) { return c.textContent; }),
-           [VA.NAV_WORDS.filterAll, VA.NAV_WORDS.filterUnbound, VA.NAV_WORDS.filterUnchecked]);
+           [VA.NAV_WORDS.filterAll, VA.NAV_WORDS.filterUnbound, VA.NAV_WORDS.filterBound, VA.NAV_WORDS.filterUnchecked]);
         eq(all(everything, "span.navtree__count").filter(function (c) {
           return c.getAttribute("data-nav-filter-count") === VA.NAV_FILTERS[2]; }).map(function (c) { return c.textContent; }), ["1"]);
         var only = draw(VA.NAV_FILTERS[2]);
@@ -10397,6 +10658,57 @@
         });
         eq(all(none, "button.navtree__tag").filter(function (b) {
           return b.getAttribute("data-nav-filter") === VA.NAV_FILTERS[2]; }).length, 0);
+      });
+
+    await test("Next walks a run: under the Unchecked or the Bound filter every feature it keeps, in the " +
+      "model's order, the open one wherever it falls; the form says where in the run it is, and offers " +
+      "Save view and, once a view is saved, Suggested view", function () {
+        var proj = bodiedProj();
+        proj.nodes = [{ id: "n1", parts: ["p1"] }, { id: "n2", parts: ["p1", "p2"] }, { id: "n3", parts: ["p2"] },
+                      { id: "n4", parts: ["p3"] }, { id: "n5", parts: ["p2"] }];
+        proj.model.features.forEach(function (f) { f.identity = { topology_id: "mini", part: f.part, node: f.node }; });
+        var face = function (id) {
+          return [{ source_step_sha256: "ab".repeat(32), face_id: id, area_native2: 1, centroid_native: [0, 0, 0] }];
+        };
+        var events = [
+          { schema: "joby.tolerance_stack/feature-identity/v1", event_id: "pa", seq: 1,
+            created_at: "2026-12-02T00:00:00Z", recorded_by: "agent:tests",
+            feature_key: { topology_id: "mini", part: "p3", node: "n4" }, verdict: "proposed",
+            geometry_keys: face(1), confidence: VA.STANDING_CONFIDENCES[0], basis: "synthetic",
+            surface_class: "spherical" },
+          { schema: "joby.tolerance_stack/feature-identity/v1", event_id: "jb", seq: 2,
+            created_at: "2026-12-02T00:00:00Z", recorded_by: "annotate-app:jeff",
+            feature_key: { topology_id: "mini", part: "p1", node: "n1" }, verdict: "bound", geometry_keys: face(2) },
+        ];
+        var identity = VA.foldIdentityEvents(events, null, { topologies: [proj] });
+        eq(VA.featureRecordOf(identity, { topology_id: "mini", part: "p3", node: "n4" }).standing, "pa");
+        var model = VA.buildModel(proj, identity);
+        // Next's run (a_suggestion_opens_on_its_own_view, 2026-12-09): under
+        // Unchecked or Bound, every feature the filter keeps, in the model's
+        // order, the open one wherever it falls.
+        var editable = Object.create(model);
+        editable.hasMesh = function () { return true; };
+        editable.endsOf = function () { return [{}]; };
+        eq(VA.formRun(editable, "p3@n4", VA.NAV_FILTERS[2]), ["p3@n4"], "Unchecked: the one unchecked");
+        eq(VA.formRun(editable, "p1@n1", VA.NAV_FILTERS[3]), ["p1@n1", "p3@n4"], "Bound: both bound, in order");
+        eq(VA.formRun(editable, "p2@n5", VA.NAV_FILTERS[3]), ["p1@n1", "p2@n5", "p3@n4"],
+          "the open feature is in its run wherever it falls");
+        var drawn = render(function (r) {
+          var plan = VA.featureFormPlan(editable, "p1@n1", { featureId: "p1@n1", lines: [], suggestions: [],
+            view: { saved: true } }, "p3@n4");
+          plan.run = { index: 0, count: 2 };
+          VA.renderFeatureForm(r, plan, { onSaveView: function () {}, onResetView: function () {} }, null);
+        });
+        eq(drawn.querySelector("span.navform__run").textContent, "1 of 2", "the form says where in the run");
+        eq(all(drawn, "button.navform__view").map(function (b) { return b.textContent; }),
+           [VA.FEATURE_FORM_WORDS.saveView, VA.FEATURE_FORM_WORDS.resetView], "a saved view can be put back");
+        var unsaved = render(function (r) {
+          VA.renderFeatureForm(r, VA.featureFormPlan(editable, "p1@n1", { featureId: "p1@n1", lines: [],
+            suggestions: [], view: { saved: false } }, null), { onSaveView: function () {} }, null);
+        });
+        eq(all(unsaved, "button.navform__view").map(function (b) { return b.textContent; }),
+           [VA.FEATURE_FORM_WORDS.saveView], "nothing to put back");
+        eq(unsaved.querySelector("span.navform__run"), null, "a run of one says nothing");
       });
 
     await test("the left column is the model's tree, beside the 3D scene only: by part, bodies " +
@@ -17739,8 +18051,8 @@
               }));
             };
             eq(numbers(v2Study),
-               [["plus72", "pass", "1.140", "1.701"], ["minus7", "marginal", "-0.442", "0.953"],
-                ["minus7", "2.434", "1.039"], ["plus72", "0.861", "0.299"]],
+               [["plus72", "pass", "0.828", "1.659"], ["minus7", "marginal", "-0.874", "0.928"],
+                ["minus7", "2.866", "1.064"], ["plus72", "1.173", "0.342"]],
                "v2's own numbers, measured");
             var wider = numbers(v2Study).slice(2).map(function (r) { return +r[1]; });
             var v1Wide = numbers(realKinStudy).slice(2).map(function (r) { return +r[1]; });
@@ -17782,8 +18094,10 @@
                "some of the model is off the route and some on it");
             eq(VA.mapRouteKeys(model, null), null, "no lit set, nothing quieted");
             var stack = VA.kinematicStack(v2Study, topo, "plus72", 3, {});
-            ok(stack.terms.tan_link_mount_overall_height.borrowed,
-               "a v1 chain's leaf v2 has is a borrowed row");
+            // Since 2026-12-09 (the_piston_body_is_held_in_the_end_stop_model)
+            // both stops' chains are v2's own studies: no leaf is borrowed.
+            eq(stack.terms.tan_link_mount_overall_height.borrowed, null,
+               "a v2 chain's leaf reads v2's own edge");
             eq(stack.terms.pitch_link_length.borrowed, null,
                "a contributor reading v2's own edge is not a borrowed row");
             eq(stack.terms.pitch_link_upper_ball_joint.borrowed, null);
@@ -17821,12 +18135,13 @@
               var composed = {};
               s.rows.forEach(function (r) { composed[r.edge] = r; });
               // every grid row has its composed row; a composed row off the
-              // grid is one the stop's stacks do not hold, and is a zero there
+              // grid is one the stop's stacks do not hold, and is a zero there,
+              // or one named beside a chain of the stack (2026-12-09: the hub's)
               Object.keys(stack.terms).forEach(function (edge) {
                 ok(composed[edge], edge + " at " + s.id + " has a composed row");
               });
               s.rows.forEach(function (r) {
-                ok(stack.terms[r.edge] || r.kind === "zero",
+                ok(stack.terms[r.edge] || r.kind === "zero" || r.beside,
                    r.edge + " at " + s.id + " is a grid row, or a zero there");
                 ok(VA.KINEMATIC_COMPOSED_ROW_KINDS[r.kind], r.kind + " has a branch");
                 if (r.kind === "gap") {
@@ -17845,6 +18160,55 @@
                 });
               });
             });
+          });
+
+        await test("[real] v2's one sheet prints the composed block's own figures, a " +
+          "drawing for every largest row, and words for every open row and ruling", async function () {
+            var v2 = VA.findKinematicStudy(realKinematic,
+              "vpa_end_stop_v2_blade_pitch_at_the_stops");
+            var d = realKinematic.display_decimals;
+            var n = function (v) { return VA.kinematicNumber(v, d); };
+            var model = VA.kinematicSheet(v2, { decimals: d, topologies: realKinTopologies,
+              crops: await real.readCrops(), config: VA.CONFIG });
+            ok(model, "the v2 study has a sheet");
+            var c = v2.composed;
+            has(model.provenance, String(c.built_from.sha).slice(0, 8));
+            eq(model.result.rows.length, c.checks.length);
+            model.result.rows.forEach(function (row) {
+              var s = c.stops.filter(function (x) { return x.id === row.stop; })[0];
+              var ch = c.checks.filter(function (x) { return x.stop === row.stop; })[0];
+              eq(row.cells.slice(2, 5), [n(s.nominal_measure), "±" + n(s.worst_case_half),
+                "±" + n(s.rss_half)], row.stop);
+              has(row.cells[5], n(Math.abs(ch.margin)));
+              has(row.cells[5], n(Math.abs(ch.rss_margin)));
+              eq(row.verdict, ch.verdict);
+            });
+            var openEdges = {};
+            c.stops.forEach(function (s) {
+              s.rows.forEach(function (r) { if (r.kind === "gap") openEdges[r.edge] = true; });
+            });
+            var listed = [].concat.apply([], model.open.groups.map(function (g) { return g.rows; }));
+            eq(listed.map(function (r) { return r.edge; }).sort(), Object.keys(openEdges).sort());
+            listed.forEach(function (r) { ok(r.text.indexOf(": ") > 0, r.edge + " names its part"); });
+            var listedLargest = model.largest.rows.map(function (r) { return r.edge; });
+            c.stops.forEach(function (s) {
+              s.rows.filter(function (r) { return r.kind === "term" && r.contribution > 0; })
+                .sort(function (a, b) { return b.contribution - a.contribution; })
+                .slice(0, VA.SHEET_LARGEST).forEach(function (r) {
+                  ok(listedLargest.indexOf(r.edge) !== -1, s.id + ": " + r.edge + " is listed");
+                });
+            });
+            model.largest.rows.forEach(function (r) {
+              ok(r.drawing && r.drawing.text, r.edge + " names its drawing");
+              ok(r.part !== "—", r.edge + " names its part");
+              eq(r.shares.length, c.stops.length);
+            });
+            ok(model.rulings.length > 0, "the zeros name the rulings they stand on");
+            model.rulings.forEach(function (r) {
+              ok(VA.SHEET_RULINGS[r.rule], r.rule + " has words on the sheet");
+            });
+            var root = render(function (r) { VA.renderKinematicSheet(r, model, {}); });
+            bannedIn(root.textContent, "v2's one sheet");
           });
 
         await test("[real] the kinematic projection carries the blade-pitch study, " +

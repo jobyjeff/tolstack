@@ -186,7 +186,7 @@
     var holders = {};
     (view.features || []).forEach(function (feature) {
       var record = recordOf(feature);
-      ((record && record.state === VA.FEATURE_STATES[0] && record.faces) || []).forEach(function (f) {
+      ((record && record.state === VA.FEATURE_STATES[0] && VA.drawnFaces(record)) || []).forEach(function (f) {
         var token = f.source_step_sha256 + "#" + f.face_id;
         (holders[token] = holders[token] || []).push(feature.id);
       });

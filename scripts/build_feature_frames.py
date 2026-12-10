@@ -89,9 +89,7 @@ from tolerance_stack import model_view as mv  # noqa: E402
 from tolerance_stack.topology import (  # noqa: E402
     Topology,
     feature_identity_key,
-    load_study,
     load_topology,
-    traverse,
 )
 
 SCHEMA = "joby.tolerance_stack/feature-frames-projection/v0"
@@ -104,8 +102,6 @@ TOPOLOGIES_DIR = REPO_ROOT / "docs" / "topologies"
 #: a second one is a flag, not an edit.
 DEFAULT_STUDY = "vpa_end_stop_v2_blade_pitch_at_the_stops"
 KINEMATIC_STUDY_FILE = "kinematic_study_{study_id}.json"
-#: The chain studies a ``study_ref`` names, found by their ``id``.
-CHAIN_STUDY_GLOB = "study_*.json"
 
 #: What a frame is the frame of. One word per fitted surface; ``other`` has no
 #: frame, so it has no word here.
@@ -201,7 +197,9 @@ def _across(direction: Sequence[float], toward: Optional[Sequence[float]] = None
 
 def plane_size(g: Dict[str, Any]) -> Dict[str, Any]:
     """A plane's footprint is the points the face reaches (2026-12-02): a disc
-    or a ring is ``round`` with its outer radius; a rectangle is written only
+    or a ring is ``round`` with its outer radius -- a ring with cut-outs also
+    with its ``reach_radius``, the footprint a zone reads (2026-12-09); a
+    rectangle is written only
     where the face reaches its four corners
     (``feature_geometry.FOOTPRINT_TOLERANCES``, ``corner_fraction``); any other
     face has no footprint, and ``size_absent`` says why -- the zone on it is a
@@ -209,8 +207,11 @@ def plane_size(g: Dict[str, Any]) -> Dict[str, Any]:
     A face with no footprint keeps its rectangle as ``bounding_half_extents``,
     for a reader that draws it."""
     if g["round"]:
-        return {"size": {"half_extents": g["half_extents"], "round": True,
-                         "outer_radius": g["outer_radius"], "inner_radius": g["inner_radius"]}}
+        size = {"half_extents": g["half_extents"], "round": True,
+                "outer_radius": g["outer_radius"], "inner_radius": g["inner_radius"]}
+        if g.get("reach_radius") is not None:
+            size.update(reach_radius=g["reach_radius"], rim_gap_deg=g["rim_gap_deg"])
+        return {"size": size}
     if g.get("corners_reached"):
         return {"size": {"half_extents": g["half_extents"], "round": False}}
     h1, h2 = g["half_extents"]
@@ -308,39 +309,18 @@ def interfaces(models: Dict[str, Topology]) -> List[Dict[str, Any]]:
 
 
 def study_edges(study_id: str, topologies_dir: Path) -> List[Tuple[str, str]]:
-    """``(topology id, edge id)`` of every edge the kinematic study names: its
-    contributors', and the chain of every chain study it refers to (a
-    contributor's ``study_ref``, a stop's ``axial_stack``), walked as that
-    study's own fold walks it (:func:`tolerance_stack.topology.traverse`).
-    A declared gap ref names no chain and adds nothing.
+    """``(topology id, edge id)`` of every edge the kinematic study names --
+    :func:`tolerance_stack.zone_rules.study_edges`, the one reading of it, so
+    the frames and the sensitivities projection list the same edges (its
+    contributors', every chain a ``study_ref`` walks, and the edges a stack
+    entry names ``beside`` its chain; a declared gap adds nothing).
 
     Read off the documents, not through ``tolerance_stack.kinematic``'s loader:
     that binds the study to its sweep, and this builder reads no sweep (the
     rebuild rail's kinematic leg is the one that does)."""
-    data = json.loads((Path(topologies_dir) / KINEMATIC_STUDY_FILE.format(study_id=study_id))
-                      .read_text(encoding="utf-8"))
-    named: List[Tuple[str, str]] = []
-    refs: List[Dict[str, Any]] = []
-    for contributor in data.get("contributors") or []:
-        if "study_ref" in contributor:
-            refs.append(contributor)
-        else:
-            named.append((data["topology"], contributor["edge"]))
-    for stop in data.get("stops") or []:
-        refs.extend(stop.get("axial_stack") or [])
-    chains: Dict[str, Path] = {}
-    for path in sorted(Path(topologies_dir).glob(CHAIN_STUDY_GLOB)):
-        chains[json.loads(path.read_text(encoding="utf-8")).get("id")] = path
-    models = load_models(topologies_dir)
-    seen = set()
-    for raw in refs:
-        ref = raw["study_ref"]
-        if raw.get("gap") or ref["study_id"] in seen:
-            continue
-        seen.add(ref["study_id"])
-        chain = traverse(models[ref["topology"]], load_study(chains[ref["study_id"]]))
-        named.extend((ref["topology"], c.edge.id) for c in chain)
-    return named
+    from tolerance_stack import zone_rules as zr
+    return zr.study_edges(zr.load_model(topologies_dir),
+                          Path(topologies_dir) / KINEMATIC_STUDY_FILE.format(study_id=study_id))
 
 
 def study_ends(study_id: str, topologies_dir: Path,

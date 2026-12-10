@@ -8,8 +8,8 @@
       "issue": null,
       "note": "Plants a second combiner at the end of the module, the shape the walker exists to find.",
       "file": "tolerance_stack/kinematic.py",
-      "find": "            if not any(r.contributor.edge in named\n                       for named in spec.get(\"excluded_terms\") or ())),\n    )\n",
-      "replace": "            if not any(r.contributor.edge in named\n                       for named in spec.get(\"excluded_terms\") or ())),\n    )\n\n\ndef _second_combiner(a, b):\n    return a.min + b.max\n"
+      "find": "            for r in study.stop(spec[\"configuration\"][\"stop\"]).axial_stack if r.beside),\n    )\n",
+      "replace": "            for r in study.stop(spec[\"configuration\"][\"stop\"]).axial_stack if r.beside),\n    )\n\n\ndef _second_combiner(a, b):\n    return a.min + b.max\n"
     }
   ]
 }

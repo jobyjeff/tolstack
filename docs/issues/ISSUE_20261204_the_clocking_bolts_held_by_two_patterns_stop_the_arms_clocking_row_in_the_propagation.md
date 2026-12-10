@@ -1,13 +1,13 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 class: unresolved_loop
 found_by: docs/sessions/HANDOFF_20261204_a_ruled_zero_is_held_and_the_clocking_bolt_reads_its_two_holes.md
-resolution: triaged 2026-12-08 (triage) into the_clocking_bolts_carry_both_clearances_into_the_propagation: triage took option 1 (the authored note on pitch_arm_clocking_holes_on_blade_root already says the joint's play is the bolts' two clearances)
+resolution: triaged 2026-12-08 into the_clocking_bolts_carry_both_clearances_into_the_propagation (option 1: the note on pitch_arm_clocking_holes_on_blade_root says the joint's play is the bolts' two clearances); resolved 2026-12-09: the bolts are the `two_patterns` held shape; the arm's clearance row derives 0.030360 deg of pitch at each stop (0.0354 / 66.80764 rad x 57.2958, the hand figure ±0.0304); it was an unresolved_loop gap and no term of the pitch stack
 handoff: docs/sessions/HANDOFF_20261208_the_clocking_bolts_carry_both_clearances_into_the_propagation.md
 ---
 

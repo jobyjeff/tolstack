@@ -452,3 +452,46 @@ drawing-checker and forge/wiki/cadbom were running at the same time. Top of
 `test_topology_projection.py::test_installing_a_mesh_flips_exactly_that_parts_fact` 15.7 s.
 The face-classification test is still ~18% of the tier.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261208_triage_sweep.md)
+
+**2026-12-09** (tactical, `the_page_counts_what_the_features_leave_open`):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q`, single process, in the
+handoff worktree with its inputs bridged and its projections rebuilt from the branch:
+**3148 passed, 15 skipped, 4 deselected in 688.06 s** (690 s wall), OVER BUDGET by 1m30s
+on the ledger. **Contended**: the mutation-witness runner (`--only` x4, 2m38s, four fast
+suite runs in shadow trees) ran beside it for its first few minutes. Not run with
+`--durations`, so no new pareto; the 2026-12-08 entry's is the latest.
+(found_by for this entry: docs/sessions/HANDOFF_20261209_the_page_counts_what_the_features_leave_open.md)
+
+## Measurement 2026-12-10 (review of `the_same_faces_on_another_mesh_are_not_a_correction`)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, review worktree, single process: **730 s** (over by 2m10s), `2 failed, 3161 passed, 23 skipped, 4 deselected`. The two reds are the worktree `[real]` class. It ran **beside the whole browser tier** in the same minutes, so this is a contended figure, not a clean one. The tactical run of the same tree, uncontended, was 498 s. No contention header lines: this repo's conftest does not print them.
+
+## Measurement 2026-12-10 (round 2 of `the_same_faces_on_another_mesh_are_not_a_correction`)
+
+The same spelling, tactical worktree, single process, with no browser run beside it: **618 s**, over by 0m18s. Result: `2 failed, 3161 passed, 23 skipped, 4 deselected`; the two reds are the worktree `[real]` class. The tree now carries integration @ `c67d305d`, 16 tests more than the 498 s run on 12-09. It was not run with `--durations`, so this entry has no pareto.
+
+## Measurement 2026-12-10 (round 3 of `the_same_faces_on_another_mesh_are_not_a_correction`)
+
+Same spelling, tactical worktree, single process, uncontended: **628 s** (over by 0m28s). Result: `2 failed, 3175 passed, 23 skipped, 4 deselected`; the two reds are the worktree `[real]` class. The tree carries integration @ `0c6f1ec0`.
+
+## Measurement 2026-12-10 (review, round 3 of `the_same_faces_on_another_mesh_are_not_a_correction`)
+
+Same spelling, review worktree, single process, with no browser run beside it (the chain ran it before the browser tier): **620 s** (over by 0m20s). Result: `2 failed, 3175 passed, 23 skipped, 4 deselected`; the two reds are the worktree `[real]` class, and both fast tiers were green against the scratch root (633/633, 337/337). The review's figure agrees with the tactical 628 s within 8 s, so the earlier 730 s was contention.
+
+**2026-12-10 measurement** (handoff `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`,
+worktree, at `84d40f0c`): `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs --no-header`,
+**2 failed (the JS-suite wrappers, by design in a worktree), 3190 passed, 23 skipped, 4 deselected in
+600.01 s** (601 s wall), OVER BUDGET by 0m01s on the ledger. Serial, no other runner beside it. Not run
+with `--durations`; the 2026-12-08 entry's pareto is the latest.
+
+**2026-12-10 measurement** (review of `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`,
+review worktree, merged tree `5491ba8f`): same spelling, **2 failed (the JS-suite wrappers, by design in a
+worktree), 3191 passed, 23 skipped, 4 deselected in 606.09 s** (607 s wall), OVER BUDGET by 0m07s on the
+ledger. The whole browser tier ran beside it under the slot for its whole length, so this is a contended
+figure. Not run with `--durations`; the 2026-12-08 entry's pareto is the latest.
+
+**2026-12-10 measurement** (handoff `the_walk_reads_the_closing_study`, worktree, at `d4cba3a8`):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`,
+**2 failed (the JS-suite wrappers, by design in a worktree), 3202 passed, 23 skipped, 4 deselected in
+616.21 s** (617 s wall), OVER BUDGET by 0m16s on the ledger. Both fast node tiers ran beside it for
+their first minute. Not run with `--durations`; the 2026-12-08 entry's pareto is the latest.

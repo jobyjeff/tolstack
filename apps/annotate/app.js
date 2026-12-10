@@ -82,6 +82,14 @@ const state = {
   // Whether a feature's form turns the camera to its part as it opens and
   // back as it closes (the Display panel's box). Off by default. Persists.
   bindFraming: AA.readStoredBindFraming(prefStore()),
+  // Whether a feature's form opens on the feature's view (its saved one, an
+  // agent's, or the one its faces give) -- the Display panel's "Snap to the
+  // suggested view". Off by default. Persists.
+  viewSnap: AA.readStoredOnOff(prefStore(), AA.PREF_KEYS.viewSnap, AA.DEFAULT_VIEW_SNAP),
+  // Every view event read (the folder's inbox, or its served copy) plus this
+  // session's, and their fold (AA.foldFeatureViews).
+  viewEvents: [],
+  views: { saved: {}, proposed: {} },
   // The bind form's interface choice: {edgeId, sha256, faceId, direction}, or
   // null. Keyed to the element and the face it was made on (bindContext), so
   // it can never outlive either.
@@ -557,7 +565,10 @@ function applyLooks() {
     state.lookRestore = null;
   }
   const looks = action ? AA.planActionLooks(open, action.about, action.near, restLook) : null;
-  for (const sha of open) state.scene.setLook(sha, looks ? looks[sha] : restLook(sha));
+  const viewed = armedViewPlan();
+  for (const sha of open) {
+    state.scene.setLook(sha, viewed && viewed[sha] ? viewed[sha].look : (looks ? looks[sha] : restLook(sha)));
+  }
 }
 
 // A study scope or a sweep owns the looks -- at rest, unless the reader's own
@@ -915,7 +926,14 @@ function cmdCamera(mode, ...rest) {
     return shas;
   }
   if (mode === "face") return cameraFace(rest[0], rest.slice(1));
-  throw new Error("unknown camera mode \"" + mode + "\" -- known: reset, frame, face");
+  // camera ease <ms> -- how long an app camera move takes (0: at once).
+  if (mode === "ease") {
+    const ms = Number(rest[0]);
+    if (!(ms >= 0)) throw new Error("camera ease takes milliseconds, got " + JSON.stringify(rest[0]));
+    state.scene.cameraEaseMs = ms;
+    return ms;
+  }
+  throw new Error("unknown camera mode \"" + mode + "\" -- known: reset, frame, face, ease");
 }
 
 // camera face <mesh> <face> [<face> ...] -- a suggestion line clicked in the
@@ -3376,8 +3394,10 @@ async function cmdArm(what, direction, topologyId, partId) {
       throw new Error("arm others takes " + AA.ARM_OTHERS_MODES.join(" or ") + ", got " + JSON.stringify(direction));
     }
     AA.writeArmOthers(prefStore(), direction);
+    renderHintPanel();
     if (state.armed) {
       state.armed.others = direction;
+      if (state.armed.view) state.armed.view.view.draw.others = direction;
       applyArmDisplay();
       renderSweepRail();
     }
@@ -3437,6 +3457,7 @@ async function cmdArm(what, direction, topologyId, partId) {
     parts: state.scene.listOpenParts().map((sha) => ({ sha, visible: state.scene.isVisible(sha),
       ghost: state.scene.isGhosted(sha), look: state.scene.lookOf(sha) })),
     opened: [],
+    cut: state.scene.cutPlane(),
   };
   // Off (the default), nothing here moves the camera: a part opened for the
   // pick does not frame the scene, and leaving puts no camera back.
@@ -3475,12 +3496,22 @@ async function cmdArm(what, direction, topologyId, partId) {
   applyArmDisplay();
   state.scene.setPickFilter(state.armed.shas);
   if (framed) state.scene.frameOccurrences(anchoredOccurrences([targets[0]]));
+  // Snap to the suggested view: the feature's own, now -- or, with no faces
+  // read yet, once they land (snapWhenFacesLand).
+  if (state.viewSnap) {
+    state.armed.viewFrom = state.scene.cameraState();
+    const v = featureView(state.armed);
+    if (v) applyFeatureView(state.armed, v);
+    else state.armed.viewPending = true;
+  }
   // With the other side of the interface bound, the faces that mate with it
   // are ranked, listed under the armed end and pre-lit (AA.rankMatingFaces);
   // the pick still takes any face of the part. Read after the arm returns:
   // a part's shapes may still be being read.
   armMates(state.armed, topology, edge, direction, targets[0].partId);
-  readEditLines(state.armed).catch((err) => console.warn("reading the feature's surfaces failed:", err));
+  const opened = state.armed;
+  readEditLines(opened).then(() => snapWhenFacesLand(opened))
+    .catch((err) => console.warn("reading the feature's surfaces failed:", err));
   paintEdit();
   // The pre-selection line reads the suggestion engine's fit; classify now,
   // and say the face again when the classes land -- a hover that arrived
@@ -3508,6 +3539,7 @@ function armMates(armed, topology, edge, direction, partId) {
     if (state.armed !== armed || !rows.length) return;
     armed.mates = rows;
     paintArmedMates();
+    snapWhenFacesLand(armed);
     if (state.sweep) renderSweepRail(); else renderElementList();
     postEmbedTree(false);
   }).catch((err) => console.warn("ranking the mates failed:", err));
@@ -3559,29 +3591,26 @@ async function cmdUnbind(edgeId, direction, topologyId) {
   if (state.armed) disarmPick("cancel");
   const toast = AA.BODY_VERB_WORDS.unbound.replace("{end}", t.names[direction] || direction);
   const id = "annotate-" + Date.now() + "-" + slugify(t.edge.id) + "-unbind";
-  // An agent's surface nobody checked is let go by turning it down: there is
-  // no binding of a human's to take back (AA.humanBindings).
-  if (!AA.humanBindings(standing).length) {
-    const unchecked = AA.uncheckedBindings(standing);
-    let seq = await nextEventSeq(unchecked.length);
-    const events = unchecked.map((p, i) => AA.buildRejectEvent(p, { eventId: id + "-rejected-" + (i + 1),
-      seq: seq++, createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer) }));
-    for (const event of events) {
-      await writeIdentityEvent(AA.eventFilename(event.seq, slugify(t.edge.id) + "_rejected"), event, toast);
-    }
-    showToast(toast);
-    renderSweepRail();
-    postEmbedTree(false);
-    return { retracted: [], rejected: unchecked.map((p) => p.event_id), events: events.map((e) => e.event_id) };
+  // An agent's surface is let go by turning it down: there is no binding of
+  // a human's to take back for it (AA.humanBindings). A feature standing on
+  // the surfaces a human bound, on another mesh (the fold's `restating`),
+  // holds both: the human's is taken back and the agent's turned down.
+  const human = AA.humanBindings(standing);
+  const unchecked = AA.uncheckedBindings(standing);
+  let seq = await nextEventSeq((human.length ? 1 : 0) + unchecked.length);
+  const fields = (eventId) => ({ eventId, seq: seq++, createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer) });
+  const events = [];
+  if (human.length) events.push(AA.buildLetGoEvent(key, standing, fields(id)));
+  unchecked.forEach((p, i) => events.push(AA.buildRejectEvent(p, fields(id + "-rejected-" + (i + 1)))));
+  for (const event of events) {
+    const suffix = event.verdict === "rejected" ? "_rejected" : "_unbound";
+    await writeIdentityEvent(AA.eventFilename(event.seq, slugify(t.edge.id) + suffix), event, toast);
   }
-  const seq = await nextEventSeq();
-  const event = AA.buildLetGoEvent(key, standing, { eventId: id, seq, createdAt: nowIso(),
-    recordedBy: AA.humanActor(AA.CONFIG.reviewer) });
-  await writeIdentityEvent(AA.eventFilename(event.seq, slugify(t.edge.id) + "_unbound"), event, toast);
   showToast(toast);
   renderSweepRail();
   postEmbedTree(false);
-  return { retracted: standing.map((b) => b.event_id), events: [event.event_id] };
+  return { retracted: human.map((b) => b.event_id), rejected: unchecked.map((p) => p.event_id),
+    events: events.map((e) => e.event_id) };
 }
 
 // The feature an end names, its record, and the face a body verb names on it
@@ -3630,7 +3659,9 @@ async function cmdKeep(edgeId, direction, topologyId, sha256, faceText, ...more)
 // through). The last face is an Unbind, not this.
 async function cmdDropFace(edgeId, direction, topologyId, sha256, faceText) {
   const t = featureTarget("drop-face", edgeId, direction, topologyId, sha256, faceText);
-  const held = t.record.faces || [];
+  // A restated feature's set on the mesh the face is on (VA.drawnFaces).
+  const held = t.record.restating ? window.ViewerApp.drawnFaces(t.record)
+    .filter((f) => f.source_step_sha256 === t.sha256) : t.record.faces || [];
   const rest = held.filter((f) => !(f.source_step_sha256 === t.sha256 && f.face_id === t.faceId));
   if (rest.length === held.length) throw new Error("face " + t.faceId + " is not in this feature's set");
   if (!rest.length) throw new Error("that is the feature's only face -- unbind it instead");
@@ -3668,8 +3699,12 @@ async function writeFeatureSet(key, record, faces, idWord, fileWord, toast) {
 // never what a one-click flip should make).
 async function cmdFlip(edgeId, direction, topologyId) {
   const t = bodyTarget("flip", edgeId, direction, topologyId);
-  // An end reads its feature's binding once per face: count events.
-  const ids = Array.from(new Set(t.standing.map((b) => b.event_id)));
+  // An end reads its feature's binding once per face: count events. A
+  // restated feature holds the agent's restatement beside his binding: the
+  // binding to move is his.
+  const human = AA.humanBindings(t.standing);
+  const mine = human.length ? human : t.standing;
+  const ids = Array.from(new Set(mine.map((b) => b.event_id)));
   if (ids.length !== 1) {
     throw new Error("flip needs exactly one binding at " + (t.names[direction] || direction) +
       ", found " + ids.length);
@@ -3678,7 +3713,7 @@ async function cmdFlip(edgeId, direction, topologyId) {
   if (AA.endBindings(t.record, other).length) {
     throw new Error((t.names[other] || other) + " already has a face, so this one cannot move there");
   }
-  const binding = t.standing[0];
+  const binding = mine[0];
   const seq = await nextEventSeq(2);
   // The face belongs to the other end's FEATURE: bound there with the same
   // faces, taken back here (AA.planFeatureWrite, the bind form's planner too).
@@ -3716,11 +3751,20 @@ function switchArmedPart(i) {
   state.scene.preselect(null);
   applyArmDisplay();
   state.scene.setPickFilter(a.shas);
-  if (a.framed) state.scene.frameOccurrences(anchoredOccurrences([t]));
+  if (a.framed && !a.view) state.scene.frameOccurrences(anchoredOccurrences([t]));
   a.line = armedIdleLine(a);
   a.flash = false;
+  if (a.view) state.scene.setSolidEmphasis(a.edit.sha256, []);
+  a.view = null;
   a.edit = openEdit(a);
-  readEditLines(a).catch(() => null);
+  // The view follows the part the pick moved to.
+  if (state.viewSnap) {
+    a.viewFrom = state.scene.cameraState();
+    const v = featureView(a);
+    if (v) applyFeatureView(a, v);
+    else a.viewPending = true;
+  }
+  readEditLines(a).then(() => snapWhenFacesLand(a)).catch(() => null);
   paintEdit();
   renderSweepRail();
 }
@@ -3750,16 +3794,298 @@ function anchoredOccurrences(targets) {
 function applyArmDisplay() {
   const a = state.armed;
   if (!a) return;
+  const viewed = armedViewPlan();
   for (const entry of a.restore.parts.concat(a.restore.opened.map((sha) => ({ sha, visible: true })))) {
-    if (a.shas.indexOf(entry.sha) !== -1) {
+    const own = a.shas.indexOf(entry.sha) !== -1;
+    const plan = viewed && viewed[entry.sha];
+    if (plan) {
+      state.scene.setVisible(entry.sha, own || (plan.visible && entry.visible));
+      state.scene.setWireframe(entry.sha, plan.wire);
+    } else if (own) {
       state.scene.setVisible(entry.sha, true);
+      state.scene.setWireframe(entry.sha, false);
     } else if (a.others === AA.ARM_OTHERS_MODES[1] && a.near.indexOf(entry.sha) === -1) {
       state.scene.setVisible(entry.sha, false);
     } else {
       state.scene.setVisible(entry.sha, entry.visible);
+      state.scene.setWireframe(entry.sha, a.others === AA.ARM_OTHERS_MODES[2]);
     }
   }
   applyLooks();
+}
+
+// --- a feature's view (handoff a_suggestion_opens_on_its_own_view) ----------
+//
+// With "Snap to the suggested view" on, a feature's form opens on its view:
+// the one saved for it, else the one an agent gave with its surest open
+// proposal, else the one its faces give (AA.deriveFeatureView) -- from the
+// set, or, with nothing in the set, from the surest proposal or the first
+// suggestion. A view is the camera (in the part's frame, applied through the
+// occurrence the arm is on, so a re-pose moves it with the part) and what is
+// drawn (the solids the faces are on solid, the rest of the part see-through,
+// the other parts as "Other parts" says; an optional section). Save view
+// writes the camera and the drawing as the feature's own; Put back writes
+// `cleared`. Every write is an event of its own stream
+// (data/inbox/feature-views/), beside the bindings and never inside one.
+
+// The view an open form is on, as how each open part is drawn, or null.
+function armedViewPlan() {
+  const a = state.armed;
+  if (!a || !a.view || !state.scene) return null;
+  return AA.planViewDisplay(a.view.view.draw, state.scene.listOpenParts(), a.shas, a.near);
+}
+
+// The views, read again: the folder's inbox once granted, else the served copy.
+async function readViews() {
+  const log = state.storage && typeof state.storage.readFeatureViewLog === "function"
+    ? await state.storage.readFeatureViewLog().catch(() => null) : null;
+  state.viewEvents = log && Array.isArray(log.events) ? log.events.slice() : [];
+  state.views = AA.foldFeatureViews(state.viewEvents);
+}
+
+// A form's proposals, surest first, the proposal vocabulary's own order.
+function surestProposals(a) {
+  const order = window.TolstackVocab.viewer.list("PROPOSAL_CONFIDENCES");
+  const rank = (p) => { const i = order.indexOf(p.confidence); return i === -1 ? order.length : i; };
+  return editRecord(a).proposals.map((p, i) => ({ p, i }))
+    .sort((x, y) => (rank(x.p) - rank(y.p)) || (x.i - y.i)).map((x) => x.p);
+}
+
+// The faces a view is derived from: the set; else the surest proposal's on
+// this mesh; else the first suggestion's. [] when there are none yet.
+function viewFaces(a) {
+  const e = a.edit;
+  const held = AA.editFaces(e.lines);
+  if (held.length) return held;
+  for (const p of surestProposals(a)) {
+    const faces = (p.geometry_keys || (p.geometry_key ? [p.geometry_key] : []))
+      .filter((g) => g && g.source_step_sha256 === e.sha256).map((g) => g.face_id);
+    if (faces.length) return faces;
+  }
+  let first = [];
+  try { first = editSuggestions(a).find((sug) => (sug.faces || []).length) || null; } catch (_) { first = null; }
+  return first ? first.faces.map(Number).filter((f) => isFinite(f)) : [];
+}
+
+// The occurrence of the armed part a view is applied through: the one the
+// arm's body anchors (anchoredOccurrences), or the part's first.
+function viewOccurrence(a, key) {
+  const t = a.parts[a.active];
+  const anchored = key !== undefined ? key : ((anchoredOccurrences([t])[0] || {}).key);
+  return state.scene.occurrenceMatrix(t.sha256, anchored == null ? null : anchored);
+}
+
+// The view the faces give, or null while there are none.
+function derivedFeatureView(a) {
+  const e = a.edit;
+  const faces = viewFaces(a);
+  if (!faces.length) return null;
+  const shape = state.scene.faceTriangles(e.sha256, faces);
+  const occ = viewOccurrence(a);
+  if (!shape || !shape.tris.length || !occ) return null;
+  const inv = AA.viewInvertRigid(occ.elements);
+  const cam = state.scene.cameraState();
+  const derived = AA.deriveFeatureView({ tris: shape.tris, partCentre: shape.partCentre,
+    up: AA.viewApplyDirection(inv, [0, 0, 1]), fallback: AA.viewApplyDirection(inv, [0.45, -0.8, 0.4]),
+    fov: cam.fov, aspect: state.scene.camera.aspect });
+  if (!derived) return null;
+  return { source: AA.VIEW_SOURCES[2], eventId: null, kind: derived.kind, faces, matrix: occ.elements, key: occ.key,
+    view: { frame: { sha256: e.sha256, occurrence: occ.key }, camera: derived.camera,
+      draw: AA.derivedViewDraw(shape.solids, a.others), cut: derived.cut } };
+}
+
+// The view a form opens on: saved, an agent's, or derived (AA.chooseFeatureView).
+function featureView(a) {
+  const e = a.edit;
+  if (!e || !e.key) return null;
+  const chosen = AA.chooseFeatureView(state.views, e.key, surestProposals(a).map((p) => p.event_id));
+  if (chosen.event) {
+    const v = AA.normaliseView(chosen.event.view);
+    const occ = viewOccurrence(a, v.frame.occurrence);
+    if (occ) {
+      // A solid is a mesh's own: on another mesh of the part (a swap), the
+      // faces' own solids stand in for the ones it names.
+      if (v.frame.sha256 !== e.sha256) {
+        const shape = state.scene.faceTriangles(e.sha256, viewFaces(a));
+        v.draw.solids = AA.derivedViewDraw(shape ? shape.solids : []).solids;
+      }
+      return { source: chosen.source, eventId: chosen.event.event_id, kind: null, matrix: occ.elements,
+        key: occ.key, view: v };
+    }
+  }
+  return derivedFeatureView(a);
+}
+
+// Go to a view: the camera glides there, the parts are drawn as it says.
+function applyFeatureView(a, v) {
+  a.view = v;
+  a.viewPending = false;
+  a.framed = true;
+  a.others = v.view.draw.others;
+  const world = AA.viewCameraToWorld(v.view.camera, v.matrix);
+  state.scene.setCameraState({ position: world.position, target: world.target, fit: null });
+  a.viewCamera = state.scene.cameraState();
+  drawFeatureView(a);
+  // Faces a view was framed on that the set does not hold (a proposal's, a
+  // suggestion's) wear the suggestion colour, so what it is about is lit.
+  a.viewMarked = (v.faces || []).slice();
+  markViewFaces(a);
+  window.__featureView = { source: v.source, kind: v.kind, eventId: v.eventId, faces: v.faces || null,
+    camera: a.viewCamera, solids: state.scene.solidEmphasis(a.edit.sha256), cut: state.scene.cutPlane() };
+}
+
+// What the open view draws, now: the solids, the section, every part's look.
+function drawFeatureView(a) {
+  const v = a.view;
+  if (!v) return;
+  const solids = Object.keys(v.view.draw.solids).filter((id) => v.view.draw.solids[id] === AA.VIEW_LOOKS[0]);
+  state.scene.setSolidEmphasis(a.edit.sha256, solids, v.key == null ? null : v.key);
+  state.scene.setCutPlane(AA.viewCutToWorld(v.view.cut, v.matrix));
+  applyArmDisplay();
+}
+
+// The view's own drawing taken down (the arm ending, or the view going).
+// The view's faces the set does not hold, marked; the ones it holds wear the
+// set's tint instead.
+function markViewFaces(a) {
+  state.scene.clearMarks("view");
+  const held = new Set(AA.editFaces(a.edit.lines));
+  for (const f of a.viewMarked || []) if (!held.has(f)) state.scene.markFace(a.edit.sha256, f, "view");
+}
+
+function undrawFeatureView(a) {
+  state.scene.clearMarks("view");
+  if (a.edit) state.scene.setSolidEmphasis(a.edit.sha256, []);
+  for (const sha of state.scene.listOpenParts()) state.scene.setWireframe(sha, false);
+  state.scene.setCutPlane(a.restore.cut || null);
+}
+
+// A form opened before its faces were read (nothing bound, the suggestions
+// still coming): it goes to the derived view once they land -- unless the
+// reader has taken the camera meanwhile.
+function snapWhenFacesLand(a) {
+  if (!a || state.armed !== a || !a.viewPending || !state.viewSnap) return;
+  const now = state.scene.cameraState();
+  const was = a.viewFrom;
+  const moved = was && now.position.some((x, i) => Math.abs(x - was.position[i]) > 1e-6);
+  if (moved) { a.viewPending = false; return; }
+  const v = featureView(a);
+  if (v) applyFeatureView(a, v);
+}
+
+// view snap [on|off] | view show | view save | view clear | view cut [on|off]
+// | view state -- the Display panel's box, the form's Save view and Put back,
+// and what a harness reads.
+async function cmdView(what, value) {
+  if (what === "state") return viewSnapshot();
+  if (what === "snap") {
+    state.viewSnap = value === undefined ? !state.viewSnap : AA.parseOnOff(value);
+    AA.writeStoredOnOff(prefStore(), AA.PREF_KEYS.viewSnap, state.viewSnap);
+    renderHintPanel();
+    return state.viewSnap;
+  }
+  if (what === "cut") {
+    const on = value === undefined ? !state.scene.cutPlane() : AA.parseOnOff(value);
+    const cam = state.scene.cameraState();
+    const towards = cam.position.map((x, i) => x - cam.target[i]);
+    const cut = on ? { point: cam.target, normal: towards } : null;
+    state.scene.setCutPlane(cut);
+    const a = state.armed;
+    if (a && a.view) a.view.view.cut = cut ? AA.viewCutToLocal(cut, a.view.matrix) : null;
+    renderHintPanel();
+    return state.scene.cutPlane();
+  }
+  const a = state.armed;
+  if (!a || !a.edit) throw new Error("no feature is open -- open one from the tree");
+  if (what === "show") {
+    const v = featureView(a);
+    if (!v) return { view: null };
+    applyFeatureView(a, v);
+    paintEdit();
+    return viewSnapshot();
+  }
+  if (what === "save" || what === "clear") return saveFeatureView(a, what === "save");
+  throw new Error("view takes snap, show, save, clear, cut or state, got " + JSON.stringify(what));
+}
+
+// The view on screen as the record says it, in the part's frame.
+function viewOnScreen(a) {
+  const e = a.edit;
+  const occ = a.view ? { elements: a.view.matrix, key: a.view.key } : viewOccurrence(a);
+  const cam = state.scene.cameraState();
+  const camera = AA.viewCameraToLocal({ position: cam.position, target: cam.target, up: cam.up,
+    fov: cam.fov, zoom: cam.zoom }, occ.elements);
+  const base = a.view ? a.view.view.draw
+    : AA.derivedViewDraw(state.scene.solidEmphasis(e.sha256), a.others);
+  const draw = { part: base.part, solids: Object.assign({}, base.solids), others: a.others,
+    parts: Object.assign({}, base.parts) };
+  // A part the reader hid while it was open is hidden in the view.
+  for (const sha of state.scene.listOpenParts()) {
+    if (a.shas.indexOf(sha) === -1 && !state.scene.isVisible(sha) && !draw.parts[sha] &&
+      draw.others !== AA.ARM_OTHERS_MODES[1]) draw.parts[sha] = AA.VIEW_LOOKS[3];
+  }
+  const cut = state.scene.cutPlane();
+  return { frame: { sha256: e.sha256, occurrence: occ.key == null ? null : occ.key }, camera, draw,
+    cut: cut ? AA.viewCutToLocal(cut, occ.elements) : null, matrix: occ.elements, key: occ.key };
+}
+
+// Save view (`saved`, the screen's camera and drawing) or Put back
+// (`cleared`): one event, numbered past the folder's.
+let viewWriteBusy = false;
+async function saveFeatureView(a, save) {
+  if (viewWriteBusy) return { action: "busy" };
+  viewWriteBusy = true;
+  try {
+    const e = a.edit;
+    const shown = save ? viewOnScreen(a) : null;
+    if (state.storage.ensureWriter && !state.storage.writeGranted()) {
+      await state.storage.ensureWriter();
+      renderPaneStatus();
+    }
+    await readViews();
+    const seq = AA.nextViewSeq(state.viewEvents);
+    const event = AA.buildFeatureViewEvent({
+      eventId: "view-" + String(seq).padStart(4, "0") + "-" + e.key.part + "-" + e.key.node,
+      seq, createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer), featureKey: e.key,
+      action: save ? AA.FEATURE_VIEW_ACTIONS[0] : AA.FEATURE_VIEW_ACTIONS[1],
+      view: shown ? { frame: shown.frame, camera: shown.camera, draw: shown.draw, cut: shown.cut } : undefined,
+    });
+    const written = await state.storage.writeFeatureViewEvent(AA.featureViewFilename(seq, e.key.node), event);
+    state.viewEvents.push(event);
+    state.views = AA.foldFeatureViews(state.viewEvents);
+    if (state.armed === a) {
+      if (save) {
+        a.view = { source: AA.VIEW_SOURCES[0], eventId: event.event_id, kind: null, matrix: shown.matrix,
+          key: shown.key, view: AA.normaliseView(event.view) };
+      } else {
+        const v = featureView(a);
+        if (v) applyFeatureView(a, v);
+      }
+      paintEdit();
+    }
+    publishViews().catch((err) => console.warn("the served views were not rewritten:", err));
+    setBanner(save ? "View saved" : "Back to the suggested view", "ok");
+    return { action: save ? "saved" : "cleared", eventId: event.event_id, filename: written };
+  } finally {
+    viewWriteBusy = false;
+  }
+}
+
+// The served copy of the views, rewritten after a write (best effort: the
+// event is in the folder).
+async function publishViews() {
+  if (typeof state.storage.writeServedViewLog !== "function") return;
+  if (state.storage.writeGranted && !state.storage.writeGranted()) return;
+  await state.storage.writeServedViewLog({ schema: AA.FEATURE_VIEW_LOG_SCHEMA, events: state.viewEvents });
+}
+
+// The open form's view, as the shell and a harness read it.
+function viewSnapshot() {
+  const a = state.armed;
+  const v = a && a.view;
+  return { snap: !!state.viewSnap, source: v ? v.source : null, saved: !!(v && v.source === AA.VIEW_SOURCES[0]),
+    pending: !!(a && a.viewPending), others: a ? a.others : AA.readArmOthers(prefStore()),
+    cut: state.scene ? state.scene.cutPlane() : null };
 }
 
 // End the arm and put the scene back. `reason` is what the result says.
@@ -3778,6 +4104,8 @@ function disarmPick(reason) {
     window.__armedMates = null;
     if (!sweep) refreshSuggestions();
   }
+  undrawFeatureView(a);
+  window.__featureView = null;
   for (const entry of a.restore.parts) state.scene.setVisible(entry.sha, entry.visible);
   for (const sha of a.restore.opened) state.scene.unloadPart(sha);
   // Outside sweep mode nothing owns the looks at rest, so each part gets back
@@ -3899,7 +4227,8 @@ function editRecord(a) {
     });
     atEnds.push(...AA.endBindings(rec, end.direction));
   }
-  let faces = (record && record.faces) || [];
+  // A restated feature is one surface on two meshes: the page draws his.
+  let faces = record ? window.ViewerApp.drawnFaces(record) : [];
   if (!record) {
     standing = AA.distinctEvents(atEnds);
     faces = atEnds.map((b) => b.geometry_key).filter(Boolean);
@@ -3935,6 +4264,7 @@ async function readEditLines(a) {
 function paintEdit() {
   const a = state.armed;
   if (!a || !a.edit) return;
+  if (a.viewMarked && a.viewMarked.length) markViewFaces(a);
   state.scene.highlightFaces(AA.editFaces(a.edit.lines).map((faceId) => ({ sha256: a.edit.sha256, faceId })));
   window.__edit = editSnapshot();
   postEmbedTree(false);
@@ -3989,32 +4319,47 @@ function editSuggestions(a) {
   const held = new Set(AA.editFaces(e.lines));
   const out = [];
   const seen = new Set();
+  const words = (line) => editLineWords(e.sha256, line, classes);
   const put = (s) => {
     const given = s.faces.map(Number).filter((f) => isFinite(f));
     // A suggested face stands for its surface, as a click does; a pattern's
     // holes are already each whole.
     const pattern = s.holes > 1;
     const faces = pattern ? given : surfaceNow(e.sha256, given);
-    if (!faces.length || faces.every((f) => held.has(f))) return;
+    if (!faces.length) return;
+    // A correction replaces the set, so it is offered unless it IS the set;
+    // anything else adds to it, so it is offered unless the set holds it.
+    if (s.replaces ? faces.length === held.size && faces.every((f) => held.has(f))
+      : faces.every((f) => held.has(f))) return;
     const key = faces.slice().sort((x, y) => x - y).join("-");
     if (seen.has(key)) return;
     seen.add(key);
     const line = pattern ? { kind: AA.EDIT_LINE_KINDS[1], faces, holes: s.holes - (s.with != null ? 1 : 0) }
       : { kind: AA.EDIT_LINE_KINDS[0], faces };
-    const text = (pattern && s.text) || AA.editLineText(line, classes);
-    out.push(Object.assign({ key, text, why: s.why || "", faces, holes: s.holes || 0,
-      title: [text, s.why, s.detail, AA.editLineIds(line)].filter(Boolean).join("\n") },
-    s.proposal ? { proposal: s.proposal } : {}, s.with != null ? { with: s.with } : {}));
+    const text = (pattern && s.text) || words(line);
+    // What a correction changes, against the set the feature holds now.
+    const drops = s.replaces ? Array.from(held).filter((f) => faces.indexOf(f) === -1).sort((x, y) => x - y) : [];
+    const adds = s.replaces ? faces.filter((f) => !held.has(f)).length : 0;
+    const why = [s.why].concat(s.replaces ? [AA.editChangeWords(adds, drops.length)] : []).filter(Boolean).join(" · ");
+    out.push(Object.assign({ key, text, why, faces, holes: s.holes || 0,
+      title: [text, why, s.detail, AA.editLineIds(line)].filter(Boolean).join("\n") },
+    s.proposal ? { proposal: s.proposal } : {}, s.with != null ? { with: s.with } : {},
+    s.replaces ? { replaces: true, drops } : {}));
   };
   const record = e.key ? VA.featureRecordOf(sessionIdentityProjection(), e.key) : null;
+  // A proposal on a feature a human bound is a suggested correction: taken,
+  // it is the set.
+  const corrects = !!record && AA.humanBindings(record.bindings || []).length > 0;
   if (record && record.state === VA.FEATURE_STATES[1]) {
     (record.disagreement || []).forEach((g) => put({ faces: g.faces.filter((f) => f.source_step_sha256 === e.sha256)
       .map((f) => f.face_id), why: W.disagree }));
   }
   AA.surestFirst(editRecord(a).proposals).forEach((p) => {
-    if (e.dismissed.indexOf(p.event_id) !== -1) return;
+    // The proposal a restated feature stands on is its set already.
+    if (e.dismissed.indexOf(p.event_id) !== -1 || (record && p.event_id === record.restating)) return;
     const faces = AA.eventFaceDicts(p).filter((d) => d.source_step_sha256 === e.sha256).map((d) => d.face_id);
     put({ faces, why: AA.editWord("proposal", { confidence: p.confidence }), proposal: p.event_id,
+      replaces: corrects,
       detail: AA.proposalHoverText({ actor: AA.actorWords(p.recorded_by), confidence: p.confidence, basis: p.basis || "" }) });
   });
   e.offers.forEach(put);
@@ -4040,10 +4385,21 @@ function editSuggestions(a) {
     twin.faces = Array.from(new Set(twin.faces.concat(s.faces))).sort((x, y) => x - y);
     twin.key = twin.faces.join("-");
     const line = { kind: AA.EDIT_LINE_KINDS[0], faces: twin.faces };
-    twin.text = AA.editLineText(line, classes);
+    twin.text = words(line);
     twin.title = [twin.text, twin.why, AA.editLineIds(line)].filter(Boolean).join("\n");
   }
   return merged.slice(0, AA.CANDIDATES_LISTED);
+}
+
+// A line in words with the solid its faces are on (2026-12-09: the blade's
+// layers sit one inside another, and a line has to say which it is). The
+// meshes carry no solid names, so a solid is named by its number -- first,
+// so the form's rest width never clips it.
+function editLineWords(sha256, line, classes) {
+  const solids = state.faceSolids[sha256];
+  const text = AA.editLineText(line, classes);
+  const where = solids && solids.count > 1 ? AA.editSolidWords(line.faces, solids.solids) : "";
+  return where ? where + " · " + text : text;
 }
 
 // "10 of 10 holes Ø5, …" -> 10: how many holes a pattern row binds.
@@ -4071,14 +4427,17 @@ function editSnapshot() {
   const same = faces.length === initial.size && faces.every((f) => initial.has(f));
   let answers = 0;
   try {
-    answers = AA.editAnswers(editRecord(a).proposals, faces.map((f) => ({ sourceStepSha256: e.sha256, faceId: f })),
-      e.dismissed).length;
+    // What the tick would answer, as AA.planEditCommit decides it.
+    const corrects = !!record && AA.humanBindings(record.bindings || []).length > 0;
+    answers = AA.tickAnswers(editRecord(a).proposals, faces.map((f) => ({ sourceStepSha256: e.sha256, faceId: f })),
+      e.dismissed, same, corrects, same && record && record.restating ? [record.restating] : null).length;
   } catch (_) { answers = 0; }
   return {
     topologyId: a.topologyId, edgeId: a.edgeId, direction: a.direction, featureId: e.featureId,
     sha256: e.sha256, part: a.partWords, read: e.read,
-    lines: e.lines.map((line) => ({ key: line.faces.join("-"), text: AA.editLineText(line, classes),
-      title: AA.editLineIds(line), faces: line.faces.slice(), holes: line.holes || 0,
+    lines: e.lines.map((line) => ({ key: line.faces.join("-"), text: editLineWords(e.sha256, line, classes),
+      title: editLineWords(e.sha256, line, classes) + "\n" + AA.editLineIds(line), faces: line.faces.slice(),
+      holes: line.holes || 0,
       held: line.faces.every((f) => initial.has(f)) })),
     suggestions: editSuggestions(a),
     // What a tick would do: write the set, answer proposals, record a dismissal.
@@ -4086,6 +4445,7 @@ function editSnapshot() {
     holds: editRecord(a).standing.length > 0,
     dismissed: e.dismissed.length,
     history: editHistory(record),
+    view: viewSnapshot(),
   };
 }
 
@@ -4119,7 +4479,11 @@ async function cmdEdit(what, arg) {
     const s = editSuggestions(a).find((x) => x.key === arg);
     if (!s) throw new Error("no suggestion " + JSON.stringify(arg) + " is listed");
     const line = s.with != null ? e.lines.find((l) => l.faces.indexOf(s.with) !== -1) : null;
-    if (line) {
+    if (s.replaces) {
+      // A correction taken is the set: what it adds goes in, what it does
+      // not name comes out.
+      e.lines = AA.editLinesOf(s.faces, (f) => ({ swept: surfaceNow(e.sha256, [f]), pattern: [] }));
+    } else if (line) {
       // A pattern's other holes join the hole they were offered with, as one line.
       e.lines = e.lines.filter((l) => l !== line).concat([{ kind: AA.EDIT_LINE_KINDS[1],
         faces: AA.editFaces([line, { faces: s.faces }]), holes: s.holes }]);
@@ -4324,7 +4688,7 @@ async function hoverFace(target) {
     if (token !== state.washToken) return null;
   }
   window.__lastWash = state.scene.washFace({ sha256: mesh.sha256, faceId: target.faceId,
-    faceIds: target.faceIds });
+    faceIds: target.faceIds, dropIds: target.dropIds });
   // ...and the face's part is what the scene is about while the pointer
   // rests there, in either mode: at its resting look, the rest faint
   // (applyLooks). The camera stays.
@@ -5932,6 +6296,7 @@ commands.register("edit", cmdEdit);
 commands.register("flip", oneWriteAtATime(cmdFlip, "flip"));
 commands.register("bound-faces", cmdBoundFaces);
 commands.register("bind-framing", cmdBindFraming);
+commands.register("view", cmdView);
 AA.exec = (input) => commands.exec(input);
 
 // The last arrival, run again -- what ticking an auto-setup box back on does.
@@ -6506,8 +6871,45 @@ function renderHintPanel() {
 }
 
 function bindFramingCheckbox() {
-  return settingCheckbox(AA.BIND_FRAMING_SETTING_LABEL, state.bindFraming,
-    AA.BIND_FRAMING_SETTING_HINT, (on) => AA.exec(["bind-framing", AA.onOff(on)]));
+  const group = document.createDocumentFragment();
+  group.appendChild(settingCheckbox(AA.BIND_FRAMING_SETTING_LABEL, state.bindFraming,
+    AA.BIND_FRAMING_SETTING_HINT, (on) => AA.exec(["bind-framing", AA.onOff(on)])));
+  // ...and beside it the view's two (a_suggestion_opens_on_its_own_view).
+  group.appendChild(settingCheckbox(AA.VIEW_SNAP_SETTING_LABEL, state.viewSnap,
+    AA.VIEW_SNAP_SETTING_HINT, (on) => AA.exec(["view", "snap", AA.onOff(on)])));
+  const others = state.armed ? state.armed.others : AA.readArmOthers(prefStore());
+  group.appendChild(settingSelect(AA.VIEW_OTHERS_SETTING_LABEL, others,
+    AA.ARM_OTHERS_MODES.map((m) => [m, AA.VIEW_OTHERS_WORDS[m]]),
+    (mode) => AA.exec(["arm", "others", mode])));
+  group.appendChild(settingCheckbox(AA.VIEW_CUT_SETTING_LABEL, !!(state.scene && state.scene.cutPlane()),
+    AA.VIEW_CUT_SETTING_HINT, (on) => AA.exec(["view", "cut", AA.onOff(on)])));
+  return group;
+}
+
+// One labelled choice that drives a command, as settingCheckbox does.
+function settingSelect(label, value, options, onSet) {
+  const row = document.createElement("label");
+  row.className = "an__setting";
+  row.appendChild(document.createTextNode(label));
+  const select = document.createElement("select");
+  select.className = "an__setting-select";
+  for (const [v, words] of options) {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = words;
+    if (v === value) o.selected = true;
+    select.appendChild(o);
+  }
+  select.onchange = async () => {
+    try {
+      await onSet(select.value);
+    } catch (err) {
+      setBanner(err.message, "error");
+      select.value = value;
+    }
+  };
+  row.appendChild(select);
+  return row;
 }
 
 // One labelled checkbox that drives a command. `onSet` may throw or reject --
@@ -6772,6 +7174,7 @@ function readIdentityThroughGrant() {
     publishTail = publishTail.then(async () => {
       if (!state.storage.writeGranted()) return;
       adoptIdentity(await readIdentity());
+      await readViews();
       renderElementList();
       renderDetail();
       await publishIdentity(false);
@@ -7493,6 +7896,7 @@ async function loadAll() {
   try {
     state.topologyProjection = await state.storage.readTopologyProjection();
     adoptIdentity(await readIdentity());
+    await readViews();
     if (!state.topologyProjection) {
       setBanner(AA.NO_PROJECTION_NOTICE, "warn");
       // Loaded-but-empty: queued commands should fail loudly ("no topology

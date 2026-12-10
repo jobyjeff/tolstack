@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
+  "expect_red": "[real] with Snap to the suggested view on, a feature's form opens on the view its faces give: the camera on them, the solids they are on drawn solid, and the box beside Frame the part being bound",
+  "mutations": [
+    {
+      "contract": "The view draws the solids the faces are on solid.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_a_suggestion_opens_on_its_own_view.md",
+      "note": "Declared with the guard by handoff a_suggestion_opens_on_its_own_view (2026-12-09). The view's solids are never drawn: the boss's fitting stays as see-through as the layers round it.",
+      "file": "apps/annotate/app.js",
+      "find": "  state.scene.setSolidEmphasis(a.edit.sha256, solids, v.key == null ? null : v.key);",
+      "replace": "  state.scene.setSolidEmphasis(a.edit.sha256, [], v.key == null ? null : v.key);"
+    }
+  ]
+}

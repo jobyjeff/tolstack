@@ -194,6 +194,9 @@
   // The `?pose=` the page was opened with (VA.parsePoseParam), until the
   // first load applies it.
   var poseWanted = null;
+  // `?sheet=1` beside `?kinematic=` -- the study's one sheet in the shell's
+  // place (views/sheet.js), for as long as the page is open on that address.
+  var sheetWanted = false;
   var bootLoaded = false;
   // Which transport `adapter` is -- one of VA.TRANSPORT (storage/adapter.js),
   // never a literal spelled here -- for the banner's own plain-words line
@@ -256,6 +259,7 @@
       flyoutTitle: document.getElementById("flyout-title"),
       flyoutStatus: document.getElementById("flyout-status"),
       paneHandle: document.getElementById("pane-handle"),
+      sheet: document.getElementById("sheet"),
     };
     applyDensity();
     state.dagView = VA.readDagView(widthStore());
@@ -435,6 +439,7 @@
     // ?pose=<angle> -- a kinematic page's pose, as the measure there (the
     // blade angle), applied once the study it is a pose of is known.
     poseWanted = VA.parsePoseParam(window.location.search);
+    sheetWanted = VA.parseSheetParam(window.location.search);
 
     chooseAdapter(mock).then(function (picked) {
       adapter = picked.adapter;
@@ -2288,7 +2293,11 @@
     if (!VA.sameFocus(state.focus.selected, { kind: VA.FOCUS_KINDS.feature, id: fid })) {
       selectEntity({ kind: VA.FOCUS_KINDS.feature, id: fid });
     }
-    form = { fid: fid, anchor: takeNavAnchor(), seen: false, next: false, then: then || null };
+    // The run Next walks is the one this form opened into: Next carries it
+    // on, so "3 of 14" counts the same run as the binds go by.
+    var run = (then && then.run) || VA.formRun(model, fid, state.navFilter);
+    form = { fid: fid, anchor: takeNavAnchor(), seen: false, next: false, then: then && then.run ? null : (then || null),
+      run: run };
     formWrite = null;
     navColumn();
     renderForm();
@@ -2310,8 +2319,8 @@
     renderNav();
     if (was.next) {
       var model = currentModel();
-      var next = model ? VA.nextUnboundFeature(model, was.fid) : null;
-      if (next) openFeatureForm(next);
+      var next = model ? formNext(model, was) : null;
+      if (next) openFeatureForm(next, { run: was.run });
     }
   }
 
@@ -2322,12 +2331,25 @@
     if (nodes.navform) nodes.navform.style.display = form ? "" : "none";
   }
 
+  // The feature after this one in the form's run that can still be edited,
+  // or null past the last.
+  function formNext(model, f) {
+    var run = f.run || [];
+    for (var i = run.indexOf(f.fid) + 1; i > 0 && i < run.length; i++) {
+      if (VA.featureEditable(model, run[i])) return run[i];
+    }
+    return null;
+  }
+
   function renderForm() {
     if (!form || !nodes.navform) return;
     var model = currentModel();
     var edit = sceneTree && sceneTree.edit;
-    var plan = VA.featureFormPlan(model, form.fid, edit, model ? VA.nextUnboundFeature(model, form.fid) : null);
+    var plan = VA.featureFormPlan(model, form.fid, edit, model ? formNext(model, form) : null);
+    if (plan) plan.run = { index: Math.max(0, (form.run || []).indexOf(form.fid)), count: (form.run || []).length };
     VA.renderFeatureForm(nodes.navform, plan, {
+      onSaveView: function () { postToPane(["view", "save"]); },
+      onResetView: function () { postToPane(["view", "clear"]); },
       onOk: formOk,
       onCancel: function () { closeFeatureForm(false); },
       onDrop: function (key) { postToPane(["edit", "drop", key]); },
@@ -2355,6 +2377,16 @@
   function formOk(next) {
     if (!form || (formWrite && formWrite.state === VA.WRITE_PRESS_STATES[0])) return;
     form.next = !!next;
+    // NEXT NEVER LETS A FEATURE GO (2026-12-10): an empty set over a feature
+    // that holds faces is the tick's let-go, and walking the Unchecked run a
+    // feature whose standing faces are on another mesh opens empty -- one
+    // press rejected an agent's proposal unasked. Next moves on, writing
+    // nothing; the tick still lets go.
+    var e = sceneTree && sceneTree.edit;
+    if (next && e && e.featureId === form.fid && e.holds && !(e.lines || []).length) {
+      closeFeatureForm(false);
+      return;
+    }
     formPress(["edit", "ok"]);
   }
 
@@ -2396,7 +2428,8 @@
   // once); leaving it lets them go.
   function formHover(face) {
     if (face && face.sha256) {
-      postToPane(["hover", "face", face.sha256].concat((face.faceIds || []).map(String)));
+      var drops = (face.dropIds || []).length ? ["drop"].concat(face.dropIds.map(String)) : [];
+      postToPane(["hover", "face", face.sha256].concat((face.faceIds || []).map(String), drops));
       return;
     }
     postToPane(HOVER_CLEAR);
@@ -3456,7 +3489,41 @@
     return "../../" + path;
   }
 
+  function pageIsMock() {
+    return typeof window !== "undefined" && window.location &&
+      /[?&]mock=1/.test(window.location.search);
+  }
+
+  // The study's one sheet, drawn in the shell's place when the address asks
+  // for it and the study has one; true when it is drawn. Anything else --
+  // no data yet, a folder still to connect, a study with no sheet -- is the
+  // page as it always is.
+  function paintSheet() {
+    var study = sheetWanted && state.mode === "kinematic"
+      ? VA.findKinematicStudy(state.kinematic, state.kinematicId) : null;
+    var model = study ? VA.kinematicSheet(study, {
+      decimals: state.kinematic && state.kinematic.display_decimals,
+      topologies: state.topologies, crops: state.crops, config: VA.CONFIG,
+    }) : null;
+    var root = document.documentElement;
+    if (!model || !nodes.sheet) {
+      if (nodes.sheet) nodes.sheet.hidden = true;
+      if (root && root.classList) root.classList.remove("sheet-on");
+      return false;
+    }
+    VA.renderKinematicSheet(nodes.sheet, model, {
+      backHref: VA.viewerLink({ kinematic: study.id, mock: pageIsMock() }),
+      onPrint: function () { window.print(); },
+    });
+    nodes.sheet.hidden = false;
+    if (root && root.classList) root.classList.add("sheet-on");
+    // The print dialog names its file after the page.
+    document.title = model.title;
+    return true;
+  }
+
   function paint() {
+    if (paintSheet()) return;
     VA.renderBanner(nodes.banner, bannerState(), {
       // Guarded: the banner only ever offers these when an FSA adapter exists,
       // but a no-adapter boot still renders a banner, and a button whose
@@ -3766,6 +3833,8 @@
             ? "The 3D pane shows run " + paneRunMismatch + ", not this study's; its poses are not applied"
             : null,
           annotateMount: state.annotateMount,
+          // The study's one sheet, where it has one (views/sheet.js).
+          sheetHref: VA.kinematicSheetHref(kinematicStudy, pageIsMock()),
           onAttach3d: launchAnnotate,
           onCardShow: showCard,
           // The repo's documents are reachable exactly where a worksheet is.

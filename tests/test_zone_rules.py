@@ -75,6 +75,16 @@ def structural(edge_id, part, a, b, dimension):
             "to": b, "dimension": dimension}
 
 
+def per_length(edge_id, a, b, rate, reading, overall=None):
+    """A structural edge on the pin with no band, citing a straightness per inch."""
+    spec = {"characteristic": "straightness", "rate": rate, "reading": reading,
+            "source_ref": {**cite(f"{rate:.4f}"), "kind": "spec"}}
+    if overall is not None:
+        spec["overall"] = overall
+    return {"id": edge_id, "name": edge_id, "kind": "structural", "part": "pin", "from": a,
+            "to": b, "per_length": spec}
+
+
 def gap(edge_id, interface, a, b, dimension=None):
     out = {"id": edge_id, "name": edge_id, "kind": "gap", "interface": interface,
            "from": a, "to": b}
@@ -119,6 +129,9 @@ SYNTHETIC = {
         node("ground_ball_b", "ground"),
         node("link_centre_a", "link"),
         node("link_centre_b", "link"),
+        node("pin_far", "pin"),
+        node("pin_mid", "pin"),
+        node("pin_ends", "pin"),
     ],
     "edges": [
         structural("pm", "block", "block_base", "block_top",
@@ -154,6 +167,15 @@ SYNTHETIC = {
                    band("ruled_wall", 0.0, 0.0, ruled())),
         structural("ruled_band", "block", "block_top", "block_bore",
                    band("ruled_band", 0.0, 0.05, ruled("Jeff: 'call it 0.1 wide'. Synthetic."))),
+        structural("square_ear", "block", "block_bore", "block_top",
+                   band("square_ear", 0.0, 0.025,
+                        cite("3X 4.06 ±0.08 with ⌖ 0.2 A B C over ⊥ 0.05 F, 3X INDIVIDUALLY"))),
+        per_length("straight", "pin_od", "pin_far", 0.004, "indicator"),
+        per_length("straight_line", "pin_od", "pin_far", 0.004, "surface_element"),
+        per_length("straight_capped", "pin_od", "pin_far", 0.004, "surface_element",
+                   overall=0.1),
+        per_length("straight_clevis", "pin_ends", "pin_mid", 0.003, "indicator"),
+        per_length("straight_unread", "pin_od", "pin_far", 0.004, "by eye"),
         gap("seat", "planar", "plate_face", "block_top"),
         gap("cap_pilot", "pin_in_bore", "cap_boss", "block_pilot_bore"),
         gap("pin_fit", "pin_in_bore", "pin_od", "block_fit_bore"),
@@ -226,7 +248,16 @@ RECORDS = {
     "syn:ground@ground_ball_a": sphere((0.0, 0.0, 0.0)),
     "syn:link@link_centre_a": sphere((0.0, 0.0, 0.0)),
     "syn:link@link_centre_b": sphere((100.0, 0.0, 0.0)),
+    # Two places on one shank: the pin's own Ø over z 4..30, a far place 30..40,
+    # and a clevis -- two end pieces over 0..20 -- round a middle place 7..13.
+    "syn:pin@pin_far": cylinder((0.0, 0.0), 30.0, 40.0),
+    "syn:pin@pin_ends": cylinder((0.0, 0.0), 0.0, 20.0, pieces=[4.0, 4.0]),
+    "syn:pin@pin_mid": cylinder((0.0, 0.0), 7.0, 13.0),
 }
+
+#: The records a per-length edge reads: each on the occurrence the model poses.
+POSED = {k: {**v, "occurrence": {"which": "only", "instance_name": k.split("@")[0]}}
+         for k, v in RECORDS.items()}
 
 
 @pytest.fixture(scope="module")
@@ -545,6 +576,122 @@ def test_rule_support_shift_a_fit_at_one_support_takes_half_its_clearance_across
     assert "the propagation draws the line" in r.needed
 
 
+def test_rule_square_to_bore_takes_the_squareness_as_two_tilts_and_moves_nothing_else(syn):
+    """2026-12-09, 215735-A's lug ear: an edge from a bore to a face square to
+    it. The ``⊥ 0.05 F`` is the face's two tilts over its footprint, held from
+    the bore; the ``±0.08`` is the ear's width (another feature) and the
+    ``⌖ 0.2 A B C`` places the ear's centre plane from the datums, so neither is
+    moved onto this edge -- both ``no_zone``, saying so."""
+    results = zones(syn, "square_ear")
+    assert [(r.statement.kind, r.status) for r in results] == [
+        ("plus_minus", "no_zone"), ("position", "no_zone"), ("perpendicularity", "zone")]
+    assert "a size of another feature" in results[0].detail
+    assert "from its datum frame" in results[1].detail
+    r = results[2]
+    assert (r.rule, r.zone.kind, r.zone.freedoms) == ("square_to_bore", "orientation",
+                                                      ("tilt_1", "tilt_2"))
+    assert r.zone.width == pytest.approx(0.05)
+    assert (r.zone.footprint.half_1, r.zone.footprint.half_2) == (20.0, 10.0)
+    assert r.held_from == {"node": "syn:block@block_bore", "datums": ["F"]}
+    # A ± and a ⊥ on an edge from one face to another are read as before.
+    assert [r.rule for r in zones(syn, "two_bands")] == ["plus_minus", "face_orientation"]
+
+
+def test_rule_square_to_bore_brute_forced_over_the_faces_corners(syn):
+    """The zone, sampled: a tilt the face keeps within two planes 0.05 apart --
+    every corner of its 40 x 20 footprint within the width of the others -- and
+    the largest ``g . tilt`` over 40 000 such tilts reaches the closed form from
+    below, for three directions of ``g``."""
+    import random
+    zone = only(zones(syn, "square_ear")).zone
+    corners = [(sx * 20.0, sy * 10.0) for sx in (-1, 1) for sy in (-1, 1)]
+    rng = random.Random(9)
+    tilts = []
+    for _ in range(40000):
+        t1, t2 = rng.uniform(-0.003, 0.003), rng.uniform(-0.002, 0.002)
+        lift = [w * t1 - u * t2 for u, w in corners]     # normal lift of each corner
+        if max(lift) - min(lift) <= 0.05:
+            tilts.append((t1, t2))
+    for g in ({"tilt_1": 1.0}, {"tilt_2": -2.0}, {"tilt_1": 0.7, "tilt_2": 0.3}):
+        best = max(g.get("tilt_1", 0.0) * t1 + g.get("tilt_2", 0.0) * t2 for t1, t2 in tilts)
+        assert best <= zone.worst_case(g) + 1e-12
+        assert best == pytest.approx(zone.worst_case(g), rel=2e-2)
+
+
+def test_rule_straightness_per_length_is_the_rate_over_the_span_the_two_places_cover(syn):
+    """A rate per inch is a band over the length the two places span: the pin's
+    Ø over 4..30 and the far place over 30..40 span 36, so 0.004 per unit is a
+    band of 0.144. An indicator reads twice the axis's offset, so the far
+    place's centre is within half of it; a line element bows as far as the
+    axis, so all of it; a printed overall caps the band. A disk: no tilt."""
+    r = only(zones(syn, "straight", POSED))
+    assert (r.rule, r.zone.kind, r.zone.freedoms) == ("straightness_per_length", "disk",
+                                                      ("shift_1", "shift_2"))
+    assert r.zone.radius == pytest.approx(0.004 * 36.0 / 2.0)
+    assert r.feature == "syn:pin@pin_far" and r.held_from == {"node": "syn:pin@pin_od"}
+    assert r.confidence == "inferred" and "36" in r.needed
+    assert only(zones(syn, "straight_line", POSED)).zone.radius == pytest.approx(0.144)
+    capped = only(zones(syn, "straight_capped", POSED))
+    assert capped.zone.radius == pytest.approx(0.1) and "capped" in capped.size
+    # A clevis round a middle place: the span is the clevis's, end to end.
+    clevis = only(zones(syn, "straight_clevis", POSED))
+    assert clevis.zone.radius == pytest.approx(0.003 * 20.0 / 2.0)
+
+
+def test_rule_straightness_per_length_says_why_it_reads_no_length(syn):
+    unread = only(zones(syn, "straight_unread", POSED), "gap")
+    assert (unread.reason, "by eye" in unread.detail) == ("no_value", True)
+    elsewhere = dict(POSED)
+    elsewhere["syn:pin@pin_far"] = {**POSED["syn:pin@pin_far"],
+                                    "occurrence": {"which": None, "instance_name": "pin.3",
+                                                   "declared_absent": "pin.1"}}
+    r = only(zones(syn, "straight", elsewhere), "gap")
+    assert r.reason == "no_length" and "another occurrence" in r.detail and "pin.1" in r.detail
+    pieces = dict(POSED)
+    pieces["syn:pin@pin_far"] = {**POSED["syn:pin@pin_ends"]}
+    pieces["syn:pin@pin_od"] = {**POSED["syn:pin@pin_ends"]}
+    r = only(zones(syn, "straight", pieces), "gap")
+    assert r.reason == "no_length" and "both places are measured in pieces" in r.detail
+    # A shank framed from its bore across a fit (a bolt with no mesh) is where
+    # its bore is.
+    mate = dict(POSED)
+    mate["syn:pin@pin_far"] = {**POSED["syn:pin@pin_far"], "size": None, "source": "mate",
+                               "mate": {"from": "syn:block@block_bore"}}
+    mate["syn:block@block_bore"] = {**POSED["syn:block@block_bore"],
+                                    "size": {**POSED["syn:block@block_bore"]["size"],
+                                             "ends": [[0.0, 0.0, 30.0], [0.0, 0.0, 50.0]]}}
+    r = only(zones(syn, "straight", mate))
+    assert r.zone.radius == pytest.approx(0.004 * 46.0 / 2.0) and "block_bore" in r.needed
+
+
+def test_rule_straightness_per_length_brute_forced_over_bowed_shanks(syn):
+    """The indicator reading, sampled: a shank in the clevis (its two end pieces
+    on the bolt's line) whose axis bows by any shape the indicator passes --
+    twice its largest offset over the 20 within 0.06 -- moves the middle
+    place's centre across the axis; the largest ``g . offset`` over 20 000 bows
+    reaches the closed form from below."""
+    import random
+    zone = only(zones(syn, "straight_clevis", POSED)).zone
+    band = 0.003 * 20.0
+    rng = random.Random(1209)
+    stations = [i / 20.0 for i in range(21)]
+    g = (0.6, -0.8)
+    best = 0.0
+    for _ in range(20000):
+        # A bow through both ends: a random mix of half-sines, scaled so the
+        # indicator's reading (twice the largest offset) is the band at most.
+        modes = [(rng.gauss(0, 1), rng.gauss(0, 1)) for _ in range(3)]
+        offs = [tuple(sum(m[k] * math.sin((j + 1) * math.pi * z) for j, m in enumerate(modes))
+                      for k in range(2)) for z in stations]
+        biggest = max(math.hypot(*o) for o in offs)
+        scale = rng.uniform(0.0, 1.0) ** 0.1 * (band / 2.0) / biggest
+        mid = offs[10]
+        best = max(best, scale * (g[0] * mid[0] + g[1] * mid[1]))
+    closed = zone.worst_case({"shift_1": g[0], "shift_2": g[1]})
+    assert best <= closed + 1e-12
+    assert best == pytest.approx(closed, rel=2e-2)
+
+
 def test_every_rule_row_has_a_synthetic_test():
     names = {n for n in globals() if n.startswith("test_rule_")}
     for row in zr.RULES:
@@ -805,7 +952,46 @@ REAL_CALLOUTS = [
     ("2.491 ±0.050", None, [("plus_minus", 2.491, {"plus": 0.05, "minus": 0.05})]),
     ("12. ⌓ 1 UNLESS OTHERWISE SPECIFIED.", 12, [("general_profile", 1.0, {"note_number": 12})]),
     ("82.154 ±0.020", None, [("plus_minus", 82.154, {"plus": 0.02, "minus": 0.02})]),
+    # 2026-12-09, the hub's chain enters the study (handoff
+    # the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps): an
+    # unsigned upper limit, the (CC) flag and a between indicator are read.
+    ("Ø 106.310 0.000/-0.025 (CC) with ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY", None, [
+        ("size", 106.31, {"plus": 0.0, "minus": 0.025, "diametral": True}),
+        ("position", 0.1, {"modifier": "lmc", "diametral": True, "datums": ["A", "B", "C"]}),
+        ("datum", None, {"datums": ["E"]})]),
+    ("103.35 ±0.10", None, [("plus_minus", 103.35, {"plus": 0.1, "minus": 0.1})]),
+    ("18.00 ±0.05", None, [("plus_minus", 18.0, {"plus": 0.05, "minus": 0.05})]),
+    ("12.05 ±0.05 with ⏥ 0.05, datum F", None, [
+        ("plus_minus", 12.05, {"plus": 0.05, "minus": 0.05}),
+        ("flatness", 0.05, {}),
+        ("datum", None, {"datums": ["F"]})]),
+    ("⌓ 0.05 B A, ⌓ 0.04 B, ⌓ 0.03 J↔K (CC)", None, [
+        ("profile", 0.05, {"datums": ["B", "A"]}),
+        ("profile", 0.04, {"datums": ["B"]}),
+        ("profile", 0.03, {})]),
+    ("⌓ 0.050 B A, ⌓ 0.040 B, ⌓ 0.024 J↔K", None, [
+        ("profile", 0.05, {"datums": ["B", "A"]}),
+        ("profile", 0.04, {"datums": ["B"]}),
+        ("profile", 0.024, {})]),
+    ("Ø 92.030 0.000/-0.022 (CC) with ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY", None, [
+        ("size", 92.03, {"plus": 0.0, "minus": 0.022, "diametral": True}),
+        ("position", 0.1, {"modifier": "lmc", "diametral": True, "datums": ["A", "B", "C"]}),
+        ("datum", None, {"datums": ["D"]})]),
+    ("Ø 215.900 0.000/-0.050 with ⊥ Ø0.05 F", None, [
+        ("size", 215.9, {"plus": 0.0, "minus": 0.05, "diametral": True}),
+        ("perpendicularity", 0.05, {"diametral": True, "datums": ["F"]})]),
+    ("Ø 5.50 ±0.10 with ⌖ Ø0.10Ⓜ A B C", None, [
+        ("size", 5.5, {"plus": 0.1, "minus": 0.1, "diametral": True}),
+        ("position", 0.1, {"modifier": "mmc", "diametral": True, "datums": ["A", "B", "C"]})]),
 ]
+
+
+def test_an_unsigned_upper_limit_needs_its_lower_limits_minus_sign():
+    """2026-12-09: 212966-006 prints 'Ø 106.310 0.000/-0.025'. Read as a size,
+    and only with the minus: a bare 'Ø 12.0 1/2' is not a band."""
+    assert statements("Ø 106.310 0.000/-0.025") == [
+        ("size", 106.31, {"plus": 0.0, "minus": 0.025, "diametral": True})]
+    assert zr.read_callout("Ø 12.0 1/2").unread is not None
 
 
 @pytest.fixture(scope="module")
@@ -868,7 +1054,10 @@ def test_real_every_ruled_zero_the_study_reaches_is_held(model):
     for topology_id, edge_id in zr.study_edges(model, STUDY):
         edge = model.topologies[topology_id].edge(edge_id)
         ref = zr._raw_dimension(model, topology_id, edge_id).get("source_ref") or {}
-        if edge.kind == "structural" and ref.get("confidence") == RULED:
+        # a ruled band with width (MS27642-52's, 2026-12-09) is a derivation
+        # with no callout, not a zero: its gap is no_callout_text
+        zero = edge.dimension is not None and edge.dimension.min == edge.dimension.max == 0.0
+        if edge.kind == "structural" and ref.get("confidence") == RULED and zero:
             ruled.append(edge_id)
             r, = zr.edge_zones(model, topology_id, edge_id, records)
             assert (r.status, r.rule, r.zone.kind, r.confidence) == (
@@ -977,6 +1166,40 @@ def test_held_a_race_clamped_between_two_faces_is_held_by_them_and_located_by_it
     assert roles == [("pilot", zr.PILOT_KEEPS), ("seat", zr.SEAT_KEEPS), ("seat", zr.SEAT_KEEPS)]
 
 
+@pytest.mark.parametrize("race, partners, held, floating", [
+    ("tan_link_upper_inner_race",
+     ["flanged_bushing_nas77a3_015a_tan_link", "straight_bushing_214820_002", "bolt_nas6403u14d"],
+     "tan_link_upper_inner_race_flange_seat", "tan_link_upper_inner_race_clamp_seat"),
+    ("pitch_link_upper_inner_race",
+     ["flanged_bushing_nas77a3_015a", "bushing_214820_002", "bolt_nas6403u11d"],
+     "pitch_link_upper_inner_race_flange_seat", "pitch_link_upper_inner_race_clamp_seat"),
+], ids=["tangential link race", "pitch link race"])
+def test_held_a_clamp_with_one_floating_face_follows_the_face_held_along_the_bolt(
+        model, race, partners, held, floating):
+    """2026-12-09: the flanged bushing is pressed into the plate; the straight
+    bushing is held by its transition fit alone (a pilot keeps no shift along
+    it), so nothing but the clamp holds it along the bolt. The flange's face
+    keeps the normal shift and both tilts; the straight bushing's keeps none --
+    it follows the race. Both faces held, or neither, is still ``clamped``."""
+    topology = model.topologies["vpa_end_stop_v2"]
+    flanged, straight, bolt = partners
+    holds = {flanged: zr.hold_part(flanged, held_candidates(model, flanged,
+                                                            ["pitch_plate_215735_001"])),
+             straight: zr.hold_part(straight, held_candidates(model, straight,
+                                                              ["pitch_plate_215735_001"]))}
+    assert holds[flanged].shape.id == "press" and holds[straight].flag == "no_shape"
+    assert zr.held_along(holds[flanged]) and not zr.held_along(holds[straight])
+    clamp = zr.hold_part(race, held_candidates(model, race, partners))
+    h = zr.float_clamp(clamp, holds)
+    assert h.shape.id == "clamped_one_floating"
+    assert {m: keeps for _, _, m, keeps in h.members if m in (held, floating)} == {
+        held: zr.SEAT_KEEPS, floating: ()}
+    both = dict(holds, **{straight: holds[flanged]})
+    assert zr.float_clamp(clamp, both).shape.id == "clamped"
+    assert zr.float_clamp(clamp, {}).shape.id == "clamped"    # neither in the body: both held
+    assert topology.part(race) is not None
+
+
 def test_held_a_seat_on_one_part_and_a_pilot_and_pattern_on_another_hold_together(model):
     """The upper piston head: seated on the lower head, bolted to the piston
     body about its boss -- the five-joints issue's first row."""
@@ -1005,6 +1228,28 @@ def test_held_a_shaft_held_at_two_places_is_two_supports_when_it_is_the_pin_of_b
     h = zr.hold_part("bolt_nas6403u11d", candidates)
     assert (h.shape, h.flag) == (None, "second_pilot")
     assert "pilot pitch_link_bolt_in_flanged_bushing (flanged_bushing_nas77a3_015a)" in h.words()
+
+
+def test_held_a_part_with_a_pattern_on_each_of_two_parts_is_two_patterns(model):
+    """The clocking bolts: a fastener pattern in the arm's holes and another in
+    the root's (2026-12-09). Anything else beside a pattern on each -- a seat, a
+    pilot, a second pattern on one of the parts -- is not this shape."""
+    h = zr.hold_part("clocking_bolts_nas6304u10d", held_candidates(
+        model, "clocking_bolts_nas6304u10d", ["blade_root", "pitch_arm"]))
+    assert h.shape.id == "two_patterns"
+    assert {p: (r, keeps) for p, r, _, keeps in h.members} == {
+        p: ("pattern", ("shift_1", "shift_2", "turn_n")) for p in ("blade_root", "pitch_arm")}
+    # Two patterns on one part are a compound joint's business, not two parts'.
+    assert zr.hold_part("x", [("a", "pattern", "p1"), ("a", "pattern", "p2")]).shape is None
+    # A pattern on one part and a pilot on the other: no shape, still refused.
+    h = zr.hold_part("x", [("a", "pattern", "p1"), ("b", "pilot", "p2")], {"p2"})
+    assert (h.shape, h.flag) == (None, "no_shape")
+    # A pattern and a seat on two parts: refused as before.
+    h = zr.hold_part("x", [("a", "pattern", "p1"), ("b", "seat", "s1")])
+    assert (h.shape, h.flag) == (None, "no_shape")
+    # A press on one side holds the part whatever the pattern on the other does.
+    h = zr.hold_part("x", [("a", "pattern", "p1"), ("b", "press", "pr1")])
+    assert h.shape.id == "press"
 
 
 def test_held_a_set_no_shape_names_is_flagged_and_says_what_it_is():
@@ -1039,3 +1284,18 @@ def test_every_held_shape_has_a_test_naming_the_models_part_that_is_it():
     assert zr.HELD_SHAPE_IDS == tuple(s.id for s in zr.HELD_SHAPES)
     for shape in zr.HELD_SHAPES:
         assert set(shape.keeps) == {r for r, _ in shape.roles}, shape.id
+
+
+def test_an_open_edge_says_why_in_its_own_words(model):
+    """2026-12-09: an edge whose sheet leaves it unplaced names the sheet in its
+    ``open`` field, and its ``no_value`` gap reads it; an edge without one keeps
+    the plain words."""
+    (r,) = zr.edge_zones(model, "vpa_end_stop_v2", "hub_blade_axis_offset", {})
+    assert (r.status, r.reason) == ("gap", "no_value")
+    assert r.detail.startswith("212966-006 places the Ø 215.900 boss")
+    raw = model.raw_edges["vpa_end_stop_v2"]
+    plain = next(e for e, d in raw.items()
+                 if d.get("kind") == "structural" and "dimension" not in d
+                 and "open" not in d and "per_length" not in d)
+    (r,) = zr.edge_zones(model, "vpa_end_stop_v2", plain, {})
+    assert (r.reason, r.detail) == ("no_value", "the edge carries no band")

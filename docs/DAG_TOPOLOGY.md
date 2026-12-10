@@ -1076,6 +1076,12 @@ Three cases, and the difference matters:
    because a study cannot sum the answer it is being asked for. Name it in
    `closes` instead.
 
+A structural edge with no value because its sheet does not give one may say so
+in words in `open` (2026-12-09): the feature and the sheet that leaves it
+unplaced. The zone rules carry it as that edge's `no_value` reason, so the gap
+row reads it (the end-stop model's `hub_blade_axis_offset`: 212966-006 ties the
+boss to none of its datums).
+
 ### A study, in outline
 
 ```json
@@ -1405,14 +1411,14 @@ centre. They were a separate component until the viewer's `[real]` tier showed
 what a disconnected topology does to the rail serialisation; `Topology.cycle_rank`
 counts components rather than assuming one either way.
 
-**The one piece that does carry numbers is the end-stop travel chain** (handoff `the_travel_between_the_end_stops_is_a_study`, 2026-10-16): the two piston heads, the piston cover and the gas-spring mount's stop face, summed by `study_vpa_pitch_linkage_travel_between_end_stops.json`. Its sibling `study_vpa_pitch_linkage_feather_stop_axial_position.json` (2026-11-03) places the feather contact itself, from the tangential link mount's hub face through both mounts and the piston body to its flange on the plate: the feather stop's axial stack in the kinematic study, and with the travel added, the low stop's. Model v2 has its own `study_vpa_end_stop_v2_travel_between_end_stops.json` over the same four edges (2026-11-23, each carrying v1's dimension), read by v2's kinematic study; the feather stop's stack stays v1's there until v2's piston body edges are valued. Since 2026-10-22 every band in it is a drawing's: two dimensions, and two general profile notes banding a mesh-fit nominal (the SOP's "What a term cites when its drawing does not band it"); a third mount edge, 213668-002's datum-A height, is recorded and selected by no study. And `docs/tolerance_stacks/WORKSHEET_gas_spring_end_stop_travel.md` carries the face order, the fits and the signs. It is modelled as a clearance at the second stop, not a contact, because a hard contact is one node and a walk that ended on one would close a ring.
+**The one piece that does carry numbers is the end-stop travel chain** (handoff `the_travel_between_the_end_stops_is_a_study`, 2026-10-16): the two piston heads, the piston cover and the gas-spring mount's stop face, summed by `study_vpa_pitch_linkage_travel_between_end_stops.json`. Its sibling `study_vpa_pitch_linkage_feather_stop_axial_position.json` (2026-11-03) places the feather contact itself, from the tangential link mount's hub face through both mounts and the piston body to its flange on the plate: the feather stop's axial stack in the kinematic study, and with the travel added, the low stop's. Model v2 has its own `study_vpa_end_stop_v2_travel_between_end_stops.json` over the same four edges (2026-11-23, each carrying v1's dimension), read by v2's kinematic study, and since 2026-12-09 its own `study_vpa_end_stop_v2_feather_stop_axial_position.json` (handoff `the_piston_body_is_held_in_the_end_stop_model`): v1's five bands on v2's edges, the piston body placed as 214700-002 dimensions it -- from the flange face that seats on the plate up to the top face (113.67), then down to the shoulder the lower head seats on (5.00 ±0.05) -- so both stops' chains are v2's own. Later the same day both stops' stacks took the hub's chain, `study_vpa_end_stop_v2_blade_bores_to_tan_link_mount_face.json` (handoff `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`; a declared gap until then): the blade 1 outboard bore placed from 212966-006's datum A, and A to the mount's seat face F (103.35 ±0.10, 18.00 ±0.05, 12.05 ±0.05 subtracted). A chain is one line of cited bands and the blade root sits on two bearings through fits that carry none, so the stack entry names the rest `beside` the chain -- the outboard bearing (MS27642-52, on Jeff's ruling), the inboard support, both bores across the hub's axis from datum B, the boss the mount pilots on (open: the sheet ties it to no datum) and the mount on it: rows of the study composed from the features, never leaves of the first cut. Since 2026-10-22 every band in it is a drawing's: two dimensions, and two general profile notes banding a mesh-fit nominal (the SOP's "What a term cites when its drawing does not band it"); a third mount edge, 213668-002's datum-A height, is recorded and selected by no study. And `docs/tolerance_stacks/WORKSHEET_gas_spring_end_stop_travel.md` carries the face order, the fits and the signs. It is modelled as a clearance at the second stop, not a contact, because a hard contact is one node and a walk that ended on one would close a ring.
 
 ### `topology_vpa_end_stop_v2.json` — model v2, the end stop in five bodies
 
 Handoff `model_v2_is_the_end_stop_linkage_in_five_bodies_and_the_nav_switches_models`
 (2026-11-08): the first rung of the reset in
 `dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md`.
-The graph: 40 parts, 111 interfaces, 150 edges, 52 branch points, 40 grounded
+The graph: 40 parts, 112 interfaces, 151 edges, 52 branch points, 40 grounded
 loops, 42 gap edges. No edge carried a dimension at founding, and each said what
 would close it. Its one study is the blade-pitch kinematic study on borrowed bands
 (2026-11-22, "A kinematic study on a model that reuses another's ids", below);
@@ -1631,8 +1637,11 @@ study folds. The arm's own pattern on the root's,
 `pitch_arm_clocking_holes_on_blade_root`, stays beside them with no value of
 its own: it is the joint by which the arm is held (seat, pilot and pattern on
 one part), so the clocking holes' position turns the arm. Without it the arm
-is held by the shoulder and the boss alone, and the bolts, held by a pattern
-on each of two parts, are in no shape `zone_rules.HELD_SHAPES` knows.
+is held by the shoulder and the boss alone. The bolts, held by a pattern on
+each of two parts, are the `two_patterns` shape of `zone_rules.HELD_SHAPES`
+(2026-12-09): the arm's clearance turns the arm about the root as its holes'
+position does, the bolts staying with the root's holes, and the root's
+clearance row adds its own turn once its holes have a frame.
 
 ---
 
@@ -1752,8 +1761,12 @@ parameter. A derivative of the output with respect to one input is exactly a
   and it zeroes nothing. A stack entry may be a **declared gap** (`gap` and
   `title`, no study behind it): it contributes nothing, leaves every check at
   its stop incomplete, sits on the gap list, and is refused once the study it
-  names exists — today the blade-root bores to the tangential link mount, at
-  both stops. **Superseded 2026-11-03:** the 2026-10-29 rule
+  names exists (the blade-root bores to the tangential link mount was one, at
+  both stops, until 2026-12-09). An entry may name edges **beside** its chain
+  (`beside`): edges of the chain's model that place what the chain places off
+  its line -- a shaft's second support, a bore's place across the axis. The
+  first cut folds the line and none of them, and says so on every check at
+  that stop; each is a row of the study composed from the features. **Superseded 2026-11-03:** the 2026-10-29 rule
   (`the_plus72_stop_is_the_travel_datum`) that a driver `study_ref` among the
   contributors is an x-interval of the stops its `applies_to` names, with the
   datum stop's interval 0; that form is now refused, naming this handoff.
@@ -1852,6 +1865,8 @@ table against it, row for row:
 | `two_supports` | a position or a fit on a bore in two coaxial pieces (a shaft held at two places by one part) | the shaft's axis: the line through the two pieces' middles | `axis_two_points` | half the callout's diameter, or half the largest diametral clearance, at each piece | the span between the two pieces' middles |
 | `support_shift` | a position on a bore, or a fit, at one support of a shaft held at two places by two parts | the support's point across the shaft's axis; the propagation draws the line through the two supports | `disk` | half the callout's diameter, or half the largest diametral clearance | nothing: the support's own tilt is not used |
 | `ruled_zero` | a structural edge Jeff ruled zero where no sheet prints one: a 0 / 0 / 0 dimension, confidence `ruled`, no callout | nothing: it holds every freedom of the far feature | `none` | — | — |
+| `square_to_bore` | an edge from a bore to a face square to it, carrying the face's perpendicularity to that bore | the face's tilts, from the bore: no shift (the edge places nothing along the bore) | `orientation` | the callout's width | the face's footprint |
+| `straightness_per_length` | a straightness a fastener's sheet prints per inch of length, between two places on its shank | the far place's axis across it, from the near place's | `disk` | the rate times the shank length the two places span (capped at a printed overall), half of it for an indicator reading, all of it for a line element | the two places' measured spans, on one occurrence |
 
 **What an edge says.** A structural edge's kind comes from a field where one
 exists (`source_ref.note_number` makes it a general profile note) and otherwise
@@ -1912,6 +1927,35 @@ rectangle only for a face that reaches the rectangle's four corners
 a zone on it is a `no_footprint` gap that says how far a corner is off the face,
 never the bounding box that would understate its tilt.
 
+**A ring with cut-outs is round at its smallest reach** (2026-12-09). A face
+whose hull lies on one circle, with wedges wider than a round rim allows left
+empty, is round with a `reach_radius`: the inscribed radius of its hull about
+the rim's centre, the chord across its widest gap (the gas-spring mount's base
+face: R 117.7 against 128.5 outer). A disc of that radius lies inside the hull,
+whose reach in every direction is the face's own, so a tilt bounded over it is
+overstated by at most outer over reach and never understated; on a closed ring
+it is the outer radius. A stop's contact reads the same radius.
+
+**A straightness per inch is a band over the length it spans** (2026-12-09).
+NAS8703, NAS6304 and NAS1153 print shank straightness as a rate per inch of
+length, never a band. An edge between two places on one shank carries the rate
+as `per_length` (the characteristic, the rate, how the sheet reads it, a
+printed overall cap, its citation) in place of a dimension. The band is the
+rate times the length the two places span end to end along the far place's
+axis -- each place's measured span, or its bore's for a shank framed from its
+bore -- read off the model's frames on the occurrence it poses. The far place's
+centre moves across its axis within half the band where the sheet reads it on
+an indicator (FIM, TIR: twice the axis's offset), all of it where it bounds the
+shank's line elements, and does not tilt. Two places on another occurrence, or
+both measured in pieces, are a `no_length` gap.
+
+**An edge from a bore to a face square to it** (2026-12-09). Where an edge
+runs from a bore to a face and its callout holds the face square to something,
+the perpendicularity is the face's two tilts over its footprint, held from the
+bore (`square_to_bore`). A `±` on the same callout is a size of another feature
+and a position with no `Ø` places the face from its datums: neither is moved
+onto the edge, and each reads `no_zone` saying what it bounds instead.
+
 **What a fit says.** A gap edge's `interface` picks its row. Its two diameters
 are each end node's `size`, a dimension with its own citation; the clearance is
 a two-term `fold()`. Which end is the pin is read off the node's id
@@ -1945,8 +1989,19 @@ with the parts nearer the root and in this order:
 | `press` | a press fit, whatever else is there: a seat or a clamp on the same part adds none | the press, every freedom |
 | `seat_pilot_pattern`, `seat_pilot`, `seat_pattern` | a compound joint with one part; its other interfaces are it holding others | as above |
 | `clamped` | two faces it is clamped between, and a pilot on a third part (its bolt) | each face the normal shift and both tilts, the pilot the two shifts |
+| `clamped_one_floating` | the same clamp, where one face's part is held along the bolt by nothing but the clamp | the held face the normal shift and both tilts, the floating face nothing: it follows the part, and its part slides along the bolt with it |
 | `seated_and_located` | a seat on one part, and a pilot and a pattern on another | as above |
 | `two_supports` | two pilots on two parts, the part the pin of both: a shaft held at two places | each pilot the two shifts across the axis at its own support |
+| `two_patterns` | a fastener pattern on each of two parts: the clocking bolts | it rides the side the deviation moves; the side it leaves contributes nothing |
+
+A clamp has one floating face (2026-12-09, Jeff's "held by them" read with
+which face gives way) when exactly one of its two faces is on a part held along
+the bolt by something else -- a press fit or a seat; a part in no shape, such as
+a straight bushing held by its transition fit alone, is not. The tangential
+link's flange is pressed into the plate and its straight bushing slides, so the
+flange's thickness moves the race and the bushing follows along the bolt. Two
+faces held, or neither, stays `clamped`, and a deviation that moves one and not
+the other still stops (`faces_disagree`).
 
 An interface one part's shape takes as holding it does not hold the part on its
 other side: a race clamped on its bolt is held by the bolt, never the bolt by
@@ -1990,9 +2045,15 @@ edges inside it (dimensions, fits, shared seats) connect them. Each body has a
 root; the edge's end farther from it moves, by the zone's deviation or, where
 the root lies on the bounded feature's side, by its inverse. A fit's moving end
 is the one whose part the fit holds, where it holds one (a race on its bolt
-moves on the bolt). What moves with that end is what it dominates: everything
-no path from the root reaches without passing through it. A loop wholly beyond
-it moves as one. A part reached from both the moved and the still side moves
+moves on the bolt), and a dimension measured from a face its part is held by
+moves its other end (the upper piston head's thickness, from the face it seats
+on, moves its step face). What moves with that end is what it dominates:
+everything no path from the root reaches without passing through it. A loop
+wholly beyond it moves as one. Of the dimension's own part, a path through a
+part it holds does not count (2026-12-09): the piston heads sit on the body's
+shoulder and pilot on its boss, so a path from the boss through a head does not
+place the shoulder, and the body's 113.67 from its flange to its top face moves
+the shoulder 5.00 below the top, and the heads with it. A part reached from both the moved and the still side moves
 by what holds it (the shapes above), holders first: the deviation projected
 onto the freedoms its moved holding members keep, at the point where the
 pilot's axis crosses the seat's plane (midway between the two faces of a
@@ -2009,8 +2070,10 @@ keeps, and every part that part holds -- wholly, or through one member of
 several, as the upper piston head seats on the lower and is located on the
 body -- moves by its own holding. An axial stack's edge borrowed from v1
 is propagated in v2's graph where v2 carries the same edge between the same
-features; where neither model's graph reaches the feature from its body's root
-(v1 draws the piston body with no interface to the plate), the row says so.
+features; where neither model's graph reaches the feature from its body's root,
+the row says so (v1 draws the piston body with no interface to the plate; since
+2026-12-09 the feather stop's chain is v2's own and nothing borrowed is left
+unreached).
 
 **Each stop is a contact between two faces** (2026-12-03, scope row S9). At a
 stop the plate is held along its slide by the contact, not by the driver: a

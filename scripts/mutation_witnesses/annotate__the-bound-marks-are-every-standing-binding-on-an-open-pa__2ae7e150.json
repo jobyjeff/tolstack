@@ -10,6 +10,14 @@
       "find": "        if (!key || !isOpen(key.source_step_sha256)) return;",
       "replace": "        if (!key) return;",
       "issue": "docs/sessions/lessons/LESSONS_20261112_a_binding_shows_the_moment_it_is_made_and_is_corrected_where_it_is_shown.md"
+    },
+    {
+      "contract": "A restated feature is marked on the mesh the page draws (VA.drawnFaces).",
+      "note": "Review round 2 of the_same_faces_on_another_mesh_are_not_a_correction (2026-12-10). Marks the record's faces alone: 0191, 0192 and 0209 draw no mark on the design blade.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "bindings: window.ViewerApp.drawnFaces(r).map(function (f) {",
+      "replace": "bindings: r.faces.map(function (f) {",
+      "issue": "docs/sessions/reviews/REVIEW_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md"
     }
   ]
 }

@@ -1,0 +1,29 @@
+{
+  "schema": "joby.tolerance_stack/study/v0",
+  "id": "vpa_end_stop_v2_feather_stop_axial_position",
+  "title": "Plate position at the feather stop",
+  "description": "Where the pitch plate's seat on the piston body's flange sits along the spindle axis when the pitch system rests on the feather (+72 deg) hard stop, from the tangential link mount's hub face: the tangential link mount's height, the gas-spring mount's datum A to its end-stop surface, the lower head's lower face to the body's shoulder, and the body from its shoulder up to its top face and down to its flange. Its band is what a stop-position term of the blade-pitch study reads; its nominal total is not a coordinate (two of its edges are authored about 0).",
+  "topology": "vpa_end_stop_v2",
+  "from": "tan_link_mount_hub_face",
+  "to": "piston_body_plate_flange_seat",
+  "selection": [
+    "tan_link_mount_overall_height",
+    "gas_spring_mount_datum_a_to_end_stop",
+    "piston_head_lower_face_flatness",
+    "piston_body_shoulder_to_top",
+    "piston_body_flange_seat_to_top"
+  ],
+  "no_checks_reason": "A position along the spindle axis has no requirement of its own: S461-261 bounds the blade pitch this position produces, and the blade-pitch study checks that, at the stop, with this study's terms inside it.",
+  "provenance": {
+    "authored_by": "handoff the_piston_body_is_held_in_the_end_stop_model, 2026-12-09: v1's vpa_pitch_linkage_feather_stop_axial_position placed on v2. Four of its five edges are v2's under v1's ids; the fifth, the body's flange to its top face, starts on v2's seat, the node both the body and the plate carry, so it has its own id (piston_body_flange_seat_to_top) and the same citation. Original: handoff each_stop_is_its_own_stack, 2026-11-03",
+    "structure_source": "Jeff, 2026-11-03: 'if the hub (blade root bore to tan link mount surface) or tan link mount thickness changes, then both housing end stops move the same amount ... Because we agreed that the hard datum was the feather end stops contacting, all of that should fall out of the kinematic tolerance stack.' Which faces carry the contact: Jeff's ruling of 2026-11-03 that the heads move the plate at the low stop and not at the feather stop, because the lower head's lower face seats on the piston body's shoulder in the plane it rests on the mount with (docs/tolerance_stacks/WORKSHEET_gas_spring_end_stop_travel.md, section 2).",
+    "ground": "The tangential link mount's hub face. The hub between it and the blade-root bearing bores is vpa_end_stop_v2_blade_bores_to_tan_link_mount_face, beside this study in both stops' axial stacks (a declared gap until 2026-12-09).",
+    "worksheet": "docs/tolerance_stacks/WORKSHEET_gas_spring_end_stop_travel.md"
+  },
+  "notes": [
+    "The walk, in +Z from the hub: tan_link_mount_overall_height (215198 79.00 +/-0.10, authored seat -> hub face, so walked against), gas_spring_mount_datum_a_to_end_stop (213668-002 76.86 +/-0.10, with), piston_head_lower_face_flatness (214699-002 flatness 0.05 as +/-0.025, with), piston_body_shoulder_to_top (214700-002 5.00 +/-0.05, with) and piston_body_flange_seat_to_top (214700-002 113.67, general tolerance +/-0.10, authored up from the flange to the top, so walked against).",
+    "The same five bands as v1's study, so it folds to v1's number (tests/test_kinematic.py computes both).",
+    "Left out, with reasons. gas_spring_mount_position (213668-002's position frame read as +/-0.1) ends on gas_spring_mount_flange, which no face of this walk reaches. The two piston heads' thicknesses are not here: at the feather stop the head stack's reference is the body's shoulder, so they move only the far stop's contact (the travel study, which the low stop's axial stack adds to this one). The shoulder's and the top's ∥ 0.05 A (214700-002 SECTION A-A) tilt those faces and are carried by no edge yet.",
+    "Variation is what is read. tan_link_mount_overall_height is authored about 0 (the pitch-system era's convention), so this study's nominal total is not the flange's Z coordinate. Every band here is symmetric, so a walk sign changes no magnitude."
+  ]
+}

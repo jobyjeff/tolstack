@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_hole_pattern.py",
+  "expect_red": "test_overlapping_rings_that_are_not_one_surface_stay_other",
+  "mutations": [
+    {
+      "contract": "Faces of a coaxial set whose spans overlap along the axis are one piece only when they are one surface; two eccentric bores overlapping are no one shape.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore.md",
+      "note": "Drops the one-surface test on a piece, so overlapping eccentric rings join.",
+      "file": "tolerance_stack/feature_geometry.py",
+      "find": "        if not _one_surface(members):",
+      "replace": "        if False:"
+    }
+  ]
+}

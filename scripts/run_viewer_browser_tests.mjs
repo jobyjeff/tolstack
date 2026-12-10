@@ -11312,7 +11312,8 @@ async function testFeatureForm(browser, label, topologies) {
     console.log(`    the pattern taken: ${JSON.stringify(c2.lines.map((l) => [l.text, l.faces.length]))}`);
     push("[real] hovering the suggestion lights its faces in the scene, and a click makes the hole and the " +
       "rest ONE pattern line",
-      washed && c2.lines.length === 1 && /^\d+ holes/.test(c2.lines[0].text) && !!rest &&
+      // A line leads with its solid on a mesh of several (2026-12-09).
+      washed && c2.lines.length === 1 && /^(solids? [\d, ]+ · )?\d+ holes/.test(c2.lines[0].text) && !!rest &&
       hole.every((f) => all.indexOf(f) !== -1) && rest.faces.every((f) => all.indexOf(f) !== -1) &&
       (await writes()) === before);
     const hadNext = !!(await form()) && (await form()).next;
@@ -12729,6 +12730,216 @@ async function testPaneKeepsFramingScopeAndWidth(browser, label, topologies) {
     server.closeAllConnections();
     server.close();
   }
+}
+
+// --- a feature opens on its own view, and Next steps through them (2026-12-09)
+// ----------------------------------------------------------------------------
+//
+// Handoff a_suggestion_opens_on_its_own_view (Jeff: the blade root's layers
+// "all buried inside of a transparent assembly"). With Snap to the suggested
+// view on, a feature's form opens on its view: the derived one, from its
+// faces, until one is saved; Save view writes the screen's camera and a
+// reopened form comes back to it; Suggested view puts it back. Every camera
+// move the app makes is eased, and the reader pressing on the scene stops it
+// where it is. Next walks the tree's filter's run and the form says where in
+// it the reader is. On model v2 at 2560 x 1300, writes to memory.
+async function testFeatureOpensOnItsView(browser, label, topologies) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const ids = (topologies && topologies.topologies || []).map((t) => t.id);
+  const index = await realDataIndexForTheAnnotator();
+  if (ids.indexOf(MODEL_ALONE_TOPOLOGY) === -1 || !index.meshes.length) {
+    push("[real] a feature opens on its own view (skipped: model v2 or the meshes are not on disk -- build " +
+      "them, or pass --repo <main checkout>)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const server = await startRepoRootServer();
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 2560, height: 1300 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await installRealAnnotatorReads(page, { meshes: index.meshes, runs: index.runs, aliases: index.aliases,
+    binding: "real", contact: true });
+  const { inPane, until } = paneWaits(page, label, 120000);
+  const row = (fid) => `#navtree [data-nav-kind="feature"][data-nav-id="${fid}"]`;
+  const showRow = async (fid) => {
+    if (await page.locator(row(fid)).count()) return;
+    await page.evaluate((key) => {
+      const b = document.querySelector(`#navtree [data-nav-twisty="${key}"][aria-expanded="false"]`);
+      if (b) b.click();
+    }, "p:" + fid.split("@")[0]);
+    await page.waitForSelector(row(fid), { timeout: 10000 }).catch(() => {});
+  };
+  const formOn = () => page.evaluate(() => {
+    const f = document.querySelector("#navform .navform");
+    return f && !f.getAttribute("data-form-waiting") ? f.getAttribute("data-form-feature") : null;
+  });
+  const viewed = () => until((w) => !!(w.__featureView && !w.__scene.cameraMoving()), null, 60000)
+    .then(() => true, () => false);
+  const open = async (fid) => {
+    await showRow(fid);
+    await page.evaluate((fid) => {
+      const b = document.querySelector(`#navtree [data-nav-edit="${fid}"]`);
+      if (b) b.click();
+    }, fid);
+    await page.waitForFunction((fid) => {
+      const f = document.querySelector("#navform .navform");
+      return !!f && f.getAttribute("data-form-feature") === fid && !f.getAttribute("data-form-waiting");
+    }, fid, { timeout: 120000 }).catch(() => {});
+    await until((w) => w.__embedTree && w.__embedTree.edit && w.__embedTree.edit.read, null, 120000).catch(() => {});
+    await until((w) => !w.__scene._loading.size, null, 60000).catch(() => {});
+    await page.waitForTimeout(400);
+  };
+  const cancel = async () => {
+    await page.locator('#navform [data-form-act="cancel"]').first().click({ timeout: 10000 }).catch(() => {});
+    await until((w) => w.__embedTree && !w.__embedTree.armed && !w.__embedTree.edit, null, 30000).catch(() => {});
+    await page.waitForTimeout(300);
+  };
+  const camera = () => inPane((w) => w.__scene.cameraState());
+  const near = (a, b, tol = 0.01) => !!a && !!b && [].concat(a.position, a.target)
+    .every((v, i) => Math.abs(v - [].concat(b.position, b.target)[i]) <= tol);
+  const canvasAt = (fx, fy) => page.evaluate(({ fx, fy }) => {
+    const frame = document.querySelector("#annotate-flyout iframe");
+    const f = frame.getBoundingClientRect();
+    const c = frame.contentWindow.__scene.renderer.domElement.getBoundingClientRect();
+    return { x: f.left + c.left + c.width * fx, y: f.top + c.top + c.height * fy };
+  }, { fx, fy });
+  const orbit = async (dx, dy) => {
+    const mid = await canvasAt(0.5, 0.5);
+    await page.mouse.move(mid.x, mid.y);
+    await page.mouse.down();
+    await page.mouse.move(mid.x + dx, mid.y + dy, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+  };
+  // One view: the same target and direction; the distance follows the pane's
+  // shape (a derived view frames the faces across the pane's narrower side).
+  const sameLook = (a, b) => {
+    if (!a || !b || a.target.some((v, i) => Math.abs(v - b.target[i]) > 0.05)) return false;
+    const d = (c) => { const v = c.position.map((x, i) => x - c.target[i]); const l = Math.hypot(...v); return v.map((x) => x / l); };
+    const da = d(a), db = d(b);
+    return da[0] * db[0] + da[1] * db[1] + da[2] * db[2] > 0.9999;
+  };
+  try {
+    await page.goto(url + "/apps/viewer/topology.html?topology=" + MODEL_ALONE_TOPOLOGY +
+      "&node=blade_root_pitch_arm_locating_boss&view=3d", { waitUntil: "load" });
+    await page.evaluate(() => {
+      ["tolstack.annotate.bindFraming", "tolstack.annotate.viewSnap", "tolstack.annotate.armOthers"]
+        .forEach((k) => window.localStorage.removeItem(k));
+    });
+    await page.reload({ waitUntil: "load" });
+    await page.waitForSelector("#topopane svg", { timeout: 30000 }).catch(() => {});
+    await openPaneReported(page, label);
+    await until((w) => w.__embedTree && w.__scene && w.__scene.parts.size >= 10 && !w.__scene._loading.size,
+      null, 120000).catch(() => {});
+    await page.waitForTimeout(3000);
+    const BOSS = "blade_root@blade_root_pitch_arm_locating_boss";
+    await showRow(BOSS);
+    const editable = await page.evaluate(() => Array.from(document.querySelectorAll("#navtree [data-nav-edit]"))
+      .map((b) => b.getAttribute("data-nav-edit")));
+    const F = editable.indexOf(BOSS) !== -1 ? BOSS : editable[0];
+
+    // --- 1. Snap on: the form opens on the view its faces give ---------------
+    await inPane((w) => w.AnnotateApp.exec(["view", "snap", "on"]));
+    const c0 = await camera();
+    await open(F);
+    const got = await viewed();
+    const fv = await inPane((w) => w.__featureView);
+    const c1 = await camera();
+    await inPane((w) => w.AnnotateApp.exec(["help", "on"]));
+    const box = await inPane((w) => Array.from(w.document.querySelectorAll("#hint-panel label")).map((l) => l.textContent));
+    await inPane((w) => w.AnnotateApp.exec(["help", "off"]));
+    console.log(`      [${label}] ${F}: ${JSON.stringify(fv && { source: fv.source, kind: fv.kind, solids: fv.solids })}; ` +
+      `Display: ${JSON.stringify(box)}`);
+    push("[real] with Snap to the suggested view on, a feature's form opens on the view its faces give: the " +
+      "camera on them, the solids they are on drawn solid, and the box beside Frame the part being bound",
+      got && fv && fv.source === "derived" && (fv.solids || []).length > 0 && !near(c1, c0, 1) &&
+      box.some((t) => t.indexOf("Snap to the suggested view") !== -1) && box.some((t) => t.indexOf("Other parts") !== -1));
+
+    // --- 2. Save view, reopen, Suggested view --------------------------------
+    await orbit(160, 60);
+    await page.locator('#navform [data-form-act="save-view"]').first().click({ timeout: 10000 }).catch(() => {});
+    await until((w) => w.__embedTree && w.__embedTree.edit && w.__embedTree.edit.view &&
+      w.__embedTree.edit.view.saved, null, 30000).catch(() => {});
+    const s1 = await camera();
+    await cancel();
+    await orbit(-200, -40);
+    await open(F);
+    await viewed();
+    const reopened = await inPane((w) => w.__featureView && w.__featureView.source);
+    const s2 = await camera();
+    const resetShown = await page.locator('#navform [data-form-act="reset-view"]').count();
+    await page.locator('#navform [data-form-act="reset-view"]').first().click({ timeout: 10000 }).catch(() => {});
+    await until((w) => w.__embedTree && w.__embedTree.edit && w.__embedTree.edit.view &&
+      !w.__embedTree.edit.view.saved, null, 30000).catch(() => {});
+    await viewed();
+    const s3 = await camera();
+    const back = await inPane((w) => w.__featureView && w.__featureView.source);
+    console.log(`      [${label}] saved at ${JSON.stringify(s1.position.map(Math.round))}; reopened ${reopened} ` +
+      `${JSON.stringify(s2.position.map(Math.round))}; put back ${back} ${JSON.stringify(s3.position.map(Math.round))} ` +
+      `(first opened at ${JSON.stringify(c1.position.map(Math.round))}; Suggested view shown ${resetShown})`);
+    push("[real] Save view writes the screen's camera as the feature's view: a form reopened after the camera " +
+      "has moved comes back to it, and Suggested view puts it back to the one its faces give",
+      reopened === "saved" && near(s2, s1, 0.05) && resetShown === 1 && back === "derived" && sameLook(s3, c1));
+    await cancel();
+
+    // --- 3. the move is eased, and the reader pressing stops it --------------
+    await inPane((w) => w.AnnotateApp.exec(["camera", "ease", "20000"]));
+    await orbit(120, 0);
+    const e0 = await camera();
+    await open(F);
+    const moving = await inPane((w) => w.__scene.cameraMoving());
+    const between = await inPane((w) => w.__scene.camera.position.toArray());
+    const mid = await canvasAt(0.5, 0.5);
+    await page.mouse.move(mid.x, mid.y);
+    await page.mouse.down();
+    const stopped = await inPane((w) => ({ moving: w.__scene.cameraMoving(), at: w.__scene.camera.position.toArray(),
+      state: w.__scene.cameraState().position }));
+    await page.mouse.up();
+    const goal = await inPane((w) => w.__featureView && w.__featureView.camera.position);
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    console.log(`      [${label}] ease: moving ${moving}, from ${JSON.stringify(e0.position.map(Math.round))} ` +
+      `via ${JSON.stringify(between.map(Math.round))} to ${JSON.stringify(goal && goal.map(Math.round))}; ` +
+      `pressed: ${JSON.stringify(stopped)}`);
+    push("[real] a form's camera move is eased, never a jump, and the reader pressing on the scene stops it " +
+      "where it is",
+      moving && goal && dist(between, goal) > 1 && dist(between, e0.position) > 0 && !stopped.moving &&
+      dist(stopped.state, stopped.at) < 1e-6 && dist(stopped.at, goal) > 1);
+    await inPane((w) => w.AnnotateApp.exec(["camera", "ease", "0"]));
+    await cancel();
+
+    // --- 4. Next walks the Bound run, and says where -------------------------
+    await page.evaluate(() => { const b = document.querySelector('button[data-nav-filter="bound"]'); if (b) b.click(); });
+    await page.waitForTimeout(600);
+    await open(F);
+    const r1 = await page.evaluate(() => {
+      const r = document.querySelector("[data-form-run]");
+      return r ? r.getAttribute("data-form-run") : null;
+    });
+    await page.locator('#navform [data-form-act="next"]').first().click({ timeout: 10000 }).catch(() => {});
+    await page.waitForFunction((fid) => {
+      const f = document.querySelector("#navform .navform");
+      return !!f && f.getAttribute("data-form-feature") !== fid && !f.getAttribute("data-form-waiting");
+    }, F, { timeout: 60000 }).catch(() => {});
+    await viewed();
+    const r2 = await page.evaluate(() => {
+      const r = document.querySelector("[data-form-run]");
+      return r ? r.getAttribute("data-form-run") : null;
+    });
+    const on2 = await formOn();
+    const v2 = await inPane((w) => w.__featureView && w.__featureView.source);
+    console.log(`      [${label}] Next under Bound: ${r1} (${F}) -> ${r2} (${on2}, ${v2})`);
+    const [k1, n1] = (r1 || "0/0").split("/").map(Number);
+    const [k2, n2] = (r2 || "0/0").split("/").map(Number);
+    push("[real] under the Bound filter Next opens the next bound feature on its own view, and the form says " +
+      "where in the run it is",
+      n1 > 1 && n2 === n1 && k2 === k1 + 1 && on2 && on2 !== F && !!v2);
+    await cancel();
+  } finally {
+    await page.close().catch(() => {});
+    server.close();
+  }
+  return reportSuite(label, checks, errors);
 }
 
 // --- the binding form keeps its width, the view stays put, one instance glows
@@ -14750,6 +14961,129 @@ async function testKinematicStudyPage(browser, fileBase, label, realProjection,
   }
 }
 
+// --- a kinematic study's one sheet (the_study_prints_as_one_sheet) ----------
+//
+// The sheet Jeff sends: one landscape letter page from the print dialog, the
+// same page on screen, every number the projection's. Over the real
+// projection (v2's study is the composed one); the PDF is Chrome's own print,
+// and its page count is read off the file.
+async function testTheOneSheet(browser, fileBase, label, realProjection, realCrops) {
+  const realKinematic = await readProjection("kinematic/kinematic_studies.json");
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const STUDY = "vpa_end_stop_v2_blade_pitch_at_the_stops";
+  const boot = async (search) => {
+    await page.goto(fileBase + "/topology.html" + search, { waitUntil: "load" });
+    await page.evaluate(({ topologies, crops, kinematic }) => {
+      const VA = window.ViewerApp;
+      const Fake = function () {
+        return new VA.MemoryAdapter({ startState: VA.STATE.READY, topologies,
+          results: { stacks: [] }, crops, kinematic, images: {}, texts: {} });
+      };
+      Fake.isSupported = () => true;
+      VA.FsaAdapter = Fake;
+      VA.bootTopology();
+    }, { topologies: realProjection, crops: realCrops, kinematic: realKinematic });
+  };
+  try {
+    const study = realKinematic &&
+      (realKinematic.studies || []).find((st) => st.id === STUDY);
+    if (!realProjection || !study || !study.composed) {
+      push("[real] the one sheet (skipped: the projections are not built, or the v2 " +
+        "study is not composed -- build them, or pass --repo <main checkout>)", true);
+      return reportSuite(label, checks, errors);
+    }
+    const d = realKinematic.display_decimals;
+    const n = (v) => {
+      const text = v.toFixed(d);
+      return /^-0\.?0*$/.test(text) ? text.slice(1) : text;
+    };
+
+    // The study's page offers it by one control.
+    await boot("?kinematic=" + STUDY);
+    await page.waitForSelector("div.kmverdict", { timeout: 15000 });
+    const href = await page.locator("a.kmhead__sheet").getAttribute("href").catch(() => null);
+    push("[real] the study's page links to its one sheet by one control",
+      await page.locator("a.kmhead__sheet").count() === 1 &&
+      href === "topology.html?kinematic=" + STUDY + "&sheet=1");
+
+    // ...and the sheet is its own address.
+    await boot("?kinematic=" + STUDY + "&sheet=1");
+    await page.waitForSelector("article.sheet h1.sheet__title", { timeout: 15000 });
+    const shown = await page.evaluate(() => ({
+      shell: getComputedStyle(document.querySelector("main.tv")).display,
+      sheet: !document.getElementById("sheet").hidden,
+      title: document.title,
+      rows: [...document.querySelectorAll("table.sheet__result tr[data-stop]")].map((tr) => ({
+        stop: tr.getAttribute("data-stop"),
+        cells: [...tr.querySelectorAll("td")].map((td) => td.textContent),
+      })),
+      open: [...document.querySelectorAll(".sheet__group li[data-edge]")]
+        .map((li) => li.getAttribute("data-edge")),
+      largest: [...document.querySelectorAll("table.sheet__rows tr[data-edge]")].map((tr) => ({
+        edge: tr.getAttribute("data-edge"),
+        shares: [...tr.querySelectorAll("td.num[data-stop]")]
+          .map((td) => [td.getAttribute("data-stop"), td.textContent]),
+      })),
+      drawings: document.querySelectorAll("td.sheet__drawing").length,
+      width: document.documentElement.scrollWidth,
+    }));
+    push("[real] the sheet shows in the shell's place, named for the study",
+      shown.shell === "none" && shown.sheet && shown.title === study.title);
+    const c = study.composed;
+    push("[real] every figure in the result is the composed block's",
+      shown.rows.length === c.checks.length && shown.rows.every((row) => {
+        const s = c.stops.find((x) => x.id === row.stop);
+        const ch = c.checks.find((x) => x.stop === row.stop);
+        return s && ch && row.cells[2] === n(s.nominal_measure) &&
+          row.cells[3] === "±" + n(s.worst_case_half) && row.cells[4] === "±" + n(s.rss_half) &&
+          row.cells[5].includes(n(Math.abs(ch.margin))) &&
+          row.cells[5].includes(n(Math.abs(ch.rss_margin)));
+      }));
+    const openEdges = new Set();
+    c.stops.forEach((s) => s.rows.forEach((r) => { if (r.kind === "gap") openEdges.add(r.edge); }));
+    push("[real] every open row is listed once, and every listed share is a composed row's",
+      shown.open.length === openEdges.size && shown.open.every((e) => openEdges.has(e)) &&
+      shown.largest.length > 0 && shown.largest.every((r) =>
+        r.shares.length === c.stops.length && r.shares.every(([stop, text]) => {
+          const x = c.stops.find((s) => s.id === stop).rows.find((y) => y.edge === r.edge);
+          return x && x.kind === "term" ? text === "±" + n(x.contribution) : !/^±/.test(text);
+        })) &&
+      shown.drawings === shown.largest.length);
+
+    // One landscape letter page from the print dialog, with no setup.
+    await page.emulateMedia({ media: "print" });
+    const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true }))
+      .toString("latin1");
+    const pages = (pdf.match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
+    const box = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(pdf);
+    push("[real] the sheet prints on one landscape letter page",
+      pages === 1 && box && Math.round(Number(box[1])) === 792 &&
+      Math.round(Number(box[2])) === 612);
+    await page.emulateMedia({ media: "screen" });
+
+    // A study with no composed block has no control and no sheet.
+    const v1 = (realKinematic.studies || []).find((st) =>
+      !st.composed || st.composed.status !== "ok");
+    let bare = false;
+    if (v1) {
+      await boot("?kinematic=" + v1.id + "&sheet=1");
+      await page.waitForSelector("div.kmverdict", { timeout: 15000 });
+      bare = await page.locator("a.kmhead__sheet").count() === 0 &&
+        await page.evaluate(() => document.getElementById("sheet").hidden);
+    }
+    push("[real] a study the features do not compose has no link and opens as its page", bare);
+    return reportSuite(label, checks, errors);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    await page.close();
+  }
+}
+
 // --- index.html: a redirect stub, not a second copy of the app -------------
 //
 // The retired stack viewer's entry point still has to land somewhere — an old
@@ -15149,9 +15483,15 @@ async function testTreeHoldsStill(browser, label, topologies) {
     const fSel = rowSel("feature", F);
     await pointAt(fSel);
     const f0 = await top(fSel);
+    const selectedAt = Date.now();
     await press();
-    const selected = await page.waitForSelector(fSel + ".navtree__row--on", { timeout: 5000 })
+    // The row lights when the redraw its press asks for runs, and a redraw
+    // waits for a fold's ease (navHeld), which the pane's first seconds of load
+    // hold on the thread for longer than 5 s on a loaded box. The wait is for
+    // the lit row itself, bounded, and the time it took is in the DIAG.
+    const selected = await page.waitForSelector(fSel + ".navtree__row--on", { timeout: 20000 })
       .then(() => 1).catch(() => 0);
+    const selectedMs = Date.now() - selectedAt;
     await settle();
     const f1 = await top(fSel);
     await pointAt(fSel);
@@ -15174,7 +15514,7 @@ async function testTreeHoldsStill(browser, label, topologies) {
     if (tree) await fromPane(tree);
     await settle();
     const f4 = await top(fSel);
-    Object.assign(diag, { features, f: [f0, f1, f2, f3, f4], selected, wrote, tree: !!tree });
+    Object.assign(diag, { features, f: [f0, f1, f2, f3, f4], selected, selectedMs, wrote, tree: !!tree });
     push("[real] ...selecting from the tree, a binding written from the pane and a tree update from " +
       "the pane keep the row under the pointer where it was",
       !!F && selected === 1 && wrote && !!tree && still(f0, f1) && still(f1, f2) && still(f3, f4));
@@ -15213,8 +15553,26 @@ async function testTreeHoldsStill(browser, label, topologies) {
     await settle();
     await page.mouse.move(1500, 850);
     const c0 = await top(partSel), cs0 = await scrollOf();
-    await page.locator("#flyout-collapse").click({ timeout: 5000 }).catch(() => {});
-    await page.waitForSelector("#annotate-flyout:not([open])", { timeout: 10000 }).catch(() => {});
+    // Each wait below is for the state the assertion reads, bounded, and fails
+    // the suite naming what it waited for: a timeout swallowed here read the
+    // column while the pane was still closing, and a slow close and a wrong
+    // one looked alike (handoff the_tree_holds_still_check_is_red_only_under_
+    // load). The pane's close is a task on the thread its first seconds load
+    // holds, so the bounds are seconds, not frames.
+    const waitedFor = async (what, ms, wait) => {
+      const t0 = Date.now();
+      try { await wait(); } catch (e) {
+        throw new Error(`the tree holds still: waited ${ms} ms for ${what} and it did not happen (${String(e).split("\n")[0]})`);
+      }
+      return Date.now() - t0;
+    };
+    const collapseClickMs = await waitedFor("the pane's close control to take its click", 15000,
+      () => page.locator("#flyout-collapse").click({ timeout: 15000 }));
+    const paneShutMs = await waitedFor("the pane to close (#annotate-flyout without [open])", 20000,
+      () => page.waitForSelector("#annotate-flyout:not([open])", { timeout: 20000, state: "attached" }));
+    const structGoneMs = await waitedFor("the structure to leave the column once the pane has closed", 20000,
+      () => page.waitForFunction(() => !document.querySelector("#navtree div.navtree__struct"), null,
+        { timeout: 20000, polling: 50 }));
     await settle();
     const gone = await page.locator("#navtree div.navtree__struct").count();
     const studies = await page.locator("#navtree .navtree__section--studies").count();
@@ -15223,11 +15581,13 @@ async function testTreeHoldsStill(browser, label, topologies) {
     await settle();
     const c1 = await top(partSel), cs1 = await scrollOf();
     const keptOpen = await page.locator(`#navtree [data-nav-under="p:${PART}"]`).count();
-    Object.assign(diag, { closedRows, gone, studies, c: [c0, c1], cs: [cs0, cs1], keptOpen });
+    Object.assign(diag, { closedRows, gone, studies, c: [c0, c1], cs: [cs0, cs1], keptOpen,
+      closeMs: { collapseClickMs, paneShutMs, structGoneMs } });
     push("[real] ...closing the pane takes the structure out of the column, and reopening it brings " +
       "it back with the same folds and the same scroll",
       closedRows === 0 && gone === 0 && studies === 1 && keptOpen === 1 && cs0 > 0 && cs0 === cs1 && still(c0, c1));
     if (checks.some((c) => !c.cond)) console.log(`      [${label}] DIAG ${JSON.stringify(diag)}`);
+    else console.log(`      [${label}] closeMs ${JSON.stringify(diag.closeMs)} shutLateMs ${diag.shutLateMs} selectedMs ${diag.selectedMs}`);
   } catch (err) {
     errors.push(String(err));
     console.log(`      [${label}] DIAG ${JSON.stringify(diag)}`);
@@ -16410,6 +16770,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
       ["kinematic study page (deep link, chart hover, contributors, no projection)",
         (label) => testKinematicStudyPage(browser, fileBase, label, topologies,
           realResults, crops)],
+      ["the study's one sheet (one landscape letter page, the projection's numbers)", (label) =>
+        testTheOneSheet(browser, fileBase, label, topologies, crops)],
       ["point export (pick two points, download, parse the file)", (label) =>
         testSweepExport(browser, fileBase, label, topologies, crops)],
       ["annotate renders on demand (a still scene draws nothing, an orbit draws)", (label) =>
@@ -16436,6 +16798,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         (label) => testPaneKeepsFramingScopeAndWidth(browser, label, topologies)],
       ["the binding form keeps its width, the view stays put and one instance glows (a drag in each state, the camera with the option off and on, the lit occurrences on hover)",
         (label) => testBindingFormWidthViewAndGlow(browser, label, topologies)],
+      ["a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
+        (label) => testFeatureOpensOnItsView(browser, label, topologies)],
       ["the annotate pane's browser check (the mock passes of apps/annotate/run_browser_check.mjs)",
         (label) => testAnnotateBrowserCheck(label)],
     ];

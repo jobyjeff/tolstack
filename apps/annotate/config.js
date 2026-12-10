@@ -53,6 +53,12 @@
     // SERVED_LOG_SUBDIR): read with no grant over HTTP, and rewritten through
     // the folder after every event this app writes, so a reload shows it.
     servedIdentityLog: ["data", "projections", "viewer", "feature-identity", "log.json"],
+    // A feature's views (handoff a_suggestion_opens_on_its_own_view): their
+    // own append-only stream beside the bindings, never inside one, and its
+    // served copy -- rewritten through the folder after every view this app
+    // saves, and by scripts/feature_views.py after an agent's.
+    featureViewEventsDir: ["data", "inbox", "feature-views"],
+    servedViewLog: ["data", "projections", "viewer", "feature-views", "log.json"],
     // Which faces could be each gap edge's interface (handoff
     // an_interface_suggests_the_faces_that_touch), built by
     // scripts/build_contact_suggestions.py. A folder grant reads it here; over

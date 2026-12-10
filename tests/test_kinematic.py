@@ -1289,6 +1289,54 @@ def test_a_declared_gap_whose_study_exists_is_refused(tmp_path):
         load_kinematic_study(*copy_fixture_with_a_chain(tmp_path, ref_edit=stale))
 
 
+def test_edges_beside_a_chain_are_no_leaf_of_the_first_cut_and_its_check_names_them(tmp_path):
+    """2026-12-09 (the hub chain): a stack entry names edges ``beside`` its chain.
+    The first cut folds the chain's line and none of them, and the check at
+    each stop it reaches says so and is incomplete; ``study_edges`` lists them
+    once, after the chain, for the study composed from the features."""
+    def beside(ref):
+        ref["beside"] = ["plate_attach_position", "link_to_plate"]
+    study_path, data_root, topologies = copy_fixture_with_a_chain(tmp_path, ref_edit=beside)
+    study, sweep = load_kinematic_study(study_path, data_root, topologies)
+    plain, _ = load_kinematic_study(*copy_fixture_with_a_chain(tmp_path / "plain"))
+    (ref,) = study.study_refs
+    assert ref.beside == ("plate_attach_position", "link_to_plate")
+    assert [t.edge for t in ref.terms] == ["link_length", "link_back"]
+    for stop in ("low", "high"):
+        assert fold_at_stop(study, sweep, stop).interval == fold_at_stop(plain, sweep, stop).interval
+    check = check_at_stop(study, sweep, "low_margin")
+    assert check.complete is False
+    assert any("2 edges beside its chain (plate_attach_position, link_to_plate)" in t
+               for t in check.excluded_terms)
+    from tolerance_stack import zone_rules as zr
+    edges = [e for _, e in zr.study_edges(zr.load_model(topologies), study_path)]
+    # plate_attach_position is a contributor too: still one row
+    assert edges[-3:] == ["link_length", "link_back", "link_to_plate"]
+    assert edges.count("plate_attach_position") == 1
+
+
+@pytest.mark.parametrize("edit, refusal", [
+    (lambda ref: ref.update(beside=["link_back"]), "and the chain walks it"),
+    (lambda ref: ref.update(beside=["no_such_edge"]), "does not declare"),
+    (lambda ref: ref.update(beside=["link_to_plate", "link_to_plate"]), "twice"),
+    (lambda ref: (gap_ref(ref), ref.update(beside=["link_to_plate"])), "a gap has no chain"),
+])
+def test_edges_beside_a_chain_are_refused_where_they_say_nothing_new(tmp_path, edit, refusal):
+    with pytest.raises(KinematicStudyError, match=refusal):
+        load_kinematic_study(*copy_fixture_with_a_chain(tmp_path, ref_edit=edit))
+
+
+def test_two_stops_name_one_set_of_edges_beside_one_chain(tmp_path):
+    def differ(data):
+        data["stops"][1]["axial_stack"][0]["beside"] = ["link_to_plate"]
+    study_path, data_root, topologies = copy_fixture_with_a_chain(tmp_path)
+    data = json.loads(study_path.read_text(encoding="utf-8"))
+    differ(data)
+    study_path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(KinematicStudyError, match="one chain has one set"):
+        load_kinematic_study(study_path, data_root, topologies)
+
+
 def test_a_declared_gap_needs_its_title(tmp_path):
     def untitled(ref):
         gap_ref(ref)
@@ -1882,12 +1930,31 @@ def test_value_from_is_none_for_a_gap_and_other_model_for_a_cross_model_ref(tmp_
 V1_TO_V2_STUDY = {
     "vpa_pitch_linkage_travel_between_end_stops":
         "vpa_end_stop_v2_travel_between_end_stops",
+    # 2026-12-09 (the_piston_body_is_held_in_the_end_stop_model): v2 carries the
+    # piston body's top face, so the feather chain walks v2's own edges
+    "vpa_pitch_linkage_feather_stop_axial_position":
+        "vpa_end_stop_v2_feather_stop_axial_position",
 }
 
-#: The chain declared under v2 and not foldable yet (2026-12-03, handoff
-#: the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount): authored, with
-#: the mount's seat face placed from the hub's datum A by no callout.
-V2_DECLARED_GAP_STUDIES = {"vpa_end_stop_v2_blade_bores_to_tan_link_mount_face"}
+#: A stop stack's edge v2 carries under its own id: v1's flange node is on the
+#: body alone and v2's flange is the seat both parts share, so the edge's ends,
+#: and with them its id, differ. Same citation, same band.
+V1_TO_V2_STACK_EDGES = {"piston_body_flange_to_top": "piston_body_flange_seat_to_top"}
+
+#: The hub's chain, v2's own and v1 has no twin (authored on the model
+#: 2026-12-03, a declared gap until 2026-12-09, handoff
+#: the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps): the blade
+#: 1 outboard bore from datum A, and A to the mount's seat face F.
+V2_HUB_CHAIN_STUDIES = {"vpa_end_stop_v2_blade_bores_to_tan_link_mount_face"}
+
+#: Its four leaves, each folded at both stops with the driver's |J|, the band
+#: the first cut reads (the edges beside the chain are the composed study's).
+V2_HUB_CHAIN_LEAVES = {
+    ("vpa_end_stop_v2_blade_bores_to_tan_link_mount_face", edge): half for edge, half in (
+        ("hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore", 0.05),
+        ("hub_main_bearing_seat_face_to_top_bearing_flange", 0.10),
+        ("hub_top_flange_to_top_deck", 0.05),
+        ("hub_tan_link_mount_seat_to_top_deck", 0.05))}
 
 #: The ten v2 edges that took the citation v1 holds under the same id (handoff
 #: v2_carries_the_ten_citations_v1_already_has_and_its_own_stop_stacks).
@@ -1931,7 +1998,9 @@ V2_DIFFERS_FROM_V1 = {
 #: v2's own numbers since 2026-12-01, measured: per stop the worst-case and
 #: RSS halves and the S461-261 reach margin; and the range between the stops
 #: (worst, RSS). v1's are REAL and REAL_STACKS, unchanged.
-V2_REAL = {"minus7": (2.434, 1.039, -0.442), "plus72": (0.861, 0.299, 1.140)}
+# 2026-12-09: the hub chain's four leaves enter both stops (before: -7
+# 2.434 / 1.039 / -0.442, +72 0.861 / 0.299 / 1.140; the range 1.836 / 0.986).
+V2_REAL = {"minus7": (2.866, 1.064, -0.874), "plus72": (1.173, 0.342, 0.828)}
 
 #: The route rows Jeff ruled zero on 2026-12-02 (handoff
 #: the_december_2_rulings_are_entered): each reads its edge's band, zero wide by
@@ -1942,7 +2011,7 @@ V2_RULED_ZERO_ROWS = {
               "lower_ball_joint", "upper_ball_joint", "flanged_bushing_wall")} | {
     "pitch_link_lower_inner_race_bore_to_ball", "tan_link_lower_inner_race_bore_to_ball",
     "tan_link_upper_inner_race_face_to_ball"}
-V2_REAL_RANGE = (1.836, 0.986)
+V2_REAL_RANGE = (1.956, 0.988)
 
 
 def _both_real():
@@ -1963,7 +2032,9 @@ def _terms_by_edge(result, rename=None):
         for child in group.children:
             if child.term is not None:
                 out[(V1_TO_V2_STUDY.get(group.ref.study_id, group.ref.study_id)
-                     if rename else group.ref.study_id, child.sub.edge)] = (
+                     if rename else group.ref.study_id,
+                     V1_TO_V2_STACK_EDGES.get(child.sub.edge, child.sub.edge)
+                     if rename else child.sub.edge)] = (
                     child.term.sign, child.term.coefficient,
                     child.term.element.min, child.term.element.max)
     return out
@@ -1998,6 +2069,8 @@ def test_real_v2_folds_to_v1s_numbers_at_both_stops_and_over_the_range():
             assert (v1_low, v1_high) == pytest.approx((-v1_half, v1_half)), edge
         for edge in V2_RULED_ZERO_ROWS:
             assert mine.pop(edge)[2:] == (0.0, 0.0), f"{edge} at {stop}"
+        for leaf, half in V2_HUB_CHAIN_LEAVES.items():
+            assert mine.pop(leaf)[2:] == pytest.approx((-half, half)), f"{leaf} at {stop}"
         assert mine == theirs
         worst, rss, margin = V2_REAL[stop]
         assert (b.interval.worst_case_half, b.interval.rss_half) == pytest.approx(
@@ -2012,8 +2085,11 @@ def test_real_v2_folds_to_v1s_numbers_at_both_stops_and_over_the_range():
     ruled = {k: v for k, v in _range_terms(r2, {}).items() if k[0] in V2_RULED_ZERO_ROWS}
     assert {k[0] for k in ruled} == V2_RULED_ZERO_ROWS
     assert all(half == 0.0 for _, half in ruled.values())
-    keep = lambda terms: {k: v for k, v in terms.items() if k not in moved and k not in ruled}
-    assert keep(_range_terms(r2, {})) == keep(_range_terms(r1, V1_TO_V2))
+    hub = {(edge, "stop_position") for _, edge in V2_HUB_CHAIN_LEAVES}
+    assert hub <= set(_range_terms(r2, {}))
+    keep = lambda terms: {k: v for k, v in terms.items()
+                          if k not in moved and k not in ruled and k not in hub}
+    assert keep(_range_terms(r2, {})) == keep(_range_terms(r1, {**V1_TO_V2, **V1_TO_V2_STACK_EDGES}))
     for check in s1.checks:
         c2 = check_at_stop(s2, w2, check["check_id"])
         assert c2.margin == pytest.approx(V2_REAL[c2.check_id.rsplit("_", 1)[-1]][2],
@@ -2031,9 +2107,9 @@ def test_real_v2_reads_the_v1_run_and_every_contributor_is_v2s_edge():
     # v2's own rows have no band yet: their value comes from nowhere.
     assert {words.pop(edge) for edge in V2_OWN_ROWS} == {"none"}
     assert set(words.values()) == {"this_model"}, words
-    assert {r.topology for r in s2.study_refs} == {"vpa_pitch_linkage", "vpa_end_stop_v2"}
+    assert {r.topology for r in s2.study_refs} == {"vpa_end_stop_v2"}
     assert {r.study_id for r in s2.study_refs if r.topology == "vpa_end_stop_v2"} == set(
-        V1_TO_V2_STUDY.values()) | V2_DECLARED_GAP_STUDIES
+        V1_TO_V2_STUDY.values()) | V2_HUB_CHAIN_STUDIES
 
 
 @pytest.mark.skipif(not REAL_RUN.exists(), reason=f"[real] P2 not at {REAL_RUN}")
@@ -2073,8 +2149,8 @@ def test_real_the_projection_says_where_each_v2_value_comes_from():
     assert set(words.values()) == {"this_model", "none"}
     leaves = {g["study"]: {c["value_from"] for c in g["children"]}
               for g in stop["groups"] if g["children"]}
-    assert leaves[V1_TO_V2_STUDY["vpa_pitch_linkage_travel_between_end_stops"]] == {"this_model"}
-    assert leaves["vpa_pitch_linkage_feather_stop_axial_position"] == {"other_model"}
+    assert {study: leaves[study] for study in V1_TO_V2_STUDY.values()} == {
+        study: {"this_model"} for study in V1_TO_V2_STUDY.values()}
     tan = next(r for r in stop["rows"] if r["edge"] == "tan_link_length")
     assert tan["display"]["nominal_source"]["kind"] == "cited"
     assert tan["display"]["nominal"] == pytest.approx(61.40)
@@ -2224,7 +2300,6 @@ READ_OFF_THE_SHEETS.update({
 #: The edges the same handoff read and left open, each with the document its
 #: note names: what the sheet gives instead, and why that is not the edge.
 LEFT_OPEN_ON_THE_SHEETS_IN_HAND = {
-    "piston_body_id_datum_to_head_seat": "214700-002",
     "piston_body_id_datum_to_fasteners": "214700-002",
     "piston_body_id_datum_to_head_boss": "214700-002",
     "gas_spring_mount_boss_to_fasteners": "213668-002",
@@ -2289,7 +2364,8 @@ def test_real_each_v2_stop_stack_folds_to_its_v1_twin():
         a = summarize(t1, load_study(d / f"study_{v1_id}.json"))
         b = summarize(t2, load_study(d / f"study_{v2_id}.json"))
         assert b.interval.as_dict() == a.interval.as_dict(), v2_id
-        assert [(c.edge.id, c.sign) for c in b.chain] == [(c.edge.id, c.sign) for c in a.chain]
+        assert [(c.edge.id, c.sign) for c in b.chain] == [
+            (V1_TO_V2_STACK_EDGES.get(c.edge.id, c.edge.id), c.sign) for c in a.chain]
 
 
 #: P2's sensitivity of blade pitch to the slide axis's tilt, at each stop: the
