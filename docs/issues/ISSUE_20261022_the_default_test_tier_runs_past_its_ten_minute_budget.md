@@ -495,3 +495,25 @@ figure. Not run with `--durations`; the 2026-12-08 entry's pareto is the latest.
 **2 failed (the JS-suite wrappers, by design in a worktree), 3202 passed, 23 skipped, 4 deselected in
 616.21 s** (617 s wall), OVER BUDGET by 0m16s on the ledger. Both fast node tiers ran beside it for
 their first minute. Not run with `--durations`; the 2026-12-08 entry's pareto is the latest.
+
+## Measurement 2026-12-10 (triage batch merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs --durations=15`,
+single process, on the bridged merge candidate `2a061be1` (projections rebuilt into it
+first): **3212 passed, 15 skipped, 4 deselected in 636.25 s** (638 s wall), OVER BUDGET
+by 0m38s on the ledger (`--role triage`). Budget 10m00s. Top of `--durations=15`:
+`test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same`
+103.6 s; `test_mutation_witnesses.py::test_the_scan_and_the_run_agree_on_which_guards_exist`
+(setup) 56.2 s; `test_annotate_js_suite_is_green` 37.2 s;
+`test_closing_the_concatenation_seam_is_load_bearing` 24.3 s;
+`test_passing_over_the_skip_arm_is_load_bearing` 18.0 s; `test_viewer_js_suite_is_green` 17.4 s;
+`test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree` 16.9 s;
+`test_feature_frames.py::test_real_a_record_names_its_body_only_where_the_model_says_which_occurrence` 13.2 s;
+`test_feature_frames.py::test_real_every_bound_end_of_the_study_has_a_bound_frame` 12.8 s;
+`test_topology_projection.py::test_installing_a_mesh_flips_exactly_that_parts_fact` 12.3 s;
+`test_topology_projection.py::test_the_column_order_never_makes_a_topology_cross_itself_more` 9.6 s;
+`test_browser_runner.py::test_a_runner_that_ends_leaves_no_chrome[exit-False]` 8.2 s;
+`[signal-False]` 8.1 s; `test_the_rotor_fasteners_close_links_are_not_a_column_order_problem` 6.4 s;
+`test_the_l1_topology_is_a_ring_and_draws_as_two_rails` (setup) 6.4 s. The suite has grown
+from 3141 to 3212 tests since 2026-12-08 at about the same wall time.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261210_triage_sweep.md)
