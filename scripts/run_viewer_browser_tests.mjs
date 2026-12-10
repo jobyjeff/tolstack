@@ -14855,8 +14855,11 @@ async function testTheOneSheet(browser, fileBase, label, realProjection, realCro
     await page.emulateMedia({ media: "screen" });
 
     // A study with no composed block has no control and no sheet.
-    const v1 = (realKinematic.studies || []).find((st) => !st.composed);
-    if (v1) {
+    const v1 = (realKinematic.studies || []).find((st) =>
+      !st.composed || st.composed.status !== "ok");
+    if (!v1) {
+      push("[real] a study the features do not compose has no link and opens as its page", false);
+    } else {
       await boot("?kinematic=" + v1.id + "&sheet=1");
       await page.waitForSelector("div.kmverdict", { timeout: 15000 });
       push("[real] a study the features do not compose has no link and opens as its page",
