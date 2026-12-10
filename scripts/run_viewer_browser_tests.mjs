@@ -14814,7 +14814,8 @@ async function testTheOneSheet(browser, fileBase, label, realProjection, realCro
         .map((li) => li.getAttribute("data-edge")),
       largest: [...document.querySelectorAll("table.sheet__rows tr[data-edge]")].map((tr) => ({
         edge: tr.getAttribute("data-edge"),
-        share: tr.querySelector("td.num").textContent,
+        shares: [...tr.querySelectorAll("td.num[data-stop]")]
+          .map((td) => [td.getAttribute("data-stop"), td.textContent]),
       })),
       drawings: document.querySelectorAll("td.sheet__drawing").length,
       width: document.documentElement.scrollWidth,
@@ -14835,8 +14836,11 @@ async function testTheOneSheet(browser, fileBase, label, realProjection, realCro
     c.stops.forEach((s) => s.rows.forEach((r) => { if (r.kind === "gap") openEdges.add(r.edge); }));
     push("[real] every open row is listed once, and every listed share is a composed row's",
       shown.open.length === openEdges.size && shown.open.every((e) => openEdges.has(e)) &&
-      shown.largest.length > 0 && shown.largest.every((r) => c.stops.some((s) =>
-        s.rows.some((x) => x.edge === r.edge && "±" + n(x.contribution) === r.share))) &&
+      shown.largest.length > 0 && shown.largest.every((r) =>
+        r.shares.length === c.stops.length && r.shares.every(([stop, text]) => {
+          const x = c.stops.find((s) => s.id === stop).rows.find((y) => y.edge === r.edge);
+          return x && x.kind === "term" ? text === "±" + n(x.contribution) : !/^±/.test(text);
+        })) &&
       shown.drawings === shown.largest.length);
 
     // One landscape letter page from the print dialog, with no setup.

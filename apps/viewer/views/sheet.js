@@ -254,35 +254,61 @@
       });
     });
 
-    // 4. The largest rows of each stop.
-    var largest = stops.map(function (s) {
-      var rows = (s.rows || []).filter(function (r) {
-        return r.kind === "term" && typeof r.contribution === "number";
-      }).sort(function (a, b) {
-        return Math.abs(b.contribution) - Math.abs(a.contribution);
-      }).slice(0, VA.SHEET_LARGEST);
-      return {
-        stop: s.id,
-        label: label(s.id),
-        rows: rows.map(function (r) {
-          var topology = r.topology || study.topology;
-          var citation = citationOf(firstCut, opts.topologies, topology, r.edge);
-          var statements = [];
-          (r.parts || []).forEach(function (p) {
-            if (p.statement && statements.indexOf(p.statement) === -1) statements.push(p.statement);
-          });
-          return {
-            edge: r.edge,
-            part: partWords(opts.topologies, topology, r.edge) || "—",
-            feature: r.name || r.edge,
-            callout: statements.length ? statements.join(" / ")
-              : (citation && citation.callout) || "—",
-            drawing: drawingOf(citation, opts.crops, opts.config, topology, r.edge),
-            contribution: "±" + n(r.contribution),
-          };
-        }),
-      };
+    // 4. The largest rows of each stop, as one table: every stop's
+    // VA.SHEET_LARGEST largest terms, each once, with its share at every
+    // stop, largest first.
+    var atStop = stops.map(function (s) {
+      var by = {};
+      (s.rows || []).forEach(function (r) { by[r.edge] = r; });
+      return by;
     });
+    var shareOf = function (r) {
+      if (!r) return "—";
+      if (r.kind === "term") return "±" + n(r.contribution);
+      if (r.kind === "zero") return "0";
+      return VA.KINEMATIC_COMPOSED_ROW_KINDS.gap.words;
+    };
+    var size = function (r) {
+      return r && r.kind === "term" && typeof r.contribution === "number"
+        ? Math.abs(r.contribution) : 0;
+    };
+    var chosen = [];
+    stops.forEach(function (s) {
+      (s.rows || []).filter(function (r) { return size(r) > 0; }).sort(function (a, b) {
+        return size(b) - size(a);
+      }).slice(0, VA.SHEET_LARGEST).forEach(function (r) {
+        if (chosen.indexOf(r.edge) === -1) chosen.push(r.edge);
+      });
+    });
+    var largestOf = function (edge) {
+      return Math.max.apply(null, atStop.map(function (by) { return size(by[edge]); }));
+    };
+    chosen.sort(function (a, b) { return largestOf(b) - largestOf(a); });
+    var largest = {
+      head: ["part", "feature", "callout", "drawing"].concat(stops.map(function (s) {
+        return label(s.id);
+      })),
+      stops: stops.map(function (s) { return s.id; }),
+      rows: chosen.map(function (edge) {
+        var r = null;
+        atStop.forEach(function (by) { if (!r && size(by[edge]) > 0) r = by[edge]; });
+        var topology = r.topology || study.topology;
+        var citation = citationOf(firstCut, opts.topologies, topology, edge);
+        var statements = [];
+        (r.parts || []).forEach(function (p) {
+          if (p.statement && statements.indexOf(p.statement) === -1) statements.push(p.statement);
+        });
+        return {
+          edge: edge,
+          part: partWords(opts.topologies, topology, edge) || "—",
+          feature: r.name || edge,
+          callout: statements.length ? statements.join(" / ")
+            : (citation && citation.callout) || "—",
+          drawing: drawingOf(citation, opts.crops, opts.config, topology, edge),
+          shares: atStop.map(function (by) { return shareOf(by[edge]); }),
+        };
+      }),
+    };
 
     // 5. The rulings the result stands on: every row held at zero, by the
     // rule that holds it, with the date its citation gives.
@@ -388,8 +414,34 @@
     })));
     if (model.firstCut) root.appendChild(VA.el("p", "sheet__firstcut", model.firstCut));
 
+    var largest = section("The largest rows");
+    largest.appendChild(table("sheet__rows", model.largest.head,
+      model.largest.rows.map(function (r) {
+        var tr = VA.el("tr");
+        tr.setAttribute("data-edge", r.edge);
+        tr.appendChild(VA.el("td", "sheet__part", r.part));
+        tr.appendChild(VA.el("td", null, r.feature));
+        tr.appendChild(VA.el("td", "sheet__callout", r.callout));
+        var drawing = VA.el("td", "sheet__drawing");
+        if (r.drawing && r.drawing.href) {
+          var a = VA.el("a", null, r.drawing.text);
+          a.setAttribute("href", r.drawing.href);
+          drawing.appendChild(a);
+        } else {
+          drawing.textContent = r.drawing ? r.drawing.text : "—";
+        }
+        tr.appendChild(drawing);
+        r.shares.forEach(function (share, i) {
+          var td = VA.el("td", "num", share);
+          td.setAttribute("data-stop", model.largest.stops[i]);
+          tr.appendChild(td);
+        });
+        return tr;
+      })));
+
     var cols = VA.el("div", "sheet__cols");
     var left = section("What the result leaves out");
+    left.className += " sheet__section--open";
     model.open.groups.forEach(function (g) {
       var box = VA.el("div", "sheet__group");
       box.setAttribute("data-group", g.group);
@@ -404,8 +456,9 @@
       box.appendChild(ul);
       left.appendChild(box);
     });
+    var chainsBox = null;
     if (model.open.chains.length) {
-      var chains = VA.el("div", "sheet__group");
+      var chains = chainsBox = VA.el("div", "sheet__group");
       chains.setAttribute("data-group", "chains");
       var count = model.open.chains.length;
       chains.appendChild(VA.el("h3", "sheet__subhead",
@@ -415,46 +468,22 @@
         cl.appendChild(VA.el("li", null, ch.title + (ch.gap ? ": " + ch.gap : "")));
       });
       chains.appendChild(cl);
-      left.appendChild(chains);
     }
+    cols.appendChild(left);
+
+    var right = VA.el("div", "sheet__section sheet__side");
+    if (chainsBox) right.appendChild(chainsBox);
     var method = VA.el("div", "sheet__group");
     method.setAttribute("data-group", "method");
     method.appendChild(VA.el("h3", "sheet__subhead", "Left out by the method"));
-    method.appendChild(VA.el("p", "sheet__line", model.exclusions.join(" · ")));
-    left.appendChild(method);
-    cols.appendChild(left);
-
-    var right = section("The largest rows");
-    model.largest.forEach(function (stop) {
-      var box = VA.el("div", "sheet__group");
-      box.setAttribute("data-stop", stop.stop);
-      box.appendChild(VA.el("h3", "sheet__subhead", stop.label));
-      box.appendChild(table("sheet__rows",
-        ["part", "feature", "callout", "drawing", "share"],
-        stop.rows.map(function (r) {
-          var tr = VA.el("tr");
-          tr.setAttribute("data-edge", r.edge);
-          tr.appendChild(VA.el("td", null, r.part));
-          tr.appendChild(VA.el("td", null, r.feature));
-          tr.appendChild(VA.el("td", "sheet__callout", r.callout));
-          var drawing = VA.el("td", "sheet__drawing");
-          if (r.drawing && r.drawing.href) {
-            var a = VA.el("a", null, r.drawing.text);
-            a.setAttribute("href", r.drawing.href);
-            drawing.appendChild(a);
-          } else {
-            drawing.textContent = r.drawing ? r.drawing.text : "—";
-          }
-          tr.appendChild(drawing);
-          tr.appendChild(VA.el("td", "num", r.contribution));
-          return tr;
-        })));
-      right.appendChild(box);
-    });
+    var ml = VA.el("ul", "sheet__list");
+    model.exclusions.forEach(function (words) { ml.appendChild(VA.el("li", null, words)); });
+    method.appendChild(ml);
+    right.appendChild(method);
+    var rulings = null;
     if (model.rulings.length) {
-      var rulings = VA.el("div", "sheet__group");
+      rulings = section("The rulings it stands on");
       rulings.setAttribute("data-group", "rulings");
-      rulings.appendChild(VA.el("h3", "sheet__subhead", "The rulings it stands on"));
       var rl = VA.el("ul", "sheet__list");
       model.rulings.forEach(function (r) {
         var li = VA.el("li", null, r.text);
@@ -462,10 +491,11 @@
         rl.appendChild(li);
       });
       rulings.appendChild(rl);
-      right.appendChild(rulings);
     }
     cols.appendChild(right);
     root.appendChild(cols);
+    root.appendChild(largest);
+    if (rulings) root.appendChild(rulings);
     return root;
   };
 })(window.ViewerApp = window.ViewerApp || {});

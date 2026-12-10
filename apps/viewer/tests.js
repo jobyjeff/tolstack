@@ -9792,15 +9792,21 @@
         eq(model.open.groups[0].rows[0].title, "its surface is not bound");
         eq(model.open.chains, [{ title: "The hub chain", gap: "two sheets" }]);
         eq(model.exclusions, VA.SHEET_EXCLUSIONS.map(function (x) { return x.words; }));
-        // the largest rows of each stop, with the drawing a link into drawing-checker
-        eq(model.largest.length, c.study.composed.stops.length);
-        var top = model.largest[0].rows[0];
-        eq([top.edge, top.feature, top.contribution, top.callout],
-           [c.first, "first row", "±0.020", "5X Ø 7.950 with ⌖ Ø0.2 A B C"]);
+        // the largest rows of each stop, as one table with a share per stop,
+        // the drawing a link into drawing-checker
+        eq(model.largest.head, ["part", "feature", "callout", "drawing"].concat(
+          model.result.rows.map(function (r) { return r.cells[0]; })));
+        eq(model.largest.rows.length, 1, "only the terms are listed, each once");
+        var top = model.largest.rows[0];
+        eq([top.edge, top.feature, top.callout, top.shares],
+           [c.first, "first row", "5X Ø 7.950 with ⌖ Ø0.2 A B C", ["±0.020", "±0.020"]]);
         eq(top.drawing, { text: "215735-A sheet 2",
                           href: "http://127.0.0.1:8000/run/20260813_180734_215735-A" });
         ok(top.part !== "—", "the row names its part");
-        eq(model.largest[0].rows.length, 1, "only the terms are listed");
+        // a row among one stop's largest shows what it is at the other stop too
+        c.study.composed.stops[1].rows[0] = Object.assign({}, c.study.composed.stops[1].rows[0],
+          { kind: "zero", reason: "held", contribution: 0 });
+        eq(VA.kinematicSheet(c.study, { decimals: 3 }).largest.rows[0].shares, ["±0.020", "0"]);
         // the rulings: each held rule, its rows and the date its citation gives
         eq(model.rulings, [{ rule: "spherical",
           text: "the ball joints: zero radial play · 1 row · ruled 2026-12-02" }]);
@@ -9825,7 +9831,7 @@
         eq(all(all(root, "table.sheet__result")[0], "tr").length, 1 + model.result.rows.length);
         eq(all(root, "td.sheet__open").length, model.result.rows.length);
         eq(all(root, "td.sheet__verdict--pass").length, model.result.rows.length);
-        eq(all(root, "table.sheet__rows").length, model.largest.length);
+        eq(all(root, "table.sheet__rows").length, 1);
         var link = all(all(root, "td.sheet__drawing")[0], "a")[0];
         eq([link.textContent, link.getAttribute("href")],
            ["215735-A sheet 2", "http://127.0.0.1:8000/run/20260813_180734_215735-A"]);
@@ -18128,12 +18134,18 @@
             var listed = [].concat.apply([], model.open.groups.map(function (g) { return g.rows; }));
             eq(listed.map(function (r) { return r.edge; }).sort(), Object.keys(openEdges).sort());
             listed.forEach(function (r) { ok(r.text.indexOf(": ") > 0, r.edge + " names its part"); });
-            model.largest.forEach(function (stop) {
-              ok(stop.rows.length === VA.SHEET_LARGEST, stop.stop + " lists its largest rows");
-              stop.rows.forEach(function (r) {
-                ok(r.drawing && r.drawing.text, stop.stop + " " + r.edge + " names its drawing");
-                ok(r.part !== "—", r.edge + " names its part");
-              });
+            var listedLargest = model.largest.rows.map(function (r) { return r.edge; });
+            c.stops.forEach(function (s) {
+              s.rows.filter(function (r) { return r.kind === "term" && r.contribution > 0; })
+                .sort(function (a, b) { return b.contribution - a.contribution; })
+                .slice(0, VA.SHEET_LARGEST).forEach(function (r) {
+                  ok(listedLargest.indexOf(r.edge) !== -1, s.id + ": " + r.edge + " is listed");
+                });
+            });
+            model.largest.rows.forEach(function (r) {
+              ok(r.drawing && r.drawing.text, r.edge + " names its drawing");
+              ok(r.part !== "—", r.edge + " names its part");
+              eq(r.shares.length, c.stops.length);
             });
             ok(model.rulings.length > 0, "the zeros name the rulings they stand on");
             model.rulings.forEach(function (r) {
