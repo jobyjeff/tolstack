@@ -853,9 +853,13 @@ body { display: flex; flex-direction: column; }
 }
 .tvcell--nominal, .tvcell--min, .tvcell--max { font-size: var(--t-meta); }
 .tvcell--contribution { font-size: var(--t-meta); }
-/* A contribution the first cut cannot value and the features do: muted, so the
-   column reads as the first cut and this as the figure beside it. */
-.tvcell--features { color: var(--muted); font-style: italic; }
+/* On a study composed from the features the column is theirs throughout
+   (the_page_counts_what_the_features_leave_open): a figure prints as any
+   figure does; words -- a zero's why, who an open row waits on -- are words,
+   muted and in the body face, and Jeff's tick is a quiet link to the pane. */
+.tvcell--words { font-family: system-ui, -apple-system, Segoe UI, sans-serif; color: var(--muted); }
+.tvcell__tick { color: inherit; text-decoration: underline dotted; }
+.tvcell__tick:hover, .tvcell__tick:focus-visible { color: var(--accent); }
 /* The ELEMENT column is the resizable one (viewer_leader_grid_legibility).
    Jeff: "the descriptions get truncated and there's no way to see the entire
    text without clicking and expanding the preview." Widening is the ONLY
@@ -1569,6 +1573,7 @@ a.chip--drawing:hover, a.chip--drawing:focus-visible { color: var(--ink); border
 .kmreadouts td { padding: 3px 10px 3px 0; vertical-align: baseline; }
 .kmreadouts .num, .kmreadouts .kmreadouts__numhead { text-align: right; }
 .kmcompose { margin-top: 8px; }
+.kmcompose .kmcompose__open { text-align: right; }
 .kmcomposed h4 { margin: 12px 0 4px; }
 .kmcomposed__state { margin: 0 0 4px; }
 /* What a stop's worst case is made of, under its row: muted, one line, the

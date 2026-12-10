@@ -409,6 +409,13 @@
     return result.contribution + " " + (stack.units || "") + " · " + result.rss;
   };
 
+  // A term row's contribution cell: its figure in the stack's units, or --
+  // for a row the features leave open -- who it waits on, which has none.
+  VA.stackTermText = function (term, stack) {
+    return term.contribution +
+      (term.contribution && !term.unitless && stack.units ? " " + stack.units : "");
+  };
+
   VA.applyStackText = function (root, stack) {
     if (!root || !root.querySelectorAll || !stack) return 0;
     var set = function (row, cls, text) {
@@ -423,8 +430,7 @@
       var term = kind === "edge" ? stack.terms[row.getAttribute("data-id")] : null;
       if (term) {
         set(row, "td.tvcell--sensitivity", term.sensitivity);
-        set(row, "td.tvcell--contribution", term.contribution +
-          (term.contribution && stack.units ? " " + stack.units : ""));
+        set(row, "td.tvcell--contribution", VA.stackTermText(term, stack));
         written++;
         return;
       }
@@ -1557,8 +1563,10 @@
     el.appendChild(VA.el("td", "tvcell tvcell--min num", entry.min));
     el.appendChild(VA.el("td", "tvcell tvcell--max num", entry.max));
     el.appendChild(VA.el("td", "tvcell tvcell--sensitivity num", entry.sensitivity));
-    el.appendChild(VA.el("td", "tvcell tvcell--contribution num tvsub__total",
-      entry.contribution));
+    var subTotal = VA.el("td", "tvcell tvcell--contribution num tvsub__total",
+      entry.contribution);
+    if (entry.contributionTitle) subTotal.setAttribute("title", entry.contributionTitle);
+    el.appendChild(subTotal);
     var cell = sourcingCell(entry.gap
       ? { key: "no_value", words: entry.detail || VA.sourcingMarkWords("no_value") } : null);
     if (entry.gap && ctx.onCardShow && ctx.kinematicStudy) {
@@ -1596,8 +1604,10 @@
     total.appendChild(VA.el("td", "tvcell tvcell--min num"));
     total.appendChild(VA.el("td", "tvcell tvcell--max num"));
     total.appendChild(VA.el("td", "tvcell tvcell--sensitivity num"));
-    total.appendChild(VA.el("td", "tvcell tvcell--contribution num",
-      VA.stackFootText(r, stack)));
+    var footTotal = VA.el("td", "tvcell tvcell--contribution num",
+      VA.stackFootText(r, stack));
+    if (r.contributionTitle) footTotal.setAttribute("title", r.contributionTitle);
+    total.appendChild(footTotal);
     total.appendChild(sourcingCell(null));
     foot.appendChild(total);
     var v = r.verdict;
@@ -1974,14 +1984,22 @@
 
     var contribution = VA.el("td", "tvcell tvcell--contribution num");
     if (term) {
-      contribution.textContent = term.contribution +
-        (term.contribution && ctx.stack.units ? " " + ctx.stack.units : "");
-      contribution.setAttribute("title", term.fromFeatures
-        ? "its worst-case share at the " + ctx.stack.stop.label +
-          ", from the features: the first cut has no band for it"
+      var termText = VA.stackTermText(term, ctx.stack);
+      // A row waiting on Jeff's tick links to its surfaces in the 3D pane.
+      if (term.open && term.open.href) {
+        var tick = VA.el("a", "tvcell__tick", termText);
+        tick.setAttribute("href", term.open.href);
+        tick.onclick = function (event) { if (event) event.stopPropagation(); };
+        contribution.appendChild(tick);
+      } else {
+        contribution.textContent = termText;
+      }
+      contribution.setAttribute("title", term.contributionTitle
+        ? term.contributionTitle + " — at the " + ctx.stack.stop.label
         : "this term's worst-case share of the measure at the " +
           ctx.stack.stop.label + ": its band times its sensitivity");
       if (term.fromFeatures) contribution.className += " tvcell--features";
+      if (term.words) contribution.className += " tvcell--words";
     } else if (hit) {
       contribution.appendChild(VA.el("span", "tvrow__weight",
         VA.contributionWeightText(hit.contribution)));

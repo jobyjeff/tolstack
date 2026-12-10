@@ -9481,18 +9481,25 @@
     // from_features_and_a_row_opens) ------------------------------------------
     // KIN_STUDY with a `composed` block by hand: at every stop its first row
     // derived (shift 0.010, tilt 0.020, total 0.020), its second a gap with a
-    // first-cut figure, and one declared chain not authored.
+    // first-cut figure waiting on Jeff's tick, its third (post_height) a gap
+    // waiting on a drawing, its fourth (strut_length) held at zero, one row
+    // off the grid waiting on work not built yet, and one declared chain not
+    // authored: every row kind and every open group
+    // (the_page_counts_what_the_features_leave_open).
     function composedStudy() {
       var study = JSON.parse(JSON.stringify(KIN_STUDY));
       var first = study.stops[0].rows[0].edge;
       var second = study.stops[0].rows[1].edge;
+      var third = study.stops[0].rows[2].edge;
+      var fourth = study.stops[0].rows[3].edge;
       study.composed = {
         status: "ok", reason: null,
         stops: study.stops.map(function (s) {
           return {
             id: s.id, label: s.label, index: s.index, nominal_measure: s.nominal_measure,
-            worst_case_half: 0.02, rss_half: 0.015, term_count: 1, zero_count: 0,
-            gap_count: 1, gap_first_cut_count: 1, gap_first_cut: { worst_case_half: 0.03 },
+            worst_case_half: 0.02, rss_half: 0.015, term_count: 1, zero_count: 1,
+            worst_case_min: -0.5, worst_case_max: 0.5,
+            gap_count: 3, gap_first_cut_count: 1, gap_first_cut: { worst_case_half: 0.03 },
             declared_gaps: [{ study: "chain", title: "The hub chain", gap: "two sheets" }],
             complete: false,
             rows: [
@@ -9500,7 +9507,16 @@
                 contribution: 0.02, first_cut: 0.025, past_first_order: false,
                 parts: [{ shift: -0.01, tilt: 0.02, worst_case: 0.02 }] },
               { edge: second, name: "second row", kind: "gap", reason: "no_frame",
+                detail: "its part has a mesh; the feature is not bound",
                 contribution: 0, first_cut: 0.03, past_first_order: false, parts: [] },
+              { edge: third, name: "third row", kind: "gap", reason: "no_value",
+                detail: "the edge carries no band",
+                contribution: 0, first_cut: null, past_first_order: false, parts: [] },
+              { edge: fourth, name: "fourth row", kind: "zero", reason: "held",
+                contribution: 0, first_cut: 0, past_first_order: false,
+                parts: [{ shift: 0, tilt: 0, worst_case: 0 }] },
+              { edge: "off_the_grid", name: "off the grid", kind: "gap", reason: "no_rule",
+                contribution: 0, first_cut: null, past_first_order: false, parts: [] },
             ],
           };
         }),
@@ -9517,31 +9533,44 @@
         detail: "its part has a mesh; the feature is not bound",
         statements: [{ statement: "⌖ Ø0.03 A B", status: "gap", reason: "no_frame",
                        direction_from: "none" }] };
-      return { study: study, first: first, second: second };
+      study.composed.edges[third] = { status: "gap", reason: "no_value",
+        detail: "the edge carries no band",
+        statements: [{ statement: null, status: "gap", reason: "no_value",
+                       direction_from: "mate" }] };
+      return { study: study, first: first, second: second, third: third, fourth: fourth };
     }
 
-    await test("the composed study's header prints both totals per stop and what the " +
-      "features miss, and its checks join the strip after the first cut's", function () {
+    await test("the composed study's header prints both totals per stop and counts what " +
+      "the features leave open by who it waits on, and its checks are the strip's", function () {
         var c = composedStudy();
         var head = VA.kinematicComposedHead(c.study, 3);
-        eq(head.head, ["stop", "first cut", "from the features", "not derived yet"]);
+        eq(head.head, ["stop", "first cut", "from the features", "open"]);
         eq(head.rows.length, c.study.stops.length);
         var row = head.rows[0];
         eq(row.cells[2], "±0.020");
-        eq(row.cells[3], "1 rows · 1 chain (first cut ±0.030)");
-        has(row.titles[3], "second row: its surface is not bound");
+        eq(row.cells[3], "3 open: 1 your tick · 1 a drawing · 1 being built · 1 chain");
+        // the first cut's figure for the open rows is on hover, out of the way
+        has(row.titles[3], "the first cut's figure for them: ±0.030");
+        has(row.titles[3], "second row: your tick — its surface is not bound");
+        has(row.titles[3], "third row: a drawing — no tolerance on file");
+        has(row.titles[3], "off the grid: being built — no rule for this callout yet");
         has(row.titles[3], "The hub chain: two sheets");
         var verdicts = VA.kinematicComposedVerdicts(c.study, 3);
         eq(verdicts.length, (c.study.checks || []).length);
         verdicts.forEach(function (v) {
-          has(v.stopLabel, "· from the features");
+          // the strip holds the features' verdicts alone, so nothing tells them apart
+          eq(v.stopLabel.indexOf("from the features"), -1);
           // a composed stop with holes never reads pass or fail (review round 1)
           eq([v.verdict, v.incomplete], ["incomplete", true]);
-          has(v.title, "1 row and 1 chain not derived yet");
+          has(v.title, "3 open: 1 your tick · 1 a drawing · 1 being built · 1 chain not authored");
+          eq(v.title.indexOf("refused"), -1);
         });
         // ...and one that misses nothing reads its check's own verdict
         var whole = JSON.parse(JSON.stringify(c.study));
-        whole.composed.stops.forEach(function (s) { s.gap_count = 0; s.declared_gaps = []; });
+        whole.composed.stops.forEach(function (s) {
+          s.gap_count = 0; s.declared_gaps = [];
+          s.rows = s.rows.filter(function (r) { return r.kind !== "gap"; });
+        });
         VA.kinematicComposedVerdicts(whole, 3).forEach(function (v) {
           eq([v.verdict, v.incomplete], ["pass", true]);
         });
@@ -9569,6 +9598,19 @@
         eq(gap.rows.map(function (r) { return r.label; }), ["first cut"]);
         eq(gap.state, "its surface is not bound");
         eq(gap.statements[0].direction, "no surface");
+        // an open row's detail says who it waits on, and Jeff's tick links to the pane
+        eq(gap.waits.words, "your tick");
+        var opened = render(function (r) { r.appendChild(VA.renderKinematicComposedRow(gap)); });
+        has(opened.querySelector(".kmcomposed__state").textContent,
+            "waits on your tick · its surface is not bound");
+        eq(all(opened.querySelector(".kmcomposed__state"), "a")[0].getAttribute("href"),
+           "topology.html?topology=demo_mechanism&edge=" + c.second + "&pane=1");
+        var drawing = VA.kinematicComposedRow(c.study, c.third, 3);
+        eq(drawing.waits, { words: "a drawing", lead: "waits on ", href: null });
+        // ...and a drawing not in hand is named, by the first cut's gap words
+        eq(drawing.state, "No band for the post height is cited anywhere yet.");
+        has(drawing.stateTitle, "no tolerance on file");
+        eq(model.waits, null);
         eq(VA.kinematicComposedRow(KIN_STUDY, c.first, 3), null);
         var box = render(function (r) { r.appendChild(VA.renderKinematicComposedRow(model)); });
         var tables = all(box, "table");
@@ -9598,6 +9640,96 @@
         var bare = kinematicGrid(plain, { stop: plain.stops[0].id }).stack.terms[c.first];
         eq([bare.contribution, bare.fromFeatures], ["", false]);
         eq(bare.flag, VA.KINEMATIC_ROW_KINDS.gap.flag);
+      });
+
+    // the_page_counts_what_the_features_leave_open (2026-12-09): on a composed
+    // study the counts are the features' open rows, never the first cut's
+    // refusals, and every row says what the features say.
+    await test("every reason a composed row can be open for falls in one of the three " +
+      "groups a count names", function () {
+        Object.keys(VA.KINEMATIC_COMPOSED_GAP_REASONS).forEach(function (reason) {
+          var group = VA.KINEMATIC_COMPOSED_GAP_REASONS[reason].group;
+          ok(VA.KINEMATIC_OPEN_GROUPS[group], reason + " is placed in a group");
+        });
+        eq(Object.keys(VA.KINEMATIC_OPEN_GROUPS).sort(),
+           VA.KINEMATIC_OPEN_GROUP_ORDER.slice().sort());
+        eq(VA.kinematicOpenCount([]).words, "0 open");
+      });
+
+    await test("a composed study's rows say what the features say -- a figure, a zero and " +
+      "why, or who an open row waits on -- and its headers and foot count the open rows",
+      function () {
+        var c = composedStudy();
+        c.study.stops.forEach(function (stop) {
+          // the first cut refuses the first, third and fourth rows
+          [0, 2, 3].forEach(function (i) {
+            stop.rows[i].display = { refused: true, reason: "no band on file" };
+          });
+          stop.refused_count = 3;
+        });
+        var stopId = c.study.stops[0].id;
+        var grid = kinematicGrid(c.study, { stop: stopId });
+        var t = grid.stack.terms;
+        eq(t[c.first].contribution, "±0.020");
+        eq(t[c.fourth].contribution, "held by its fit · 0");
+        eq([t[c.second].contribution, t[c.second].unitless], ["your tick", true]);
+        eq([t[c.third].contribution, t[c.third].open.group], ["a drawing", "drawing"]);
+        // a refusal the features value prints no "no value"
+        [c.first, c.fourth].forEach(function (edge) {
+          eq([t[edge].values.nominal, t[edge].values.min, t[edge].values.max],
+             ["—", "—", "—"]);
+        });
+        var cellOf = function (edge) {
+          return grid.rows.filter(function (r) {
+            return r.getAttribute("data-id") === edge;
+          })[0].querySelector("td.tvcell--contribution");
+        };
+        eq(cellOf(c.fourth).textContent, "held by its fit · 0 deg");
+        // an open row waiting on Jeff's tick links to the edge in the 3D pane
+        var tick = cellOf(c.second).querySelector("a");
+        eq(tick.textContent, "your tick");
+        eq(tick.getAttribute("href"),
+           "topology.html?topology=demo_mechanism&edge=" + c.second + "&pane=1");
+        has(cellOf(c.second).getAttribute("title"), "its surface is not bound");
+        // a drawing names what is not in hand: the first cut's gap words
+        eq(cellOf(c.third).querySelector("a"), null);
+        has(cellOf(c.third).getAttribute("title"), "No band for the post height");
+        // the linkage header counts its own open rows; the foot every open row
+        // at the stop, the one off the grid too
+        var linkage = grid.stack.entries.filter(function (e) {
+          return e.kind === "sub" && e.depth === 0;
+        })[0];
+        eq(linkage.contribution, "2 open");
+        has(linkage.contributionTitle, "2 open: 1 your tick · 1 a drawing");
+        eq(grid.stack.result.contribution, "3 open");
+        has(grid.stack.result.contributionTitle,
+            "3 open: 1 your tick · 1 a drawing · 1 being built");
+        eq(grid.stack.result.verdict.title.indexOf("refused"), -1);
+        eq(grid.root.textContent.indexOf("refused"), -1);
+        grid.rows.forEach(function (r) {
+          all(r, "td.tvcell--nominal, td.tvcell--min, td.tvcell--max").forEach(function (td) {
+            ok(td.textContent !== "no value", r.getAttribute("data-id") + " prints no value cell");
+          });
+        });
+        // the strip shows the features' verdicts alone
+        var strip = render(function (r) {
+          VA.renderKinematicResults(r, { study: c.study, kinematic: KIN });
+        });
+        eq(all(strip, ".kmverdict").length, (c.study.composed.checks || []).length);
+        eq(strip.textContent.indexOf("could not name their numbers"), -1);
+        // off a stop the figures are the first cut's at the pose, and an open
+        // row still says who it waits on
+        var live = kinematicGrid(c.study, { stop: stopId, pose: 1.5 }).stack;
+        eq(live.terms[c.second].contribution, "your tick");
+        eq(live.terms[c.first].fromFeatures, false);
+        // ...a fit's zero holds at every pose, and a refusal still prints no "no value"
+        eq(live.terms[c.fourth].contribution, "held by its fit · 0");
+        eq(live.terms[c.first].values.nominal, "—");
+        // without the block, the first cut's words come back
+        var plain = JSON.parse(JSON.stringify(c.study));
+        delete plain.composed;
+        var bare = kinematicGrid(plain, { stop: stopId }).stack;
+        eq(bare.result.contribution, "incomplete · 3 refused");
       });
 
     await test("the kinematic nav groups studies under their topology's name and " +

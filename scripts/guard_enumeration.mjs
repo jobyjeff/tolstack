@@ -418,7 +418,11 @@ export const DECLARED_GUARDS = {
   // 2026-12-04 (the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount, review
   // round 4): one renamed -- the end-stop resolver pin's title counts the hub's new
   // features, dimensions and joints; its spec is renamed with it.
-  fast: { declared: 628, enrollable: 628, names: "d0e13832135e" },
+  // 2026-12-09 (the_page_counts_what_the_features_leave_open): +2 and one renamed --
+  // every open reason has a group, and a composed study's rows and counts are the
+  // features'; the composed header's guard now counts open rows by group. Each carries
+  // a spec (the renamed one a new one: its old anchor is gone).
+  fast: { declared: 630, enrollable: 630, names: "b5b7aae08310" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
