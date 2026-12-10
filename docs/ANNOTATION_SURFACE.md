@@ -1008,9 +1008,11 @@ carried by Next, so the form's "3 of 14" counts one run as the ticks go by.
 A tick that changes nothing writes nothing, so walking a finished model's
 bindings writes nothing. **Next never lets a feature go**: on an empty set over a feature
 that holds faces (which the tick reads as a let-go) it opens the next form and
-writes nothing -- walking the Unchecked run, a feature whose standing faces are
-on another mesh of the part opens with an empty set
-(`ISSUE_20261210_an_unchecked_feature_whose_faces_are_on_another_mesh_opens_with_an_empty_set.md`).
+writes nothing. Since 2026-12-10 a feature whose standing faces are on
+another mesh of the part opens with their twins as its set, so Next accepts
+it like any other; where they do not pair the set is empty and the tick
+itself writes nothing either ("A proposal on another mesh of the part is
+shown in the form", below).
 
 **A BIND list's pictures** are taken from these views:
 `node scripts/bind_list_pictures.mjs --list <BIND list> --root <data root>`
@@ -1702,6 +1704,26 @@ a proposal is never used until he accepts it.
   closes the form. Every line of the set and of
   Suggested names the solid its faces are on, by number (the meshes carry no
   solid names); hovering a line lights its faces alone.
+- **A proposal on another mesh of the part is shown in the form
+  (2026-12-10).** Handoff `a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form`.
+  The form arms the mesh the page draws; faces standing or proposed on
+  another mesh of the part are found there by the same fingerprint
+  (`AA.twinFaces` with `VA.faceMatches`: each face's twin is the drawn face
+  within both tolerances, its own id first where the drawn mesh holds two
+  coincident copies -- the design blade's solids 2 and 17 -- else the lowest).
+  A set every face of which pairs is shown and taken on its twins, and the
+  tick writes **the faces they twin**, so an accept names the very faces
+  proposed (an event is on one mesh, and Python refuses a `ratifies` that
+  binds anything else). A proposal none of whose faces pair is a line naming
+  its mesh in everyday words (`on 546293-002 · 2 faces`); taking it re-arms
+  the form on that mesh, opened where the assembly records it, with the
+  proposal's faces as the set. Standing faces that do not pair leave the set
+  without them and a `bound` line naming their mesh, and **the tick never
+  lets go of what the form did not show**: on such a form an emptied or
+  untouched set writes nothing but what was dismissed (`AA.planEditCommit`'s
+  `unshown`). Unbind is the let-go. Measured on the live log: 0189, 0194,
+  0190, 0195 and 0196 pair; 0197 and 0198 (blade 1's instrumented link,
+  546293-002) do not.
 
 **The morning list -- `docs/sessions/lessons/BIND_<date>_<topic>.md`.** A BIND
 list is what an agent hands Jeff after proposing. From 2026-12-02 it holds the

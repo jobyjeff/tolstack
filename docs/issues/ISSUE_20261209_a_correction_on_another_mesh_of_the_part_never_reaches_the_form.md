@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: annotate/form
 reporter: agent
 audience: strategy
@@ -40,3 +40,7 @@ everyday words); (b) show it on the other mesh in the scene beside the bound
 set; (c) leave the form alone and let `a_suggestion_opens_on_its_own_view`'s
 per-suggestion view carry the mesh. Recommendation: (a), since it is a form
 change of one line kind and ends the trap today; (c) builds on it.
+
+## Resolution 2026-12-10
+
+Resolved by handoff `a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form`, option (a): 0190, 0195 and 0196 pair and are ordinary correction lines on the drawn mesh; 0197 and 0198 do not, and read `on 546293-002 · 2 faces`, which re-arms the form there when taken. Option (c) builds on it as the issue said. See `docs/sessions/lessons/LESSONS_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md`.

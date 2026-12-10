@@ -517,3 +517,12 @@ by 0m38s on the ledger (`--role triage`). Budget 10m00s. Top of `--durations=15`
 `test_the_l1_topology_is_a_ring_and_draws_as_two_rails` (setup) 6.4 s. The suite has grown
 from 3141 to 3212 tests since 2026-12-08 at about the same wall time.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261210_triage_sweep.md)
+
+## 2026-12-10 — a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form
+
+675 s against the 600 s budget (over by 1m15s), from the worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+— 1 failed (the worktree node-fs skip wrapper), 3225 passed, 1 skipped. Ledger row recorded.
+This branch adds no Python test; two browser suites and the witness runner were
+sharing the box for part of the window. (found_by for this entry:
+docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)

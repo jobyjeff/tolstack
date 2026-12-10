@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: high
-status: triaged
+status: resolved
 area: annotate/form
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261209_a_suggestion_opens_on_its_own_view.md
@@ -30,3 +30,7 @@ restating rule already reads the same surfaces across meshes), or list the
 standing faces as the set's line with their mesh named, so ✓ ratifies rather
 than rejects. Related: `ISSUE_20261209_a_correction_on_another_mesh_of_the_part_never_reaches_the_form.md`
 (the same mesh filter, on a correction).
+
+## Resolution 2026-12-10
+
+Resolved by handoff `a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form`: the form holds the standing faces as their twins on the drawn mesh, and an emptied or untouched set over faces it could not show writes nothing (`AA.planEditCommit` `unshown`). On a scratch log, 0194 and 0189 opened with their faces and Next accepted them on blade 1's mesh. See `docs/sessions/lessons/LESSONS_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md`.

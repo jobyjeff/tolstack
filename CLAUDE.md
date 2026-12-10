@@ -84,7 +84,10 @@ traced ratio" — never restate the rule elsewhere).
   correction, never used (same section, "A high proposal stands until Jeff
   says otherwise") -- unless, since 2026-12-09, it names the very surfaces he
   bound on another mesh of the part: that one stands, and the feature stays
-  checked (same section). Since 2026-10-29 a joint end's Pick in sweep mode arms a
+  checked (same section). Since 2026-12-10 a proposal on another mesh of the
+  part is shown in the form on its twins, or as a line naming its mesh, and
+  the tick never lets go of faces the form could not show (same section, "A
+  proposal on another mesh of the part is shown in the form"). Since 2026-10-29 a joint end's Pick in sweep mode arms a
   CAD-style pick — isolate, filter, pre-select, click
   (`docs/ANNOTATION_SURFACE.md`, "Picking a face — how it began"). Since
   2026-11-03 every end with a proposal or contact faces opens to that list,

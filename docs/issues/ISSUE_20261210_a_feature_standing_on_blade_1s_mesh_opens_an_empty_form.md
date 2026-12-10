@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: annotate/form
 reporter: agent
 audience: strategy
@@ -40,3 +40,7 @@ features have no human binding to show.
 
 Recommendation: (a). It is display only, it reuses a measured rule, and it
 needs no new event.
+
+## Resolution 2026-12-10
+
+Resolved by handoff `a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form`, option (a): both features open on the design blade with their faces shown through the fingerprint pairing (4033/4034, 1079), and the tick writes the accept on blade 1's mesh. See `docs/sessions/lessons/LESSONS_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md`.
