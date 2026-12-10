@@ -517,3 +517,7 @@ by 0m38s on the ledger (`--role triage`). Budget 10m00s. Top of `--durations=15`
 `test_the_l1_topology_is_a_ring_and_draws_as_two_rails` (setup) 6.4 s. The suite has grown
 from 3141 to 3212 tests since 2026-12-08 at about the same wall time.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261210_triage_sweep.md)
+
+## Addendum 2026-12-10 (a_ruled_band_waits_on_a_rule_not_a_drawing)
+
+Default tier in a worktree, bare `venv-win/Scripts/python.exe -m pytest -q` (pytest-xdist not installed here, `-n` refused): 13m03s, 3202 passed, 23 skipped, 2 failed (the documented worktree-only js-suite tests). Over the 10-minute budget.
