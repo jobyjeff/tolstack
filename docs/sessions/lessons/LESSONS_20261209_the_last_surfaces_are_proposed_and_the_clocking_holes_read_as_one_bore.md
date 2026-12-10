@@ -196,6 +196,13 @@ script).
 - Jeff's tick of 0209, filed as `needs: jeff` on
   `ISSUE_20261203_the_blade_roots_clocking_holes_binding_frames_nothing.md`
   (kept `open`). 0193 can then be rejected.
+
+  > **Review correction, 2026-12-09.** 0209 is the same twelve surfaces on
+  > another mesh, which Jeff's form shows as an unchanged set; his tick would
+  > write nothing. Handoff `the_same_faces_on_another_mesh_are_not_a_correction`
+  > (staged on `integration` after this branch was cut, and naming 0209) makes
+  > such a proposal stand without him. The review removed the `needs: jeff`
+  > ask from the issue and marked the BIND row.
 - The root-side `unresolved_loop`: the issue above, owned by strategy.
 - The scratch root `data/scratch/last1209/` is safe to delete after review.
 

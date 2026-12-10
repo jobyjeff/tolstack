@@ -9,6 +9,12 @@ Handoff `the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore`
 
 ## Your bindings, corrected (waiting for your tick)
 
+> **Review note, 2026-12-09: skip the first row.** 0209 is your own twelve
+> faces on blade 1's mesh, so the form shows nothing changed and a tick writes
+> nothing (the same thing happened on the locating boss today). Handoff
+> `the_same_faces_on_another_mesh_are_not_a_correction` makes it stand without
+> you. Only the second row needs you.
+
 | Surface | Your binding | The suggestion | Why | Open |
 |---|---|---|---|---|
 | blade root pitch arm clocking holes | 0161: twelve faces on the design blade mesh | 0209: the same twelve faces on **blade 1's own mesh** (solids 25, 29, 31) | your twelve now read as one Ø6.350 bore in two 9.43 pieces 45.13 apart. But the design mesh sits at blades 2 to 5, so its frame is another blade's. 0193 (the inner fitting alone) is no longer needed: reject it | [open](http://127.0.0.1:8000/tolstack/viewer/topology.html?topology=vpa_end_stop_v2&node=blade_root_pitch_arm_clocking_holes&pane=1) |

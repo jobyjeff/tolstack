@@ -6,9 +6,7 @@ area: feature-geometry
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
 class: feature_model_gap
-resolution: 2026-12-09 the twelve faces now fit as one bore in two pieces; the row waits on Jeff's tick of 0209, then on ISSUE_20261209_the_root_side_clocking_clearance_has_no_path_to_the_arm_in_the_propagation.md
-needs: jeff
-ask: Tick the suggested correction for blade 1's pitch arm clocking holes in the annotator (it moves your twelve faces onto blade 1's mesh)
+resolution: 2026-12-09 the twelve faces now fit as one bore in two pieces; 0209 (the same faces on blade 1's mesh) waits on handoff the_same_faces_on_another_mesh_are_not_a_correction, then the row on ISSUE_20261209_the_root_side_clocking_clearance_has_no_path_to_the_arm_in_the_propagation.md
 ---
 
 # The blade root's clocking holes binding frames nothing
@@ -88,3 +86,13 @@ Jeff's, so it waits for his tick. With the tick simulated in a scratch root
 bolts' clearance in the holes of a part nearer the root. That is filed as
 `ISSUE_20261209_the_root_side_clocking_clearance_has_no_path_to_the_arm_in_the_propagation.md`.
 0193 is no longer needed.
+
+> **Review correction, 2026-12-09** (`REVIEW_20261209_the_last_surfaces_are_proposed_and_the_clocking_holes_read_as_one_bore.md`).
+> The addendum above left this issue `needs: jeff` with the ask "tick the
+> suggested correction" for 0209. That tick cannot do anything: 0209 names the
+> same twelve surfaces as Jeff's 0161 on another mesh of the blade, so his
+> form shows an unchanged set and a tick writes no event (the boss case, 0162
+> against 0192, which Jeff hit the same day). The strategy session ruled that
+> such a proposal stands without a tick, and staged
+> `docs/sessions/HANDOFF_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md`
+> (it names 0209). The review removed `needs:`/`ask:`; nothing here is Jeff's.

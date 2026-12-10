@@ -538,6 +538,12 @@ problem as an unrecorded full suite one step later.
   Re-derive the coverage counts the lesson quotes with `build()` into a
   scratch out dir (`coverage.by_source`, `coverage.proposed` -- the latter
   counts proposed ends of every source, not only `none`).
+  A change to how a face SET is read (`fit_face_set`, `coaxial_holes`,
+  `hole_pattern`, `surface_groups`) adds `tests/test_hole_pattern.py
+  tests/test_feature_bound_once.py`, and owes a re-fit of every multi-face
+  set in Jeff's log, old module vs new (export both `tolerance_stack/` trees
+  with `git archive`, import each by `sys.path`, compare `surface` +
+  `pieces_of`): 2026-12-09 reproduced 55 sets, one changed, in ~2 min.
 - **Body propagation: `tolerance_stack/body_propagation.py` or
   `scripts/build_feature_sensitivities.py`** (added 2026-12-02) → `pytest -q
   tests/test_body_propagation.py tests/test_zone_rules.py
@@ -6744,6 +6750,14 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       total, list the fields that renderer reads (`git grep -n "stop\.\w*"` in
       it) and check the new object has each one. Then look at the two chips
       side by side in the shots.
+- [ ] **`feature_geometry.same_surface(a, b)` is not symmetric.** It measures
+      b's axis point off **a's** line, so a long face tilted by float noise
+      misses a face it is one bore with, and a first-match grouping
+      (`surface_groups`) can split one bore across groups whose spans then
+      straddle each other. Jeff's 0161 read `other` for a week because of it
+      (2026-12-09, `the_last_surfaces_are_…_one_bore`; `_one_surface` now tries
+      both orders). For any new caller, ask which argument order it uses and
+      whether the answer changes if the faces arrive in another order.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
