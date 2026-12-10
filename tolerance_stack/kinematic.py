@@ -132,6 +132,16 @@ A stack entry may be a **declared gap** (``gap``, with its own ``title``): the
 chain that would locate the stop is not authored yet, so it contributes no
 leaves and every check at that stop is incomplete, naming it.
 
+A stack entry may name edges **beside** its chain (``beside``, 2026-12-09,
+handoff ``the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps``):
+edges of the chain's model that place what the chain places without lying on
+its line -- the blade root's second support, a bore's place across the axis.
+A chain is one line and a shaft sits on two supports, so the first cut folds
+the line and none of these; each is a row of the study composed from the
+features (:func:`compose_at_stop`), and a check at that stop names them as
+the first cut's exclusion. Refused when an edge is the chain's own, is not the
+model's, or when two stops' entries for one chain name different edges.
+
 The **datum** (``datum.stop``) keeps one meaning only: the pose where the
 sweep's driver is 0 (refused at load if it is not). It zeroes nothing.
 
@@ -350,8 +360,10 @@ STUDY_REF_FIELDS = ("topology", "study_id", "parameter")
 
 #: The fields a ``study_ref`` entry carries beside its ``study_ref`` -- a
 #: contributor's, or an entry of a stop's ``axial_stack``. ``gap`` and
-#: ``title`` declare a chain study that is not authored yet (both, or neither).
-STUDY_REF_CONTRIBUTOR_FIELDS = ("study_ref", "gap", "title", "note")
+#: ``title`` declare a chain study that is not authored yet (both, or neither);
+#: ``beside`` names edges off the chain's line, a stack entry's only (module
+#: docstring).
+STUDY_REF_CONTRIBUTOR_FIELDS = ("study_ref", "gap", "title", "note", "beside")
 
 #: The handoff that moved a driver ``study_ref`` from ``contributors`` (with
 #: ``applies_to``) into each stop's ``axial_stack``; the refusal of the old
@@ -634,7 +646,8 @@ class StudyRef:
     at load, never authored): such a ref is on the sweep's driver, enters
     those stops' folds and never a point's. ``gap`` is set for a declared gap
     -- a chain study not authored yet: no ``terms``, no ``total``, never
-    complete.
+    complete. ``beside`` names edges off the chain's line (module docstring):
+    rows of the composed study, never leaves of the first cut.
     """
 
     topology: str
@@ -649,6 +662,7 @@ class StudyRef:
     source_file: Optional[str] = None
     stops: Tuple[str, ...] = ()
     gap: Optional[str] = None
+    beside: Tuple[str, ...] = ()
 
     @property
     def in_stop_stack(self) -> bool:
@@ -1087,6 +1101,11 @@ def _load_study_ref(study_id: str, raw: Dict[str, Any], sweep: Sweep,
             f"kinematic study {study_id!r}: study_ref {ref['study_id']!r}: a declared "
             f"gap carries both `gap` (why) and `title` (what it is), or neither")
     if raw.get("gap"):
+        if raw.get("beside"):
+            raise KinematicStudyError(
+                f"kinematic study {study_id!r}: study_ref {ref['study_id']!r} is a "
+                f"declared gap and names edges beside it; a gap has no chain to be "
+                f"beside")
         return _gap_study_ref(study_id, raw, ref, sweep, topologies_dir)
     path, data = _study_file(ref["study_id"], topologies_dir)
     if data.get("schema") == SCHEMA_KINEMATIC_STUDY:
@@ -1116,11 +1135,33 @@ def _load_study_ref(study_id: str, raw: Dict[str, Any], sweep: Sweep,
         SubTerm(edge=c.edge.id, name=c.edge.name, sign=c.sign, ratio=c.transform.ratio,
                 dimension=c.dimension.about_nominal(), source=c.dimension)
         for c in result.chain)
+    beside = tuple(raw.get("beside") or ())
+    if beside and stop_id is None:
+        raise KinematicStudyError(
+            f"kinematic study {study_id!r}: study_ref {ref['study_id']!r} names edges "
+            f"`beside` its chain; only a stop's axial_stack entry may")
+    topology = _topology(ref["topology"], topologies_dir, cache)
+    for edge_id in beside:
+        if edge_id in {t.edge for t in terms}:
+            raise KinematicStudyError(
+                f"kinematic study {study_id!r}: study_ref {ref['study_id']!r} names "
+                f"{edge_id!r} beside its chain, and the chain walks it")
+        try:
+            topology.edge(edge_id)
+        except KeyError:
+            raise KinematicStudyError(
+                f"kinematic study {study_id!r}: study_ref {ref['study_id']!r} names "
+                f"{edge_id!r} beside its chain, which topology {ref['topology']!r} "
+                f"does not declare") from None
+    if len(set(beside)) != len(beside):
+        raise KinematicStudyError(
+            f"kinematic study {study_id!r}: study_ref {ref['study_id']!r} names an "
+            f"edge beside its chain twice")
     return StudyRef(
         topology=ref["topology"], study_id=sub.id, parameter=ref["parameter"],
         title=sub.title, units=result.units, terms=terms,
         completeness=result.completeness(), total=result.interval,
-        note=raw.get("note"), source_file=path.name)
+        note=raw.get("note"), source_file=path.name, beside=beside)
 
 
 def _gap_study_ref(study_id: str, raw: Dict[str, Any], ref: Dict[str, Any],
@@ -1297,6 +1338,11 @@ def _load_stops(study_id: str, data: Dict[str, Any], sweep: Sweep, tdir: Path,
                     f"kinematic study {study_id!r}: stop {raw_stop['id']!r}'s "
                     f"axial_stack entry {raw!r} is not a study_ref")
             ref = _load_study_ref(study_id, raw, sweep, tdir, cache, raw_stop["id"])
+            if ref.study_id in by_id and by_id[ref.study_id].beside != ref.beside:
+                raise KinematicStudyError(
+                    f"kinematic study {study_id!r}: stop {raw_stop['id']!r} names "
+                    f"other edges beside {ref.study_id!r} than an earlier stop does; "
+                    f"one chain has one set")
             if ref.study_id in {r.study_id for r in refs}:
                 raise KinematicStudyError(
                     f"kinematic study {study_id!r}: stop {raw_stop['id']!r} names "
@@ -1882,13 +1928,18 @@ def check_at_stop(study: KinematicStudy, sweep: Sweep, check_id: str) -> CheckRe
         criterion=spec.get("criterion", ">= 0"),
         units=units,
         guidance=spec.get("guidance"),
-        complete=bool(spec.get("complete", True)) and not open_refs and not refused,
+        complete=(bool(spec.get("complete", True)) and not open_refs and not refused
+                  and not any(r.beside for r in
+                              study.stop(spec["configuration"]["stop"]).axial_stack)),
         excluded_terms=tuple(spec.get("excluded_terms") or ()) + tuple(
             f"{r.study_id} (a study_ref on {r.parameter}): {r.completeness['reason']}"
             for r in open_refs) + tuple(
             f"{r.contributor.edge} (refused): {r.contributor.refusal}" for r in refused
             if not any(r.contributor.edge in named
-                       for named in spec.get("excluded_terms") or ())),
+                       for named in spec.get("excluded_terms") or ())) + tuple(
+            f"{r.title}: {len(r.beside)} edges beside its chain ({', '.join(r.beside)}) "
+            f"-- off its line, so folded only from the features"
+            for r in study.stop(spec["configuration"]["stop"]).axial_stack if r.beside),
     )
 
 
@@ -1976,8 +2027,9 @@ def _limit_fold(study: KinematicStudy, spec: Dict[str, Any], index: int,
 #:   the sweep moves there;
 #: * ``gap`` -- the layer cannot derive it, with its reason. A zero from a
 #:   face that locates no joint and reaches no contact is a gap here
-#:   (:data:`LOCATES_NO_JOINT`): it is the stop's contact row's to supply,
-#:   never a zero contribution.
+#:   (:data:`LOCATES_NO_JOINT`), never a zero contribution: a face near a stop
+#:   is its contact row's to supply, and a hub feature whose joint hangs from
+#:   elsewhere in the model (the blade hinge, from the boss) moves nothing yet.
 COMPOSED_ROW_KINDS = ("term", "zero", "gap")
 
 #: Where a row's feature took its frame -- its direction -- from: faces Jeff
@@ -2095,8 +2147,8 @@ def _composed_row(edge: Dict[str, Any], stop_id: str) -> ComposedRow:
                if r.get("status") == "derived")
     if not parts:
         return ComposedRow(kind="gap", reason=LOCATES_NO_JOINT,
-                           detail=("the feature moves no joint and reaches no contact at "
-                                   "this stop: the contact's own row supplies it"),
+                           detail=("the feature moves no joint the sweep differentiates by "
+                                   "and reaches no contact at this stop"),
                            terms=(), past_first_order=past, **common)
     return ComposedRow(kind="term" if terms else "zero", reason=edge.get("qualifier"),
                        detail="", terms=tuple(terms), past_first_order=past,

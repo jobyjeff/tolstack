@@ -611,8 +611,37 @@
         "part": "countersunk_bushing_214936_002",
         "surface": "cylindrical"
       },
-      "note": "The countersunk bushing's barrel in the mount's other cheek bore. Not bound.",
-      "size_gap": "214936-002's drawing is in neither drawings inbox (tolstack's or drawing-checker's); the parts list's '.1900\" ID X .1875\" LONG' names no outside diameter or band."
+      "note": "The countersunk bushing's barrel in the mount's other cheek bore, 214936-002-A's datum A. Not bound.",
+      "size": {
+        "id": "tan_link_mount_countersunk_bushing_od_diameter",
+        "name": "outer cylinder diameter",
+        "nominal": 8.995,
+        "min": 8.98,
+        "max": 9.01,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214936-002",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "D6",
+          "view": "end view",
+          "callout": "Ø 8.995 ±0.015, datum A",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214936-002-A.pdf",
+            "sha256": "c92e76b1ef2c3715236be47853d66382c0f0ac5ebd5238e65a33133834755f30",
+            "runs": [
+              {
+                "run_id": "20261209_144316_214936-002-A",
+                "ts": "2026-12-09T22:43:31.584018+00:00"
+              }
+            ],
+            "note": "Read 2026-12-09 off the PDF's text layer and renders of the sheet, not from a run's extraction. Released 18/JUL/2025; Jeff exported it into drawing-checker's inbox on 2026-12-09 14:24. Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "traced",
+          "note": "214936-002-A sheet 1 (PART DETAIL), the end view: Ø 8.995 ±0.015 on the outside, datum A. Note 6: dimensional limits after surface treatment."
+        }
+      }
     },
     {
       "id": "tan_link_mount_countersunk_bushing_bore",
@@ -626,7 +655,36 @@
         "surface": "cylindrical"
       },
       "note": "The countersunk bushing's bore, the screw's head end. Not bound.",
-      "size_gap": "214936-002's drawing is in neither drawings inbox; the parts list's '.1900\" ID' is a description, not a band."
+      "size": {
+        "id": "tan_link_mount_countersunk_bushing_bore_diameter",
+        "name": "bore diameter",
+        "nominal": 4.826,
+        "min": 4.813,
+        "max": 4.839,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214936-002",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "C6",
+          "view": "end view",
+          "callout": "Ø 4.826 ±0.013 with ⌖ Ø0.02Ⓜ A",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214936-002-A.pdf",
+            "sha256": "c92e76b1ef2c3715236be47853d66382c0f0ac5ebd5238e65a33133834755f30",
+            "runs": [
+              {
+                "run_id": "20261209_144316_214936-002-A",
+                "ts": "2026-12-09T22:43:31.584018+00:00"
+              }
+            ],
+            "note": "Read 2026-12-09 off the PDF's text layer and renders of the sheet, not from a run's extraction. Released 18/JUL/2025; Jeff exported it into drawing-checker's inbox on 2026-12-09 14:24. Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "traced",
+          "note": "214936-002-A sheet 1, the end view: Ø 4.826 ±0.013 on the bore, its frame ⌖ Ø0.02Ⓜ A under it."
+        }
+      }
     },
     {
       "id": "tan_link_mount_sealed_bushing_od",
@@ -3126,8 +3184,31 @@
         "part": "blade_outboard_bearing_kp52bfs428",
         "surface": "cylindrical"
       },
-      "size_gap": "KP52BFS428's datasheet is not in the specs inbox: the outer ring's outside diameter and its band are the bearing maker's.",
-      "note": "The outer ring's outside cylinder. On the hub assembly's mesh: faces 2409 and 2410 of solid 48, r 53.181 (Ø 106.362, 4-3/16\"). Its band is KP52BFS428's, and no datasheet is in the specs inbox: not cited. A measurement of a mesh, never a value."
+      "note": "The outer ring's outside cylinder. MS27642-52's Ø 4.1875 +.0000/-.0010 in (Jeff's ruling: KP52BFS428 is MS27642-52G, dimensionally the -52 row). On the hub assembly's mesh: faces 2409 and 2410 of solid 48, r 53.181 (Ø 106.362, 4-3/16\"), the sheet's nominal. A measurement of a mesh, never a value.",
+      "size": {
+        "id": "blade_outboard_bearing_od_diameter",
+        "name": "outer ring outside diameter",
+        "nominal": 106.3625,
+        "min": 106.3371,
+        "max": 106.3625,
+        "source_ref": {
+          "kind": "spec",
+          "document": "MS27642G.pdf",
+          "sheet": 2,
+          "view": "TABLE I",
+          "cell": "row -52, column ØD OUTSIDE DIAMETER (+.0000/-.0010)",
+          "callout": "4.1875 +.0000/-.0010",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/MS27642G.pdf",
+            "sha256": "9b86fd814ab7e15ee62dac059cbcca7e1a4754c500ebc05a2cd7e2822cfc6ff5",
+            "runs": [],
+            "note": "MS27642G, 20 January 1998, superseding MS27642F (BEARING, BALL, AIRFRAME, EXTRA LIGHT DUTY; calls up MIL-B-7949; superseded by SAE AS27642). Fetched from everyspec with Jeff's leave, in the specs inbox since 2026-12-09. Read 2026-12-09 off the text layer and 300 dpi renders of page 2, the merged cells by their ruled lines. Inch-pound: stored in mm at exactly 25.4 mm/in. data/inbox/specs/ is append-only."
+          },
+          "confidence": "ruled",
+          "note": "Ø 106.3625 0.000/-0.0254 mm. Note 2/: after plating. Note 3/ also allows the outside diameter out of round +.0010/-.0021, not read. Table I's merged cells, by their ruled lines: the bore and the outside diameter are the -52 row's own cells; the bore tolerance without suffix S is one box from -21 thru -96 (+.0000/-.0005; -16 has its own, the same); the widths (W .531, H .469) are the box -47 thru -64; the radial internal clearance without suffix S is the box -52 thru -96 (.0003 TO .0015; -16 thru -49 is .0003 TO .0010), the grouping note 3/ names for the out-of-round. Table II's eccentricities are the box -52 thru -72. Jeff's part number has no S, so the columns are 'without suffix S'. Jeff, 2026-12-09: 'RBC KP52BFS428 meets MS27642-52G, we use it because it also ensures that it uses Type 1 (lithium soap) MIL-G-23827 grease, which is compatible with AMS3058 used throughout the propeller. A datasheet for MS27642-52 or MS27642-52G should be dimensionally identical (the grease is the only difference).'"
+        }
+      }
     },
     {
       "id": "blade_outboard_bearing_bore",
@@ -3140,8 +3221,31 @@
         "part": "blade_outboard_bearing_kp52bfs428",
         "surface": "cylindrical"
       },
-      "size_gap": "KP52BFS428's datasheet is not in the specs inbox: the inner ring's bore and its band are the bearing maker's.",
-      "note": "The inner ring's bore, which the outboard fitting's Ø 82.515 seat turns in. On the hub assembly's mesh: faces 2356 and 2358 of solid 47, r 41.275 (Ø 82.55, 3-1/4\"), the faces Jeff bound as the hub's side of `hub_blade1_root_bearing_bore` (event 0082). Its band is KP52BFS428's: not cited. A measurement of a mesh, never a value."
+      "note": "The inner ring's bore, which the outboard fitting's Ø 82.515 seat turns in. MS27642-52's Ø 3.2500 +.0000/-.0005 in (Jeff's ruling). On the hub assembly's mesh: faces 2356 and 2358 of solid 47, r 41.275 (Ø 82.55, 3-1/4\"), the faces Jeff bound as the hub's side of `hub_blade1_root_bearing_bore` (event 0082). It settles 214373-003's parts-list line '2-5/16\" BORE, 3-1/16\" OD': the bearing is 3-1/4\" by 4-3/16\", as the seat, the hub's bore and the mesh say. A measurement of a mesh, never a value.",
+      "size": {
+        "id": "blade_outboard_bearing_bore_diameter",
+        "name": "inner ring bore",
+        "nominal": 82.55,
+        "min": 82.5373,
+        "max": 82.55,
+        "source_ref": {
+          "kind": "spec",
+          "document": "MS27642G.pdf",
+          "sheet": 2,
+          "view": "TABLE I",
+          "cell": "row -52, column ØB BORE; BORE TOLERANCE WITHOUT SUFFIX S",
+          "callout": "3.2500 +.0000/-.0005",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/MS27642G.pdf",
+            "sha256": "9b86fd814ab7e15ee62dac059cbcca7e1a4754c500ebc05a2cd7e2822cfc6ff5",
+            "runs": [],
+            "note": "MS27642G, 20 January 1998, superseding MS27642F (BEARING, BALL, AIRFRAME, EXTRA LIGHT DUTY; calls up MIL-B-7949; superseded by SAE AS27642). Fetched from everyspec with Jeff's leave, in the specs inbox since 2026-12-09. Read 2026-12-09 off the text layer and 300 dpi renders of page 2, the merged cells by their ruled lines. Inch-pound: stored in mm at exactly 25.4 mm/in. data/inbox/specs/ is append-only."
+          },
+          "confidence": "ruled",
+          "note": "Ø 82.550 0.000/-0.0127 mm. Note 3/: the bore out of round -52 thru -96 +.0005/-.0015, not read. Table I's merged cells, by their ruled lines: the bore and the outside diameter are the -52 row's own cells; the bore tolerance without suffix S is one box from -21 thru -96 (+.0000/-.0005; -16 has its own, the same); the widths (W .531, H .469) are the box -47 thru -64; the radial internal clearance without suffix S is the box -52 thru -96 (.0003 TO .0015; -16 thru -49 is .0003 TO .0010), the grouping note 3/ names for the out-of-round. Table II's eccentricities are the box -52 thru -72. Jeff's part number has no S, so the columns are 'without suffix S'. Jeff, 2026-12-09: 'RBC KP52BFS428 meets MS27642-52G, we use it because it also ensures that it uses Type 1 (lithium soap) MIL-G-23827 grease, which is compatible with AMS3058 used throughout the propeller. A datasheet for MS27642-52 or MS27642-52G should be dimensionally identical (the grease is the only difference).'"
+        }
+      }
     },
     {
       "id": "blade_inboard_bearing_outer_race_od",
@@ -3154,8 +3258,37 @@
         "part": "blade_inboard_bearing_outer_race_212475_003",
         "surface": "cylindrical"
       },
-      "size_gap": "212475-003's drawing is in neither drawings inbox: the race's outside diameter is its sheet's.",
-      "note": "The race's outside cylinder. On the hub assembly's mesh: faces 2440 and 2441 of solid 49, r 46.038 (Ø 92.075). 212475-003's drawing is in neither inbox: not cited. A measurement of a mesh, never a value."
+      "note": "The race's outside cylinder, 212475-003-B's datum B: Ø 92.075 +0.020/-0.005. In the hub's Ø 92.030 0.000/-0.022 bore it is 0.040 to 0.087 tight, a shrink fit. On the hub assembly's mesh: faces 2440 and 2441 of solid 49, r 46.038 (Ø 92.075). A measurement of a mesh, never a value.",
+      "size": {
+        "id": "blade_inboard_bearing_outer_race_od_diameter",
+        "name": "outer race outside diameter",
+        "nominal": 92.075,
+        "min": 92.07,
+        "max": 92.095,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212475-003",
+          "revision": "B",
+          "sheet": 1,
+          "zone": "F7",
+          "view": "SECTION A-A",
+          "callout": "Ø 92.075 +0.020/-0.005 with ⊥ Ø0.05 A, datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212475-003-B.pdf",
+            "sha256": "8d1e85728574487654382675d0ece96574c2abda709c22c7a311d0b6c76d8d55",
+            "runs": [
+              {
+                "run_id": "20261209_144251_212475-003-B",
+                "ts": "2026-12-09T22:43:14.086771+00:00"
+              }
+            ],
+            "note": "Read 2026-12-09 off the PDF's text layer and renders of the sheet, not from a run's extraction. Released 15/JAN/2026; Jeff exported it into drawing-checker's inbox on 2026-12-09 14:24. Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "traced",
+          "note": "212475-003-B sheet 1 (OVERVIEW), SECTION A-A: Ø 92.075 +0.020/-0.005 on the outside, its frame ⊥ Ø0.05 A under it, datum B. A is the end face (▱ 0.04). Note 10: dimensional inspections after surface finish."
+        }
+      }
     },
     {
       "id": "blade_inboard_bearing_outer_raceway",
@@ -3164,7 +3297,7 @@
         "blade_inboard_bearing_outer_race_212475_003"
       ],
       "kind": "datum_feature",
-      "note": "The race the slot-loaded balls run on: an angular contact groove. On the hub assembly's mesh: faces 2426 and 2428 of solid 49, a torus (r 38.79 to 42.82, x 101.61 to 109.60) the fitter reads as neither a cylinder nor a sphere, so it has no proposal; its axis is the outer cylinder's on the mesh. 212475-003's drawing is in neither inbox. A measurement of a mesh, never a value."
+      "note": "The race the slot-loaded balls run on: an angular contact groove, 212475-003-B DETAIL B's R 5.417 ±0.025 with ⌓ 0.050 B A, ⌓ 0.040 B and ⌓ 0.024 J↔K (`blade_inboard_bearing_outer_race_od_to_raceway`). On the hub assembly's mesh: faces 2426 and 2428 of solid 49, a torus (r 38.79 to 42.82, x 101.61 to 109.60) the fitter reads as neither a cylinder nor a sphere, so it has no proposal; its axis is the outer cylinder's on the mesh. A measurement of a mesh, never a value."
     },
     {
       "id": "hub_top_bearing_flange",
@@ -3267,7 +3400,8 @@
       "part": "hub",
       "from": "hub_spindle_bore_axis",
       "to": "hub_blade1_root_bearing_bore",
-      "note": "Open. 212966-006 squares the boss, Ø 215.900, to its seat face F (⊥ Ø0.05 F, sheet 3, DETAIL D) and ties it to none of A, B or C, so no callout runs from it to the blade bores, nor to the main bearing bore, datum B. The mount's radial place on the hub rides this boss. The hub's chain runs from the sheet's datums instead: A and B to each blade bore (`hub_main_bearing_seat_face_to_blade1_*`, `hub_main_bearing_bore_to_blade1_*`)."
+      "note": "Open. 212966-006 squares the boss, Ø 215.900, to its seat face F (⊥ Ø0.05 F, sheet 3, DETAIL D) and ties it to none of A, B or C, so no callout runs from it to the blade bores, nor to the main bearing bore, datum B. The mount's radial place on the hub rides this boss. The hub's chain runs from the sheet's datums instead: A and B to each blade bore (`hub_main_bearing_seat_face_to_blade1_*`, `hub_main_bearing_bore_to_blade1_*`). Re-read 2026-12-09 for a frame on the boss: sheet 3's only frames near it are ↗ 0.025 A B on the Ø 132.073 bore (DETAIL D) and ↗ 0.050 A B on the Ø 190.500 diameter, and the boss carries ⊥ Ø0.05 F alone. ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md.",
+      "open": "212966-006 places the Ø 215.900 boss the mount pilots on from none of its datums: the boss carries ⊥ Ø0.05 F alone (sheet 3, DETAIL D), so nothing on the sheet places the blade bores across the hub's axis from it"
     },
     {
       "id": "tan_link_mount_height",
@@ -5381,7 +5515,7 @@
       "interface": "pin_in_bore",
       "from": "tan_link_mount_screw_shank_at_countersunk",
       "to": "tan_link_mount_countersunk_bushing_bore",
-      "note": "The screw in the countersunk bushing's bore. Value to come from the fit rule over its two ends' diameters: the shank's is cited (library NAS1153E14D shank_diameter); the bushing's bore is a gap, 214936-002's drawing is not in either inbox."
+      "note": "The screw in the countersunk bushing's bore. Value to come from the fit rule over its two ends' diameters, both cited since 2026-12-09: the shank (library NAS1153E14D shank_diameter, .1895/.1885 in) and the bore (214936-002-A Ø 4.826 ±0.013), 0.000 to 0.051 loose."
     },
     {
       "id": "tan_link_mount_screw_shank_sealed_to_race",
@@ -5435,7 +5569,7 @@
       "interface": "pin_in_bore",
       "from": "tan_link_mount_countersunk_bushing_od",
       "to": "tan_link_mount_far_cheek_bore",
-      "note": "The countersunk bushing in the mount's other cheek. Value to come from the fit rule over its two ends' diameters: the bore's is cited (215198-A Ø 9.000 +0.015/0.000); the bushing's outer cylinder is a gap, 214936-002's drawing is not in either inbox. A plain bushing listed at the top assembly (217755-001 find 47) with no press-fit note on 215198-A or 215175-A, hence pin_in_bore; a 214936-002 drawing that says otherwise changes the word."
+      "note": "The countersunk bushing in the mount's other cheek. Value to come from the fit rule over its two ends' diameters, both cited since 2026-12-09: the bore 215198-A Ø 9.000 +0.015/0.000, the bushing's outside 214936-002-A Ø 8.995 ±0.015, so 0.010 tight to 0.035 loose. A plain bushing listed at the top assembly (217755-001 find 47) with no press-fit note on 215198-A, 215175-A or 214936-002-A, hence pin_in_bore."
     },
     {
       "id": "tan_link_mount_bore_to_far_cheek_bore",
@@ -5484,7 +5618,38 @@
       "part": "countersunk_bushing_214936_002",
       "from": "tan_link_mount_countersunk_bushing_od",
       "to": "tan_link_mount_countersunk_bushing_bore",
-      "note": "Value to come from 214936-002's drawing, which is in neither drawings inbox: the bore's position from the outer cylinder."
+      "note": "The bore's place across the axis from the outside: 214936-002-A's ⌖ Ø0.02Ⓜ A, as ±0.01.",
+      "dimension": {
+        "id": "tan_link_mount_countersunk_bushing_wall",
+        "name": "bore's place from the outer cylinder",
+        "nominal": 0.0,
+        "min": -0.01,
+        "max": 0.01,
+        "plus_minus": 0.01,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214936-002",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "C6",
+          "view": "end view",
+          "callout": "Ø 4.826 ±0.013 with ⌖ Ø0.02Ⓜ A",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214936-002-A.pdf",
+            "sha256": "c92e76b1ef2c3715236be47853d66382c0f0ac5ebd5238e65a33133834755f30",
+            "runs": [
+              {
+                "run_id": "20261209_144316_214936-002-A",
+                "ts": "2026-12-09T22:43:31.584018+00:00"
+              }
+            ],
+            "note": "Read 2026-12-09 off the PDF's text layer and renders of the sheet, not from a run's extraction. Released 18/JUL/2025; Jeff exported it into drawing-checker's inbox on 2026-12-09 14:24. Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "traced",
+          "note": "214936-002-A sheet 1, the end view: the bore's axis lies in a Ø0.02 zone about A's, the outside's: a radius of 0.01 about zero. Ⓜ: the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
+        }
+      }
     },
     {
       "id": "tan_link_mount_countersunk_bushing_bore_to_race_face",
@@ -5493,7 +5658,38 @@
       "part": "countersunk_bushing_214936_002",
       "from": "tan_link_mount_countersunk_bushing_bore",
       "to": "tan_link_lower_inner_race_countersunk_seat",
-      "note": "Value to come from 214936-002's drawing, which is in neither drawings inbox: the inner end face's squareness to the bore."
+      "note": "The inner end face square to the bushing: 214936-002-A's ⊥ 0.03 A, as ±0.015. The sheet's 4.76 ±0.10 places this face from the countersunk end along the axis.",
+      "dimension": {
+        "id": "tan_link_mount_countersunk_bushing_bore_to_race_face",
+        "name": "inner end face's squareness, as an offset",
+        "nominal": 0.0,
+        "min": -0.015,
+        "max": 0.015,
+        "plus_minus": 0.015,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214936-002",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "D4",
+          "view": "SECTION A-A",
+          "callout": "⊥ 0.03 A",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214936-002-A.pdf",
+            "sha256": "c92e76b1ef2c3715236be47853d66382c0f0ac5ebd5238e65a33133834755f30",
+            "runs": [
+              {
+                "run_id": "20261209_144316_214936-002-A",
+                "ts": "2026-12-09T22:43:31.584018+00:00"
+              }
+            ],
+            "note": "Read 2026-12-09 off the PDF's text layer and renders of the sheet, not from a run's extraction. Released 18/JUL/2025; Jeff exported it into drawing-checker's inbox on 2026-12-09 14:24. Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "inferred",
+          "note": "214936-002-A sheet 1, SECTION A-A: ⊥ 0.03 A on the plain end face, the end the race seats on (the other end carries the Ø 8.0 ±0.1 X 100° countersink the screw's head sits in). The frame is to A, the outside, not to the bore; the bore is held to A by ⌖ Ø0.02Ⓜ A (`tan_link_mount_countersunk_bushing_wall`). Read on this edge as the face's squareness, ±0.015 about zero, an orientation zone as an offset, hence inferred."
+        }
+      }
     },
     {
       "id": "tan_link_mount_sealed_bushing_press_fit",
@@ -6851,7 +7047,7 @@
       "interface": "press_fit",
       "from": "blade_outboard_bearing_od",
       "to": "hub_blade1_outboard_bearing_bore",
-      "note": "Press fit: shrunk. 214373-003 A.1 (DUAL BEARING GEN5 HUB ASSEMBLY, a preliminary sheet, in work) note 2: 'INSTALL ITEM 1, 2, 3, 5, 6 AND 7 PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), SHRINK FIT.' The modelled hub is 214373-002, whose sheet is in neither inbox; -003 is the nearest dash in hand, and its parts list is the one that names the blade bearings. The hub's bore is cited (Ø 106.310 0.000/-0.025); the ring's is KP52BFS428's, not in hand. The meshes make it 0.052 tight (Ø 106.362 in Ø 106.310)."
+      "note": "Press fit: shrunk. 214373-003 A.1 (DUAL BEARING GEN5 HUB ASSEMBLY, a preliminary sheet, in work) note 2: 'INSTALL ITEM 1, 2, 3, 5, 6 AND 7 PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), SHRINK FIT.' The modelled hub is 214373-002, whose sheet is in neither inbox; -003 is the nearest dash in hand, and its parts list is the one that names the blade bearings. The ring's outside is cited now (MS27642-52 Ø 4.1875 +.0000/-.0010 in, 106.3371 to 106.3625 mm, on Jeff's ruling), so the fit is 0.027 to 0.078 tight on the two sheets."
     },
     {
       "id": "blade_outboard_bearing_od_to_bore",
@@ -6860,7 +7056,32 @@
       "part": "blade_outboard_bearing_kp52bfs428",
       "from": "blade_outboard_bearing_od",
       "to": "blade_outboard_bearing_bore",
-      "note": "Open. The bearing's radial runout and internal clearance, as one offset of the inner ring's axis from the outer ring's (Jeff: the blade root's axis is a line through two points, and a bearing's own tilt is ignored). Value to come from KP52BFS428's datasheet, which is not in the specs inbox."
+      "note": "The bearing from its outside to its bore, across its axis: MS27642-52's radial eccentricities and radial internal clearance (Jeff's ruling: KP52BFS428 is MS27642-52G), as one worst-case radial band.",
+      "dimension": {
+        "id": "blade_outboard_bearing_od_to_bore",
+        "name": "inner ring bore's centre from the outer ring's, radial",
+        "nominal": 0.0,
+        "min": -0.09017,
+        "max": 0.09017,
+        "plus_minus": 0.09017,
+        "source_ref": {
+          "kind": "spec",
+          "document": "MS27642G.pdf",
+          "sheet": 2,
+          "view": "TABLE II",
+          "cell": "row -52 (box -52 thru -72), ECCENTRICITIES RADIAL INNER and OUTER; TABLE I row -52 (box -52 thru -96), RADIAL INTERNAL CLEARANCE WITHOUT SUFFIX S",
+          "callout": null,
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/MS27642G.pdf",
+            "sha256": "9b86fd814ab7e15ee62dac059cbcca7e1a4754c500ebc05a2cd7e2822cfc6ff5",
+            "runs": [],
+            "note": "MS27642G, 20 January 1998, superseding MS27642F (BEARING, BALL, AIRFRAME, EXTRA LIGHT DUTY; calls up MIL-B-7949; superseded by SAE AS27642). Fetched from everyspec with Jeff's leave, in the specs inbox since 2026-12-09. Read 2026-12-09 off the text layer and 300 dpi renders of page 2, the merged cells by their ruled lines. Inch-pound: stored in mm at exactly 25.4 mm/in. data/inbox/specs/ is append-only."
+          },
+          "confidence": "ruled",
+          "note": "The cells, verbatim: Table II row -52, ECCENTRICITIES RADIAL INNER .0012, OUTER .0016; Table I row -52, RADIAL INTERNAL CLEARANCE WITHOUT SUFFIX S .0003 TO .0015. No callout: the band is a derivation over three cells on Jeff's ruling, so `callout` is null and the band is read as ruled. The derivation, stated: an eccentricity is a distance between centres, read as written (the larger of the two readings; were it a runout's full indicator reading, each would be half). The inner ring's bore centre is off its raceway's by at most .0012 in, the outer ring's outside off its raceway's by at most .0016 in, and the radial internal clearance lets one ring move across the other by at most .0015 in, so its centre by .00075 either way. Worst case, the bore's centre is within .0012 + .0016 + .00075 = .00355 in (0.09017 mm) of the outside's, the three added as one band, so an RSS reads them as one. The lateral eccentricities (inner .0010, outer .0016) are along the bearing's axis and are not read here. Derived from the sheet on Jeff's ruling, hence ruled. Jeff, 2026-12-09: 'RBC KP52BFS428 meets MS27642-52G, we use it because it also ensures that it uses Type 1 (lithium soap) MIL-G-23827 grease, which is compatible with AMS3058 used throughout the propeller. A datasheet for MS27642-52 or MS27642-52G should be dimensionally identical (the grease is the only difference).'"
+        }
+      }
     },
     {
       "id": "blade_root_outboard_seat_in_bearing_bore",
@@ -6869,7 +7090,7 @@
       "interface": "pin_in_bore",
       "from": "blade_root_outboard_bearing_seat",
       "to": "blade_outboard_bearing_bore",
-      "note": "The blade's outboard support: 213399-016's seat in the KP52BFS428's inner ring. Value to come from the fit rule over its two ends' diameters: the seat's is cited (Ø 82.515 ±0.010), the ring's bore is KP52BFS428's, not in hand. The meshes make it 0.035 loose (Ø 82.515 in Ø 82.550). 214373-003 shrinks the bearing into the hub and says nothing of how the ring sits on the blade; neither does 216332."
+      "note": "The blade's outboard support: 213399-016's seat in the KP52BFS428's inner ring. Value to come from the fit rule over its two ends' diameters. The meshes make it 0.035 loose (Ø 82.515 in Ø 82.550). 214373-003 shrinks the bearing into the hub and says nothing of how the ring sits on the blade; neither does 216332. Both ends are cited since 2026-12-09: the seat Ø 82.515 ±0.010 (213399-016-A) in the bearing's Ø 3.2500 +.0000/-.0005 in bore (MS27642-52, on Jeff's ruling), 0.012 to 0.045 loose."
     },
     {
       "id": "blade_inboard_bearing_outer_race_shrink_fit",
@@ -6878,7 +7099,7 @@
       "interface": "press_fit",
       "from": "blade_inboard_bearing_outer_race_od",
       "to": "hub_blade1_inboard_bearing_bore",
-      "note": "Press fit: shrunk. 214373-003 A.1 (DUAL BEARING GEN5 HUB ASSEMBLY, a preliminary sheet, in work) note 2: 'INSTALL ITEM 1, 2, 3, 5, 6 AND 7 PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), SHRINK FIT.' The modelled hub is 214373-002, whose sheet is in neither inbox; -003 is the nearest dash in hand, and its parts list is the one that names the blade bearings. The hub's bore is cited (Ø 92.030 0.000/-0.022); the race's outside is 212475-003's, not in hand. The meshes make it 0.045 tight (Ø 92.075 in Ø 92.030)."
+      "note": "Press fit: shrunk. 214373-003 A.1 (DUAL BEARING GEN5 HUB ASSEMBLY, a preliminary sheet, in work) note 2: 'INSTALL ITEM 1, 2, 3, 5, 6 AND 7 PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS), SHRINK FIT.' The modelled hub is 214373-002, whose sheet is in neither inbox; -003 is the nearest dash in hand, and its parts list is the one that names the blade bearings. The race's outside is cited now (212475-003-B Ø 92.075 +0.020/-0.005), so the fit is 0.040 to 0.087 tight on the two sheets."
     },
     {
       "id": "blade_inboard_bearing_outer_race_od_to_raceway",
@@ -6887,7 +7108,38 @@
       "part": "blade_inboard_bearing_outer_race_212475_003",
       "from": "blade_inboard_bearing_outer_race_od",
       "to": "blade_inboard_bearing_outer_raceway",
-      "note": "Open. The raceway's runout to the race's outside. Value to come from 212475-003's drawing, which is in neither inbox."
+      "note": "The raceway's centre about the race's outside: 212475-003-B's ⌓ 0.040 B on the raceway, as a radial ±0.020 (the same reading as the mating fillet's).",
+      "dimension": {
+        "id": "blade_inboard_bearing_outer_race_od_to_raceway",
+        "name": "raceway's centre from the outer race's outside, radial",
+        "nominal": 0.0,
+        "min": -0.02,
+        "max": 0.02,
+        "plus_minus": 0.02,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212475-003",
+          "revision": "B",
+          "sheet": 2,
+          "zone": "C4",
+          "view": "DETAIL B",
+          "callout": "⌓ 0.050 B A, ⌓ 0.040 B, ⌓ 0.024 J↔K",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212475-003-B.pdf",
+            "sha256": "8d1e85728574487654382675d0ece96574c2abda709c22c7a311d0b6c76d8d55",
+            "runs": [
+              {
+                "run_id": "20261209_144251_212475-003-B",
+                "ts": "2026-12-09T22:43:14.086771+00:00"
+              }
+            ],
+            "note": "Read 2026-12-09 off the PDF's text layer and renders of the sheet, not from a run's extraction. Released 15/JAN/2026; Jeff exported it into drawing-checker's inbox on 2026-12-09 14:24. Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "inferred",
+          "note": "212475-003-B sheet 2 (DETAILS), DETAIL B (SCALE 8:1): the raceway R 5.417 ±0.025 (Ra 0.4), its three profile frames stacked under it, ⌓ 0.050 B A over ⌓ 0.040 B over ⌓ 0.024 J↔K. B is the Ø 92.075 outside, A the end face. The derivation, stated, the one 211395-007's mating fillet already takes (`blade_root_boss_to_inboard_bearing_race`): a profile zone of 0.040 to B is ±0.020 normal to the raceway about its true place from B, and the balls make radial contact on it (Jeff, 2026-12-02: 'probably safe to treat it as a pure radial contact'), so the raceway's centre moves radially by no more than the zone's half, ±0.020 about zero. Derived from a traced callout, hence inferred. The 0.050 to B A also bounds the raceway's tilt to A and is not read here; the R 5.417 ±0.025 is the groove's own size."
+        }
+      }
     },
     {
       "id": "blade_root_inboard_race_on_outer_raceway",

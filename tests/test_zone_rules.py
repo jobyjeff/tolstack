@@ -952,7 +952,46 @@ REAL_CALLOUTS = [
     ("2.491 ±0.050", None, [("plus_minus", 2.491, {"plus": 0.05, "minus": 0.05})]),
     ("12. ⌓ 1 UNLESS OTHERWISE SPECIFIED.", 12, [("general_profile", 1.0, {"note_number": 12})]),
     ("82.154 ±0.020", None, [("plus_minus", 82.154, {"plus": 0.02, "minus": 0.02})]),
+    # 2026-12-09, the hub's chain enters the study (handoff
+    # the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps): an
+    # unsigned upper limit, the (CC) flag and a between indicator are read.
+    ("Ø 106.310 0.000/-0.025 (CC) with ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY", None, [
+        ("size", 106.31, {"plus": 0.0, "minus": 0.025, "diametral": True}),
+        ("position", 0.1, {"modifier": "lmc", "diametral": True, "datums": ["A", "B", "C"]}),
+        ("datum", None, {"datums": ["E"]})]),
+    ("103.35 ±0.10", None, [("plus_minus", 103.35, {"plus": 0.1, "minus": 0.1})]),
+    ("18.00 ±0.05", None, [("plus_minus", 18.0, {"plus": 0.05, "minus": 0.05})]),
+    ("12.05 ±0.05 with ⏥ 0.05, datum F", None, [
+        ("plus_minus", 12.05, {"plus": 0.05, "minus": 0.05}),
+        ("flatness", 0.05, {}),
+        ("datum", None, {"datums": ["F"]})]),
+    ("⌓ 0.05 B A, ⌓ 0.04 B, ⌓ 0.03 J↔K (CC)", None, [
+        ("profile", 0.05, {"datums": ["B", "A"]}),
+        ("profile", 0.04, {"datums": ["B"]}),
+        ("profile", 0.03, {})]),
+    ("⌓ 0.050 B A, ⌓ 0.040 B, ⌓ 0.024 J↔K", None, [
+        ("profile", 0.05, {"datums": ["B", "A"]}),
+        ("profile", 0.04, {"datums": ["B"]}),
+        ("profile", 0.024, {})]),
+    ("Ø 92.030 0.000/-0.022 (CC) with ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY", None, [
+        ("size", 92.03, {"plus": 0.0, "minus": 0.022, "diametral": True}),
+        ("position", 0.1, {"modifier": "lmc", "diametral": True, "datums": ["A", "B", "C"]}),
+        ("datum", None, {"datums": ["D"]})]),
+    ("Ø 215.900 0.000/-0.050 with ⊥ Ø0.05 F", None, [
+        ("size", 215.9, {"plus": 0.0, "minus": 0.05, "diametral": True}),
+        ("perpendicularity", 0.05, {"diametral": True, "datums": ["F"]})]),
+    ("Ø 5.50 ±0.10 with ⌖ Ø0.10Ⓜ A B C", None, [
+        ("size", 5.5, {"plus": 0.1, "minus": 0.1, "diametral": True}),
+        ("position", 0.1, {"modifier": "mmc", "diametral": True, "datums": ["A", "B", "C"]})]),
 ]
+
+
+def test_an_unsigned_upper_limit_needs_its_lower_limits_minus_sign():
+    """2026-12-09: 212966-006 prints 'Ø 106.310 0.000/-0.025'. Read as a size,
+    and only with the minus: a bare 'Ø 12.0 1/2' is not a band."""
+    assert statements("Ø 106.310 0.000/-0.025") == [
+        ("size", 106.31, {"plus": 0.0, "minus": 0.025, "diametral": True})]
+    assert zr.read_callout("Ø 12.0 1/2").unread is not None
 
 
 @pytest.fixture(scope="module")

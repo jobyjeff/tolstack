@@ -17,7 +17,7 @@
   "provenance": {
     "authored_by": "handoff the_piston_body_is_held_in_the_end_stop_model, 2026-12-09: v1's vpa_pitch_linkage_feather_stop_axial_position placed on v2. Four of its five edges are v2's under v1's ids; the fifth, the body's flange to its top face, starts on v2's seat, the node both the body and the plate carry, so it has its own id (piston_body_flange_seat_to_top) and the same citation. Original: handoff each_stop_is_its_own_stack, 2026-11-03",
     "structure_source": "Jeff, 2026-11-03: 'if the hub (blade root bore to tan link mount surface) or tan link mount thickness changes, then both housing end stops move the same amount ... Because we agreed that the hard datum was the feather end stops contacting, all of that should fall out of the kinematic tolerance stack.' Which faces carry the contact: Jeff's ruling of 2026-11-03 that the heads move the plate at the low stop and not at the feather stop, because the lower head's lower face seats on the piston body's shoulder in the plane it rests on the mount with (docs/tolerance_stacks/WORKSHEET_gas_spring_end_stop_travel.md, section 2).",
-    "ground": "The tangential link mount's hub face. The hub between it and the blade-root bearing bores is vpa_end_stop_v2_blade_bores_to_tan_link_mount_face, a declared gap beside this study in both stops' axial stacks.",
+    "ground": "The tangential link mount's hub face. The hub between it and the blade-root bearing bores is vpa_end_stop_v2_blade_bores_to_tan_link_mount_face, beside this study in both stops' axial stacks (a declared gap until 2026-12-09).",
     "worksheet": "docs/tolerance_stacks/WORKSHEET_gas_spring_end_stop_travel.md"
   },
   "notes": [
