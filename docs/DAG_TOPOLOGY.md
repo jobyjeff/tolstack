@@ -1855,6 +1855,8 @@ table against it, row for row:
 | `two_supports` | a position or a fit on a bore in two coaxial pieces (a shaft held at two places by one part) | the shaft's axis: the line through the two pieces' middles | `axis_two_points` | half the callout's diameter, or half the largest diametral clearance, at each piece | the span between the two pieces' middles |
 | `support_shift` | a position on a bore, or a fit, at one support of a shaft held at two places by two parts | the support's point across the shaft's axis; the propagation draws the line through the two supports | `disk` | half the callout's diameter, or half the largest diametral clearance | nothing: the support's own tilt is not used |
 | `ruled_zero` | a structural edge Jeff ruled zero where no sheet prints one: a 0 / 0 / 0 dimension, confidence `ruled`, no callout | nothing: it holds every freedom of the far feature | `none` | — | — |
+| `square_to_bore` | an edge from a bore to a face square to it, carrying the face's perpendicularity to that bore | the face's tilts, from the bore: no shift (the edge places nothing along the bore) | `orientation` | the callout's width | the face's footprint |
+| `straightness_per_length` | a straightness a fastener's sheet prints per inch of length, between two places on its shank | the far place's axis across it, from the near place's | `disk` | the rate times the shank length the two places span (capped at a printed overall), half of it for an indicator reading, all of it for a line element | the two places' measured spans, on one occurrence |
 
 **What an edge says.** A structural edge's kind comes from a field where one
 exists (`source_ref.note_number` makes it a general profile note) and otherwise
@@ -1915,6 +1917,35 @@ rectangle only for a face that reaches the rectangle's four corners
 a zone on it is a `no_footprint` gap that says how far a corner is off the face,
 never the bounding box that would understate its tilt.
 
+**A ring with cut-outs is round at its smallest reach** (2026-12-09). A face
+whose hull lies on one circle, with wedges wider than a round rim allows left
+empty, is round with a `reach_radius`: the inscribed radius of its hull about
+the rim's centre, the chord across its widest gap (the gas-spring mount's base
+face: R 117.7 against 128.5 outer). A disc of that radius lies inside the hull,
+whose reach in every direction is the face's own, so a tilt bounded over it is
+overstated by at most outer over reach and never understated; on a closed ring
+it is the outer radius. A stop's contact reads the same radius.
+
+**A straightness per inch is a band over the length it spans** (2026-12-09).
+NAS8703, NAS6304 and NAS1153 print shank straightness as a rate per inch of
+length, never a band. An edge between two places on one shank carries the rate
+as `per_length` (the characteristic, the rate, how the sheet reads it, a
+printed overall cap, its citation) in place of a dimension. The band is the
+rate times the length the two places span end to end along the far place's
+axis -- each place's measured span, or its bore's for a shank framed from its
+bore -- read off the model's frames on the occurrence it poses. The far place's
+centre moves across its axis within half the band where the sheet reads it on
+an indicator (FIM, TIR: twice the axis's offset), all of it where it bounds the
+shank's line elements, and does not tilt. Two places on another occurrence, or
+both measured in pieces, are a `no_length` gap.
+
+**An edge from a bore to a face square to it** (2026-12-09). Where an edge
+runs from a bore to a face and its callout holds the face square to something,
+the perpendicularity is the face's two tilts over its footprint, held from the
+bore (`square_to_bore`). A `±` on the same callout is a size of another feature
+and a position with no `Ø` places the face from its datums: neither is moved
+onto the edge, and each reads `no_zone` saying what it bounds instead.
+
 **What a fit says.** A gap edge's `interface` picks its row. Its two diameters
 are each end node's `size`, a dimension with its own citation; the clearance is
 a two-term `fold()`. Which end is the pin is read off the node's id
@@ -1948,9 +1979,19 @@ with the parts nearer the root and in this order:
 | `press` | a press fit, whatever else is there: a seat or a clamp on the same part adds none | the press, every freedom |
 | `seat_pilot_pattern`, `seat_pilot`, `seat_pattern` | a compound joint with one part; its other interfaces are it holding others | as above |
 | `clamped` | two faces it is clamped between, and a pilot on a third part (its bolt) | each face the normal shift and both tilts, the pilot the two shifts |
+| `clamped_one_floating` | the same clamp, where one face's part is held along the bolt by nothing but the clamp | the held face the normal shift and both tilts, the floating face nothing: it follows the part, and its part slides along the bolt with it |
 | `seated_and_located` | a seat on one part, and a pilot and a pattern on another | as above |
 | `two_supports` | two pilots on two parts, the part the pin of both: a shaft held at two places | each pilot the two shifts across the axis at its own support |
 | `two_patterns` | a fastener pattern on each of two parts: the clocking bolts | it rides the side the deviation moves; the side it leaves contributes nothing |
+
+A clamp has one floating face (2026-12-09, Jeff's "held by them" read with
+which face gives way) when exactly one of its two faces is on a part held along
+the bolt by something else -- a press fit or a seat; a part in no shape, such as
+a straight bushing held by its transition fit alone, is not. The tangential
+link's flange is pressed into the plate and its straight bushing slides, so the
+flange's thickness moves the race and the bushing follows along the bolt. Two
+faces held, or neither, stays `clamped`, and a deviation that moves one and not
+the other still stops (`faces_disagree`).
 
 An interface one part's shape takes as holding it does not hold the part on its
 other side: a race clamped on its bolt is held by the bolt, never the bolt by

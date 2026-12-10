@@ -181,11 +181,22 @@ GAP_REASONS = (
 
 #: The form characteristics an edge may cite as a rate per unit of length in
 #: place of a band (its ``per_length`` field, 2026-12-09): ``{"characteristic",
-#: "rate", "overall", "source_ref"}`` -- the rate is a length per length (an
-#: inch per inch is a millimetre per millimetre), ``overall`` a printed cap in
-#: millimetres where the sheet prints one. The band is the rate times the
-#: length the edge's two places span (:func:`_per_length`).
+#: "rate", "reading", "overall", "source_ref"}`` -- the rate is a length per
+#: length (an inch per inch is a millimetre per millimetre), ``overall`` a
+#: printed cap in millimetres where the sheet prints one. The band is the rate
+#: times the length the edge's two places span (:func:`_per_length`).
 PER_LENGTH_CHARACTERISTICS = ("straightness",)
+
+#: How the sheet says the band is read, and how far it lets the far place's
+#: centre sit off the near place's axis, as a share of the band:
+#:
+#: * ``indicator`` -- FIM or TIR (NAS8703's note /6/, NAS6304's note (e)): an
+#:   indicator on the turning shank reads twice its axis's offset, so half;
+#: * ``surface_element`` -- a straightness frame with no ``Ø`` on the shank's
+#:   surface (NAS1153's ``⏤ .005 / TOL Z/1.00``): each line element lies
+#:   between two lines the band apart, and a bowed shank's line element bows as
+#:   far as its axis does, so the whole band.
+PER_LENGTH_READINGS: Dict[str, float] = {"indicator": 0.5, "surface_element": 1.0}
 
 #: The frames projection's ``occurrence.which`` words that name the occurrence
 #: the model poses (the part has one, or the model declares it). A length read
@@ -302,8 +313,8 @@ RULES: Tuple[Rule, ...] = (
     Rule("straightness_per_length", "a straightness a fastener's sheet prints per inch of "
          "length, between two places on its shank",
          "the far place's axis across it, from the near place's", "disk",
-         "half the rate times the shank length the two places span (capped at a printed "
-         "overall straightness)",
+         "the rate times the shank length the two places span (capped at a printed overall), "
+         "half of it for an indicator reading, all of it for a line element",
          "the two places' measured spans, on one occurrence"),
 )
 
@@ -1264,22 +1275,23 @@ def _per_length(spec: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]
     on one shank. The band is the rate times the length the two places span
     together, end to end along the far place's axis (each place's measured span,
     or its bore's), capped at the sheet's overall figure where it prints one.
-    Read as an axis in a cylinder of that diameter: the far place's centre moves
-    across its axis within half of it, from the near place's -- a ``disk``, no
-    tilt. Two places on different occurrences, or both measured in pieces (a
-    pattern of shanks: which piece is which shank is not read), have no length,
-    a gap."""
+    The far place's centre moves across its axis, from the near place's, within
+    the share of the band the sheet's reading gives (:data:`PER_LENGTH_READINGS`)
+    -- a ``disk``, no tilt. Two places on different occurrences, or both
+    measured in pieces (a pattern of shanks: which piece is which shank is not
+    read), have no length, a gap."""
     ref = dict(spec.get("source_ref") or {})
     citation = (ref,) if ref else ()
     a, b = records.get(near) or {}, records.get(far) or {}
     out = dict(base, rule="straightness_per_length", feature=far, feature_class=b.get("class"),
                held_from={"node": near}, citation=citation,
                confidence=_confidence(citation, derived=True))
-    rate, overall = spec.get("rate"), spec.get("overall")
-    if spec.get("characteristic") not in PER_LENGTH_CHARACTERISTICS or not rate or rate <= 0:
+    rate, overall, reading = spec.get("rate"), spec.get("overall"), spec.get("reading")
+    if spec.get("characteristic") not in PER_LENGTH_CHARACTERISTICS or not rate or rate <= 0 \
+            or reading not in PER_LENGTH_READINGS:
         return EdgeZone(**out, status="gap", reason="no_value",
                         detail=f"the edge's per-length rate is not one this table reads "
-                               f"({spec.get('characteristic')!r}, {rate!r})")
+                               f"({spec.get('characteristic')!r}, {rate!r}, read as {reading!r})")
     for token, record in ((near, a), (far, b)):
         if record.get("class") != "cylinder":
             return EdgeZone(**out, status="gap", reason="class_mismatch",
@@ -1315,16 +1327,20 @@ def _per_length(spec: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]
     capped = overall is not None and overall < band
     if capped:
         band = float(overall)
+    share = PER_LENGTH_READINGS[reading]
+    radius = band * share
+    said_share = "half of it (an indicator reads twice the offset)" if share == 0.5 else \
+        "all of it (a line element bows as far as the axis)"
     size = (f"the rate {rate:g} per unit length over the {length:.4g} the two places span: a "
-            f"zone {rate * length:.4g} across" + (f", capped at the sheet's overall {overall:g}"
-                                                  if capped else "")
-            + f"; the far place's centre within half of it, {band / 2.0:.4g}")
+            f"band {rate * length:.4g}" + (f", capped at the sheet's overall {overall:g}"
+                                           if capped else "")
+            + f"; the far place's centre within {said_share}, {radius:.4g}")
     where = "; ".join(f"{token.split('@')[-1]} where {said} span is" for token, _, said in spans)
-    return EdgeZone(**out, status="zone", zone=fd.Disk(band / 2.0), frame=frame, size=size,
+    return EdgeZone(**out, status="zone", zone=fd.Disk(radius), frame=frame, size=size,
                     needed=f"the length end to end, {length:.4g} ({where})",
-                    notes=("a rate per inch of length is a band over the length it spans: read "
-                           "as an axis in a cylinder of that diameter, the far place moves across "
-                           "its axis within half of it, no tilt (2026-12-09)",))
+                    notes=("a rate per inch of length is a band over the length it spans: the "
+                           "far place's centre moves across its axis from the near place's, no "
+                           "tilt (2026-12-09)",))
 
 
 def _ruled(dimension: Dimension, record: Optional[Mapping[str, Any]], far: str, near: str,

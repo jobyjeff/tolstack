@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_rule_square_to_bore_takes_the_squareness_as_two_tilts_and_moves_nothing_else",
+  "mutations": [
+    {
+      "contract": "An edge from a bore to a face square to it takes the squareness as tilt and moves no band of another feature onto the edge.",
+      "issue": "docs/sessions/lessons/LESSONS_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md",
+      "note": "Stops recognising the edge, so the ear's width is read onto it as a class_mismatch gap again.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "            and any(s.kind == \"perpendicularity\" for s in reading.statements))",
+      "replace": "            and any(s.kind == \"parallelism\" for s in reading.statements))"
+    }
+  ]
+}

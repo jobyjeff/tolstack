@@ -3985,6 +3985,7 @@
       "per_length": {
         "characteristic": "straightness",
         "rate": 0.003,
+        "reading": "indicator",
         "library": {
           "subject": "NAS6304U10D",
           "field": "shank_straightness_BB"
@@ -4846,6 +4847,7 @@
       "per_length": {
         "characteristic": "straightness",
         "rate": 0.004,
+        "reading": "indicator",
         "library": {
           "subject": "NAS8703DU8",
           "field": "shank_straightness_Z"
@@ -5248,6 +5250,7 @@
       "per_length": {
         "characteristic": "straightness",
         "rate": 0.004,
+        "reading": "surface_element",
         "overall": 0.127,
         "library": {
           "subject": "NAS1153E14D",
