@@ -57,3 +57,34 @@ Two options, for a strategy session:
 
 **Recommendation: (a).** It is the reading already built and tested for the
 slide, and it needs no new root decision.
+
+> **2026-12-09 (handoff `the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`): the base side has the same problem, and it is now measured.**
+> The hub's chain is in the composed study (both stops, 18 rows). In v2's
+> base body the blade hinge's base side, `hub_blade1_root_bearing_bore`, hangs
+> from the boss (`hub_spindle_bore_axis`, the base's root) by one open edge,
+> `hub_blade_axis_offset`. Nothing the hub's datum chain moves reaches it, so
+> every row that places the bores reads `locates_no_joint`:
+>
+> | rows | first cut's figure, −7 / +72 |
+> |---|---|
+> | A → outboard bore ±0.05, A → floor 103.35 ±0.10, floor → deck 18.00 ±0.05, F → deck 12.05 ±0.05 (the chain's four leaves) | ±0.432 / ±0.312 together |
+> | A → inboard bore, B → each bore, B → the mount's fastener holes | none (off the line) |
+>
+> So the composed total misses about 0.43° at −7 that the first cut now
+> folds (first-cut margin −0.874, composed −0.825). Physically these are the
+> rows Jeff named on 2026-10-29 ("shifting those features relative to each
+> other along the z-axis actually shifts the blade angle").
+>
+> What the base side would need, beside this issue's option (a): the hinge's
+> base-side point and axis as the line through the two bearing carriers
+> (`blade_outboard_bearing_bore`, `blade_inboard_bearing_outer_raceway`), and a
+> bore's deviation read per freedom from its datum frame (A places it along the
+> hub's axis, B across it). Graph domination alone cannot: each bore is reached
+> from both A and B, so neither dimension dominates it. Two smaller readings
+> also stop these rows and belong to the same change: the three fits read
+> `no_pin` off their node ids (filed as
+> `ISSUE_20261209_a_fits_pin_is_read_off_its_node_id_and_the_plates_pilot_boss_keeps_v1s_id_which_names_a_bore.md`),
+> and MS27642-52's ruled radial band (±0.09017, no callout) reads
+> `no_callout_text`, because a ruled band with width has no rule yet.
+> Recommendation: take this with option (a), one handoff, since both are the
+> hinge's two supports.

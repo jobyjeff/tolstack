@@ -17998,8 +17998,8 @@
               }));
             };
             eq(numbers(v2Study),
-               [["plus72", "pass", "1.140", "1.701"], ["minus7", "marginal", "-0.442", "0.953"],
-                ["minus7", "2.434", "1.039"], ["plus72", "0.861", "0.299"]],
+               [["plus72", "pass", "0.828", "1.659"], ["minus7", "marginal", "-0.874", "0.928"],
+                ["minus7", "2.866", "1.064"], ["plus72", "1.173", "0.342"]],
                "v2's own numbers, measured");
             var wider = numbers(v2Study).slice(2).map(function (r) { return +r[1]; });
             var v1Wide = numbers(realKinStudy).slice(2).map(function (r) { return +r[1]; });
@@ -18082,12 +18082,13 @@
               var composed = {};
               s.rows.forEach(function (r) { composed[r.edge] = r; });
               // every grid row has its composed row; a composed row off the
-              // grid is one the stop's stacks do not hold, and is a zero there
+              // grid is one the stop's stacks do not hold, and is a zero there,
+              // or one named beside a chain of the stack (2026-12-09: the hub's)
               Object.keys(stack.terms).forEach(function (edge) {
                 ok(composed[edge], edge + " at " + s.id + " has a composed row");
               });
               s.rows.forEach(function (r) {
-                ok(stack.terms[r.edge] || r.kind === "zero",
+                ok(stack.terms[r.edge] || r.kind === "zero" || r.beside,
                    r.edge + " at " + s.id + " is a grid row, or a zero there");
                 ok(VA.KINEMATIC_COMPOSED_ROW_KINDS[r.kind], r.kind + " has a branch");
                 if (r.kind === "gap") {

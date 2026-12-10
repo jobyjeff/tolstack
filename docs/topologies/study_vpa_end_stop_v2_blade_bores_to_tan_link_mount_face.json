@@ -1,0 +1,27 @@
+{
+  "schema": "joby.tolerance_stack/study/v0",
+  "id": "vpa_end_stop_v2_blade_bores_to_tan_link_mount_face",
+  "title": "Blade-root bores to the tan link mount",
+  "description": "Where the hub's blade 1 outboard bore (datum E) sits along the hub's axis from the face the tangential link mount seats on: the bore placed from datum A, and A to the mount's seat face F through the top bearing bore's floor and the top of the boss. Its band is what a stop-position term of the blade-pitch study reads; its nominal total is not a coordinate (the bore's place is authored about 0).",
+  "topology": "vpa_end_stop_v2",
+  "from": "hub_blade1_outboard_bearing_bore",
+  "to": "tan_link_mount_hub_face",
+  "selection": [
+    "hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore",
+    "hub_main_bearing_seat_face_to_top_bearing_flange",
+    "hub_top_flange_to_top_deck",
+    "hub_tan_link_mount_seat_to_top_deck"
+  ],
+  "no_checks_reason": "A position along the hub's axis has no requirement of its own: S461-261 bounds the blade pitch this position produces, and the blade-pitch study checks that, at both stops, with this study's terms inside it.",
+  "provenance": {
+    "authored_by": "handoff the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps, 2026-12-09: the chain handoff the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount authored on the model (2026-12-03), until then a declared gap in both stops' axial stacks",
+    "structure_source": "Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.' Jeff, 2026-11-03: 'if the hub (blade root bore to tan link mount surface) or tan link mount thickness changes, then both housing end stops move the same amount.'",
+    "ground": "The hub's blade 1 outboard bearing bore, datum E, the bore the blade's outboard bearing is shrunk into; the other end, the mount's hub face, is where the feather stop's chain (vpa_end_stop_v2_feather_stop_axial_position) starts.",
+    "sheets": "212966-006-A: the blade bore's position (sheet 4, DETAIL F) and the three axial dimensions from A to F (sheet 2 SECTION A-A, sheet 3 DETAILS D and AA)"
+  },
+  "notes": [
+    "The walk, from the bore: hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore (212966-006's ⌖ Ø0.10Ⓛ A B C along A's normal, ±0.05, walked against), hub_main_bearing_seat_face_to_top_bearing_flange (103.35 ±0.10), hub_top_flange_to_top_deck (18.00 ±0.05) and hub_tan_link_mount_seat_to_top_deck (12.05 ±0.05, authored from F up to the top of the boss, so walked against).",
+    "A chain is one line of cited bands, and the blade root sits on two bearings in this bore and the inboard one, through fits whose edges carry no band. So the line stops at the bore. The rest is named beside this study in the blade-pitch study's stack entry (`beside`): the fitting's seat in the outboard bearing, the bearing across itself (MS27642-52, on Jeff's ruling) and its shrink fit; the inboard support (the integral race on the 212475-003-B outer race, shrunk into the Ø 92.030 bore, placed from A); both bores across the hub's axis from datum B; the boss the mount pilots on (open: 212966-006 ties it to no datum); and the mount on its boss. Each is a row of the study composed from the features; the first cut, which folds this line, folds none of them.",
+    "Variation is what is read. Every band here is symmetric, so a walk sign changes no magnitude; the three axial dimensions fold A to F as 109.30, the meshes' (tests/test_topology.py)."
+  ]
+}

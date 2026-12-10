@@ -952,7 +952,46 @@ REAL_CALLOUTS = [
     ("2.491 ±0.050", None, [("plus_minus", 2.491, {"plus": 0.05, "minus": 0.05})]),
     ("12. ⌓ 1 UNLESS OTHERWISE SPECIFIED.", 12, [("general_profile", 1.0, {"note_number": 12})]),
     ("82.154 ±0.020", None, [("plus_minus", 82.154, {"plus": 0.02, "minus": 0.02})]),
+    # 2026-12-09, the hub's chain enters the study (handoff
+    # the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps): an
+    # unsigned upper limit, the (CC) flag and a between indicator are read.
+    ("Ø 106.310 0.000/-0.025 (CC) with ⌖ Ø0.10Ⓛ A B C, datum E, 5X INDIVIDUALLY", None, [
+        ("size", 106.31, {"plus": 0.0, "minus": 0.025, "diametral": True}),
+        ("position", 0.1, {"modifier": "lmc", "diametral": True, "datums": ["A", "B", "C"]}),
+        ("datum", None, {"datums": ["E"]})]),
+    ("103.35 ±0.10", None, [("plus_minus", 103.35, {"plus": 0.1, "minus": 0.1})]),
+    ("18.00 ±0.05", None, [("plus_minus", 18.0, {"plus": 0.05, "minus": 0.05})]),
+    ("12.05 ±0.05 with ⏥ 0.05, datum F", None, [
+        ("plus_minus", 12.05, {"plus": 0.05, "minus": 0.05}),
+        ("flatness", 0.05, {}),
+        ("datum", None, {"datums": ["F"]})]),
+    ("⌓ 0.05 B A, ⌓ 0.04 B, ⌓ 0.03 J↔K (CC)", None, [
+        ("profile", 0.05, {"datums": ["B", "A"]}),
+        ("profile", 0.04, {"datums": ["B"]}),
+        ("profile", 0.03, {})]),
+    ("⌓ 0.050 B A, ⌓ 0.040 B, ⌓ 0.024 J↔K", None, [
+        ("profile", 0.05, {"datums": ["B", "A"]}),
+        ("profile", 0.04, {"datums": ["B"]}),
+        ("profile", 0.024, {})]),
+    ("Ø 92.030 0.000/-0.022 (CC) with ⌖ Ø0.10Ⓛ A B C, datum D, 5X INDIVIDUALLY", None, [
+        ("size", 92.03, {"plus": 0.0, "minus": 0.022, "diametral": True}),
+        ("position", 0.1, {"modifier": "lmc", "diametral": True, "datums": ["A", "B", "C"]}),
+        ("datum", None, {"datums": ["D"]})]),
+    ("Ø 215.900 0.000/-0.050 with ⊥ Ø0.05 F", None, [
+        ("size", 215.9, {"plus": 0.0, "minus": 0.05, "diametral": True}),
+        ("perpendicularity", 0.05, {"diametral": True, "datums": ["F"]})]),
+    ("Ø 5.50 ±0.10 with ⌖ Ø0.10Ⓜ A B C", None, [
+        ("size", 5.5, {"plus": 0.1, "minus": 0.1, "diametral": True}),
+        ("position", 0.1, {"modifier": "mmc", "diametral": True, "datums": ["A", "B", "C"]})]),
 ]
+
+
+def test_an_unsigned_upper_limit_needs_its_lower_limits_minus_sign():
+    """2026-12-09: 212966-006 prints 'Ø 106.310 0.000/-0.025'. Read as a size,
+    and only with the minus: a bare 'Ø 12.0 1/2' is not a band."""
+    assert statements("Ø 106.310 0.000/-0.025") == [
+        ("size", 106.31, {"plus": 0.0, "minus": 0.025, "diametral": True})]
+    assert zr.read_callout("Ø 12.0 1/2").unread is not None
 
 
 @pytest.fixture(scope="module")
@@ -1015,7 +1054,10 @@ def test_real_every_ruled_zero_the_study_reaches_is_held(model):
     for topology_id, edge_id in zr.study_edges(model, STUDY):
         edge = model.topologies[topology_id].edge(edge_id)
         ref = zr._raw_dimension(model, topology_id, edge_id).get("source_ref") or {}
-        if edge.kind == "structural" and ref.get("confidence") == RULED:
+        # a ruled band with width (MS27642-52's, 2026-12-09) is a derivation
+        # with no callout, not a zero: its gap is no_callout_text
+        zero = edge.dimension is not None and edge.dimension.min == edge.dimension.max == 0.0
+        if edge.kind == "structural" and ref.get("confidence") == RULED and zero:
             ruled.append(edge_id)
             r, = zr.edge_zones(model, topology_id, edge_id, records)
             assert (r.status, r.rule, r.zone.kind, r.confidence) == (
@@ -1242,3 +1284,18 @@ def test_every_held_shape_has_a_test_naming_the_models_part_that_is_it():
     assert zr.HELD_SHAPE_IDS == tuple(s.id for s in zr.HELD_SHAPES)
     for shape in zr.HELD_SHAPES:
         assert set(shape.keeps) == {r for r, _ in shape.roles}, shape.id
+
+
+def test_an_open_edge_says_why_in_its_own_words(model):
+    """2026-12-09: an edge whose sheet leaves it unplaced names the sheet in its
+    ``open`` field, and its ``no_value`` gap reads it; an edge without one keeps
+    the plain words."""
+    (r,) = zr.edge_zones(model, "vpa_end_stop_v2", "hub_blade_axis_offset", {})
+    assert (r.status, r.reason) == ("gap", "no_value")
+    assert r.detail.startswith("212966-006 places the Ø 215.900 boss")
+    raw = model.raw_edges["vpa_end_stop_v2"]
+    plain = next(e for e, d in raw.items()
+                 if d.get("kind") == "structural" and "dimension" not in d
+                 and "open" not in d and "per_length" not in d)
+    (r,) = zr.edge_zones(model, "vpa_end_stop_v2", plain, {})
+    assert (r.reason, r.detail) == ("no_value", "the edge carries no band")
