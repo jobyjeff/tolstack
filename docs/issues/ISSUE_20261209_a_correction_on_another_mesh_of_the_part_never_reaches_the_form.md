@@ -10,8 +10,8 @@ found_by: docs/sessions/active/HANDOFF_20261209_the_same_faces_on_another_mesh_a
 
 # A suggested correction on another mesh of the part never reaches the form
 
-The feature form arms one mesh of the feature's part (since 2026-12-09, the
-mesh the feature's faces are on) and lists only the proposals whose faces are
+The feature form arms one mesh of the feature's part (the one the part's
+alias names, which is the mesh the page draws) and lists only the proposals whose faces are
 on that mesh (`editSuggestions` in `apps/annotate/app.js` filters by
 `e.sha256`). A proposal on a feature Jeff bound, naming **different** surfaces
 on **another** mesh of the part, is therefore in no line of the form: he is
