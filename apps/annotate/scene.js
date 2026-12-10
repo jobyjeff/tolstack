@@ -1325,7 +1325,12 @@ export class AnnotateScene {
     }
     // The fit is the move's from its start: a resize mid-move refits to it.
     this._fitBox = to.fit;
-    this._ease = { from, to, start: performance.now(), ms };
+    // A wide swing takes longer than a small one: up to twice as long for a
+    // turn right round.
+    const da = from.position.clone().sub(from.target).normalize();
+    const db = to.position.clone().sub(to.target).normalize();
+    const turn = Math.acos(Math.max(-1, Math.min(1, da.dot(db)))) / Math.PI;
+    this._ease = { from, to, start: performance.now(), ms: ms * (0.75 + 1.25 * turn) };
     this.requestRender();
   }
 
@@ -1347,15 +1352,30 @@ export class AnnotateScene {
     const e = this._ease;
     if (!e) return;
     const k = Math.min(1, (performance.now() - e.start) / e.ms);
-    const s = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    // A sine ease: its peak speed is about 1.6 times the mean (a cubic's is
+    // 3, which read as a jump mid-swing in the Reset view filmstrip).
+    const s = (1 - Math.cos(Math.PI * k)) / 2;
     const target = e.from.target.clone().lerp(e.to.target, s);
     const a = e.from.position.clone().sub(e.from.target);
     const b = e.to.position.clone().sub(e.to.target);
     const la = a.length();
     const lb = b.length();
-    const dir = la > 1e-9 && lb > 1e-9
-      ? a.clone().normalize().lerp(b.clone().normalize(), s) : b.clone();
-    if (dir.lengthSq() < 1e-12) dir.copy(b);
+    // Turned at an even angular rate (a slerp): a straight blend of two
+    // far-apart directions rushes through the middle (filmed 2026-12-10 on
+    // Reset view, 800 mm in one frame of a 1350 mm swing).
+    const ua = la > 1e-9 ? a.clone().normalize() : b.clone().normalize();
+    const ub = lb > 1e-9 ? b.clone().normalize() : ua.clone();
+    const cos = Math.max(-1, Math.min(1, ua.dot(ub)));
+    const angle = Math.acos(cos);
+    let dir;
+    if (angle < 1e-6) dir = ub.clone();
+    else {
+      // Opposite directions: turn through the up axis's side.
+      let w = ub.clone();
+      if (Math.PI - angle < 1e-3) w = UP_AXIS.clone().sub(ua.clone().multiplyScalar(ua.dot(UP_AXIS))).normalize();
+      const sin = Math.sin(angle);
+      dir = ua.clone().multiplyScalar(Math.sin((1 - s) * angle) / sin).add(w.multiplyScalar(Math.sin(s * angle) / sin));
+    }
     dir.normalize().multiplyScalar(la + (lb - la) * s);
     const fit = this._fitBox;
     this._placeCamera(target.clone().add(dir), target);
