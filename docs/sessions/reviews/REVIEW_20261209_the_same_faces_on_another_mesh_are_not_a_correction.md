@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md
 reviewer: agent
 date: 2026-12-10
-verdict: REQUEST CHANGES (round 2)
-blockers: 1
+verdict: APPROVE (round 3)
+blockers: 0
 ---
 
 # Review — the_same_faces_on_another_mesh_are_not_a_correction
@@ -212,3 +212,73 @@ The rest is green, so round 3 is this one fix. Then the post-merge default
 tier, the whole browser tier (or a `merge` ledger row for the same tree), and
 the witness gate `--changed-since integration --budget-min 10`, plus `--only`
 on `browser__real-hovering-the-suggestion-lights-its-faces-in-the-sce__58573bdd`.
+
+## Re-run 2026-12-10 (round 3)
+
+Reviewed `handoff/…` @ `8969925b`. The review branch fast-forwarded to it,
+and integration had not moved at the start of the round.
+
+**The blocker is fixed.** `planBoundMarks` (`apps/annotate/binding_state.js:670`)
+now maps over `window.ViewerApp.drawnFaces(r)`. `run_tests.cjs` plants the
+restated case, first with the alias mesh open and then with both meshes open,
+and expects the faces. The `2ae7e150` spec gained the mutation
+`drawnFaces(r)` → `r.faces`. I re-ran `git grep -n "\.faces\b" -- apps/annotate apps/viewer`:
+no reader beyond `setFitWords` and the fold's own lines marks or lights
+from `faces`.
+
+### Tests, at `8969925b` (tree `c1ab8f39`)
+
+| Tier | Result |
+|---|---|
+| Projection rebuild (9 builders, scratch root) | 9/9 exit 0 |
+| `node apps/viewer/run_tests.cjs --repo <root>` | 633/633 |
+| `node apps/annotate/run_tests.cjs` | 337/337 |
+| Default pytest | 620 s, `2 failed, 3175 passed, 23 skipped, 4 deselected`. The two reds are the worktree JS-suite wrappers, and both suites are green above. On the ledger, and in `ISSUE_20261022_…` (over by 0m20s, uncontended) |
+| Whole browser tier | 52/53 suites, 3367 s (the runner's own ledger row). Red: `the study's one sheet`, `[real] the sheet prints on one landscape letter page`. It is a flake, because the pair below is green on both sides |
+| Witness gate `--changed-since integration --budget-min 10` | exit 0: 13/13 witnessed, 13/45 reached, 32 left to the sweep (budget). The reached entries include `2ae7e150#1` and `#2` |
+| `--only browser__real-hovering-the-suggestion-lights-its-faces-in-the-sce__58573bdd` (left to the sweep by the gate; round 2 asked for it) | 1/1 witnessed, 6m46s |
+
+### Integration moved during the chain
+
+While the chain ran, integration moved to `418c17a3` with
+`the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps`, which
+changes the study's sheets. I merged it into the review branch as
+`2a15eba2` (tree `1000c509`). The one conflict was
+`ISSUE_20261022_…`, where both sides had appended a measurement section, and
+I kept both. I then rebuilt the scratch root from the merge and a baseline
+root from a detached worktree at `418c17a3`, and ran the subset:
+
+| Check | base `418c17a3` | merge `2a15eba2` |
+|---|---|---|
+| Projection rebuild | 9/9 | 9/9 |
+| Viewer fast tier | | 633/633 |
+| Annotate fast tier | | 337/337 |
+| pytest: the files either side touched (`test_feature_identity`, `test_identity_fold_is_paired`, `test_same_faces_on_another_mesh`, `test_zone_rules`, `test_study_completeness`, `test_sheet_exclusions_are_paired`, `test_end_stop_travel_study`, `test_feature_frames`, `test_kinematic`, `test_topology`, `test_topology_projection`, `test_js_vocabulary_is_generated`, `test_claims_registry`) | | 734 passed, 2 skipped |
+| `--only "the study's one sheet"` | 6/6 | 6/6 |
+| `--only "annotate rail holds still"` | 8/9, 8/9 | 8/9, then 9/9 |
+| `--only "the model drawn alone"` | 25/25 | 25/25 |
+| `--only "a feature's form"` | 14/14 | 14/14 |
+| `--only "the annotate pane's browser check"` | 1/1 | 1/1 |
+
+The rail red has the same sub-check on both sides, `[real] playing the
+pane's own transport moves the page's angle, chart cursor and grid numbers
+with the linkage`. The pane does play, but it holds at the start for eight
+samples before it moves. It was red twice on the baseline, and green in the
+whole tier at `8969925b`. This diff does not touch the pane transport, so it
+is not a regression here. Filed as
+`ISSUE_20261210_the_rail_suites_pane_play_check_samples_before_the_transport_starts.md`
+(`timing_assertion_under_load`, low).
+
+The batch merge's whole-tier rule compares the tree this review tested
+against the merged tree. The whole tier here ran on `c1ab8f39`, before
+integration was merged in, so the batch merge should run the whole tier and
+not cite this row.
+
+Jeff's live log (`data/inbox/feature-identity/`) is unchanged: digest
+`77156d9c…9739ea`, 211 files.
+
+### Verdict
+
+**APPROVE.** Round 2's one blocker is fixed, with a planted test and a
+witnessed mutation. No should-fix is outstanding: round 2 closed the nits,
+and the one new red is the baseline flake filed above.
