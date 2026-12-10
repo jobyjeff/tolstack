@@ -448,12 +448,15 @@ def test_real_every_bound_end_of_the_study_has_a_bound_frame(tmp_path):
 def test_real_the_study_names_the_edges_the_kinematic_loader_folds():
     """[real] The frames builder reads the study's edges off its documents, so
     it needs no sweep; the kinematic loader binds the same study to its sweep.
-    Both name the same edges in the same order."""
+    Both name the same edges in the same order: each chain's, then the edges
+    its stack entry names beside it (2026-12-09)."""
     from tolerance_stack.kinematic import load_kinematic_study
     path = bff.TOPOLOGIES_DIR / bff.KINEMATIC_STUDY_FILE.format(study_id=bff.DEFAULT_STUDY)
     study, _sweep = load_kinematic_study(path, DATA)
     loaded = [(study.topology, c.edge) for c in study.contributors]
-    loaded += [(ref.topology, t.edge) for ref in study.study_refs for t in ref.terms]
+    for ref in study.study_refs:
+        loaded += [(ref.topology, t.edge) for t in ref.terms]
+        loaded += [(ref.topology, e) for e in ref.beside if (ref.topology, e) not in loaded]
     assert bff.study_edges(bff.DEFAULT_STUDY, bff.TOPOLOGIES_DIR) == loaded
 
 
