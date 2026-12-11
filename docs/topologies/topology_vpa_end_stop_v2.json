@@ -123,7 +123,7 @@
       "drawing": "212475-003",
       "display_name": "212475-003 outer race, blade 1 inboard bearing",
       "occurrence": "217755-001/prd-e-03478612.1/214373-001.1",
-      "note": "214373-003 find 2, 'OUTER RACE, INBOARD BEARING, BLADE, PROPELLER', qty 5: the outer race of the blade's inboard angular contact bearing, whose inner race is integral to the inboard root fitting 211395-007 and whose balls are slot loaded (Jeff). Shrunk into the hub's Ø 92.030 bore (datum D). On the hub assembly's mesh (`asm217755_214373_002`), at blade 1: solid 49, outside faces 2440/2441 (r 46.038, x 101.36 to 109.38), raceway faces 2426/2428 (a torus the fitter reads as neither cylinder nor sphere, r 38.79 to 42.82, x 101.61 to 109.60), end face 2435 at x 112.500 on the hub's shoulder (face 118). The balls are in no installed mesh. 212475-003's drawing is in neither inbox. A measurement of a mesh, never a value. Its occurrence is the hub assembly's own, the one place that assembly's mesh is drawn, so it is posed with the hub: the extraction records no instance of the bearing's own below it."
+      "note": "214373-003 find 2, 'OUTER RACE, INBOARD BEARING, BLADE, PROPELLER', qty 5: the outer race of the blade's inboard angular contact bearing, whose inner race is integral to the inboard root fitting 211395-007 and whose balls are slot loaded (Jeff). Shrunk into the hub's Ø 92.030 bore (datum D). On the hub assembly's mesh (`asm217755_214373_002`), at blade 1: solid 49, outside faces 2440/2441 (r 46.038, x 101.36 to 109.38), raceway faces 2426/2428 (a torus the fitter reads as neither cylinder nor sphere, r 38.79 to 42.82, x 101.61 to 109.60), end face 2435 at x 112.500 on the hub's shoulder (face 118). The balls are in no installed mesh. 212475-003-B.pdf is in drawing-checker's drawings inbox. A measurement of a mesh, never a value. Its occurrence is the hub assembly's own, the one place that assembly's mesh is drawn, so it is posed with the hub: the extraction records no instance of the bearing's own below it."
     },
     {
       "id": "tan_link_mount_215175_002",
@@ -144,7 +144,7 @@
       "name": "NAS1153E14D flush-head screw",
       "display_name": "NAS1153E14D screw, tangential link mount",
       "naming_note": "The STEP's product is NAS1153E14D; its instances there are named NAS1153E13D.2.",
-      "note": "The screw through the tangential link mount's sealed bushing, the mount-end inner race and the 214936-002 countersunk bushing in the mount's other cheek (Jeff: 'NAS1153E14D is correct'). 217755-001's parts list: find 48, NAS1153E14D 'SCREW, TENSION, MACHINE, FLAT 100° FLUSH HEAD, CLOSE TOLERANCE, SHORT THREAD, OFFSET CRUCIFORM, A286, DRILLED THREADS, .1900-32UNJF-3A X .875\" GRIP', qty 3. In the 217755-001 A.1 STEP it is in the collector P7-213456-001 'TAN LINK TO MOUNT FASTENERS' at each mount; the drawn link's is 217755-001/prd-e-03300520.1/prd-e-02954553.1/NAS1153E13D.2. No mesh: every assembly extraction run of that STEP lists the product among its 1509 (rotorkit data/runs/assembly_extract_*/products.json) and none requested it, so data/meshes/ has none and the part declares no occurrence. The nut, the washer and the cotter pin are not authored, nor the grip length. Spec library NAS1153E14D (NAS1151- NAS1158.PDF)."
+      "note": "The screw through the tangential link mount's sealed bushing, the mount-end inner race and the 214936-002 countersunk bushing in the mount's other cheek (Jeff: 'NAS1153E14D is correct'). 217755-001's parts list: find 49, NAS1153E14D 'SCREW, TENSION, MACHINE, FLAT 100° FLUSH HEAD, CLOSE TOLERANCE, SHORT THREAD, OFFSET CRUCIFORM, A286, DRILLED THREADS, .1900-32UNJF-3A X .875\" GRIP', qty 3. In the 217755-001 A.1 STEP it is in the collector P7-213456-001 'TAN LINK TO MOUNT FASTENERS' at each mount; the drawn link's is 217755-001/prd-e-03300520.1/prd-e-02954553.1/NAS1153E13D.2. No mesh: every assembly extraction run of that STEP lists the product among its 1509 (rotorkit data/runs/assembly_extract_*/products.json) and none requested it, so data/meshes/ has none and the part declares no occurrence. The nut, the washer and the cotter pin are not authored, nor the grip length. Spec library NAS1153E14D (NAS1151- NAS1158.PDF)."
     },
     {
       "id": "countersunk_bushing_214936_002",
@@ -153,7 +153,7 @@
       "drawing": "214936-002",
       "occurrence": "217755-001/prd-e-03300520.1/prd-e-02954553.1/NAS76A3-006P.1",
       "naming_note": "The STEP names its instances NAS76A3-006P.1; the product is 214936-002.",
-      "note": "217755-001's parts list: find 47, 214936-002 'BUSHING, PLAIN, COUNTERSUNK, .1900\" ID X .1875\" LONG', qty 3, in the mount's other cheek, the screw's head end (the strategy burndown, ISSUE_20261130_the_mount_end_bushing_stack_leaves_three_questions question 1, option A). One of three, at the drawn link: the occurrence through prd-e-02954553.1, placed at (75.87, 62.27, 110.00) in the assembly frame, 3.6 from the mount-end ball (79.43, 62.43, 110.03); mesh `asm217755_214936_002` (one solid, three instances). No 214936-002 drawing is in either drawings inbox, so its two diameters are gaps."
+      "note": "217755-001's parts list: find 48, 214936-002 'BUSHING, PLAIN, COUNTERSUNK, .1900\" ID X .1875\" LONG', qty 3, in the mount's other cheek, the screw's head end (the strategy burndown, ISSUE_20261130_the_mount_end_bushing_stack_leaves_three_questions question 1, option A). One of three, at the drawn link: the occurrence through prd-e-02954553.1, placed at (75.87, 62.27, 110.00) in the assembly frame, 3.6 from the mount-end ball (79.43, 62.43, 110.03); mesh `asm217755_214936_002` (one solid, three instances). 214936-002-A.pdf arrived in drawing-checker's drawings inbox on 2026-12-09; its outside diameter is cited on tan_link_mount_countersunk_bushing_od. A press fit by 217755 A.1's flag note 8, flagged on find 48 in sheet 5 DETAIL F."
     },
     {
       "id": "gas_spring_mount_213668_002",
@@ -274,7 +274,7 @@
       "drawing": "213861-002",
       "parent": "pitch_link",
       "occurrence": "217755-001/prd-e-03478612.1/213862-002.1",
-      "note": "The machined link inside 213862-002 (Enovia: 213861-002 x1 and MS14101-3 x2, docs/sessions/lessons/REVIEW_20261117_the_models_parts_against_the_product_structure.md; its mesh's product is 213861-002 too). Its mesh `asm217755_213861_002` (one solid) records four instances, blades 2 to 5, each named 213861-001.1 and each at the identity inside its 213862-002. Blade 1's is inside the instrumented 546293-002, so it is drawn where its assembly is drawn at blade 1 -- the occurrence, recorded on `asm217755_546293_002` -- as `pitch_link` is. Its two bores hold the two outer races; the distance between the races' centres is the assembly's `pitch_link_length`."
+      "note": "The machined link inside 213862-002 (Enovia: 213861-002 x1 and MS14101-3 x2, docs/sessions/lessons/REVIEW_20261117_the_models_parts_against_the_product_structure.md; its mesh's product is 213861-002 too). Its mesh `asm217755_213861_002` (one solid) records four instances, blades 2 to 5, each named 213861-001.1 and each at the identity inside its 213862-002. At blade 1 the instrumented 546293-002 stands in for 213862-002: its parts list holds 529034-003 'INSTRUMENTED PITCH LINK, PROPELLER, DB5' and 2x MS14101-3, and no 213861; no 529034 drawing is in either drawings inbox. The model still names the design part there, and draws it where its assembly is drawn at blade 1 -- the occurrence, recorded on `asm217755_546293_002` -- as `pitch_link` is. Its two bores hold the two outer races; the distance between the races' centres is the assembly's `pitch_link_length`."
     },
     {
       "id": "spherical_bearing_pitch_link",
@@ -1046,7 +1046,7 @@
         "surface": "cylindrical"
       },
       "hardware_ref": "GR04WB328AT11",
-      "note": "The bore the plate's slide runs in: the two GR04WB328AT11 guide rings' bores, each the groove less two ring walls. 213668-002 sheet 2, SECTION A-A: the base-end groove Ø 50.77 +0.03/0.00 (datum B) and the far groove, which the sheet leaves undimensioned and the mesh makes the same diameter (`machined_213668`'s two seat grooves, r 25.387, z 174.25 to 180.55 and 202.31 to 208.61; ISSUE_20261103_the_bushing_tipping_term_needs_the_slydring_and_piston_body_bands). Their spacing is `gas_spring_mount_ring_groove_spacing`. (Jeff: 'yes fine to use your suggestion A (measure from CAD with global surface profile). Also fine to use the +0/-.002\" reference dimension for the bushing thickness.')",
+      "note": "The bore the plate's slide runs in: the two GR04WB328AT11 guide rings' bores, each the groove less two ring walls. 213668-002 sheet 2, SECTION A-A: the base-end groove Ø 50.77 +0.03/0.00 (datum B) and the far groove, the same Ø 50.77 under the CF flag (the Ø 51.99 is the two X-ring seal grooves, finds 100 and 101), which the mesh makes the same diameter (`machined_213668`'s two seat grooves, r 25.387, z 174.25 to 180.55 and 202.31 to 208.61; ISSUE_20261103_the_bushing_tipping_term_needs_the_slydring_and_piston_body_bands). Their spacing is `gas_spring_mount_ring_groove_spacing`. (Jeff: 'yes fine to use your suggestion A (measure from CAD with global surface profile). Also fine to use the +0/-.002\" reference dimension for the bushing thickness.')",
       "size": {
         "id": "gas_spring_mount_bushing_bore_diameter",
         "name": "guide rings' bore diameter",
@@ -3815,10 +3815,70 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 213668-002's own; its callouts are drawn as letter-spaced characters, so each bbox is the span of a callout's characters."
           },
           "confidence": "inferred",
-          "note": "213668-002 sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 220.37 0.00/-0.08 at bbox [817.6, 174.3, 859.6, 185.5] under the CF flag, its frame ⌖ Ø0.2 A B below it. A is the base face (⏥ 0.1, sheet 1 zone G9), the frame's primary datum, so the boss's axis tilts from square to A by no more than the Ø0.2. Read as +/-0.1 about zero: an orientation read off a position zone, as an offset, hence inferred. Datum B is the Ø 50.77 bore (zone F12)."
+          "note": "213668-002 sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 220.37 0.00/-0.08 at bbox [817.6, 174.3, 859.6, 185.5] under the CF flag, its frame ⌖ Ø0.2 A B below it. A is the base face (⏥ 0.1, sheet 1 zone G9), the frame's primary datum, so the boss's axis tilts from square to A by no more than the Ø0.2. Read as +/-0.1 about zero: an orientation read off a position zone, as an offset, hence inferred. Datum B is the Ø 50.77 bore (zone F12); the boss's position from it is gas_spring_mount_bushing_bore_to_boss's."
         }
       },
-      "note": "The boss under the base face, square to that face: 213668-002's ⌖ Ø0.2 A B on the Ø 220.37 boss, A primary, as +/-0.1."
+      "note": "The boss under the base face, square to that face: the A-primary half of 213668-002's ⌖ Ø0.2 A B on the Ø 220.37 boss, as +/-0.1. Where the frame places the boss from B is gas_spring_mount_bushing_bore_to_boss's."
+    },
+    {
+      "id": "gas_spring_mount_bushing_bore_to_boss",
+      "name": "bushing bores to locating boss",
+      "kind": "structural",
+      "part": "gas_spring_mount_213668_002",
+      "from": "gas_spring_mount_bushing_bore",
+      "to": "gas_spring_mount_locating_boss",
+      "dimension": {
+        "id": "gas_spring_mount_bushing_bore_to_boss",
+        "name": "locating boss's position from the guide axis B",
+        "nominal": 0.0,
+        "min": -0.1,
+        "max": 0.1,
+        "plus_minus": 0.1,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "213668-002",
+          "revision": "A.1",
+          "sheet": 2,
+          "zone": "G7",
+          "view": "DETAIL B",
+          "callout": "Ø 220.37 0.00/-0.08 (CF) with ⌖ Ø0.2 A B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/213668-002 A.1 MOUNT, GAS SPRING, PROPELLER.pdf",
+            "sha256": "dea285f5e3a93929f611d6f7e16841f35537cd3f1101bf9776de9d061ce6fc76",
+            "runs": [
+              {
+                "run_id": "20261119_132629_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-11-19T21:27:04.861494+00:00"
+              },
+              {
+                "run_id": "20260714_111124_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-14T11:11:24+00:00"
+              },
+              {
+                "run_id": "20260727_145424_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-27T14:54:24+00:00"
+              },
+              {
+                "run_id": "20260730_133150_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-30T20:32:14.614196+00:00"
+              },
+              {
+                "run_id": "20260813_180536_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-08-14T01:05:58.595436+00:00"
+              },
+              {
+                "run_id": "20260819_150314_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-08-19T22:03:41.397347+00:00"
+              }
+            ],
+            "note": "Read 2026-12-11 off a render of sheet 2, not from a run's extraction. The runs are the ones gas_spring_mount_boss_to_seat lists for this export."
+          },
+          "confidence": "traced",
+          "note": "213668-002 sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 220.37 0.00/-0.08 at bbox [817.6, 174.3, 859.6, 185.5] under the CF flag, its frame ⌖ Ø0.2 A B below it. The frame places the boss's axis within a Ø0.2 cylinder about datum B's axis, the Ø 50.77 guide-ring groove (zone F12), framed on A, the base face: a radius of 0.1 about zero, across the axis."
+        }
+      },
+      "note": "The boss the mount pilots on in the tangential link mount, placed from the guide axis: 213668-002's ⌖ Ø0.2 A B on the Ø 220.37 boss, as +/-0.1 across the axis. It places the plate's slide axis relative to the mount's pilot."
     },
     {
       "id": "gas_spring_mount_boss_to_fasteners",
@@ -3884,7 +3944,7 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 213668-002's own; its callouts are drawn as letter-spaced characters, so each bbox is the span of a callout's characters."
           },
           "confidence": "inferred",
-          "note": "213668-002 sheet 2 (PART DETAIL), SECTION A-A, page 1683.78 x 1190.56 pt: Ø 50.77 +0.03/0.00 at bbox [101.6, 413.0, 136.2, 424.1] under the CF flag, its frame ⊥ Ø0.05 A and the datum B box below it. The Ø 50.77 is the groove at the base end of the bore; the bore's lands are 5X Ø 47.943 ±0.013 ⌖ Ø0.05 B (zone D8) and the far groove Ø 51.99 +0.03/0.00 ⌖ Ø0.03 B (zone E8). B's axis is square to the base face A within a Ø0.05 cylinder: +/-0.025 about zero, an orientation zone as an offset, hence inferred. The spacing of the grooves along the bore is not this band."
+          "note": "213668-002 sheet 2 (PART DETAIL), SECTION A-A, page 1683.78 x 1190.56 pt: Ø 50.77 +0.03/0.00 at bbox [101.6, 413.0, 136.2, 424.1] under the CF flag, its frame ⊥ Ø0.05 A and the datum B box below it. The Ø 50.77 is the guide-ring groove, at the base end of the bore and at the far end (213668 sheet 2, SECTION A-A); the bore's lands are 5X Ø 47.943 ±0.013 ⌖ Ø0.05 B (zone D8), and the Ø 51.99 +0.03/0.00 ⌖ Ø0.03 B (zone E8) is the two X-ring seal grooves (finds 100 and 101). B's axis is square to the base face A within a Ø0.05 cylinder: +/-0.025 about zero, an orientation zone as an offset, hence inferred. The spacing of the grooves along the bore is not this band."
         }
       },
       "note": "The bushing bore's squareness to the base face: 213668-002's ⊥ Ø0.05 A on datum B, the Ø 50.77 groove, as +/-0.025."
@@ -4011,7 +4071,7 @@
           "element_id": null,
           "run_id": null,
           "confidence": "traced",
-          "note": "Read by eye off the run's `page_1.png`, SECTION C-C, on 2026-10-22: the run extracted no dimensions (drawing-checker/docs/issues/ISSUE_20261022_the_gas_spring_mount_run_extracted_no_dimensions_from_sheets_that_print_many.md). Datum A is the part's wide base face (the flatness 0.1 frame on the side view carries it); this edge reads that face as `gas_spring_mount_hub_face`, the face the mount bolts to the hub by, which is a reading of the views and not a callout. The top face is where the feather-direction end stop hits (Jeff, forge note 20261020T171900_km22z6 (2026-10-20)). Recorded as a fact of the part, NOT a term of the end-stop travel study: Jeff, forge note 20261020T171900_km22z6 (2026-10-20), 'One option would be to add another tolerance from A-datum to piston cover mount flange, this would improve the absolute flat pitch end stop accuracy but lengthen the stack for total travel. Probably better to directly constrain the 8.667mm dimension since total travel is what is controlled in the ATS.' Zone B12, read 2026-12-02 off the sheet's border (columns 1 to 12, rows A to H); the callout straddles the B11/B12 line (its characters span bbox [1510, 261, 1590, 273]) and is letter-spaced in the text layer, so the crop locator's text search cannot corroborate it and the zone, padded a cell, is what frames the crop."
+          "note": "Read by eye off the run's `page_1.png`, SECTION C-C, on 2026-10-22: the run extracted no dimensions (drawing-checker/docs/issues/ISSUE_20261022_the_gas_spring_mount_run_extracted_no_dimensions_from_sheets_that_print_many.md). Datum A is the part's wide base face (the flatness 0.1 frame on the side view carries it); that face seats on the tangential link mount 215175, not on the hub (217755 A.1 sheet 5, SECTION G-G), which is a reading of the assembly and not a callout of this sheet. The top face is where the feather-direction end stop hits (Jeff, forge note 20261020T171900_km22z6 (2026-10-20)). Recorded as a fact of the part, NOT a term of the end-stop travel study: Jeff, forge note 20261020T171900_km22z6 (2026-10-20), 'One option would be to add another tolerance from A-datum to piston cover mount flange, this would improve the absolute flat pitch end stop accuracy but lengthen the stack for total travel. Probably better to directly constrain the 8.667mm dimension since total travel is what is controlled in the ATS.' Zone B12, read 2026-12-02 off the sheet's border (columns 1 to 12, rows A to H); the callout straddles the B11/B12 line (its characters span bbox [1510, 261, 1590, 273]) and is letter-spaced in the text layer, so the crop locator's text search cannot corroborate it and the zone, padded a cell, is what frames the crop."
         }
       }
     },
@@ -4543,20 +4603,36 @@
       "to": "pitch_link_upper_sphere_centre",
       "dimension": {
         "id": "pitch_link_length",
-        "name": "pitch link length tolerance",
+        "name": "pitch link length, bore centre to bore centre, about the sweep nominal",
         "nominal": 0.0,
-        "min": -0.03,
-        "max": 0.03,
-        "plus_minus": 0.03,
+        "min": -0.075,
+        "max": 0.075,
+        "plus_minus": 0.075,
         "source_ref": {
-          "kind": "workbook",
-          "document": "260825_End_Stop_JC.xlsx",
-          "sheet": "End Stop Tol Stack",
-          "cell": "B31",
-          "confidence": "untraced",
-          "note": "0.06 mm total tolerance width. The nominal length is in this edge's `properties`, not in the band -- see provenance.variation_only. NOMINAL CORRECTED 2026-10-01, 109.4 mm -> 105.9908 mm (handoff one_part_feature_one_value_across_topologies). READ THIS IF YOU REMEMBER 109.4: that figure was this edge's `properties.nominal_length_mm` from 2026-08-31 until today, and several studies over this topology were built while it was. It came from 260825_End_Stop_JC.xlsx K3 -- the same workbook as the band below, which traces nothing -- and it was never re-checked when this row's owner was re-identified twice (2026-09-06, and again 2026-09-15 when that first refinement turned out to have pointed at the wrong link). What replaced it is two independent measurements that agree to 0.000231 mm: 250530_pitch_motion_ratios.xlsx's own two node columns (105.99079988848088 mm, and constant to 0.0019 mm over the whole 80-row sweep, so a rigid link's one length), and a fit of the installed asm217755_MS14101_3_815597cb mesh through the two placement matrices its own provenance.json records (105.99056896582033 mm). Both are cited cell-for-cell and row-for-row on docs/topologies/topology_vpa_pitch_linkage.json's `pitch_link_length` edge, which is the same dimension as this one: for an MS14101-3 spherical bearing the ball centre IS the joint-bolt axis through the housing bore, so its sphere-centre-to-sphere-centre run and this edge's hole-to-hole run are one distance, not two. The two documents disagreed by 3.41 mm until today and correcting this one closes it -- ISSUE_20260930_two_topologies_state_the_pitch_link_length_3mm_apart.md, with tests/test_tolerance_stack.py::test_one_part_and_feature_states_one_nominal_in_every_topology_that_states_it now red if they part again. NOTHING COMPUTED MOVED: this topology is variation-only, no code reads `properties`, and every study over it folds the band below rather than the nominal -- all were re-run before and after and every total, band and check verdict is identical. STILL UNVERIFIED: the corrected nominal is no better than `untraced` (a workbook and a mesh fit, and a fit is a measurement of a mesh, not a citation) and `properties` has no `confidence` field in which to say so; the 0.06 mm band below is unchanged and still the workbook's; the 77 deg `link_angle_deg` is K2 of the same unchecked K block, with no second measurement to check it against; 213862-002's drawing, still unacquired, is what would settle all three. Retraced 2026-09-06 (WORKSHEET_endstop_vision_baseline.md §8b row 31, 'still blocked, owner refined'): 212956-005-A (the pitch anti-rotation link assembly, now in hand) carries only a parenthesized reference length, (81.43) -- the toleranced length lives one BOM level deeper, on 213863-004, still unacquired. OWNER RE-REFINED 2026-09-15 (stack_fable_audit): that 2026-09-06 refinement pointed at the WRONG LINK. The 216231 A.1 HUB AND BLADE ASSEMBLY parts list (in tolstack's own spec pile) names 213862-002 PITCH LINK ASSEMBLY, PROPELLER at qty 5 -- one per blade, the count this topology's five pitch links need -- where 212956-005 is qty 3 and its machined link's (81.43) reference cannot be the nominal this edge carries (109.4 mm when that was written, 105.9908 mm now -- neither). The owner of this row is therefore 213862-002 (and its machined link one BOM level deeper), unacquired and on the operator queue; the band stays the workbook's, untraced, unchanged."
+          "kind": "drawing",
+          "document": "213861-002",
+          "revision": "A.1",
+          "sheet": 1,
+          "zone": "E7",
+          "view": "front view",
+          "callout": "106.0 (basic, boxed) with ⌖ Ø0.15 B on Ø 14.288 ±0.006",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/213861-002 A.1 PITCH LINK, PROPELLER.pdf",
+            "sha256": "9d5c6e7b1f82216dbb98fcf21a0f8ddbcde80769db0db1e7bff0c37f7d10c1bd",
+            "runs": [
+              {
+                "run_id": "20261130_161251_213861-002_A.1_PITCH_LINK,_PROPELLER",
+                "ts": "2026-12-01T00:13:07.910027+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 213861-002's own (DRAWING NO 213861-002), exported 2026-11-30."
+          },
+          "confidence": "traced",
+          "note": "213861-002 sheet 1 of 1 (PART DEFINITION), page 1190.56 x 841.89 pt: the boxed basic 106.0 between the two bore centres at bbox [173.6, 375.1, 208.3, 386.3]; Ø 14.288 ±0.006 at [241.7, 179.5, 283.7, 190.7] with its frame ⌖ Ø0.15 B at [260.7, 199.4, 302.2, 210.5] and ⊥ Ø0.10 A below it; datum B is the other Ø 14.288 ±0.006 bore ([266.2, 451.7, 308.2, 462.8], ⊥ Ø0.10 A). So one bore's axis sits within a Ø0.15 zone about 106.0 from the other's: a radius of 0.075, taken along the centre line as the worst case, +/-0.075, as tan_link_race_bores reads 213863-004's 61.40. The bores' own size bands do not move a centre and are not added. Read here about zero: this edge's band is a variation about the sweep's own nominal, so it carries the +/-0.075 about 0.0 and pitch_link_race_bores carries the same callout about the basic 106.0; tests/test_kinematic.py pairs the two. Until 2026-12-11 this edge carried 260825_End_Stop_JC.xlsx B31's untraced +/-0.03 (ISSUE_20261123_the_v2_blade_pitch_study_leaves_out_edges_that_need_a_ruling_before_they_carry_values.md, addendum of 2026-12-10). 213862-002-A, the assembly's sheet, is in drawing-checker's drawings inbox and gives reference lengths only."
         }
-      }
+      },
+      "note": "The link's length as the mechanism reads it, a variation about the sweep's nominal: 213861-002's basic 106.0 with ⌖ Ø0.15 B, as +/-0.075, the one callout pitch_link_race_bores carries about 106.0. The races between the bores and the sphere centres are their own edges."
     },
     {
       "id": "pitch_link_race_bores",
@@ -4596,7 +4672,7 @@
           "note": "213861-002 sheet 1 of 1 (PART DEFINITION), page 1190.56 x 841.89 pt: the boxed basic 106.0 between the two bore centres at bbox [173.6, 375.1, 208.3, 386.3]; Ø 14.288 ±0.006 at [241.7, 179.5, 283.7, 190.7] with its frame ⌖ Ø0.15 B at [260.7, 199.4, 302.2, 210.5] and ⊥ Ø0.10 A below it; datum B is the other Ø 14.288 ±0.006 bore ([266.2, 451.7, 308.2, 462.8], ⊥ Ø0.10 A). So one bore's axis sits within a Ø0.15 zone about 106.0 from the other's: a radius of 0.075, taken along the centre line as the worst case, +/-0.075, as tan_link_race_bores reads 213863-004's 61.40. The bores' own size bands do not move a centre and are not added."
         }
       },
-      "note": "The machined link's own bore to bore: 213861-002's basic 106.0 with ⌖ Ø0.15 B, as +/-0.075. The length the mechanism reads is the assembly's, between the outer races' centres."
+      "note": "The machined link's own bore to bore: 213861-002's basic 106.0 with ⌖ Ø0.15 B, as +/-0.075. The length the mechanism reads is the assembly's, between the outer races' centres: pitch_link_length, which carries this same callout about zero."
     },
     {
       "id": "tan_link_length",
@@ -4636,15 +4712,16 @@
           "note": "213863-004 A sheet 1 of 1 (PART DETAIL, PITCH ANTI ROTATION LINK, PROPELLER), page 1190.56 x 841.89 pt. The length: boxed basic dimension 61.40 between the two bore centres, bbox [332.97, 139.52, 365.25, 155.67]. Its band: ⌖Ø0.1 B on the Ø 14.288 +/-0.006 bore, frame bbox [93.43, 186.58, 159.12, 202.73], callout bbox [86.72, 170.71, 187.38, 186.86]; datum B is the Ø 15.876 +/-0.006 bore (callout bbox [481.35, 329.45, 581.15, 345.6]). So one bore sits within a Ø0.1 zone of 61.40 from the other: a radius of 0.05 mm, taken along the centre line as the worst case, +/-0.05. The bore diameters' own tolerances (+/-0.006) do not move a bore's centre and are not added.\nWhat this is and is not: the distance between the link BODY's two bore axes. The solver's sphere centres are the bearings' ball centres in those bores; the ball-centre offset from the bore axis is the two `*_ball_centre_offset` edges, still uncited, and is not in this band. The 212956-005 A assembly sheet gives only reference lengths (overall (81.43), (11.10), (21.00)) and no centre distance.\nMesh agreement: run P2's two sphere centres sit 61.45 mm apart (tan_link.point_a_world / point_b_world), 0.05 mm over the drawing's 61.40 -- inside the band's full width and inside what a bearing fit can account for. A fit is a measurement of a mesh and is not what is cited."
         },
         "note": "The basic 61.40 with its ⌖Ø0.1 B zone as +/-0.05 along the centre line. The study reads the same band about zero (its contributors are variations about the sweep's own nominal), with this same citation inline; tests/test_kinematic.py pairs the two."
-      }
+      },
+      "note": "The link's length as the mechanism reads it: 213863-004-A's basic 61.40 with ⌖ Ø0.1 B, as +/-0.05, the same callout tan_link_race_bores, the link body's bore to bore, carries; tests/test_kinematic.py pairs the two. The races between the bores and the sphere centres are their own edges."
     },
     {
       "id": "tan_link_race_bores",
-      "name": "mount end bore to plate end bore",
+      "name": "plate end bore to mount end bore",
       "kind": "structural",
       "part": "tan_link_213863_004",
-      "from": "tan_link_lower_race_bore",
-      "to": "tan_link_upper_race_bore",
+      "from": "tan_link_upper_race_bore",
+      "to": "tan_link_lower_race_bore",
       "dimension": {
         "id": "tan_link_race_bores",
         "name": "tangential link bore centre to bore centre",
@@ -4676,7 +4753,7 @@
           "note": "213863-004 A sheet 1 of 1 (PART DETAIL), page 1190.56 x 841.89 pt: the boxed basic 61.40 between the two bore centres at bbox [332.97, 139.52, 365.25, 155.67]; Ø 14.288 ±0.006 at [86.72, 170.71, 187.38, 186.86] with its frame ⌖ Ø0.1 B at [93.43, 186.58, 159.12, 202.73] and the datum C box below it; datum B is the Ø 15.876 ±0.006 bore ([481.35, 329.45, 581.15, 345.60], ⊥ Ø0.05 A at [490.28, 348.16, 563.25, 364.31]). So one bore's axis sits within a Ø0.1 zone about 61.40 from the other's: a radius of 0.05, taken along the centre line as the worst case, +/-0.05, as v1's tan_link_length reads it. The bores' own size bands do not move a centre and are not added."
         }
       },
-      "note": "The machined link's own bore to bore: 213863-004-A's basic 61.40 with ⌖ Ø0.1 B on the Ø 14.288 bore, as +/-0.05. The length the mechanism reads is the assembly's, between the outer races' centres."
+      "note": "The machined link's own bore to bore, from datum B, the plate end's bore, as the sheet dimensions it: 213863-004-A's basic 61.40 with ⌖ Ø0.1 B on the Ø 14.288 bore, as +/-0.05. The length the mechanism reads is the assembly's, between the outer races' centres."
     },
     {
       "id": "pitch_plate_pilot_to_piston_flange",
@@ -4813,15 +4890,15 @@
           "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 41.072 ±0.025 at bbox [103.9, 334.8, 189.7, 350.9] over the M to N length, its frame ⌖ Ø0.2 A B at [90.4, 351.8, 139.7, 367.9]. Datum A is the flange face (⏥ 0.1, zone A8), datum B the outer cylinder, Ø 47.574 0.000/-0.051 with ⊥ Ø0.1 A (zone C5). So the bore's axis lies in a Ø0.2 cylinder about B's: a radius of 0.1 about zero. The outer cylinder's own size is not in this band."
         }
       },
-      "note": "The bore the plate pilots into, about the outer cylinder the guide rings ride on: 214700-002's ⌖ Ø0.2 A B on the Ø 41.072 bore, as +/-0.1. On this sheet datum B is the outer cylinder, not the bore."
+      "note": "The bore the plate pilots into, about the outer cylinder the guide rings ride on: 214700-002's ⌖ Ø0.2 A B on the Ø 41.072 bore, as +/-0.1. On this sheet datum B is the outer cylinder, not the bore; the body's other edges start at B or at A, the flange face, as the sheet places them."
     },
     {
       "id": "piston_body_id_datum_to_flange",
-      "name": "inner diameter datum to piston body flange face",
+      "name": "piston body flange face to inner diameter datum",
       "kind": "structural",
       "part": "gas_spring_piston_214700_002",
-      "from": "pitch_plate_pilot_in_piston_id",
-      "to": "piston_body_plate_flange_seat",
+      "from": "piston_body_plate_flange_seat",
+      "to": "pitch_plate_pilot_in_piston_id",
       "dimension": {
         "id": "piston_body_id_datum_to_flange",
         "name": "inner diameter's squareness to the flange face, as an offset",
@@ -4853,7 +4930,7 @@
           "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 41.072 ±0.025 at bbox [103.9, 334.8, 189.7, 350.9], its frame ⌖ Ø0.2 A B at [90.4, 351.8, 139.7, 367.9]. A is the flange face (⏥ 0.1 at [70.3, 707.8, 108.6, 724.0]) and the frame's primary datum, so the zone stands square to A and the bore's axis tilts from square to A by no more than the Ø0.2. Read as +/-0.1 about zero: an orientation read off a position zone, as an offset, hence inferred. An axis has no distance from a face along itself."
         }
       },
-      "note": "The bore's squareness to the flange face that seats on the pitch plate: 214700-002's ⌖ Ø0.2 A B on the Ø 41.072 bore, A primary, as +/-0.1."
+      "note": "From datum A, the flange face that seats on the pitch plate: the bore's squareness to it, 214700-002's ⌖ Ø0.2 A B on the Ø 41.072 bore, A primary, as +/-0.1."
     },
     {
       "id": "piston_body_flange_seat_to_top",
@@ -4937,21 +5014,83 @@
     },
     {
       "id": "piston_body_id_datum_to_fasteners",
-      "name": "inner diameter datum to piston body fastener pattern",
+      "name": "outer cylinder to piston body fastener pattern",
       "kind": "structural",
       "part": "gas_spring_piston_214700_002",
-      "from": "pitch_plate_pilot_in_piston_id",
+      "from": "gas_spring_piston_body_od",
       "to": "gas_spring_piston_fastener_clocking",
-      "note": "Open. 214700-002 sheet 2 places the 5X Ø 4.900 holes ⌖ Ø0.2Ⓜ A B / Ø0.1Ⓜ A (zone D2) from datum B, the outer cylinder, not from this bore, which is itself ⌖ Ø0.2 A B; joining the two frames is a derivation."
+      "note": "The five holes the plate's fasteners enter, about the outer cylinder the guide rings ride on: 214700-002's ⌖ Ø0.2Ⓜ A B, as +/-0.1. Rooted on datum B since 2026-12-11, as option 1 of ISSUE_20261201_v2s_open_edges_start_at_a_feature_the_drawing_does_not_datum.md chose.",
+      "dimension": {
+        "id": "piston_body_id_datum_to_fasteners",
+        "name": "flange holes' position from the outer cylinder",
+        "nominal": 0.0,
+        "min": -0.1,
+        "max": 0.1,
+        "plus_minus": 0.1,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214700-002",
+          "revision": "A",
+          "sheet": 2,
+          "zone": "D2",
+          "view": "VIEW C-C",
+          "callout": "5X Ø 4.900 +0.100/0.000 with ⌖ Ø0.2Ⓜ A B over Ø0.1Ⓜ A",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214700-002-A.pdf",
+            "sha256": "795b557ed1fa29123f3fb785274e19efb3a66ee580361d206bf56e970775d9f2",
+            "runs": [
+              {
+                "run_id": "20260904_181232_214700-002-A",
+                "ts": "2026-09-05T01:12:55.159701+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
+          },
+          "confidence": "traced",
+          "note": "214700-002 sheet 2 (DETAILS), VIEW C-C, page 1190.56 x 841.89 pt: 5X Ø 4.900 +0.100/0.000 at bbox [993.7, 317.3, 1071.8, 340.3], its composite frame ⌖ Ø0.2Ⓜ A B at [961.0, 352.2, 1058.7, 376.8] over Ø0.1Ⓜ A at [983.1, 369.2, 1041.7, 385.3] (re-read 2026-12-11 off the text layer). Datum A is the flange face (⏥ 0.1, zone A8), datum B the outer cylinder (zone C5). The upper segment locates the pattern from B: read as the zone as printed, Ø0.2, a radius of 0.1 about zero. The lower segment holds the holes to each other and square to A and is not this band. Not in the band: the zone grows by the holes' departure from maximum material (docs/issues/ISSUE_20261123_a_position_band_read_from_a_frame_with_a_material_modifier_leaves_out_its_bonus.md, still undecided)."
+        }
+      }
     },
     {
       "id": "piston_body_id_datum_to_head_boss",
-      "name": "inner diameter datum to piston head locating boss",
+      "name": "outer cylinder to piston head locating boss",
       "kind": "structural",
       "part": "gas_spring_piston_214700_002",
-      "from": "pitch_plate_pilot_in_piston_id",
+      "from": "gas_spring_piston_body_od",
       "to": "piston_body_head_locating_boss",
-      "note": "Open. 214700-002 sheet 2 places the Ø 40.000 boss ⌖ Ø0.025Ⓜ A B (zone F5) from datum B, the outer cylinder, not from this bore, which is itself ⌖ Ø0.2 A B; joining the two frames is a derivation."
+      "note": "The spigot both piston heads sit on, about the outer cylinder the guide rings ride on: 214700-002's ⌖ Ø0.025Ⓜ A B on the Ø 40.000 boss, datum C, as +/-0.0125. Rooted on datum B since 2026-12-11, as option 1 of ISSUE_20261201_v2s_open_edges_start_at_a_feature_the_drawing_does_not_datum.md chose.",
+      "dimension": {
+        "id": "piston_body_id_datum_to_head_boss",
+        "name": "head locating boss's position from the outer cylinder",
+        "nominal": 0.0,
+        "min": -0.0125,
+        "max": 0.0125,
+        "plus_minus": 0.0125,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214700-002",
+          "revision": "A",
+          "sheet": 2,
+          "zone": "F5",
+          "view": "SECTION A-A",
+          "callout": "Ø 40.000 0.000/-0.016 with ⌖ Ø0.025Ⓜ A B, datum C",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214700-002-A.pdf",
+            "sha256": "795b557ed1fa29123f3fb785274e19efb3a66ee580361d206bf56e970775d9f2",
+            "runs": [
+              {
+                "run_id": "20260904_181232_214700-002-A",
+                "ts": "2026-09-05T01:12:55.159701+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
+          },
+          "confidence": "traced",
+          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 40.000 0.000/-0.016 at bbox [510.2, 55.8, 596.9, 78.8], its frame ⌖ Ø0.025Ⓜ A B at [504.3, 90.8, 617.4, 107.0] and the datum C box below it (re-read 2026-12-11 off the text layer). Datum A is the flange face (⏥ 0.1, zone A8), datum B the outer cylinder (zone C5). Read as the zone as printed, Ø0.025, a radius of 0.0125 about zero. Not in the band: the zone grows by the boss's departure from maximum material, up to 0.016 at its least (docs/issues/ISSUE_20261123_a_position_band_read_from_a_frame_with_a_material_modifier_leaves_out_its_bonus.md, still undecided)."
+        }
+      }
     },
     {
       "id": "piston_body_head_boss_to_fasteners",
@@ -5020,7 +5159,7 @@
       "to": "piston_body_head_seat",
       "dimension": {
         "id": "piston_head_lower_face_flatness",
-        "name": "lower piston head lower face flatness, as an offset",
+        "name": "lower piston head lower face's parallelism to its upper face, as an offset",
         "nominal": 0.0,
         "min": -0.025,
         "max": 0.025,
@@ -5032,7 +5171,7 @@
           "sheet": 1,
           "zone": "B6",
           "view": "SECTION A-A",
-          "callout": "⏥0.05",
+          "callout": "∥0.05 A",
           "export": {
             "status": "established",
             "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214699-002-A.pdf",
@@ -5046,7 +5185,7 @@
             "note": "The run's own run_meta.json records this sha256 as its input, and the file in drawing-checker's drawings inbox re-hashes to it (2026-10-20). Read-only: nothing was written into drawing-checker."
           },
           "confidence": "inferred",
-          "note": "drawing-checker run 20261020_134300_214699-002-A, `214699-002_A_p01.json`, fcf, view_id `214699-002-A.pdf::p1`, bbox [347.02, 563.9, 394.61, 580.05], raw `⏥0.05`: the flatness of the lower face. A form tolerance, not a length, so the offset it allows between two regions of the face is a reading: +/-0.025, half the zone, hence `inferred`."
+          "note": "214699-002 sheet 1 (OVERVIEW), SECTION A-A, page 1190.56 x 841.89 pt: ∥ 0.05 A at bbox [347.0, 637.6, 409.1, 653.8] on the lower face (re-read 2026-12-11 off the text layer). Datum A is the upper face, the face the head seats by, which carries the ⏥ 0.05 at [347.0, 563.9, 394.6, 580.1] and the datum A box. The lower face lies between two planes 0.05 apart parallel to A, so the offset it allows between two regions of the face is a reading: +/-0.025, half the zone, hence `inferred`. Until 2026-12-11 this edge cited the ⏥ 0.05, which is datum A's own flatness; the width is the same."
         }
       }
     },
@@ -5142,7 +5281,8 @@
           "note": "general profile note, not a dimension; the drawing should carry an explicit tolerance. Jeff, forge note 20261020T171900_km22z6 (2026-10-20): the step height 'is in fact missing a tolerance on the drawing face. This would default to the global surface profile (Drawing note 6, surface profile 0.5 Unless Otherwise Specified), this is an oversight and should be corrected/tightened in future releases.' Read: drawing-checker run 20261020_134240_214698-002-A extracted note 6 as `⌓0.5 UNLESS OTHERWISE SPECIFIED.` (`214698-002_A_p01.json`, notes), and the run's page render shows the surface-profile frame. A 0.5 zone is ±0.25 bilateral (the note states no unilateral zone), about the model nominal (docs/SOP_TOLERANCE_STACK.md, 'What a term cites when its drawing does not band it'). The nominal is a mesh fit, not a drawing value: faces 113 (lower, normal -Z, z 236.6596) and 110 (step, normal +Z, z 243.2156) of `asm217755_214698_002` (sha256 8899ea5d72976178936505e1ffd4dad837eb52452305a2ae7ce680aceb2c73f8), 6.5560 mm along the common normal, both plane fits residual 0. The drawing dimensions no length between these faces (its callouts are 2.61 ±0.05, the recess floor, which the mesh matches to 0.0006; 3.708 ±0.127, a flange feature; the (13) reference; diameters and radii) and note 5 defers the geometry to the model. Until 2026-10-22 this edge carried an assumed ±0.05 stand-in.",
           "note_number": 6
         }
-      }
+      },
+      "note": "The step face has no callout on 214698-002: only the general profile note 6, ⌓ 0.5, covers it. So the 6.556 is a mesh fit and the +/-0.25 the note's zone; neither is a dimension of the sheet."
     },
     {
       "id": "piston_head_upper_pilot_to_step_face",
@@ -5764,10 +5904,10 @@
       "id": "tan_link_mount_countersunk_bushing_fit",
       "name": "outer cylinder in countersunk bushing bore",
       "kind": "gap",
-      "interface": "pin_in_bore",
+      "interface": "press_fit",
       "from": "tan_link_mount_countersunk_bushing_od",
       "to": "tan_link_mount_far_cheek_bore",
-      "note": "The countersunk bushing in the mount's other cheek. Value to come from the fit rule over its two ends' diameters, both cited: the bore 215198-A Ø 9.000 +0.015/0.000, the bushing's outside 214936-002-A Ø 8.995 ±0.015, so 0.010 tight to 0.035 loose. A plain bushing listed at the top assembly (217755-001 find 47) with no press-fit note on 215198-A, 215175-A or 214936-002-A, hence pin_in_bore."
+      "note": "Press fit: the countersunk bushing pressed into the mount's other cheek. 217755 A.1 flag note 8, sheet 1, bbox [1556.2, 631.6, 2144.3, 647.8]: 'DRY INSTALL INDICATED ITEM (BUSHING) PER JPS00078 (INSTALLATION OF BEARINGS AND BUSHINGS) PRESS FIT.', flagged on find 48, 214936-002, in sheet 5 DETAIL F. Value to come from the fit rule over its two ends' diameters, both cited: the bore 215198-A Ø 9.000 +0.015/0.000, the bushing's outside 214936-002-A Ø 8.995 ±0.015, so 0.010 tight to 0.035 loose."
     },
     {
       "id": "tan_link_mount_bore_to_far_cheek_bore",
@@ -6204,7 +6344,7 @@
       "interface": "transition_fit",
       "from": "pitch_link_straight_bushing_od",
       "to": "pitch_plate_link_straight_bushing_bore",
-      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 5X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ GⓂ (5X individually); 214820-002's outside diameter band is a gap: its drawing is not in data/inbox/drawings/. The meshes are 8.506 in 8.520, never a value."
+      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 5X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ GⓂ (5X individually); 214820-002's outside diameter is Ø 8.506 ±0.016 (214820-002 A.1 sheet 1, bbox [251.9, 483.7, 329.2, 499.8]), so 0.010 tight to 0.038 loose, not yet entered on this edge's end. `214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf` is in drawing-checker's drawings inbox. 217755 A.1's flag note 8 ('DRY INSTALL INDICATED ITEM (BUSHING) PER JPS00078 ... PRESS FIT.', sheet 1) is flagged on find 34, this bushing, in sheet 4 DETAIL B: the note calls it a press fit, and the kind stays transition_fit because its limits are one. The meshes are 8.506 in 8.520, never a value."
     },
     {
       "id": "pitch_plate_link_bushing_bores_position",
@@ -6586,7 +6726,7 @@
       "interface": "pin_in_bore",
       "from": "pitch_link_bolt_shank_at_straight",
       "to": "pitch_link_straight_bushing_bore",
-      "note": "The bolt through the straight bushing's bore. No value recorded. Value to come from 214820-002's bore band (its drawing is not in data/inbox/drawings/) and NAS6403U11D's shank, from NAS6403-NAS6420 Rev 4 (data/inbox/specs/), not read into the spec library yet (docs/spec_library/events/ has no NAS6403 event)."
+      "note": "The bolt through the straight bushing's bore. No value recorded. Value to come from 214820-002's bore band (Ø 4.826 +0.038/0.000 on 214820-002 A.1 sheet 1, in drawing-checker's drawings inbox) and NAS6403U11D's shank, from NAS6403-NAS6420 Rev 4 (data/inbox/specs/), not read into the spec library yet (docs/spec_library/events/ has no NAS6403 event)."
     },
     {
       "id": "pitch_link_bolt_shank_straight_to_race",
@@ -6631,7 +6771,7 @@
       "interface": "transition_fit",
       "from": "tan_link_straight_bushing_od",
       "to": "pitch_plate_tan_link_straight_bushing_bore",
-      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 3X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ FⓂ (3X individually); 214820-002's outside diameter band is a gap: its drawing is not in data/inbox/drawings/. The meshes are 8.506 in 8.520, never a value."
+      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 3X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ FⓂ (3X individually); 214820-002's outside diameter is Ø 8.506 ±0.016 (214820-002 A.1 sheet 1, bbox [251.9, 483.7, 329.2, 499.8]), so 0.010 tight to 0.038 loose, not yet entered on this edge's end. `214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf` is in drawing-checker's drawings inbox. 217755 A.1's flag note 8 ('DRY INSTALL INDICATED ITEM (BUSHING) PER JPS00078 ... PRESS FIT.', sheet 1) is flagged on find 34, this bushing, in sheet 4 DETAIL B: the note calls it a press fit, and the kind stays transition_fit because its limits are one. The meshes are 8.506 in 8.520, never a value."
     },
     {
       "id": "pitch_plate_tan_link_bushing_bores_position",
@@ -6969,7 +7109,7 @@
       "interface": "pin_in_bore",
       "from": "tan_link_bolt_shank_at_straight",
       "to": "tan_link_straight_bushing_bore",
-      "note": "The bolt through the straight bushing's bore. No value recorded. Value to come from 214820-002's bore band (its drawing is not in data/inbox/drawings/) and NAS6403U14D's shank, from NAS6403-NAS6420 Rev 4 (data/inbox/specs/), not read into the spec library yet (docs/spec_library/events/ has no NAS6403 event)."
+      "note": "The bolt through the straight bushing's bore. No value recorded. Value to come from 214820-002's bore band (Ø 4.826 +0.038/0.000 on 214820-002 A.1 sheet 1, in drawing-checker's drawings inbox) and NAS6403U14D's shank, from NAS6403-NAS6420 Rev 4 (data/inbox/specs/), not read into the spec library yet (docs/spec_library/events/ has no NAS6403 event)."
     },
     {
       "id": "tan_link_bolt_shank_straight_to_race",
@@ -7356,7 +7496,7 @@
       "interface": "pin_in_bore",
       "from": "blade_root_inboard_bearing_race",
       "to": "blade_inboard_bearing_outer_raceway",
-      "note": "The blade's inboard support: the balls between 211395-007's integral race and the 212475-003 outer race. Zero clearance by Jeff's ruling: the slot-loaded balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. The ball diameter and the outer raceway are not in hand, so the value is the ruling's, not a citation. pin_in_bore: a radial support of the blade's axis, the reading Jeff's 'line through two points' asks for.",
+      "note": "The blade's inboard support: the balls between 211395-007's integral race and the 212475-003 outer race. Zero clearance by Jeff's ruling: the slot-loaded balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. The balls are 216231 B.1's find 3, WB13/32SN2-1G5, 13/32 in, and the outer raceway is 212475-003-B's; no sheet states the play, so the value is the ruling's, not a citation. pin_in_bore: a radial support of the blade's axis, the reading Jeff's 'line through two points' asks for.",
       "dimension": {
         "id": "blade_root_inboard_race_on_outer_raceway",
         "name": "the inboard bearing's radial play, zero by ruling",
@@ -7377,7 +7517,7 @@
           "element_id": null,
           "run_id": null,
           "confidence": "ruled",
-          "note": "Jeff: the balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. Jeff's note of 2026-12-02 (forge note 20261202T173820_lb9fv7) on the blade root. No sheet of the bearing is in hand (212475-003 is in neither inbox, and the balls are in no parts list read here)."
+          "note": "Jeff: the balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. Jeff's note of 2026-12-02 (forge note 20261202T173820_lb9fv7) on the blade root. The balls are 216231 B.1's find 3, WB13/32SN2-1G5 'BALL BEARING, GRADE 5, 13/32\", SILICON NITRIDE' (sheet 1, bbox [87.9, 1069.2, 459.1, 1085.4]), and the outer raceway is 212475-003-B's; no sheet states the bearing's play."
         }
       }
     },

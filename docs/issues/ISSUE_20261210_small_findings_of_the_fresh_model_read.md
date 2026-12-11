@@ -1,7 +1,8 @@
 ---
 type: chore
 priority: low
-status: open
+status: resolved
+resolution: resolved 2026-12-11 (the_fresh_reads_sure_findings_are_entered_in_the_model): all twelve rows entered as the sheet column reads; row 7 in v1 too
 area: topology/v2 notes and citations
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
@@ -29,3 +30,9 @@ in any row.
 | 12 | edges `*_straight_bushing_transition_fit`' notes | 214820's drawing is not in the inbox | it is (see `ISSUE_20261210_note_8_makes_three_v2_bushings_press_fits.md`) |
 
 Picture for rows 1–2: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f14_notes_out_of_date.png`.
+
+## Resolved 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`)
+
+All twelve rows are entered in `docs/topologies/topology_vpa_end_stop_v2.json`. Row 7 is also entered in v1, because `test_real_the_ten_copied_edges_carry_v1s_dimension_exactly` pairs the two. Row 8 changes the citation (∥ 0.05 A, bbox [347.0, 637.6, 409.1, 653.8]) in v2 only. v1 is frozen and keeps the ⏥ 0.05, so that edge left `TEN_COPIED` for `TEN_COPIED_THEN_RECITED`, which pins the same band. Row 9 is an edge-level note, so the dimension v1 shares is unchanged. Row 11 turns `tan_link_race_bores` to run from datum B, the plate-end bore; the band is symmetric and nothing moves.
+
+The same stale "not in the inbox" sentence was in four more v2 notes, and they are corrected too: the 212475-003 part (`212475-003-B.pdf` is in the inbox), the inboard bearing ruling's source note, and the two `*_bolt_in_straight_bushing` notes (214820-002's bore).

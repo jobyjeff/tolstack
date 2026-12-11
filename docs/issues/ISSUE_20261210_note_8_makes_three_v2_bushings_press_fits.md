@@ -1,7 +1,8 @@
 ---
 type: bug
 priority: med
-status: open
+status: resolved
+resolution: resolved 2026-12-11 (the_fresh_reads_sure_findings_are_entered_in_the_model): both rows entered: the countersunk bushing's fit is press_fit and cites note 8 on find 48; the two straight bushings keep transition_fit, their notes saying note 8 calls them press fits and the 214820 drawing is in the inbox
 area: topology/v2 fits
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
@@ -36,3 +37,9 @@ BRONZE, .1900 ID X .1875 LONG.pdf`
 is waiting on it).
 
 Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f06_note_8_press_fits.png`.
+
+## Resolved 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`)
+
+- `tan_link_mount_countersunk_bushing_fit` is `press_fit`. Its note quotes 217755 A.1's flag note 8 (sheet 1) on find 48, 214936-002, sheet 5 DETAIL F, and no longer says there is no press-fit note.
+- `pitch_link_straight_bushing_transition_fit` and `tan_link_straight_bushing_transition_fit` keep `transition_fit`: their limits (−0.010 tight to +0.038 loose) are one. Each note now says note 8 calls the bushing a press fit (find 34, sheet 4 DETAIL B), gives 214820-002's Ø 8.506 ±0.016, and says the drawing is in drawing-checker's drawings inbox.
+- Find 28 (214943-002 at the VPA clevis) is not in v2 and was not modelled.

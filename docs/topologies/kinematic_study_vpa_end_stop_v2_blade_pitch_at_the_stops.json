@@ -135,7 +135,7 @@
         "topology": "vpa_end_stop_v2",
         "edge": "pitch_link_length"
       },
-      "note": "v2's own edge of this id, carrying v1's band (the link's sphere centre to sphere centre) since 2026-11-23; on v2 a band from 213861-002's own sheet lands on pitch_link_race_bores, the link body's bore to bore, and this edge is then the sum of it and the four rows below."
+      "note": "v2's own edge of this id: 213861-002's basic 106.0 with ⌖ Ø0.15 B, as +/-0.075 about zero, the callout pitch_link_race_bores (the link body's bore to bore) carries about 106.0 (since 2026-12-11; v1's untraced workbook band before). The four rows below are the races between the bores and the sphere centres."
     },
     {
       "edge": "pitch_link_lower_outer_race_od_to_centre",

@@ -1961,19 +1961,22 @@ V2_HUB_CHAIN_LEAVES = {
 TEN_COPIED = (
     "gas_spring_mount_datum_a_to_end_stop", "gas_spring_mount_flange_to_end_stop",
     "piston_cover_flange_to_end_stop", "piston_head_lower_thickness",
-    "piston_head_lower_face_flatness", "piston_head_upper_thickness",
-    "pitch_link_length", "tan_link_length", "tan_link_mount_overall_height",
+    "piston_head_upper_thickness", "tan_link_length", "tan_link_mount_overall_height",
 )
 # The tenth, pitch_arm_link_hole_to_clocking_hole, left v2 on 2026-12-01: its
 # band is the clocking holes' zone, now read off 215071-C onto
-# pitch_arm_bore_to_clocking_holes (READ_OFF_THE_SHEETS).
+# pitch_arm_bore_to_clocking_holes (READ_OFF_THE_SHEETS). Two more left on
+# 2026-12-11 (handoff the_fresh_reads_sure_findings_are_entered_in_the_model):
+# pitch_link_length reads 213861-002 (V2_DIFFERS_FROM_V1), and
+# piston_head_lower_face_flatness cites the lower face's own ∥ 0.05 A, the same
+# width as the ⏥ 0.05 v1 keeps (TEN_COPIED_THEN_RECITED).
+TEN_COPIED_THEN_RECITED = ("piston_head_lower_face_flatness",)
 
 #: Each of v2's six contributors, where its band comes from on v2 and why it
 #: still equals v1's. Every band is v2's own edge's since 2026-11-23 (handoff
 #: v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets); a
 #: contributor whose v2 reading parts from v1's moves to V2_DIFFERS_FROM_V1.
 V2_EQUALS_V1_BECAUSE = {
-    "pitch_link_length": "copied from v1: the end-stop workbook's B31, untraced",
     "pitch_plate_link_flanged_bushing_height": (
         "read off 215735-A: the 5X frame v1's pitch_plate_flange_to_link_hole cites, "
         "read the same way"),
@@ -1993,6 +1996,10 @@ V2_DIFFERS_FROM_V1 = {
         "blade root bore (handoff the_pitch_arm_sits_on_its_shoulder_its_bore_and_its_"
         "clocking_holes_and_clamps_the_race_between_its_tabs), where v1 reads the "
         "end-stop workbook's B26", 0.065, 0.015),
+    "pitch_link_length": (
+        "read off 213861-002 onto pitch_link_race_bores: the ⌖ Ø0.15 B about the basic "
+        "106.0 (handoff the_fresh_reads_sure_findings_are_entered_in_the_model), where v1 "
+        "reads the end-stop workbook's B31, untraced", 0.075, 0.03),
 }
 
 #: v2's own numbers since 2026-12-01, measured: per stop the worst-case and
@@ -2000,7 +2007,10 @@ V2_DIFFERS_FROM_V1 = {
 #: (worst, RSS). v1's are REAL and REAL_STACKS, unchanged.
 # 2026-12-09: the hub chain's four leaves enter both stops (before: -7
 # 2.434 / 1.039 / -0.442, +72 0.861 / 0.299 / 1.140; the range 1.836 / 0.986).
-V2_REAL = {"minus7": (2.866, 1.064, -0.874), "plus72": (1.173, 0.342, 0.828)}
+# 2026-12-11: the pitch link's length reads 213861-002's +/-0.075, where it read
+# the workbook's +/-0.03 (before: -7 2.866 / 1.064 / -0.874, +72 1.173 / 0.342 /
+# 0.828; the range 1.956 / 0.988).
+V2_REAL = {"minus7": (2.937, 1.069, -0.945), "plus72": (1.242, 0.358, 0.758)}
 
 #: The route rows Jeff ruled zero on 2026-12-02 (handoff
 #: the_december_2_rulings_are_entered): each reads its edge's band, zero wide by
@@ -2011,7 +2021,7 @@ V2_RULED_ZERO_ROWS = {
               "lower_ball_joint", "upper_ball_joint", "flanged_bushing_wall")} | {
     "pitch_link_lower_inner_race_bore_to_ball", "tan_link_lower_inner_race_bore_to_ball",
     "tan_link_upper_inner_race_face_to_ball"}
-V2_REAL_RANGE = (1.956, 0.988)
+V2_REAL_RANGE = (1.957, 0.988)
 
 
 def _both_real():
@@ -2167,6 +2177,37 @@ def test_real_the_ten_copied_edges_carry_v1s_dimension_exactly():
         e1, e2 = t1.edge(edge), t2.edge(edge)
         assert (e2.part, e2.from_node, e2.to_node) == (e1.part, e1.from_node, e1.to_node), edge
         assert e2.dimension is not None and e2.dimension == e1.dimension, edge
+    # re-cited on v2 alone: the same edge and the same band, another callout
+    for edge in TEN_COPIED_THEN_RECITED:
+        e1, e2 = t1.edge(edge), t2.edge(edge)
+        assert (e2.part, e2.from_node, e2.to_node) == (e1.part, e1.from_node, e1.to_node), edge
+        d1, d2 = e1.dimension, e2.dimension
+        assert (d2.nominal, d2.min, d2.max) == (d1.nominal, d1.min, d1.max), edge
+        assert d2.source_ref.document == d1.source_ref.document, edge
+        assert d2.source_ref.callout != d1.source_ref.callout, edge
+
+
+def test_each_links_length_and_its_race_bores_state_one_callout():
+    """The fresh read's F5 (2026-12-11): a link's length runs sphere centre to
+    sphere centre and its race bores run bore to bore, inside one body, and the
+    two must say the same thing -- one callout of the machined link's sheet, the
+    same half-width. The pitch link's carries it about zero (the study reads it
+    as a variation about the sweep's nominal), the tangential link's about the
+    basic, as v1 has it."""
+    from tolerance_stack.topology import load_topology
+    t2 = load_topology(REPO_ROOT / "docs" / "topologies" / "topology_vpa_end_stop_v2.json")
+    for link, nominal in (("pitch_link", 0.0), ("tan_link", 61.4)):
+        length = t2.edge(f"{link}_length").dimension
+        bores = t2.edge(f"{link}_race_bores").dimension
+        assert length.nominal == nominal, link
+        assert length.plus_minus == bores.plus_minus, link
+        assert (length.min, length.max) == pytest.approx(
+            (nominal - bores.plus_minus, nominal + bores.plus_minus)), link
+        a, b = length.source_ref, bores.source_ref
+        assert (a.kind, a.document, a.revision, a.sheet, a.confidence) == (
+            b.kind, b.document, b.revision, b.sheet, b.confidence), link
+        assert a.export.sha256 == b.export.sha256, link
+        assert f"{link}_race_bores" in t2.edge(f"{link}_length").note, link
 
 
 #: The v2 edges read off their sheets on 2026-11-23 (handoff
@@ -2297,11 +2338,32 @@ READ_OFF_THE_SHEETS.update({
         "4. ⌓0.5 UNLESS OTHERWISE SPECIFIED."),
 })
 
+#: The fresh read's sure findings, entered 2026-12-11 (handoff
+#: the_fresh_reads_sure_findings_are_entered_in_the_model): the pitch link's
+#: length reads its race bores' callout about zero (F5), the piston body's holes
+#: and head boss are placed from its datum B (F7), the gas-spring mount's boss
+#: from its datum B (F9), and the lower head's lower face cites its own
+#: parallelism (F14).
+READ_OFF_THE_SHEETS.update({
+    "pitch_link_length": (
+        0.0, 0.075, "213861-002", 1, "E7", "traced",
+        "106.0 (basic, boxed) with ⌖ Ø0.15 B on Ø 14.288 ±0.006"),
+    "piston_body_id_datum_to_fasteners": (
+        0.0, 0.1, "214700-002", 2, "D2", "traced",
+        "5X Ø 4.900 +0.100/0.000 with ⌖ Ø0.2Ⓜ A B over Ø0.1Ⓜ A"),
+    "piston_body_id_datum_to_head_boss": (
+        0.0, 0.0125, "214700-002", 2, "F5", "traced",
+        "Ø 40.000 0.000/-0.016 with ⌖ Ø0.025Ⓜ A B, datum C"),
+    "gas_spring_mount_bushing_bore_to_boss": (
+        0.0, 0.1, "213668-002", 2, "G7", "traced",
+        "Ø 220.37 0.00/-0.08 (CF) with ⌖ Ø0.2 A B"),
+    "piston_head_lower_face_flatness": (
+        0.0, 0.025, "214699-002", 1, "B6", "inferred", "∥0.05 A"),
+})
+
 #: The edges the same handoff read and left open, each with the document its
 #: note names: what the sheet gives instead, and why that is not the edge.
 LEFT_OPEN_ON_THE_SHEETS_IN_HAND = {
-    "piston_body_id_datum_to_fasteners": "214700-002",
-    "piston_body_id_datum_to_head_boss": "214700-002",
     "gas_spring_mount_boss_to_fasteners": "213668-002",
     "gas_spring_mount_cover_boss_to_flange": "213668-002",
     "gas_spring_mount_cover_boss_to_fasteners": "213668-002",

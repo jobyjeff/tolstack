@@ -1,7 +1,8 @@
 ---
 type: bug
 priority: low
-status: open
+status: resolved
+resolution: resolved 2026-12-11 (the_fresh_reads_sure_findings_are_entered_in_the_model): re-noted as no joint, not retired: events 0003 and 0005 stand on it, ids are join keys, and its interface word stays the axis comparison
 area: topology/v1
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
@@ -44,3 +45,7 @@ plus the annotate and browser suites depend on it, so retiring the edge is not a
 note-only change. Item 2 of `ISSUE_20261103_linkages_plate_slide_still_joins_the_hub_and_the_plate.md`
 (resolved) recommended keeping it as an axis comparison. Jeff's 2026-12-10
 statement is the new evidence; whoever takes this takes that one with it.
+
+## Resolved 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`)
+
+`hub_to_pitch_plate_spindle_coaxiality` in `docs/topologies/topology_vpa_pitch_linkage.json` now opens "No joint.", quotes Jeff's 2026-12-10 statement, says neither end is the spindle, and says why the edge is kept. Its kind and its `cylindrical_slide` word are unchanged, so `ISSUE_20261107_one_edge_only_should_claim_the_plate_slide_interface.md` (deferred) is untouched. Nothing else in v1 changed except the row 7 note of `ISSUE_20261210_small_findings_of_the_fresh_model_read.md`.

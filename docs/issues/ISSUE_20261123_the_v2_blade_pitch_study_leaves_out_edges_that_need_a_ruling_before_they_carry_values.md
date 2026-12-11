@@ -164,3 +164,7 @@ Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f05_pi
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 Item 1 is batch 2's (`the_fresh_reads_sure_findings_are_entered_in_the_model`, F5); items 3 and 4 and the sealed-bushing wall stay open.
+
+## Addendum 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`): item 1 entered, items 3 and 4 remain
+
+Item 1 (F5) is entered. `pitch_link_length` now carries 213861-002's ⌖ Ø0.15 B about the basic 106.0, as ±0.075 about zero, traced. That is the callout `pitch_link_race_bores` carries about 106.0. `tan_link_length` and `tan_link_race_bores` already agreed. For both links, `tests/test_kinematic.py::test_each_links_length_and_its_race_bores_state_one_callout` now fails if a link's two statements part. A topology `dimension_ref` names a stack file, not another edge, and a kinematic band must sit about zero. So the length edge keeps its own copy of the callout and the test pairs the two. The study's totals moved: −7 ±2.866 → ±2.937 worst case, +72 ±1.173 → ±1.242. Items 3, 4 and the sealed-bushing wall stay open.

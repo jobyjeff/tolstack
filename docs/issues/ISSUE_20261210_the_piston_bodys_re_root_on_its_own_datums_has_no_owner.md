@@ -1,7 +1,8 @@
 ---
 type: chore
 priority: low
-status: open
+status: resolved
+resolution: resolved 2026-12-11 (the_fresh_reads_sure_findings_are_entered_in_the_model): re-rooted on datums B and A: the holes and the head boss from B, each cited, the bore's squareness from A, the bore's position about B unchanged (a v1 id keeps its ends)
 area: topology/v2 piston body
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
@@ -28,3 +29,11 @@ surface the plate slides on, so the guide-to-spigot chain would read as the
 drawing does.
 
 Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f07_piston_body_datums.png`.
+
+## Resolved 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`)
+
+- `piston_body_id_datum_to_fasteners`: from B (`gas_spring_piston_body_od`), 5X Ø 4.900 ⌖ Ø0.2Ⓜ A B over Ø0.1Ⓜ A, as ±0.1, traced (zone D2).
+- `piston_body_id_datum_to_head_boss`: from B, Ø 40.000 ⌖ Ø0.025Ⓜ A B, as ±0.0125, traced (zone F5).
+- `piston_body_id_datum_to_flange`: from A (`piston_body_plate_flange_seat`) to the bore, the same callout and band.
+- `piston_body_id_datum_to_od` keeps its ends: v1 shares the id, so `check_shared_ids` holds them. It already relates the bore to B with one callout.
+The edge ids still say `id_datum`; ids are join keys, so only the names changed.
