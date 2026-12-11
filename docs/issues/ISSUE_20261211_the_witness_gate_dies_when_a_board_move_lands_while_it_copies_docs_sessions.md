@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tests/mutation-witness
 reporter: agent
 class: shared_mutable_state_across_worktrees
 found_by: dispatch/docs/sessions/lessons/LESSONS_20261211_triage_sweep.md
 handoff: docs/sessions/HANDOFF_20261211_the_witness_gate_survives_a_board_move.md
+resolution: handoff completed 2026-12-11 -- closed automatically by dispatch when handoff `the_witness_gate_survives_a_board_move` moved to completed/; not independently verified.
 ---
 
 # The witness gate dies when a board move lands while it copies `docs/sessions`
