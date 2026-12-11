@@ -372,6 +372,12 @@ SOURCE_REF_KINDS = (
     "requirement",
 )
 
+#: The shape of a filled ``SourceRef.element_id``: a drawing-checker callout id
+#: (``"co_" + 12 hex``, its ``callout-identity-index/v0``). Since 2026-12-10 a
+#: drawing citation may name the parsed callout it is
+#: (``tolerance_stack/callout_links.py``); ``None`` is a hand reading.
+ELEMENT_ID_RE = re.compile(r"^co_[0-9a-f]{12}$")
+
 #: The words a ``drawing`` citation's ``note`` opens with when its band is read
 #: off the drawing's general profile note (``⌓w UNLESS OTHERWISE SPECIFIED``)
 #: rather than off a dimension -- the SOP's "What a term cites when its drawing
@@ -381,12 +387,6 @@ SOURCE_REF_KINDS = (
 #: dimension the feature. The machine field is :attr:`SourceRef.note_number`;
 #: the two are a bidirectional invariant (one without the other raises), so a
 #: reader of the note and a consumer of the field can never disagree.
-#: The shape of a filled ``SourceRef.element_id``: a drawing-checker callout id
-#: (``"co_" + 12 hex``, its ``callout-identity-index/v0``). Since 2026-12-10 a
-#: drawing citation may name the parsed callout it is
-#: (``tolerance_stack/callout_links.py``); ``None`` is a hand reading.
-ELEMENT_ID_RE = re.compile(r"^co_[0-9a-f]{12}$")
-
 GENERAL_NOTE_PHRASE = (
     "general profile note, not a dimension; the drawing should carry an "
     "explicit tolerance")
