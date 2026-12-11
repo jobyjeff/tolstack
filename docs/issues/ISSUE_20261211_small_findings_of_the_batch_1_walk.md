@@ -1,0 +1,36 @@
+---
+type: bug
+priority: med
+status: open
+area: viewer / annotate pane
+reporter: agent
+class: walk_findings
+found_by: docs/sessions/HANDOFF_20261210_batch_1_is_walked_counted_and_the_next_is_staged.md
+---
+
+# Small findings of the batch 1 walk (2026-12-11)
+
+Found in the ten minutes off the acceptance list, on `integration` `aea1aff6`
+served from a scratch root at 1900 × 1150 and 1366 × 768. Pictures are in
+`docs/sessions/reviews/shots_20261211_batch_1/`; the page is
+`docs/sessions/reviews/REVIEW_20261211_batch_1.md`. Rows 1 to 5 are taken by
+the batch 2 handoff `the_small_findings_of_the_batch_1_walk_are_fixed`; rows 6
+to 9 are confusing rather than wrong and carry a suggestion each for that
+handoff to take or leave.
+
+| # | Where | What the page does | What it should do | Picture |
+|---|---|---|---|---|
+| 1 | "One-page summary" link, and `?sheet=1` direct | For about two seconds before the sheet draws, the page reads "No topology projection. It is built in the tolerance-stack repository." with two "Connect folder" buttons and "How to read this" wrapped one word a line | Say nothing (or a loading state) until the projection is read; the "no projection" words belong to a fetch that failed, not one in flight | `A6b_sheet.png` |
+| 2 | Kinematic study header at 1366 × 768 | The +72 line wraps to three lines ("+72 deg / stop / (feather)") and the −7 verdict line is below the results pane's fold | Both stops' verdicts visible on a laptop; wrap the margin and RSS figures before the stop's name | `off_17_small_window.png` |
+| 3 | Stack page `?stack=pitch_link_to_pitch_plate`, element 1 (bushing length) | The note says 214820-002's drawing "is still not in data/inbox/specs/, so nothing in this repo can re-read it" and the crop reads "no crop — unresolvable" | `214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf` is in drawing-checker's inbox since 2026-12-09 (fresh read F14 row 12): cite it and resolve the crop, or say the drawing is in hand and unread | `off_15_stack_page.png` |
+| 4 | Checklist sign-off, no folder granted, picker cancelled | Prints the browser's exception under Sign: "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request." | Everyday words: the folder was not granted, so nothing was written | `off_40_sign_no_answers.png` |
+| 5 | Toolbar at 1900 px with the pane open | The bar wraps: Groups and View sit alone on a second line once Side by side / 3D / DAG are drawn | One line at the window widths the pane is used at, or a deliberate second row | `A6b_groups_menu.png` |
+| 6 | Tree, a part row clicked | The row lights; the Preview stays "PREVIEW"; the map and grid do not answer. Already seen on 2026-11-14 (`ISSUE_20261114_small_findings_of_the_merged_page_walk.md`, row 2, "a part or assembly has no Preview of its own") and still so | Suggestion: a part's Preview lists its features and its drawing link (a part has no picture by the 12-10 decision; it can have words) | `off_09_tree_part.png` |
+| 7 | The address bar | Switching the model, picking a study, a node, an edge or a part leaves the URL as it was; only the pane view and the sweep pose are written (`writePaneViewUrl`, `writePoseUrl`). Reload keeps what the URL carried and loses the rest | Suggestion: write the selection into the URL with `replaceState` the way the pose is written, through `VA.DEEP_LINK_PARAMS` | `off_02_other_model.png` |
+| 8 | Tree, Unchecked filter | The parts stay folded with counts ("1 of 3"); a reader opens each part to reach a line | Suggestion: the filter unfolds the parts it leaves | `off_10_filter_unchecked.png` |
+| 9 | Tree, right-click while the pane loads | Nothing opens and nothing says why (three tries at 12 to 15 parts loaded; the fourth, at 17, opened the menu). `openRowMenu` returns nothing until `flyoutLoaded` | Suggestion: a one-item menu saying the 3D pane is still loading, or the row's own items that need no pane | `off_52_tree_menu_part.png`, `off_54_tree_menu_still_part.png` |
+
+Seen and not filed again: the grid lists 5 of the 19 "being built" rows
+(`ISSUE_20261209_the_kinematic_grid_shows_no_row_for_the_edges_beside_the_hub_chain.md`);
+the map at half the window is a 117 px strip
+(`ISSUE_20261210_at_half_of_jeffs_window_the_map_region_is_a_strip_120px_wide.md`).
