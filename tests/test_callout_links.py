@@ -393,6 +393,17 @@ def test_a_carry_that_needs_a_look_and_a_callout_that_is_gone_keep_the_value_and
     assert study_of(projection)["result"]["nominal"] == pytest.approx(109.3)
 
 
+def test_a_callout_parsed_with_no_band_is_no_disagreement(tmp_path):
+    directory = synth_index(tmp_path / "index")
+    edit_callout(directory, hub_id("hub_top_flange_to_top_deck"),
+                 lambda c: c["parsed"].update(tolerance={"type": "none"}))
+    projection = build(tmp_path, directory)
+    row = edge_of(projection, "hub_top_flange_to_top_deck")["link"]
+    assert not row["disagrees"] and row["parsed"] is None
+    assert row["value_from"] == cl.HAND_READING
+    assert v2(projection)["callout_links"]["disagreements"] == []
+
+
 def test_a_callout_that_disagrees_with_the_hand_reading_leaves_the_hand_reading_standing(tmp_path):
     """Jeff has not ruled which wins: the hand reading stands and the value is
     listed for him with both numbers."""
@@ -540,12 +551,16 @@ def test_real_every_element_id_is_a_callout_in_drawing_checkers_index_on_its_run
 
 
 def test_real_the_hubs_parsed_values_are_its_hand_readings():
+    """At the export each link was made on, the parse is the hand reading.
+
+    Never "nothing changed since": a real second export of 212966-006 is the
+    event the page lists as a state, and must not redden this tier."""
     index = _real_index()
     report = cl.resolve(load_topology(V2), index, [])
     hub = {k: r for k, r in report["values"].items() if cl.drawing_number(r["document"]) == HUB}
     assert len(hub) == 13
     assert [k for k, r in hub.items() if r["state"] != cl.LINKED] == []
-    assert [k for k, r in hub.items() if r["disagrees"] or r["change"]] == []
+    assert [k for k, r in hub.items() if r["disagrees"]] == []
 
 
 def test_real_the_topologys_links_are_the_fold_of_the_log():

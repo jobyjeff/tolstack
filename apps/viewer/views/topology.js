@@ -528,8 +528,11 @@
     // 2026-11-09: "The Contribution column is still way too wide"), and a
     // reader who wants a long term whole drags it wider.
     { cls: "contribution", label: "contribution", width: 172, resizable: true },
-    // One mark, no words (VA.rowSourcingMark); its header is the mark too.
-    { cls: "sourcing", label: "", title: "sourcing", width: 30, resizable: true },
+    // One mark (VA.rowSourcingMark), and for a drawing-cited value the one
+    // word for where its number comes from (VA.LINK_STATES, 2026-12-10);
+    // "link waits on Jeff" at the micro size beside a mark is 118px. Its
+    // header is the mark.
+    { cls: "sourcing", label: "", title: "sourcing", width: 124, resizable: true },
   ];
 
   // The array IS the width, and since viewer_leader_grid_legibility it is the
@@ -1525,8 +1528,9 @@
   }
 
   // Where a drawing-cited value comes from (VA.LINK_STATES): one quiet word,
-  // what it rests on in its hover. It leads the name cell, as a borrowed
-  // badge does, so a clipped name never hides it.
+  // what it rests on in its hover. On a grid row it sits in the sourcing
+  // cell after the mark -- the column that already says where a value comes
+  // from -- so the element cell stays the name and nothing else.
   function linkBadge(link) {
     var node = VA.el("span", "tvlink tvlink--" + VA.LINK_STATES[link.state].cls, link.state);
     node.setAttribute("title", VA.linkTitle(link));
@@ -1543,12 +1547,17 @@
     return null;
   }
 
-  // The sourcing cell: the row's mark or nothing. The mark node rides on the
-  // cell (`cell.mark`) for a caller that makes it a card trigger.
-  function sourcingCell(mark) {
+  // The sourcing cell: the row's mark or nothing, then -- for a value cited
+  // to a drawing -- where its number comes from (linkBadge). The mark node
+  // rides on the cell (`cell.mark`) for a caller that makes it a card trigger.
+  function sourcingCell(mark, link) {
     var cell = VA.el("td", "tvcell tvcell--sourcing");
     cell.mark = mark ? sourcingMark(mark) : null;
     if (cell.mark) cell.appendChild(cell.mark);
+    if (link) {
+      cell.className += " tvcell--linkword";
+      cell.appendChild(linkBadge(link));
+    }
     return cell;
   }
 
@@ -1920,12 +1929,11 @@
     var borrowed = term && term.borrowed || null;
     // A value borrowed from another model wears one quiet badge, first in
     // the cell so a clipped name never hides it; it opens the citation.
-    var link = edge && edge.link || null;
-    var nameCell = VA.el("td", "tvcell tvcell--name",
-      valueOnly || borrowed || link ? "" : fullName);
-    if (link) nameCell.appendChild(linkBadge(link));
-    if (borrowed) nameCell.appendChild(borrowedBadge(borrowed, ctx));
-    if ((borrowed || link) && !valueOnly) nameCell.appendChild(VA.el("span", null, fullName));
+    var nameCell = VA.el("td", "tvcell tvcell--name", valueOnly || borrowed ? "" : fullName);
+    if (borrowed) {
+      nameCell.appendChild(borrowedBadge(borrowed, ctx));
+      if (!valueOnly) nameCell.appendChild(VA.el("span", null, fullName));
+    }
     // A kinematic term whose band is another edge's says whose, on hover.
     var shown = term && term.values || null;
     var lender = shown && shown.bandFrom && shown.bandFrom.edge !== planRow.id
@@ -2039,7 +2047,7 @@
     // this cell used to carry -- the citation, the note, DERIVED, the gap,
     // the transform -- are the Preview's, one hover away on this same row.
     var mark = edge ? VA.rowSourcingMark(confidence, edge, !!(term && term.flag)) : null;
-    var markCell = sourcingCell(mark);
+    var markCell = sourcingCell(mark, edge && edge.link || null);
     // A kinematic term with no band on file: its mark opens the card that
     // names what would resolve it (VA.kinematicGapCard).
     if (mark && term && term.flag && ctx.onCardShow && ctx.kinematicStudy) {
@@ -2257,9 +2265,6 @@
     var head = VA.el("h2", "tvsum__title", study.title);
     head.setAttribute("title", study.id);
     root.appendChild(head);
-    // Its drawing-cited values by where each comes from (VA.LINK_STATES).
-    var linkLine = VA.linkCountsText(study.link_counts);
-    if (linkLine) root.appendChild(VA.el("p", "muted tvsum__links", "From drawings: " + linkLine));
 
     if (study.status !== "ok") {
       root.appendChild(errorBlock(study));

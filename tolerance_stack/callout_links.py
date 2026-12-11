@@ -660,8 +660,9 @@ def resolve(topology: Any, index: CalloutIndex,
                     # No event in this data root: the link was made on its own
                     # run's export, and a callout whose text at that export is
                     # its text now gave the value it gives now.
+                    # A parse with no band gave no value to disagree with.
                     same_text = then is not None and then.get("text") == callout.get("text")
-                    linked_on = now if same_text else hand
+                    linked_on = now if same_text and now is not None else hand
                 row["linked_on"] = linked_on.as_dict() if linked_on else None
                 row["disagrees"] = not hand.agrees(linked_on)
                 if callout.get("status") != "live":

@@ -1,0 +1,23 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a drawing-cited row says where its value comes from in its sourcing cell, its element cell stays the name, and a row cited to anything else says nothing",
+  "mutations": [
+    {
+      "contract": "A row with a link carries the link's word in its sourcing cell.",
+      "note": "Declared with the guard by handoff a_slice_of_the_model_reads_its_values_from_the_parsed_drawing (2026-12-10), moved out of the element cell in review round 1. The badge is never drawn, so no row says where its value comes from.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "      cell.appendChild(linkBadge(link));",
+      "replace": "      // cell.appendChild(linkBadge(link));",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md"
+    },
+    {
+      "contract": "The element cell stays the name: no link word inside it.",
+      "note": "Declared in review round 1 of handoff a_slice_of_the_model_reads_its_values_from_the_parsed_drawing (2026-12-10). Leads the element cell with the link's word again.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "    var nameCell = VA.el(\"td\", \"tvcell tvcell--name\", valueOnly || borrowed ? \"\" : fullName);\n    if (borrowed) {",
+      "replace": "    var nameCell = VA.el(\"td\", \"tvcell tvcell--name\", valueOnly || borrowed ? \"\" : fullName);\n    if (edge && edge.link) nameCell.appendChild(linkBadge(edge.link));\n    if (borrowed) {",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md"
+    }
+  ]
+}
