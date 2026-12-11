@@ -57,3 +57,17 @@ Recommendation: (a). It keeps every binding Jeff makes on the mesh the page
 draws, which is what the 2026-10-01 ruling asks for. It also closes the first
 row of the sibling issue (the old same-mesh proposals 0010 and 0013 left open),
 because the accept would then sit on their mesh.
+
+## Addendum 2026-12-11 (handoff an_accepted_twin_stays_on_the_design_mesh)
+
+Option (a), implemented. Where the feature is bound on the mesh the page draws
+and every face of the set twins, the tick writes the drawn faces
+(`AA.twinPlan`) and the accept names the pairs it was matched through
+(`twins`: proposed face token -> bound face token). Python's ratification
+check (`_answered_proposals`, via `_twinned`) counts a paired face as proposed
+only when the two fingerprint alike (`face_matches`), so it still refuses a
+human "agreeing" to a face nobody proposed. On a scratch copy of the log,
+accepting 0196 leaves `pitch_link_upper_sphere_centre` on `b221f534` (140/141),
+and 0195 leaves `pitch_link_lower_sphere_centre` there (104/105). A feature
+bound nowhere, or bound on the other mesh, is unchanged: the set goes where the
+proposal's faces are.

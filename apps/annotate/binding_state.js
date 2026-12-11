@@ -1169,18 +1169,63 @@
     return { faces: ascending(faces), twins: twins, paired: paired };
   };
 
-  function faceToken(g) { return g.sourceStepSha256 + "#" + g.faceId; }
-  function dictToken(d) { return d.source_step_sha256 + "#" + d.face_id; }
+  // A face as Python's GeometryKey.token spells it, "<sha256>:<face id>" --
+  // the keys of an accept's `twins`.
+  function faceToken(g) { return g.sourceStepSha256 + ":" + g.faceId; }
+  function dictToken(d) { return d.source_step_sha256 + ":" + d.face_id; }
+
+  // The set's twins a proposal is held through: {proposed face token: the
+  // set's face token} for each face of `p` the set holds only by its twin
+  // (`twins`, {face token on another mesh: set face token}); null when a
+  // face is held neither way.
+  function heldThrough(p, have, twins) {
+    var out = {};
+    var named = eventFaceDicts(p);
+    var held = named.length > 0 && named.every(function (d) {
+      var t = dictToken(d);
+      if (have[t]) return true;
+      var twin = twins ? twins[t] : null;
+      if (!twin || !have[twin]) return false;
+      out[t] = twin;
+      return true;
+    });
+    return held ? out : null;
+  }
+
+  // Which mesh a set holding twins is written on, and the pairs it was
+  // matched through (2026-12-11, handoff an_accepted_twin_stays_on_the_
+  // design_mesh). `faces` are the set's ids on the drawn mesh `sha256`,
+  // `twins` the edit's {sha256: the other mesh, map: {drawn id: face dict}},
+  // `home` the mesh the feature's human bindings stand on (or null). A set
+  // every face of which twins is written as the faces it twins -- an event
+  // is on one mesh -- unless the feature is bound on the drawn mesh: then it
+  // stays there (the 2026-10-01 ruling: a pitch link is the design part).
+  // {onTwins, twins: {face token answered through: the set's face token}, or
+  // null} -- the planner's `twins` (AA.planEditCommit).
+  AA.twinPlan = function (sha256, faces, twins, home) {
+    var map = twins ? twins.map : null;
+    var onTwins = !!map && faces.length > 0 && home !== sha256 && faces.every(function (f) { return map[f]; });
+    var pairs = {};
+    if (map) {
+      faces.forEach(function (f) {
+        if (!map[f]) return;
+        var drawn = sha256 + ":" + f;
+        var other = dictToken(map[f]);
+        if (onTwins) pairs[drawn] = other; else pairs[other] = drawn;
+      });
+    }
+    return { onTwins: onTwins, twins: Object.keys(pairs).length ? pairs : null };
+  };
 
   // The open proposals a set answers: each not dismissed whose every face
-  // the set holds, surest first, each once.
-  AA.editAnswers = function (proposals, faces, dismissed) {
+  // the set holds -- or, since 2026-12-11, holds by its twin on the mesh the
+  // set is on (`twins`, as heldThrough reads it) -- surest first, each once.
+  AA.editAnswers = function (proposals, faces, dismissed, twins) {
     var have = {};
     (faces || []).forEach(function (g) { have[faceToken(g)] = true; });
     var no = dismissed || [];
     return AA.surestFirst(AA.distinctEvents(proposals || [])).filter(function (p) {
-      var named = eventFaceDicts(p);
-      return no.indexOf(p.event_id) === -1 && named.length > 0 && named.every(function (d) { return have[dictToken(d)]; });
+      return no.indexOf(p.event_id) === -1 && heldThrough(p, have, twins) !== null;
     });
   };
 
@@ -1189,9 +1234,9 @@
   // answers only a proposal naming exactly that set -- a correction it merely
   // holds is not accepted by a press that changes nothing -- and never one
   // in `skip` (the agent's restatement the feature stands on).
-  AA.tickAnswers = function (proposals, faces, dismissed, same, corrects, skip) {
+  AA.tickAnswers = function (proposals, faces, dismissed, same, corrects, skip, twins) {
     var n = (faces || []).length;
-    return AA.editAnswers(proposals, faces, dismissed).filter(function (p) {
+    return AA.editAnswers(proposals, faces, dismissed, twins).filter(function (p) {
       if ((skip || []).indexOf(p.event_id) !== -1) return false;
       return !(same && corrects) || eventFaceDicts(p).length === n;
     });
@@ -1201,7 +1246,11 @@
   // order to write it. `a` is {featureKey, standing (the feature's bindings),
   // proposals (its open ones), dismissed (proposal ids the reader turned
   // down), faces (the set, as geometry fields), fields {eventId, seq,
-  // createdAt, recordedBy}}, and `unshown`/`untouched` (below).
+  // createdAt, recordedBy}}, `unshown`/`untouched` (below), and `twins`
+  // ({face token on another mesh: the set's face token it twins}, or none):
+  // a proposal there whose every face the set holds by its twin is answered,
+  // and the accept names the pairs (2026-12-11 -- a correction on blade 1's
+  // instrumented link, accepted on the design link, keeps the feature there).
   //
   //   - each dismissed proposal: a `rejected` naming it;
   //   - a set holding faces: ONE event holding the whole set, superseding
@@ -1237,7 +1286,17 @@
     var open = AA.distinctEvents(a.proposals || []);
     var dismissed = open.filter(function (p) { return (a.dismissed || []).indexOf(p.event_id) !== -1; });
     var answers = AA.tickAnswers(open, faces, a.dismissed, same, standing.length > 0,
-      restated && same ? unchecked.map(function (u) { return u.event_id; }) : null);
+      restated && same ? unchecked.map(function (u) { return u.event_id; }) : null, a.twins);
+    // An accept held through twins names each pair it was matched through
+    // (Python's `twins`, which the ratification check verifies).
+    var have = {};
+    faces.forEach(function (g) { have[faceToken(g)] = true; });
+    var accepting = function (event, p) {
+      event.ratifies = p.event_id;
+      var pairs = heldThrough(p, have, a.twins);
+      if (pairs && Object.keys(pairs).length) event.twins = pairs;
+      return event;
+    };
     var out = [];
     var seq = f.seq;
     var at = function (id) {
@@ -1267,7 +1326,7 @@
     fields.featureKey = a.featureKey;
     fields.geometryKeys = faces;
     var first = AA.buildFeatureSetEvent(standing, fields);
-    if (answers.length) first.ratifies = answers[0].event_id;
+    if (answers.length) accepting(first, answers[0]);
     out.push(first);
     // Each further answer is a correction of the event before it, so the note,
     // modifier, owner and regime the binding recorded stand on the last one.
@@ -1276,7 +1335,7 @@
       more.featureKey = a.featureKey;
       more.geometryKeys = faces;
       more.ratifies = p.event_id;
-      out.push(AA.buildCorrectionEvent(out[out.length - 1], more));
+      out.push(accepting(AA.buildCorrectionEvent(out[out.length - 1], more), p));
     });
     return out;
   };

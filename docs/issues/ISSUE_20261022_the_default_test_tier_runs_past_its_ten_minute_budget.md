@@ -681,3 +681,11 @@ recorded.
 `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, worktree:
 635.7 s (10m36), 3265 passed / 24 skipped / 2 failed (the two worktree-only JS-suite
 reds). Over the 600 s budget by 36 s; the box was shared. No `--durations` taken.
+
+## Measurement 2026-12-11 (handoff an_accepted_twin_stays_on_the_design_mesh)
+
+989 s (16m29s) against the 10-minute budget, OVER BUDGET by 6m29s, for
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
+single process, in a worktree. The run was inflated: for about 7.5 minutes it
+overlapped a mutation-witness `--only` run (three annotate mutations) on the
+same machine. No `--durations` was taken in this run.
