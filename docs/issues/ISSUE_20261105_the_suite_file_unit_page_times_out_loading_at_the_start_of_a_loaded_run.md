@@ -38,3 +38,12 @@ What to find out first: what the page is waiting on for 30 s under load. It
 could be a script that is slow to parse, or a `load` held by a resource.
 `page.on("requestfinished")` timings, or a `domcontentloaded` wait then a poll
 for `window.__TEST_RESULTS__` with its own deadline, would show which.
+
+## 2026-12-11: seen again at the batch merge
+
+The whole browser tier, run in the main checkout after the merge with tactical
+sessions running at the same time, opened with `[suite file://] ERROR loading
+suite (file:///C:/workspace/tolstack/apps/viewer/test.html): page.goto: Timeout
+30000ms exceeded.` Re-run alone straight away
+(`--only "suite file://"`), it passed 1/1 in 5 s.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261211_triage_sweep.md)

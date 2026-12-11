@@ -206,3 +206,16 @@ A prior run of the same gate from the merge candidate's worktree (`--repo C:/wor
 wrote a 1596 s `merge` row for sha `2a061be1`; that run was red on all 109 misses for the stale
 main-checkout projection, not decay — discount it.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261210_triage_sweep.md)
+
+## 2026-12-11 20:59 UTC: the batch merge, 1846 s (over by 46 s)
+
+`node scripts/run_mutation_witness_tests.mjs --changed-since 1ded581331cd7b74c81b52db208a529c1eb15e0d --budget-min 30`,
+run in the main checkout after the merge and rebuild. 201 of 1158 entries
+were reachable; 53 were reached in 30m13s and all 53 were witnessed, and 148
+were left to the sweep (budget). Exit 0. The runner wrote a 1846 s `merge`
+row at `4cfee886` (moved_to `44de27c6`). It overran the same way as before:
+the last entry the cap let start ran past the cap. An earlier attempt at the
+same command died after 53 s while building its shadow tree (a board move
+landed mid-copy). That attempt wrote a 15 s `partial` row; see
+`ISSUE_20261211_the_witness_gate_dies_when_a_board_move_lands_while_it_copies_docs_sessions.md`.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261211_triage_sweep.md)

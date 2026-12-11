@@ -846,3 +846,28 @@ with a slot wait of 0 s. The slowest suites:
 - 240 s: the model drawn alone
 - 194 s: the binding form keeps its width
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)
+
+## 2026-12-11 22:31 UTC: the batch merge, 5453 s, 50/56 (red only under load)
+
+Run in the main checkout after the batch merge (`1ded5813` -> `2d4d22f8`) and
+the actuator rebuild: `node scripts/run_viewer_browser_tests.mjs`. 5453 s
+against an 1800 s budget, tree `0a3bcfb9` at sha `44de27c6` (trunk moved
+during the run, docs only, to `791d8bb7`). The slot wait was 1 s, but the box
+was busy: tactical sessions the chain had just launched were running at the
+same time, and suites ran 2-3x their usual time (topology http 547 s against
+about 167 s, 3D pane follows the selection 416 s against about 160 s).
+
+The run ended **50/56**. Every failure was a timeout or an ordering miss, and
+every failed suite passed when re-run alone right afterwards with
+`--only`:
+- suite file:// (`page.goto` 30 s timeout): 1/1 alone
+- served mode (`waitForSelector` 15 s timeout, aborted): 15/15 alone, 39 s
+- annotate flyout (`waitForSelector` 20 s timeout, aborted at 29): 37/37 alone, 102 s
+- 3D pane follows the selection (29/32, three [real] sweep-to-bind checks): 32/32 alone, 160 s
+- the map (`waitForSelector` 20 s timeout, aborted at 0): 32/32 alone, 141 s
+- the tree holds still (1/5): 5/5 alone, 78 s
+
+"a feature's form", which was red in the last two review runs, passed this
+time. The whole-tier red is the load-sensitivity class this issue already
+records, not a defect in the merged code.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261211_triage_sweep.md)

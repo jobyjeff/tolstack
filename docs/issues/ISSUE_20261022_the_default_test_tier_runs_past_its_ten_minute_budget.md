@@ -675,3 +675,13 @@ Result: 2 failed (the two worktree-only JS-suite wrappers), 3256 passed,
 24 skipped, 4 deselected in 689.24 s. Nothing else ran alongside it. Ledger row
 recorded.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_batch_1_is_walked_counted_and_the_next_is_staged.md)
+
+## 2026-12-11 20:06 UTC: the batch-merge candidate, 721 s (over by 2m00s)
+
+Run in the batch-merge candidate worktree (integration `14f7d36a` with master
+merged; already up to date), bridged and rebuilt first:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfE`
+with `PYTHONIOENCODING=utf-8`. Result: 3267 passed, 15 skipped, 4 deselected
+in 719 s (721 s wall). The two fast node tiers ran alongside it for its first
+minute. Ledger row recorded at 720 s.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261211_triage_sweep.md)
