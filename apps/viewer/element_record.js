@@ -332,7 +332,8 @@
       crop: crop,
       // On a node two parts share, which part the size's citation is of
       // (each side's own citation, labelled, or none).
-      cropOwner: crop && sides.length > 1 ? citationOwner(sides, sizeRef) : null,
+      cropOwner: crop && sides.filter(function (s) { return s.id; }).length > 1
+        ? citationOwner(sides, sizeRef) : null,
       standsOn: crop || sizeRef ? [] : standsOn(topoProj, node, sides, opts),
       binding: {
         wanted: !node.source_ref,

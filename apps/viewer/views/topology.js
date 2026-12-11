@@ -2643,6 +2643,9 @@
   VA.STANDS_ON_WORDS = Object.freeze({
     fit: "a fit between two cited sizes",
     contact: "a contact",
+    // A mating surface's contact is of the two parts named, each with its
+    // drawing's link, in the sides just below: the line does not repeat them.
+    contactOfParts: "a contact of its two parts",
     mesh: "a mesh measurement",
     nothing: "nothing yet",
   });
@@ -2655,24 +2658,20 @@
   // each a link -- the edge selects it, a part opens its drawing, a mesh
   // measurement opens the 3D pane on the part.
   function standsOnBlock(record, ctx) {
-    var config = ctx.config || VA.CONFIG;
     var box = VA.el("div", "detail__standson");
     box.appendChild(VA.el("h4", null, VA.STANDS_ON_HEAD));
     record.standsOn.forEach(function (item) {
       var line = VA.el("div", "detail__standson-row");
       line.setAttribute("data-kind", item.kind);
-      line.appendChild(VA.el("span", "muted", VA.STANDS_ON_WORDS[item.kind] +
-        (item.kind === "nothing" ? "" : ": ")));
+      var bare = item.kind === "nothing" || !!item.parts;
+      line.appendChild(VA.el("span", "muted",
+        (item.parts ? VA.STANDS_ON_WORDS.contactOfParts : VA.STANDS_ON_WORDS[item.kind]) +
+        (bare ? "" : ": ")));
       if (item.edge) {
         var follow = VA.el("button", "detail__bandlink", item.edge.title);
         follow.onclick = function () { if (ctx.onSelect) ctx.onSelect("edge", item.edge.id); };
         line.appendChild(follow);
       }
-      (item.parts || []).forEach(function (part, i) {
-        if (i) line.appendChild(VA.el("span", "muted", " ⇔ "));
-        var side = record.sides.filter(function (s) { return s.id === part.id; })[0] || part;
-        line.appendChild(VA.renderPartName(side, config, "span", "detail__partname"));
-      });
       if (item.part) {
         var params = item.params;
         if (params && ctx.annotateMount && ctx.onAttach3d) {

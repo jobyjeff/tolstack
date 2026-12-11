@@ -7199,8 +7199,7 @@
         var stands = all(root, "div.detail__standson-row");
         eq(stands.length, 1);
         eq(stands[0].getAttribute("data-kind"), "contact");
-        has(stands[0].textContent, VA.STANDS_ON_WORDS.contact);
-        has(stands[0].textContent, "base plate");
+        eq(stands[0].textContent, VA.STANDS_ON_WORDS.contactOfParts);
         // ...and no sentence about what an interface is not (it ended "An
         // interface is a location, not a value ..." until 2026-11-19).
         eq(root.textContent.indexOf("not a value"), -1);
