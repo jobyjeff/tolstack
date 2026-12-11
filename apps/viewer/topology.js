@@ -3792,6 +3792,98 @@
     return out;
   };
 
+  // --- where a drawing-cited value comes from --------------------------------
+  //
+  // Every value a model cites to a drawing is one of three (tolerance_stack/
+  // callout_links.py, LINK_STATES): read from drawing-checker's parsed
+  // callout, read by hand, or a link an agent proposed and was not sure of.
+  // The projection carries the state on the edge (`link`) and on a node's
+  // size (`size_link`); these are the words and the one line each says on
+  // hover. `cls` is the row badge's modifier: only the waiting state is a
+  // state colour.
+  VA.LINK_STATES = VOCAB.table("LINK_STATES", {
+    "linked": { cls: "linked" },
+    "hand reading": { cls: "hand" },
+    "link waits on Jeff": { cls: "waits" },
+  });
+
+  // What happened to a linked callout since the export the link was made on,
+  // each with what the model did about it.
+  VA.EXPORT_CHANGES = VOCAB.table("EXPORT_CHANGES", {
+    "value changed": { did: "the model takes the new value" },
+    "needs a look": { did: "the value stays as linked until the carry is checked" },
+    "callout gone": { did: "the hand reading stands" },
+  });
+
+  // A band as the grid prints its three numbers.
+  VA.linkBandText = function (band) {
+    if (!band) return "no band";
+    return VA.fmt(band.nominal) + " [" + VA.fmt(band.min) + " … " + VA.fmt(band.max) + "]";
+  };
+
+  // The one-line hover for a value's link state.
+  VA.linkTitle = function (link) {
+    if (!link) return "";
+    if (link.state === "linked") {
+      var callout = link.callout;
+      var line = callout
+        ? "read from the parsed callout " + (callout.text || callout.id) +
+          " on sheet " + callout.page
+        : "linked; the parsed callout is not on this machine, so the hand reading is shown";
+      if (link.disagrees) {
+        line += " — it disagrees with the hand reading (" + VA.linkBandText(link.hand) +
+          " by hand, " + VA.linkBandText(link.linked_on) + " parsed); the hand reading stands";
+      }
+      if (link.change) line += " — " + link.change + ": " + VA.EXPORT_CHANGES[link.change].did;
+      if (link.unchecked) line += " — linked by an agent, not yet ticked";
+      return line;
+    }
+    if (link.state === "link waits on Jeff") {
+      var p = link.proposal || {};
+      return "proposed: " + ((p.callout && p.callout.text) || "a parsed callout") +
+        ((p.reasons || []).length ? " — " + p.reasons.join("; ") : "");
+    }
+    return link.rejected ? "read by hand; Jeff rejected the proposed link"
+      : "read by hand off the drawing";
+  };
+
+  // The crop-index entry for a link row (`callout_links` lists): an edge's
+  // in `by_topology`, a node size's in `by_topology_node`. Its `png` is the
+  // linked callout's own box; its `hand` is the picture of what was read by
+  // hand. null when the index has none.
+  VA.linkCropEntry = function (crops, topologyId, row) {
+    if (!crops || !row) return null;
+    var space = row.owner === "node" ? crops.by_topology_node : crops.by_topology;
+    var entry = ((space || {})[topologyId] || {})[row.id];
+    return entry && entry.status === "resolved" ? entry : null;
+  };
+
+  // Every picture the model's link lists show: what the page fetches once.
+  VA.linkCropPngs = function (crops, topoProj) {
+    var links = topoProj && topoProj.callout_links;
+    if (!links) return [];
+    var out = [];
+    (links.disagreements || []).concat(links.since_export || []).forEach(function (row) {
+      var entry = VA.linkCropEntry(crops, topoProj.id, row);
+      if (!entry) return;
+      [entry.png, entry.hand && entry.hand.png].forEach(function (png) {
+        if (png && out.indexOf(png) === -1) out.push(png);
+      });
+    });
+    return out;
+  };
+
+  // A study's drawing-cited values by state, as one line, the states with
+  // none left out: "4 linked · 2 hand reading". "" when it has none.
+  VA.linkCountsText = function (counts) {
+    if (!counts) return "";
+    return VOCAB.list("LINK_STATES").filter(function (state) {
+      return counts[state];
+    }).map(function (state) {
+      return counts[state] + " " + state;
+    }).join(" · ");
+  };
+
   // --- the banner ----------------------------------------------------------
 
   // What the page must not stay quiet about, over and above the shared

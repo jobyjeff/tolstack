@@ -1379,6 +1379,19 @@ dialog#legend-dialog::backdrop, dialog#worksheet-dialog::backdrop {
 /* A kinematic term whose value is another model's: metadata, so muted --
    never a state colour (2026-11-22). It leads the name cell. */
 .tvflag--borrowed { color: var(--muted); margin-right: 4px; }
+/* Where a drawing-cited value comes from (VA.LINK_STATES, 2026-12-10): one
+   quiet lowercase word leading the name cell. Read from a parsed callout is
+   ink, read by hand is metadata, and only a link waiting on Jeff is a state
+   colour. */
+.tvlink { font-size: var(--t-micro); margin-right: 6px; color: var(--muted); }
+.tvlink--linked { color: inherit; }
+.tvlink--waits { color: var(--inferred); }
+.tvsum__links { margin: 0 0 8px; font-size: var(--t-meta); }
+.tvlinks__item .tvgaps__where { display: block; }
+.tvlinks__item .tvgaps__text { font-variant-numeric: tabular-nums; }
+.tvlinks__pics { display: flex; gap: 8px; margin: 4px 0 8px; }
+.tvlinks__pic { margin: 0; flex: 1 1 0; min-width: 0; }
+.tvlinks__img { width: 100%; }
 
 /* --- the findings table -------------------------------------------------
    viewer_summary_balance_sheet (2026-09-22), replacing two stacked

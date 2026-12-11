@@ -1524,6 +1524,25 @@
     return chip;
   }
 
+  // Where a drawing-cited value comes from (VA.LINK_STATES): one quiet word,
+  // what it rests on in its hover. It leads the name cell, as a borrowed
+  // badge does, so a clipped name never hides it.
+  function linkBadge(link) {
+    var node = VA.el("span", "tvlink tvlink--" + VA.LINK_STATES[link.state].cls, link.state);
+    node.setAttribute("title", VA.linkTitle(link));
+    node.setAttribute("data-link-state", link.state);
+    return node;
+  }
+
+  // An edge's link, or a node's size's, off the projection.
+  function linkOf(topoProj, kind, id) {
+    var list = (topoProj && (kind === "node" ? topoProj.nodes : topoProj.edges)) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return (kind === "node" ? list[i].size_link : list[i].link) || null;
+    }
+    return null;
+  }
+
   // The sourcing cell: the row's mark or nothing. The mark node rides on the
   // cell (`cell.mark`) for a caller that makes it a card trigger.
   function sourcingCell(mark) {
@@ -1901,11 +1920,12 @@
     var borrowed = term && term.borrowed || null;
     // A value borrowed from another model wears one quiet badge, first in
     // the cell so a clipped name never hides it; it opens the citation.
-    var nameCell = VA.el("td", "tvcell tvcell--name", valueOnly || borrowed ? "" : fullName);
-    if (borrowed) {
-      nameCell.appendChild(borrowedBadge(borrowed, ctx));
-      if (!valueOnly) nameCell.appendChild(VA.el("span", null, fullName));
-    }
+    var link = edge && edge.link || null;
+    var nameCell = VA.el("td", "tvcell tvcell--name",
+      valueOnly || borrowed || link ? "" : fullName);
+    if (link) nameCell.appendChild(linkBadge(link));
+    if (borrowed) nameCell.appendChild(borrowedBadge(borrowed, ctx));
+    if ((borrowed || link) && !valueOnly) nameCell.appendChild(VA.el("span", null, fullName));
     // A kinematic term whose band is another edge's says whose, on hover.
     var shown = term && term.values || null;
     var lender = shown && shown.bandFrom && shown.bandFrom.edge !== planRow.id
@@ -2214,7 +2234,9 @@
   // the forks are and never chooses one." until 2026-11-19 (the_viewer_says_
   // nothing_about_itself: a page never describes itself).
   VA.STUDY_PICKER_PLACEHOLDER = "Pick a study";
-  VA.renderTopoTotals = function (root, topoProj, study, index, onStudy) {
+  // `media` ({crops, images}) is the crop index and the page's image cache:
+  // the link panel's pictures. Absent, the panel lists without them.
+  VA.renderTopoTotals = function (root, topoProj, study, index, onStudy, media) {
     VA.clear(root);
     root.className = "tvtotals";
     if (!study) {
@@ -2222,7 +2244,8 @@
       if (picker) root.appendChild(picker);
       // The gap panel is a fact about the TOPOLOGY, not about the selected
       // study, so it is on screen before one is picked — which is also the
-      // state a reader arrives in.
+      // state a reader arrives in. So is the link panel.
+      root.appendChild(linksPanel(topoProj, media));
       root.appendChild(gapsPanel(topoProj));
       return root;
     }
@@ -2234,9 +2257,13 @@
     var head = VA.el("h2", "tvsum__title", study.title);
     head.setAttribute("title", study.id);
     root.appendChild(head);
+    // Its drawing-cited values by where each comes from (VA.LINK_STATES).
+    var linkLine = VA.linkCountsText(study.link_counts);
+    if (linkLine) root.appendChild(VA.el("p", "muted tvsum__links", "From drawings: " + linkLine));
 
     if (study.status !== "ok") {
       root.appendChild(errorBlock(study));
+      root.appendChild(linksPanel(topoProj, media));
       root.appendChild(gapsPanel(topoProj));
       return root;
     }
@@ -2264,9 +2291,74 @@
       });
       root.appendChild(more);
     }
+    root.appendChild(linksPanel(topoProj, media));
     root.appendChild(gapsPanel(topoProj));
     return root;
   };
+
+  // The model's linked values a reader has to look at (the projection's
+  // `callout_links`): every disagreement between a hand reading and its
+  // parsed callout, with both pictures; every change since the export a link
+  // was made on, old and new; every link waiting on Jeff. Folded, like the
+  // gap panel beside it, and nothing at all when the three are empty.
+  function linksPanel(topoProj, media) {
+    var panel = VA.el("section", "tvgaps tvlinks");
+    var links = topoProj && topoProj.callout_links;
+    if (!links) return panel;
+    var groups = [
+      { heading: "Disagree with the hand reading", rows: links.disagreements || [],
+        line: function (r) {
+          return "by hand " + VA.linkBandText(r.hand) + " · parsed " + VA.linkBandText(r.linked_on);
+        }, pictures: ["hand", "callout"] },
+      { heading: "Changed since the export it was linked on", rows: links.since_export || [],
+        line: function (r) {
+          return r.change + ": " + (r.change === "value changed"
+            ? VA.linkBandText(r.change_from) + " → " + VA.linkBandText(r.parsed)
+            : VA.EXPORT_CHANGES[r.change].did);
+        }, pictures: ["callout"] },
+      { heading: "Link waits on Jeff", rows: links.waiting || [],
+        line: function (r) { return VA.linkTitle(r); }, pictures: [] },
+    ].filter(function (group) { return group.rows.length; });
+    if (!groups.length) return panel;
+    var total = groups.reduce(function (n, group) { return n + group.rows.length; }, 0);
+    var box = VA.el("details", "tvgaps__box");
+    var summary = VA.el("summary", "tvgaps__summary");
+    summary.appendChild(VA.el("span", "tvgaps__summarytext", "Linked values to look at"));
+    summary.appendChild(VA.chip("tvflag tvflag--incomplete", String(total)));
+    box.appendChild(summary);
+    groups.forEach(function (group) {
+      var section = VA.el("div", "tvgaps__group");
+      section.appendChild(VA.el("h4", "tvgaps__heading",
+        group.heading + " (" + group.rows.length + ")"));
+      var list = VA.el("ul", "tvgaps__list");
+      group.rows.forEach(function (row) {
+        var item = VA.el("li", "tvgaps__item tvlinks__item");
+        item.setAttribute("data-link-value", row.owner + ":" + row.id);
+        item.appendChild(VA.el("span", "tvgaps__where", row.name || row.id));
+        item.appendChild(VA.el("span", "tvgaps__text", group.line(row)));
+        var entry = media ? VA.linkCropEntry(media.crops, topoProj.id, row) : null;
+        if (entry && group.pictures.length) {
+          var pics = VA.el("div", "tvlinks__pics");
+          group.pictures.forEach(function (which) {
+            var shown = which === "hand" ? entry.hand : entry;
+            if (!shown) return;
+            var fig = VA.el("figure", "tvlinks__pic");
+            fig.appendChild(VA.cropFigure(shown, (media.images || {})[shown.png] || null,
+              "tvlinks__img"));
+            fig.appendChild(VA.el("figcaption", "muted",
+              which === "hand" ? "read by hand" : "parsed callout"));
+            pics.appendChild(fig);
+          });
+          item.appendChild(pics);
+        }
+        list.appendChild(item);
+      });
+      section.appendChild(list);
+      box.appendChild(section);
+    });
+    panel.appendChild(box);
+    return panel;
+  }
 
   // The empty results pane's one control: the model's studies, under a
   // placeholder that is the action. null for a model with no studies.
@@ -2556,6 +2648,8 @@
     chips.appendChild(VA.chip("chip--kind chip--word", VA.elementKindWord(record.elementKind)));
     if (record.jointKind) chips.appendChild(VA.chip("chip--kind chip--word", VA.interfaceKindWord(record.jointKind)));
     chips.appendChild(VA.chip("chip--kind chip--word", record.degree + " edge(s)"));
+    var sizeLink = linkOf(ctx.topoProj, "node", record.id);
+    if (sizeLink) chips.appendChild(linkBadge(sizeLink));
     if (record.branch) {
       chips.appendChild(VA.chip("chip--branch", "BRANCH POINT",
         "a study reaching this node with two unconsumed selected edges raises " +
@@ -2821,7 +2915,12 @@
     }
     var drawingChip = VA.drawingStatusChip(record.drawingStatus, ctx.config || VA.CONFIG);
     if (drawingChip) chips.appendChild(drawingChip);
+    var edgeLink = linkOf(ctx.topoProj, "edge", record.id);
+    if (edgeLink) chips.appendChild(linkBadge(edgeLink));
     root.appendChild(chips);
+    if (edgeLink && edgeLink.state !== "hand reading") {
+      root.appendChild(VA.el("div", "detail__link muted", VA.linkTitle(edgeLink)));
+    }
 
     // The part and the two interfaces, in their own names.
     var partLabel = record.part ? record.part.label : null;

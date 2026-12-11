@@ -162,6 +162,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import projection_provenance as prov  # noqa: E402
 from tolerance_stack import spec_crop_regions as scr  # noqa: E402
+from tolerance_stack import callout_links  # noqa: E402
 
 SCHEMA_CROPS = "joby.tolerance_stack/viewer_crops/v0"
 BUILT_BY = "scripts/build_viewer_crops.py"
@@ -1010,7 +1011,8 @@ def parts_list_row_rect(page, table_rect: Sequence[float], part_number: str,
 def locate(page, source_ref: Dict[str, Any], hardware_ref: Optional[str],
            zone_pad: float, text_pad: float,
            region: Optional["scr.RegionResolution"] = None,
-           balloon: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+           balloon: Optional[Dict[str, Any]] = None,
+           linked: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Decide the crop rect on ``page``, and the boxes to draw on it. Never
     raises -- worst case is the sheet.
 
@@ -1022,6 +1024,12 @@ def locate(page, source_ref: Dict[str, Any], hardware_ref: Optional[str],
 
     The order, and why it is this order:
 
+    0. **the linked callout's own box**, when the citation is linked to a
+       parsed callout (``linked``: the callout's ``seen`` block from
+       drawing-checker's index, ``tolerance_stack/callout_links.py``). The page
+       is the newest export the callout was read on, and the box is the one
+       the parser read the value from -- the value the model now takes is
+       that callout's, so the picture is that callout (plan link 6).
     1. **the balloon**, when one was found. It is the item the citation is
        *about*, located on the page by native geometry, and it beats the cited
        zone -- which for a parts-list citation is the zone of the view CAPTION,
@@ -1068,6 +1076,23 @@ def locate(page, source_ref: Dict[str, Any], hardware_ref: Optional[str],
     }
 
     cell = zone_cell(cols, rows, str(cited_zone)) if (cited_zone and grid_read) else None
+
+    if linked is not None and linked.get("bbox"):
+        hit = tuple(float(v) for v in linked["bbox"])
+        rect = pad_rect(hit, text_pad, text_pad)
+        note = f"the linked callout's own box ({linked.get('text') or linked.get('id')})"
+        attachment = attachment_rect(page, hit)
+        if attachment is not None:
+            rect = union_rect(rect, attachment)
+            note += "; widened to the geometry its leader reaches"
+        return {
+            **placement,
+            "rect": rect,
+            "located_by": "linked_callout",
+            "needle": None,
+            "highlights": [highlight("verified_match", linked.get("text"), hit)],
+            "note": note,
+        }
 
     if balloon is not None and balloon.get("rects"):
         rect = None
@@ -1253,6 +1278,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="points of context around a located callout")
     ap.add_argument("--max-px", type=int, default=2400,
                     help="cap on a crop's longest side")
+    ap.add_argument("--callout-index", default=None,
+                    help="drawing-checker's callout identity index (default: "
+                         "<drawing-checker-root>/data/callout_identity/index)")
     ap.add_argument("--allow-older-tree", action="store_true",
                     help="overwrite a crop index built from a tree this one does "
                          "not contain (the gate refuses by default -- see "
@@ -1322,6 +1350,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             file=sys.stderr,
         )
 
+    # A linked citation's crop is its callout's own box (`linked_callout`).
+    index_dir = Path(args.callout_index) if args.callout_index \
+        else dc_root / callout_links.INDEX_SUBDIR
+    callout_index = callout_links.CalloutIndex.load(index_dir)
+    if not callout_index.available:
+        print(f"note: no callout identity index at {index_dir} -- a linked "
+              f"citation is cropped where it was read by hand", file=sys.stderr)
+
     # Wipe-and-rebuild, this script's files only.
     if crops_dir.exists():
         shutil.rmtree(crops_dir)
@@ -1380,7 +1416,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 continue
             entry = crop_topology_edge(
                 topology_id, edge["id"], dimension, specs_dir, dc_root,
-                rel_roots, crops_dir, open_docs, args, registry,
+                rel_roots, crops_dir, open_docs, args, registry, callout_index,
             )
             by_topology[topology_id][edge["id"]] = entry
             if entry["status"] == "resolved":
@@ -1410,7 +1446,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 continue
             entry = crop_topology_node(
                 topology_id, node["id"], size, specs_dir, dc_root,
-                rel_roots, crops_dir, open_docs, args, registry,
+                rel_roots, crops_dir, open_docs, args, registry, callout_index,
             )
             by_topology_node[topology_id][node["id"]] = entry
             if entry["status"] != "resolved":
@@ -1625,9 +1661,31 @@ def parts_list_companion(doc, page, balloon, dc_root, run_dir_name, crops_dir,
     }
 
 
+def linked_callout(source_ref: Dict[str, Any], index: Any,
+                   dc_root: Path) -> Optional[Tuple[Dict[str, Any], Dict[str, Any]]]:
+    """``(resolved, seen)`` for a citation linked to a parsed callout: the PDF
+    of the newest export the callout was read on (through that run's
+    ``run_meta.json``, sha-checked like every run) and where on it. ``None``
+    for a hand reading, or when no index is on this machine. Raises
+    :class:`Unresolvable` for a link the index or the runs cannot answer."""
+    element_id = (source_ref or {}).get("element_id")
+    if not element_id or index is None or not index.available:
+        return None
+    hit = index.callout(element_id)
+    if hit is None:
+        raise Unresolvable(f"the linked callout {element_id} is not in drawing-checker's index")
+    _, callout = hit
+    seen = callout.get("seen") or {}
+    pdf, run_dir, verified = pdf_from_run(dc_root, seen.get("run_id") or "")
+    resolved = {"pdf": pdf, "resolved_by": "linked_callout_run",
+                "run_dir": run_dir.name, "run_id": seen.get("run_id"),
+                "sha256_verified": verified}
+    return resolved, {**seen, "id": element_id, "text": callout.get("text")}
+
+
 def _crop_from_citation(raw, source_ref, hardware_ref, name_stem, no_ref_reason,
                         specs_dir, dc_root, rel_roots, crops_dir, open_docs,
-                        args, registry) -> Dict[str, Any]:
+                        args, registry, index=None) -> Dict[str, Any]:
     """One citation -> a locator entry (rendering its PNG on the way, if it resolves).
 
     Shared by :func:`crop_element` (a stack element) and
@@ -1643,8 +1701,10 @@ def _crop_from_citation(raw, source_ref, hardware_ref, name_stem, no_ref_reason,
     if not source_ref:
         return {"status": "unresolvable", "reason": no_ref_reason, "png": None}
     try:
-        resolved = resolve_pdf(raw, source_ref, specs_dir, dc_root, rel_roots)
-        page_no = page_number(source_ref)
+        link = linked_callout(source_ref, index, dc_root)
+        resolved = (link[0] if link else
+                    resolve_pdf(raw, source_ref, specs_dir, dc_root, rel_roots))
+        page_no = int(link[1]["page"]) if link else page_number(source_ref)
         pdf = resolved["pdf"]
         doc = open_docs.get(str(pdf))
         if doc is None:
@@ -1660,7 +1720,8 @@ def _crop_from_citation(raw, source_ref, hardware_ref, name_stem, no_ref_reason,
             balloons_for_run(dc_root, resolved["run_dir"]), page_no, source_ref,
             hardware_ref)
         placement = locate(page, source_ref, hardware_ref, args.zone_pad,
-                           args.text_pad, region, balloon)
+                           args.text_pad, region, balloon,
+                           link[1] if link else None)
         # Clamped before it is rendered AND before the highlight fractions are
         # measured against it, so `rect_pt` and every `frac` describe the image
         # that was actually written -- `render` intersects with the page anyway.
@@ -1702,6 +1763,18 @@ def _crop_from_citation(raw, source_ref, hardware_ref, name_stem, no_ref_reason,
                   if k not in ("rect", "highlights")})
     entry["rect_pt"] = [round(v, 2) for v in rect]
     entry["highlights"] = with_fracs(rect, placement["highlights"])
+    # A linked citation keeps the picture of what was read by hand beside its
+    # callout's: the page lists a disagreement with both.
+    entry["hand"] = None
+    if link:
+        hand_ref = {k: v for k, v in source_ref.items() if k not in ("element_id", "run_id")}
+        hand = _crop_from_citation(raw, hand_ref, hardware_ref, f"{name_stem}__hand",
+                                   no_ref_reason, specs_dir, dc_root, rel_roots,
+                                   crops_dir, open_docs, args, registry)
+        entry["hand"] = ({k: hand.get(k) for k in
+                          ("png", "width", "height", "page", "located_by",
+                           "rect_pt", "highlights", "pdf_name")}
+                         if hand["status"] == "resolved" else None)
     return entry
 
 
@@ -1716,7 +1789,8 @@ def crop_element(raw, element, specs_dir, dc_root, rel_roots, crops_dir,
 
 
 def crop_topology_edge(topology_id, edge_id, dimension, specs_dir, dc_root,
-                       rel_roots, crops_dir, open_docs, args, registry) -> Dict[str, Any]:
+                       rel_roots, crops_dir, open_docs, args, registry,
+                       index=None) -> Dict[str, Any]:
     """One topology's inline edge -> a locator entry.
 
     ``raw`` is ``{}``: a topology document carries no ``joint`` block, so the
@@ -1726,17 +1800,18 @@ def crop_topology_edge(topology_id, edge_id, dimension, specs_dir, dc_root,
     return _crop_from_citation(
         {}, dimension.get("source_ref"), dimension.get("hardware_ref"),
         f"{topology_id}__{edge_id}", "edge carries no source_ref",
-        specs_dir, dc_root, rel_roots, crops_dir, open_docs, args, registry,
+        specs_dir, dc_root, rel_roots, crops_dir, open_docs, args, registry, index,
     )
 
 
 def crop_topology_node(topology_id, node_id, size, specs_dir, dc_root,
-                       rel_roots, crops_dir, open_docs, args, registry) -> Dict[str, Any]:
+                       rel_roots, crops_dir, open_docs, args, registry,
+                       index=None) -> Dict[str, Any]:
     """One topology node's ``size`` -> a locator entry (see :func:`crop_topology_edge`)."""
     return _crop_from_citation(
         {}, size.get("source_ref"), size.get("hardware_ref"),
         f"{topology_id}__node__{node_id}", "size carries no source_ref",
-        specs_dir, dc_root, rel_roots, crops_dir, open_docs, args, registry,
+        specs_dir, dc_root, rel_roots, crops_dir, open_docs, args, registry, index,
     )
 
 

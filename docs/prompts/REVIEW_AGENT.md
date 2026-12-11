@@ -375,7 +375,9 @@ must be confirmed before the property is looked up.
   contact pressure, friction and hoop stress are all outside it, so a `pass` is
   necessary and not sufficient. If a stack's joint has no cotter/castellation
   hardware, check 6 exits — but require the *analogous* caveat rather than none.
-- **Schema hygiene.** `element_id` / `run_id` null; every hardware entry's `gaps`
+- **Schema hygiene.** `element_id` / `run_id` null (a hand reading) or both set
+  by `scripts/propose_callout_links.py` and nothing else (a link to a parsed
+  callout, since 2026-12-10 — a hand-typed `element_id` is a finding); every hardware entry's `gaps`
   non-empty; every `hardware_ref` resolves; `values_status` ∈
   `inline | library | not_transcribed`; the `schema` string present and `/v0`.
   `library_ref` is **no longer always null** — since 2026-08-05 (`spec_library_v0`)

@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a link's hover says what the value rests on: the callout, a disagreement with both numbers, a change, a proposal's reasons",
+  "mutations": [
+    {
+      "contract": "A disagreement names the hand reading and the parsed value, in that order.",
+      "note": "Declared with the guard by handoff a_slice_of_the_model_reads_its_values_from_the_parsed_drawing (2026-12-10). The two numbers swap, so the hover calls the parsed value the hand reading.",
+      "file": "apps/viewer/topology.js",
+      "find": "        line += \" — it disagrees with the hand reading (\" + VA.linkBandText(link.hand) +\n          \" by hand, \" + VA.linkBandText(link.linked_on) + \" parsed); the hand reading stands\";",
+      "replace": "        line += \" — it disagrees with the hand reading (\" + VA.linkBandText(link.linked_on) +\n          \" by hand, \" + VA.linkBandText(link.hand) + \" parsed); the hand reading stands\";",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md"
+    }
+  ]
+}

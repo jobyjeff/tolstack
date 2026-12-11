@@ -548,3 +548,14 @@ browser pin this branch updated after the run started), 3201 passed, 23 skipped.
 Ledger row recorded. Three `--only` browser suites ran under the slot for most of the
 window. This branch adds no Python test. (found_by for this entry:
 docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md)
+
+## 2026-12-10 — a_slice_of_the_model_reads_its_values_from_the_parsed_drawing
+
+675 s against the 600 s budget (over by 1m15s), single process, in the tactical
+worktree: `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rf`
+— 4 failed (the two worktree-only JS-suite wrappers, plus two this branch then
+fixed: a re-pointed witness anchor and three PROVENANCE rows), 3227 passed,
+24 skipped. An earlier full run the same session took 709 s. This branch adds
+`tests/test_callout_links.py` (~20 s, of which most is five whole-projection
+builds over the real topologies). Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)

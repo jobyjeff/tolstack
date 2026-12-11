@@ -432,7 +432,12 @@ export const DECLARED_GUARDS = {
   // cited cell. The part block, the node record, the node Preview and the [real]
   // part-picture checks now say a feature shows its own crop or none. Each of the
   // six carries a spec (the two renamed ones that had specs re-keyed with them).
-  fast: { declared: 636, enrollable: 636, names: "2478910da45c" },
+  // 2026-12-10 (a_slice_of_the_model_reads_its_values_from_the_parsed_drawing): +4 --
+  // a study's link counts as one line, a link's hover, a drawing-cited row's link
+  // word, and the study pane's counts and link panel. Each carries a spec.
+  // Review merge of the two (2026-12-10): 636 + 4 against the merge base's 634,
+  // names digest re-measured on the merge.
+  fast: { declared: 640, enrollable: 640, names: "29617efae22f" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.

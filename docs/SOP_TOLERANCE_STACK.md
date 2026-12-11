@@ -587,17 +587,40 @@ source's, not yours.
   the whole recorded history (215197). Whichever it was, put the chain in the
   export's `note` so a reviewer can re-walk it. Then re-hash the file and confirm
   it still matches.
-- `element_id` and `run_id` stay **`null`**, and **`run_id` is not where the
-  export goes** — put it in `export.runs`. They are the reserved slot for stable
-  feature identity: when extraction can address a dimension durably, an element
-  will cite the extracted element instead of a human reading, and a re-exported
-  drawing will re-run the stack with no re-transcription. `run_id` there means
-  "the run that produced the extracted element", which is a different claim from
-  "the run that consumed the PDF I read by eye". A test asserts they are null, so
-  a later consumer can tell "not yet wired" from "wired to nothing". Do not fill
-  them in. (This is also the cleanest argument in the repo for why `element_id`
-  exists: a stable extracted-element address survives a re-export; a zone label
-  demonstrably does not, which is why `export` has to exist meanwhile.)
+- `element_id` and `run_id` say whether the value is a **hand reading** or is
+  **linked** to drawing-checker's parsed callout (since 2026-12-10,
+  `tolerance_stack/callout_links.py`). `null` is a hand reading: you read the
+  number off the export, and the citation above says where. Set, `element_id` is
+  the callout's id in drawing-checker's callout identity index (`co_` and 12 hex,
+  `C:\workspace\drawing-checker\data\callout_identity\index\`, read-only from
+  here) and `run_id` is the drawing-checker run the link was made on — "the run
+  that produced the extracted element", a different claim from "the run that
+  consumed the PDF I read by eye", so **`run_id` is still not where the export
+  goes**: put that in `export.runs`. A linked value keeps its whole citation; the
+  hand reading stays in the file as what was read and when.
+  - **Never type them.** `scripts/propose_callout_links.py` is the one writer: it
+    proposes a link for each value cited to a drawing (`propose --drawing
+    <number>`), grades it on the evidence — the parsed value and band equal
+    yours, the callout's box overlaps a box your `note` records on the same sheet,
+    the view's name agrees, the form agrees — and writes the fold of its event
+    log (`data/inbox/callout-links/`) into these two fields. A sure proposal
+    stands; anything else reads "link waits on Jeff" until he accepts or rejects
+    it, and his word wins either way. Where only one piece of evidence fails and
+    you have looked at the sheet yourself, `look --saw "<what you saw>"` proposes
+    at high and records what settled it; it refuses a callout whose value is not
+    your reading.
+  - **So record your boxes.** The `note`'s `bbox [x0, y0, x1, y1]` (PDF points,
+    page origin) for each piece you read is the box evidence; a citation with no
+    box can only be linked by a look.
+  - **What the model then does.** When the projections build, a linked value is
+    read from its callout at the newest export of the drawing. If the parsed value
+    at the export the link was made on differs from your reading, the two
+    disagree: your reading stands and the value is listed for Jeff. If a newer
+    export changed the callout, the model takes the new value and lists the change,
+    old and new. A carry drawing-checker wants checked, or a callout it retired,
+    keeps the value as linked and is listed too.
+  - Tests: `tests/test_tolerance_stack.py::test_source_ref_identity_slot_is_a_hand_reading_or_a_parsed_callouts_id`
+    (null pairs with null; set exists in the index) and `tests/test_callout_links.py`.
 
 ### Zero-width bands — nominal sourced, band not
 

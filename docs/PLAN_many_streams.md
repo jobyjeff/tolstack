@@ -18,10 +18,10 @@ session, changes a link, an acceptance line or a rule of the loop.
 |---|---|---|
 | 1 | A drawing in drawing-checker's inbox is parsed into dimensions and feature control frames as text | built there; 213 frames read, 112 present but unread; runs older than its extractor carry none |
 | 2 | Each parsed element keeps its identity when the drawing is exported again | not built |
-| 3 | An agent links a model dimension to its parsed element; a link it is sure of stands, Jeff checks the rest | not built |
-| 4 | The model's value is the parsed element's value; a hand reading is a named exception | not built; all 202 cited values are hand readings (`element_id` null) |
-| 5 | A new revision in the inbox re-runs the linked values and shows what changed | not built |
-| 6 | The picture shown for a thing is its own linked element's box, or none | not built; a feature with no citation shows its part's first crop |
+| 3 | An agent links a model dimension to its parsed element; a link it is sure of stands, Jeff checks the rest | built for one drawing (2026-12-10): 212966-006's 13 values in v2 linked, 12 on the evidence, 1 after a look |
+| 4 | The model's value is the parsed element's value; a hand reading is a named exception | built (2026-12-10); 13 of 103 drawing-cited values linked, the rest named hand readings |
+| 5 | A new revision in the inbox re-runs the linked values and shows what changed | the rebuild does (shown on a copy of the index, 2026-12-10); nothing triggers it yet |
+| 6 | The picture shown for a thing is its own linked element's box, or none | a linked value's crop is its callout's box (2026-12-10); a feature with no citation shows its part's first crop |
 | 7 | A bound 3D face gives the feature its frame, size and freedoms | built (scope S1 to S3) |
 | 8 | A callout is a zone on those freedoms, carried to the joints | built for most rows; 20 of the study's 72 rows open |
 | 9 | A parsed callout names the 3D feature it controls | not built |

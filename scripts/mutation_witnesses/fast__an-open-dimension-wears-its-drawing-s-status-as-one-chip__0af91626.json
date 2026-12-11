@@ -14,10 +14,10 @@
     {
       "contract": "The Preview of an open dimension wears the chip.",
       "issue": "docs/sessions/lessons/LESSONS_20261119_an_open_dimension_says_where_its_drawing_stands.md",
-      "note": "Declared by handoff an_open_dimension_says_where_its_drawing_stands (2026-11-19). Drops the Preview's chip.",
+      "note": "Declared by handoff an_open_dimension_says_where_its_drawing_stands (2026-11-19). Drops the Preview's chip. Re-pointed 2026-12-10 (a_slice_of_the_model_reads_its_values_from_the_parsed_drawing): the link chip now follows the drawing chip.",
       "file": "apps/viewer/views/topology.js",
-      "find": "    if (drawingChip) chips.appendChild(drawingChip);\n    root.appendChild(chips);",
-      "replace": "    root.appendChild(chips);"
+      "find": "    if (drawingChip) chips.appendChild(drawingChip);\n    var edgeLink = linkOf(ctx.topoProj, \"edge\", record.id);",
+      "replace": "    var edgeLink = linkOf(ctx.topoProj, \"edge\", record.id);"
     },
     {
       "contract": "`unknown` claims nothing: it wears no chip.",
