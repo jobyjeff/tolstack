@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: tests/mutation-witness
 reporter: agent
 class: decayed_witness
 found_by: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md
+handoff: docs/sessions/HANDOFF_20261211_the_contributor_row_preview_witness_is_witnessed_again.md
 ---
 
 # The contributor-row Preview witness has decayed on integration

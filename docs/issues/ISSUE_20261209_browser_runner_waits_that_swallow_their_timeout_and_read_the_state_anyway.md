@@ -1,13 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: tests/browser
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261208_the_tree_holds_still_check_is_red_only_under_load.md
 class: browser_check_timing_under_load
-defer_until: the_chevron_check_says_why_it_is_red
-resolution: deferred (triage 2026-12-10): low; the_chevron_check_says_why_it_is_red converts this runner's waits in two suites, and its completion wakes this for the rest -- woke 2026-12-10 -- the_chevron_check_says_why_it_is_red completed; re-triage
+defer_until: 2027-01-10
+resolution: deferred (triage 2026-12-10): low; the_chevron_check_says_why_it_is_red converts this runner's waits in two suites, and its completion wakes this for the rest -- woke 2026-12-10 -- the_chevron_check_says_why_it_is_red completed; re-triage | deferred 2026-12-11 (triage): low by default
 ---
 
 # The browser runner has ~46 waits that swallow their timeout

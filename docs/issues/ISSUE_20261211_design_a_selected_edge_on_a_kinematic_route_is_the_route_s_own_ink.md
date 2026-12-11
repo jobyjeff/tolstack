@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: design
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md
+class: unreviewed_design_debt
+defer_until: 2027-01-10
+resolution: deferred 2026-12-11 (triage): low by default
 ---
 
 # Design: a selected edge on a kinematic study's route is drawn in the route's own ink

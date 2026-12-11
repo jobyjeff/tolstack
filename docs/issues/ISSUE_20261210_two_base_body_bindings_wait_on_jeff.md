@@ -7,6 +7,7 @@ reporter: agent
 found_by: docs/sessions/HANDOFF_20261210_the_first_body_is_worked_down_the_hit_list.md
 needs: jeff
 ask: On the base body's Checklist, answer the two bindings marked Needs Jeff (mount attachment bore, hub mount-bolt holes)
+todo: 20261211T123620_rym805
 ---
 
 # Two base-body bindings wait on Jeff

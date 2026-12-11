@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: design
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md
+class: form_arms_one_mesh
+defer_until: 2027-01-10
+resolution: deferred 2026-12-11 (triage): low by default
 ---
 
 # Design: the "on another mesh" line names blade 1's link by number alone

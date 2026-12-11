@@ -1,10 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: viewer/layout
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md
+class: viewer_narrow_window
+defer_until: 2027-01-10
+resolution: deferred 2026-12-11 (triage): low by default
 ---
 
 # At half of Jeff's window the map region is a strip about 120 px wide

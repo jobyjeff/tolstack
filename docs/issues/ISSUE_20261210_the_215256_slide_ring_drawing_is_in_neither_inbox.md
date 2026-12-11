@@ -7,6 +7,7 @@ reporter: agent
 needs: jeff
 ask: Export the 215256-001 gas spring slide ring drawing into the drawings inbox
 found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
+todo: 20261211T123620_16v0b9
 ---
 
 # The 215256-001 slide ring's drawing is in neither inbox
