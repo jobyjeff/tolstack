@@ -3571,8 +3571,8 @@
       "part": "hub",
       "from": "hub_spindle_bore_axis",
       "to": "hub_blade1_root_bearing_bore",
-      "note": "Open. 212966-006 squares the boss, Ø 215.900, to its seat face F (⊥ Ø0.05 F, sheet 3, DETAIL D) and ties it to none of A, B or C, so no callout runs from it to the blade bores, nor to the main bearing bore, datum B. The mount's radial place on the hub rides this boss. The hub's chain runs from the sheet's datums instead: A and B to each blade bore (`hub_main_bearing_seat_face_to_blade1_*`, `hub_main_bearing_bore_to_blade1_*`). Sheet 3's only frames near the boss are ↗ 0.025 A B on the Ø 132.073 bore (DETAIL D) and ↗ 0.050 A B on the Ø 190.500 diameter, and the boss carries ⊥ Ø0.05 F alone. ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md.",
-      "open": "212966-006 places the Ø 215.900 boss the mount pilots on from none of its datums: the boss carries ⊥ Ø0.05 F alone (sheet 3, DETAIL D), so nothing on the sheet places the blade bores across the hub's axis from it"
+      "note": "Open. 212966-006 squares the boss, Ø 215.900, to its seat face F (⊥ Ø0.05 F, sheet 3, DETAIL D) and ties it to none of A, B or C, so no callout runs from it to the blade bores, nor to the main bearing bore, datum B. The mount's radial place on the hub rides this boss. The hub's chain runs from the sheet's datums instead: A and B to each blade bore (`hub_main_bearing_seat_face_to_blade1_*`, `hub_main_bearing_bore_to_blade1_*`). Sheet 3's only frames near the boss are ↗ 0.025 A B on the Ø 132.073 bore (DETAIL D) and ↗ 0.050 A B on the Ø 190.500 diameter, and the boss carries ⊥ Ø0.05 F alone. ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md. 212966-007 A.1 (the dash the 214373-003 assembly names; drawing-checker's newest export, run 20261102_161246, '[PRELIM 2026-NOV-2] 212966-007 A.1 PROPELLER HUB, DUAL BEARING GEN 5.pdf', sha256 89c919f3a2e5094414c61eee07f5e48788bf0d316a7623c20a31122b97e1ae38, title block REV A, maturity Frozen, 7 sheets) reads the same, off a render of sheet 3: DETAIL D, zone H9-H10, 'Ø 215.900 0.000/-0.050' over '⊥ Ø0.05 F' and nothing else (text bbox [377.1, 88.4, 484.6, 118.1] and [398.0, 117.9, 469.4, 134.0] pt on 1683.78 x 1190.56). Its blade bores are placed from A B C (sheet 4, DETAIL F: Ø 106.310 and Ø 92.030, each ⌖ Ø0.10Ⓛ A B C, 5X INDIVIDUALLY), A the main bearing seat face and B the Ø 202.123 bearing bore (sheet 3, DETAIL E). The only path from the boss to A on -007 is F's new ∥ 0.1 A (DETAIL Y): two orientations, which place no axis. No value is inferred.",
+      "open": "Neither 212966-006 A nor 212966-007 A.1 places the Ø 215.900 boss the mount pilots on from the datums the blade bores are placed from: on both it carries ⊥ Ø0.05 F alone (sheet 3, DETAIL D, zone H9), and the blade bores are placed from A B C"
     },
     {
       "id": "tan_link_mount_height",
@@ -7404,20 +7404,20 @@
       "part": "blade_outboard_bearing_kp52bfs428",
       "from": "blade_outboard_bearing_od",
       "to": "blade_outboard_bearing_bore",
-      "note": "The bearing from its outside to its bore, across its axis: MS27642-52's radial eccentricities and radial internal clearance (Jeff's ruling: KP52BFS428 is MS27642-52G), as one worst-case radial band.",
+      "note": "The bearing from its outside to its bore, across its axis: MS27642-52's radial eccentricities, read as MIL-B-7949E 4.5.2 defines them, and its radial internal clearance (Jeff's ruling: KP52BFS428 is MS27642-52G), as one worst-case radial band.",
       "dimension": {
         "id": "blade_outboard_bearing_od_to_bore",
         "name": "inner ring bore's centre from the outer ring's, radial",
         "nominal": 0.0,
-        "min": -0.09017,
-        "max": 0.09017,
-        "plus_minus": 0.09017,
+        "min": -0.05461,
+        "max": 0.05461,
+        "plus_minus": 0.05461,
         "source_ref": {
           "kind": "spec",
           "document": "MS27642G.pdf",
           "sheet": 2,
           "view": "TABLE II",
-          "cell": "row -52 (box -52 thru -72), ECCENTRICITIES RADIAL INNER and OUTER; TABLE I row -52 (box -52 thru -96), RADIAL INTERNAL CLEARANCE WITHOUT SUFFIX S",
+          "cell": "row -52 (box -52 thru -72), ECCENTRICITIES RADIAL INNER and OUTER; TABLE I row -52 (box -52 thru -96), RADIAL INTERNAL CLEARANCE WITHOUT SUFFIX S; read with MIL-B-7949E paragraph 4.5.2 (page 5, as amended by Amendment 1, page 3)",
           "callout": null,
           "export": {
             "status": "established",
@@ -7427,7 +7427,7 @@
             "note": "MS27642G, 20 January 1998, superseding MS27642F (BEARING, BALL, AIRFRAME, EXTRA LIGHT DUTY; calls up MIL-B-7949; superseded by SAE AS27642). Fetched from everyspec with Jeff's leave, in the specs inbox since 2026-12-09. Read 2026-12-09 off the text layer and 300 dpi renders of page 2, the merged cells by their ruled lines. Inch-pound: stored in mm at exactly 25.4 mm/in. data/inbox/specs/ is append-only."
           },
           "confidence": "ruled",
-          "note": "The cells, verbatim: Table II row -52, ECCENTRICITIES RADIAL INNER .0012, OUTER .0016; Table I row -52, RADIAL INTERNAL CLEARANCE WITHOUT SUFFIX S .0003 TO .0015. No callout: the band is a derivation over three cells on Jeff's ruling, so `callout` is null and the band is read as ruled. The derivation, stated: an eccentricity is a distance between centres, read as written (the larger of the two readings; were it a runout's full indicator reading, each would be half). The inner ring's bore centre is off its raceway's by at most .0012 in, the outer ring's outside off its raceway's by at most .0016 in, and the radial internal clearance lets one ring move across the other by at most .0015 in, so its centre by .00075 either way. Worst case, the bore's centre is within .0012 + .0016 + .00075 = .00355 in (0.09017 mm) of the outside's, the three added as one band, so an RSS reads them as one. The lateral eccentricities (inner .0010, outer .0016) are along the bearing's axis and are not read here. Derived from the sheet on Jeff's ruling, hence ruled. Jeff, 2026-12-09: 'RBC KP52BFS428 meets MS27642-52G, we use it because it also ensures that it uses Type 1 (lithium soap) MIL-G-23827 grease, which is compatible with AMS3058 used throughout the propeller. A datasheet for MS27642-52 or MS27642-52G should be dimensionally identical (the grease is the only difference).'"
+          "note": "The cells, verbatim (spec-library event 0018): Table II row -52, ECCENTRICITIES RADIAL INNER .0012, OUTER .0016; Table I row -52, RADIAL INTERNAL CLEARANCE WITHOUT SUFFIX S .0003 TO .0015. What an eccentricity is (event 0019): MIL-B-7949E, which MS27642 calls up, paragraph 4.5.2, read off a render of page 5: 'The radial eccentricity of the bearing inner race shall be measured by rotating the inner race, while preventing rotation of the outer race and measuring variations on a dial indicator placed radially against the outer race. ... The outer race radial and lateral eccentricity shall be determined by holding the inner race in a fixed position and rotating the outer race.' Amendment 1 (page 3) replaces only the paragraph's first sentence. An indicator's variation over a turn reads twice the offset between centres, so the inner ring's bore is off its raceway by at most .0012/2 = .0006 in and the outer ring's outside off its raceway by .0016/2 = .0008 in; the radial internal clearance lets one ring move across the other by at most .0015 in, its centre by .00075 either way. Worst case, the bore's centre is within .0006 + .0008 + .00075 = .00215 in (0.05461 mm) of the outside's. No callout: the band is a derivation over three cells on Jeff's ruling, so `callout` is null and the band is read as ruled (zone_rules' ruled_band: a disk across the axis). Kept as one band, not split into the structural eccentricities (.0014 in, 0.03556 mm) and the clearance (.00075 in, 0.01905 mm): the rule folds one disk, and the bearing is whole in its body, so nothing in the model takes the clearance up as play. The lateral eccentricities (inner .0010, outer .0016) are along the bearing's axis and are not read here. Jeff, 2026-12-09: 'RBC KP52BFS428 meets MS27642-52G, we use it because it also ensures that it uses Type 1 (lithium soap) MIL-G-23827 grease, which is compatible with AMS3058 used throughout the propeller. A datasheet for MS27642-52 or MS27642-52G should be dimensionally identical (the grease is the only difference).'"
         }
       }
     },

@@ -424,6 +424,9 @@ def test_the_documents_the_library_holds_are_exactly_the_ones_it_was_read_from(l
         # 2026-12-02 (the_december_2_rulings_are_entered)
         "NAS8702-8716.pdf",
         "NAS6303-NAS6320 Rev 4.pdf",
+        # 2026-12-11 (four_open_rows_close_on_what_is_already_in_hand)
+        "MS27642G.pdf",
+        "MIL-B-7949E.pdf",
     }
 
 

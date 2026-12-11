@@ -1,0 +1,35 @@
+{
+  "schema": "joby.tolstack/spec-parse/v0",
+  "event_id": "20261211-mil-b-7949e-agentmanual-v0",
+  "seq": 19,
+  "mode": "full",
+  "document": "MIL-B-7949E.pdf",
+  "parsed_at": "2026-12-11",
+  "parser": {
+    "name": "agent-manual",
+    "version": "v0",
+    "agent": "handoff four_open_rows_close_on_what_is_already_in_hand",
+    "recipe": "A scanned typescript whose text layer has scanning errors. Read off PyMuPDF renders at 200 dpi from drawing-checker's venv: page 5 (paragraph 4.5.2), and MIL-B-7949E_AMENDMENT-1.pdf page 3 (the change to 4.5.2). Every page of the amendment was searched for 4.5.2 and for eccentricity; page 3 is the only change to the paragraph."
+  },
+  "document_meta": {
+    "title": "BEARINGS, BALL, AIRFRAME, ANTIFRICTION",
+    "designation": "MIL-B-7949",
+    "issuer": "Department of Defense (military specification)",
+    "revision": "E, 9 April 1981; Amendment 1, 2 July 1987",
+    "note": "Cancelled 23 July 1998 in favour of SAE AS7949. MS27642G calls it up for everything it does not print. The amendment is its own file, MIL-B-7949E_AMENDMENT-1.pdf (sha256 b6e2499598dc0851c8f042182439302fcb29c1a18641ff08bde92a73c86be1d5); this event records the paragraph as amended."
+  },
+  "entries": [
+    {
+      "subject": "MIL-B-7949E 4.5.2",
+      "subject_kind": "criterion",
+      "values": {
+        "radial_and_lateral_eccentricity": {
+          "text": "4.5.2 Radial and lateral eccentricity. Where specified in the applicable military standard ten bearings shall be checked. Each bearing shall be mounted on a vertical axis. The radial eccentricity of the bearing inner race shall be measured by rotating the inner race, while preventing rotation of the outer race and measuring variations on a dial indicator placed radially against the outer race. For lateral eccentricity, the dial indicator shall be placed axially as shown on figure 1. The outer race radial and lateral eccentricity shall be determined by holding the inner race in a fixed position and rotating the outer race.",
+          "at": {"sheet": 5, "pdf_page": 5, "section": "4.5.2"},
+          "confidence": "traced",
+          "note": "As amended: Amendment 1 (page 3, under PAGE 5) deletes the first sentence, 'Ten nonself-aligning bearings shall be checked.', and substitutes 'Where specified in the applicable military standard ten bearings shall be checked.' The rest is revision E's, read off the page. An eccentricity is the variation an indicator shows over a turn: a race whose centre is off by e reads 2e, so a tabulated eccentricity is twice the offset between centres."
+        }
+      }
+    }
+  ]
+}

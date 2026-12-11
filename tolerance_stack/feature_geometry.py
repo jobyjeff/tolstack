@@ -1937,6 +1937,17 @@ def fit_face_set(mesh: Mesh, face_ids: Sequence[int],
 #:   face's own, so the tilt it bounds is never understated (overstated by at
 #:   most ``outer_radius / reach_radius``). Nothing new is measured to decide
 #:   it: the same radial fraction, the same gap.
+#: * **A rectangle is a footprint at its smallest reach** (2026-12-11, handoff
+#:   ``four_open_rows_close_on_what_is_already_in_hand``, option 2 of
+#:   ``ISSUE_20261209_the_tangential_lug_seat_is_a_rectangle_with_rounded_corners_and_has_no_footprint.md``):
+#:   any other face that misses its corners -- a rectangle with rounded
+#:   corners, or a shape that is no rectangle at all -- is the same rectangle
+#:   scaled about its centre until every corner is on its hull
+#:   (``reach_scale``, :func:`rectangle_reach`). That rectangle lies inside the
+#:   hull, whose support in every direction is the face's own, and the hull
+#:   inside the full rectangle, so the tilt it bounds is never understated and
+#:   overstated by at most ``1 / reach_scale``. The rectangle analogue of the
+#:   ring rule; no new tolerance.
 FOOTPRINT_TOLERANCES: Dict[str, float] = {
     "radial_fraction": FIT_TOLERANCES["cylinder_radial_fraction"],
     "max_gap_deg": 20.0,
@@ -2056,6 +2067,32 @@ def hull_reach(hull: Sequence[Tuple[float, float]], cx: float, cy: float) -> Opt
     return nearest if 0.0 < nearest < math.inf else None
 
 
+def rectangle_reach(hull: Sequence[Tuple[float, float]], cx: float, cy: float,
+                    corners: Sequence[Tuple[float, float]]) -> Optional[float]:
+    """How far a rectangle about ``(cx, cy)`` may be scaled about its centre
+    before a corner leaves a convex hull: the largest ``s`` in ``(0, 1]`` with
+    every ``(cx, cy) + s * corner`` inside the hull (``corners`` are the four
+    corners' offsets from the centre) -- or ``None`` when the centre is not
+    strictly inside it."""
+    if len(hull) < 3:
+        return None
+    scale = 1.0
+    for i in range(len(hull)):
+        (x0, y0), (x1, y1) = hull[i], hull[(i + 1) % len(hull)]
+        ex, ey = x1 - x0, y1 - y0
+        if not math.hypot(ex, ey) > 0:
+            continue
+        # Counter-clockwise: a point is inside where it is left of every edge.
+        inside = ex * (cy - y0) - ey * (cx - x0)
+        if not inside > 0.0:
+            return None
+        for dx, dy in corners:
+            towards = ex * dy - ey * dx
+            if towards < 0.0:
+                scale = min(scale, inside / -towards)
+    return scale
+
+
 def plane_footprint(vertices: Sequence[Vec], point: Sequence[float], normal: Sequence[float],
                     tolerances: Optional[Dict[str, float]] = None) -> Optional[Dict[str, Any]]:
     """A planar feature's footprint: where its middle is, its two principal
@@ -2078,8 +2115,10 @@ def plane_footprint(vertices: Sequence[Vec], point: Sequence[float], normal: Seq
     then is the rectangle a footprint. A face that reaches neither but whose
     hull lies on one circle with gaps (a ring with cut-outs) is round too, and
     carries ``reach_radius`` (:func:`hull_reach`, the footprint a zone reads)
-    and ``rim_gap_deg`` beside its ``outer_radius``. ``None`` when the
-    projection has no area.
+    and ``rim_gap_deg`` beside its ``outer_radius``. Any other face that misses
+    its corners carries ``reach_scale`` (:func:`rectangle_reach`): its rectangle
+    at its smallest reach is the same rectangle scaled about its centre by that
+    much, every corner on the hull. ``None`` when the projection has no area.
     """
     tol = dict(FOOTPRINT_TOLERANCES)
     tol.update(tolerances or {})
@@ -2127,6 +2166,12 @@ def plane_footprint(vertices: Sequence[Vec], point: Sequence[float], normal: Seq
         out.update({"round": True, "outer_radius": outer, "inner_radius": inner})
         if reach is not None:
             out.update({"reach_radius": reach, "rim_gap_deg": _rim_gap_deg(hx, hy, cx, cy)})
+    elif not out["corners_reached"]:
+        scale = rectangle_reach(hull, cx, cy, [(s1 * h1 * ca - s2 * h2 * sa,
+                                                s1 * h1 * sa + s2 * h2 * ca)
+                                               for s1 in (-1.0, 1.0) for s2 in (-1.0, 1.0)])
+        if scale is not None:
+            out["reach_scale"] = scale
     out["footprint_centre"] = [point[k] + cx * u[k] + cy * v[k] for k in range(3)]
     return out
 
