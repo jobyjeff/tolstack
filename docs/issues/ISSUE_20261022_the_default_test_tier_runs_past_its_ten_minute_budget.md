@@ -675,3 +675,9 @@ Result: 2 failed (the two worktree-only JS-suite wrappers), 3256 passed,
 24 skipped, 4 deselected in 689.24 s. Nothing else ran alongside it. Ledger row
 recorded.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_batch_1_is_walked_counted_and_the_next_is_staged.md)
+
+## 2026-12-11 measurement — a_projection_reads_stale_when_a_linked_drawing_is_re_exported
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, worktree:
+635.7 s (10m36), 3265 passed / 24 skipped / 2 failed (the two worktree-only JS-suite
+reds). Over the 600 s budget by 36 s; the box was shared. No `--durations` taken.
