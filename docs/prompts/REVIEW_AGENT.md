@@ -3536,6 +3536,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       pane and passes over a real bug), and "unique `data-id`" was never this
       page's invariant anyway — `line.rail__barhit` shares each edge's
       `data-id` with its `tr.tvrow` in the settled state.
+- [ ] **A new projection FIELD or page text skips the `[real]` pairings unless
+      the tactical ran the fast tier against a root built from its own tree.**
+      2026-12-10 (`a_slice_of_the_model_reads_its_values_from_the_parsed_drawing`):
+      the record said `535/535 (node-fs tier skipped)`, and a root built from the
+      branch then reddened four pre-existing guards (fixture shape pairings ×2,
+      the name cell's whole text, the summary's no-paragraph rule). Grep the
+      tactical record for `node-fs tier skipped`; if it is there and the diff
+      touches a builder or `apps/viewer/`, build the root and run
+      `run_tests.cjs --repo <root>` before anything else.
 - [ ] **A STACK-DATA change is a viewer-test change, and `pytest -q` is
       structurally blind to it.** New 2026-09-15 (`pitch_link_known_bands`) —
       the first time a pure data handoff broke the JS `[real]` tier, and the
