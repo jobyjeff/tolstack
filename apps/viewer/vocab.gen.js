@@ -237,6 +237,33 @@
     KINEMATIC_COMPOSED_QUALIFIERS: [
       "held", "locates_no_joint", "past_first_order", "first_order"
     ],
+
+    // tolerance_stack/model_review.py: LINE_KINDS
+    REVIEW_LINE_KINDS: ["feature", "edge"],
+
+    // tolerance_stack/model_review.py: QUESTIONS
+    REVIEW_QUESTIONS: [
+      "value_is_the_callout", "callout_is_this_feature",
+      "crop_shows_the_callout", "surface_is_this_feature",
+      "edge_joins_its_features"
+    ],
+
+    // tolerance_stack/model_review.py: ANSWERS
+    REVIEW_ANSWERS: ["yes", "no", "does_not_apply"],
+
+    // tolerance_stack/model_review.py: VERDICTS
+    REVIEW_VERDICTS: ["checked", "corrected", "wrong", "needs_jeff"],
+
+    // tolerance_stack/model_review.py: LINE_STATES
+    REVIEW_LINE_STATES: [
+      "not_checked", "checked", "corrected", "wrong", "needs_jeff"
+    ],
+
+    // tolerance_stack/model_review.py: SNAPSHOT_FIELDS
+    REVIEW_SNAPSHOT_FIELDS: ["value", "citation", "binding", "ends"],
+
+    // tolerance_stack/model_review.py: ACTOR_KINDS
+    REVIEW_ACTOR_KINDS: ["agent", "viewer"],
   });
 
   root.annotate = namespace("annotate", {

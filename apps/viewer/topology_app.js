@@ -69,6 +69,17 @@
     // walk's elements are emphasized, which leaders are drawn and which rows
     // the grid beside them holds. The retired `layoutMode` used to live here.
     studyId: null,
+    // The model's hit-list on screen in place of a study's results (handoff
+    // every_feature_and_edge_is_on_a_hit_list): set only by onNavChecklist,
+    // cleared by every other way of choosing what the page shows. The map and
+    // the grid stay as they are with no study; a row selects its element.
+    checklist: false,
+    // The checklist row that is open, by line id, or null.
+    reviewOpen: null,
+    // {checklist, log}: the hit-list projection and the served copy of its
+    // sign-offs (adapter.readModelReview), or null where none is built. A
+    // sign-off made on this page replaces `log` with the inbox it wrote.
+    review: null,
     // {axis: [value, ...]}: the nav's tag chips (VA.studyMatchesTags).
     tagFilter: {},
     // The Parts filter (VA.NAV_FILTERS): the page's, not the model's -- it
@@ -622,11 +633,17 @@
       typeof adapter.readIdentityLog === "function"
         ? adapter.readIdentityLog().catch(function () { return null; })
         : Promise.resolve(null),
+      // The model's hit-list; null is "none built", and the nav offers no
+      // Checklist then.
+      typeof adapter.readModelReview === "function"
+        ? adapter.readModelReview().catch(function () { return null; })
+        : Promise.resolve(null),
     ]).then(function (all) {
       state.topologies = all[0];
       state.crops = all[1];
       state.stacksResults = all[2];
       state.kinematic = all[3] || null;
+      state.review = all[6] || null;
       var identity = VA.identityFromSources(all[5], all[4], null,
         (state.topologies && state.topologies.topologies) || null);
       state.identity = identity.projection;
@@ -692,6 +709,8 @@
     // happens to exist in both would show the wrong element under the right
     // name.
     state.studyId = null;
+    state.checklist = false;
+    state.reviewOpen = null;
     state.detailImage = null;
     // The tree's folds, its hidden parts and its selection are this model's;
     // another model starts from the defaults.
@@ -889,6 +908,7 @@
     }
     state.mode = "kinematic";
     state.kinematicId = studyId;
+    state.checklist = false;
     state.topologyId = study ? study.topology : null;
     VA.writeStoredModel(widthStore(), state.topologyId);
     setSelected(null);
@@ -976,6 +996,65 @@
     navigate(rewind);
   }
 
+  // The Checklist row: the model with no study, its hit-list in the results'
+  // place.
+  function onNavChecklist(topologyId) {
+    if (state.mode !== "topology" || state.topologyId !== topologyId) selectTopology(topologyId);
+    state.studyId = null;
+    state.checklist = true;
+    setSelected(null);
+    state.detailImage = null;
+    navigate(rewind);
+  }
+
+  // --- the hit-list (views/checklist.js) -------------------------------------
+
+  var reviewWriter = null;
+
+  function reviewCtx(topoProj) {
+    return {
+      list: VA.reviewChecklistOf(state.review, state.topologyId),
+      events: VA.reviewEventsOf(state.review),
+      topology: topoProj,
+      openLine: state.reviewOpen,
+      // A row opened selects its feature or edge on the map and in the grid
+      // (which repaints); a row shut repaints here.
+      onOpen: function (line) {
+        state.reviewOpen = line ? line.id : null;
+        if (!line) render();
+      },
+      onSelect: function (line) {
+        selectElement(VA.REVIEW_LINE_KINDS[line.kind].focus, line.element);
+      },
+      // The line's own crop, never its part's.
+      onCrop: function (line, trigger) {
+        var entry = ((state.crops && state.crops[VA.REVIEW_LINE_KINDS[line.kind].crops]) || {})[state.topologyId];
+        entry = entry ? entry[line.element] : null;
+        if (entry) showCrop(entry, trigger);
+      },
+      // Jeff's sign-off, through a folder grant asked for in this click.
+      onSign: VA.ReviewWriter && VA.ReviewWriter.isSupported() ? signLine : null,
+    };
+  }
+
+  function signLine(line, form) {
+    if (!reviewWriter) reviewWriter = new VA.ReviewWriter();
+    var evidence = [line.crop ? { crop: line.crop } : { note: "the Checklist row as shown" }];
+    return reviewWriter.write(line.id, function (seq) {
+      return VA.buildReviewEvent({
+        eventId: "review-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+        seq: seq, createdAt: new Date().toISOString().slice(0, 19) + "+00:00",
+        recordedBy: VA.reviewHumanActor(VA.CONFIG.reviewer),
+        topologyId: state.topologyId, line: line, answers: form.answers, verdict: form.verdict,
+        what: form.what, question: form.question, evidence: evidence, supersedes: form.supersedes,
+      });
+    }).then(function (written) {
+      state.review = { checklist: state.review.checklist,
+                       log: { schema: VA.REVIEW_LOG_SCHEMA, events: written.events } };
+      render();
+    });
+  }
+
   function onNavStudy(topologyId, studyId) {
     // From another topology, or from a kinematic study's page -- which has
     // the topology open under it, so the id alone would match.
@@ -983,6 +1062,7 @@
       selectTopology(topologyId);
     }
     state.studyId = studyId || null;
+    state.checklist = false;
     // Selecting a study drops the grid to the chain's rows. A study that
     // REFUSED has no chain, so it leaves the grid exactly as it was -- and
     // that is the same condition views/topology.js's `marking` tests, not a
@@ -3833,6 +3913,11 @@
             ? "The 3D pane shows run " + paneRunMismatch + ", not this study's; its poses are not applied"
             : null,
           annotateMount: state.annotateMount,
+          // How many of the hit-list's lines the study's rows stand on are
+          // signed (views/checklist.js), or null where none is built.
+          reviewCount: kinematicStudy
+            ? VA.reviewStudyCount(state.review, kinematicStudy.topology, kinematicStudy.id) : null,
+          onChecklist: kinematicStudy ? function () { onNavChecklist(kinematicStudy.topology); } : null,
           // The study's one sheet, where it has one (views/sheet.js).
           sheetHref: VA.kinematicSheetHref(kinematicStudy, pageIsMock()),
           onAttach3d: launchAnnotate,
@@ -3847,6 +3932,8 @@
             } : null,
         };
         nodes.detail.appendChild(VA.renderKinematicResults(VA.el("section"), kinematicCtx));
+      } else if (showTopology && state.checklist) {
+        nodes.detail.appendChild(VA.renderChecklist(VA.el("section", "detail__results"), reviewCtx(topoProj)));
       } else if (study) {
         var chainResults = VA.el("section", "detail__results");
         chainResults.appendChild(VA.verdictStrip(VA.chainVerdictItems(study), { onCardShow: showCard }));
@@ -3927,6 +4014,8 @@
     VA.renderNavTree(nodes.navtree, tree, state, {
       onTopology: onNavTopology,
       onStudy: onNavStudy,
+      onChecklist: onNavChecklist,
+      hasChecklist: function (topologyId) { return !!VA.reviewChecklistOf(state.review, topologyId); },
       onTag: onNavTag,
       onNavFilter: onNavFilter,
       onNavGroup: onNavGroup,

@@ -121,6 +121,14 @@
     return this._readJson(VA.CONFIG.projectionDir.concat(VA.CONFIG.kinematicProjection));
   };
 
+  // The model's hit-list and its served log under the granted folder, or null.
+  FsaAdapter.prototype.readModelReview = async function () {
+    var checklist = await this._readJson(VA.CONFIG.projectionDir.concat(VA.CONFIG.modelReviewChecklist));
+    if (!checklist) return null;
+    return { checklist: checklist,
+             log: await this._readJson(VA.CONFIG.projectionDir.concat(VA.CONFIG.modelReviewLog)) };
+  };
+
   // The served feature-identity log under the granted folder, or null.
   FsaAdapter.prototype.readIdentityLog = function () {
     return this._readJson(VA.CONFIG.projectionDir.concat(VA.CONFIG.identityLog));

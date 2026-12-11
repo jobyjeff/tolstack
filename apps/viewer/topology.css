@@ -1703,3 +1703,54 @@ a.chip--drawing:hover, a.chip--drawing:focus-visible { color: var(--ink); border
 .tvview__item select { font: inherit; font-size: var(--t-dense); color: var(--ink);
   background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; }
 
+
+/* The model's hit-list (views/checklist.js): a head with four counts, then
+   one table grouped by body and part. The mark is the row's one colour, and
+   it is a state's: green signed, red wrong, amber needs Jeff, grey open. */
+.ck__head { display: flex; align-items: baseline; gap: 16px; margin: 0 0 8px; }
+.ck__title { font-size: var(--t-title); margin: 0; }
+.ck__count { display: flex; gap: 14px; }
+.ck__stat { display: inline-flex; align-items: baseline; gap: 4px; }
+.ck__num { font-size: var(--t-dense); font-variant-numeric: tabular-nums; }
+.ck__label { font-size: var(--t-meta); }
+.ck__table { width: 100%; border-collapse: collapse; font-size: var(--t-dense); }
+.ck__table th { text-align: left; font-weight: normal; color: var(--muted); font-size: var(--t-micro);
+  padding: 2px 6px; }
+.ck__group th { padding-top: 8px; color: var(--ink); font-size: var(--t-meta); }
+.ck__group--part th { padding-top: 4px; color: var(--muted); }
+.ck__row { cursor: pointer; }
+.ck__row td { padding: 2px 6px; vertical-align: baseline; }
+.ck__row:hover, .ck__row--open { background: var(--panel); }
+.ck__name { max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck__value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck__who, .ck__kind { white-space: nowrap; font-size: var(--t-meta); }
+.ck__mark { font-size: var(--t-micro); white-space: nowrap; }
+.ck__mark--open { color: var(--muted); }
+.ck__mark--ok { color: var(--pass); }
+.ck__mark--bad { color: var(--fail); }
+.ck__mark--ask { color: var(--marginal); }
+.ck__detailrow > td { padding: 4px 6px 10px 18px; background: var(--panel); }
+.ck__facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0 0 6px;
+  max-width: var(--measure); }
+.ck__k { color: var(--muted); font-size: var(--t-meta); }
+.ck__v { margin: 0; overflow-wrap: anywhere; }
+.ck__answers { border-collapse: collapse; margin: 0 0 6px; }
+.ck__answers td { padding: 1px 10px 1px 0; }
+.ck__answer--no { color: var(--fail); }
+.ck__answer--yes { color: var(--pass); }
+.ck__answer--does_not_apply { color: var(--muted); }
+.ck__link, .ck__choice, .ck__go { font: inherit; font-size: var(--t-meta); color: var(--muted);
+  background: none; border: 1px solid var(--line); border-radius: 3px; padding: 0 6px; cursor: pointer; }
+.ck__link { border: none; padding: 0; text-decoration: underline; }
+.ck__choice[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
+.ck__link:hover, .ck__choice:hover, .ck__go:hover { color: var(--ink); }
+.ck__sign > summary { cursor: pointer; color: var(--muted); font-size: var(--t-meta); }
+.ck__signrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.ck__verdict, .ck__text { font: inherit; font-size: var(--t-meta); color: var(--ink);
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; }
+.ck__text { flex: 1 1 20ch; min-width: 12ch; }
+.ck__said { font-size: var(--t-meta); }
+/* The study's count of signed lines, under its verdicts: a quiet link. */
+.kmhead__review { display: inline-block; margin: 4px 0 0; font: inherit; font-size: var(--t-meta);
+  color: var(--muted); background: none; border: none; padding: 0; cursor: pointer; }
+.kmhead__review:hover { color: var(--ink); text-decoration: underline; }

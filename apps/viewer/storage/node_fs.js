@@ -53,6 +53,17 @@
       join(VA.CONFIG.projectionDir.concat(VA.CONFIG.kinematicProjection)))));
   };
 
+  // The model's hit-list and its served log, or null where none is built.
+  NodeFsAdapter.prototype.readModelReview = function () {
+    var io = this._io;
+    function read(segs) {
+      var full = join(VA.CONFIG.projectionDir.concat(segs));
+      return io.exists(full) ? VA.parseJson(io.readText(full)) : null;
+    }
+    var checklist = read(VA.CONFIG.modelReviewChecklist);
+    return Promise.resolve(checklist ? { checklist: checklist, log: read(VA.CONFIG.modelReviewLog) } : null);
+  };
+
   // The served feature-identity log, or null where no rebuild wrote one.
   NodeFsAdapter.prototype.readIdentityLog = function () {
     var full = join(VA.CONFIG.projectionDir.concat(VA.CONFIG.identityLog));
