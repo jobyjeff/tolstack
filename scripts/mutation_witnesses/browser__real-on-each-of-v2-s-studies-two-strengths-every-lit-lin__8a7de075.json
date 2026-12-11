@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)",
+  "expect_red": "[real] on each of v2's studies two strengths: every lit line at full strength and over twice as heavy as any unlit one, every unlit edge, pin, box and name at the one dimmer strength",
+  "mutations": [
+    {
+      "contract": "The route's line is clearly heavier than anything off it.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md",
+      "note": "Draws the route at a connector's resting width, so it is no heavier than an unlit line between two bodies.",
+      "file": "apps/viewer/style.css",
+      "find": "  --map-route-width: 9;",
+      "replace": "  --map-route-width: 4;"
+    }
+  ]
+}

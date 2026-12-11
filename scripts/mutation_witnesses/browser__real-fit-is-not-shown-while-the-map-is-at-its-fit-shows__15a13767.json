@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)",
+  "expect_red": "[real] Fit is not shown while the map is at its fit, shows once it is zoomed, and fits it again, after which it is not shown",
+  "mutations": [
+    {
+      "contract": "Fit shows only once the map is off its fit.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md",
+      "note": "Shows Fit at the fit, where a click changes nothing.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "    if (fit) fit.style.visibility = view && view.auto ? \"hidden\" : \"\";",
+      "replace": "    if (fit) fit.style.visibility = \"\"; /* mutated: always shown */"
+    }
+  ]
+}

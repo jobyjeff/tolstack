@@ -17,7 +17,8 @@ Seen on the merged page (`integration` at `f267da49`, scratch root
 `docs/sessions/lessons/shots/the_walk_reads_the_v2_study_and_the_map_on_the_merged_page/`.
 
 - **F1. The blade-pitch study cannot be put down.** Once it is selected,
-  the map keeps `map__quiet` on 163 elements whatever comes next: a click on
+  the map keeps `map__quiet` (since 2026-12-10 `map__unlit`, and a chain
+  study dims the rest too) on 163 elements whatever comes next: a click on
   the study's row again, Esc, a click on empty map, or selecting a part
   (`47_hub_selected_after_the_study_map_still_quiet.png`). Only choosing the
   other study, or a reload, clears it. The "Pick a study" select lists only

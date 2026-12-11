@@ -3690,6 +3690,13 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
   };
   const gridRows = () => page.locator("#topogrid tbody tr").count();
   const has = async (sel) => (await page.locator(sel).count()) > 0;
+  // Per study, each claim's verdict; one guard per claim over every study,
+  // printed per study (a guard's name is fixed, so a spec can name it).
+  const each = { path: [], strengths: [], unused: [], shortcuts: [] };
+  const note = (claim, id, ok) => {
+    each[claim].push(!!ok);
+    if (!ok) console.log(`      ${id}: ${claim} FAILS`);
+  };
   try {
     for (const [kind, id, search] of studies) {
       await open(search);
@@ -3702,12 +3709,10 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
       console.log(`      ${id}: ${lit.length} lit edges in ${pieces(lit)} piece(s), ${unlit.length} unlit; ` +
         `strengths lit ${[...new Set(lit.map((e) => e.strength))]} unlit ${[...dimLevels]}; ` +
         `widths lit ${Math.min(...lit.map((e) => e.width))} unlit max ${Math.max(...unlit.map((e) => e.width))}`);
-      push(`[real] ${id}: every edge on the map is lit or dimmed, and the lit ones are the study's ` +
-        `path in one piece`, lit.length > 0 && unlit.length > 0 && lit.length + unlit.length === d.edges.length &&
+      note("path", id, lit.length > 0 && unlit.length > 0 && lit.length + unlit.length === d.edges.length &&
         pieces(lit) === 1 && lit.every((e) => lit.length === 1 ||
           lit.some((o) => o !== e && o.ends.some((f) => e.ends.includes(f)))));
-      push(`[real] ${id}: two strengths -- every lit line at full strength and over twice as heavy ` +
-        `as any unlit one, every unlit edge, pin, box and name at the one dimmer strength`,
+      note("strengths", id,
         lit.every((e) => e.strength === 1) && dimLevels.size === 1 && dim < 0.5 &&
         Math.min(...lit.map((e) => e.width)) > 2 * Math.max(...unlit.map((e) => e.width)) &&
         d.svgClass.includes("tv__map--route-" + kind));
@@ -3721,21 +3726,29 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
         const before = lit.find((b) => b.key === e.key);
         return before && before.rect.join() === e.rect.join();
       });
-      push(`[real] ${id}: Unused hides every unlit edge, says "hidden", and no lit line moves`,
-        /hidden/.test(hiddenLabel) && h.edges.filter((e) => e.unlit).every((e) => e.hidden) &&
+      const hiddenRight = /hidden/.test(hiddenLabel) && h.edges.filter((e) => e.unlit).every((e) => e.hidden) &&
         h.edges.filter((e) => e.lit).every((e) => !e.hidden) && sameRects &&
-        (await gridRows()) === rowsBefore);
+        (await gridRows()) === rowsBefore;
       await page.locator("#unlit-style-toggle").click();
       await settle();
       const back = await drawn();
-      push(`[real] ${id}: ...and a second click draws them dimmed again`,
+      note("unused", id, hiddenRight &&
         /dimmed/.test(await page.locator("#unlit-style-toggle").textContent()) &&
         back.edges.filter((e) => e.unlit).every((e) => !e.hidden && e.strength === dim));
       // No assembly shortcut where folding changes nothing: none of v2's
       // studies runs through a row an assembly would fold.
-      push(`[real] ${id}: no assembly shortcut is drawn where folding would change no row`,
-        !(await has("#assemblies-collapse")) && !(await has("#assemblies-expand")));
+      note("shortcuts", id, !(await has("#assemblies-collapse")) && !(await has("#assemblies-expand")));
     }
+    const all4 = (claim) => each[claim].length === studies.length && each[claim].every(Boolean);
+    push("[real] on each of v2's studies every edge on the map is lit or dimmed, and the lit ones " +
+      "are the study's path in one piece", all4("path"));
+    push("[real] on each of v2's studies two strengths: every lit line at full strength and over " +
+      "twice as heavy as any unlit one, every unlit edge, pin, box and name at the one dimmer strength",
+      all4("strengths"));
+    push("[real] on each of v2's studies Unused hides every unlit edge in place, says hidden, and a " +
+      "second click draws them dimmed again", all4("unused"));
+    push("[real] on each of v2's studies no assembly shortcut is drawn, since folding would change no row",
+      all4("shortcuts"));
 
     // The whole model: Collapse folds, then only Expand all is offered and
     // it opens them again.
@@ -3782,8 +3795,8 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
     await page.locator("#density-toggle").click();
     await settle();
     const h1 = await rowHeight();
-    push("[real] Rows: Comfortable / Compact changes the grid's row height and says which is on",
-      h1 < h0 && /Compact/i.test(await page.locator("#density-toggle").textContent()));
+    const bar = {};
+    bar.density = h1 < h0 && /Compact/i.test(await page.locator("#density-toggle").textContent());
     await page.locator("#density-toggle").click();
     await settle();
     const names = () => page.evaluate(() =>
@@ -3793,8 +3806,7 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
     await page.locator("#edge-value-toggle").click();
     await settle();
     const n1 = await names();
-    push("[real] Rows: labelled / values only empties the rows' names and says which is on",
-      n0.length > 0 && n1 === "" && /values only/.test(await page.locator("#edge-value-toggle").textContent()));
+    bar.labels = n0.length > 0 && n1 === "" && /values only/.test(await page.locator("#edge-value-toggle").textContent());
     await page.locator("#edge-value-toggle").click();
     await settle();
     const mapClass = () => page.evaluate(() => document.querySelector("#topopane svg.tv__map").getAttribute("class"));
@@ -3804,8 +3816,7 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
     const noBodies = await mapClass();
     await page.locator('#group-kinds input[data-kind="bodies"]').click();
     await settle();
-    push("[real] Groups switches a kind of container off on the map, and back on",
-      /tv__map--no-bodies/.test(noBodies) && !/tv__map--no-bodies/.test(await mapClass()));
+    bar.groups = /tv__map--no-bodies/.test(noBodies) && !/tv__map--no-bodies/.test(await mapClass());
     await page.mouse.click(2, 2);
     await page.locator("#dag-view-toggle").click();
     const palette = () => page.evaluate(() => document.documentElement.getAttribute("data-palette") || "");
@@ -3818,7 +3829,11 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
     const p1 = await palette();
     await page.locator('#dag-view select[data-view-setting="palette"]').selectOption(p0 || options[0]);
     await settle();
-    push("[real] View's palette changes the inks the page wears", p1 !== p0);
+    bar.palette = p1 !== p0;
+    console.log(`      the rest of the bar: ${JSON.stringify(bar)}`);
+    push("[real] the rest of the bar acts: Rows density changes the rows' height, Rows labels " +
+      "empty their names, Groups switches a container off on the map and View's palette changes " +
+      "the inks, each saying which is on", bar.density && bar.labels && bar.groups && bar.palette);
   } catch (err) {
     return reportAbortedSuite(label, checks, errors, err);
   } finally {

@@ -432,7 +432,10 @@ export const DECLARED_GUARDS = {
   // cited cell. The part block, the node record, the node Preview and the [real]
   // part-picture checks now say a feature shows its own crop or none. Each of the
   // six carries a spec (the two renamed ones that had specs re-keyed with them).
-  fast: { declared: 636, enrollable: 636, names: "2478910da45c" },
+  // 2026-12-10 (the_display_buttons_act_and_the_active_path_is_one_heavy_line):
+  // +1 -- a study's route on the map: every entity lit or unlit, the route
+  // closed over the interfaces between its features. It carries a spec.
+  fast: { declared: 637, enrollable: 637, names: "1fb5d7792c73" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -916,7 +919,13 @@ export const DECLARED_GUARDS = {
   // say a node pictures no side and shows at most its own crop. None of the three
   // had a spec before the rename and none has one now; the fast tier's six
   // witnessed specs (the [real] walk among them) carry the contract.
-  browser: { declared: 822, enrollable: 795, names: "02fdfabdaf2d" },
+  // 2026-12-10 (the_display_buttons_act_and_the_active_path_is_one_heavy_line):
+  // +9 -- one new suite, a study's route and the toolbar's buttons: on each of
+  // v2's studies one path, two strengths, Unused in place and no assembly
+  // shortcut; Collapse and Expand all on the whole model; no Unused without a
+  // study; Fit only off the fit; the rest of the bar. Every check carries a
+  // spec but the suite's `(skipped: ...)` push.
+  browser: { declared: 831, enrollable: 804, names: "d944c6d2eb79" },
 };
 
 
