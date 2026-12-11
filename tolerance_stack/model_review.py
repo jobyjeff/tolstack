@@ -379,7 +379,9 @@ def build_event(*, event_id: str, seq: int, created_at: str, recorded_by: str, t
 # --------------------------------------------------------------------------- #
 
 def _valid(event: Any) -> bool:
+    seq = event.get("seq") if isinstance(event, dict) else None
     return (isinstance(event, dict) and event.get("schema") == SCHEMA and isinstance(event.get("event_id"), str)
+            and isinstance(seq, int) and not isinstance(seq, bool) and seq >= 1
             and isinstance(event.get("line"), str) and event.get("verdict") in VERDICTS
             and actor_kind(event.get("recorded_by")) is not None and isinstance(event.get("snapshot"), dict))
 

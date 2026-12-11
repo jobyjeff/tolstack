@@ -427,7 +427,9 @@ export const DECLARED_GUARDS = {
   // projection. Each carries a spec.
   // 2026-12-09 (a_suggestion_opens_on_its_own_view): +1 -- Next's run and the
   // form's view controls. It carries a spec.
-  fast: { declared: 634, enrollable: 634, names: "726cbee993b2" },
+  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +1 -- the Checklist
+  // prints a value and its limits as transcribed. It carries a spec.
+  fast: { declared: 635, enrollable: 635, names: "2aaab54413dd" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -908,8 +910,9 @@ export const DECLARED_GUARDS = {
   // literal `true`, so no mutation can redden it.
   // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +15 -- "the model's
   // Checklist": fourteen, each with a spec, and its `[real] ... (skipped: ...)`
-  // push, whose condition is the literal `true`.
-  browser: { declared: 837, enrollable: 810, names: "a32e05642a1a" },
+  // push, whose condition is the literal `true`. Its round 2: +1, the grid's
+  // selection, with a spec.
+  browser: { declared: 838, enrollable: 811, names: "9881957243eb" },
 };
 
 

@@ -193,6 +193,31 @@ def test_a_citation_edited_after_its_signoff_unsigns_the_line_and_names_it(tmp_p
     assert _line(_lists()[V2], BOSS)["citation"]["callout"].endswith("F")
 
 
+def test_the_pilot_bore_signed_wrong_reads_not_signed_once_it_gains_a_cited_size(tmp_path):
+    """The handoff's own case: the pilot bore, signed wrong for having no size
+    citation, is given one in a scratch copy -- and reads not signed, naming
+    the value and the citation that arrived."""
+    scratch = tmp_path / "topologies"
+    shutil.copytree(TOPOLOGIES, scratch)
+    data = tmp_path / "data"
+    _sign(data, [PILOT_WRONG], topologies_dir=scratch)
+    lines = _lists(scratch, data)[V2]["lines"]
+    assert mr.fold(lines, mr.load_events(data), V2)[PILOT]["state"] == "wrong"
+
+    doc = json.loads((scratch / V2_FILE.name).read_text(encoding="utf-8"))
+    node = [n for n in doc["nodes"] if n["id"] == "piston_cover_pilot_bore"][0]
+    node["size"] = {"id": "piston_cover_pilot_bore_diameter", "name": "pilot bore diameter",
+                    "nominal": 58.572, "min": 58.572, "max": 58.6,
+                    "source_ref": {"kind": "drawing", "document": "214958-002", "revision": "A", "sheet": 3,
+                                   "view": "SECTION CUT A-A", "callout": "a scratch callout",
+                                   "confidence": "inferred"}}
+    (scratch / V2_FILE.name).write_text(json.dumps(doc, indent=2), encoding="utf-8")
+
+    lines = _lists(scratch, data)[V2]["lines"]
+    state = mr.fold(lines, mr.load_events(data), V2)[PILOT]
+    assert state["state"] == "not_checked" and state["changed"] == ["value", "citation"]
+
+
 def _event(event_id, seq, line, by, verdict="checked", snapshot=None, fp=None, topology=V2):
     return {"schema": mr.SCHEMA, "event_id": event_id, "seq": seq, "created_at": NOW, "recorded_by": by,
             "topology_id": topology, "line": line["id"], "answers": {}, "verdict": verdict,
@@ -213,6 +238,8 @@ def _log(v2):
         _event("s-6", 6, edge, "viewer:jeff", snapshot=moved, fp="0" * 64),   # stale: its value moved
         _event("x-7", 7, boss, ACTOR, topology="vpa_pitch_linkage"),           # another model's
         {"schema": "something/else", "event_id": "x", "seq": 99, "line": BOSS},
+        dict(_event("q-9", 9, boss, "viewer:jeff", verdict="needs_jeff"), seq="9"),   # a seq that is not a number
+        dict(_event("t-10", 10, boss, "viewer:jeff", verdict="needs_jeff"), seq=True),
         dict(_event("bad-8", 8, boss, "nobody"), recorded_by="nobody"),
     ]
 
