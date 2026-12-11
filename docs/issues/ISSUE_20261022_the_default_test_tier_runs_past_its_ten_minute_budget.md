@@ -621,3 +621,9 @@ No `--durations` pareto was taken on this run.
 
 637 s (over by 37 s), the same spelling, serial, in the worktree: 1 failed (the
 worktree's `test_viewer_js_suite`), 3229 passed, 23 skipped, 4 deselected.
+
+## Measurement 2026-12-11 -- the same handoff's review, round 2, post-merge
+
+637 s (over by 37 s), the same spelling, serial, in the review worktree:
+1 failed (the worktree's `test_viewer_js_suite`), 3229 passed, 23 skipped,
+4 deselected. Ledger row recorded.

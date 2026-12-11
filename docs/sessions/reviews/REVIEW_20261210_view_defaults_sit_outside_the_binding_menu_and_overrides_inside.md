@@ -3,7 +3,7 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md
 reviewer: agent
 date: 2026-12-10
-verdict: REQUEST CHANGES
+verdict: REQUEST CHANGES (round 2)
 blockers: 1
 ---
 
@@ -140,3 +140,86 @@ Smallest fix (designed behaviour, so it is the author's to make):
   suites need the whole-tier run, not only the branch's own suite.
 - The witness gate is
   `--changed-since integration --budget-min 10 --repo C:/workspace/tolstack`.
+
+## Re-run 2026-12-11 — round 2 (`5c095af4`)
+
+Round 1 was REQUEST CHANGES with 1 blocker. That blocker is **closed**:
+- Suggested view now always drops the saved view and goes to the view the
+  feature's faces give. With no such view it takes the drawing down
+  (`leaveFeatureView`).
+- A view the reader went to by hand with Snap off is now taken down only by
+  Snap (`a.snapped`), not by an unrelated default switch.
+- New sub-check 4b drives Save view and then Suggested view with Snap off. It
+  carries its own spec, which the author reports WITNESSED.
+- All three round-1 nits are fixed. Both writers now refuse `settings: {}` on
+  a non-`adjusted` event, pinned in both languages. A busy write repaints the
+  form. Other parts' label lines up with the boxes, and the own-mark is ink.
+- The lesson's re-run section is accurate.
+
+This round a new blocker turned up, in a suite outside the branch's own. The
+round-1 report asked for exactly this check: the whole tier, because of the
+new menu items.
+
+### Tests (merged tree `5203a9db`, tree `c7c65b23`, review worktree, run one after another)
+
+- `integration` had not moved (`7882cffb`), and the merge was clean.
+- Default tier: 1 failed / 3229 passed / 23 skipped / 4 deselected, 637 s.
+  The failure is the worktree's known `test_viewer_js_suite`. The ledger
+  says over budget by 37 s; the measurement is appended to
+  `ISSUE_20261022_..._ten_minute_budget.md`.
+- `run_tests.cjs --repo C:/workspace/tolstack`: 639/639.
+  `apps/annotate/run_tests.cjs`: 345/345.
+  `pytest tests/test_feature_views.py tests/test_mutation_witnesses.py`:
+  53 passed.
+- **Whole browser tier, `--repo C:/workspace/tolstack`: 54/56 in 4209 s.**
+  That is over the 30-minute budget; the measurement is appended to the open
+  `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`.
+  The two reds:
+  - **the right-click menus, 11/13: caused by this diff.** The same suite run
+    alone on the `integration` export is 13/13 (baseline:
+    `git archive 7882cffb` under `%TEMP%\tsb`, `--only`).
+  - **a feature's form, 0/2: a flake.** It drew 0 pencils and hit a page
+    `TypeError`. Run alone on the merged tree it is 14/14 in 194 s, and on
+    the `integration` baseline also 14/14.
+- Witness gate `--changed-since integration --budget-min 10`: 9/9 witnessed,
+  9 of 38 reached in 13m27s, exit 0. The 29 left to the sweep include all 11
+  of the right-click menus' entries and the new 4b spec, which the author
+  witnessed with `--only`.
+
+### Blocker
+
+**1. "the right-click menus" is red on two sub-checks. Both checks are still
+right in intent, but their expectations predate the View controls.**
+`scripts/run_viewer_browser_tests.mjs`:
+
+- **Line ~12136, `sceneOk`.** It requires the scene menu, with a form open,
+  to be exactly `add,isolate,hide`. It now ends with five `view-set` items:
+  Snap, three Other parts looks, Section. With 8 items the menu box also grows
+  to `bottom: 796`, and the check requires the box to stay inside the pane.
+  Measured menu: `add, isolate, hide, view-set ×5`.
+- **Line ~12009, `lookForRetired`.** It counts every `input, select,
+  textarea` in `#navform` as a "binding's optional field". The form now
+  carries `fields: 3`: the two boxes and the Other parts select. So the
+  "nothing offers Flip, owner-not-in-set or a binding's optional fields"
+  check fails on a bound feature's form and on a proposed one's.
+
+Both need a decision the author should make, which is why they are not inline
+fixes:
+- whether the view items belong in a *face's* menu, or only in a menu on
+  empty scene. The handoff says "inside the menu", and the lesson chose the
+  scene menu;
+- what the retired-fields check should exclude. Scope it to the faces area,
+  or exclude `[data-form-list="view"]`, so that a real optional-field
+  regression still trips it.
+
+Whatever the change, the checks' witness specs
+(`browser__real-with-the-form-open-a-face-of-its-part-offers-add-to__bbb1bae1`,
+`browser__real-no-menu-no-feature-s-form-and-no-control-in-the-pan__26fc2f21`)
+must stay witnessed. Re-run them with `--only`, since the gate's budget did
+not reach them.
+
+### For the round-3 reviewer
+
+Run `--only "the right-click menus"` and `--only "a feature opens on its own
+view"`, plus the whole tier. No whole-tier green exists on the ledger for any
+tree of this branch.

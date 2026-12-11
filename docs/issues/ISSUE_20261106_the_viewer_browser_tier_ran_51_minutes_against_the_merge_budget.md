@@ -817,3 +817,17 @@ still" (aborted; the deferred pause/play timing class). Slowest suites:
 
 This handoff's own suite took 20 s.
 (found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
+## Measurement 2026-12-11 -- review round 2 of `view_defaults_sit_outside_the_binding_menu_and_overrides_inside`
+
+4209 s for the whole tier (budget 1800 s), tree `c7c65b23`, 54/56 suites,
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack`.
+The runner wrote its own ledger row. Two `--only` baselines from this review
+queued on the slot during the last part of the run. The slowest suites:
+- 619 s: a feature's form. It timed out waiting for 19 pencils that never
+  drew, then failed. Run alone it took 194 s.
+- 358 s: the annotate pane's browser check
+- 269 s: the right-click menus
+- 237 s: the model drawn alone
+- 197 s: the binding form keeps its width
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)
