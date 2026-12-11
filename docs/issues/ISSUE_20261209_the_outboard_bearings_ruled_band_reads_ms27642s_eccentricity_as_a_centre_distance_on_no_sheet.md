@@ -39,3 +39,15 @@ them as one.
 2. Keep the larger reading as the conservative one and say so on the edge.
 
 Stake: up to 0.036 mm on one radial row of the outboard support.
+
+## 2026-12-10: the sheet is in (strategy session, with Jeff's leave: "yes fetch it")
+
+- `C:\workspace\tolstack\data\inbox\specs\MIL-B-7949E.pdf` (479,133 bytes, sha256 `7b4006a6ef2fbccadb13df588b81efcd1d0076fced14d1a3942644256df2176d`) and
+  `MIL-B-7949E_AMENDMENT-1.pdf` (232,163 bytes, sha256 `b6e2499598dc0851c8f042182439302fcb29c1a18641ff08bde92a73c86be1d5`),
+  from everyspec.com. Revision E is dated 9 April 1981, the amendment 2 July 1987; both were cancelled 23 July 1998 in favour of SAE AS7949.
+- Paragraph 4.5.2 (page 5, read from the text layer, which has scanning errors): the radial eccentricity of the inner race
+  "shall be measured by rotating the inner race, while preventing rotation of the outer race and measuring variation on a dial
+  indicator placed radially against the outer race."
+- The session's reading, not a ruling: eccentricity here is the variation an indicator shows over a turn, which is twice the
+  offset between centres. Read the page itself (a render, not the text layer) and the amendment before changing the band; the
+  handoff that changes it cites the paragraph.
