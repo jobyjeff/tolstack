@@ -583,3 +583,10 @@ browser pin this branch updated after the run started), 3201 passed, 23 skipped.
 Ledger row recorded. Three `--only` browser suites ran under the slot for most of the
 window. This branch adds no Python test. (found_by for this entry:
 docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md)
+
+## Measurement 2026-12-10 (the_first_body_is_worked_down_the_hit_list)
+
+618 s (over by 18 s), single process, in the worktree at `d8fd4f18`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
+1 failed (the documented worktree skip of the node-fs tier), 3229 passed,
+23 skipped. An earlier run of the same session, at `9a33a955`, took 616 s.
