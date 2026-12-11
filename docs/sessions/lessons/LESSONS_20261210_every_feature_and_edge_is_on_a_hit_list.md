@@ -125,3 +125,46 @@ bore, `wrong`, by this session (below). That line is in no study row.
 - A heredoc edit script mangled `\v` in a PowerShell path (memory note
   `tolstack-bash-heredocs-and-background-runner-kills`). Write edit scripts
   with the Write tool.
+
+## Sites this reaches, and those it does not
+
+- **Reaches:** the Checklist row in the nav, the table, an open row and Jeff's
+  sign-off from it; the map and grid selection a row makes; the line's own crop
+  card; the header of every kinematic study (any study whose rows stand on
+  lines, not only the end-stop study); both models, v2 and v1. v1 also gets a
+  Checklist, 178 lines.
+- **Does not reach:** the Preview's fallback to a part's first crop (A3). That
+  is the staged handoff `a_feature_shows_its_own_citation_or_none`. Chain
+  studies have no count in their header; only kinematic studies do. There is
+  no deep link to the Checklist, and the pane is short:
+  `docs/issues/ISSUE_20261210_the_checklist_sits_in_the_short_results_pane_and_has_no_address.md`.
+- **Absent input:** with no `checklist.json` built, the nav offers no
+  Checklist and the study header shows no count. A line with no citation, crop
+  or binding reads "none" or "no" in its open row.
+
+## Verified
+
+- Default tier, this worktree:
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+  Result: 2 failed, 3227 passed, 23 skipped, in 630 s.
+  - The first failure is `tests/test_viewer_js_suite.py`, the documented
+    worktree-only skip of the node-fs tier.
+  - The second was a spec file name of this branch's, renamed since.
+    `tests/test_mutation_witnesses.py` is now 49 passed.
+  - The run was over budget by 30 s. The ledger row is recorded, and the
+    measurement is appended to
+    `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+- `tests/test_model_review.py`: 18 passed.
+- `node apps/viewer/run_tests.cjs`: 531/531. One tier skipped: node-fs reads
+  the worktree's absent `data/`.
+- `node apps/annotate/run_tests.cjs`: 343/343, its `[real]` checks included.
+  The topology projection was rebuilt from this tree first.
+- `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack --only "the model's Checklist"`:
+  14/14.
+- `node scripts/run_mutation_witness_tests.mjs --repo C:/workspace/tolstack`,
+  with a repeated `--only` for each of the 14 new guards: 14/14 witnessed, in
+  10m13s.
+- Projections rebuilt in the main checkout by hand, because
+  `rebuild_projections.ps1` refuses a worktree: `build_topology_projection.py`,
+  then `build_model_review_projection.py`. The builder printed
+  `vpa_end_stop_v2: 263 lines, 1 signed, 1 wrong`.
