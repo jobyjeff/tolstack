@@ -156,3 +156,30 @@ to delete after the review.
 - **Witness.** I ran `--only "[real] v2's blade-pitch study is listed under
   v2, …"` once (its guard body changed), and it was WITNESSED in 3m29s. No
   spec's anchor moved. No browser suite changed.
+
+## Re-run 2026-12-11 (review round 1, B1)
+
+- **The blocker.** `test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number`
+  still listed `piston_head_lower_face_flatness` in `STOP_ROWS`. That list says a row's
+  derived value equals the first cut exactly, because the row is a slab shift.
+  After the row 8 re-cite (`∥0.05 A`), zone_rules reads the row as
+  `face_orientation`: a tilt across a round footprint of radius 27.442.
+  - At −7 the contact ring is at radius 27.392, inside the footprint, so the
+    row is first cut × 27.392 / 27.442.
+  - At +72 the ring is at the footprint's own radius, so it equals the first cut.
+- **The fix.** The row moved to a new `STOP_TILT_ROWS`. It pins the rule, the
+  round footprint, radius ≤ footprint, worst case = tilt part, and worst case =
+  first cut × min(radius, footprint) / footprint. The docstring says why.
+- **Why my first run missed it: a skip is not a pass.** The whole `[real]`
+  propagation set skipped in my default-tier run (the "10 skipped in
+  body_propagation"), because it reads the main checkout's frames, which were
+  built from another tree. My lesson listed the skips but did not re-point
+  them. Any change to a v2 callout's symbol can move the feature layer, so
+  that run is owed whenever a callout changes.
+- **The re-pointed run.** I rebuilt the scratch root from `23557fdb`: every
+  builder except identity and contacts. The identity builder refused, exit 3,
+  because the root's copy came from the review's newer tree; the binding log
+  is not touched by this diff. Then
+  `tests/test_body_propagation.py` and `tests/test_zone_rules.py` ran with a
+  scratchpad pytest plugin that sets `DATA`/`FRAMES`/`SWEEP` (and `FRAMES` in
+  zone_rules) to `data/scratch/fresh1211/data`. Result: **166 passed, 0 skipped**.

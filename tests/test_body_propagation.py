@@ -1459,11 +1459,18 @@ def test_real_the_lug_is_waiting_on_its_binding_or_derived(real_projection):
 #: the feather stack's two faces move both stops, the travel's only the low.
 STOP_ROWS = {
     "gas_spring_mount_datum_a_to_end_stop": ("minus7", "plus72"),
-    "piston_head_lower_face_flatness": ("minus7", "plus72"),
     "gas_spring_mount_flange_to_end_stop": ("minus7",),
     "piston_cover_flange_to_end_stop": ("minus7",),
     "piston_head_lower_thickness": ("minus7",),
     "piston_head_upper_thickness": ("minus7",),
+}
+
+#: The stop rows whose callout is an orientation to a datum, not a slab: each
+#: tilts its face across a round footprint, so the ring it meets moves by the
+#: tilt at the ring's radius. Since 2026-12-11 the lower head's lower face cites
+#: its own ∥ 0.05 A (handoff the_fresh_reads_sure_findings_are_entered_in_the_model).
+STOP_TILT_ROWS = {
+    "piston_head_lower_face_flatness": ("minus7", "plus72"),
 }
 
 
@@ -1503,7 +1510,11 @@ def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(rea
     row the contact reaches moves its stop by exactly the first cut's
     contribution: every face is at least as wide as the ring it meets, so a
     slab's shift reaches further than its tilt. A row the first cut gives one
-    stop moves only that one. The piston body's two rows (2026-12-09, handoff
+    stop moves only that one. A row whose callout is an orientation to a datum
+    (STOP_TILT_ROWS) is no slab: it tilts across its round footprint, and the
+    ring inside it moves by the first cut's number times the ring's radius over
+    the footprint's -- equal to the first cut where the ring is at the edge of
+    the face (+72), a little under it where the ring is inside (-7). The piston body's two rows (2026-12-09, handoff
     the_piston_body_is_held_in_the_end_stop_model) reach both contacts through
     the shoulder the top face places: their slab is on the top face, whose
     reach (19) is narrower than the ring it tilts, so the tilt governs -- the
@@ -1528,6 +1539,22 @@ def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(rea
                 assert "actuator.value" in result["moves"]
             else:
                 assert got["worst_case"] == 0.0, (edge_id, stop)
+    for edge_id, moved in STOP_TILT_ROWS.items():
+        row = _edge(real_projection, edge_id)
+        (result,) = [r for r in row["results"] if r["status"] == "derived"]
+        assert result["rule"] == "face_orientation", edge_id
+        footprint = result["zone"]["footprint"]
+        assert footprint["shape"] == "round", edge_id
+        reach = footprint["half_1"]
+        for stop in moved:
+            got = result["stops"][stop]
+            want = row["first_cut"][stop]["contribution"]
+            radius = got["contact"]["radius"]
+            assert radius <= reach * (1 + 1e-9), (edge_id, stop)
+            assert got["contact"]["stop"] == stop
+            assert got["worst_case"] == pytest.approx(got["tilt_part"], rel=1e-12)
+            assert got["worst_case"] == pytest.approx(
+                want * min(radius, reach) / reach, rel=1e-6), (edge_id, stop)
     for edge_id in ("piston_body_flange_seat_to_top", "piston_body_shoulder_to_top"):
         row = _edge(real_projection, edge_id)
         assert (row["status"], row["topology_id"]) == ("derived", "vpa_end_stop_v2"), edge_id
