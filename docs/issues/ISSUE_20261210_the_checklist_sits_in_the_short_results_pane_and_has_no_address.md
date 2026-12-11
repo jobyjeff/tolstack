@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: low
-status: open
+status: triaged
 area: viewer/checklist
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md
+handoff: docs/sessions/HANDOFF_20261211_the_grid_is_the_checklist.md
+resolution: burndown 2026-12-11 (strategy): Jeff's 12-10 ruling decides it, the hit-list and the grid are one surface; staged in batch 2 as `the_grid_is_the_checklist`.
 ---
 
 # The Checklist sits in the short results pane under the grid, and has no address

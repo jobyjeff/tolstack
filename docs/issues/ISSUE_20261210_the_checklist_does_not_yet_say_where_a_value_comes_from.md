@@ -1,10 +1,12 @@
 ---
 type: feature
 priority: low
-status: open
+status: triaged
 area: viewer/checklist
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md
+handoff: docs/sessions/HANDOFF_20261211_the_grid_is_the_checklist.md
+resolution: burndown 2026-12-11 (strategy): Jeff's 12-10 ruling decides it, the hit-list and the grid are one surface; staged in batch 2 as `the_grid_is_the_checklist`.
 ---
 
 # The Checklist does not yet say where a value comes from
