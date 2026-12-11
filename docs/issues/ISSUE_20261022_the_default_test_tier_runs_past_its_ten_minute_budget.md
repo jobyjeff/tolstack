@@ -607,3 +607,12 @@ was 595 s. No `--durations` taken. This branch adds no Python test.
 23 skipped, 4 deselected. Nothing else ran alongside it. Ledger row recorded.
 (found_by for this entry:
 docs/sessions/active/HANDOFF_20261210_the_first_body_is_worked_down_the_hit_list.md)
+
+## Measurement 2026-12-10 -- handoff `view_defaults_sit_outside_the_binding_menu_and_overrides_inside`
+
+629 s (budget 600 s, over by 29 s), serial (the venv has no xdist), in the
+worktree, nothing else of this session running:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+-> 1 failed (the worktree's known `test_viewer_js_suite` skip-is-red), 3229
+passed, 23 skipped, 4 deselected. Recorded with `dispatch suite-time record`.
+No `--durations` pareto was taken on this run.

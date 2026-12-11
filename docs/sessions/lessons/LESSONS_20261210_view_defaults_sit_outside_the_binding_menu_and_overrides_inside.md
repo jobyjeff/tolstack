@@ -102,3 +102,22 @@ standing. `10_enter_filmstrip` (12 × 50 ms): the form opening with its View
 controls while the camera glides; `11_override_filmstrip` (8 × 60 ms): Other
 parts set to "only this part" on one feature — 21 drawn parts to 1 and the
 control marked within one 60 ms step.
+
+## Test record
+
+- Default tier, worktree: `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+  -> 1 failed, 3229 passed, 23 skipped, 4 deselected in 629 s (over the 600 s
+  budget by 29 s; measurement appended to
+  `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`).
+  The one failure is `tests/test_viewer_js_suite.py`, red by design in a
+  worktree (no `data/projections/`); the tier it stands for ran green against
+  the main checkout below.
+- `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` 639/639;
+  `node apps/annotate/run_tests.cjs --repo C:/workspace/tolstack` 345/345.
+- Browser, `--repo C:/workspace/tolstack`: `--only "a feature opens on its own
+  view (...)"` 9/9 (180 s); `--only "the annotate pane's browser check"` 1/1
+  (79/79 inside, 355 s).
+- Witness runner once, eight `--only` (the two annotate, the one viewer fast,
+  the five browser specs this handoff added): 8/8 WITNESSED in 24m03s, exit 0.
+- Not run: the whole browser tier and the `--changed-since` witness gate (the
+  review's).
