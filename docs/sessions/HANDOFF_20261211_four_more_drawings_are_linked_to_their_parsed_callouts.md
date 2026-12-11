@@ -9,7 +9,7 @@ needs_trunk: false
 # HANDOFF 2026-12-11 — four_more_drawings_are_linked_to_their_parsed_callouts: 215735, 215198, 214700-002 and 214699-002's values read from the parsed drawing
 
 Source: `docs/PLAN_many_streams.md` links 3 and 4 and acceptance line A4; the
-number to watch is the share of tolerances on a direct link (13 of 103 on
+number to watch is the share of tolerances on a direct link (13 of 107 on
 2026-12-11). Staged by `batch_1_is_walked_counted_and_the_next_is_staged`
 (`docs/sessions/reviews/REVIEW_20261211_batch_1.md`) from
 `ISSUE_20261210_ninety_drawing_cited_values_are_still_hand_readings.md`.
@@ -58,7 +58,7 @@ minutes by the slice's measured 2 minutes a look.
    fingerprinted: confirm the signed count before and after).
 5. **Measure**: links made on the evidence, after a look, left waiting, left
    as hand readings; minutes per look; the share on a direct link for the
-   whole model after this (of 103).
+   whole model after this (of 107 on 2026-12-11; the base body's four added sizes moved it from 103).
 
 Sites a link reaches: the value's citation in the topology file (the two
 fields), the topology and kinematic projections' link states, the grid's

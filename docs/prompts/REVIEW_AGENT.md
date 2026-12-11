@@ -6878,6 +6878,21 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       `String(n)`). `git diff integration...HEAD -- apps/ | grep -n "toFixed\|Math.round\|\.min - \|\.max - "`,
       then print every real line through the new helper in node and count
       the ones that differ from the projection's digits.
+- [ ] **A walk-and-stage handoff's staged successors restate a count the walk
+      itself just re-measured.** New 2026-12-11
+      (`batch_1_is_walked_counted_and_the_next_is_staged`). The review page
+      measured 107 drawing-cited values and the plan's new cell says 107; two
+      of the eight handoffs it staged still said "of 103", the plan's 12-10
+      figure, because they were drafted from the issue that carried it. Same
+      handoff: the closing reviewer's text, copied forward with "the batch
+      number changed", kept "Do not stage batch 2" in its stop rules. For a
+      staging deliverable, grep every staged `HANDOFF_*.md` for each number
+      and batch ordinal the review page states and check it against the page,
+      not the plan's older column; and re-derive the page's own counts from
+      the scratch root it names (`checklist.json` `counts`, the composed
+      study's `gap` rows, `topologies.json`'s `element_id` fields) rather than
+      from the lesson.
+
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since

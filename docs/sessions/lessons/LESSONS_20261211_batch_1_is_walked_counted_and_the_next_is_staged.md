@@ -157,3 +157,10 @@ Nothing: the worktree was clean at `aea1aff6`; the main checkout was clean on
 ## Blocked actions
 
 None.
+
+> **Correction (review, 2026-12-11):** the shots folder holds **109** files
+> (17.9 MiB), not 107; `git ls-tree -r -l HEAD docs/sessions/reviews/shots_20261211_batch_1/`
+> counts them. The report cites 34 of them. The drawing-cited total the plan
+> watched as 103 on 2026-12-10 is 107 on this tree because the base body's
+> hit-list pass added four sizes the sheets print; the two staged handoffs that
+> restated 103 were corrected inline to 107.

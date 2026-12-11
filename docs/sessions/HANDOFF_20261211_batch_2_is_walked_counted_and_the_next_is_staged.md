@@ -113,7 +113,7 @@ five minutes.
 
 ## Stop rules (the plan's)
 
-Do not stage batch 2, and file one issue with `needs: jeff` saying which rule
+Do not stage batch 3, and file one issue with `needs: jeff` saying which rule
 fired and what you would ask him, when: the acceptance list passes (he tests it
 live); or this is the second batch running whose count did not fall (batch 1's
 fell, 291 → 192, so this rule cannot fire for you; it fires for batch 3's reviewer
