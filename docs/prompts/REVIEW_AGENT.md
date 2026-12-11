@@ -469,6 +469,12 @@ problem as an unrecorded full suite one step later.
   `confidence` or a `zero_width` is a viewer-test change: the "A STACK-DATA
   change is a viewer-test change" entry under "Recurring bugs to check" is why,
   and it names the greps to run before the tier.
+  **A v2 edge's `callout` text is a feature-layer input too**: `zone_rules`
+  reads its symbol, so re-citing ⏥ as ∥ turned a slab shift into a tilt and
+  moved a composed number with the band unchanged (2026-12-11). After the
+  scratch build, run `tests/test_body_propagation.py tests/test_zone_rules.py`
+  re-pointed at it (the pytest-plugin recipe in the "adds parts to a model"
+  entry below); in a worktree they skip, and the tactical run's skip hid a red.
 - **`apps/viewer/`** → `pytest -q tests/test_viewer_js_suite.py
   tests/test_js_python_vocabulary.py tests/test_viewer_readme_doc_facts.py
   tests/test_viewer_deep_link_contract.py`, plus the fast tier through the
