@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md
 reviewer: agent
 date: 2026-12-10
-verdict: REQUEST CHANGES
-blockers: 4
+verdict: APPROVE (round 2)
+blockers: 0
 ---
 
 # Review 2026-12-10 — a_slice_of_the_model_reads_its_values_from_the_parsed_drawing
@@ -180,3 +180,122 @@ follow-up issues carry frontmatter, and the Checklist one is right:
 `data/scratch/sl1210` is removed. Rebuild from the round-2 merge (about 17 min,
 mostly contact suggestions) and run `node apps/viewer/run_tests.cjs --repo
 <root>` first: the four failures above are the round-2 bar.
+
+## Re-run 2026-12-10 — round 2
+
+The fixes are on the handoff branch at `792d4100`. Verdict **APPROVE**: all four
+blockers are closed, both should-fixes and the nit are fixed, and the merged
+tree is green on every tier the review cadence owes.
+
+### The four blockers, closed
+
+1. **Topology fixture shapes**: `apps/viewer/topology_fixtures.js` now carries
+   `callout_links` on the topology and `link_counts` on its studies.
+2. **Crop fixture shapes**: the resolved crop entry in `apps/viewer/fixtures.js`
+   carries `hand`. The comma its insert dropped was fixed in `6d16fe03`.
+3. **The name cell's text**: the link word moved out of the element cell into
+   the sourcing cell, beside the confidence word, so the name cell prints the
+   edge's name alone again and the guard is untouched. The sourcing column
+   widened from 30 px to 124 px to hold it. The row-link guard was renamed for
+   its new cell, and its spec was renamed with it. The column-grip spec was
+   re-pointed to the new width and witnessed (`792d4100`). The 124 px is a
+   design judgement; on the round-2 shots the column reads cleanly.
+4. **The summary paragraph**: the study header's count is now a basis pair
+   ("from drawings") in `apps/viewer/topology.js`, not a `p.muted`, and the
+   kinematic header line is a `div`. The prose-budget guard is unchanged and
+   green.
+
+### Should-fixes and the nit, fixed
+
+- `test_real_the_hubs_parsed_values_are_its_hand_readings` now asserts only
+  `disagrees`, so a real second export of 212966-006 no longer reddens the
+  default tier.
+- The lesson's projection table now reads 29 / 51 / 10, with view 38, and a
+  round-1 section records the correction.
+- `resolve`: `linked_on = now if same_text and now is not None else hand`, with
+  a test for a callout parsed with no band.
+
+### Two merges of integration
+
+Integration moved twice during this round, so I merged it twice.
+
+- **First merge**: the handoff merge (`3c8cddcd`) pinned the fast tier at 640,
+  names `3712fa1aa136`. Then `b5521e01` took in the hit-list. Its conflicts
+  were the fast pin (641, names `ad5a11b9ecdc`) and `ARCHITECTURE.md`, where I
+  kept both the `callout_links.py` row and the `model_review.py` row.
+- **Second merge**: integration moved again while the browser tier ran on
+  `b5521e01`, taking in `the_first_body_is_worked_down_the_hit_list` and
+  `the_display_buttons_act_and_the_active_path_is_one_heavy_line`.
+  `e2728e1d` merged it. Its conflicts were the budget issue, where I kept both
+  sides' appended entries, and the fast pin: 634 on the merge base, + 2
+  (citation), + 1 (hit-list), + 1 (route), + 4 (this branch) = **642**, names
+  `20d47dd770ae`, as measured by `node scripts/guard_enumeration.mjs` on the
+  merge.
+
+### What I ran, on the landing tree `e2728e1d` (tree `883f798b`)
+
+I built a scratch root from the merged tree with all eleven builders, including
+`build_model_review_projection.py`, the step the hit-list added; every one
+exited 0.
+
+- `node apps/viewer/run_tests.cjs --repo <root>`: **642/642**.
+- `node apps/annotate/run_tests.cjs`, armed on the root's projection:
+  **343/343**.
+- The whole browser tier, `--repo <root>`: **56/56, nothing skipped**, 3673 s
+  running, no slot wait. The runner recorded its own ledger row.
+- The witness gate, `--changed-since integration --budget-min 10`, run at
+  `a95e5dad`: **24 of 25 reached entries witnessed**, 25 of 29 reached in
+  10m46s, and 4 browser entries left to the sweep (budget). They were
+  `real-at-the-72-stop`, `real-no-grid-number…clips-totals-rows`,
+  `the-study-s-count-opens-the-checklist` and
+  `a-click-on-the-map-s-empty-space…`, and per the cadence nobody waits on
+  them. One entry was **NOT WITNESSED**:
+  `browser__pointing-at-a-contributor-row-previews-its-edge-s-record`. I
+  baselined it with `--only` on a `git archive` export of integration alone
+  (`7882cffb`), and it is NOT WITNESSED there too. The decay is
+  integration's, not this branch's: the gate selected the entry only because
+  a branch hunk sits about 55 lines from its anchor. I filed
+  `ISSUE_20261211_the_contributor_row_preview_witness_has_decayed_on_integration.md`
+  (`class: decayed_witness`), and it does not block this landing.
+- pytest over the guard-pin files (`tests/test_mutation_witnesses.py`,
+  `tests/test_mutation_witness_shadow_concurrency.py`) and
+  `tests/test_callout_links.py`: 78 passed and 1 failed. A second run over
+  the issue and claim files after the new issue was written (claims
+  registry, SOP vocabulary, projection provenance and five others) had
+  286 passed and the same 1 failed. The failure was
+  `test_two_different_repo_roots_both_still_succeed`, a `sweep`-marked test
+  the default tier deselects. It copies the repo into pytest's temp directory,
+  and a 2026-11-30 handoff file name makes that path 266 characters, over
+  Windows' 260 limit. That is the known defect in
+  `ISSUE_20261104_a_lesson_screenshot_name_overflows_max_path_in_the_shadow_concurrency_test.md`;
+  this branch did not cause it.
+
+On the first merge's tree `b5521e01` (tree `76bd0653`):
+
+- Default tier: 2 failed (the two worktree-only JS wrappers), 3256 passed,
+  24 skipped, in **650 s**. That is over budget by 50 s, appended to the open
+  budget issue with a ledger row. The output printed no `concurrent pytest`
+  or `full-suite lock` header lines, so it says nothing either way about
+  contention.
+- The whole browser tier was **53/55**. Red were `a feature's form` (the page
+  showed 0 pencils, then the suite hit its timeouts over 619 s) and `the
+  right-click menus` (a null row). Neither suite is touched by this branch.
+  On `e2728e1d`, both passed alone with `--only`, 14/14 and 13/13, and again
+  inside the whole-tier green above. I did not baseline them on `b5521e01`,
+  because that tree does not land. I read them as a page that never finished
+  loading under that run.
+
+### Issues
+
+The four follow-up issues stand. The Checklist one,
+`ISSUE_20261210_the_checklist_does_not_yet_say_where_a_value_comes_from.md`,
+stays open and valid: the hit-list handoff has now landed, so its Checklist
+exists on integration and still does not say where a value comes from. There
+is no unfixed should-fix. The one new issue this round is the decayed witness
+above, which is integration's.
+
+### For the next reviewer
+
+`data/scratch/sl1210b` is removed. The batch merge can cite this review's
+whole-tier ledger row for tree `883f798b`. The commits after it touch only
+`docs/issues/` and `docs/sessions/`, which the batch merge's diff excludes.
