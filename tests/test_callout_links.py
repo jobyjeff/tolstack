@@ -323,6 +323,10 @@ def test_the_hubs_thirteen_values_are_linked_and_their_study_folds_the_same(tmp_
     assert study["link_counts"] == {cl.LINKED: 4, cl.HAND_READING: 0, cl.WAITS: 0}
     assert study["result"]["nominal"] == pytest.approx(109.3)
     assert study["result"]["worst_case_half"] == pytest.approx(0.25)
+    # A parsed value equal to the hand reading leaves the transcribed numbers
+    # verbatim: 103.35 + 0.1 is 103.44999999999999 in floating point.
+    assert edge_of(projection, "hub_main_bearing_seat_face_to_top_bearing_flange")[
+        "dimension"]["max"] == 103.45
 
 
 def test_without_an_index_a_linked_value_keeps_its_hand_reading(tmp_path):

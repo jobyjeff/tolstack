@@ -669,7 +669,13 @@ def resolve(topology: Any, index: CalloutIndex,
                 if not row["disagrees"] and row["change"] in (None, VALUE_CHANGED) \
                         and now is not None:
                     row["value_from"] = LINKED
-                    dimension.nominal, dimension.min, dimension.max = now.nominal, now.min, now.max
+                    # Equal to the hand reading: the transcribed numbers stay
+                    # verbatim (a sum like 103.35 + 0.1 is not 103.45 in
+                    # floating point). Different: the callout's, at the
+                    # drawing's own decimals.
+                    if not now.agrees(hand):
+                        dimension.nominal, dimension.min, dimension.max = (
+                            round(v, BAND_DECIMALS) for v in (now.nominal, now.min, now.max))
         elif log is not None and log.state == WAITS:
             row["state"] = WAITS
             row["proposal"] = _proposal_row(log)
