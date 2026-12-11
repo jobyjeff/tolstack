@@ -6816,6 +6816,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       New 2026-12-10: the v1 spindle-edge issue repeated deferred
       `ISSUE_20261107_one_edge_only_…` without naming it. `git grep` the edge
       ids an issue names, across all statuses, before you accept it as new.
+- [ ] **A new viewer surface with its own number formatter.** New 2026-12-10
+      (`every_feature_and_edge_is_on_a_hit_list`): the Checklist's
+      `VA.reviewValueText` rounded to 3 dp and derived its band from the
+      limits, so 31 of 202 lines printed another number (`47.5696` as `47.57`)
+      beside the question "value and band are the callout's". The rule is
+      `apps/viewer/README.md`, "the viewer computes nothing" (`VA.fmt`,
+      `String(n)`). `git diff integration...HEAD -- apps/ | grep -n "toFixed\|Math.round\|\.min - \|\.max - "`,
+      then print every real line through the new helper in node and count
+      the ones that differ from the projection's digits.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
