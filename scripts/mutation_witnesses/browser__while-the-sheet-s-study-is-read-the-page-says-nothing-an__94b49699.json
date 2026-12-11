@@ -8,7 +8,8 @@
       "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The shell shows under a sheet address while the read is in flight.",
       "file": "apps/viewer/topology_app.js",
       "find": "    if (sheetWanted && waiting() && nodes.sheet) {",
-      "replace": "    if (false) {"
+      "replace": "    if (false) {",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md"
     }
   ]
 }

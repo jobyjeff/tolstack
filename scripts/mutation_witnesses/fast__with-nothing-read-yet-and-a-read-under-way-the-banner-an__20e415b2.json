@@ -8,21 +8,24 @@
       "file": "apps/viewer/views/banner.js",
       "find": "    if (state.waiting) {",
       "replace": "    if (false) {",
-      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The banner draws the connection state and the no-projection box over a read in flight."
+      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The banner draws the connection state and the no-projection box over a read in flight.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md"
     },
     {
       "contract": "The topology region draws nothing while its projection is still being read.",
       "file": "apps/viewer/views/topology.js",
       "find": "      if (ctx.waiting) return root;\n",
       "replace": "",
-      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The region prints the no-projection sentences over a read in flight."
+      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The region prints the no-projection sentences over a read in flight.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md"
     },
     {
       "contract": "A reload with data on the page is not waiting.",
       "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). Every read reads as waiting, so a reload would blank a page already drawn.",
       "file": "apps/viewer/viewer.js",
       "find": "    return !!(page && page.loading && !page.topologies);",
-      "replace": "    return !!(page && page.loading);"
+      "replace": "    return !!(page && page.loading);",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md"
     }
   ]
 }
