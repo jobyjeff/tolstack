@@ -1,0 +1,104 @@
+# LESSONS 2026-12-10 — view_defaults_sit_outside_the_binding_menu_and_overrides_inside
+
+Handoff: `docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md`
+(Jeff's forge note `20261210T143025_hu14bf`; plan line A7).
+
+## The control table (as built)
+
+The one statement is `docs/ANNOTATION_SURFACE.md`, "A feature's view", the
+controls table. In short:
+
+| control | default (Display → "When a feature opens") | this feature's own (form → "View"; scene menu while a form is open) |
+|---|---|---|
+| Snap to the suggested view | off; on glides each form to its view | on glides now; off takes the view down and glides the camera back to where it was when the view was taken |
+| Other parts | others transparent | the same three looks, for this feature |
+| Section | off; on cuts through the view's own section, else through the orbit point facing the camera | the same, for this feature |
+| Save view / Suggested view | — | camera + each part's look; settings are not part of a saved view |
+
+A form press writes at once (`view set <key> <value|default>`), one `adjusted`
+event holding the feature's whole set. A default switched while a form is open
+reaches every control that is not that feature's own (`settleView`, the one
+place an open form follows its controls).
+
+## What "same view" was
+
+Jeff's "same view" button is **Save view**: the form's only view control. It
+wrote a `saved` event with the camera already on screen — so nothing visibly
+happened — and its one visible effect was that **Suggested view** appeared
+beside it. The controls that changed the scene (Snap, Other parts, Section)
+were in the Display panel over the canvas, and Other parts and Section there
+acted on the open form, so they were the "second set under the play
+controls". Now Display holds only defaults (labelled as such) and the form
+holds the same three for one feature. Save view stays, beside them.
+
+## The event's shape grew
+
+Yes, by one action and one field: `action: "adjusted"` with `settings`
+(`{snap?, others?, cut?}`, whole; `{}` = all back to the defaults), never with
+a `proposal`. It folds apart from the view: `cleared` leaves the settings,
+`adjusted` leaves the view. `AA.foldFeatureViews` and
+`scripts/feature_views.py`'s `fold` both return a third map, `adjusted`, and
+`tests/test_feature_views.py` folds one log with both in both languages and
+pairs `VIEW_SETTING_KEYS`. The schema id stays `feature-view/v0`: an older
+reader skips an action it does not know (both folds already did).
+
+A saved view's `draw.parts` now holds every other part whose look on screen
+differs from what `others` gives it (hidden, solid, see-through, wireframe),
+not only the hidden ones (`AA.viewPartLooks`).
+
+## Decisions the handoff did not make
+
+- **Section's default is off.** On a snapped bore the derived view used to
+  cut automatically; now it cuts only with Section on (default or the
+  feature's own). Reason: with Snap off there is no view, and a Section
+  default that cut every form through wherever the orbit point happened to be
+  would surprise; and a checkbox cannot say "as the view says". A reader who
+  wants every bore cut turns the default on once.
+- **An override is written on the press, not at Save view.** Save view writes
+  the camera; tying settings to it would make an override silently vanish on
+  ✕. Settings and camera are independent records of the same feature.
+- **An override equal to the default is kept.** Otherwise a later default
+  change would rewrite it, which deliverable 3 forbids. ↺ is the only way back.
+- **The scene menu carries the controls** (deliverable 1 says "inside the menu
+  (and the form)"), as `view-set` items with a tick column; Other parts is one
+  item per look. The menu does not show the own-mark — the form does.
+- **Words come from the pane.** The form draws the rows the pane sends
+  (`AA.viewSettingRows`), so the Display panel and the form cannot drift.
+
+## The five not-built items of `ISSUE_20261210_what_of_the_curated_view_design_is_not_built.md`
+
+| item | after this handoff |
+|---|---|
+| view settings in the context menu | built |
+| no agent writes a view | remains (fenced out by the handoff) |
+| a saved view records the hidden parts, not each part's look | built for shown/hidden/see-through/wireframe/solid; **sectioned per part remains** — the section is the renderer's single clipping plane; a per-part cut needs per-material clipping across shared overlay materials in `scene.js`. Recorded in the issue's addendum |
+| views do not roll | remains (fenced out) |
+| snap off by default | unchanged; it is now plainly a default, settable per feature |
+
+## Gotchas
+
+- **Filming writes on a plain served page needs a stub.** `filmstrip.mjs`
+  serves the tree with no folder grant, so a form press cannot write. The
+  scenario (`shots/.../film_views.mjs`) stubs the pane's view-event read in an
+  init script and the grant + write after boot. Stubbing `writeGranted` in the
+  init script breaks the pane's boot on a reload ("storage not ready (state:
+  disconnected)") — stub the read only there.
+- **The browser harness can now carry view writes across a reload**:
+  `installRealAnnotatorReads(page, {..., carryViews: true})` keeps them in the
+  tab's sessionStorage.
+- A mutation that drops a default's `settleView` is masked by a later default
+  switch, since every `settleView` also settles the cut. The browser check
+  switches Other parts first, then Section, so the witness can see it.
+
+## Shots
+
+`docs/sessions/lessons/shots/view_defaults_sit_outside_the_binding_menu_and_overrides_inside/`,
+1920×1080 on the main checkout's real projection (`--repo C:/workspace/tolstack`):
+`01` the Display defaults; `02` a form the moment it opens; `03` the scene menu
+with the view items; `04`/`05` this feature's own Section and Other parts,
+marked; `06` the ↺'s hover; `07`/`08` Snap off on the feature and back;
+`09` the next feature on the defaults; `10` after a reload, the own settings
+standing. `10_enter_filmstrip` (12 × 50 ms): the form opening with its View
+controls while the camera glides; `11_override_filmstrip` (8 × 60 ms): Other
+parts set to "only this part" on one feature — 21 drawn parts to 1 and the
+control marked within one 60 ms step.

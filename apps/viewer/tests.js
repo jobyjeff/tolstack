@@ -10830,6 +10830,52 @@
         eq(unsaved.querySelector("span.navform__run"), null, "a run of one says nothing");
       });
 
+    await test("the form shows the view's controls for this feature as the pane hands them over -- a box, " +
+      "Other parts' choice, a box -- each posting `view set`; one of the feature's own wears the mark and the " +
+      "way back to the default; and the scene's menu offers the same controls while the form is open", function () {
+        var rows = [
+          { key: "snap", label: "Snap to the suggested view", title: "t1", value: true, own: false, back: "back to the default: on" },
+          { key: "others", label: "Other parts", title: "t2", value: "hide", own: true, back: "back to the default: others transparent",
+            options: [["ghost", "others transparent"], ["hide", "only this part"], ["wireframe", "others wireframe"]] },
+          { key: "cut", label: "Section", title: "t3", value: false, own: false, back: "back to the default: off" },
+        ];
+        var sent = [];
+        var h = { onSaveView: function () {}, onResetView: function () {},
+          onViewSetting: function (k, v) { sent.push([k, v]); } };
+        var model = { feature: function () { return { name: "boss", part: "p1" }; }, label: function () { return "part"; },
+          part: function () { return null; } };
+        var plan = VA.featureFormPlan(Object.assign(model, {}), "p1@n1",
+          { featureId: "p1@n1", lines: [], suggestions: [], view: { saved: false, settings: rows } }, null);
+        plan.mates = [];
+        var drawn = render(function (r) { VA.renderFeatureForm(r, plan, h, null); });
+        var lines = all(drawn, "div.navform__setting");
+        eq(lines.map(function (l) { return [l.getAttribute("data-view-setting"), l.getAttribute("data-view-own")]; }),
+          [["snap", null], ["others", "true"], ["cut", null]], "the three, in the pane's order; Other parts its own");
+        eq(lines.map(function (l) { return l.querySelector("span.navform__setting-name").textContent; }),
+          ["Snap to the suggested view", "Other parts", "Section"], "the pane's words");
+        eq([lines[0].querySelector("input.navform__setting-box").checked, lines[2].querySelector("input.navform__setting-box").checked],
+          [true, false], "each box shows what it is now");
+        eq(all(drawn, "button.navform__back").map(function (b) { return b.getAttribute("title"); }),
+          ["back to the default: others transparent"], "the way back on the feature's own alone");
+        lines[2].querySelector("input.navform__setting-box").checked = true;
+        lines[2].querySelector("input.navform__setting-box").onchange();
+        var select = lines[1].querySelector("select.navform__setting-select");
+        select.value = "wireframe";
+        select.onchange();
+        lines[1].querySelector("button.navform__back").onclick();
+        eq(sent, [["cut", "on"], ["others", "wireframe"], ["others", "default"]], "each change is a `view set`");
+        // The scene's menu, the form open: the same controls as items.
+        var items = VA.viewSettingItems(rows);
+        eq(items.map(function (i) { return [i.act, i.key, i.value, i.checked]; }), [
+          [VA.MENU_ACTS.viewSet, "snap", "off", true],
+          [VA.MENU_ACTS.viewSet, "others", "ghost", false],
+          [VA.MENU_ACTS.viewSet, "others", "hide", true],
+          [VA.MENU_ACTS.viewSet, "others", "wireframe", false],
+          [VA.MENU_ACTS.viewSet, "cut", "on", false],
+        ], "a box toggles, each look sets itself");
+        eq(items[2].text, "Other parts: only this part");
+      });
+
     await test("the left column is the model's tree, beside the 3D scene only: by part, bodies " +
       "open to parts and parts to features with one mark each, each listed once; by joint, " +
       "bodies to the joints inside them, the joints between bodies and a compound joint to its " +

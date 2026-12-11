@@ -1,0 +1,200 @@
+[
+ {
+  "t": 0,
+  "controls": [],
+  "scene": {
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "moving": false,
+   "shown": 9,
+   "own": null
+  }
+ },
+ {
+  "t": 50,
+  "controls": [],
+  "scene": {
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "moving": false,
+   "shown": 11,
+   "own": null
+  }
+ },
+ {
+  "t": 100,
+  "controls": [],
+  "scene": {
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "moving": false,
+   "shown": 13,
+   "own": null
+  }
+ },
+ {
+  "t": 150,
+  "controls": [],
+  "scene": {
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "moving": false,
+   "shown": 16,
+   "own": null
+  }
+ },
+ {
+  "t": 200,
+  "controls": [],
+  "scene": {
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "moving": false,
+   "shown": 18,
+   "own": null
+  }
+ },
+ {
+  "t": 250,
+  "controls": [],
+  "scene": {
+   "position": [
+    -5,
+    -1354,
+    248
+   ],
+   "moving": true,
+   "shown": 20,
+   "own": null
+  }
+ },
+ {
+  "t": 300,
+  "controls": [
+   "snap",
+   "others",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": true,
+   "view": "derived",
+   "shown": 21,
+   "own": {}
+  }
+ },
+ {
+  "t": 350,
+  "controls": [
+   "snap",
+   "others",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": true,
+   "view": "derived",
+   "shown": 21,
+   "own": {}
+  }
+ },
+ {
+  "t": 400,
+  "controls": [
+   "snap",
+   "others",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": true,
+   "view": "derived",
+   "shown": 21,
+   "own": {}
+  }
+ },
+ {
+  "t": 450,
+  "controls": [
+   "snap",
+   "others",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": true,
+   "view": "derived",
+   "shown": 21,
+   "own": {}
+  }
+ },
+ {
+  "t": 500,
+  "controls": [
+   "snap",
+   "others",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": true,
+   "view": "derived",
+   "shown": 21,
+   "own": {}
+  }
+ },
+ {
+  "t": 550,
+  "controls": [
+   "snap",
+   "others",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": true,
+   "view": "derived",
+   "shown": 21,
+   "own": {}
+  }
+ }
+]

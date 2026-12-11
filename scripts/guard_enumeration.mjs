@@ -438,7 +438,10 @@ export const DECLARED_GUARDS = {
   // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +1 -- the Checklist
   // prints a value and its limits as transcribed. It carries a spec.
   // Review merge of the two (2026-12-11): counts summed against the merge base, names digest re-measured.
-  fast: { declared: 638, enrollable: 638, names: "9c5299282aeb" },
+  // 2026-12-10 (view_defaults_sit_outside_the_binding_menu_and_overrides_inside): +1 --
+  // the form's view controls for one feature, its own marked, and the scene menu's
+  // same controls. It carries a spec.
+  fast: { declared: 639, enrollable: 639, names: "cd2a48993717" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
