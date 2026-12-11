@@ -2054,17 +2054,19 @@ async function testTheTopologyPage(browser, url, label, realProjection, realCrop
     await leave();
     push("leaving every mark empties the Preview", await previewIs("empty", ""));
 
-    // A boundary interface: both parts named, the one with a crop pictured.
+    // A boundary interface: both parts named, and no picture -- it cites
+    // nothing of its own, and base's row's crop is that row's, not the seat's
+    // (a_feature_shows_its_own_citation_or_none, 2026-12-10).
     await hoverMark(markFor("base_post_seat"));
-    push("hovering a boundary interface previews the parts that meet there, with " +
-      "the picture only where one resolves",
+    push("hovering a boundary interface previews the parts that meet there, no " +
+      "picture, and what it stands on",
       await previewIs("hover", "node|base_post_seat") && await (async () => {
         const p = await preview();
         // The side's label says the number (`215197 base plate`, the one label
         // rule), so the record prints no second `drawing 215197` line under it.
         return /215197 base plate ⇔ post/.test(p.body) && /mating surface/.test(p.body) &&
-          !/drawing 215197/.test(p.body) &&
-          await page.locator(".detail__previewbody div.detail__side img").count() === 1;
+          !/drawing 215197/.test(p.body) && p.images === 0 &&
+          await page.locator(".detail__previewbody div.detail__standson-row").count() === 1;
       })());
     await hoverMark(markFor("base@base_datum"));
     push("an internal interface's Preview names its one part, and no sentence " +
@@ -2074,10 +2076,12 @@ async function testTheTopologyPage(browser, url, label, realProjection, realCrop
         return /base plate/.test(body) && !/⇔/.test(body) && !/internal interface/.test(body);
       })());
     await hoverMark(markFor("arm@arm_tip"));
-    push("an interface with no croppable side names the clearance and shows no image",
+    // arm_tip cites its own size: at most that one crop, and no stands-on line.
+    push("an interface with a cited size names the clearance and shows at most its own crop",
       await previewIs("hover", "node|arm_tip") && await (async () => {
         const p = await preview();
-        return /a clearance/.test(p.body) && p.images === 0;
+        return /a clearance/.test(p.body) && p.images <= 1 &&
+          await page.locator(".detail__previewbody div.detail__standson").count() === 0;
       })());
 
     // FREEZE on an interface: click A; hover B shows B under A's pin; leave,
@@ -6151,12 +6155,13 @@ async function testServedModeBoot(browser, url, label, realProjection, stopServe
         push("[real] hovering a pitch_system boundary interface on the map previews " +
           "both parts that meet there",
           boundary.names.every((name) => realNode.includes(name)));
-        // Absent is absent, on real data too: a side's picture is there only
-        // for a part with a resolved crop.
+        // A side is a part's name and its drawing's link, never a picture:
+        // a crop of one of the part's rows is that row's evidence, not the
+        // node's (a_feature_shows_its_own_citation_or_none, 2026-12-10).
         const sides = await page.evaluate(() => [...document.querySelectorAll(
           ".detail__preview .detail__side")].map((s) => s.querySelectorAll("img").length));
-        push("[real] a node's Preview pictures a side at most once, and only " +
-          "where a crop resolves", sides.length > 0 && sides.every((n) => n <= 1));
+        push("[real] a node's Preview names each side and pictures none of them",
+          sides.length > 0 && sides.every((n) => n === 0));
         await page.mouse.move(4, 4);
       }
 

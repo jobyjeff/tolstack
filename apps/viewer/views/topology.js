@@ -2596,11 +2596,28 @@
       root.appendChild(citation(record.citation, record.confidence));
     }
 
-    // Each side's part, in what identifies it (VA.renderPartSource) and its
-    // own picture where it has one (the part's first resolved crop): what the
-    // dot's and the merged cell's hover cards used to carry, at a legible
-    // size. A clearance is named above and has no part to show; a part with no
-    // crop shows no picture -- absent is absent.
+    // The feature's own size and its own picture -- its size's crop -- or,
+    // with none, what it stands on instead (handoff a_feature_shows_its_own_
+    // citation_or_none). Never a part's picture: the pilot bore showed the
+    // end-stop length's callout here, its part's first crop.
+    if (record.size) {
+      var values = VA.el("div", "detail__values");
+      row(values, "nominal", VA.fmt(record.size.nominal));
+      row(values, "min … max", VA.fmt(record.size.min) + " … " + VA.fmt(record.size.max));
+      root.appendChild(values);
+    }
+    if (record.crop) {
+      root.appendChild(cropSection(record, ctx,
+        record.cropOwner ? record.cropOwner.label : null));
+    }
+    if (record.sizeCitation) {
+      root.appendChild(citation(record.sizeCitation, record.sizeCitation.confidence));
+    }
+    if (record.standsOn.length) root.appendChild(standsOnBlock(record, ctx));
+
+    // Each side's part, in what identifies it: its name, the part number
+    // linking to its drawing in drawing-checker (VA.renderPartName), and
+    // VA.renderPartSource. A clearance is named above and has no part to show.
     var parts = record.sides.filter(function (side) { return side.id; });
     if (parts.length) {
       var box = VA.el("div", "detail__sides");
@@ -2612,11 +2629,6 @@
         if (older) figure.appendChild(older);
         var source = VA.renderPartSource(side);
         if (source) figure.appendChild(source);
-        if (side.thumb) {
-          figure.appendChild(VA.cropFigure(side.thumb.entry,
-            ctx.cropImages ? ctx.cropImages[side.thumb.entry.png] : null,
-            "detail__crop-img"));
-        }
         box.appendChild(figure);
       });
       root.appendChild(box);
@@ -2624,6 +2636,61 @@
     // It ended "An interface is a location, not a value — there is no
     // dimension and no crop behind it. ..." until 2026-11-19: a sentence
     // about what the pane does not show.
+  }
+
+  // The words for each of VA.STANDS_ON_KINDS (element_record.js), keyed by
+  // the kind, so a kind added there without words here throws on load.
+  VA.STANDS_ON_WORDS = Object.freeze({
+    fit: "a fit between two cited sizes",
+    contact: "a contact",
+    // A mating surface's contact is of the two parts named, each with its
+    // drawing's link, in the sides just below: the line does not repeat them.
+    contactOfParts: "a contact of its two parts",
+    mesh: "a mesh measurement",
+    nothing: "nothing yet",
+  });
+  VA.STANDS_ON_KINDS.forEach(function (kind) {
+    if (!VA.STANDS_ON_WORDS[kind]) throw new Error("no words for stands-on kind " + kind);
+  });
+  VA.STANDS_ON_HEAD = "Stands on";
+
+  // A feature with no citation of its own: what it stands on, one line each,
+  // each a link -- the edge selects it, a part opens its drawing, a mesh
+  // measurement opens the 3D pane on the part.
+  function standsOnBlock(record, ctx) {
+    var box = VA.el("div", "detail__standson");
+    box.appendChild(VA.el("h4", null, VA.STANDS_ON_HEAD));
+    record.standsOn.forEach(function (item) {
+      var line = VA.el("div", "detail__standson-row");
+      line.setAttribute("data-kind", item.kind);
+      var bare = item.kind === "nothing" || !!item.parts;
+      line.appendChild(VA.el("span", "muted",
+        (item.parts ? VA.STANDS_ON_WORDS.contactOfParts : VA.STANDS_ON_WORDS[item.kind]) +
+        (bare ? "" : ": ")));
+      if (item.edge) {
+        var follow = VA.el("button", "detail__bandlink", item.edge.title);
+        follow.onclick = function () { if (ctx.onSelect) ctx.onSelect("edge", item.edge.id); };
+        line.appendChild(follow);
+      }
+      if (item.part) {
+        var params = item.params;
+        if (params && ctx.annotateMount && ctx.onAttach3d) {
+          var open = VA.el("button", "detail__bandlink", item.part.label);
+          open.onclick = function () { ctx.onAttach3d(params); };
+          line.appendChild(open);
+        } else if (params) {
+          var link = VA.el("a", "detail__runlink", item.part.label);
+          link.setAttribute("href", VA.annotateLink(params));
+          link.setAttribute("target", "_blank");
+          link.setAttribute("rel", "noopener");
+          line.appendChild(link);
+        } else {
+          line.appendChild(VA.el("span", null, item.part.label));
+        }
+      }
+      box.appendChild(line);
+    });
+    return box;
   }
 
   // What identifies a part, said once: its drawing (less the number its name
@@ -2964,9 +3031,10 @@
   // key is making). An edge with no key is not a stale index and must not
   // read like one: it is a workbook/assumed dimension, or the derived gap a
   // study computes, and it says which.
-  function cropSection(record, ctx) {
+  // `owner` names the part the crop is of, on a node two parts share.
+  function cropSection(record, ctx, owner) {
     var box = VA.el("div", "detail__crop");
-    box.appendChild(VA.el("h4", null, "Drawing crop"));
+    box.appendChild(VA.el("h4", null, "Drawing crop" + (owner ? " — " + owner : "")));
     if (!record.crop) {
       box.className = "detail__crop detail__crop--no-key";
       var ref = record.citation;
@@ -2998,6 +3066,8 @@
     box.appendChild(VA.cropFigure(entry, image, "detail__crop-img"));
     var companion = VA.companionFigure(entry, ctx.cropImages);
     if (companion) box.appendChild(companion);
+    var lit = VA.cropRowCaption(entry, record.kind === "node" ? record.sizeCitation : record.citation);
+    if (lit) box.appendChild(VA.el("div", "detail__crop-caption muted", lit));
     // The reference, its links and the folded matching provenance, from the
     // ONE builder every crop surface shares (VA.cropReference, views/crop.js).
     // This pane used to print the reference, then the provenance line in the

@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a node's Preview names its sides, pictures only its own size's crop, and says what a feature with none stands on",
+  "mutations": [
+    {
+      "contract": "A feature with no citation of its own says what it stands on.",
+      "issue": null,
+      "note": "Re-keyed by handoff a_feature_shows_its_own_citation_or_none (2026-12-10), which retired the part pictures the old guard pinned. Drops the stands-on lines.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "    if (record.standsOn.length) root.appendChild(standsOnBlock(record, ctx));",
+      "replace": ""
+    }
+  ]
+}

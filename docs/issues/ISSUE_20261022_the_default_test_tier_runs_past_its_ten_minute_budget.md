@@ -573,3 +573,13 @@ are `tests/test_mutation_witnesses.py` setup, where `guard_enumeration.mjs
 49 passed in 93 s. The failure is the worktree-only viewer JS wrapper. Read the
 tactical's 652 s above as this tree's figure.
 (found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
+## 2026-12-10 — a_feature_shows_its_own_citation_or_none (tactical)
+
+604 s against the 600 s budget (over by 0m04s), in the worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider`
+— 3 failed (the two worktree-only js-suite wrappers, and the enrollment census on a
+browser pin this branch updated after the run started), 3201 passed, 23 skipped.
+Ledger row recorded. Three `--only` browser suites ran under the slot for most of the
+window. This branch adds no Python test. (found_by for this entry:
+docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md)

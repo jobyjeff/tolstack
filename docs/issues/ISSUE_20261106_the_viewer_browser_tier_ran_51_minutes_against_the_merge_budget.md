@@ -766,3 +766,13 @@ Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolst
 (merged tree `e623ee5f`): 54/54 green, 3399 s on the runner's own ledger row against the 1800 s budget.
 The default pytest tier shared the box for its first ~8 minutes. (found_by for this entry:
 docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)
+
+## 2026-12-10 — a_feature_shows_its_own_citation_or_none (review, post-merge)
+
+3448 s against the 1800 s merge budget (the runner's own ledger row, sha `e2e7b3c1`,
+tree `8053d1bb`), from the review worktree:
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/own1210`
+— 50/54 suites; the four red were annotate-pane suites (the scene pane over HTTP's
+chevron check, a saved folder the browser never answers about, the right-click menus,
+the tree holds still), each re-run alone in the review report. (found_by for this entry:
+docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md)

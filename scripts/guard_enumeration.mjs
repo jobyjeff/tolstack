@@ -427,9 +427,14 @@ export const DECLARED_GUARDS = {
   // projection. Each carries a spec.
   // 2026-12-09 (a_suggestion_opens_on_its_own_view): +1 -- Next's run and the
   // form's view controls. It carries a spec.
+  // 2026-12-10 (a_feature_shows_its_own_citation_or_none): +2 and four renamed --
+  // a node's crop key reads by_topology_node; a spec crop lit on a row names the
+  // cited cell. The part block, the node record, the node Preview and the [real]
+  // part-picture checks now say a feature shows its own crop or none. Each of the
+  // six carries a spec (the two renamed ones that had specs re-keyed with them).
   // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +1 -- the Checklist
   // prints a value and its limits as transcribed. It carries a spec.
-  fast: { declared: 635, enrollable: 635, names: "2aaab54413dd" },
+  fast: { declared: 637, enrollable: 637, names: "fd2020adba3e" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -908,11 +913,15 @@ export const DECLARED_GUARDS = {
   // its own view": Snap, Save view, the eased move, Next under Bound, each with
   // a spec; and its `[real] ... (skipped: ...)` push, whose condition is the
   // literal `true`, so no mutation can redden it.
-  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +15 -- "the model's
-  // Checklist": fourteen, each with a spec, and its `[real] ... (skipped: ...)`
-  // push, whose condition is the literal `true`. Its round 2: +1, the grid's
-  // selection, with a spec.
-  browser: { declared: 838, enrollable: 811, names: "9881957243eb" },
+  // 2026-12-10 (a_feature_shows_its_own_citation_or_none): 0, three renamed --
+  // the fixture seat's, arm_tip's and the real boundary node's Preview checks now
+  // say a node pictures no side and shows at most its own crop. None of the three
+  // had a spec before the rename and none has one now; the fast tier's six
+  // witnessed specs (the [real] walk among them) carry the contract.
+  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +16 -- "the model's
+  // Checklist": fifteen, each with a spec (the grid's selection among them), and
+  // its `[real] ... (skipped: ...)` push, whose condition is the literal `true`.
+  browser: { declared: 838, enrollable: 811, names: "4e05e05543c8" },
 };
 
 

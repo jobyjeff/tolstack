@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a spec crop lit on a declared row says so under the picture, and names the cell its citation cites",
+  "mutations": [
+    {
+      "contract": "A spec crop lit on a row names the cell its citation cites.",
+      "issue": null,
+      "note": "Declared with the guard by handoff a_feature_shows_its_own_citation_or_none (2026-12-10). Drops the cited cell from the caption.",
+      "file": "apps/viewer/views/crop.js",
+      "find": "    return sourceRef.cell ? lit + VA.CROP_CELL_CITED_TEXT + sourceRef.cell : lit;",
+      "replace": "    return lit;"
+    }
+  ]
+}

@@ -296,6 +296,8 @@
     box.appendChild(VA.cropFigure(entry, cropImage, "detail__crop-img"));
     var companion = VA.companionFigure(entry, images);
     if (companion) box.appendChild(companion);
+    var lit = VA.cropRowCaption(entry, element.source_ref);
+    if (lit) box.appendChild(VA.el("div", "detail__crop-caption muted", lit));
     // The reference, the links and the folded matching provenance are ONE
     // builder now (VA.cropReference, views/crop.js) — this pane, the hover
     // cards, the topology preview pane and the plain popover all showed the

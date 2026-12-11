@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "[real] every feature and edge of every live topology shows only its own citation's crop",
+  "mutations": [
+    {
+      "contract": "A feature's picture is its own size's crop, never a crop of one of its part's rows.",
+      "issue": null,
+      "note": "Declared with the guard by handoff a_feature_shows_its_own_citation_or_none (2026-12-10). Puts the defect back: a node with no size crop borrows the first crop of a row of one of its parts, as the pilot bore did.",
+      "file": "apps/viewer/element_record.js",
+      "find": "    var crop = node.size_crop_key\n",
+      "replace": "    var borrowed = (topoProj.edges || []).filter(function (e) {\n      return e.crop_key && adjacent.indexOf(e.part) !== -1; })[0];\n    var crop = !node.size_crop_key && borrowed\n      ? { key: borrowed.crop_key, entry: VA.cropForKey(opts.crops, borrowed.crop_key) }\n      : node.size_crop_key\n"
+    }
+  ]
+}

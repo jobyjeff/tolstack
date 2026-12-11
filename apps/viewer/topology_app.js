@@ -1305,10 +1305,14 @@
     // Both topology-shaped pages select topology elements; stack mode its rows.
     if (state.mode !== "stack") {
       var selection = state.selection;
-      if (!selection || selection.kind !== "edge") return Promise.resolve();
-      var edge = VA.topologyIndex(currentTopology()).edges[selection.id];
-      if (!edge || !edge.crop_key) return Promise.resolve();
-      entry = VA.cropForKey(state.crops, edge.crop_key);
+      if (!selection) return Promise.resolve();
+      // An edge's crop is its citation's; a node's, its own size's.
+      var index = VA.topologyIndex(currentTopology());
+      var thing = selection.kind === "edge" ? index.edges[selection.id]
+        : selection.kind === "node" ? index.nodes[selection.id] : null;
+      var key = thing && (selection.kind === "edge" ? thing.crop_key : thing.size_crop_key);
+      if (!key) return Promise.resolve();
+      entry = VA.cropForKey(state.crops, key);
     } else {
       var stackProj = currentStack();
       // A material row resolves to no crop entry here and that is correct:
@@ -1517,12 +1521,6 @@
     };
     (card.crops || []).forEach(function (crop) { add(crop.entry); });
     (card.thumbs || []).forEach(function (thumb) { add(thumb.entry); });
-    // A node card names one thumbnail per side (viewer_dag_hover_cards) --
-    // the adjacent parts' own component thumbnails, so a boundary dot fetches
-    // two PNGs and an internal one fetches at most one.
-    (card.sides || []).forEach(function (side) {
-      if (side.thumb) add(side.thumb.entry);
-    });
     add(card.entry);
     return pngs;
   }
@@ -1717,19 +1715,15 @@
     head.appendChild(label);
   }
 
-  // The pictures a record shows: its crop (and a balloon crop's parts-list
-  // companion), or a node's sides' part pictures. Most are cached already --
-  // the grid's thumbnails fetch every resolved crop the topology addresses --
-  // and one that is not is fetched and the Preview repainted if it is still
-  // showing the same element.
+  // The pictures a record shows: its own crop (and a balloon crop's
+  // parts-list companion) -- an edge's citation's, a node's size's. An edge's
+  // is usually cached already, and one that is not is fetched and the Preview
+  // repainted if it is still showing the same element.
   function fetchPreviewImages(key) {
     var record = key && preview ? preview.records[key] : null;
     if (!record || !adapter) return;
     var entries = [];
     if (record.crop) entries.push(record.crop.entry);
-    (record.sides || []).forEach(function (side) {
-      if (side.thumb) entries.push(side.thumb.entry);
-    });
     var pngs = [];
     entries.forEach(function (entry) {
       if (!entry || entry.status !== "resolved") return;

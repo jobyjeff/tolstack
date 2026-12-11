@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a node's record names its DERIVED sides and a clearance rather than skipping it, and its picture is its own size's crop or none",
+  "mutations": [
+    {
+      "contract": "A node's sides are derived from its incident edges, never its authored parts list.",
+      "issue": null,
+      "note": "Declared with the guard by handoff a_preview_pane_replaces_the_hover_popups_and_one_record_backs_every_mark (2026-10-30); re-keyed under the guard's new name by handoff a_feature_shows_its_own_citation_or_none (2026-12-10). Reads the authored list, which cannot name a clearance.",
+      "file": "apps/viewer/element_record.js",
+      "find": "    var adjacent = VA.nodeAdjacentParts(topoProj)[id] || [];\n    var sides = adjacent.map(",
+      "replace": "    var adjacent = (node.parts || []).slice();\n    var sides = adjacent.map("
+    }
+  ]
+}
