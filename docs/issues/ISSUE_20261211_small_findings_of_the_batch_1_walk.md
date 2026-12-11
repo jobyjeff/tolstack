@@ -34,3 +34,19 @@ Seen and not filed again: the grid lists 5 of the 19 "being built" rows
 (`ISSUE_20261209_the_kinematic_grid_shows_no_row_for_the_edges_beside_the_hub_chain.md`);
 the map at half the window is a 117 px strip
 (`ISSUE_20261210_at_half_of_jeffs_window_the_map_region_is_a_strip_120px_wide.md`).
+
+## Addendum 2026-12-11 -- `the_small_findings_of_the_batch_1_walk_are_fixed`
+
+| # | Disposition |
+|---|---|
+| 1 | **Done.** Until the first read answers, the page shows nothing of its own (`VA.isWaiting`): the banner is empty, the topology region draws nothing, and a `?sheet=1` address keeps the shell hidden. A failed read still says "No topology projection". Pinned by the one-sheet browser suite, with `topologies.json` held open on a served page (sheet, study and model pages). |
+| 2 | **Done.** The verdict strip's figures wrap first, at their " · ", and a stop's name wraps only past 14em. Pinned at 1366 × 768 by the one-sheet suite: both verdict lines inside the results' box, each name on one line. |
+| 3 | **Done.** `bushing_214820` cites 214820-002 rev A SECTION A-A at an established export and is `traced`; gap 3 is closed. The stack reads 5 traced / 1 inferred / 2 untraced of 8 (was 4 / 1 / 3). |
+| 4 | **Done.** A turned-down folder ask reads "No folder was granted, so nothing was written." under Sign, and "No folder was granted." on Connect folder or Re-grant. The pane's bind refusal uses the same words. |
+| 5 | **Done**, as a deliberate second row. The bar has two groups (the grid's rows; what the middle draws). Each keeps its own line, so a narrow column puts the second group on a second row at the bar's left edge. Pinned at 1900 and 1700 px with the pane open. |
+| 6 | **Left.** A part's Preview listing its features and its drawing link needs its own record shape (`VA.elementRecord` has no part record). Still open here. |
+| 7 | **Left.** Writing the selection into the URL touches every selection writer and the deep-link reader's precedence over a stored model. Still open here. |
+| 8 | **Taken.** Under a filter every fold it leaves starts open, and a fold the reader set still wins (`views/nav.js`'s `planItem`). |
+| 9 | **Left.** The part and body rows' menu needs the loaded pane. Saying so needs a new menu word, or the menu needs items that do not depend on the pane. Still open here. |
+
+Rows 6, 7 and 9 keep this issue open.

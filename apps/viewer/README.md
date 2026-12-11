@@ -800,6 +800,23 @@ is not drawn (2026-12-10, `the_display_buttons_act_and_the_active_path_is_one_he
 its browser suite clicks each one on the real projection and reads what
 changed).
 
+The bar holds two groups (`VA.TOOLBAR_GROUPS`): the grid's rows (the two
+**Rows** and the assembly shortcuts) and what the middle draws (everything
+from **Side by side · 3D · DAG** on). Each group keeps its line, so a column
+too narrow for both gets a second row that starts with the second group at
+the bar's left edge, never one or two buttons stranded below (2026-12-11,
+`the_small_findings_of_the_batch_1_walk_are_fixed`; the browser suite reads
+the bar at 1900 and 1700 px with the pane open).
+
+Until a page's first read answers it shows nothing of its own -- no banner,
+no "No topology projection", no **Connect folder** -- since those words
+belong to a read that failed, not one in flight (`VA.isWaiting`; a reload
+with data on the page never blanks it). A sheet address keeps the shell
+hidden the same way. A folder ask the reader turns down (the picker
+cancelled, the prompt refused) reads "No folder was granted, so nothing was
+written." under Sign, and the pane says the same of a bind
+(`VA.folderAskWords`).
+
 ### The map: the DAG region's drawing
 
 Since handoff `the_map_draws_the_end_stop_model` (2026-11-16), and for every

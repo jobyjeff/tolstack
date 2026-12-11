@@ -10917,6 +10917,19 @@
           return c.getAttribute("data-nav-filter-count") === VA.NAV_FILTERS[2]; }).map(function (c) { return c.textContent; }), ["1"]);
         var only = draw(VA.NAV_FILTERS[2]);
         eq(all(only, "div.navtree__row--feature").map(function (r) { return r.getAttribute("data-nav-id"); }), ["p3@n4"]);
+        // With no fold of the reader's own, the filter opens the parts it
+        // leaves -- its line is on screen -- where All keeps a part folded;
+        // and a part the reader folded stays folded (the batch 1 walk, 2026-12-11).
+        var untouched = function (filter, navOpen) {
+          return render(function (r) {
+            VA.renderNavTree(r, tree, { mode: "topology", topologyId: "mini", models: { mini: model },
+              navFilter: filter, navOpen: navOpen || {}, focus: { selected: null, hovered: null }, selection: null },
+              { structure: true, onNavFilter: function () {} });
+          });
+        };
+        ok(!!rowOf(untouched(VA.NAV_FILTERS[2]), "p3@n4"), "Unchecked opens the part it leaves");
+        ok(!rowOf(untouched(VA.NAV_FILTERS[0]), "p3@n4"), "All keeps a part folded");
+        ok(!rowOf(untouched(VA.NAV_FILTERS[2], { "p:p3": false }), "p3@n4"), "the reader's fold wins");
         var form = function (fid) {
           return render(function (r) {
             VA.renderFeatureForm(r, VA.featureFormPlan(model, fid, null, null), {}, null);
