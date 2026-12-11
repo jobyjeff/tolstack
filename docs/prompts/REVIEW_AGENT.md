@@ -6806,6 +6806,14 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       walk's scratch events (`fold_with_models`) and read each feature's
       `faces` sha against the part's alias mesh. Bound marks and fits follow
       that sha.
+- [ ] **A picture borrowed from a neighbour reads as the selected thing's
+      evidence.** New 2026-12-10 (`a_feature_shows_its_own_citation_or_none`):
+      `partBlock`'s `thumb` (a part's first cropped row) showed on every node of
+      the part, so a bore citing nothing showed the end-stop length's callout.
+      For any new image on a record or Preview, ask whose crop key it is;
+      only the thing's own (`crop_key`, `size_crop_key`) or its companion may
+      render. The `[real]` walk "every feature and edge … shows only its own
+      citation's crop" covers the Preview only -- a new surface needs its own.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
