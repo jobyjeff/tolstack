@@ -3720,8 +3720,13 @@ async function testTheChecklist(browser, label) {
       gridSelected.some((id) => String(id).includes("piston_cover_flange_to_end_stop")));
 
     // Jeff signs a line from the row: the event is the script's shape, the
-    // served copy is rewritten, and the row turns.
-    const boss = "feature:hub_spindle_bore_axis";
+    // served copy is rewritten, and the row turns. On a feature the served
+    // log does not name (2026-12-10: the boss this used to sign is signed now,
+    // and a sign-off on a signed line supersedes an event the fake folder
+    // does not hold).
+    const boss = (list.lines.find((l) => l.kind === "feature" && !signedLines.has(l.id) &&
+      l.questions.length === 4) || {}).id;
+    console.log(`  signing from the page: ${boss}`);
     await page.click(`#detail tr.ck__row[data-review-line="${boss}"]`);
     const form = `#detail [data-review-detail="${boss}"] details.ck__sign`;
     await page.waitForSelector(form, { timeout: 10000 });
@@ -3750,7 +3755,7 @@ async function testTheChecklist(browser, label) {
     const line = list.lines.find((l) => l.id === boss);
     if (written.error) console.log(`  the fake folder: ${written.error}`);
     push("a sign-off on the page writes one event in the script's shape",
-      ev && written.out.length === 1 && written.out[0][0] === "0001_feature_hub_spindle_bore_axis_review.json" &&
+      ev && written.out.length === 1 && written.out[0][0] === `0001_${boss.replace(":", "_")}_review.json` &&
       ev.schema === "joby.tolerance_stack/model-review/v0" && ev.recorded_by === "viewer:jeff" &&
       ev.verdict === "checked" && ev.fingerprint === line.fingerprint && ev.answers.edge_joins_its_features === "does_not_apply");
     push("the served copy is rewritten from the inbox",
