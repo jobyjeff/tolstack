@@ -18450,8 +18450,9 @@
               }));
             };
             eq(numbers(v2Study),
-               [["plus72", "pass", "0.828", "1.659"], ["minus7", "marginal", "-0.874", "0.928"],
-                ["minus7", "2.866", "1.064"], ["plus72", "1.173", "0.342"]],
+               // 2026-12-11: the pitch link's length reads 213861-002's +/-0.075
+               [["plus72", "pass", "0.758", "1.643"], ["minus7", "marginal", "-0.945", "0.923"],
+                ["minus7", "2.937", "1.069"], ["plus72", "1.242", "0.358"]],
                "v2's own numbers, measured");
             var wider = numbers(v2Study).slice(2).map(function (r) { return +r[1]; });
             var v1Wide = numbers(realKinStudy).slice(2).map(function (r) { return +r[1]; });
