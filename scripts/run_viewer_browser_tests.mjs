@@ -3755,12 +3755,12 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
     await open(`?topology=${MAP_TOPOLOGY}`);
     const whole = await gridRows();
     const offeredFirst = [await has("#assemblies-collapse"), await has("#assemblies-expand")];
-    await page.locator("#assemblies-collapse").click();
-    await settle();
+    // A missing button is the check's red, not the suite's abort.
+    const press = async (sel) => { if (await has(sel)) { await page.locator(sel).click(); await settle(); } };
+    await press("#assemblies-collapse");
     const folded = await gridRows();
     const offeredFolded = [await has("#assemblies-collapse"), await has("#assemblies-expand")];
-    await page.locator("#assemblies-expand").click();
-    await settle();
+    await press("#assemblies-expand");
     console.log(`      whole model: rows ${whole} -> ${folded} -> ${await gridRows()}; offered ` +
       `${offeredFirst} then ${offeredFolded}`);
     push("[real] on the whole model Collapse assemblies folds the grid's rows and then only " +
