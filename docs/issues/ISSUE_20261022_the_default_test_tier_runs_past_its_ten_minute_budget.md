@@ -675,3 +675,12 @@ Result: 2 failed (the two worktree-only JS-suite wrappers), 3256 passed,
 24 skipped, 4 deselected in 689.24 s. Nothing else ran alongside it. Ledger row
 recorded.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_batch_1_is_walked_counted_and_the_next_is_staged.md)
+
+## Measurement 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`, tactical)
+
+The default tier took 1161 s (19m20s), against a 10-minute budget. The command was
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`, run
+single-process in the worktree, with no other heavy run on the box.
+
+An earlier run of the same tier that day took 1534 s; the witness runner and a projection build
+were running beside it. Neither run passed `--durations`, so there is no top-15 to give.

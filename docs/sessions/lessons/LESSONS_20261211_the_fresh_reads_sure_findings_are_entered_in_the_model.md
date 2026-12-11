@@ -129,3 +129,30 @@ fingerprint.
 `C:/workspace/tolstack/data/scratch/fresh1211/` (gitignored) holds `before/`,
 `data/`, the copied `docs/`, `tools/build.sh` and `tools/shots.mjs`. It is safe
 to delete after the review.
+
+## Test record
+
+- **Default tier**, worktree, at `05b8892c` plus the lesson commit:
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`
+  gave 2 failed, 3267 passed, 24 skipped, 4 deselected, in 1161 s. That is over
+  the 10-minute budget, and the measurement is appended to
+  `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+  - The 2 failed are `test_viewer_js_suite_is_green` and
+    `test_annotate_js_suite_is_green`, the worktree reds CLAUDE.md documents.
+    The annotate wrapper's two `[real]` checks read the main checkout's
+    topologies.json, which was built from another tree.
+  - The 24 skipped are `[real]` checks that refuse the main checkout's
+    projections, which were not built from this tree: 10 in
+    body_propagation (frames), 8 in contact_suggestions, and callout-links
+    (no log in the worktree), among others. They did not run here.
+- **The first full run** found 8 reds that were mine and are fixed: three
+  notes carried ISO dates, there were two model-view counts, two zone-rule
+  callout pins, and one body-propagation expectation. After the fix, the
+  affected files gave 1762 passed and 14 skipped.
+- **Fast node tiers.** `node apps/viewer/run_tests.cjs --repo
+  C:/workspace/tolstack/data/scratch/fresh1211` gave 643/643, against
+  projections built from this branch. The root needs `docs/` copied in.
+  `node apps/annotate/run_tests.cjs` gave 343/343.
+- **Witness.** I ran `--only "[real] v2's blade-pitch study is listed under
+  v2, …"` once (its guard body changed), and it was WITNESSED in 3m29s. No
+  spec's anchor moved. No browser suite changed.
