@@ -165,3 +165,41 @@ view and then Suggested view with Snap off, and it carries its own spec.
 - The whole browser tier and the `--changed-since` gate are the review's.
   The review asks for the whole tier this round, because of the new
   `view set` verb and the menu items.
+
+## Re-run 2026-12-11 — the review's round 2
+
+**Blocker (fixed): "the right-click menus" was red on two sub-checks** that
+were older than the View controls. Both checks keep their intent, and the
+product code is unchanged.
+
+- **The face's menu with a form open.** The menu now ends with the five
+  `view-set` items, and I kept them there. The decision: the view's controls
+  belong in *every* scene menu while a form is open, a face's included. With a
+  part filling the pane, nearly every right-click lands on a face, so a menu
+  on empty scene alone would hide them. The check now expects `add, isolate,
+  hide` followed by the five items.
+- **The menu inside the pane.** The pane's box is now read while the menu is
+  open, which is the box `VA.placeMenu` clamps the menu into. The old check
+  used a box read before the form opened, and the eight-item menu
+  (bottom 796) failed against it. Measured against the box it was placed in
+  (top 38, bottom 1000, left 301, right 701), the menu fits: 550 to 796,
+  301 to 520. The check also gained the missing `top` side.
+- **The retired-fields check.** It no longer counts the inputs inside
+  `[data-form-list="view"]`. Any other input, select or textarea in the form
+  still trips it, and so do the retired words.
+
+The lesson: a new control in a shared surface (the form, the scene menu)
+reaches every suite that reads that surface. Running only the branch's own
+suite missed this; the whole tier caught it.
+
+**Test record, round 2** (browser and witness runs use `--repo C:/workspace/tolstack`):
+- Browser `--only "the right-click menus"`: 13/13 (log: "14 menus (9 kinds)
+  and two forms read; none offered").
+- Witness runner once, two `--only` (the menus' two specs the review named,
+  `bbb1bae1` and `26fc2f21`): 2/2 WITNESSED in 14m36s, exit 0.
+- `pytest -q tests/test_mutation_witnesses.py tests/test_feature_views.py`:
+  53 passed. Guard names and census pins are unchanged.
+- No product code changed this round, so the default tier and the two fast
+  tiers were not re-run; round 1's results (above) stand for this code.
+- The whole browser tier, `--only "a feature opens on its own view"` and the
+  `--changed-since` gate are the round-3 review's.
