@@ -144,3 +144,36 @@ not the feature's.
 ## Found on arrival
 
 Nothing: the worktree was clean.
+
+## The link events are real data
+
+`data/inbox/callout-links/` in the main checkout holds 14 events written by this
+session (13 agent proposals for 212966-006, one agent look). They stand whatever
+happens to this branch; if the branch were dropped, the next `propose` or any
+write verb would re-sync the topology file from them.
+
+## Suite record
+
+- Default tier, worktree, single process (`pytest -n` is refused here):
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rf`
+  — **4 failed, 3227 passed, 24 skipped in 675 s** (over the 10-min budget by
+  1m15s; appended to `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`).
+  Two of the four were this branch's and are fixed after the run (a witness
+  anchor my preview edit moved, re-pointed and witnessed; three PROVENANCE rows
+  amended): `tests/test_provenance.py` and `tests/test_mutation_witnesses.py`
+  then 59 passed. The other two are the worktree's expected reds:
+  `test_viewer_js_suite` and `test_annotate_js_suite`, whose `[real]` tiers
+  refuse the main checkout's projections as not built from this tree.
+- Skips: the `[real]` frames / contact-suggestion checks (projections built from
+  another tree), `test_callout_links.py`'s log check (the log is main-checkout
+  only), one re-extraction mesh not installed.
+- Fast tiers: `node apps/viewer/run_tests.cjs` 535/535 (node-fs tier skipped:
+  no projection in the worktree), `node apps/annotate/run_tests.cjs` 341/341.
+- Witness runner: once for the four new guards (5/5 witnessed), once for the
+  re-pointed open-dimension spec (4/4 witnessed).
+- Browser tier: no browser suite added or changed, so none run here; the grid's
+  name cell now leads with a word on drawing-cited rows, and every browser check
+  that clicks or measures `td.tvcell--name` was read and none compares its text.
+- **Not run in the main checkout after a rebuild**: the main checkout is on
+  master and this branch's code is not in it, so the post-merge rebuild and the
+  default tier there are the review's.
