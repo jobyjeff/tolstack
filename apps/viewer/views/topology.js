@@ -2335,7 +2335,7 @@
         var item = VA.el("li", "tvgaps__item tvlinks__item");
         item.setAttribute("data-link-value", row.owner + ":" + row.id);
         item.appendChild(VA.el("span", "tvgaps__where", row.name || row.id));
-        item.appendChild(VA.el("span", "tvgaps__text num", group.line(row)));
+        item.appendChild(VA.el("span", "tvgaps__text", group.line(row)));
         var entry = media ? VA.linkCropEntry(media.crops, topoProj.id, row) : null;
         if (entry && group.pictures.length) {
           var pics = VA.el("div", "tvlinks__pics");

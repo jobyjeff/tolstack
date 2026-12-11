@@ -147,6 +147,11 @@ class Band:
     min: float
     max: float
 
+    def __post_init__(self) -> None:
+        # At the drawing's own decimals: 18.1 + 0.05 is 18.150000000000002.
+        for name in ("nominal", "min", "max"):
+            object.__setattr__(self, name, round(float(getattr(self, name)), BAND_DECIMALS))
+
     def as_dict(self) -> Dict[str, float]:
         return {"nominal": self.nominal, "min": self.min, "max": self.max}
 

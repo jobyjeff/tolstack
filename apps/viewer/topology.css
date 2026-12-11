@@ -1387,6 +1387,8 @@ dialog#legend-dialog::backdrop, dialog#worksheet-dialog::backdrop {
 .tvlink--linked { color: inherit; }
 .tvlink--waits { color: var(--inferred); }
 .tvsum__links { margin: 0 0 8px; font-size: var(--t-meta); }
+.tvlinks__item .tvgaps__where { display: block; }
+.tvlinks__item .tvgaps__text { font-variant-numeric: tabular-nums; }
 .tvlinks__pics { display: flex; gap: 8px; margin: 4px 0 8px; }
 .tvlinks__pic { margin: 0; flex: 1 1 0; min-width: 0; }
 .tvlinks__img { width: 100%; }

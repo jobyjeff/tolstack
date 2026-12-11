@@ -703,7 +703,9 @@ def project_models(runs: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 def linked_topologies(topologies_dir: Path, data_root: Path,
-                      drawing_checker_root: Path) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+                      drawing_checker_root: Path,
+                      callout_index: Optional[Path] = None
+                      ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """``(models, link reports)``: every model, its linked values resolved
     from their parsed callouts the way the topology projection resolves them
     (``callout_links.resolve_all``), so a kinematic study folds the same
@@ -714,18 +716,21 @@ def linked_topologies(topologies_dir: Path, data_root: Path,
         topology = load_topology(path)
         models[topology.id] = topology
     reports = callout_links.resolve_all(
-        models.values(), Path(drawing_checker_root) / callout_links.INDEX_SUBDIR,
+        models.values(),
+        callout_index or Path(drawing_checker_root) / callout_links.INDEX_SUBDIR,
         data_root / callout_links.EVENTS_SUBDIR)
     return models, reports
 
 
 def build(topologies_dir: Path, data_root: Path,
           provenance: Optional[Dict[str, Any]] = None,
-          drawing_checker_root: Path = DEFAULT_DRAWING_CHECKER_ROOT) -> Dict[str, Any]:
+          drawing_checker_root: Path = DEFAULT_DRAWING_CHECKER_ROOT,
+          callout_index: Optional[Path] = None) -> Dict[str, Any]:
     if provenance is None:
         provenance = prov.stamp(REPO_ROOT, topologies_dir, BUILT_BY, "topologies_dir")
     layer = read_feature_layer(data_root)
-    models, links = linked_topologies(topologies_dir, data_root, Path(drawing_checker_root))
+    models, links = linked_topologies(topologies_dir, data_root, Path(drawing_checker_root),
+                                      callout_index)
     return {
         "schema": SCHEMA_PROJECTION,
         "built_at": provenance["built_at"],
@@ -1021,6 +1026,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--allow-older-tree", action="store_true",
                     help="overwrite a projection built from a tree this one does not "
                     "contain (see scripts/projection_provenance.py)")
+    ap.add_argument("--callout-index", default=None,
+                    help="drawing-checker's callout identity index (default: "
+                    "<drawing-checker-root>/data/callout_identity/index); a copy in a "
+                    "scratch root shows what a new export would change")
     ap.add_argument("--report", action="store_true",
                     help="build nothing: print which studies the projection already "
                     "on disk did and did not build (the rebuild rail's last lines)")
@@ -1053,7 +1062,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"note: {line}", file=sys.stderr)
 
     projection = build(topologies_dir, data_root, provenance,
-                       Path(args.drawing_checker_root))
+                       Path(args.drawing_checker_root),
+                       Path(args.callout_index) if args.callout_index else None)
     tokens = viewer_tokens()
 
     # Wipe-and-rebuild this script's own files only: the JSON and its SVGs
