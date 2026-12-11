@@ -244,6 +244,7 @@
   var placedHeight = 0;
 
   function boot() {
+    markWaiting();
     nodes = {
       banner: document.getElementById("banner"),
       navtree: document.getElementById("navtree"),
@@ -719,6 +720,13 @@
   // Nothing read yet, and a read still to come: the page says nothing.
   function waiting() {
     return VA.isWaiting(state);
+  }
+
+  // The shell hidden while waiting (topology.css's html.page-waiting): from
+  // boot, before the first paint, and at every paint after.
+  function markWaiting() {
+    var page = typeof document !== "undefined" ? document.documentElement : null;
+    if (page && page.classList) page.classList[waiting() ? "add" : "remove"]("page-waiting");
   }
 
   // --- selection: topology mode ---------------------------------------------
@@ -3596,6 +3604,9 @@
   }
 
   function renderCrash(err) {
+    // A crash is said whether or not anything was read.
+    var page = document.documentElement;
+    if (page && page.classList) page.classList.remove("page-waiting");
     VA.renderCrashBanner(nodes.banner, err);
   }
 
@@ -3647,6 +3658,9 @@
   }
 
   function paint() {
+    // Nothing read yet: the shell keeps its place and shows nothing -- not
+    // a squeezed title, a toolbar or an empty tree (topology.css).
+    markWaiting();
     if (paintSheet()) return;
     VA.renderBanner(nodes.banner, bannerState(), {
       // Guarded: the banner only ever offers these when an FSA adapter exists,

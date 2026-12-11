@@ -15712,6 +15712,7 @@ async function testTheOneSheet(browser, fileBase, label, realProjection, realCro
           connect: [...document.querySelectorAll("button")].filter((b) =>
             /Connect folder/.test(b.textContent) && b.offsetParent !== null).length,
           shell: getComputedStyle(document.querySelector("main.tv")).display,
+          shown: getComputedStyle(document.querySelector("main.tv")).visibility !== "hidden",
         }));
         release();
         seen.drawn = await look.waitForSelector(
@@ -15719,7 +15720,8 @@ async function testTheOneSheet(browser, fileBase, label, realProjection, realCro
             : /kinematic=/.test(search) ? "#detail div.kmverdict" : "#topopane svg.tv__map",
           { timeout: 60000 }).then(() => true, () => false);
         console.log(`  ${search} held: missing-projection words ${/No topology projection/.test(seen.text)}, ` +
-          `Connect folder ${seen.connect}, shell ${seen.shell}; drawn once answered ${seen.drawn}`);
+          `Connect folder ${seen.connect}, shell ${seen.shell}${seen.shown ? "" : " (hidden)"}; ` +
+          `drawn once answered ${seen.drawn}`);
         if (!seen.drawn) {
           console.log("    the page instead: " + JSON.stringify(await look.evaluate(() =>
             document.body.innerText.slice(0, 300)).catch((e) => String(e))));
@@ -15736,8 +15738,9 @@ async function testTheOneSheet(browser, fileBase, label, realProjection, realCro
       !/No topology projection/.test(sheetHeld.text) && sheetHeld.connect === 0 &&
       sheetHeld.shell === "none");
     push("...and the sheet draws once the read answers", sheetHeld.drawn);
+    // ...and the half-drawn shell (a squeezed title, the toolbar) is not shown either.
     const quietWhileRead = (held) =>
-      !/No topology projection/.test(held.text) && held.connect === 0 && held.drawn;
+      !/No topology projection/.test(held.text) && held.connect === 0 && !held.shown && held.drawn;
     push("while the study's page is read, it shows no missing-projection words and no Connect folder",
       quietWhileRead(await heldLook("?kinematic=" + STUDY)));
     push("while the model's page is read, it shows no missing-projection words and no Connect folder",
@@ -15760,17 +15763,21 @@ async function testTheOneSheet(browser, fileBase, label, realProjection, realCro
           const stop = v.querySelector(".kmverdict__stop").getBoundingClientRect();
           const lineHeight = parseFloat(getComputedStyle(v.querySelector(".kmverdict__stop")).lineHeight) ||
             stop.height;
+          const drawn = rects.filter((r) => r.width > 0);
           return { stop: v.getAttribute("data-stop"),
             top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)),
-            nameLines: Math.round(stop.height / lineHeight) };
+            nameLines: Math.round(stop.height / lineHeight),
+            // Side by side, no cell running into the next.
+            apart: drawn.every((r, i) => i === 0 || r.left >= drawn[i - 1].right - 1) };
         }) };
     });
     console.log(`  at 1366 x 768: results ${Math.round(laptop.top)}..${Math.round(laptop.bottom)}; ` +
       laptop.lines.map((l) => `${l.stop} ${Math.round(l.top)}..${Math.round(l.bottom)} ` +
-        `(name on ${l.nameLines} line(s))`).join("; "));
+        `(name on ${l.nameLines} line(s)${l.apart ? "" : ", cells overlap"})`).join("; "));
     push("at 1366 x 768 both stops' verdict lines are inside the results' box, each name on one line",
       laptop.lines.length >= 2 && laptop.scrolled === 0 &&
-      laptop.lines.every((l) => l.top >= laptop.top - 1 && l.bottom <= laptop.bottom + 1 && l.nameLines === 1));
+      laptop.lines.every((l) => l.top >= laptop.top - 1 && l.bottom <= laptop.bottom + 1 &&
+        l.nameLines === 1 && l.apart));
     await page.setViewportSize({ width: 1600, height: 1000 });
 
     // The study's page offers it by one control.

@@ -4,11 +4,18 @@
   "expect_red": "at 1366 x 768 both stops' verdict lines are inside the results' box, each name on one line",
   "mutations": [
     {
-      "contract": "The verdict figures wrap before the stop's name does.",
+      "contract": "The verdict figures wrap before the stop's name does, and never into the limit.",
       "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The strip's old columns: the figures never wrap, the stop's name takes the squeeze.",
       "file": "apps/viewer/topology.css",
-      "find": "  display: grid; grid-template-columns: max-content max-content minmax(0, auto)\n    minmax(0, auto) max-content;",
+      "find": "  display: grid; grid-template-columns: max-content max-content auto\n    minmax(0, auto) max-content;",
       "replace": "  display: grid; grid-template-columns: max-content minmax(0, auto) max-content\n    minmax(0, auto) max-content;"
+    },
+    {
+      "contract": "A kinematic study's head keeps its room on a short window.",
+      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). Without the results box's floor the Preview's share leaves the second stop under the fold.",
+      "file": "apps/viewer/topology.css",
+      "find": ".detail--split > .kmresults { min-height: min(12em, 60%); }",
+      "replace": ".detail--split > .kmresults { min-height: 0; }"
     }
   ]
 }
