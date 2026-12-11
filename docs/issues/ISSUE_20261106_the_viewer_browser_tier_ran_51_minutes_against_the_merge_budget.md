@@ -831,3 +831,18 @@ queued on the slot during the last part of the run. The slowest suites:
 - 237 s: the model drawn alone
 - 197 s: the binding form keeps its width
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)
+
+## 2026-12-11 — view_defaults_sit_outside_the_binding_menu_and_overrides_inside, review round 3
+
+4189 s for the whole tier (budget 1800 s), tree `c397946c`, 55/56 suites,
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv1211`
+(a scratch root built from this tree). The runner wrote its own ledger row,
+with a slot wait of 0 s. The slowest suites:
+- 619 s: a feature's form. It was red again (0/2, 0 pencils, `TypeError
+  … reading 'length'`), the same whole-tier-only failure seen in earlier
+  reviews.
+- 359 s: the annotate pane's browser check
+- 271 s: the right-click menus
+- 240 s: the model drawn alone
+- 194 s: the binding form keeps its width
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)

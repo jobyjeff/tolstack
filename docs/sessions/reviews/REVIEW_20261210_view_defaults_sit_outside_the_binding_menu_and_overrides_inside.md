@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md
 reviewer: agent
 date: 2026-12-10
-verdict: REQUEST CHANGES (round 2)
-blockers: 1
+verdict: APPROVE (round 3)
+blockers: 0
 ---
 
 # Review — view_defaults_sit_outside_the_binding_menu_and_overrides_inside
@@ -223,3 +223,66 @@ not reach them.
 Run `--only "the right-click menus"` and `--only "a feature opens on its own
 view"`, plus the whole tier. No whole-tier green exists on the ledger for any
 tree of this branch.
+
+## Re-run 2026-12-11 — round 3 (`e2404c07`)
+
+Round 2 was REQUEST CHANGES with 1 blocker. That blocker is **closed**. The
+fix is test-only and sound: it touches only `testContextMenus` in
+`scripts/run_viewer_browser_tests.mjs`.
+- `lookForRetired` now leaves out the inputs inside
+  `[data-form-list="view"]`. A real optional binding field anywhere else in
+  the form still trips the check.
+- `sceneOk` now expects the scene menu, with a form open, to read
+  `add,isolate,hide` followed by the five `view-set` items. It measures the
+  menu against the pane's box read while the menu is open, top edge included.
+  So it still requires the whole menu to sit inside the pane.
+- The view items stay in the scene menu, as the lesson chose. The handoff
+  says "inside the menu", and this meets it.
+- The lesson's round-3 section is accurate: the suite was 13/13, and the two
+  specs were WITNESSED.
+
+### Merge
+
+I merged the handoff at `e2404c07`. `integration` had moved to `25bc8580`, so
+I merged it too, as `ddf78067` (tree `c397946c`). There were two conflicts.
+- **`scripts/guard_enumeration.mjs`, the `fast` pin.** The merge base was
+  638. This branch had 639 (+1, its form-controls guard), and integration had
+  642 (+4 from `a_slice_of_the_model_reads_its_values_from_the_parsed_drawing`).
+  Resolved to integration's comment lines, plus this branch's note and
+  `fast: { declared: 643, enrollable: 643, names: "16b748b3cca0" }`. I
+  re-measured the digest on the merged tree with
+  `node scripts/guard_enumeration.mjs --json`. The annotate pin (345,
+  `eaf2d15710e8`) and the browser pin (853/826, `c90c2f79ca4c`) matched
+  without an edit.
+- **`ISSUE_20261022_..._ten_minute_budget.md`.** Both sides only appended,
+  so I kept both.
+
+### Tests (merged tree `c397946c`, run one after another, never overlapped)
+
+I built the scratch root `data/scratch/rv1211` from this tree with all eleven
+builders. The main checkout's projections were built before the integration
+merge, and 6 of their inputs differ from this tree.
+
+| tier | result |
+|---|---|
+| default pytest | 2 failed / 3256 passed / 24 skipped / 4 deselected, 669 s. The 2 are the worktree-only JS wrappers. The annotate wrapper turned red because the main checkout's `topologies.json` predates integration's projection inputs; its tier is green armed (next row). Over budget by 69 s: ledger row recorded, appended to the default-tier issue. |
+| `apps/viewer/run_tests.cjs --repo rv1211` | 643/643, `[real]` paired with this tree |
+| `apps/annotate/run_tests.cjs`, armed with rv1211's `topologies.json` | 345/345, no SKIP |
+| whole browser tier `--repo rv1211` | **55/56** in 4189 s. The runner wrote its own `merge` row. Over budget, appended to the browser-tier issue. **the right-click menus 13/13** and a feature opens on its own view 10/10. |
+| `--only "a feature's form"` | 14/14 in 197 s |
+| witness gate `--changed-since integration --budget-min 10` | 9/9 witnessed, 9 of 38 reached, exit 0. 29 were left to the sweep. |
+| witness `--only` on `bbb1bae1` and `26fc2f21` | 2/2 WITNESSED. These are the two specs round 2 asked to re-check, and the gate's budget did not reach them. |
+
+The one whole-tier red is **"a feature's form", 0/2**. It is the same failure
+as in round 2 (0 pencils, then `TypeError … reading 'length'`), and it is
+14/14 alone on this tree. This diff does not touch that suite. The same
+whole-tier-only red appears in at least three earlier reviews and lessons on
+trees without this branch. I added a sighting to the open, deferred
+`ISSUE_20261130_the_form_and_menu_suites_still_click_the_pane_handle_on_a_ten_second_budget.md`,
+noting that `low` may now be too gentle. Because of that red, the ledger has
+**no all-green whole-tier row for `c397946c`**. The batch merge should cite
+this row with the `--only` above, not as a clean green.
+
+### Verdict
+
+**APPROVE.** It lands on `integration`, fast-forwarded to the review branch.

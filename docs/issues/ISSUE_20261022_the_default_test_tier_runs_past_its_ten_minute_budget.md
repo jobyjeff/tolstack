@@ -655,3 +655,13 @@ worktree at `b5521e01` (post-merge of the round-2 branch and integration):
 — 2 failed (the two worktree-only JS-suite wrappers), 3256 passed, 24 skipped,
 4 deselected. Nothing else ran alongside it. Ledger row recorded.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)
+
+## 2026-12-11 — view_defaults_sit_outside_the_binding_menu_and_overrides_inside, review round 3
+
+669 s against the 600 s budget (over by 69 s), single process, in the review
+worktree at `ddf78067` (tree `c397946c`, the round-3 branch merged with
+integration `25bc8580`):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 2 failed (the two worktree-only JS-suite wrappers), 3256 passed,
+24 skipped, 4 deselected. Nothing else ran alongside it. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)
