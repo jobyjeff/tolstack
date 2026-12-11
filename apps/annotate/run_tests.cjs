@@ -723,6 +723,11 @@ check("AN ACCEPTED TWIN STAYS ON THE BOUND MESH: a correction every face of whic
     dismissed: [], faces: boreFaces([1380, 1381]), twins: { [tok(OTHER_SHA, 20)]: tok(BORE_SHA, 1380) },
     fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
   assertEqual(half.map((e) => e.ratifies), ["old"]);
+  // A twin the set does not hold holds nothing.
+  const without = AA.planEditCommit({ featureKey: BORE_KEY, standing: record.bindings, proposals: record.proposals,
+    dismissed: [], faces: boreFaces([1380, 1509]), twins: plan.twins,
+    fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
+  assertEqual(without.map((e) => e.ratifies), ["old"], "1381 is not in the set");
 });
 check("THE TICK NEVER LETS GO OF WHAT THE FORM DID NOT SHOW: a feature standing on an agent's proposal on " +
   "another mesh is accepted on that mesh's faces, and an empty or untouched set over faces the form could " +
