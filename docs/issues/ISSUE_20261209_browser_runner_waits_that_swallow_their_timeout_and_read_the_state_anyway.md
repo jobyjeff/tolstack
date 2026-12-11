@@ -1,13 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: open
 area: tests/browser
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261208_the_tree_holds_still_check_is_red_only_under_load.md
 class: browser_check_timing_under_load
 defer_until: the_chevron_check_says_why_it_is_red
-resolution: deferred (triage 2026-12-10): low; the_chevron_check_says_why_it_is_red converts this runner's waits in two suites, and its completion wakes this for the rest
+resolution: deferred (triage 2026-12-10): low; the_chevron_check_says_why_it_is_red converts this runner's waits in two suites, and its completion wakes this for the rest -- woke 2026-12-10 -- the_chevron_check_says_why_it_is_red completed; re-triage
 ---
 
 # The browser runner has ~46 waits that swallow their timeout
@@ -31,3 +31,14 @@ Each site wants a look: if the next read is the assertion's own state, wait on
 that state with a bounded wait that throws naming what it waited for (the shape
 in `testTreeHoldsStill`'s close). Setup waits whose result is used straight after
 fail loudly downstream and can stay.
+
+## Addendum 2026-12-10 (the_chevron_check_says_why_it_is_red)
+
+Converted to the shared bounded, named wait (`namedWait` in
+`scripts/run_viewer_browser_tests.mjs`): `testScenePaneOverHttp`'s chevron click,
+the `flyout-open` clear and the handle's return (the three waits ahead of
+`[real] the divider's chevron closes the pane and the seam's handle returns`).
+`testTheTopologyPage`'s one site (the nav badge's `.hovercard--alerts` wait) was
+left: its next read reports an empty card by name, so it fails loudly downstream.
+Still open: the same click-then-`flyout-open` pair in `testThreeDPane` (~line
+8010, the 1600-wide chain study) and the rest of the census above.

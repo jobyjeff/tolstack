@@ -730,6 +730,17 @@ function waitedFor(fn, arg) {
   return (src.length > 200 ? src.slice(0, 200) + "..." : src) + args;
 }
 
+// A bounded wait that throws naming what it waited for, for a wait whose
+// result the next line reads. The suite's own catch reports it with the checks
+// already pushed; a swallowed timeout would read the state anyway.
+async function namedWait(label, what, ms, wait) {
+  const t0 = Date.now();
+  try { await wait(); } catch (e) {
+    throw new Error(`[${label}] waited ${ms} ms for ${what} and it did not happen (${String(e).split("\n")[0]})`);
+  }
+  return Date.now() - t0;
+}
+
 // `inPane(fn, arg)` reads off the pane's window (null until it exists);
 // `until(fn, arg, timeout)` waits for `fn(w, arg)` in the pane and
 // `untilShell(fn, arg, timeout)` for `fn(arg)` in the shell. Both resolve to
@@ -12242,9 +12253,17 @@ async function testScenePaneOverHttp(browser, label) {
       unfolded.controls && unfolded.readouts && unfolded.figures === null);
 
     // --- the chevron closes, the handle comes back --------------------------
-    await page.locator("#flyout-collapse").click({ timeout: 5000 }).catch(() => {});
-    await page.waitForFunction(() => !document.body.classList.contains("flyout-open"),
-      null, { timeout: 5000 }).catch(() => {});
+    // Each wait is for the state the assertion reads, bounded, and throws
+    // naming what it waited for: a swallowed timeout left the push below to say
+    // only "still open or no handle", never which half failed.
+    const clickMs = await namedWait(label, "the divider's chevron to take its click", 15000,
+      () => page.locator("#flyout-collapse").click({ timeout: 15000 }));
+    const closeMs = await namedWait(label, "the pane to close (body without .flyout-open)", 15000,
+      () => page.waitForFunction(() => !document.body.classList.contains("flyout-open"),
+        null, { timeout: 15000 }));
+    const handleMs = await namedWait(label, "the seam's handle to return (#pane-handle visible)", 15000,
+      () => page.waitForSelector("#pane-handle:visible", { timeout: 15000 }));
+    console.log(`      [${label}] chevron click ${clickMs}ms, pane closed ${closeMs}ms, handle back ${handleMs}ms`);
     push("[real] the divider's chevron closes the pane and the seam's handle returns",
       !(await page.locator("#annotate-flyout").evaluate((n) => n.open)) &&
       await page.locator("#pane-handle").isVisible());
