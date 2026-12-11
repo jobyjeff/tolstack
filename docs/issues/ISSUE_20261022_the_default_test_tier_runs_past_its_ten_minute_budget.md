@@ -675,3 +675,12 @@ Result: 2 failed (the two worktree-only JS-suite wrappers), 3256 passed,
 24 skipped, 4 deselected in 689.24 s. Nothing else ran alongside it. Ledger row
 recorded.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_batch_1_is_walked_counted_and_the_next_is_staged.md)
+
+## 2026-12-11 23:55 UTC: 683 s (over by 1m23s)
+
+`the_small_findings_of_the_batch_1_walk_are_fixed`, in its worktree at `12eb72b1`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 5 failed (the worktree-only JS-suite wrapper, plus four reds of this
+branch's own, fixed and re-run in the next commit), 3275 passed, 2 skipped,
+4 deselected in 683.42 s. Nothing else ran alongside it. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md)
