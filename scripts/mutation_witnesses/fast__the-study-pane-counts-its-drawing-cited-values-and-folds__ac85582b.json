@@ -1,0 +1,23 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "the study pane counts its drawing-cited values and folds the model's disagreements, changes and waiting links, each with its numbers",
+  "mutations": [
+    {
+      "contract": "A change since an export lists the old value then the new one.",
+      "note": "Declared with the guard by handoff a_slice_of_the_model_reads_its_values_from_the_parsed_drawing (2026-12-10). The change line prints the new value as the old, so nothing reads as changed.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "            ? VA.linkBandText(r.change_from) + \" → \" + VA.linkBandText(r.parsed)",
+      "replace": "            ? VA.linkBandText(r.parsed) + \" → \" + VA.linkBandText(r.parsed)",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md"
+    },
+    {
+      "contract": "The panel holds the disagreements as well as the changes.",
+      "note": "Declared with the guard by handoff a_slice_of_the_model_reads_its_values_from_the_parsed_drawing (2026-12-10). Disagreements drop out of the panel.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "      { heading: \"Disagree with the hand reading\", rows: links.disagreements || [],",
+      "replace": "      { heading: \"Disagree with the hand reading\", rows: [],",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md"
+    }
+  ]
+}

@@ -427,7 +427,10 @@ export const DECLARED_GUARDS = {
   // projection. Each carries a spec.
   // 2026-12-09 (a_suggestion_opens_on_its_own_view): +1 -- Next's run and the
   // form's view controls. It carries a spec.
-  fast: { declared: 634, enrollable: 634, names: "726cbee993b2" },
+  // 2026-12-10 (a_slice_of_the_model_reads_its_values_from_the_parsed_drawing): +4 --
+  // a study's link counts as one line, a link's hover, a drawing-cited row's link
+  // word, and the study pane's counts and link panel. Each carries a spec.
+  fast: { declared: 638, enrollable: 638, names: "9ce9fd71f401" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
