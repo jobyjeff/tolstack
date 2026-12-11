@@ -39,11 +39,15 @@ remove_on_complete = true
 # added that day (handoff the_kinematic_study_checks_its_run_its_units_and_
 # shows_its_limit): the kinematic projection folds a sweep from it, and a
 # candidate without it built the study as `error` and went 5 failed.
+# callout-links was added 2026-12-10 (a_slice_of_the_model_reads_its_values_
+# from_the_parsed_drawing): tests/test_callout_links.py holds the topology's
+# links to the fold of that log.
 candidate_inputs = [
   "data/inbox/specs",
   "data/inbox/drawings",
   "data/inbox/feature-identity",
   "data/inbox/tolerance_stacks",
   "data/inbox/linkage-sweeps",
+  "data/inbox/callout-links",
   "data/meshes",
 ]

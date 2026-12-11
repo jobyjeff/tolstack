@@ -7663,6 +7663,90 @@
         eq(all(none, "select").length, 0);
       });
 
+    // --- where a drawing-cited value comes from (callout_links, 2026-12-10) --
+    function linkRow(state, extra) {
+      return Object.assign({ owner: "edge", id: "e", name: "a span", document: "212966-006",
+        state: state, hand: { nominal: 18, min: 17.95, max: 18.05 }, parsed: null,
+        linked_on: null, callout: null, disagrees: false, change: null, change_from: null,
+        unchecked: false, rejected: false, proposal: null }, extra || {});
+    }
+
+    await test("a study's drawing-cited values read as one line, the empty " +
+      "states left out, and nothing at all when it has none", function () {
+        eq(VA.linkCountsText({ "linked": 4, "hand reading": 0, "link waits on Jeff": 1 }),
+           "4 linked · 1 link waits on Jeff");
+        eq(VA.linkCountsText({ "linked": 0, "hand reading": 0, "link waits on Jeff": 0 }), "");
+        eq(VA.linkCountsText(null), "");
+        // Every state the projection can write has a row-badge class.
+        window.TolstackVocab.viewer.list("LINK_STATES").forEach(function (state) {
+          ok(VA.LINK_STATES[state].cls, state);
+        });
+      });
+
+    await test("a link's hover says what the value rests on: the callout, a " +
+      "disagreement with both numbers, a change, a proposal's reasons", function () {
+        var linked = linkRow("linked", { callout: { id: "co_0123456789ab", text: "18 ±0.05", page: 3 } });
+        eq(VA.linkTitle(linked), "read from the parsed callout 18 ±0.05 on sheet 3");
+        var disagrees = linkRow("linked", { callout: linked.callout, disagrees: true,
+          linked_on: { nominal: 18.1, min: 18.05, max: 18.15 } });
+        ok(VA.linkTitle(disagrees).indexOf("18 [17.95 … 18.05] by hand, 18.1 [18.05 … 18.15] parsed") !== -1,
+           VA.linkTitle(disagrees));
+        ok(VA.linkTitle(linkRow("linked", { callout: linked.callout, change: "value changed" }))
+          .indexOf("value changed: the model takes the new value") !== -1);
+        eq(VA.linkTitle(linkRow("link waits on Jeff", { proposal: { callout: { text: "12.05 ±0.05" },
+          reasons: ["the parser names another view"] } })),
+           "proposed: 12.05 ±0.05 — the parser names another view");
+        eq(VA.linkTitle(linkRow("hand reading")), "read by hand off the drawing");
+      });
+
+    await test("a drawing-cited row leads its name with where its value comes " +
+      "from, and a row cited to anything else says nothing", function () {
+        var topo = JSON.parse(JSON.stringify(TOPO));
+        var study = topo.studies[0];
+        var edgeId = study.selection[0];
+        topo.edges.forEach(function (e) { e.link = null; });
+        topo.edges.filter(function (e) { return e.id === edgeId; })[0].link =
+          linkRow("link waits on Jeff", { id: edgeId });
+        var root = studyGrid(topo, VA.findStudy(topo, study.id));
+        var badges = all(root, ".tvlink");
+        eq(badges.length, 1);
+        eq(badges[0].textContent, "link waits on Jeff");
+        ok(badges[0].className.indexOf("tvlink--waits") !== -1, badges[0].className);
+        eq(badges[0].parentNode.className.indexOf("tvcell--name") !== -1, true);
+      });
+
+    await test("the study pane counts its drawing-cited values and folds the " +
+      "model's disagreements, changes and waiting links, each with its numbers", function () {
+        var topo = JSON.parse(JSON.stringify(TOPO));
+        var study = topo.studies[0];
+        study.link_counts = { "linked": 3, "hand reading": 1, "link waits on Jeff": 0 };
+        topo.callout_links = {
+          disagreements: [linkRow("linked", { id: "d", name: "deck height", disagrees: true,
+            linked_on: { nominal: 18.1, min: 18.05, max: 18.15 } })],
+          since_export: [linkRow("linked", { id: "c", name: "flange to deck", change: "value changed",
+            change_from: { nominal: 18, min: 17.95, max: 18.05 },
+            parsed: { nominal: 18.1, min: 18.05, max: 18.15 } })],
+          waiting: [],
+        };
+        var root = studySummary(topo, VA.findStudy(topo, study.id));
+        eq(all(root, ".tvsum__links")[0].textContent, "From drawings: 3 linked · 1 hand reading");
+        var items = all(root, ".tvlinks__item");
+        eq(items.map(function (li) { return li.getAttribute("data-link-value"); }),
+           ["edge:d", "edge:c"]);
+        ok(items[0].textContent.indexOf("by hand 18 [17.95 … 18.05] · parsed 18.1 [18.05 … 18.15]") !== -1,
+           items[0].textContent);
+        ok(items[1].textContent.indexOf("value changed: 18 [17.95 … 18.05] → 18.1 [18.05 … 18.15]") !== -1,
+           items[1].textContent);
+        eq(all(all(root, "section.tvlinks")[0], "summary")[0].textContent,
+           "Linked values to look at2");
+        // Nothing to look at: no panel, and no count line for a study with none.
+        topo.callout_links = { disagreements: [], since_export: [], waiting: [] };
+        study.link_counts = { "linked": 0, "hand reading": 0, "link waits on Jeff": 0 };
+        var quiet = studySummary(topo, VA.findStudy(topo, study.id));
+        eq(all(all(quiet, "section.tvlinks")[0], "summary").length, 0);
+        eq(all(quiet, ".tvsum__links").length, 0);
+      });
+
     await test("the whole walk has no totals footer -- a total belongs to a " +
       "chain, and with no study selected there is not one", function () {
         eq(all(studyGrid(TOPO, null), "tfoot.tvfoot").length, 0);
