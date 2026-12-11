@@ -52,6 +52,23 @@ stays possible. It is not a priority.
    re-measures the count, reports, and stages the next batch. It comes to him
    when the acceptance list passes or the count stops falling.
 
+## Jeff on the hit-list, 2026-12-10 (after its handoff had launched)
+
+"The hit list should really be a table that tracks the status of each feature/tolerance: It's 2D source (manual citation
+or linked to PMI), 3d bound surface, and last date verified, and maybe other things. Eventual goal is to migrate every
+tolerance to a direct link. Actually this should just be a projection that can be generated from any model, that way we
+can reuse it for future models to track progress. Though honestly, the grid view and it's alert/status badges is already
+most of what I just described..."
+
+What that binds, for the batch after `every_feature_and_edge_is_on_a_hit_list` lands:
+
+- **One projection, built for any model**, not for v2 alone: a row per feature and per tolerance, with its 2D source
+  (hand citation, or linked to a parsed callout), its bound 3D surface, the date it was last verified and by whom.
+- **One surface.** The grid and its badges already show most of this. The hit-list's columns and sign-off belong in
+  the grid (or the grid's rows in the list), not on a second page that says the same things differently. The reviewer
+  that ends batch 1 looks at what landed and stages the merge of the two.
+- **The number to watch over time** is the share of tolerances on a direct link; it starts at 0 of 103.
+
 ## Jeff's three answers, 2026-12-10 (to part 8 of `REVIEW_20261210_the_closing_study.md`)
 
 1. **Worst case or RSS on the sheet: both, and no verdict yet.** "completely irrelevant until the model is verified to be
