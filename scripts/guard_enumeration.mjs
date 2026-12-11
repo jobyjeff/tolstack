@@ -911,7 +911,12 @@ export const DECLARED_GUARDS = {
   // its own view": Snap, Save view, the eased move, Next under Bound, each with
   // a spec; and its `[real] ... (skipped: ...)` push, whose condition is the
   // literal `true`, so no mutation can redden it.
-  browser: { declared: 822, enrollable: 795, names: "c1faff40509e" },
+  // 2026-12-10 (a_feature_shows_its_own_citation_or_none): 0, three renamed --
+  // the fixture seat's, arm_tip's and the real boundary node's Preview checks now
+  // say a node pictures no side and shows at most its own crop. None of the three
+  // had a spec before the rename and none has one now; the fast tier's six
+  // witnessed specs (the [real] walk among them) carry the contract.
+  browser: { declared: 822, enrollable: 795, names: "02fdfabdaf2d" },
 };
 
 

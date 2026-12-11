@@ -538,3 +538,13 @@ docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_i
 — 2 failed (the two worktree-only js-suite wrappers), 3202 passed, 23 skipped. Ledger row recorded.
 The whole browser tier was starting under the slot for part of the window. (found_by for this entry:
 docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)
+
+## 2026-12-10 — a_feature_shows_its_own_citation_or_none (tactical)
+
+604 s against the 600 s budget (over by 0m04s), in the worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider`
+— 3 failed (the two worktree-only js-suite wrappers, and the enrollment census on a
+browser pin this branch updated after the run started), 3201 passed, 23 skipped.
+Ledger row recorded. Three `--only` browser suites ran under the slot for most of the
+window. This branch adds no Python test. (found_by for this entry:
+docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md)
