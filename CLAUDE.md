@@ -87,7 +87,11 @@ traced ratio" — never restate the rule elsewhere).
   checked (same section). Since 2026-12-10 a proposal on another mesh of the
   part is shown in the form on its twins, or as a line naming its mesh, and
   the tick never lets go of faces the form could not show (same section, "A
-  proposal on another mesh of the part is shown in the form"). Since 2026-10-29 a joint end's Pick in sweep mode arms a
+  proposal on another mesh of the part is shown in the form"); since
+  2026-12-11 accepting one whose faces all twin the mesh the feature is bound
+  on keeps the feature there, the accept naming its pairs (`twins`; same
+  section, "An accepted twin stays on the mesh the feature is bound on").
+  Since 2026-10-29 a joint end's Pick in sweep mode arms a
   CAD-style pick — isolate, filter, pre-select, click
   (`docs/ANNOTATION_SURFACE.md`, "Picking a face — how it began"). Since
   2026-11-03 every end with a proposal or contact faces opens to that list,

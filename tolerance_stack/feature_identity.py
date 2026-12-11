@@ -82,7 +82,9 @@ open for his tick (:func:`standing_proposal`). Medium and low still stand
 nowhere, and a proposal on a feature a human bound is a suggested correction
 and nothing more. A human answers in the annotator: **Accept** writes an ordinary
 ``bound`` event with ``ratifies: <proposal id>`` (the same face, the same end,
-checked), **Reject** writes ``rejected`` with ``rejects: <proposal id>``, and a
+checked -- or, since 2026-12-11, its twins on the mesh the feature is bound
+on, each pair named in ``twins``), **Reject** writes ``rejected`` with
+``rejects: <proposal id>``, and a
 rejected face is never proposed for that key again. An ``agent:`` actor can
 write neither.
 """
