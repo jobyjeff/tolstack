@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
+  "expect_red": "[real] the form shows the view's three controls the moment it opens -- Snap, Other parts, Section, in the Display panel's words and order -- and the Display panel holds them once, as the defaults",
+  "mutations": [
+    {
+      "contract": "A form shows the view's controls the moment it opens.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md",
+      "note": "Declared with the guard by handoff view_defaults_sit_outside_the_binding_menu_and_overrides_inside (2026-12-10). The form holds Save view alone again -- the button that only revealed another button.",
+      "file": "apps/viewer/views/nav.js",
+      "find": "      ((plan.view && plan.view.settings) || []).forEach(function (row) {",
+      "replace": "      ([]).forEach(function (row) {"
+    }
+  ]
+}

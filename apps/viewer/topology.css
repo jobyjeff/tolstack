@@ -366,6 +366,19 @@ body.tv-resizing .flyout__frame { pointer-events: none; }
 .navform__run { flex: none; color: var(--muted); font-size: var(--t-micro); white-space: nowrap;
   font-variant-numeric: tabular-nums; }
 .navform__views { display: flex; gap: 6px; }
+/* The view's controls for this feature alone (2026-12-10): one row each, the
+   pane's words; a setting of the feature's own carries a muted mark and the
+   quiet way back to the default. */
+.navform__viewgroup { display: flex; flex-direction: column; gap: 2px; }
+.navform__setting { display: flex; align-items: center; gap: 6px; padding: 1px 6px; font-size: var(--t-meta); }
+.navform__setting-label { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.navform__setting-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.navform__setting-select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line);
+  border-radius: 4px; padding: 0 4px; min-width: 0; }
+.navform__own { flex: none; color: var(--muted); }
+.navform__back { flex: none; font: inherit; color: var(--muted); background: transparent; cursor: pointer;
+  border: 1px solid transparent; border-radius: 4px; padding: 0 4px; }
+.navform__back:hover, .navform__back:focus-visible { color: var(--ink); border-color: var(--line); outline: none; }
 .navform__view { flex: none; font: inherit; font-size: var(--t-meta); color: var(--muted); background: transparent;
   cursor: pointer; border: 1px solid transparent; border-radius: 4px; padding: 1px 6px; }
 .navform__view:hover, .navform__view:focus-visible { color: var(--ink); border-color: var(--line); outline: none; }
@@ -408,6 +421,9 @@ body.tv-resizing .flyout__frame { pointer-events: none; }
   padding: 5px 8px; border-radius: 4px; cursor: pointer;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ctxmenu__item:hover, .ctxmenu__item:focus-visible { background: #20242c; outline: none; }
+/* A view control in the menu: checked or not, its tick in a column of its own. */
+.ctxmenu__item[aria-checked]::before { content: ""; display: inline-block; width: 1.2em; }
+.ctxmenu__item[aria-checked="true"]::before { content: "✓"; }
 .navform__foot { display: flex; }
 .navform__history { color: var(--muted); font-size: var(--t-meta); }
 .navform__summary { cursor: pointer; }

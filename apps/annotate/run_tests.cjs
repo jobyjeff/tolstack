@@ -7049,6 +7049,79 @@ check("a view draws the solids its faces are on solid and the rest of their part
   assertEqual(Object.keys(AA.VIEW_OTHERS_WORDS).sort(), AA.ARM_OTHERS_MODES.slice().sort(), "a word for every mode");
 });
 
+check("a feature's view has two layers of one set of controls: the Display panel's defaults, and a feature's own settings (an `adjusted` event, whole) that stand in for them -- a changed default never reaches a setting of the feature's own, and `default` takes one back", () => {
+  assertEqual(AA.VIEW_SETTING_KEYS, ["snap", "others", "cut"], "Snap, Other parts, Section, in that order");
+  const defaults = { snap: false, others: "ghost", cut: false };
+  // Two features; one has its own Other parts and Section.
+  const own = viewEvent(5, "adjusted", { settings: { others: "hide", cut: true } });
+  assertEqual(own.settings, { others: "hide", cut: true }, "the settings, as written");
+  assertEqual(own.view, undefined, "an adjusted event carries no view");
+  const saved = viewEvent(6, "saved");
+  let folded = AA.foldFeatureViews([own, saved]);
+  assertEqual(AA.viewSettingsOf(folded, VIEW_KEY), { others: "hide", cut: true }, "the feature's own settings");
+  assertEqual(folded.saved[AA.featureViewKey(VIEW_KEY)].event_id, "view-6", "...folded apart from its view");
+  const other = { topology_id: "vpa_end_stop_v2", part: "pitch_plate", node: "lug" };
+  assertEqual(AA.viewSettingsOf(folded, other), {}, "the next feature has none: it follows the defaults");
+  assertEqual(AA.effectiveViewSettings(defaults, AA.viewSettingsOf(folded, VIEW_KEY)),
+    { snap: false, others: "hide", cut: true }, "its own stand in for the defaults");
+  // A changed default: the feature's own Other parts holds; its Snap follows.
+  const changed = { snap: true, others: "wireframe", cut: false };
+  assertEqual(AA.effectiveViewSettings(changed, AA.viewSettingsOf(folded, VIEW_KEY)),
+    { snap: true, others: "hide", cut: true }, "a changed default never rewrites a feature's own");
+  assertEqual(AA.effectiveViewSettings(changed, {}), changed, "...and reaches every feature with none");
+  // Cleared takes the view away and leaves the settings; a later adjusted with
+  // Section taken back leaves Other parts.
+  folded = AA.foldFeatureViews([own, saved, viewEvent(7, "cleared"), viewEvent(8, "adjusted", { settings: { others: "hide" } })]);
+  assertEqual([folded.saved[AA.featureViewKey(VIEW_KEY)], AA.viewSettingsOf(folded, VIEW_KEY)], [undefined, { others: "hide" }],
+    "cleared leaves the settings; the latest adjusted is the whole set");
+  // The rows both layers draw: the same words, the same order; the feature's
+  // own marked, with the way back saying what the default is.
+  const rows = AA.viewSettingRows(defaults, { others: "hide" });
+  assertEqual(rows.map((r) => [r.key, r.label, r.value, r.own]), [
+    ["snap", AA.VIEW_SNAP_SETTING_LABEL, false, false],
+    ["others", AA.VIEW_OTHERS_SETTING_LABEL, "hide", true],
+    ["cut", AA.VIEW_CUT_SETTING_LABEL, false, false],
+  ], "the form's rows");
+  assertEqual(rows[1].back, "back to the default: " + AA.VIEW_OTHERS_WORDS.ghost, "the way back names the default");
+  assertEqual(rows[1].options.map((o) => o[0]), AA.ARM_OTHERS_MODES, "Other parts offers every mode");
+  assertEqual(AA.viewSettingRows(defaults, {}).map((r) => [r.label, r.own]),
+    rows.map((r) => [r.label, false]), "the Display panel's rows are the same controls");
+  assertEqual([AA.parseViewSetting("snap", "on"), AA.parseViewSetting("others", "wireframe")], [true, "wireframe"]);
+  // What the format refuses.
+  for (const bad of [{ snap: "yes" }, { others: "translucent" }, { zoom: true }]) {
+    let threw = null;
+    try { viewEvent(9, "adjusted", { settings: bad }); } catch (err) { threw = err.message; }
+    if (!threw) throw new Error("settings " + JSON.stringify(bad) + " were written");
+  }
+  let threw = null;
+  try { viewEvent(9, "adjusted", { settings: {}, proposal: "proposal-0209" }); } catch (err) { threw = err.message; }
+  if (!threw) throw new Error("a proposal's settings were written");
+  const badOnDisk = JSON.parse(JSON.stringify(viewEvent(10, "adjusted", { settings: { cut: true } })));
+  badOnDisk.settings.cut = "yes";
+  assertEqual(AA.viewSettingsOf(AA.foldFeatureViews([own, badOnDisk]), VIEW_KEY), { others: "hide", cut: true },
+    "a refused adjusted event is skipped");
+});
+
+check("Save view keeps each other part's look where it is not the one Other parts gives it -- hidden, solid, wireframe or see-through -- and nothing for a part drawn as Other parts says", () => {
+  const draw = AA.derivedViewDraw([29], "ghost");
+  const onScreen = {
+    own: { visible: true, wire: false, look: "solid" },
+    near: { visible: true, wire: false, look: "ghost" },
+    far: { visible: false, wire: false, look: "faint" },
+    hub: { visible: true, wire: false, look: "solid" },
+    bolt: { visible: true, wire: true, look: "faint" },
+  };
+  assertEqual(AA.viewPartLooks(draw, onScreen, ["own"], ["near"]),
+    { far: "hidden", hub: "solid", bolt: "wireframe" }, "the looks that differ, the feature's own part never");
+  const hide = AA.derivedViewDraw([29], "hide");
+  assertEqual(AA.viewPartLooks(hide, { own: onScreen.own, far: onScreen.far, hub: { visible: true, wire: false, look: "ghost" } },
+    ["own"], []), { hub: "transparent" }, "under only this part, a part shown see-through is kept as such");
+  // ...and the look is drawn back as saved.
+  const saved = Object.assign({}, draw, { parts: { hub: "solid", far: "hidden" } });
+  const plan = AA.planViewDisplay(saved, ["own", "hub", "far"], ["own"], []);
+  assertEqual([AA.viewLookOnScreen(plan.hub), AA.viewLookOnScreen(plan.far)], ["solid", "hidden"], "drawn as saved");
+});
+
 // --- [real] the published sweep runs ---------------------------------------
 //
 // `data/inbox/linkage-sweeps/` is gitignored and lives only in the main

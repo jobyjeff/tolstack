@@ -1187,6 +1187,13 @@
     saveViewTitle: "open this feature on the camera and the drawing on screen now",
     resetView: "Suggested view",
     resetViewTitle: "open this feature on the view its faces give again",
+    // The view's controls for this feature alone (2026-12-10): the pane's
+    // own rows (AA.viewSettingRows), its words, under this label; one set
+    // here differs from the Display panel's default and says so.
+    view: "View",
+    viewOwn: "•",
+    viewOwnTitle: "set for this feature only",
+    viewBack: "↺",
     cancel: "✕",
     cancelTitle: "leave without binding (Esc)",
     faces: "Faces",
@@ -1392,15 +1399,24 @@
     aboutLine("navform__part", plan.part);
     plan.mates.forEach(function (m) { aboutLine("navform__mate", m); });
     body.appendChild(about);
-    // The feature's view: Save view always (an open form has a camera), and
-    // the way back to the suggested one when this feature has its own.
+    // The feature's view: its three controls for this feature alone, each
+    // showing what it is now (the feature's own setting, marked, with the way
+    // back to the default; else the default), then Save view, and the way
+    // back to the suggested view when this feature has a saved one.
     if (plan.ready && h.onSaveView) {
+      var viewGroup = VA.el("div", "navform__group navform__viewgroup");
+      viewGroup.setAttribute("data-form-list", "view");
+      viewGroup.appendChild(VA.el("div", "navform__label", W.view));
+      ((plan.view && plan.view.settings) || []).forEach(function (row) {
+        viewGroup.appendChild(VA.viewSettingControl(row, h));
+      });
       var views = VA.el("div", "navform__views");
       views.appendChild(button("navform__view", W.saveView, W.saveViewTitle, h.onSaveView, "save-view"));
       if (plan.view && plan.view.saved) {
         views.appendChild(button("navform__view", W.resetView, W.resetViewTitle, h.onResetView, "reset-view"));
       }
-      body.appendChild(views);
+      viewGroup.appendChild(views);
+      body.appendChild(viewGroup);
     }
 
     // A line with no face on the drawn mesh (one naming another mesh of the
@@ -1477,6 +1493,56 @@
     return root;
   };
 
+  // One of the view's controls in the form: a box, or a choice for Other
+  // parts, as the pane's row says ({key, label, title, value, own, back,
+  // options?}). A change posts `view set <key> <value>`; a setting of the
+  // feature's own wears the mark and the ↺ that takes it back (`default`).
+  VA.viewSettingControl = function (row, h) {
+    var W = VA.FEATURE_FORM_WORDS;
+    var line = VA.el("div", "navform__setting" + (row.own ? " navform__setting--own" : ""));
+    line.setAttribute("data-view-setting", row.key);
+    if (row.own) line.setAttribute("data-view-own", "true");
+    var label = VA.el("label", "navform__setting-label");
+    label.setAttribute("title", row.own ? row.title + " — " + W.viewOwnTitle : row.title);
+    var control;
+    if (row.options) {
+      label.appendChild(VA.el("span", "navform__setting-name", row.label));
+      control = VA.el("select", "navform__setting-select");
+      row.options.forEach(function (o) {
+        var opt = VA.el("option", null, o[1]);
+        opt.value = o[0];
+        if (o[0] === row.value) opt.selected = true;
+        control.appendChild(opt);
+      });
+      control.onchange = function () { h.onViewSetting(row.key, control.value); };
+      label.appendChild(control);
+    } else {
+      control = VA.el("input", "navform__setting-box");
+      control.type = "checkbox";
+      control.checked = !!row.value;
+      control.onchange = function () { h.onViewSetting(row.key, control.checked ? "on" : "off"); };
+      label.appendChild(control);
+      label.appendChild(VA.el("span", "navform__setting-name", row.label));
+    }
+    line.appendChild(label);
+    if (row.own) {
+      var own = VA.el("span", "navform__own", W.viewOwn);
+      own.setAttribute("title", W.viewOwnTitle);
+      line.appendChild(own);
+      var back = VA.el("button", "navform__back", W.viewBack);
+      back.setAttribute("type", "button");
+      back.setAttribute("title", row.back);
+      back.setAttribute("aria-label", row.back);
+      back.setAttribute("data-form-act", "view-default");
+      back.onclick = function (event) {
+        if (event && event.stopPropagation) event.stopPropagation();
+        h.onViewSetting(row.key, "default");
+      };
+      line.appendChild(back);
+    }
+    return line;
+  };
+
   // --- the right-click menus (handoff right_click_offers_what_the_form_does_
   // and_the_bar_over_the_canvas_only_plays, 2026-11-24) ---------------------------
   //
@@ -1491,7 +1557,7 @@
     add: "add", remove: "remove", bind: "bind",
     edit: "edit", accept: "accept", unbind: "unbind",
     isolate: "isolate", hide: "hide", show: "show", showAll: "show-all",
-    goTo: "go-to",
+    goTo: "go-to", viewSet: "view-set",
   });
 
   VA.MENU_WORDS = Object.freeze({
@@ -1507,6 +1573,8 @@
     show: "Show",
     showAll: "Show everything",
     goTo: "Go to {part}",
+    // Other parts' three looks, each an item: "Other parts: only this part".
+    viewChoice: "{label}: {words}",
   });
 
   function menuItem(act, text, extra) {
@@ -1584,6 +1652,32 @@
     }
     if (parts.length) out = out.concat(viewItems(model, "part", parts[0], c.hidden, model.part(parts[0]).name));
     else if (hiddenMeshed(model, c.hidden).length) out.push(menuItem(A.showAll, W.showAll));
+    // ...and, a form open, its view's controls for this feature: the form's
+    // own rows, a box as one checked item, Other parts as one item a look.
+    if (c.form && c.edit && c.edit.featureId === c.form && c.edit.view) {
+      out = out.concat(VA.viewSettingItems(c.edit.view.settings));
+    }
+    return out;
+  };
+
+  // The form's view controls as menu items (`view-set`, {key, value,
+  // checked}): each press is the form control's own change.
+  VA.viewSettingItems = function (rows) {
+    var W = VA.MENU_WORDS;
+    var A = VA.MENU_ACTS;
+    var out = [];
+    (rows || []).forEach(function (row) {
+      var title = row.own ? row.title + " — " + VA.FEATURE_FORM_WORDS.viewOwnTitle : row.title;
+      if (row.options) {
+        row.options.forEach(function (o) {
+          out.push(menuItem(A.viewSet, fill(W.viewChoice, { label: row.label, words: o[1] }),
+            { key: row.key, value: o[0], checked: o[0] === row.value, radio: true, title: title }));
+        });
+      } else {
+        out.push(menuItem(A.viewSet, row.label,
+          { key: row.key, value: row.value ? "off" : "on", checked: !!row.value, title: title }));
+      }
+    });
     return out;
   };
 
@@ -1638,6 +1732,10 @@
       b.setAttribute("role", "menuitem");
       b.setAttribute("data-menu-act", item.act);
       b.setAttribute("title", item.title || item.text);
+      if (typeof item.checked === "boolean") {
+        b.setAttribute("role", item.radio ? "menuitemradio" : "menuitemcheckbox");
+        b.setAttribute("aria-checked", item.checked ? "true" : "false");
+      }
       b.onclick = function (event) {
         if (event && event.stopPropagation) event.stopPropagation();
         onPick(item);

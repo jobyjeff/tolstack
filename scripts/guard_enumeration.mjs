@@ -570,7 +570,10 @@ export const DECLARED_GUARDS = {
   // 2026-12-10 (a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form): +2 --
   // a face's twin on the drawn mesh, and the tick that never lets go of what the
   // form did not show. Each carries a spec.
-  annotate: { declared: 343, enrollable: 343, names: "5c24cb6ea641" },
+  // 2026-12-10 (view_defaults_sit_outside_the_binding_menu_and_overrides_inside): +2 --
+  // a feature's view in two layers (the defaults, its own settings) and Save view
+  // keeping each part's look. Each carries a spec.
+  annotate: { declared: 345, enrollable: 345, names: "eaf2d15710e8" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the
@@ -932,7 +935,12 @@ export const DECLARED_GUARDS = {
   // Checklist": fifteen, each with a spec (the grid's selection among them), and
   // its `[real] ... (skipped: ...)` push, whose condition is the literal `true`.
   // Review merge of the two (2026-12-11): counts summed against the merge base, names digest re-measured.
-  browser: { declared: 847, enrollable: 820, names: "61357a4c880a" },
+  // 2026-12-10 (view_defaults_sit_outside_the_binding_menu_and_overrides_inside): +5 --
+  // "a feature opens on its own view" gains its two layers: the controls at once,
+  // a form's own Section and Other parts, Snap off and back, a default reaching an
+  // open form and not an override, and an override read back after a reload. Each
+  // carries a spec.
+  browser: { declared: 852, enrollable: 825, names: "8e6e24fa9c12" },
 };
 
 

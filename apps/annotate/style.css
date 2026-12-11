@@ -304,6 +304,10 @@ body {
 .an__hint-lines { list-style: none; margin: 0; padding: 0; font-size: var(--t-meta); }
 .an__hint-lines li + li { margin-top: 3px; }
 .an__setting { display: flex; align-items: center; gap: 6px; font-size: var(--t-meta); }
+/* "When a feature opens": the defaults of a feature's view, a group of their
+   own under the display switches (handoff view_defaults_sit_outside_the_
+   binding_menu_and_overrides_inside). */
+.an__setting-group { margin-top: 8px; }
 .an__setting-select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line, #3a3f47);
   border-radius: 4px; padding: 1px 4px; }
 /* Whose face this element already has, and why a binding here will not supply

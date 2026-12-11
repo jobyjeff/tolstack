@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
+  "expect_red": "[real] Snap off on one feature puts the camera back where it was and drops the view; its ↺ takes it back to the default, and the view",
+  "mutations": [
+    {
+      "contract": "Snap off on an open form puts the camera back.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md",
+      "note": "Declared with the guard by handoff view_defaults_sit_outside_the_binding_menu_and_overrides_inside (2026-12-10). The view's drawing comes down and the camera stays on the view.",
+      "file": "apps/annotate/app.js",
+      "find": "  if (had && a.viewFrom) state.scene.setCameraState(a.viewFrom);\n",
+      "replace": ""
+    }
+  ]
+}

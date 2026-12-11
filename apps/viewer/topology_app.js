@@ -2425,6 +2425,7 @@
     VA.renderFeatureForm(nodes.navform, plan, {
       onSaveView: function () { postToPane(["view", "save"]); },
       onResetView: function () { postToPane(["view", "clear"]); },
+      onViewSetting: function (key, value) { postToPane(["view", "set", key, value]); },
       onOk: formOk,
       onCancel: function () { closeFeatureForm(false); },
       onDrop: function (key) { postToPane(["edit", "drop", key]); },
@@ -2678,6 +2679,9 @@
       syncSceneVisibility();
     } else if (item.act === A.goTo) {
       selectEntity({ kind: item.kind, id: item.id });
+    } else if (item.act === A.viewSet) {
+      // The form's own control, pressed from the menu.
+      postToPane(["view", "set", item.key, item.value]);
     }
   }
 

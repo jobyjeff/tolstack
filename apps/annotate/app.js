@@ -82,14 +82,17 @@ const state = {
   // Whether a feature's form turns the camera to its part as it opens and
   // back as it closes (the Display panel's box). Off by default. Persists.
   bindFraming: AA.readStoredBindFraming(prefStore()),
-  // Whether a feature's form opens on the feature's view (its saved one, an
-  // agent's, or the one its faces give) -- the Display panel's "Snap to the
-  // suggested view". Off by default. Persists.
+  // The DEFAULTS of a feature's view, the Display panel's "When a feature
+  // opens": whether its form opens on the feature's view (its saved one, an
+  // agent's, or the one its faces give) and whether it opens cut. Both off by
+  // default; both persist. The third, Other parts, is AA.readArmOthers'. A
+  // feature's own settings (its form's) stand in for these (viewDefaults).
   viewSnap: AA.readStoredOnOff(prefStore(), AA.PREF_KEYS.viewSnap, AA.DEFAULT_VIEW_SNAP),
+  viewCut: AA.readStoredOnOff(prefStore(), AA.PREF_KEYS.viewCut, AA.DEFAULT_VIEW_CUT),
   // Every view event read (the folder's inbox, or its served copy) plus this
   // session's, and their fold (AA.foldFeatureViews).
   viewEvents: [],
-  views: { saved: {}, proposed: {} },
+  views: { saved: {}, proposed: {}, adjusted: {} },
   // The bind form's interface choice: {edgeId, sha256, faceId, direction}, or
   // null. Keyed to the element and the face it was made on (bindContext), so
   // it can never outlive either.
@@ -3390,16 +3393,17 @@ async function cmdArm(what, direction, topologyId, partId) {
     return { armed: true, part: direction, parts: armed.shas };
   }
   if (what === "others") {
+    // The DEFAULT (the Display panel's Other parts): an open form follows it
+    // unless the feature has its own (view set others).
     if (AA.ARM_OTHERS_MODES.indexOf(direction) === -1) {
       throw new Error("arm others takes " + AA.ARM_OTHERS_MODES.join(" or ") + ", got " + JSON.stringify(direction));
     }
     AA.writeArmOthers(prefStore(), direction);
     renderHintPanel();
     if (state.armed) {
-      state.armed.others = direction;
-      if (state.armed.view) state.armed.view.view.draw.others = direction;
-      applyArmDisplay();
+      settleView(state.armed);
       renderSweepRail();
+      if (state.armed.edit) paintEdit();
     }
     return direction;
   }
@@ -3485,6 +3489,8 @@ async function cmdArm(what, direction, topologyId, partId) {
     near,
     partWords: AA.partRowWords(targets[0].mesh, state.partNames).text,
     others: AA.readArmOthers(prefStore()),
+    // The feature's own view settings (its latest `adjusted`), set below.
+    own: {},
     line: "",
     flash: false,
     restore,
@@ -3492,18 +3498,14 @@ async function cmdArm(what, direction, topologyId, partId) {
   };
   state.armed.line = armedIdleLine(state.armed);
   state.armed.edit = openEdit(state.armed);
+  state.armed.own = ownViewSettings(state.armed);
   if (sweep) sweep.lastBound = null;
-  applyArmDisplay();
   state.scene.setPickFilter(state.armed.shas);
   if (framed) state.scene.frameOccurrences(anchoredOccurrences([targets[0]]));
-  // Snap to the suggested view: the feature's own, now -- or, with no faces
-  // read yet, once they land (snapWhenFacesLand).
-  if (state.viewSnap) {
-    state.armed.viewFrom = state.scene.cameraState();
-    const v = featureView(state.armed);
-    if (v) applyFeatureView(state.armed, v);
-    else state.armed.viewPending = true;
-  }
+  // The view's three controls, each the feature's own or the default: the
+  // view now -- or, with no faces read yet, once they land
+  // (snapWhenFacesLand) -- the other parts, the section.
+  settleView(state.armed);
   // With the other side of the interface bound, the faces that mate with it
   // are ranked, listed under the armed end and pre-lit (AA.rankMatingFaces);
   // the pick still takes any face of the part. Read after the arm returns:
@@ -3757,13 +3759,10 @@ function switchArmedPart(i) {
   if (a.view) state.scene.setSolidEmphasis(a.edit.sha256, []);
   a.view = null;
   a.edit = openEdit(a);
+  a.own = ownViewSettings(a);
   // The view follows the part the pick moved to.
-  if (state.viewSnap) {
-    a.viewFrom = state.scene.cameraState();
-    const v = featureView(a);
-    if (v) applyFeatureView(a, v);
-    else a.viewPending = true;
-  }
+  a.viewFrom = null;
+  settleView(a);
   readEditLines(a).then(() => snapWhenFacesLand(a)).catch(() => null);
   paintEdit();
   renderSweepRail();
@@ -3919,12 +3918,87 @@ function featureView(a) {
   return derivedFeatureView(a);
 }
 
+// The defaults (the Display panel's "When a feature opens").
+function viewDefaults() {
+  return { snap: !!state.viewSnap, others: AA.readArmOthers(prefStore()), cut: !!state.viewCut };
+}
+
+// An open form's own settings: what the feature's latest `adjusted` holds.
+function ownViewSettings(a) {
+  const e = a && a.edit;
+  if (!e || !e.key) return {};
+  try { return AA.viewSettingsOf(state.views, e.key); } catch (_) { return {}; }
+}
+
+// What each control is for an open form, now.
+function viewSettingsNow(a) {
+  return AA.effectiveViewSettings(viewDefaults(), a.own || {});
+}
+
+// THE ONE PLACE an open form's view follows its three controls: on opening
+// it, and whenever a default or one of the feature's own settings changes.
+// Snap on goes to the feature's view (eased) or waits for its faces; off
+// puts the camera back where it was when the view was taken. Other parts
+// redraws every other part; Section cuts or uncuts.
+function settleView(a) {
+  if (!a || state.armed !== a) return;
+  const s = viewSettingsNow(a);
+  a.others = s.others;
+  if (a.view) a.view.view.draw.others = s.others;
+  if (s.snap && !a.view && !a.viewPending && a.edit) {
+    if (!a.viewFrom) a.viewFrom = state.scene.cameraState();
+    const v = featureView(a);
+    if (v) applyFeatureView(a, v);
+    else a.viewPending = true;
+  } else if (!s.snap && (a.view || a.viewPending)) {
+    leaveFeatureView(a);
+  }
+  applyArmDisplay();
+  settleCut(a);
+}
+
+// The section an open form's Section asks for: the view's own where it has
+// one, else through the point the camera turns about (where a move is going,
+// mid-move), facing the camera. Off: none.
+function settleCut(a) {
+  if (!a || state.armed !== a) return;
+  let cut = null;
+  if (viewSettingsNow(a).cut) {
+    if (a.view && a.view.view.cut) cut = AA.viewCutToWorld(a.view.view.cut, a.view.matrix);
+    else {
+      const cam = state.scene.cameraState();
+      cut = { point: cam.target, normal: cam.position.map((x, i) => x - cam.target[i]) };
+    }
+  }
+  state.scene.setCutPlane(cut);
+  if (window.__featureView) window.__featureView.cut = state.scene.cutPlane();
+}
+
+// Snap turned off on an open form: the view's drawing comes down and the
+// camera glides back to where it was when the view was taken.
+function leaveFeatureView(a) {
+  const had = !!a.view;
+  a.view = null;
+  a.viewPending = false;
+  a.viewMarked = [];
+  state.scene.clearMarks("view");
+  if (a.edit) state.scene.setSolidEmphasis(a.edit.sha256, []);
+  for (const sha of state.scene.listOpenParts()) state.scene.setWireframe(sha, false);
+  window.__featureView = null;
+  if (had && a.viewFrom) state.scene.setCameraState(a.viewFrom);
+  a.viewFrom = null;
+  // Leaving the form puts a camera back only where Frame moved it.
+  a.framed = !!state.bindFraming;
+}
+
 // Go to a view: the camera glides there, the parts are drawn as it says.
+// Other parts and the section are the form's controls (settleView), not the
+// view's.
 function applyFeatureView(a, v) {
   a.view = v;
   a.viewPending = false;
   a.framed = true;
-  a.others = v.view.draw.others;
+  v.view.draw.others = a.others;
   const world = AA.viewCameraToWorld(v.view.camera, v.matrix);
   state.scene.setCameraState({ position: world.position, target: world.target, fit: null });
   a.viewCamera = state.scene.cameraState();
@@ -3943,8 +4017,8 @@ function drawFeatureView(a) {
   if (!v) return;
   const solids = Object.keys(v.view.draw.solids).filter((id) => v.view.draw.solids[id] === AA.VIEW_LOOKS[0]);
   state.scene.setSolidEmphasis(a.edit.sha256, solids, v.key == null ? null : v.key);
-  state.scene.setCutPlane(AA.viewCutToWorld(v.view.cut, v.matrix));
   applyArmDisplay();
+  settleCut(a);
 }
 
 // The view's own drawing taken down (the arm ending, or the view going).
@@ -3967,7 +4041,7 @@ function undrawFeatureView(a) {
 // still coming): it goes to the derived view once they land -- unless the
 // reader has taken the camera meanwhile.
 function snapWhenFacesLand(a) {
-  if (!a || state.armed !== a || !a.viewPending || !state.viewSnap) return;
+  if (!a || state.armed !== a || !a.viewPending || !viewSettingsNow(a).snap) return;
   const now = state.scene.cameraState();
   const was = a.viewFrom;
   const moved = was && now.position.some((x, i) => Math.abs(x - was.position[i]) > 1e-6);
@@ -3976,30 +4050,30 @@ function snapWhenFacesLand(a) {
   if (v) applyFeatureView(a, v);
 }
 
-// view snap [on|off] | view show | view save | view clear | view cut [on|off]
-// | view state -- the Display panel's box, the form's Save view and Put back,
-// and what a harness reads.
-async function cmdView(what, value) {
+// view snap [on|off] | view cut [on|off] -- two of the DEFAULTS (the Display
+// panel's "When a feature opens"; the third is `arm others`), which an open
+// form follows where the feature has no setting of its own.
+// view set <snap|others|cut> <value|default> -- the open feature's OWN
+// setting (its form's control, its menu's item), written at once as one
+// `adjusted` event; `default` takes it back.
+// view show | view save | view clear | view state -- go to the view, the
+// form's Save view and Suggested view, and what a harness reads.
+async function cmdView(what, value, third) {
   if (what === "state") return viewSnapshot();
-  if (what === "snap") {
-    state.viewSnap = value === undefined ? !state.viewSnap : AA.parseOnOff(value);
-    AA.writeStoredOnOff(prefStore(), AA.PREF_KEYS.viewSnap, state.viewSnap);
+  if (what === "snap" || what === "cut") {
+    const key = what === "snap" ? "viewSnap" : "viewCut";
+    state[key] = value === undefined ? !state[key] : AA.parseOnOff(value);
+    AA.writeStoredOnOff(prefStore(), AA.PREF_KEYS[key], state[key]);
     renderHintPanel();
-    return state.viewSnap;
-  }
-  if (what === "cut") {
-    const on = value === undefined ? !state.scene.cutPlane() : AA.parseOnOff(value);
-    const cam = state.scene.cameraState();
-    const towards = cam.position.map((x, i) => x - cam.target[i]);
-    const cut = on ? { point: cam.target, normal: towards } : null;
-    state.scene.setCutPlane(cut);
-    const a = state.armed;
-    if (a && a.view) a.view.view.cut = cut ? AA.viewCutToLocal(cut, a.view.matrix) : null;
-    renderHintPanel();
-    return state.scene.cutPlane();
+    if (state.armed && state.armed.edit) {
+      settleView(state.armed);
+      paintEdit();
+    }
+    return state[key];
   }
   const a = state.armed;
   if (!a || !a.edit) throw new Error("no feature is open -- open one from the tree");
+  if (what === "set") return setOwnViewSetting(a, value, third);
   if (what === "show") {
     const v = featureView(a);
     if (!v) return { view: null };
@@ -4008,7 +4082,27 @@ async function cmdView(what, value) {
     return viewSnapshot();
   }
   if (what === "save" || what === "clear") return saveFeatureView(a, what === "save");
-  throw new Error("view takes snap, show, save, clear, cut or state, got " + JSON.stringify(what));
+  throw new Error("view takes snap, cut, set, show, save, clear or state, got " + JSON.stringify(what));
+}
+
+// One of the open feature's own settings, set or taken back (`default`): the
+// whole set written as one `adjusted` event, then the scene follows it.
+async function setOwnViewSetting(a, key, word) {
+  if (AA.VIEW_SETTING_KEYS.indexOf(key) === -1) {
+    throw new Error("view set takes " + AA.VIEW_SETTING_KEYS.join(", ") + ", got " + JSON.stringify(key));
+  }
+  if (word === undefined) throw new Error("view set " + key + " takes a value or default");
+  const own = Object.assign({}, a.own || {});
+  if (word === "default") delete own[key];
+  else own[key] = AA.parseViewSetting(key, word);
+  const written = await writeViewEvent(a, AA.FEATURE_VIEW_ACTIONS[2], { settings: own });
+  if (written.action === "busy") return written;
+  if (state.armed === a) {
+    a.own = own;
+    settleView(a);
+    paintEdit();
+  }
+  return Object.assign(written, { settings: own });
 }
 
 // The view on screen as the record says it, in the part's frame.
@@ -4020,55 +4114,65 @@ function viewOnScreen(a) {
     fov: cam.fov, zoom: cam.zoom }, occ.elements);
   const base = a.view ? a.view.view.draw
     : AA.derivedViewDraw(state.scene.solidEmphasis(e.sha256), a.others);
-  const draw = { part: base.part, solids: Object.assign({}, base.solids), others: a.others,
-    parts: Object.assign({}, base.parts) };
-  // A part the reader hid while it was open is hidden in the view.
+  const draw = { part: base.part, solids: Object.assign({}, base.solids), others: a.others, parts: {} };
+  // Each other part whose look on screen is not the one Other parts gives it
+  // -- hidden, isolated away, drawn solid or as wireframe -- keeps that look.
+  const onScreen = {};
   for (const sha of state.scene.listOpenParts()) {
-    if (a.shas.indexOf(sha) === -1 && !state.scene.isVisible(sha) && !draw.parts[sha] &&
-      draw.others !== AA.ARM_OTHERS_MODES[1]) draw.parts[sha] = AA.VIEW_LOOKS[3];
+    onScreen[sha] = { visible: state.scene.isVisible(sha), wire: state.scene.isWireframe(sha),
+      look: state.scene.lookOf(sha) };
   }
+  draw.parts = AA.viewPartLooks(draw, onScreen, a.shas, a.near);
   const cut = state.scene.cutPlane();
   return { frame: { sha256: e.sha256, occurrence: occ.key == null ? null : occ.key }, camera, draw,
     cut: cut ? AA.viewCutToLocal(cut, occ.elements) : null, matrix: occ.elements, key: occ.key };
 }
 
-// Save view (`saved`, the screen's camera and drawing) or Put back
+// Save view (`saved`, the screen's camera and drawing) or Suggested view
 // (`cleared`): one event, numbered past the folder's.
-let viewWriteBusy = false;
 async function saveFeatureView(a, save) {
+  const shown = save ? viewOnScreen(a) : null;
+  const written = await writeViewEvent(a, save ? AA.FEATURE_VIEW_ACTIONS[0] : AA.FEATURE_VIEW_ACTIONS[1],
+    { view: shown ? { frame: shown.frame, camera: shown.camera, draw: shown.draw, cut: shown.cut } : undefined });
+  if (written.action === "busy") return written;
+  if (state.armed === a) {
+    if (save) {
+      a.view = { source: AA.VIEW_SOURCES[0], eventId: written.eventId, kind: null, matrix: shown.matrix,
+        key: shown.key, view: AA.normaliseView(written.event.view) };
+    } else if (viewSettingsNow(a).snap) {
+      const v = featureView(a);
+      if (v) applyFeatureView(a, v);
+    }
+    paintEdit();
+  }
+  setBanner(save ? "View saved" : "Back to the suggested view", "ok");
+  return { action: written.action, eventId: written.eventId, filename: written.filename };
+}
+
+// THE ONE WRITER of the pane's view events: `action` for the open feature,
+// with `extra` ({view} or {settings}), numbered past the folder's; the fold
+// and the served copy follow.
+let viewWriteBusy = false;
+async function writeViewEvent(a, action, extra) {
   if (viewWriteBusy) return { action: "busy" };
   viewWriteBusy = true;
   try {
     const e = a.edit;
-    const shown = save ? viewOnScreen(a) : null;
     if (state.storage.ensureWriter && !state.storage.writeGranted()) {
       await state.storage.ensureWriter();
       renderPaneStatus();
     }
     await readViews();
     const seq = AA.nextViewSeq(state.viewEvents);
-    const event = AA.buildFeatureViewEvent({
+    const event = AA.buildFeatureViewEvent(Object.assign({
       eventId: "view-" + String(seq).padStart(4, "0") + "-" + e.key.part + "-" + e.key.node,
-      seq, createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer), featureKey: e.key,
-      action: save ? AA.FEATURE_VIEW_ACTIONS[0] : AA.FEATURE_VIEW_ACTIONS[1],
-      view: shown ? { frame: shown.frame, camera: shown.camera, draw: shown.draw, cut: shown.cut } : undefined,
-    });
-    const written = await state.storage.writeFeatureViewEvent(AA.featureViewFilename(seq, e.key.node), event);
+      seq, createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer), featureKey: e.key, action,
+    }, extra || {}));
+    const filename = await state.storage.writeFeatureViewEvent(AA.featureViewFilename(seq, e.key.node), event);
     state.viewEvents.push(event);
     state.views = AA.foldFeatureViews(state.viewEvents);
-    if (state.armed === a) {
-      if (save) {
-        a.view = { source: AA.VIEW_SOURCES[0], eventId: event.event_id, kind: null, matrix: shown.matrix,
-          key: shown.key, view: AA.normaliseView(event.view) };
-      } else {
-        const v = featureView(a);
-        if (v) applyFeatureView(a, v);
-      }
-      paintEdit();
-    }
     publishViews().catch((err) => console.warn("the served views were not rewritten:", err));
-    setBanner(save ? "View saved" : "Back to the suggested view", "ok");
-    return { action: save ? "saved" : "cleared", eventId: event.event_id, filename: written };
+    return { action, eventId: event.event_id, filename, event };
   } finally {
     viewWriteBusy = false;
   }
@@ -4082,13 +4186,19 @@ async function publishViews() {
   await state.storage.writeServedViewLog({ schema: AA.FEATURE_VIEW_LOG_SCHEMA, events: state.viewEvents });
 }
 
-// The open form's view, as the shell and a harness read it.
+// The open form's view, as the shell and a harness read it: `settings` the
+// form's three controls (AA.viewSettingRows: each the feature's own or the
+// default, in the Display panel's words), `defaults` the Display panel's.
 function viewSnapshot() {
   const a = state.armed;
   const v = a && a.view;
-  return { snap: !!state.viewSnap, source: v ? v.source : null, saved: !!(v && v.source === AA.VIEW_SOURCES[0]),
-    pending: !!(a && a.viewPending), others: a ? a.others : AA.readArmOthers(prefStore()),
-    cut: state.scene ? state.scene.cutPlane() : null };
+  const defaults = viewDefaults();
+  const own = a ? a.own || {} : {};
+  const now = AA.effectiveViewSettings(defaults, own);
+  return { snap: now.snap, source: v ? v.source : null, saved: !!(v && v.source === AA.VIEW_SOURCES[0]),
+    pending: !!(a && a.viewPending), others: a ? a.others : defaults.others,
+    cut: state.scene ? state.scene.cutPlane() : null,
+    defaults, own: Object.assign({}, own), settings: AA.viewSettingRows(defaults, own) };
 }
 
 // End the arm and put the scene back. `reason` is what the result says.
@@ -7013,15 +7123,34 @@ function bindFramingCheckbox() {
   const group = document.createDocumentFragment();
   group.appendChild(settingCheckbox(AA.BIND_FRAMING_SETTING_LABEL, state.bindFraming,
     AA.BIND_FRAMING_SETTING_HINT, (on) => AA.exec(["bind-framing", AA.onOff(on)])));
-  // ...and beside it the view's two (a_suggestion_opens_on_its_own_view).
-  group.appendChild(settingCheckbox(AA.VIEW_SNAP_SETTING_LABEL, state.viewSnap,
-    AA.VIEW_SNAP_SETTING_HINT, (on) => AA.exec(["view", "snap", AA.onOff(on)])));
-  const others = state.armed ? state.armed.others : AA.readArmOthers(prefStore());
-  group.appendChild(settingSelect(AA.VIEW_OTHERS_SETTING_LABEL, others,
-    AA.ARM_OTHERS_MODES.map((m) => [m, AA.VIEW_OTHERS_WORDS[m]]),
-    (mode) => AA.exec(["arm", "others", mode])));
-  group.appendChild(settingCheckbox(AA.VIEW_CUT_SETTING_LABEL, !!(state.scene && state.scene.cutPlane()),
-    AA.VIEW_CUT_SETTING_HINT, (on) => AA.exec(["view", "cut", AA.onOff(on)])));
+  group.appendChild(viewDefaultsGroup());
+  return group;
+}
+
+// "When a feature opens": the DEFAULTS of the view's three controls, as the
+// same rows, in the same words and order, as a feature's form draws them for
+// that feature alone (AA.viewSettingRows). The one set of view controls over
+// the canvas (2026-12-10: Jeff found a second set here that acted on the open
+// form; it now sets what every form opens with).
+function viewDefaultsGroup() {
+  const group = document.createElement("div");
+  group.className = "an__setting-group";
+  group.setAttribute("data-view-defaults", "");
+  // The display group's own heading style (.an__hint-group h4).
+  const head = document.createElement("h4");
+  head.textContent = AA.VIEW_DEFAULTS_HEADING;
+  group.appendChild(head);
+  const verbs = {
+    snap: (on) => AA.exec(["view", "snap", AA.onOff(on)]),
+    others: (mode) => AA.exec(["arm", "others", mode]),
+    cut: (on) => AA.exec(["view", "cut", AA.onOff(on)]),
+  };
+  for (const row of AA.viewSettingRows(viewDefaults(), {})) {
+    const control = row.options ? settingSelect(row.label, row.value, row.options, verbs[row.key])
+      : settingCheckbox(row.label, row.value, row.title, verbs[row.key]);
+    control.setAttribute("data-view-setting", row.key);
+    group.appendChild(control);
+  }
   return group;
 }
 

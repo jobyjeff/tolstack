@@ -126,7 +126,11 @@ traced ratio" — never restate the rule elsewhere).
   derived from its faces -- that its form opens on with **Snap to the
   suggested view** on, every app camera move is eased, and Next walks the
   tree's Unchecked or Bound run; a view is its own event stream,
-  `data/inbox/feature-views/` (same document, "A feature's view").
+  `data/inbox/feature-views/` (same document, "A feature's view"). Since
+  2026-12-10 its controls (Snap, Other parts, Section) are two layers of one
+  set: the Display panel's defaults, and the form's own for one feature, an
+  `adjusted` event a changed default never rewrites (same section, whose table
+  is the one statement of them).
 - **Where a feature is, in the assembly** → `scripts/fit_bound_features.py`
   and `tolerance_stack/feature_geometry.py` (2026-09-30). A committed binding
   becomes a *fitted nominal* — a sphere centre, a bore axis — in the part's

@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "Save view keeps each other part's look where it is not the one Other parts gives it -- hidden, solid, wireframe or see-through -- and nothing for a part drawn as Other parts says",
+  "mutations": [
+    {
+      "contract": "Save view keeps each part's look, not only the hidden set.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md",
+      "note": "Declared with the guard by handoff view_defaults_sit_outside_the_binding_menu_and_overrides_inside (2026-12-10). Only a hidden part is kept, as before 2026-12-10, so a part shown solid or as wireframe opens as Other parts says.",
+      "file": "apps/annotate/feature_view.js",
+      "find": "      if (now !== AA.viewLookOnScreen(plan[sha])) out[sha] = now;",
+      "replace": "      if (now === AA.VIEW_LOOKS[3] && now !== AA.viewLookOnScreen(plan[sha])) out[sha] = now;"
+    }
+  ]
+}

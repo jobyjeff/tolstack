@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
+  "expect_red": "[real] an override is not carried to the next feature, and a default switched while that form is open reaches it at once",
+  "mutations": [
+    {
+      "contract": "A default switched while a form is open reaches it.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md",
+      "note": "Declared with the guard by handoff view_defaults_sit_outside_the_binding_menu_and_overrides_inside (2026-12-10). Section switched in the Display panel waits for the next form.",
+      "file": "apps/annotate/app.js",
+      "find": "    if (state.armed && state.armed.edit) {\n      settleView(state.armed);\n      paintEdit();\n    }\n    return state[key];",
+      "replace": "    return state[key];"
+    }
+  ]
+}

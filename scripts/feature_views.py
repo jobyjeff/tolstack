@@ -34,8 +34,12 @@ from typing import Any, Dict, Iterable, List, Optional
 SCHEMA = "joby.tolerance_stack/feature-view/v0"
 SCHEMA_LOG = "joby.tolerance_stack/feature-view-log/v0"
 #: What a view event does: ``saved`` is the feature's view from now on;
-#: ``cleared`` puts it back to the one its faces give.
-ACTIONS = ("saved", "cleared")
+#: ``cleared`` puts it back to the one its faces give; ``adjusted`` records the
+#: controls set for this feature only (its ``settings``, whole).
+ACTIONS = ("saved", "cleared", "adjusted")
+#: The view's controls (the annotator's ``AA.VIEW_SETTING_KEYS``): the pane's
+#: Display settings hold each one's default, a feature's ``settings`` its own.
+SETTING_KEYS = ("snap", "others", "cut")
 #: How one part, or one solid of the feature's part, is drawn.
 VIEW_LOOKS = ("solid", "transparent", "wireframe", "hidden")
 #: How every other part is drawn (the annotator's AA.ARM_OTHERS_MODES).
@@ -113,9 +117,26 @@ def normalise_view(v: Any) -> Dict[str, Any]:
     }
 
 
+def normalise_settings(s: Any) -> Dict[str, Any]:
+    """A feature's settings checked and copied (the JS ``AA.normaliseViewSettings``):
+    only the controls set for it; a key left out follows its default."""
+    if not isinstance(s, dict):
+        raise ValueError("a feature's settings are an object")
+    out: Dict[str, Any] = {}
+    for k, v in s.items():
+        _one_of(k, SETTING_KEYS, "a view setting")
+        if k == "others":
+            out[k] = _one_of(v, OTHERS_MODES, "the other parts' look")
+        elif isinstance(v, bool):
+            out[k] = v
+        else:
+            raise ValueError(f"{k} is true or false, got {v!r}")
+    return out
+
+
 def build_event(*, event_id: str, seq: int, created_at: str, recorded_by: str,
                 feature_key: Dict[str, str], action: str, view: Optional[Dict[str, Any]] = None,
-                proposal: Optional[str] = None) -> Dict[str, Any]:
+                proposal: Optional[str] = None, settings: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """One view event, in the JS writer's shape (``AA.buildFeatureViewEvent``)."""
     _one_of(action, ACTIONS, "a view event's action")
     if not isinstance(seq, int) or seq < 1:
@@ -134,24 +155,38 @@ def build_event(*, event_id: str, seq: int, created_at: str, recorded_by: str,
     if action == ACTIONS[0]:
         event["view"] = normalise_view(view)
     elif view:
-        raise ValueError("a cleared view carries no view")
+        raise ValueError("only a saved view carries a view")
+    if action == ACTIONS[2]:
+        if proposal:
+            raise ValueError("a feature's settings are its own, never a proposal's")
+        event["settings"] = normalise_settings(settings)
+    elif settings:
+        raise ValueError("only an adjusted view carries settings")
     return event
 
 
 def fold(events: Iterable[Dict[str, Any]]) -> Dict[str, Dict[str, str]]:
     """Latest wins, by seq, then by log order: ``{"saved": {feature key: event
-    id}, "proposed": {proposal id: event id}}`` -- the JS ``AA.foldFeatureViews``,
-    by event id. An event the format refuses is skipped."""
+    id}, "proposed": {proposal id: event id}, "adjusted": {feature key: event
+    id}}`` -- the JS ``AA.foldFeatureViews``, by event id. A feature's settings
+    fold apart from its view. An event the format refuses is skipped."""
     ordered = sorted(((e, i) for i, e in enumerate(events)
                       if isinstance(e, dict) and e.get("schema") == SCHEMA),
                      key=lambda pair: (pair[0].get("seq", 0), pair[1]))
     saved: Dict[str, str] = {}
     proposed: Dict[str, str] = {}
+    adjusted: Dict[str, str] = {}
     for e, _ in ordered:
         try:
             key = feature_key_string(e.get("feature_key"))
             if e.get("action") == ACTIONS[0]:
                 normalise_view(e.get("view"))
+            elif e.get("action") == ACTIONS[2]:
+                if e.get("proposal"):
+                    continue
+                normalise_settings(e.get("settings"))
+                adjusted[key] = e["event_id"]
+                continue
             elif e.get("action") != ACTIONS[1]:
                 continue
         except ValueError:
@@ -161,7 +196,7 @@ def fold(events: Iterable[Dict[str, Any]]) -> Dict[str, Dict[str, str]]:
             into.pop(at, None)
         else:
             into[at] = e["event_id"]
-    return {"saved": saved, "proposed": proposed}
+    return {"saved": saved, "proposed": proposed, "adjusted": adjusted}
 
 
 def load_events(data_root: Path) -> List[Dict[str, Any]]:

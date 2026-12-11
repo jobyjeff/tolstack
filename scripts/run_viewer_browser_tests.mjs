@@ -7140,6 +7140,20 @@ async function installRealAnnotatorReads(page, seed) {
       P.readPartMeshAliases = async () => seed.aliases;
       P.readKinematicProjection = async () =>
         json("/projections/viewer/kinematic/kinematic_studies.json");
+      // `carryViews: true`: the view events written survive a reload of the
+      // page (in the tab's sessionStorage, the one store a reload keeps), so a
+      // check can reload and read back what a form wrote, as the folder would.
+      if (seed.carryViews) {
+        const KEY = "tolstack.test.carriedViews";
+        const carried = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (_) { return []; } };
+        const write = P.writeFeatureViewEvent;
+        P.readFeatureViewLog = async () => ({ schema: AA.FEATURE_VIEW_LOG_SCHEMA, events: carried() });
+        P.writeFeatureViewEvent = async function (filename, event) {
+          const out = await write.call(this, filename, event);
+          sessionStorage.setItem(KEY, JSON.stringify(carried().concat([event])));
+          return out;
+        };
+      }
       // `contact: true`: the contact suggestions on disk whatever the binding
       // -- a joint end's candidate list reads them.
       if (seed.contact) {
@@ -13195,7 +13209,11 @@ async function testPaneKeepsFramingScopeAndWidth(browser, label, topologies) {
 // reopened form comes back to it; Suggested view puts it back. Every camera
 // move the app makes is eased, and the reader pressing on the scene stops it
 // where it is. Next walks the tree's filter's run and the form says where in
-// it the reader is. On model v2 at 2560 x 1300, writes to memory.
+// it the reader is. Since 2026-12-10 (handoff view_defaults_sit_outside_the_
+// binding_menu_and_overrides_inside) the view's three controls are two
+// layers: the Display panel's defaults, and the form's own for one feature,
+// written as an `adjusted` event that a reload reads back. On model v2 at
+// 2560 x 1300, writes to memory carried across a reload.
 async function testFeatureOpensOnItsView(browser, label, topologies) {
   const checks = [];
   const push = (name, cond) => checks.push({ name, cond: !!cond });
@@ -13212,7 +13230,7 @@ async function testFeatureOpensOnItsView(browser, label, topologies) {
   const page = await browser.newPage({ viewport: { width: 2560, height: 1300 } });
   page.on("pageerror", (e) => errors.push(String(e)));
   await installRealAnnotatorReads(page, { meshes: index.meshes, runs: index.runs, aliases: index.aliases,
-    binding: "real", contact: true });
+    binding: "real", contact: true, carryViews: true });
   const { inPane, until } = paneWaits(page, label, 120000);
   const row = (fid) => `#navtree [data-nav-kind="feature"][data-nav-id="${fid}"]`;
   const showRow = async (fid) => {
@@ -13273,19 +13291,23 @@ async function testFeatureOpensOnItsView(browser, label, topologies) {
     const da = d(a), db = d(b);
     return da[0] * db[0] + da[1] * db[1] + da[2] * db[2] > 0.9999;
   };
-  try {
-    await page.goto(url + "/apps/viewer/topology.html?topology=" + MODEL_ALONE_TOPOLOGY +
-      "&node=blade_root_pitch_arm_locating_boss&view=3d", { waitUntil: "load" });
-    await page.evaluate(() => {
-      ["tolstack.annotate.bindFraming", "tolstack.annotate.viewSnap", "tolstack.annotate.armOthers"]
-        .forEach((k) => window.localStorage.removeItem(k));
-    });
+  const boot = async () => {
     await page.reload({ waitUntil: "load" });
     await page.waitForSelector("#topopane svg", { timeout: 30000 }).catch(() => {});
     await openPaneReported(page, label);
     await until((w) => w.__embedTree && w.__scene && w.__scene.parts.size >= 10 && !w.__scene._loading.size,
       null, 120000).catch(() => {});
     await page.waitForTimeout(3000);
+  };
+  try {
+    await page.goto(url + "/apps/viewer/topology.html?topology=" + MODEL_ALONE_TOPOLOGY +
+      "&node=blade_root_pitch_arm_locating_boss&view=3d", { waitUntil: "load" });
+    await page.evaluate(() => {
+      ["tolstack.annotate.bindFraming", "tolstack.annotate.viewSnap", "tolstack.annotate.armOthers",
+        "tolstack.annotate.viewCut"].forEach((k) => window.localStorage.removeItem(k));
+      window.sessionStorage.removeItem("tolstack.test.carriedViews");
+    });
+    await boot();
     const BOSS = "blade_root@blade_root_pitch_arm_locating_boss";
     await showRow(BOSS);
     const editable = await page.evaluate(() => Array.from(document.querySelectorAll("#navtree [data-nav-edit]"))
@@ -13388,6 +13410,110 @@ async function testFeatureOpensOnItsView(browser, label, topologies) {
       "where in the run it is",
       n1 > 1 && n2 === n1 && k2 === k1 + 1 && on2 && on2 !== F && !!v2);
     await cancel();
+    await page.evaluate(() => { const b = document.querySelector('button[data-nav-filter="bound"]'); if (b) b.click(); });
+    await page.waitForTimeout(600);
+
+    // --- 5. two layers: the defaults, and one feature's own -----------------
+    // Defaults: Snap on (step 1), Other parts transparent, Section off.
+    const G = editable.find((x) => x !== F && x.split("@")[0] !== F.split("@")[0]) || editable.find((x) => x !== F);
+    const viewState = () => inPane((w) => w.AnnotateApp.exec(["view", "state"]));
+    const shown = () => inPane((w) => w.__scene.listOpenParts().filter((s) => w.__scene.isVisible(s)).length);
+    const wired = () => inPane((w) => w.__scene.listOpenParts().filter((s) => w.__scene.isWireframe(s)).length);
+    const formRows = () => page.evaluate(() => Array.from(document.querySelectorAll(
+      '#navform [data-form-list="view"] [data-view-setting]')).map((r) => ({ key: r.getAttribute("data-view-setting"),
+      own: r.getAttribute("data-view-own") === "true", text: r.querySelector(".navform__setting-name").textContent })));
+    const ownIs = (want) => until((w, want) => {
+      const v = w.__embedTree && w.__embedTree.edit && w.__embedTree.edit.view;
+      return !!v && JSON.stringify(v.own) === want;
+    }, JSON.stringify(want), 30000).then(() => true, () => false);
+    await inPane((w) => w.AnnotateApp.exec(["help", "on"]));
+    const defaultsRows = await inPane((w) => Array.from(w.document.querySelectorAll(
+      "#hint-panel [data-view-defaults] [data-view-setting]")).map((r) => ({ key: r.getAttribute("data-view-setting"),
+      text: r.textContent })));
+    const heading = await inPane((w) => {
+      const h = w.document.querySelector("#hint-panel [data-view-defaults] h4");
+      return h ? h.textContent : null;
+    });
+    await inPane((w) => w.AnnotateApp.exec(["help", "off"]));
+    const before = await camera();
+    await open(F);
+    await viewed();
+    const entered = await formRows();
+    const atView = await camera();
+    const shown0 = await shown();
+    console.log(`      [${label}] Display "${heading}": ${JSON.stringify(defaultsRows)}; form: ${JSON.stringify(entered)}`);
+    push("[real] the form shows the view's three controls the moment it opens -- Snap, Other parts, Section, " +
+      "in the Display panel's words and order -- and the Display panel holds them once, as the defaults",
+      entered.map((r) => r.key).join() === "snap,others,cut" && entered.every((r) => !r.own) &&
+      defaultsRows.map((r) => r.key).join() === "snap,others,cut" && heading &&
+      entered.every((r, i) => defaultsRows[i].text.indexOf(r.text) !== -1) &&
+      (await page.locator('#navform [data-form-act="save-view"]').count()) === 1);
+
+    // Section, then Other parts, on this feature alone: each changes the scene.
+    await page.locator('#navform [data-view-setting="cut"] input').first().click({ timeout: 10000 }).catch(() => {});
+    const cutOwn = await ownIs({ cut: true });
+    const cut1 = await inPane((w) => w.__scene.cutPlane());
+    await page.selectOption('#navform [data-view-setting="others"] select', "hide").catch(() => {});
+    const hideOwn = await ownIs({ cut: true, others: "hide" });
+    const shown1 = await shown();
+    const marked = await formRows();
+    push("[real] a form's Section and Other parts act on the scene at once and are marked as this feature's own",
+      cutOwn && !!cut1 && hideOwn && shown1 < shown0 &&
+      marked.filter((r) => r.own).map((r) => r.key).join() === "others,cut");
+
+    // Snap off on this feature: the camera eases back; its ↺ takes it to the view again.
+    await page.locator('#navform [data-view-setting="snap"] input').first().click({ timeout: 10000 }).catch(() => {});
+    await ownIs({ cut: true, others: "hide", snap: false });
+    await until((w) => !w.__scene.cameraMoving(), null, 30000).catch(() => {});
+    const offCam = await camera();
+    const offView = await inPane((w) => w.__featureView);
+    await page.locator('#navform [data-view-setting="snap"] [data-form-act="view-default"]').first()
+      .click({ timeout: 10000 }).catch(() => {});
+    await ownIs({ cut: true, others: "hide" });
+    await viewed();
+    const backCam = await camera();
+    console.log(`      [${label}] snap off -> ${JSON.stringify(offCam.position.map(Math.round))} ` +
+      `(opened from ${JSON.stringify(before.position.map(Math.round))}); default again -> ` +
+      `${JSON.stringify(backCam.position.map(Math.round))} (view ${JSON.stringify(atView.position.map(Math.round))})`);
+    push("[real] Snap off on one feature puts the camera back where it was and drops the view; its ↺ takes it " +
+      "back to the default, and the view",
+      !offView && near(offCam, before, 0.05) && sameLook(backCam, atView));
+    await cancel();
+
+    // The next feature follows the defaults; a default switched while its form
+    // is open reaches it at once.
+    await open(G);
+    await viewed();
+    const g0 = await viewState();
+    await inPane((w) => w.AnnotateApp.exec(["arm", "others", "wireframe"]));
+    await inPane((w) => w.AnnotateApp.exec(["view", "cut", "on"]));
+    const g1 = await viewState();
+    const gWired = await wired();
+    push("[real] an override is not carried to the next feature, and a default switched while that form is open " +
+      "reaches it at once",
+      JSON.stringify(g0.own) === "{}" && g0.others === "ghost" && !g0.cut &&
+      JSON.stringify(g1.own) === "{}" && g1.others === "wireframe" && !!g1.cut && gWired > 0);
+    await cancel();
+
+    // After a reload: the feature's own still stand, past the changed defaults;
+    // the other feature follows the defaults.
+    await boot();
+    await open(F);
+    await viewed();
+    const f2 = await viewState();
+    const fRows = await formRows();
+    await cancel();
+    await open(G);
+    await viewed();
+    const g2 = await viewState();
+    await cancel();
+    console.log(`      [${label}] after a reload: ${F} own ${JSON.stringify(f2.own)} others ${f2.others} ` +
+      `cut ${!!f2.cut}; ${G} own ${JSON.stringify(g2.own)} others ${g2.others} cut ${!!g2.cut}`);
+    push("[real] after a reload a feature's own settings are still there, and the changed defaults left them " +
+      "alone; the next feature opens on the defaults",
+      JSON.stringify(f2.own) === JSON.stringify({ cut: true, others: "hide" }) && f2.others === "hide" && !!f2.cut &&
+      fRows.filter((r) => r.own).map((r) => r.key).join() === "others,cut" &&
+      JSON.stringify(g2.own) === "{}" && g2.others === "wireframe" && !!g2.cut);
   } finally {
     await page.close().catch(() => {});
     server.close();

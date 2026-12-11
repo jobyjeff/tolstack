@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
+  "expect_red": "[real] a form's Section and Other parts act on the scene at once and are marked as this feature's own",
+  "mutations": [
+    {
+      "contract": "A form's view control changes the scene when pressed.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md",
+      "note": "Declared with the guard by handoff view_defaults_sit_outside_the_binding_menu_and_overrides_inside (2026-12-10). The setting is written and marked, and the scene stays as it was.",
+      "file": "apps/annotate/app.js",
+      "find": "    a.own = own;\n    settleView(a);\n",
+      "replace": "    a.own = own;\n"
+    }
+  ]
+}
