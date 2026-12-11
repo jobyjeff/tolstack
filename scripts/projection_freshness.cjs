@@ -443,8 +443,8 @@ function calloutDrift(stamp, indexOverride) {
       if (now !== hash) moved.push(file.replace(/\.json$/, "") + (now === null ? " (gone)" : ""));
     }
     if (moved.length) {
-      out.push(moved.length + " linked drawing(s) read at a different export than " +
-        "now sit in the callout index: " + show(moved));
+      out.push(moved.length + " linked drawing(s) changed in the callout index " +
+        "since it was built (a new export): " + show(moved));
     }
   }
   if (rec.events_dir) {

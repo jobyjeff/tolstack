@@ -99,7 +99,7 @@ def test_a_new_export_of_a_cited_drawing_reads_stale_and_names_it(linked) -> Non
     root, index_dir, _ = linked
     _index(index_dir, "hub", CITED, 18.1)
     text = _stale_text(root)
-    assert "hub" in text and "different export" in text
+    assert "hub" in text and "new export" in text
 
 
 def test_a_new_export_of_an_uncited_drawing_does_not_move_it(linked) -> None:
