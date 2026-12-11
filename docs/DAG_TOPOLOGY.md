@@ -1439,7 +1439,7 @@ counts components rather than assuming one either way.
 Handoff `model_v2_is_the_end_stop_linkage_in_five_bodies_and_the_nav_switches_models`
 (2026-11-08): the first rung of the reset in
 `dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md`.
-The graph: 40 parts, 112 interfaces, 151 edges, 52 branch points, 40 grounded
+The graph: 40 parts, 112 interfaces, 152 edges, 53 branch points, 41 grounded
 loops, 42 gap edges. No edge carried a dimension at founding, and each said what
 would close it. Its one study is the blade-pitch kinematic study on borrowed bands
 (2026-11-22, "A kinematic study on a model that reuses another's ids", below);

@@ -1,14 +1,14 @@
 ---
 type: chore
 priority: med
-status: deferred
+status: resolved
 area: topologies/v2
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261122_v2_carries_the_ten_citations_v1_already_has_and_its_own_stop_stacks.md
 class: citation_authoring_gap
 defer_until: 2026-12-24
-resolution: deferred 2026-11-25 (triage) -- med beyond BUDGET=3 | woke 2026-12-10 -- date trigger passed; re-triage | re-deferred (triage 2026-12-10): med beyond the 3-handoff budget
+resolution: deferred 2026-11-25 (triage) -- med beyond BUDGET=3 | woke 2026-12-10 -- date trigger passed; re-triage | re-deferred (triage 2026-12-10): med beyond the 3-handoff budget | resolved 2026-12-11 (the_fresh_reads_sure_findings_are_entered_in_the_model): F5 landed, v2 has no untraced workbook band left; v1 is frozen
 ---
 
 # Two of the "ten citations" v1 holds are untraced workbook bands, and two table drawings differ
@@ -32,3 +32,7 @@ rule, not citations.
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 V2's half is batch 2's (F5); v1 is frozen. Close when F5 lands.
+
+## Resolved 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`)
+
+F5 has landed. v2's `pitch_link_length` now cites 213861-002's ⌖ Ø0.15 B about the basic 106.0, as ±0.075, traced. That is the callout `pitch_link_race_bores` carries. The other workbook band, `pitch_arm_link_hole_to_clocking_hole`, left v2 on 2026-12-01. So v2 has no untraced workbook band from this table. v1 keeps both, because it is frozen, as the 2026-12-11 disposition says.

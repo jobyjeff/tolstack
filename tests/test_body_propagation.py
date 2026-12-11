@@ -312,10 +312,22 @@ def test_a_dimension_from_the_face_its_part_is_held_by_moves_its_other_end():
     edge = v2.edge("piston_head_upper_thickness")
     plain = bp.moving_end(graph, root, edge.id, "piston_head_upper_step_face",
                           "piston_heads_seat")
-    assert plain == ("piston_heads_seat", -1)
+    # Since 2026-12-11 the piston body's head boss hangs off its datum B
+    # (the_fresh_reads_sure_findings_are_entered_in_the_model), and the distance
+    # rule reaches the step face too: both rules agree here.
+    assert plain == ("piston_head_upper_step_face", 1)
     assert bp.held_face_moving_end(v2, edge, "piston_head_upper_step_face",
                                    "piston_heads_seat", holds, plain) == (
         "piston_head_upper_step_face", 1)
+    # The plate-end inner race sits on its bolt by its bore: the distance rule
+    # would move the bore, the held face moves the ball centre.
+    race = v2.edge("pitch_link_upper_inner_race_bore_to_ball")
+    plain = bp.moving_end(graph, root, race.id, "pitch_link_upper_ball_centre",
+                          "pitch_link_upper_inner_race_bore")
+    assert plain == ("pitch_link_upper_inner_race_bore", -1)
+    assert bp.held_face_moving_end(v2, race, "pitch_link_upper_ball_centre",
+                                   "pitch_link_upper_inner_race_bore", holds, plain) == (
+        "pitch_link_upper_ball_centre", 1)
     shoulder = v2.edge("piston_body_shoulder_to_top")
     plain = bp.moving_end(graph, root, shoulder.id, "piston_body_top_face",
                           "piston_body_head_seat")
