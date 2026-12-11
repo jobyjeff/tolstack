@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+  "expect_red": "opening a row selects its element on the map",
+  "mutations": [
+    {
+      "contract": "a row selects its feature or edge on the map and in the grid",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
+      "note": "the line id is not an element id, so nothing is selected",
+      "file": "apps/viewer/topology_app.js",
+      "find": "selectElement(VA.REVIEW_LINE_KINDS[line.kind].focus, line.element);",
+      "replace": "selectElement(VA.REVIEW_LINE_KINDS[line.kind].focus, line.id);"
+    }
+  ]
+}

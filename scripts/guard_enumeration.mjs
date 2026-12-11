@@ -906,7 +906,10 @@ export const DECLARED_GUARDS = {
   // its own view": Snap, Save view, the eased move, Next under Bound, each with
   // a spec; and its `[real] ... (skipped: ...)` push, whose condition is the
   // literal `true`, so no mutation can redden it.
-  browser: { declared: 822, enrollable: 795, names: "c1faff40509e" },
+  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +15 -- "the model's
+  // Checklist": fourteen, each with a spec, and its `[real] ... (skipped: ...)`
+  // push, whose condition is the literal `true`.
+  browser: { declared: 837, enrollable: 810, names: "a32e05642a1a" },
 };
 
 

@@ -3650,19 +3650,20 @@ async function testTheChecklist(browser, label) {
   try {
     await page.goto(`${url}/apps/viewer/topology.html?topology=${CHECKLIST_TOPOLOGY}`, { waitUntil: "load" });
     const entry = `#navtree [data-nav-kind="checklist"][data-nav-id="${CHECKLIST_TOPOLOGY}"]`;
-    await page.waitForSelector(entry, { timeout: 30000 });
-    push("the nav offers a Checklist under the end-stop model", true);
+    const offered = await page.waitForSelector(entry, { timeout: 30000 }).then(() => true, () => false);
+    push("the nav offers a Checklist under the end-stop model", offered);
+    if (!offered) throw new Error("no Checklist in the nav");
     await page.click(entry);
     await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 15000 });
     const rows = await page.$$eval("#detail .ck tr.ck__row", (trs) =>
       trs.map((tr) => [tr.getAttribute("data-review-line"),
         tr.querySelector("[data-review-state]").getAttribute("data-review-state")]));
     const want = file.nodes.map((n) => `feature:${n.id}`).concat(file.edges.map((e) => `edge:${e.id}`));
-    push(`the Checklist has one row per node and edge of the topology file (${rows.length} rows, ` +
-      `${want.length} in the file)`, rows.length === want.length &&
+    console.log(`  the Checklist: ${rows.length} rows, ${want.length} nodes and edges in the file`);
+    push("the Checklist has one row per node and edge of the topology file", rows.length === want.length &&
       [...new Set(rows.map((r) => r[0]))].sort().join() === [...want].sort().join());
     const count = await page.$eval('#detail [data-review-count="lines"] .ck__num', (n) => n.textContent);
-    push(`the head counts the lines (${count})`, Number(count) === want.length);
+    push("the head counts the lines", Number(count) === want.length);
     const unsignedOpen = rows.filter((r) => !signedLines.has(r[0])).every((r) => r[1] === "not_checked");
     push("every line the served log does not name reads not checked", unsignedOpen);
     push("the Checklist is grouped by body then part",
@@ -3675,7 +3676,7 @@ async function testTheChecklist(browser, label) {
     const pilotRow = rows.find((r) => r[0] === pilot);
     if (pilotEvents.length) {
       const last = pilotEvents[pilotEvents.length - 1];
-      push(`the pilot bore's row reads ${last.verdict}`, pilotRow && pilotRow[1] === last.verdict);
+      push("the pilot bore's row reads the served log's verdict", pilotRow && pilotRow[1] === last.verdict);
     }
     await page.click(`#detail tr.ck__row[data-review-line="${pilot}"]`);
     await page.waitForSelector(`#detail [data-review-detail="${pilot}"]`, { timeout: 10000 });
@@ -3691,7 +3692,7 @@ async function testTheChecklist(browser, label) {
     const selected = await page.evaluate(() => Array.from(document.querySelectorAll(
       "#topopane svg.tv__map [data-map-kind]")).filter((n) => /--selected\b/.test(n.getAttribute("class") || ""))
       .map((n) => n.getAttribute("data-map-id")));
-    push(`opening a row selects its element on the map (${selected.join(", ")})`,
+    push("opening a row selects its element on the map",
       selected.some((id) => String(id).includes("piston_cover_pilot_bore")));
 
     // Jeff signs a line from the row: the event is the script's shape, the
@@ -3723,7 +3724,8 @@ async function testTheChecklist(browser, label) {
     }).catch((e) => ({ error: String(e) }));
     const ev = written.out && written.out[0] && written.out[0][1];
     const line = list.lines.find((l) => l.id === boss);
-    push(`a sign-off on the page writes one event in the script's shape (${written.error || (written.out || []).map((o) => o[0]).join()})`,
+    if (written.error) console.log(`  the fake folder: ${written.error}`);
+    push("a sign-off on the page writes one event in the script's shape",
       ev && written.out.length === 1 && written.out[0][0] === "0001_feature_hub_spindle_bore_axis_review.json" &&
       ev.schema === "joby.tolerance_stack/model-review/v0" && ev.recorded_by === "viewer:jeff" &&
       ev.verdict === "checked" && ev.fingerprint === line.fingerprint && ev.answers.edge_joins_its_features === "does_not_apply");
@@ -3731,7 +3733,7 @@ async function testTheChecklist(browser, label) {
       written.served && written.served.events && written.served.events.length === 1);
     const bossState = await page.$eval(`#detail tr.ck__row[data-review-line="${boss}"] [data-review-state]`,
       (n) => n.getAttribute("data-review-state"));
-    push(`the signed row turns (${bossState})`, bossState === "checked");
+    push("the signed row turns", bossState === "checked");
 
     // The study's header counts the lines its rows stand on.
     const study = `#navtree [data-nav-kind="kinematic"][data-nav-id="${CHECKLIST_STUDY}"]`;
@@ -3739,11 +3741,12 @@ async function testTheChecklist(browser, label) {
     await page.waitForSelector("#detail [data-review-study-count]", { timeout: 15000 });
     const studyText = await page.$eval("#detail [data-review-study-count]", (n) => n.textContent);
     const standing = list.lines.filter((l) => (l.rows || []).some((r) => r.study === CHECKLIST_STUDY)).length;
-    push(`the study's header counts its lines (${studyText}; ${standing} stand under it)`,
+    console.log(`  the study's header: ${studyText}; ${standing} lines stand under it`);
+    push("the study's header counts the lines its rows stand on",
       new RegExp(`^\\d+ of ${standing} lines signed`).test(studyText));
     await page.click("#detail [data-review-study-count]");
-    await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 10000 });
-    push("the study's count opens the Checklist", true);
+    push("the study's count opens the Checklist",
+      await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 10000 }).then(() => true, () => false));
   } catch (err) {
     errors.push(String(err && err.stack || err));
   } finally {

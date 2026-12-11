@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+  "expect_red": "an open row shows its citation, its crop and its bound surface",
+  "mutations": [
+    {
+      "contract": "a row opens to what it was checked against",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
+      "note": "the citation's label is the one the guard reads",
+      "file": "apps/viewer/views/checklist.js",
+      "find": "kv(facts, \"Citation\", citationText(line.citation) || \"none\");",
+      "replace": "kv(facts, \"Source\", citationText(line.citation) || \"none\");"
+    }
+  ]
+}
