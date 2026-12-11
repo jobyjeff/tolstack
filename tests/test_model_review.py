@@ -83,8 +83,13 @@ def test_a_line_carries_what_a_checker_reads(v2):
     assert boss["citation"]["callout"] == "Ø 215.900 0.000/-0.050 with ⊥ Ø0.05 F"
     assert boss["questions"] == ["value_is_the_callout", "callout_is_this_feature",
                                  "crop_shows_the_callout", "surface_is_this_feature"]
+    # A face with no size: no value, no citation, no crop. (The pilot bore
+    # stood here until 2026-12-10, when it gained 214958-002's Ø 58.572 ±0.025.)
+    shoulder = _line(v2, "feature:piston_cover_end_stop_shoulder")
+    assert shoulder["value"] is None and shoulder["citation"] is None and shoulder["crop"] is None
     pilot = _line(v2, PILOT)
-    assert pilot["value"] is None and pilot["citation"] is None and pilot["crop"] is None
+    assert pilot["value"] == {"nominal": 58.572, "min": 58.547, "max": 58.597}
+    assert (pilot["citation"]["document"], pilot["citation"]["sheet"]) == ("214958-002", 3)
     edge = _line(v2, "edge:hub_boss_in_tan_link_mount_pilot")
     assert edge["ends"] == {"from": "hub_spindle_bore_axis", "to": "tan_link_mount_pilot_bore",
                             "kind": "gap", "interface": "pin_in_bore"}

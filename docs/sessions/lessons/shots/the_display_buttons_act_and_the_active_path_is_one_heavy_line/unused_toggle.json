@@ -1,0 +1,26 @@
+[
+ {
+  "t": 0,
+  "label": "Unused: dimmed",
+  "unlitHidden": 0,
+  "unlit": 33
+ },
+ {
+  "t": 40,
+  "label": "Unused: hidden",
+  "unlitHidden": 33,
+  "unlit": 33
+ },
+ {
+  "t": 80,
+  "label": "Unused: hidden",
+  "unlitHidden": 33,
+  "unlit": 33
+ },
+ {
+  "t": 120,
+  "label": "Unused: hidden",
+  "unlitHidden": 33,
+  "unlit": 33
+ }
+]

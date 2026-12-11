@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)",
+  "expect_red": "[real] on each of v2's studies every edge on the map is lit or dimmed, and the lit ones are the study's path in one piece",
+  "mutations": [
+    {
+      "contract": "A study's route is one piece on the map: a node two parts share is lit through its interface.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md",
+      "note": "Leaves the route unclosed, so the feather-stop chain's dimensions stand as four islands (Jeff's isolated lit edges).",
+      "file": "apps/viewer/views/map.js",
+      "find": "      if (ends.length && ends.every(function (fid) { return out[key(F.feature, fid)]; })) {",
+      "replace": "      if (false) { /* mutated: the route is not closed over its interfaces */"
+    }
+  ]
+}

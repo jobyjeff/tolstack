@@ -63,18 +63,6 @@
     edgeMode.onclick = handlers.onEdgeValueOnly;
     root.appendChild(edgeMode);
 
-    // Fit: the wheel zooms the map and a drag pans it; this one click fits
-    // the whole map to its region again (views/map.js's `mapFit`). `0` is its
-    // key. Always present -- every model draws a map.
-    if (handlers.onFit) {
-      var fit = VA.el("button", "ghost tvpick__mode", "Fit");
-      fit.setAttribute("id", "dag-fit");
-      fit.setAttribute("title", "Fit the whole map to its region. " +
-        "Scroll wheel zooms, drag pans.");
-      fit.onclick = handlers.onFit;
-      root.appendChild(fit);
-    }
-
     // Which of the 3D pane and the DAG the middle shows (VA.PANE_VIEWS), only
     // while the pane is open: with it closed the DAG has the middle anyway.
     if (handlers.onPaneView && handlers.paneOpen) {
@@ -108,10 +96,14 @@
 
     // The grid's assemblies (a_part_may_contain_parts): fold each to its one
     // rolled-up row, or open them all. Shown only where the model has one.
+    // Each only where it would change the grid on screen
+    // (VA.gridAssemblyFolds, `handlers.assemblyFolds`).
     if (handlers.onAssemblies && (handlers.assemblies || []).length) {
+      var folds = handlers.assemblyFolds || { collapse: true, expand: true };
       [[true, "Collapse assemblies", "assemblies-collapse",
         "Show each assembly as one row: its parts' total, so the stack's total is unchanged."],
        [false, "Expand all", "assemblies-expand", "Show every part of every assembly."]]
+        .filter(function (spec) { return spec[0] ? folds.collapse : folds.expand; })
         .forEach(function (spec) {
           var b = VA.el("button", "ghost tvpick__mode", spec[1]);
           b.setAttribute("id", spec[2]);
@@ -202,6 +194,21 @@
         };
         root.appendChild(view3d);
       }
+    }
+
+    // Fit: the wheel zooms the map and a drag pans it; this one click fits
+    // the whole map to its region again (views/map.js's `mapFit`). `0` is its
+    // key. Last on the bar: it shows only once the reader has moved the map
+    // off its fit (topology_app.js's showFit), and hidden there it leaves no
+    // hole between two buttons that stay (the_display_buttons_act_and_the_
+    // active_path_is_one_heavy_line).
+    if (handlers.onFit) {
+      var fit = VA.el("button", "ghost tvpick__mode", "Fit");
+      fit.setAttribute("id", "dag-fit");
+      fit.setAttribute("title", "Fit the whole map to its region. " +
+        "Scroll wheel zooms, drag pans.");
+      fit.onclick = handlers.onFit;
+      root.appendChild(fit);
     }
     return root;
   };
@@ -348,6 +355,8 @@
         out[leader.id] = leader.beforeEdge || null;
         return out;
       }, {}),
+      assemblyFolds: VA.gridAssemblyFolds(layout, topoProj,
+        lit && ctx.stack ? null : lit, plan, !!ctx.stack),
     };
     var index = VA.topologyIndex(topoProj);
 
@@ -381,6 +390,23 @@
       if (carriedGrid.left) place();
     }
     return drawn;
+  };
+
+  // What the toolbar's two assembly shortcuts can do to the grid just drawn
+  // (the_display_buttons_act_and_the_active_path_is_one_heavy_line,
+  // 2026-12-10): `collapse` when folding every assembly would change its rows,
+  // `expand` when one of its rows is a folded assembly. A shortcut that can do
+  // nothing is not drawn: a study whose chain runs through no assembly offered
+  // both and changed nothing. A kinematic page's stack folds its own
+  // sub-stacks and no assembly (VA.gridPlan), so it offers neither.
+  VA.gridAssemblyFolds = function (layout, topoProj, focus, plan, kinematic) {
+    var none = { collapse: false, expand: false };
+    if (kinematic || !topoProj || !plan) return none;
+    var all = VA.assemblyIds(topoProj);
+    if (!Object.keys(all).length) return none;
+    var folded = VA.gridPlan(layout, topoProj, focus, all);
+    var expand = plan.rows.some(function (row) { return !!row.rollup; });
+    return { collapse: folded.rows.length !== plan.rows.length, expand: expand };
   };
 
   // The grid's own scroll, carried across a repaint of the same topology; a

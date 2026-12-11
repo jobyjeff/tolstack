@@ -505,8 +505,9 @@ has not been built.
   edge each one borrows its band from, and every node either end of one stands
   on, every joint between two lit nodes, and the shortest path joining the lit
   set's pieces — `VA.litSetOfEdges`, `VA.bridgeLitSet`) is what the grid
-  beside it and the 3D scene show. The settings bar's **Unused** toggle hides
-  the unlit part of the scene and the grid instead of dimming it (see
+  beside it, the map's route and the 3D scene show. The settings bar's
+  **Unused** toggle hides the unlit part of the map, the scene and the grid
+  instead of dimming it (see
   "Studies" below).
 - **The grid is the study's stack** (2026-11-03,
   `the_kinematic_grid_is_a_stack_of_sub_stacks`). The grid beside the map is
@@ -783,14 +784,21 @@ overlays and its study animation, retired then
 
 The settings bar (`#toolbar`, `VA.renderTopoToolbar`) carries what changes how
 they are shown, and nothing else: **Rows** (comfortable or compact),
-**Rows: labelled / values only**, **Fit** (the map, back to its region; the
-`0` key too), **Side by side · 3D · DAG** while the 3D pane is open,
-**Unused: dimmed / hidden** while something is lit, **Collapse assemblies /
-Expand all** on a model with an assembly, **Groups** (which containers the
+**Rows: labelled / values only**, **Side by side · 3D · DAG** while the 3D
+pane is open, **Unused: dimmed / hidden** while something is lit,
+**Collapse assemblies** where folding every assembly would change the grid's
+rows and **Expand all** where one of them is folded (`VA.gridAssemblyFolds`:
+neither on a study that runs through no assembly, nor on a kinematic page,
+whose stack folds its own sub-stacks), **Groups** (which containers the
 map and the grid draw: Bodies, Assemblies, Parts -- the grid draws a body or
 an assembly as its outermost bracket, the one switched on last;
 `docs/DAG_TOPOLOGY.md`, "The Groups switches"), **View** (the palette the bodies wear)
-and **View in 3D** on a study with something to show.
+and **View in 3D** on a study with something to show, then **Fit** (the map,
+back to its region; the `0` key too) once the map is off its fit -- last, so
+it leaves no hole while it is not shown. A control that can change nothing
+is not drawn (2026-12-10, `the_display_buttons_act_and_the_active_path_is_one_heavy_line`;
+its browser suite clicks each one on the real projection and reads what
+changed).
 
 ### The map: the DAG region's drawing
 
@@ -941,8 +949,10 @@ value: pitch_link_thread_region_t
 **Dimmed or hidden** (2026-10-26). Wherever something is lit — a chain study,
 or a kinematic study's page — the settings bar carries **Unused: dimmed** (the
 default) or **Unused: hidden** (`VA.UNLIT_STYLES`, `VA.DEFAULT_UNLIT_STYLE`):
-the 3D scene draws the parts outside the lit set faint or not at all, and the
-grid's walk is the band alone. The lit set is *closed* first (2026-10-28,
+the map draws everything off the study's route at one dim strength or not at
+all, in place (`docs/DAG_TOPOLOGY.md`, "A study's route"), the 3D scene
+draws the parts outside the lit set faint or not at all, and the grid's walk
+is the band alone. The lit set is *closed* first (2026-10-28,
 `the_lit_set_closes_over_its_joints`): a joint whose two ends are lit is lit
 (`VA.closeLitSet`). The choice is kept for the session.
 

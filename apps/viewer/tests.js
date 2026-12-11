@@ -10457,6 +10457,30 @@
         byId(root, "assemblies-expand")[0].onclick();
         eq(asked, [true, false]);
         eq(byId(bar([]), "assemblies-collapse").length, 0, "no assembly, no shortcut");
+        // ...and each only where it would change the grid on screen
+        // (VA.gridAssemblyFolds, the_display_buttons_act_and_the_active_path_
+        // is_one_heavy_line).
+        var offered = function (folds) {
+          var r = render(function (el) {
+            VA.renderTopoToolbar(el, { rowDensity: "comfortable" }, assemblyTopo(), {
+              assemblies: ["link"], assemblyFolds: folds, onAssemblies: function () {} });
+          });
+          return [byId(r, "assemblies-collapse").length, byId(r, "assemblies-expand").length];
+        };
+        eq(offered({ collapse: true, expand: false }), [1, 0]);
+        eq(offered({ collapse: false, expand: true }), [0, 1]);
+        eq(offered({ collapse: false, expand: false }), [0, 0], "nothing to fold or open: neither");
+        var topo = assemblyTopo();
+        var folds = function (collapsed, focus, kinematic) {
+          var plan = VA.gridPlan(topo.layout, topo, focus || null, collapsed);
+          return VA.gridAssemblyFolds(topo.layout, topo, focus || null, plan, !!kinematic);
+        };
+        eq(folds(null), { collapse: true, expand: false }, "the walk open: Collapse alone");
+        eq(folds({ link: true }), { collapse: false, expand: true }, "the walk folded: Expand all alone");
+        eq(folds(null, { edges: { eC: true }, nodes: { n2: true, n3: true } }),
+           { collapse: false, expand: false }, "a chain through no assembly: neither");
+        eq(folds(null, null, true), { collapse: false, expand: false },
+           "a kinematic page's stack folds no assembly: neither");
       });
 
     await test("the model object is built once from the projection's model block: its " +
@@ -14525,6 +14549,83 @@
         VA.releaseMap(null);
       });
 
+    // the_display_buttons_act_and_the_active_path_is_one_heavy_line
+    // (2026-12-10): a chain study lit nothing on the map, and a kinematic
+    // one's route was never heavier than at rest. Every drawn entity is now
+    // on the route or off it, the route is closed over the interfaces between
+    // its features, and the drawing says whose colour and whether the rest
+    // is hidden.
+    await test("a study's route on the map: every entity is lit or unlit, the route is closed " +
+      "over the interfaces between its features, and the drawing names the study's kind and " +
+      "whether the unlit part is hidden", function () {
+        VA.forgetMapViews();
+        var model = VA.buildModel(TOPO, null);
+        var study = (TOPO.studies || []).filter(function (s) { return s.status === "ok"; })[0];
+        ok(study, "the fixture has a study that sums");
+        var lit = VA.studyLitSet(study, TOPO);
+        var route = VA.mapRouteKeys(model, lit);
+        // The closure: an interface all of whose ends are route features is
+        // on the route, and every route feature's part, assembly and body.
+        model.interfaces.forEach(function (iface) {
+          var ends = iface.ends || [];
+          if (ends.length && ends.every(function (f) { return route["feature:" + f]; })) {
+            ok(route["interface:" + iface.id], iface.id + ": both ends lit, so lit");
+          }
+        });
+        Object.keys(route).filter(function (k) { return k.indexOf("feature:") === 0; }).forEach(function (k) {
+          var f = model.feature(k.slice(8));
+          ok(route["part:" + f.part], k + "'s part is on the route");
+          if (model.bodyOf(f.part)) ok(route["body:" + model.bodyOf(f.part)], k + "'s body is on the route");
+        });
+        // An interface between two parts' features, with only each part's
+        // dimension at that feature lit -- the shape of a topology node two
+        // parts share -- is lit by the closure alone.
+        var joined = model.interfaces.filter(function (iface) {
+          return (iface.ends || []).length === 2 && iface.ends.every(function (f) {
+            return model.dimensions.some(function (d) { return d.from === f || d.to === f; });
+          });
+        })[0];
+        ok(joined, "the fixture has an interface whose two ends each end a dimension");
+        var dimsAt = joined.ends.map(function (f) {
+          return model.dimensions.filter(function (d) { return d.from === f || d.to === f; })[0].id;
+        });
+        var two = {};
+        dimsAt.forEach(function (id) { two[id] = true; });
+        ok(VA.mapRouteKeys(model, { edges: two, nodes: {} })["interface:" + joined.id],
+           "the interface between two lit dimensions' features is lit with no edge of its own");
+
+        var drawnEntities = function (root, sels) {
+          return (sels || ["g.map__jumper", "g.map__connector", "g.map__pin", "rect.map__box",
+            "rect.map__boxhit", "g.map__partname", "rect.map__district", "text.map__bodyname"])
+            .reduce(function (out, sel) { return out.concat(all(root, sel)); }, []);
+        };
+        var draw = function (over) {
+          var root = mapRoot(Object.assign({ study: study }, over || {}));
+          return { root: root, svg: all(root, "svg.tv__map")[0] };
+        };
+        var chain = draw();
+        has(chain.svg.getAttribute("class"), "tv__map--route-chain");
+        ok(chain.svg.getAttribute("class").indexOf("tv__map--unlit-hidden") === -1, "dimmed by default");
+        var marked = drawnEntities(chain.root);
+        ok(marked.length > 0 && marked.every(function (el) {
+          return /\bmap__(un)?lit\b/.test(el.getAttribute("class"));
+        }), "every drawn entity is lit or unlit: " + marked.filter(function (el) {
+          return !/map__(un)?lit/.test(el.getAttribute("class"));
+        }).map(function (el) { return el.getAttribute("class") + "@" + el.getAttribute("data-map-id"); }).slice(0, 4).join(", "));
+        var litEdges = drawnEntities(chain.root, ["g.map__jumper", "g.map__connector"]).filter(function (el) {
+          return /\bmap__lit\b/.test(el.getAttribute("class"));
+        }).map(function (el) { return el.getAttribute("data-map-kind") + ":" + el.getAttribute("data-map-id"); });
+        ok(litEdges.length > 0, "the study's route is drawn lit");
+        litEdges.forEach(function (k) { ok(route[k], k + " is lit because it is on the route"); });
+        has(draw({ unlitStyle: "hide" }).svg.getAttribute("class"), "tv__map--unlit-hidden");
+        has(draw({ lit: lit, stack: { entries: [] } }).svg.getAttribute("class"), "tv__map--route-kinematic");
+        var none = draw({ study: null });
+        eq(none.svg.getAttribute("class"), "tv__map", "no study: no route");
+        eq(drawnEntities(none.root).filter(function (el) {
+          return /\bmap__(un)?lit\b/.test(el.getAttribute("class"));
+        }).length, 0, "...and nothing lit or dimmed");
+      });
+
     await test("the map's hover and click tell the page the entity they are on, and a model " +
       "with no layout renders no map", function () {
         VA.forgetMapViews();
@@ -17049,7 +17150,7 @@
               });
             });
             var shown = 0, pictured = { node: 0, edge: 0 }, bare = { node: 0, edge: 0 };
-            var pilot = null;
+            var pilot = null, shoulder = null;
             realTopologies.topologies.forEach(function (topoProj) {
               var things = (topoProj.nodes || []).map(function (n) {
                 return { kind: "node", item: n, key: n.size_crop_key };
@@ -17080,16 +17181,22 @@
                 shown += srcs.length;
                 if (srcs.length) pictured[thing.kind] += 1; else bare[thing.kind] += 1;
                 if (thing.item.id === "piston_cover_pilot_bore") pilot = { srcs: srcs, pane: pane };
+                if (thing.item.id === "piston_cover_end_stop_shoulder") shoulder = { srcs: srcs, pane: pane };
               });
             });
-            // Not vacuous: real features and edges show their own crops, and
-            // the case Jeff reported is walked and shows none.
+            // Not vacuous: real features and edges show their own crops, the
+            // case Jeff reported is walked and shows its own size's crop (its
+            // Ø 58.572 was cited 2026-12-10, handoff
+            // the_first_body_is_worked_down_the_hit_list), and a feature of
+            // the same part with no size shows none.
             ok(pictured.node > 0, "no live feature shows its own size's crop");
             ok(pictured.edge > 0, "no live edge shows its own crop");
             ok(pilot, "the pilot bore is not in the live projection");
-            eq(pilot.srcs, [], "the pilot bore shows a picture");
-            ok(pilot.pane.querySelector("div.detail__standson"),
-              "the pilot bore says what it stands on");
+            eq(pilot.srcs.length, 1, "the pilot bore does not show its own size's crop");
+            ok(shoulder, "the cover's end stop shoulder is not in the live projection");
+            eq(shoulder.srcs, [], "the cover's end stop shoulder shows a picture");
+            ok(shoulder.pane.querySelector("div.detail__standson"),
+              "the cover's end stop shoulder says what it stands on");
             console.log("      features: " + pictured.node + " pictured, " + bare.node +
               " show none; edges: " + pictured.edge + " pictured, " + bare.edge + " none");
           });

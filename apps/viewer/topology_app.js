@@ -3118,6 +3118,15 @@
     if (nodes.pane && typeof nodes.pane.mapFit === "function") nodes.pane.mapFit();
   }
 
+  // Fit can do nothing while the map is at its fit, so it is not shown then
+  // -- hidden in its place, so the buttons beside it do not move as the
+  // reader pans (views/map.js reports each view through `onMapView`).
+  function showFit() {
+    var fit = nodes.toolbar && nodes.toolbar.querySelector && nodes.toolbar.querySelector("#dag-fit");
+    var view = nodes.pane && typeof nodes.pane.mapView === "function" ? nodes.pane.mapView() : null;
+    if (fit) fit.style.visibility = view && view.auto ? "hidden" : "";
+  }
+
   // The context the pane was last painted from.
   var paneCtx = null;
 
@@ -3771,6 +3780,9 @@
         model: currentModel(),
         selectedEntity: state.focus.selected,
         onHotEntity: function (entity) { setHovered(entity, "dag"); },
+        // Every view the map takes, its first paint's included: Fit shows
+        // only once the reader has moved off the fit (showFit).
+        onMapView: showFit,
         onSelectEntity: selectEntity,
         // A paint rebuilt the marks: lit again from the one state.
         onPainted: function () { applyFocus(); },
@@ -3851,9 +3863,23 @@
       };
       // What the toolbar reads off the pane each time it is drawn: the pane
       // opens and closes between paints (repaintToolbar).
+      // The assembly shortcuts are drawn only where they would change the
+      // grid (VA.gridAssemblyFolds), which the pane's paint measures: a paint
+      // that changes what they could do draws the toolbar again (afterPane).
+      var drawnFolds = null;
+      var foldsNow = function () {
+        var r = VA.lastTopoRender;
+        return r && topoProj && r.topologyId === topoProj.id ? r.assemblyFolds || null : null;
+      };
       repaintToolbarFn = function () {
         toolbarHandlers.paneOpen = !!(nodes.flyout && nodes.flyout.open);
+        toolbarHandlers.assemblyFolds = foldsNow();
+        drawnFolds = JSON.stringify(toolbarHandlers.assemblyFolds);
         VA.renderTopoToolbar(nodes.toolbar, state, topoProj, toolbarHandlers);
+        showFit();
+      };
+      var afterPane = function () {
+        if (JSON.stringify(foldsNow()) !== drawnFolds) repaintToolbarFn();
       };
       repaintToolbarFn();
       // The region's and the grid's own repaint, for the controls that change
@@ -3864,6 +3890,7 @@
       repaintDag = function (rewound) {
         if (rewound) repaintToolbarFn();
         VA.renderTopoPane(nodes.pane, ctx);
+        afterPane();
         if (rewound) scrollRegionsToTop();
         syncSceneModel();
         applyFocus();
@@ -3871,6 +3898,7 @@
       if (showTopology) VA.renderTopoJoint(nodes.topojoint, topoProj, study);
       paneCtx = ctx;
       VA.renderTopoPane(nodes.pane, ctx);
+      afterPane();
       if (showTopology) {
         VA.renderTopoTotals(nodes.totals, topoProj, study, VA.topologyIndex(topoProj),
           function (studyId) { onNavStudy(topoProj.id, studyId); },

@@ -3600,6 +3600,249 @@ async function twoBodyModel() {
 const MAP_BOUND_FEATURE = "hub@hub_spindle_bore_axis";
 const MAP_BOUND_EDGE = "hub_boss_in_tan_link_mount_pilot";
 
+// A study's route on the map and the toolbar's buttons
+// (the_display_buttons_act_and_the_active_path_is_one_heavy_line,
+// 2026-12-10). Jeff, on v2's kinematic study: the lit part "extremely
+// subtle", "multiple levels of brightness", lit edges that "don't even seem
+// to trace a complete, continuous path", and "Unused: dimmed/hidden,
+// Collapse Assemblies etc do nothing when clicked". The fast tier pinned the
+// route's KEYS and the toolbar's LABELS; nothing measured what the page drew,
+// which is how a chain study lit nothing on the map and the Unused toggle
+// changed only its own word. So this suite reads computed styles on the real
+// projection, for each of v2's studies:
+//   - the lit edges are one connected piece through their features;
+//   - two strengths: every lit line at full strength and heavier than any
+//     unlit one, every unlit edge, pin, box and name at one dimmer strength;
+//   - Unused hides the unlit part in place (no lit line moves) and shows it;
+//   - a toolbar button is drawn only where clicking it changes the page.
+async function testStudyRouteAndToolbar(browser, label, topologies) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const model = topologies && (topologies.topologies || []).find((t) => t.id === MAP_TOPOLOGY);
+  const kinematic = await readProjection("kinematic/kinematic_studies.json");
+  const kStudy = kinematic && (kinematic.studies || []).find((s) => s.topology === MAP_TOPOLOGY);
+  if (!model || !model.map || !model.model || !kStudy || !(model.studies || []).length) {
+    push("[real] v2's studies on the map (skipped: the topology or the kinematic projection " +
+      "is not on disk -- build them, or pass --repo <a root built from this tree>)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const studies = [["kinematic", kStudy.id, `?kinematic=${kStudy.id}`]].concat(
+    model.studies.filter((s) => s.status === "ok").map((s) =>
+      ["chain", s.id, `?topology=${MAP_TOPOLOGY}&study=${s.id}`]));
+  const server = await startRepoRootServer();
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 1900, height: 1150 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.addInitScript(() => {
+    try {
+      localStorage.removeItem("tolstack.viewer.collapsedAssemblies");
+      localStorage.removeItem("tolstack.viewer.groupKinds");
+    } catch (e) { /* no storage */ }
+  });
+  const settle = (ms = 300) => page.waitForTimeout(ms);
+  const open = async (search) => {
+    await page.goto(`${url}/apps/viewer/topology.html${search}`, { waitUntil: "load" });
+    await page.waitForSelector("#topopane svg.tv__map g.map__connector", { timeout: 30000 });
+    await settle(600);
+    await page.mouse.move(2, 2);
+    await settle(150);
+  };
+  // What the map draws: each mark's effective strength (its own stroke or
+  // fill opacity times every ancestor's opacity), width and visibility, and
+  // the lit edges' ends, by feature, for the one-piece check.
+  const drawn = () => page.evaluate(() => {
+    const svg = document.querySelector("#topopane svg.tv__map");
+    const strength = (el, prop) => {
+      let o = parseFloat(getComputedStyle(el)[prop] || "1");
+      for (let n = el; n && n !== svg; n = n.parentNode) o *= parseFloat(getComputedStyle(n).opacity || "1");
+      return Math.round(o * 1000) / 1000;
+    };
+    const geo = window.ViewerApp.lastMapLight.geometry;
+    const endsOf = {};
+    geo.jumpers.forEach((j) => { endsOf["dimension:" + j.id] = [j.from, j.to]; });
+    geo.connectors.forEach((c) => { endsOf["interface:" + c.id] = c.ends.slice(); });
+    const edges = Array.from(svg.querySelectorAll("g.map__connector, g.map__jumper")).map((g) => {
+      const line = g.querySelector(".map__connectorline, .map__jumperline");
+      const k = g.getAttribute("data-map-kind") + ":" + g.getAttribute("data-map-id");
+      const r = line.getBoundingClientRect();
+      return { key: k, lit: g.classList.contains("map__lit"), unlit: g.classList.contains("map__unlit"),
+        strength: strength(line, "strokeOpacity"), width: parseFloat(getComputedStyle(line).strokeWidth),
+        hidden: getComputedStyle(line).visibility === "hidden", ends: endsOf[k] || [],
+        rect: [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10) };
+    });
+    const marks = (sel, prop) => Array.from(svg.querySelectorAll(sel)).map((el) => {
+      const owner = el.closest("[data-map-kind]") || el;
+      return { unlit: owner.classList.contains("map__unlit"), strength: strength(el, prop) };
+    });
+    return { svgClass: svg.getAttribute("class"), edges,
+      pins: marks("g.map__pin .map__pindot", "fillOpacity"), boxes: marks("rect.map__box", "strokeOpacity"),
+      names: marks("g.map__partname text", "fillOpacity") };
+  });
+  const pieces = (edges) => {
+    const parent = edges.map((_, i) => i);
+    const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+    const at = {};
+    edges.forEach((e, i) => e.ends.forEach((f) => {
+      if (at[f] === undefined) at[f] = i; else parent[find(i)] = find(at[f]);
+    }));
+    return new Set(edges.map((_, i) => find(i))).size;
+  };
+  const gridRows = () => page.locator("#topogrid tbody tr").count();
+  const has = async (sel) => (await page.locator(sel).count()) > 0;
+  // Per study, each claim's verdict; one guard per claim over every study,
+  // printed per study (a guard's name is fixed, so a spec can name it).
+  const each = { path: [], strengths: [], unused: [], shortcuts: [] };
+  const note = (claim, id, ok) => {
+    each[claim].push(!!ok);
+    if (!ok) console.log(`      ${id}: ${claim} FAILS`);
+  };
+  try {
+    for (const [kind, id, search] of studies) {
+      await open(search);
+      const d = await drawn();
+      const lit = d.edges.filter((e) => e.lit);
+      const unlit = d.edges.filter((e) => e.unlit);
+      const shown = (marks) => marks.filter((m) => m.unlit).map((m) => m.strength);
+      const dimLevels = new Set(unlit.map((e) => e.strength).concat(shown(d.pins), shown(d.boxes), shown(d.names)));
+      const dim = Math.max(...dimLevels);
+      console.log(`      ${id}: ${lit.length} lit edges in ${pieces(lit)} piece(s), ${unlit.length} unlit; ` +
+        `strengths lit ${[...new Set(lit.map((e) => e.strength))]} unlit ${[...dimLevels]}; ` +
+        `widths lit ${Math.min(...lit.map((e) => e.width))} unlit max ${Math.max(...unlit.map((e) => e.width))}`);
+      note("path", id, lit.length > 0 && unlit.length > 0 && lit.length + unlit.length === d.edges.length &&
+        pieces(lit) === 1 && lit.every((e) => lit.length === 1 ||
+          lit.some((o) => o !== e && o.ends.some((f) => e.ends.includes(f)))));
+      note("strengths", id,
+        lit.every((e) => e.strength === 1) && dimLevels.size === 1 && dim < 0.5 &&
+        Math.min(...lit.map((e) => e.width)) > 2 * Math.max(...unlit.map((e) => e.width)) &&
+        d.svgClass.includes("tv__map--route-" + kind));
+      // Unused: hidden in place, and back.
+      const rowsBefore = await gridRows();
+      await page.locator("#unlit-style-toggle").click();
+      await settle();
+      const hiddenLabel = await page.locator("#unlit-style-toggle").textContent();
+      const h = await drawn();
+      const sameRects = h.edges.filter((e) => e.lit).every((e) => {
+        const before = lit.find((b) => b.key === e.key);
+        return before && before.rect.join() === e.rect.join();
+      });
+      const hiddenRight = /hidden/.test(hiddenLabel) && h.edges.filter((e) => e.unlit).every((e) => e.hidden) &&
+        h.edges.filter((e) => e.lit).every((e) => !e.hidden) && sameRects &&
+        (await gridRows()) === rowsBefore;
+      await page.locator("#unlit-style-toggle").click();
+      await settle();
+      const back = await drawn();
+      note("unused", id, hiddenRight &&
+        /dimmed/.test(await page.locator("#unlit-style-toggle").textContent()) &&
+        back.edges.filter((e) => e.unlit).every((e) => !e.hidden && e.strength === dim));
+      // No assembly shortcut where folding changes nothing: none of v2's
+      // studies runs through a row an assembly would fold.
+      note("shortcuts", id, !(await has("#assemblies-collapse")) && !(await has("#assemblies-expand")));
+    }
+    const all4 = (claim) => each[claim].length === studies.length && each[claim].every(Boolean);
+    push("[real] on each of v2's studies every edge on the map is lit or dimmed, and the lit ones " +
+      "are the study's path in one piece", all4("path"));
+    push("[real] on each of v2's studies two strengths: every lit line at full strength and over " +
+      "twice as heavy as any unlit one, every unlit edge, pin, box and name at the one dimmer strength",
+      all4("strengths"));
+    push("[real] on each of v2's studies Unused hides every unlit edge in place, says hidden, and a " +
+      "second click draws them dimmed again", all4("unused"));
+    push("[real] on each of v2's studies no assembly shortcut is drawn, since folding would change no row",
+      all4("shortcuts"));
+
+    // The whole model: Collapse folds, then only Expand all is offered and
+    // it opens them again.
+    await open(`?topology=${MAP_TOPOLOGY}`);
+    const whole = await gridRows();
+    const offeredFirst = [await has("#assemblies-collapse"), await has("#assemblies-expand")];
+    // A missing button is the check's red, not the suite's abort.
+    const press = async (sel) => { if (await has(sel)) { await page.locator(sel).click(); await settle(); } };
+    await press("#assemblies-collapse");
+    const folded = await gridRows();
+    const offeredFolded = [await has("#assemblies-collapse"), await has("#assemblies-expand")];
+    await press("#assemblies-expand");
+    console.log(`      whole model: rows ${whole} -> ${folded} -> ${await gridRows()}; offered ` +
+      `${offeredFirst} then ${offeredFolded}`);
+    push("[real] on the whole model Collapse assemblies folds the grid's rows and then only " +
+      "Expand all is offered, which opens them again",
+      offeredFirst.join() === "true,false" && folded < whole && offeredFolded.join() === "false,true" &&
+      (await gridRows()) === whole && !(await has("#assemblies-expand")));
+    // No Unused without a study: nothing is outside the lit set.
+    push("[real] with no study there is no Unused toggle and nothing on the map is dimmed",
+      !(await has("#unlit-style-toggle")) &&
+      (await page.locator("#topopane svg.tv__map .map__unlit").count()) === 0);
+
+    // The rest of the bar, on the kinematic study: each click changes the DOM
+    // it claims to.
+    await open(`?kinematic=${kStudy.id}`);
+    const fitShown = () => page.evaluate(() => getComputedStyle(document.getElementById("dag-fit")).visibility !== "hidden");
+    const zoom = () => page.evaluate(() => +document.querySelector("#topopane svg.tv__map").getAttribute("data-zoom"));
+    const fitFirst = await fitShown();
+    const pane = await page.locator("#topopane").boundingBox();
+    await page.mouse.move(pane.x + pane.width / 2, pane.y + pane.height / 2);
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
+    await settle();
+    const zoomed = await zoom();
+    const fitAfterZoom = await fitShown();
+    await page.locator("#dag-fit").click();
+    await settle();
+    push("[real] Fit is not shown while the map is at its fit, shows once it is zoomed, and " +
+      "fits it again, after which it is not shown",
+      !fitFirst && fitAfterZoom && (await zoom()) < zoomed && !(await fitShown()));
+    const rowHeight = () => page.evaluate(() =>
+      document.querySelector("#topogrid tbody tr.tvrow--edge").getBoundingClientRect().height);
+    const h0 = await rowHeight();
+    await page.locator("#density-toggle").click();
+    await settle();
+    const h1 = await rowHeight();
+    const bar = {};
+    bar.density = h1 < h0 && /Compact/i.test(await page.locator("#density-toggle").textContent());
+    await page.locator("#density-toggle").click();
+    await settle();
+    const names = () => page.evaluate(() =>
+      Array.from(document.querySelectorAll("#topogrid tbody tr.tvrow--edge td.tvcell--name"))
+        .map((td) => td.textContent).join(""));
+    const n0 = await names();
+    await page.locator("#edge-value-toggle").click();
+    await settle();
+    const n1 = await names();
+    bar.labels = n0.length > 0 && n1 === "" && /values only/.test(await page.locator("#edge-value-toggle").textContent());
+    await page.locator("#edge-value-toggle").click();
+    await settle();
+    const mapClass = () => page.evaluate(() => document.querySelector("#topopane svg.tv__map").getAttribute("class"));
+    await page.locator("#group-kinds-toggle").click();
+    await page.locator('#group-kinds input[data-kind="bodies"]').click();
+    await settle();
+    const noBodies = await mapClass();
+    await page.locator('#group-kinds input[data-kind="bodies"]').click();
+    await settle();
+    bar.groups = /tv__map--no-bodies/.test(noBodies) && !/tv__map--no-bodies/.test(await mapClass());
+    await page.mouse.click(2, 2);
+    await page.locator("#dag-view-toggle").click();
+    const palette = () => page.evaluate(() => document.documentElement.getAttribute("data-palette") || "");
+    const p0 = await palette();
+    const select = page.locator('#dag-view select[data-view-setting="palette"]');
+    const options = await select.locator("option").evaluateAll((os) => os.map((o) => o.value));
+    const other = options.find((v) => v !== (p0 || options[0]));
+    await select.selectOption(other);
+    await settle();
+    const p1 = await palette();
+    await page.locator('#dag-view select[data-view-setting="palette"]').selectOption(p0 || options[0]);
+    await settle();
+    bar.palette = p1 !== p0;
+    console.log(`      the rest of the bar: ${JSON.stringify(bar)}`);
+    push("[real] the rest of the bar acts: Rows density changes the rows' height, Rows labels " +
+      "empty their names, Groups switches a container off on the map and View's palette changes " +
+      "the inks, each saying which is on", bar.density && bar.labels && bar.groups && bar.palette);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    await page.close();
+    server.close();
+  }
+  return reportSuite(label, checks, errors);
+}
+
 // The model's hit-list (handoff every_feature_and_edge_is_on_a_hit_list): the
 // Checklist under the end-stop model lists every node and edge of its topology
 // file, each row's mark is what the served log says of it, a row opens to its
@@ -3720,8 +3963,13 @@ async function testTheChecklist(browser, label) {
       gridSelected.some((id) => String(id).includes("piston_cover_flange_to_end_stop")));
 
     // Jeff signs a line from the row: the event is the script's shape, the
-    // served copy is rewritten, and the row turns.
-    const boss = "feature:hub_spindle_bore_axis";
+    // served copy is rewritten, and the row turns. On a feature the served
+    // log does not name (2026-12-10: the boss this used to sign is signed now,
+    // and a sign-off on a signed line supersedes an event the fake folder
+    // does not hold).
+    const boss = (list.lines.find((l) => l.kind === "feature" && !signedLines.has(l.id) &&
+      l.questions.length === 4) || {}).id;
+    console.log(`  signing from the page: ${boss}`);
     await page.click(`#detail tr.ck__row[data-review-line="${boss}"]`);
     const form = `#detail [data-review-detail="${boss}"] details.ck__sign`;
     await page.waitForSelector(form, { timeout: 10000 });
@@ -3750,7 +3998,7 @@ async function testTheChecklist(browser, label) {
     const line = list.lines.find((l) => l.id === boss);
     if (written.error) console.log(`  the fake folder: ${written.error}`);
     push("a sign-off on the page writes one event in the script's shape",
-      ev && written.out.length === 1 && written.out[0][0] === "0001_feature_hub_spindle_bore_axis_review.json" &&
+      ev && written.out.length === 1 && written.out[0][0] === `0001_${boss.replace(":", "_")}_review.json` &&
       ev.schema === "joby.tolerance_stack/model-review/v0" && ev.recorded_by === "viewer:jeff" &&
       ev.verdict === "checked" && ev.fingerprint === line.fingerprint && ev.answers.edge_joins_its_features === "does_not_apply");
     push("the served copy is rewritten from the inbox",
@@ -6045,7 +6293,8 @@ async function testServedModeBoot(browser, url, label, realProjection, stopServe
       // crossing it. None found: a wheel zooms in about the mark and it is
       // looked for again.
       const hoverMapMark = async (sel) => {
-        await page.locator("#dag-fit").click();
+        // A DOM click: Fit is hidden while the map is already at its fit.
+        await page.evaluate(() => document.getElementById("dag-fit").click());
         await page.waitForTimeout(150);
         const find = () => page.evaluate((sel) => {
           const el = document.querySelector(sel);
@@ -16992,6 +17241,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         (label) => testContextMenus(browser, label, topologies)],
       ["the map (the counts on both models, the one selection on four surfaces, the view)",
         (label) => testTheMap(browser, label, topologies)],
+      ["a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)",
+        (label) => testStudyRouteAndToolbar(browser, label, topologies)],
       ["the Groups switches (the map's containers on both models, the grid's assemblies on the fixture)",
         (label) => testGroupsSwitches(browser, label, topologies)],
       ["the tree holds still (open, close, select, a write, a pane update, a scene pick, the pane closed and reopened)",

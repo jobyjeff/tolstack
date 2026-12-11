@@ -439,10 +439,15 @@ export const DECLARED_GUARDS = {
   // sourcing cell, and its guard was renamed for it; its spec is renamed with it.
   // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +1 -- the Checklist
   // prints a value and its limits as transcribed. It carries a spec.
-  // Review merge (2026-12-10, round 2): 634 on the merge base, + 2
-  // (a_feature_shows_its_own_citation_or_none), + 1 (every_feature_and_edge_
-  // is_on_a_hit_list), + 4 (this branch) = 641; names digest re-measured on the merge.
-  fast: { declared: 641, enrollable: 641, names: "ad5a11b9ecdc" },
+  // 2026-12-10 (the_display_buttons_act_and_the_active_path_is_one_heavy_line):
+  // +1 -- a study's route on the map: every entity lit or unlit, the route
+  // closed over the interfaces between its features. It carries a spec.
+  // Review merge (2026-12-10, round 2, second integration move): 634 on the
+  // merge base, + 2 (a_feature_shows_its_own_citation_or_none), + 1
+  // (every_feature_and_edge_is_on_a_hit_list), + 1 (the_display_buttons_act_
+  // and_the_active_path_is_one_heavy_line), + 4 (this branch) = 642; names
+  // digest re-measured on the merge.
+  fast: { declared: 642, enrollable: 642, names: "20d47dd770ae" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -926,10 +931,17 @@ export const DECLARED_GUARDS = {
   // say a node pictures no side and shows at most its own crop. None of the three
   // had a spec before the rename and none has one now; the fast tier's six
   // witnessed specs (the [real] walk among them) carry the contract.
+  // 2026-12-10 (the_display_buttons_act_and_the_active_path_is_one_heavy_line):
+  // +9 -- one new suite, a study's route and the toolbar's buttons: on each of
+  // v2's studies one path, two strengths, Unused in place and no assembly
+  // shortcut; Collapse and Expand all on the whole model; no Unused without a
+  // study; Fit only off the fit; the rest of the bar. Every check carries a
+  // spec but the suite's `(skipped: ...)` push.
   // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +16 -- "the model's
   // Checklist": fifteen, each with a spec (the grid's selection among them), and
   // its `[real] ... (skipped: ...)` push, whose condition is the literal `true`.
-  browser: { declared: 838, enrollable: 811, names: "4e05e05543c8" },
+  // Review merge of the two (2026-12-11): counts summed against the merge base, names digest re-measured.
+  browser: { declared: 847, enrollable: 820, names: "61357a4c880a" },
 };
 
 

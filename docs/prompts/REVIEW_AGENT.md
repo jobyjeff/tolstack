@@ -516,7 +516,10 @@ problem as an unrecorded full suite one step later.
   the viewer fast tier through `--repo` (the nine `the map's …` tests), and
   the browser suite `--only "the map (the counts on both models"` on a root
   built from this tree (**corrected 2026-11-20**: the suite was renamed, and
-  `"the map (Map"` now selects nothing). The layout file is a projection
+  `"the map (Map"` now selects nothing). A change to a study's route, the
+  lit/unlit strengths or the toolbar (`views/topology.js`'s
+  `renderTopoToolbar`, `VA.gridAssemblyFolds`) adds `--only "a study's route
+  and the toolbar's buttons"` (2026-12-10). The layout file is a projection
   input (`load_topology_map` ships it verbatim), so the rebuild trap below
   applies to it. Classic retired 2026-11-17, so there is no second drawing to
   drive after the map any more.
@@ -762,6 +765,20 @@ deliberately absent here). Recipe and the resolution-ceiling trick are in
 ## Recurring bugs to check (any work here, stack or not)
 
 Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
+
+- [ ] **A control whose check asserts its own label, or a pure function of
+      the state it sets, and never what the page then draws.** The Unused
+      toggle changed only its word on the map for 23 days (`68050619` retired
+      the rails it dimmed; the map never read `unlitStyle`), and Collapse
+      assemblies never acted on any v2 study, while "kinematic study page"
+      stayed green on the label and on `VA.bandLayout`'s walk. When a diff
+      adds, moves or retires a drawing a toolbar control acts on, ask which
+      check clicks the control and reads the *drawn* DOM (computed style, row
+      count) on the real projection; since 2026-12-10 the suite "a study's
+      route and the toolbar's buttons" is that shape for the map's toolbar.
+      Also grep the browser runner and `tests/debug_*.mjs` for
+      `locator("#<id>").click` on a control the diff now hides in some state:
+      Playwright waits for visibility, so the click hangs to its timeout.
 
 - [ ] **A "no callout places X from datum Y" gap was read off the GD&T frames
       alone.** A chain of ± linear dimensions starting at a datum face places
@@ -6405,6 +6422,12 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       append-only, so Jeff's Keep leaves the skip false and the suite goes red
       for everyone. Check that a skip condition reads the same state (folded
       or raw) as the thing the suite presses.
+      **Third sighting, the hit-list variant** (2026-12-10,
+      `the_first_body_is_worked_down_the_hit_list`): an *agent's* sign-offs
+      broke `testTheChecklist`. The fix picks "the first unsigned feature",
+      and the plan of record is to sign them all. When a suite picks its
+      subject from live data, ask what it does once the pool is empty
+      (`ISSUE_20261210_the_checklist_browser_suite_needs_an_unsigned_feature_…`).
 - [ ] **A twin edge's note copied from its sibling states a fact true of only
       one.** New 2026-11-18 (`the_pitch_plate_is_an_assembly_with_its_bushings`):
       the `tan_link_` edge note said Jeff's binding stands on

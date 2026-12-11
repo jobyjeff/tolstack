@@ -134,6 +134,35 @@
   transition: opacity .12s;
 }
 
+/* --- a study's route: two levels -------------------------------------------- */
+/* (the_display_buttons_act_and_the_active_path_is_one_heavy_line, 2026-12-10.)
+   On a study's page every drawn entity is on its route (`map__lit`,
+   VA.mapRouteKeys) or off it (`map__unlit`), and those are the only two
+   strengths. The route's edges are one heavy line in the study's colour -- its
+   kind's, as the grid's bracket is -- and its pins wear it too. Everything off
+   it is drawn at ONE strength: each mark at its full ink, then the whole mark
+   at `--map-unlit`, so a connector between two bodies, a jumper, a pin, a box
+   and a name all dim to the same level. Under "Unused: hidden" the unlit part
+   is not drawn and takes no pointer, in place, so nothing on the route moves.
+   The hover and the selection, below, still light either: their rules come
+   after these, and at the end the route keeps its weight under them and a
+   dimmed mark the pointer or the selection owns is drawn at full strength. */
+.tv__map--route-chain { --route-ink: var(--group-chain); }
+.tv__map--route-kinematic { --route-ink: var(--group-kinematic); }
+.map__lit .map__connectorline, .map__lit .map__jumperline {
+  stroke: var(--route-ink); stroke-opacity: 1; stroke-width: var(--map-route-width);
+}
+.map__lit .map__jumperext { stroke: var(--route-ink); stroke-opacity: 1; }
+.map__lit .map__sym-ring, .map__lit .map__sym-line { stroke: var(--route-ink); }
+.map__lit .map__sym-solid { fill: var(--route-ink); }
+.map__lit .map__pindot, .map__lit .map__pinmark { fill: var(--route-ink); }
+.map__unlit { opacity: var(--map-unlit); }
+.map__unlit .map__connectorline, .map__unlit .map__jumperline, .map__unlit .map__jumperext,
+.map__box.map__unlit, .map__outline.map__unlit, .map__assembly.map__unlit,
+.map__district.map__unlit { stroke-opacity: 1; }
+.tv__map--unlit-hidden .map__unlit, .tv__map--unlit-hidden .map__unlit * {
+  visibility: hidden; pointer-events: none;
+}
 /* --- the two strengths ---------------------------------------------------- */
 /* Hover, own tier. */
 .map__district--lead { stroke-opacity: 1; stroke-width: 3; stroke-dasharray: none; }
@@ -179,6 +208,13 @@
 .map__pin--touched .map__pindot { fill: color-mix(in srgb, var(--accent) 55%, var(--fill-ink, var(--muted))); stroke: var(--ink); stroke-width: 2; }
 .map__pin--touched .map__pinlabel { opacity: 1; }
 
-/* Off a kinematic study's route (VA.mapRouteKeys, 2026-11-22): quieter and
-   still readable. The selection and the hover classes still apply over it. */
-.map__quiet { opacity: .35; }
+/* The hover and the selection on the route: never thinner than the route. */
+.map__lit.map__connector--hot .map__connectorline, .map__lit.map__connector--touched .map__connectorline,
+.map__lit.map__jumper--hot .map__jumperline, .map__lit.map__jumper--touched .map__jumperline {
+  stroke-width: var(--map-route-width);
+}
+.map__lit.map__connector--lead .map__connectorline, .map__lit.map__connector--selected .map__connectorline,
+.map__lit.map__jumper--lead .map__jumperline, .map__lit.map__jumper--selected .map__jumperline {
+  stroke-width: calc(var(--map-route-width) + 2);
+}
+[class*="--lead"].map__unlit, [class*="--selected"].map__unlit { opacity: 1; }

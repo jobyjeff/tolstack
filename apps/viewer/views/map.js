@@ -159,35 +159,66 @@
   // is a dimension or an interface of the model, and what it OWNS by the one
   // resolver (VA.focusLightOf: itself and its features) is on the route, with
   // the part box each such feature sits on. Returns {key: true}, or null for
-  // no lit set -- then nothing is quieted.
+  // no lit set -- then nothing is dimmed.
+  //
+  // The route is CLOSED over the model's interfaces (the_display_buttons_act_
+  // and_the_active_path_is_one_heavy_line, 2026-12-10): an interface all of
+  // whose ends are lit features is lit, the map's twin of VA.closeLitSet. A
+  // topology node two parts share -- a seat, a face one part sits on -- is
+  // one node in the walk, so the lit set runs through it with no edge, but
+  // the map draws it as a feature on each part and an interface between
+  // them; unclosed, each part's lit dimensions stood as an island. The parts
+  // the route's features sit on are on it, with every assembly round them
+  // and the body each moves with.
   VA.mapRouteKeys = function (model, lit) {
     if (!model || !lit || !lit.edges) return null;
     var F = VA.FOCUS_KINDS;
     var out = {};
-    Object.keys(lit.edges).forEach(function (id) {
-      var kind = model.dimension(id) ? F.dimension : model.interface(id) ? F.interface : null;
-      if (!kind) return;
+    var own = function (kind, id) {
       VA.focusLightOf(model, { kind: kind, id: id }).own.forEach(function (e) {
         out[key(e.kind, e.id)] = true;
-        var f = e.kind === F.feature ? model.feature(e.id) : null;
-        if (f && f.part) out[key(F.part, f.part)] = true;
       });
+    };
+    Object.keys(lit.edges).forEach(function (id) {
+      var kind = model.dimension(id) ? F.dimension : model.interface(id) ? F.interface : null;
+      if (kind) own(kind, id);
+    });
+    model.interfaces.forEach(function (iface) {
+      var ends = iface.ends || [];
+      if (ends.length && ends.every(function (fid) { return out[key(F.feature, fid)]; })) {
+        own(F.interface, iface.id);
+      }
+    });
+    Object.keys(out).forEach(function (k) {
+      var f = k.indexOf(F.feature + ":") === 0 ? model.feature(k.slice(F.feature.length + 1)) : null;
+      var seen = {};
+      for (var at = f && f.part; at && !seen[at]; at = model.parentOf(at)) {
+        seen[at] = true;
+        out[key(F.part, at)] = true;
+        if (model.bodyOf(at)) out[key(F.body, model.bodyOf(at))] = true;
+      }
     });
     return out;
   };
 
-  // Every drawn entity off the route wears `map__quiet` in its base class,
-  // so a repaint of the selection or the hover keeps it; the districts are
-  // the bodies' ground and stay as they are.
-  function quietOffRoute(reg, route) {
+  // Two levels, and only two: every drawn entity on the route wears
+  // `map__lit` in its base class and every other `map__unlit`, so a repaint
+  // of the selection or the hover keeps it (map.css says how each is drawn,
+  // and how the unlit part hides under "Unused: hidden").
+  function markRoute(reg, route) {
     if (!route) return;
     Object.keys(reg.byKey).forEach(function (k) {
-      if (route[k] || k.indexOf(VA.FOCUS_KINDS.body + ":") === 0) return;
       reg.byKey[k].forEach(function (entry) {
-        entry.base += " map__quiet";
+        entry.base += route[k] ? " map__lit" : " map__unlit";
         paint(entry, "");
       });
     });
+  }
+
+  // The class an unregistered container wears on a study's page -- an
+  // assembly's outline round its own box, which no pointer reaches.
+  function routeClass(route, k) {
+    return !route ? "" : route[k] ? " map__lit" : " map__unlit";
   }
 
   // Hover and click on a drawn entity, told to the page: the page holds the
@@ -246,7 +277,8 @@
   // THE RENDER. `ctx` is renderTopoPane's context: `topoProj` (its `model`
   // block and its `map` file), `model` (the page's model object, for the
   // light), `selectedEntity`, `onHotEntity`, `onSelectEntity`,
-  // `onPainted`; `mapRegion` {width, height}
+  // `onMapView` (each view it takes), `onPainted`, and the study's `lit`,
+  // `study`, `stack` and `unlitStyle` (the route, VA.mapRouteKeys); `mapRegion` {width, height}
   // stands in for the root's own size where there is no layout (the shim).
   VA.renderTopoMap = function (root, ctx) {
     var topoProj = ctx.topoProj;
@@ -274,7 +306,16 @@
     var hidden = (VA.GROUP_KINDS || []).filter(function (k) {
       return ctx.groupKinds && ctx.groupKinds[k.id] === false;
     }).map(function (k) { return " tv__map--no-" + k.id; }).join("");
-    var svg = VA.svg("svg", "tv__map" + hidden, { width: "100%", height: "100%" });
+    // A study's route (VA.mapRouteKeys): a chain study's lit set is its
+    // chain (VA.studyLitSet), a kinematic page hands its own in. It is drawn
+    // in the study's colour, its kind's, as the grid's bracket is; the rest
+    // is dimmed or, under "Unused: hidden" (VA.UNLIT_STYLES), not drawn --
+    // hidden in place, so nothing on the route moves.
+    var lit = ctx.lit || (ctx.study ? VA.studyLitSet(ctx.study, topoProj) : null);
+    var route = VA.mapRouteKeys(model, lit);
+    var routeCls = !route ? "" : " tv__map--route tv__map--route-" + (ctx.stack ? "kinematic" : "chain") +
+      (ctx.unlitStyle === "hide" ? " tv__map--unlit-hidden" : "");
+    var svg = VA.svg("svg", "tv__map" + hidden + routeCls, { width: "100%", height: "100%" });
     svg.setAttribute("data-topology", geo.topologyId);
     svg.appendChild(VA.mapSymbolDefs());
     var world = VA.svg("g", "map__world");
@@ -330,7 +371,8 @@
     geo.assemblies.forEach(function (a) {
       var tint = tintOf(geo, a.body);
       if (!a.outline) {
-        var r = rect("map__assembly" + tint, a, { rx: M.assembly.radius, ry: M.assembly.radius });
+        var r = rect("map__assembly" + tint + routeClass(route, key(VA.FOCUS_KINDS.part, a.id)), a,
+          { rx: M.assembly.radius, ry: M.assembly.radius });
         r.setAttribute("data-assembly", a.id);
         layer.assemblies.appendChild(r);
         return;
@@ -527,9 +569,9 @@
     }
     // The selection, in its two tiers; a selection made anywhere else brings
     // its own element into view when it is off-screen, once per change.
-    // A kinematic study's route (2026-11-22): what is off it is drawn
-    // quieter, never hidden, and the selection and the hover still light it.
-    quietOffRoute(reg, VA.mapRouteKeys(model, ctx.stack ? ctx.lit : null));
+    // The study's route, lit and the rest dimmed or hidden; the selection
+    // and the hover still light either.
+    markRoute(reg, route);
     var selectedKeys = applySelection(reg, model, ctx.selectedEntity || null);
     if (selectedKey !== view.selectedKey) {
       view.selectedKey = selectedKey;
@@ -548,6 +590,7 @@
       views[geo.topologyId] = view;
       world.setAttribute("transform", VA.mapTransform(view));
       svg.setAttribute("data-zoom", String(Math.round(view.k * 1000) / 1000));
+      if (ctx.onMapView) ctx.onMapView(view);
     };
     // Fit: the toolbar's control and the `0` key come here (topology_app.js's
     // fitDag), as a reader's own hand.
@@ -559,6 +602,7 @@
       root.mapFit();
     });
 
+    if (ctx.onMapView) ctx.onMapView(view);
     if (ctx.onPainted) ctx.onPainted();
     return root;
   };
