@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence
@@ -380,6 +381,12 @@ SOURCE_REF_KINDS = (
 #: dimension the feature. The machine field is :attr:`SourceRef.note_number`;
 #: the two are a bidirectional invariant (one without the other raises), so a
 #: reader of the note and a consumer of the field can never disagree.
+#: The shape of a filled ``SourceRef.element_id``: a drawing-checker callout id
+#: (``"co_" + 12 hex``, its ``callout-identity-index/v0``). Since 2026-12-10 a
+#: drawing citation may name the parsed callout it is
+#: (``tolerance_stack/callout_links.py``); ``None`` is a hand reading.
+ELEMENT_ID_RE = re.compile(r"^co_[0-9a-f]{12}$")
+
 GENERAL_NOTE_PHRASE = (
     "general profile note, not a dimension; the drawing should carry an "
     "explicit tolerance")
@@ -392,11 +399,12 @@ class SourceRef:
     The drawing coordinates (``document``/``sheet``/``zone``) are the minimum a
     human needs to re-find the value **on a named export** -- see
     :class:`SourceExport`, which every ``drawing``/``parts_list`` citation
-    carries. ``element_id`` + ``run_id`` are the slot for feature identity: once
-    extraction addresses a dimension stably, a stack element cites the extracted
-    element instead of a human reading, and a re-exported drawing can re-run the
-    stack with no re-transcription. Slice 1 leaves them ``None`` everywhere --
-    the door is open, nothing walks through it yet.
+    carries. ``element_id`` + ``run_id`` are the slot for feature identity:
+    ``None`` is a **hand reading** (somebody read the number off the export);
+    set, ``element_id`` is the drawing-checker callout the value is linked to
+    and ``run_id`` the run the link was made on, and the projections read the
+    value from that callout (``tolerance_stack/callout_links.py``, since
+    2026-12-10). Only ``scripts/propose_callout_links.py`` writes them.
     """
 
     kind: str                       # one of SOURCE_REF_KINDS, above
@@ -410,8 +418,8 @@ class SourceRef:
     # which export of `document` was read -- mandatory for drawing/parts_list,
     # optional for spec (the pile is append-only, so a filename is bytes).
     export: Optional[SourceExport] = None
-    element_id: Optional[str] = None  # future: stable extracted-element address
-    run_id: Optional[str] = None      # future: pipeline run that produced it
+    element_id: Optional[str] = None  # the linked parsed callout (ELEMENT_ID_RE), or a hand reading
+    run_id: Optional[str] = None      # the drawing-checker run the link was made on
     confidence: str = "untraced"    # one of CONFIDENCES, above
     note: Optional[str] = None
     # the drawing's general-note number, when the band is a general profile
@@ -466,6 +474,21 @@ class SourceRef:
                 raise ValueError(
                     f"general note {self.note_number!r} is cited with no `sheet`; "
                     f"a note number is re-findable only on a named sheet")
+        # A link to a parsed callout (2026-12-10): a drawing's callout, named
+        # by its id, on the run it was linked on -- both or neither.
+        if self.element_id is not None or self.run_id is not None:
+            if self.kind != "drawing":
+                raise ValueError(
+                    f"element_id links a drawing citation to a parsed callout, got "
+                    f"kind {self.kind!r}")
+            if not ELEMENT_ID_RE.match(str(self.element_id or "")):
+                raise ValueError(
+                    f"element_id must be a drawing-checker callout id like "
+                    f"co_<12 hex>, got {self.element_id!r}")
+            if not self.run_id:
+                raise ValueError(
+                    f"element_id {self.element_id!r} names no run_id: the run the "
+                    f"link was made on")
         if self.no_drawing_governs is not None and self.kind != "assumed":
             raise ValueError(
                 f"`no_drawing_governs` explains an `assumed` band, got kind "
