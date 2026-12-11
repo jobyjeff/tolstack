@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)",
+  "expect_red": "[real] on each of v2's studies Unused hides every unlit edge in place, says hidden, and a second click draws them dimmed again",
+  "mutations": [
+    {
+      "contract": "Unused: hidden takes the unlit part off the map.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md",
+      "note": "Never marks the drawing hidden, so the toggle changes its word and nothing on the map (the 2026-12-10 defect).",
+      "file": "apps/viewer/views/map.js",
+      "find": "      (ctx.unlitStyle === \"hide\" ? \" tv__map--unlit-hidden\" : \"\");",
+      "replace": "      \"\"; /* mutated: Unused reaches no drawing */"
+    }
+  ]
+}

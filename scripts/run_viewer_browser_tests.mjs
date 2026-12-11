@@ -730,6 +730,17 @@ function waitedFor(fn, arg) {
   return (src.length > 200 ? src.slice(0, 200) + "..." : src) + args;
 }
 
+// A bounded wait that throws naming what it waited for, for a wait whose
+// result the next line reads. The suite's own catch reports it with the checks
+// already pushed; a swallowed timeout would read the state anyway.
+async function namedWait(label, what, ms, wait) {
+  const t0 = Date.now();
+  try { await wait(); } catch (e) {
+    throw new Error(`[${label}] waited ${ms} ms for ${what} and it did not happen (${String(e).split("\n")[0]})`);
+  }
+  return Date.now() - t0;
+}
+
 // `inPane(fn, arg)` reads off the pane's window (null until it exists);
 // `until(fn, arg, timeout)` waits for `fn(w, arg)` in the pane and
 // `untilShell(fn, arg, timeout)` for `fn(arg)` in the shell. Both resolve to
@@ -2043,17 +2054,19 @@ async function testTheTopologyPage(browser, url, label, realProjection, realCrop
     await leave();
     push("leaving every mark empties the Preview", await previewIs("empty", ""));
 
-    // A boundary interface: both parts named, the one with a crop pictured.
+    // A boundary interface: both parts named, and no picture -- it cites
+    // nothing of its own, and base's row's crop is that row's, not the seat's
+    // (a_feature_shows_its_own_citation_or_none, 2026-12-10).
     await hoverMark(markFor("base_post_seat"));
-    push("hovering a boundary interface previews the parts that meet there, with " +
-      "the picture only where one resolves",
+    push("hovering a boundary interface previews the parts that meet there, no " +
+      "picture, and what it stands on",
       await previewIs("hover", "node|base_post_seat") && await (async () => {
         const p = await preview();
         // The side's label says the number (`215197 base plate`, the one label
         // rule), so the record prints no second `drawing 215197` line under it.
         return /215197 base plate ⇔ post/.test(p.body) && /mating surface/.test(p.body) &&
-          !/drawing 215197/.test(p.body) &&
-          await page.locator(".detail__previewbody div.detail__side img").count() === 1;
+          !/drawing 215197/.test(p.body) && p.images === 0 &&
+          await page.locator(".detail__previewbody div.detail__standson-row").count() === 1;
       })());
     await hoverMark(markFor("base@base_datum"));
     push("an internal interface's Preview names its one part, and no sentence " +
@@ -2063,10 +2076,12 @@ async function testTheTopologyPage(browser, url, label, realProjection, realCrop
         return /base plate/.test(body) && !/⇔/.test(body) && !/internal interface/.test(body);
       })());
     await hoverMark(markFor("arm@arm_tip"));
-    push("an interface with no croppable side names the clearance and shows no image",
+    // arm_tip cites its own size: at most that one crop, and no stands-on line.
+    push("an interface with a cited size names the clearance and shows at most its own crop",
       await previewIs("hover", "node|arm_tip") && await (async () => {
         const p = await preview();
-        return /a clearance/.test(p.body) && p.images === 0;
+        return /a clearance/.test(p.body) && p.images <= 1 &&
+          await page.locator(".detail__previewbody div.detail__standson").count() === 0;
       })());
 
     // FREEZE on an interface: click A; hover B shows B under A's pin; leave,
@@ -3584,6 +3599,434 @@ async function twoBodyModel() {
 // hub's mesh, the pilot gap's from-end), so the scene has a face to pick.
 const MAP_BOUND_FEATURE = "hub@hub_spindle_bore_axis";
 const MAP_BOUND_EDGE = "hub_boss_in_tan_link_mount_pilot";
+
+// A study's route on the map and the toolbar's buttons
+// (the_display_buttons_act_and_the_active_path_is_one_heavy_line,
+// 2026-12-10). Jeff, on v2's kinematic study: the lit part "extremely
+// subtle", "multiple levels of brightness", lit edges that "don't even seem
+// to trace a complete, continuous path", and "Unused: dimmed/hidden,
+// Collapse Assemblies etc do nothing when clicked". The fast tier pinned the
+// route's KEYS and the toolbar's LABELS; nothing measured what the page drew,
+// which is how a chain study lit nothing on the map and the Unused toggle
+// changed only its own word. So this suite reads computed styles on the real
+// projection, for each of v2's studies:
+//   - the lit edges are one connected piece through their features;
+//   - two strengths: every lit line at full strength and heavier than any
+//     unlit one, every unlit edge, pin, box and name at one dimmer strength;
+//   - Unused hides the unlit part in place (no lit line moves) and shows it;
+//   - a toolbar button is drawn only where clicking it changes the page.
+async function testStudyRouteAndToolbar(browser, label, topologies) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const model = topologies && (topologies.topologies || []).find((t) => t.id === MAP_TOPOLOGY);
+  const kinematic = await readProjection("kinematic/kinematic_studies.json");
+  const kStudy = kinematic && (kinematic.studies || []).find((s) => s.topology === MAP_TOPOLOGY);
+  if (!model || !model.map || !model.model || !kStudy || !(model.studies || []).length) {
+    push("[real] v2's studies on the map (skipped: the topology or the kinematic projection " +
+      "is not on disk -- build them, or pass --repo <a root built from this tree>)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const studies = [["kinematic", kStudy.id, `?kinematic=${kStudy.id}`]].concat(
+    model.studies.filter((s) => s.status === "ok").map((s) =>
+      ["chain", s.id, `?topology=${MAP_TOPOLOGY}&study=${s.id}`]));
+  const server = await startRepoRootServer();
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 1900, height: 1150 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.addInitScript(() => {
+    try {
+      localStorage.removeItem("tolstack.viewer.collapsedAssemblies");
+      localStorage.removeItem("tolstack.viewer.groupKinds");
+    } catch (e) { /* no storage */ }
+  });
+  const settle = (ms = 300) => page.waitForTimeout(ms);
+  const open = async (search) => {
+    await page.goto(`${url}/apps/viewer/topology.html${search}`, { waitUntil: "load" });
+    await page.waitForSelector("#topopane svg.tv__map g.map__connector", { timeout: 30000 });
+    await settle(600);
+    await page.mouse.move(2, 2);
+    await settle(150);
+  };
+  // What the map draws: each mark's effective strength (its own stroke or
+  // fill opacity times every ancestor's opacity), width and visibility, and
+  // the lit edges' ends, by feature, for the one-piece check.
+  const drawn = () => page.evaluate(() => {
+    const svg = document.querySelector("#topopane svg.tv__map");
+    const strength = (el, prop) => {
+      let o = parseFloat(getComputedStyle(el)[prop] || "1");
+      for (let n = el; n && n !== svg; n = n.parentNode) o *= parseFloat(getComputedStyle(n).opacity || "1");
+      return Math.round(o * 1000) / 1000;
+    };
+    const geo = window.ViewerApp.lastMapLight.geometry;
+    const endsOf = {};
+    geo.jumpers.forEach((j) => { endsOf["dimension:" + j.id] = [j.from, j.to]; });
+    geo.connectors.forEach((c) => { endsOf["interface:" + c.id] = c.ends.slice(); });
+    const edges = Array.from(svg.querySelectorAll("g.map__connector, g.map__jumper")).map((g) => {
+      const line = g.querySelector(".map__connectorline, .map__jumperline");
+      const k = g.getAttribute("data-map-kind") + ":" + g.getAttribute("data-map-id");
+      const r = line.getBoundingClientRect();
+      return { key: k, lit: g.classList.contains("map__lit"), unlit: g.classList.contains("map__unlit"),
+        strength: strength(line, "strokeOpacity"), width: parseFloat(getComputedStyle(line).strokeWidth),
+        hidden: getComputedStyle(line).visibility === "hidden", ends: endsOf[k] || [],
+        rect: [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10) };
+    });
+    const marks = (sel, prop) => Array.from(svg.querySelectorAll(sel)).map((el) => {
+      const owner = el.closest("[data-map-kind]") || el;
+      return { unlit: owner.classList.contains("map__unlit"), strength: strength(el, prop) };
+    });
+    return { svgClass: svg.getAttribute("class"), edges,
+      pins: marks("g.map__pin .map__pindot", "fillOpacity"), boxes: marks("rect.map__box", "strokeOpacity"),
+      names: marks("g.map__partname text", "fillOpacity") };
+  });
+  const pieces = (edges) => {
+    const parent = edges.map((_, i) => i);
+    const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+    const at = {};
+    edges.forEach((e, i) => e.ends.forEach((f) => {
+      if (at[f] === undefined) at[f] = i; else parent[find(i)] = find(at[f]);
+    }));
+    return new Set(edges.map((_, i) => find(i))).size;
+  };
+  const gridRows = () => page.locator("#topogrid tbody tr").count();
+  const has = async (sel) => (await page.locator(sel).count()) > 0;
+  // Per study, each claim's verdict; one guard per claim over every study,
+  // printed per study (a guard's name is fixed, so a spec can name it).
+  const each = { path: [], strengths: [], unused: [], shortcuts: [] };
+  const note = (claim, id, ok) => {
+    each[claim].push(!!ok);
+    if (!ok) console.log(`      ${id}: ${claim} FAILS`);
+  };
+  try {
+    for (const [kind, id, search] of studies) {
+      await open(search);
+      const d = await drawn();
+      const lit = d.edges.filter((e) => e.lit);
+      const unlit = d.edges.filter((e) => e.unlit);
+      const shown = (marks) => marks.filter((m) => m.unlit).map((m) => m.strength);
+      const dimLevels = new Set(unlit.map((e) => e.strength).concat(shown(d.pins), shown(d.boxes), shown(d.names)));
+      const dim = Math.max(...dimLevels);
+      console.log(`      ${id}: ${lit.length} lit edges in ${pieces(lit)} piece(s), ${unlit.length} unlit; ` +
+        `strengths lit ${[...new Set(lit.map((e) => e.strength))]} unlit ${[...dimLevels]}; ` +
+        `widths lit ${Math.min(...lit.map((e) => e.width))} unlit max ${Math.max(...unlit.map((e) => e.width))}`);
+      note("path", id, lit.length > 0 && unlit.length > 0 && lit.length + unlit.length === d.edges.length &&
+        pieces(lit) === 1 && lit.every((e) => lit.length === 1 ||
+          lit.some((o) => o !== e && o.ends.some((f) => e.ends.includes(f)))));
+      note("strengths", id,
+        lit.every((e) => e.strength === 1) && dimLevels.size === 1 && dim < 0.5 &&
+        Math.min(...lit.map((e) => e.width)) > 2 * Math.max(...unlit.map((e) => e.width)) &&
+        d.svgClass.includes("tv__map--route-" + kind));
+      // Unused: hidden in place, and back.
+      const rowsBefore = await gridRows();
+      await page.locator("#unlit-style-toggle").click();
+      await settle();
+      const hiddenLabel = await page.locator("#unlit-style-toggle").textContent();
+      const h = await drawn();
+      const sameRects = h.edges.filter((e) => e.lit).every((e) => {
+        const before = lit.find((b) => b.key === e.key);
+        return before && before.rect.join() === e.rect.join();
+      });
+      const hiddenRight = /hidden/.test(hiddenLabel) && h.edges.filter((e) => e.unlit).every((e) => e.hidden) &&
+        h.edges.filter((e) => e.lit).every((e) => !e.hidden) && sameRects &&
+        (await gridRows()) === rowsBefore;
+      await page.locator("#unlit-style-toggle").click();
+      await settle();
+      const back = await drawn();
+      note("unused", id, hiddenRight &&
+        /dimmed/.test(await page.locator("#unlit-style-toggle").textContent()) &&
+        back.edges.filter((e) => e.unlit).every((e) => !e.hidden && e.strength === dim));
+      // No assembly shortcut where folding changes nothing: none of v2's
+      // studies runs through a row an assembly would fold.
+      note("shortcuts", id, !(await has("#assemblies-collapse")) && !(await has("#assemblies-expand")));
+    }
+    const all4 = (claim) => each[claim].length === studies.length && each[claim].every(Boolean);
+    push("[real] on each of v2's studies every edge on the map is lit or dimmed, and the lit ones " +
+      "are the study's path in one piece", all4("path"));
+    push("[real] on each of v2's studies two strengths: every lit line at full strength and over " +
+      "twice as heavy as any unlit one, every unlit edge, pin, box and name at the one dimmer strength",
+      all4("strengths"));
+    push("[real] on each of v2's studies Unused hides every unlit edge in place, says hidden, and a " +
+      "second click draws them dimmed again", all4("unused"));
+    push("[real] on each of v2's studies no assembly shortcut is drawn, since folding would change no row",
+      all4("shortcuts"));
+
+    // The whole model: Collapse folds, then only Expand all is offered and
+    // it opens them again.
+    await open(`?topology=${MAP_TOPOLOGY}`);
+    const whole = await gridRows();
+    const offeredFirst = [await has("#assemblies-collapse"), await has("#assemblies-expand")];
+    // A missing button is the check's red, not the suite's abort.
+    const press = async (sel) => { if (await has(sel)) { await page.locator(sel).click(); await settle(); } };
+    await press("#assemblies-collapse");
+    const folded = await gridRows();
+    const offeredFolded = [await has("#assemblies-collapse"), await has("#assemblies-expand")];
+    await press("#assemblies-expand");
+    console.log(`      whole model: rows ${whole} -> ${folded} -> ${await gridRows()}; offered ` +
+      `${offeredFirst} then ${offeredFolded}`);
+    push("[real] on the whole model Collapse assemblies folds the grid's rows and then only " +
+      "Expand all is offered, which opens them again",
+      offeredFirst.join() === "true,false" && folded < whole && offeredFolded.join() === "false,true" &&
+      (await gridRows()) === whole && !(await has("#assemblies-expand")));
+    // No Unused without a study: nothing is outside the lit set.
+    push("[real] with no study there is no Unused toggle and nothing on the map is dimmed",
+      !(await has("#unlit-style-toggle")) &&
+      (await page.locator("#topopane svg.tv__map .map__unlit").count()) === 0);
+
+    // The rest of the bar, on the kinematic study: each click changes the DOM
+    // it claims to.
+    await open(`?kinematic=${kStudy.id}`);
+    const fitShown = () => page.evaluate(() => getComputedStyle(document.getElementById("dag-fit")).visibility !== "hidden");
+    const zoom = () => page.evaluate(() => +document.querySelector("#topopane svg.tv__map").getAttribute("data-zoom"));
+    const fitFirst = await fitShown();
+    const pane = await page.locator("#topopane").boundingBox();
+    await page.mouse.move(pane.x + pane.width / 2, pane.y + pane.height / 2);
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
+    await settle();
+    const zoomed = await zoom();
+    const fitAfterZoom = await fitShown();
+    await page.locator("#dag-fit").click();
+    await settle();
+    push("[real] Fit is not shown while the map is at its fit, shows once it is zoomed, and " +
+      "fits it again, after which it is not shown",
+      !fitFirst && fitAfterZoom && (await zoom()) < zoomed && !(await fitShown()));
+    const rowHeight = () => page.evaluate(() =>
+      document.querySelector("#topogrid tbody tr.tvrow--edge").getBoundingClientRect().height);
+    const h0 = await rowHeight();
+    await page.locator("#density-toggle").click();
+    await settle();
+    const h1 = await rowHeight();
+    const bar = {};
+    bar.density = h1 < h0 && /Compact/i.test(await page.locator("#density-toggle").textContent());
+    await page.locator("#density-toggle").click();
+    await settle();
+    const names = () => page.evaluate(() =>
+      Array.from(document.querySelectorAll("#topogrid tbody tr.tvrow--edge td.tvcell--name"))
+        .map((td) => td.textContent).join(""));
+    const n0 = await names();
+    await page.locator("#edge-value-toggle").click();
+    await settle();
+    const n1 = await names();
+    bar.labels = n0.length > 0 && n1 === "" && /values only/.test(await page.locator("#edge-value-toggle").textContent());
+    await page.locator("#edge-value-toggle").click();
+    await settle();
+    const mapClass = () => page.evaluate(() => document.querySelector("#topopane svg.tv__map").getAttribute("class"));
+    await page.locator("#group-kinds-toggle").click();
+    await page.locator('#group-kinds input[data-kind="bodies"]').click();
+    await settle();
+    const noBodies = await mapClass();
+    await page.locator('#group-kinds input[data-kind="bodies"]').click();
+    await settle();
+    bar.groups = /tv__map--no-bodies/.test(noBodies) && !/tv__map--no-bodies/.test(await mapClass());
+    await page.mouse.click(2, 2);
+    await page.locator("#dag-view-toggle").click();
+    const palette = () => page.evaluate(() => document.documentElement.getAttribute("data-palette") || "");
+    const p0 = await palette();
+    const select = page.locator('#dag-view select[data-view-setting="palette"]');
+    const options = await select.locator("option").evaluateAll((os) => os.map((o) => o.value));
+    const other = options.find((v) => v !== (p0 || options[0]));
+    await select.selectOption(other);
+    await settle();
+    const p1 = await palette();
+    await page.locator('#dag-view select[data-view-setting="palette"]').selectOption(p0 || options[0]);
+    await settle();
+    bar.palette = p1 !== p0;
+    console.log(`      the rest of the bar: ${JSON.stringify(bar)}`);
+    push("[real] the rest of the bar acts: Rows density changes the rows' height, Rows labels " +
+      "empty their names, Groups switches a container off on the map and View's palette changes " +
+      "the inks, each saying which is on", bar.density && bar.labels && bar.groups && bar.palette);
+  } catch (err) {
+    return reportAbortedSuite(label, checks, errors, err);
+  } finally {
+    await page.close();
+    server.close();
+  }
+  return reportSuite(label, checks, errors);
+}
+
+// The model's hit-list (handoff every_feature_and_edge_is_on_a_hit_list): the
+// Checklist under the end-stop model lists every node and edge of its topology
+// file, each row's mark is what the served log says of it, a row opens to its
+// questions and evidence and selects its element on the map and in the grid,
+// the study header counts the lines its rows stand on, and a sign-off made on
+// the page (through a folder grant faked in memory) is written in the
+// script's shape and turns its row.
+const CHECKLIST_TOPOLOGY = "vpa_end_stop_v2";
+const CHECKLIST_STUDY = "vpa_end_stop_v2_blade_pitch_at_the_stops";
+
+async function testTheChecklist(browser, label) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const projection = await readProjection("model-review/checklist.json");
+  const servedLog = await readProjection("model-review/log.json");
+  const list = projection && (projection.checklists || []).find((c) => c.topology === CHECKLIST_TOPOLOGY);
+  if (!list) {
+    push("[real] the Checklist on the end-stop model (skipped: no model-review/checklist.json -- " +
+      "run scripts/build_model_review_projection.py, or pass --repo <a root built from this tree>)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const file = JSON.parse(await readFile(join(REPO, "docs", "topologies", "topology_vpa_end_stop_v2.json"), "utf8"));
+  const events = ((servedLog && servedLog.events) || []).filter((e) => e && e.topology_id === CHECKLIST_TOPOLOGY);
+  const signedLines = new Set(events.map((e) => e.line));
+  const server = await startRepoRootServer();
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 1700, height: 1200 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  // A folder grant in memory: the repo root with an empty data/ tree.
+  await page.addInitScript(() => {
+    function dir(name) {
+      const kids = new Map();
+      return {
+        kind: "directory", name, kids,
+        async queryPermission() { return "granted"; },
+        async requestPermission() { return "granted"; },
+        async getDirectoryHandle(n, o) {
+          if (!kids.has(n)) {
+            if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+            kids.set(n, dir(n));
+          }
+          return kids.get(n);
+        },
+        async getFileHandle(n, o) {
+          if (!kids.has(n)) {
+            if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+            let text = "";
+            kids.set(n, { kind: "file", name: n,
+              async createWritable() { let buf = ""; return { async write(t) { buf += t; }, async close() { text = buf; } }; },
+              async getFile() { return { async text() { return text; } }; } });
+          }
+          return kids.get(n);
+        },
+        async *entries() { for (const [k, v] of kids) yield [k, v]; },
+      };
+    }
+    const root = dir("tolstack");
+    root.kids.set("data", dir("data"));
+    window.__fakeRoot = root;
+    window.showDirectoryPicker = async () => root;
+  });
+  try {
+    await page.goto(`${url}/apps/viewer/topology.html?topology=${CHECKLIST_TOPOLOGY}`, { waitUntil: "load" });
+    const entry = `#navtree [data-nav-kind="checklist"][data-nav-id="${CHECKLIST_TOPOLOGY}"]`;
+    const offered = await page.waitForSelector(entry, { timeout: 30000 }).then(() => true, () => false);
+    push("the nav offers a Checklist under the end-stop model", offered);
+    if (!offered) throw new Error("no Checklist in the nav");
+    await page.click(entry);
+    await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 15000 });
+    const rows = await page.$$eval("#detail .ck tr.ck__row", (trs) =>
+      trs.map((tr) => [tr.getAttribute("data-review-line"),
+        tr.querySelector("[data-review-state]").getAttribute("data-review-state")]));
+    const want = file.nodes.map((n) => `feature:${n.id}`).concat(file.edges.map((e) => `edge:${e.id}`));
+    console.log(`  the Checklist: ${rows.length} rows, ${want.length} nodes and edges in the file`);
+    push("the Checklist has one row per node and edge of the topology file", rows.length === want.length &&
+      [...new Set(rows.map((r) => r[0]))].sort().join() === [...want].sort().join());
+    const count = await page.$eval('#detail [data-review-count="lines"] .ck__num', (n) => n.textContent);
+    push("the head counts the lines", Number(count) === want.length);
+    const unsignedOpen = rows.filter((r) => !signedLines.has(r[0])).every((r) => r[1] === "not_checked");
+    push("every line the served log does not name reads not checked", unsignedOpen);
+    push("the Checklist is grouped by body then part",
+      (await page.$$("#detail .ck tr.ck__group--body")).length >= 5 &&
+      (await page.$$("#detail .ck tr.ck__group--part")).length >= 10);
+
+    // The pilot bore: its mark is the log's, and its row opens to the evidence.
+    const pilot = "feature:piston_cover_pilot_bore";
+    const pilotEvents = events.filter((e) => e.line === pilot);
+    const pilotRow = rows.find((r) => r[0] === pilot);
+    if (pilotEvents.length) {
+      const last = pilotEvents[pilotEvents.length - 1];
+      push("the pilot bore's row reads the served log's verdict", pilotRow && pilotRow[1] === last.verdict);
+    }
+    await page.click(`#detail tr.ck__row[data-review-line="${pilot}"]`);
+    await page.waitForSelector(`#detail [data-review-detail="${pilot}"]`, { timeout: 10000 });
+    const detailText = await page.$eval(`#detail [data-review-detail="${pilot}"]`, (n) => n.textContent);
+    push("an open row shows its citation, its crop and its bound surface",
+      /Citation/.test(detailText) && /Crop/.test(detailText) && /Bound/.test(detailText));
+    if (pilotEvents.length) {
+      const ev = pilotEvents[pilotEvents.length - 1].evidence[0];
+      push("an open signed row shows its answers and evidence",
+        /Evidence/.test(detailText) && detailText.includes(ev.document || ev.note || "") &&
+        (await page.$$(`#detail [data-review-detail="${pilot}"] .ck__answer`)).length > 0);
+    }
+    const selected = await page.evaluate(() => Array.from(document.querySelectorAll(
+      "#topopane svg.tv__map [data-map-kind]")).filter((n) => /--selected\b/.test(n.getAttribute("class") || ""))
+      .map((n) => n.getAttribute("data-map-id")));
+    push("opening a row selects its element on the map",
+      selected.some((id) => String(id).includes("piston_cover_pilot_bore")));
+    // ...and an edge's row selects its row in the grid, too.
+    const endStop = "edge:piston_cover_flange_to_end_stop";
+    await page.click(`#detail tr.ck__row[data-review-line="${endStop}"]`);
+    await page.waitForSelector(`#detail [data-review-detail="${endStop}"]`, { timeout: 10000 });
+    const gridSelected = await page.$$eval("#topogrid tr.tvrow--selected", (trs) =>
+      trs.map((tr) => tr.getAttribute("data-id")));
+    console.log(`  the grid's selected rows: ${gridSelected.join(", ")}`);
+    push("opening a row selects its element in the grid",
+      gridSelected.some((id) => String(id).includes("piston_cover_flange_to_end_stop")));
+
+    // Jeff signs a line from the row: the event is the script's shape, the
+    // served copy is rewritten, and the row turns. On a feature the served
+    // log does not name (2026-12-10: the boss this used to sign is signed now,
+    // and a sign-off on a signed line supersedes an event the fake folder
+    // does not hold).
+    const boss = (list.lines.find((l) => l.kind === "feature" && !signedLines.has(l.id) &&
+      l.questions.length === 4) || {}).id;
+    console.log(`  signing from the page: ${boss}`);
+    await page.click(`#detail tr.ck__row[data-review-line="${boss}"]`);
+    const form = `#detail [data-review-detail="${boss}"] details.ck__sign`;
+    await page.waitForSelector(form, { timeout: 10000 });
+    await page.click(`${form} > summary`);
+    for (const q of ["value_is_the_callout", "callout_is_this_feature", "crop_shows_the_callout",
+      "surface_is_this_feature"]) {
+      await page.click(`${form} button[data-question="${q}"][data-answer="yes"]`);
+    }
+    await page.selectOption(`${form} select.ck__verdict`, "checked");
+    await page.click(`${form} button.ck__go`);
+    await page.waitForFunction((l) => {
+      const m = document.querySelector(`#detail tr.ck__row[data-review-line="${l}"] [data-review-state]`);
+      return m && m.getAttribute("data-review-state") === "checked";
+    }, boss, { timeout: 10000 }).catch(() => {});
+    const written = await page.evaluate(async () => {
+      const inbox = await (await (await window.__fakeRoot.getDirectoryHandle("data")).getDirectoryHandle("inbox"))
+        .getDirectoryHandle("model-review");
+      const out = [];
+      for await (const [name, h] of inbox.entries()) out.push([name, JSON.parse(await (await h.getFile()).text())]);
+      const served = await (await (await (await (await window.__fakeRoot.getDirectoryHandle("data"))
+        .getDirectoryHandle("projections")).getDirectoryHandle("viewer")).getDirectoryHandle("model-review"))
+        .getFileHandle("log.json");
+      return { out, served: JSON.parse(await (await served.getFile()).text()) };
+    }).catch((e) => ({ error: String(e) }));
+    const ev = written.out && written.out[0] && written.out[0][1];
+    const line = list.lines.find((l) => l.id === boss);
+    if (written.error) console.log(`  the fake folder: ${written.error}`);
+    push("a sign-off on the page writes one event in the script's shape",
+      ev && written.out.length === 1 && written.out[0][0] === `0001_${boss.replace(":", "_")}_review.json` &&
+      ev.schema === "joby.tolerance_stack/model-review/v0" && ev.recorded_by === "viewer:jeff" &&
+      ev.verdict === "checked" && ev.fingerprint === line.fingerprint && ev.answers.edge_joins_its_features === "does_not_apply");
+    push("the served copy is rewritten from the inbox",
+      written.served && written.served.events && written.served.events.length === 1);
+    const bossState = await page.$eval(`#detail tr.ck__row[data-review-line="${boss}"] [data-review-state]`,
+      (n) => n.getAttribute("data-review-state"));
+    push("the signed row turns", bossState === "checked");
+
+    // The study's header counts the lines its rows stand on.
+    const study = `#navtree [data-nav-kind="kinematic"][data-nav-id="${CHECKLIST_STUDY}"]`;
+    await page.click(study);
+    await page.waitForSelector("#detail [data-review-study-count]", { timeout: 15000 });
+    const studyText = await page.$eval("#detail [data-review-study-count]", (n) => n.textContent);
+    const standing = list.lines.filter((l) => (l.rows || []).some((r) => r.study === CHECKLIST_STUDY)).length;
+    console.log(`  the study's header: ${studyText}; ${standing} lines stand under it`);
+    push("the study's header counts the lines its rows stand on",
+      new RegExp(`^\\d+ of ${standing} lines signed`).test(studyText));
+    await page.click("#detail [data-review-study-count]");
+    push("the study's count opens the Checklist",
+      await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 10000 }).then(() => true, () => false));
+  } catch (err) {
+    errors.push(String(err && err.stack || err));
+  } finally {
+    await page.close();
+    server.close();
+  }
+  return reportSuite(label, checks, errors);
+}
 
 async function testTheMap(browser, label, topologies) {
   const checks = [];
@@ -5850,7 +6293,8 @@ async function testServedModeBoot(browser, url, label, realProjection, stopServe
       // crossing it. None found: a wheel zooms in about the mark and it is
       // looked for again.
       const hoverMapMark = async (sel) => {
-        await page.locator("#dag-fit").click();
+        // A DOM click: Fit is hidden while the map is already at its fit.
+        await page.evaluate(() => document.getElementById("dag-fit").click());
         await page.waitForTimeout(150);
         const find = () => page.evaluate((sel) => {
           const el = document.querySelector(sel);
@@ -5960,12 +6404,13 @@ async function testServedModeBoot(browser, url, label, realProjection, stopServe
         push("[real] hovering a pitch_system boundary interface on the map previews " +
           "both parts that meet there",
           boundary.names.every((name) => realNode.includes(name)));
-        // Absent is absent, on real data too: a side's picture is there only
-        // for a part with a resolved crop.
+        // A side is a part's name and its drawing's link, never a picture:
+        // a crop of one of the part's rows is that row's evidence, not the
+        // node's (a_feature_shows_its_own_citation_or_none, 2026-12-10).
         const sides = await page.evaluate(() => [...document.querySelectorAll(
           ".detail__preview .detail__side")].map((s) => s.querySelectorAll("img").length));
-        push("[real] a node's Preview pictures a side at most once, and only " +
-          "where a crop resolves", sides.length > 0 && sides.every((n) => n <= 1));
+        push("[real] a node's Preview names each side and pictures none of them",
+          sides.length > 0 && sides.every((n) => n === 0));
         await page.mouse.move(4, 4);
       }
 
@@ -6695,6 +7140,20 @@ async function installRealAnnotatorReads(page, seed) {
       P.readPartMeshAliases = async () => seed.aliases;
       P.readKinematicProjection = async () =>
         json("/projections/viewer/kinematic/kinematic_studies.json");
+      // `carryViews: true`: the view events written survive a reload of the
+      // page (in the tab's sessionStorage, the one store a reload keeps), so a
+      // check can reload and read back what a form wrote, as the folder would.
+      if (seed.carryViews) {
+        const KEY = "tolstack.test.carriedViews";
+        const carried = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (_) { return []; } };
+        const write = P.writeFeatureViewEvent;
+        P.readFeatureViewLog = async () => ({ schema: AA.FEATURE_VIEW_LOG_SCHEMA, events: carried() });
+        P.writeFeatureViewEvent = async function (filename, event) {
+          const out = await write.call(this, filename, event);
+          sessionStorage.setItem(KEY, JSON.stringify(carried().concat([event])));
+          return out;
+        };
+      }
       // `contact: true`: the contact suggestions on disk whatever the binding
       // -- a joint end's candidate list reads them.
       if (seed.contact) {
@@ -11539,7 +11998,9 @@ async function testContextMenus(browser, label, topologies) {
   // bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview):
   // Flip, owner-not-in-set and a binding's optional fields -- in the words and
   // the controls they had. Read off an open form, and off the pane's own
-  // controls while it is open.
+  // controls while it is open. The form's View group (handoff view_defaults_
+  // sit_outside_the_binding_menu_and_overrides_inside) is the view's controls,
+  // not a binding's field, so its boxes and select are not counted.
   const RETIRED_WORDS = /\bflip|move to|owner|not in this set|composition|modifier|regime|\(optional\)/i;
   const RETIRED_CONTROLS = ".an__bound-flip, .an__nis, #composition-input, #owner-part-input, #gdt-select, " +
     "#regime-input";
@@ -11547,7 +12008,8 @@ async function testContextMenus(browser, label, topologies) {
   const lookForRetired = async (where) => {
     const form = await page.evaluate(() => {
       const f = document.querySelector("#navform");
-      return { text: f ? f.innerText : "", fields: f ? f.querySelectorAll("input, select, textarea").length : 0 };
+      return { text: f ? f.innerText : "", fields: f ? Array.from(f.querySelectorAll("input, select, textarea"))
+        .filter((x) => !x.closest('[data-form-list="view"]')).length : 0 };
     });
     const pane = await inPane((w, sel) => ({
       controls: w.document.querySelectorAll(sel).length,
@@ -11675,10 +12137,15 @@ async function testContextMenus(browser, label, topologies) {
     // --- a face in the scene: in and out of the set -------------------------
     await until((w, s) => !!w.__scene.faceRecord(s, 784), MOUNT_SHA, 60000);
     const m1 = await sceneMenu(MOUNT_SHA, SHOULDER_B, true);
-    console.log(`    the scene menu, form open: ${JSON.stringify(m1)}`);
-    const sceneOk = !!m1 && m1.items.map((i) => i.act).join(",") === "add,isolate,hide" &&
+    const framed = await page.evaluate(() => document.querySelector("#annotate-flyout iframe").getBoundingClientRect());
+    console.log(`    the scene menu, form open: ${JSON.stringify(m1)}; the pane ${JSON.stringify(framed)}`);
+    // ...and, after the face's own, the form's view controls for this feature
+    // (Snap, Other parts' three looks, Section), as the form's View holds them.
+    const sceneOk = !!m1 && m1.items.map((i) => i.act).join(",") ===
+      "add,isolate,hide,view-set,view-set,view-set,view-set,view-set" &&
       m1.items[0].text === "Add to pilot bore" &&
-      m1.box.left >= pane.left - 1 && m1.box.right <= pane.right + 1 && m1.box.bottom <= pane.bottom + 1;
+      m1.box.left >= framed.left - 1 && m1.box.right <= framed.right + 1 && m1.box.top >= framed.top - 1 &&
+      m1.box.bottom <= framed.bottom + 1;
     await choose("add");
     await until((w, n) => w.__embedTree.edit && w.__embedTree.edit.lines.reduce((a, l) => a + l.faces.length, 0) > n,
       held.length, 30000);
@@ -12062,9 +12529,17 @@ async function testScenePaneOverHttp(browser, label) {
       unfolded.controls && unfolded.readouts && unfolded.figures === null);
 
     // --- the chevron closes, the handle comes back --------------------------
-    await page.locator("#flyout-collapse").click({ timeout: 5000 }).catch(() => {});
-    await page.waitForFunction(() => !document.body.classList.contains("flyout-open"),
-      null, { timeout: 5000 }).catch(() => {});
+    // Each wait is for the state the assertion reads, bounded, and throws
+    // naming what it waited for: a swallowed timeout left the push below to say
+    // only "still open or no handle", never which half failed.
+    const clickMs = await namedWait(label, "the divider's chevron to take its click", 15000,
+      () => page.locator("#flyout-collapse").click({ timeout: 15000 }));
+    const closeMs = await namedWait(label, "the pane to close (body without .flyout-open)", 15000,
+      () => page.waitForFunction(() => !document.body.classList.contains("flyout-open"),
+        null, { timeout: 15000 }));
+    const handleMs = await namedWait(label, "the seam's handle to return (#pane-handle visible)", 15000,
+      () => page.waitForSelector("#pane-handle:visible", { timeout: 15000 }));
+    console.log(`      [${label}] chevron click ${clickMs}ms, pane closed ${closeMs}ms, handle back ${handleMs}ms`);
     push("[real] the divider's chevron closes the pane and the seam's handle returns",
       !(await page.locator("#annotate-flyout").evaluate((n) => n.open)) &&
       await page.locator("#pane-handle").isVisible());
@@ -12742,7 +13217,11 @@ async function testPaneKeepsFramingScopeAndWidth(browser, label, topologies) {
 // reopened form comes back to it; Suggested view puts it back. Every camera
 // move the app makes is eased, and the reader pressing on the scene stops it
 // where it is. Next walks the tree's filter's run and the form says where in
-// it the reader is. On model v2 at 2560 x 1300, writes to memory.
+// it the reader is. Since 2026-12-10 (handoff view_defaults_sit_outside_the_
+// binding_menu_and_overrides_inside) the view's three controls are two
+// layers: the Display panel's defaults, and the form's own for one feature,
+// written as an `adjusted` event that a reload reads back. On model v2 at
+// 2560 x 1300, writes to memory carried across a reload.
 async function testFeatureOpensOnItsView(browser, label, topologies) {
   const checks = [];
   const push = (name, cond) => checks.push({ name, cond: !!cond });
@@ -12759,7 +13238,7 @@ async function testFeatureOpensOnItsView(browser, label, topologies) {
   const page = await browser.newPage({ viewport: { width: 2560, height: 1300 } });
   page.on("pageerror", (e) => errors.push(String(e)));
   await installRealAnnotatorReads(page, { meshes: index.meshes, runs: index.runs, aliases: index.aliases,
-    binding: "real", contact: true });
+    binding: "real", contact: true, carryViews: true });
   const { inPane, until } = paneWaits(page, label, 120000);
   const row = (fid) => `#navtree [data-nav-kind="feature"][data-nav-id="${fid}"]`;
   const showRow = async (fid) => {
@@ -12820,19 +13299,23 @@ async function testFeatureOpensOnItsView(browser, label, topologies) {
     const da = d(a), db = d(b);
     return da[0] * db[0] + da[1] * db[1] + da[2] * db[2] > 0.9999;
   };
-  try {
-    await page.goto(url + "/apps/viewer/topology.html?topology=" + MODEL_ALONE_TOPOLOGY +
-      "&node=blade_root_pitch_arm_locating_boss&view=3d", { waitUntil: "load" });
-    await page.evaluate(() => {
-      ["tolstack.annotate.bindFraming", "tolstack.annotate.viewSnap", "tolstack.annotate.armOthers"]
-        .forEach((k) => window.localStorage.removeItem(k));
-    });
+  const boot = async () => {
     await page.reload({ waitUntil: "load" });
     await page.waitForSelector("#topopane svg", { timeout: 30000 }).catch(() => {});
     await openPaneReported(page, label);
     await until((w) => w.__embedTree && w.__scene && w.__scene.parts.size >= 10 && !w.__scene._loading.size,
       null, 120000).catch(() => {});
     await page.waitForTimeout(3000);
+  };
+  try {
+    await page.goto(url + "/apps/viewer/topology.html?topology=" + MODEL_ALONE_TOPOLOGY +
+      "&node=blade_root_pitch_arm_locating_boss&view=3d", { waitUntil: "load" });
+    await page.evaluate(() => {
+      ["tolstack.annotate.bindFraming", "tolstack.annotate.viewSnap", "tolstack.annotate.armOthers",
+        "tolstack.annotate.viewCut"].forEach((k) => window.localStorage.removeItem(k));
+      window.sessionStorage.removeItem("tolstack.test.carriedViews");
+    });
+    await boot();
     const BOSS = "blade_root@blade_root_pitch_arm_locating_boss";
     await showRow(BOSS);
     const editable = await page.evaluate(() => Array.from(document.querySelectorAll("#navtree [data-nav-edit]"))
@@ -12935,6 +13418,140 @@ async function testFeatureOpensOnItsView(browser, label, topologies) {
       "where in the run it is",
       n1 > 1 && n2 === n1 && k2 === k1 + 1 && on2 && on2 !== F && !!v2);
     await cancel();
+    await page.evaluate(() => { const b = document.querySelector('button[data-nav-filter="bound"]'); if (b) b.click(); });
+    await page.waitForTimeout(600);
+
+    // --- 4b. Save view, then Suggested view, with Snap off -------------------
+    // The default path (Snap is off by default): the press drops the saved
+    // view, its button goes, and the camera goes to the view its faces give.
+    await inPane((w) => w.AnnotateApp.exec(["view", "snap", "off"]));
+    await open(F);
+    await orbit(140, 50);
+    await page.locator('#navform [data-form-act="save-view"]').first().click({ timeout: 10000 }).catch(() => {});
+    await until((w) => w.__embedTree && w.__embedTree.edit && w.__embedTree.edit.view &&
+      w.__embedTree.edit.view.saved, null, 30000).catch(() => {});
+    const offSaved = await inPane((w) => w.AnnotateApp.exec(["view", "state"]));
+    const offResetShown = await page.locator('#navform [data-form-act="reset-view"]').count();
+    await orbit(-180, -30);
+    const offOrbited = await camera();
+    await page.locator('#navform [data-form-act="reset-view"]').first().click({ timeout: 10000 }).catch(() => {});
+    await until((w) => w.__embedTree && w.__embedTree.edit && w.__embedTree.edit.view &&
+      !w.__embedTree.edit.view.saved, null, 30000).catch(() => {});
+    await until((w) => !w.__scene.cameraMoving(), null, 30000).catch(() => {});
+    const offCleared = await inPane((w) => w.AnnotateApp.exec(["view", "state"]));
+    const offResetAfter = await page.locator('#navform [data-form-act="reset-view"]').count();
+    const clearedCam = await camera();
+    console.log(`      [${label}] Snap off: saved ${offSaved.source} (Suggested view shown ${offResetShown}); ` +
+      `Suggested view -> ${offCleared.source}, button ${offResetAfter}, camera ` +
+      `${JSON.stringify(offOrbited.position.map(Math.round))} -> ${JSON.stringify(clearedCam.position.map(Math.round))}`);
+    push("[real] with Snap off, Suggested view after Save view drops the saved view: its button goes and the " +
+      "camera goes to the view the feature's faces give",
+      offSaved.saved && offResetShown === 1 && !offCleared.saved && offCleared.source !== "saved" &&
+      offResetAfter === 0 && !near(clearedCam, offOrbited, 1) && sameLook(clearedCam, c1));
+    await cancel();
+    await inPane((w) => w.AnnotateApp.exec(["view", "snap", "on"]));
+
+    // --- 5. two layers: the defaults, and one feature's own -----------------
+    // Defaults: Snap on (step 1), Other parts transparent, Section off.
+    const G = editable.find((x) => x !== F && x.split("@")[0] !== F.split("@")[0]) || editable.find((x) => x !== F);
+    const viewState = () => inPane((w) => w.AnnotateApp.exec(["view", "state"]));
+    const shown = () => inPane((w) => w.__scene.listOpenParts().filter((s) => w.__scene.isVisible(s)).length);
+    const wired = () => inPane((w) => w.__scene.listOpenParts().filter((s) => w.__scene.isWireframe(s)).length);
+    const formRows = () => page.evaluate(() => Array.from(document.querySelectorAll(
+      '#navform [data-form-list="view"] [data-view-setting]')).map((r) => ({ key: r.getAttribute("data-view-setting"),
+      own: r.getAttribute("data-view-own") === "true", text: r.querySelector(".navform__setting-name").textContent })));
+    const ownIs = (want) => until((w, want) => {
+      const v = w.__embedTree && w.__embedTree.edit && w.__embedTree.edit.view;
+      return !!v && JSON.stringify(v.own) === want;
+    }, JSON.stringify(want), 30000).then(() => true, () => false);
+    await inPane((w) => w.AnnotateApp.exec(["help", "on"]));
+    const defaultsRows = await inPane((w) => Array.from(w.document.querySelectorAll(
+      "#hint-panel [data-view-defaults] [data-view-setting]")).map((r) => ({ key: r.getAttribute("data-view-setting"),
+      text: r.textContent })));
+    const heading = await inPane((w) => {
+      const h = w.document.querySelector("#hint-panel [data-view-defaults] h4");
+      return h ? h.textContent : null;
+    });
+    await inPane((w) => w.AnnotateApp.exec(["help", "off"]));
+    const before = await camera();
+    await open(F);
+    await viewed();
+    const entered = await formRows();
+    const atView = await camera();
+    const shown0 = await shown();
+    console.log(`      [${label}] Display "${heading}": ${JSON.stringify(defaultsRows)}; form: ${JSON.stringify(entered)}`);
+    push("[real] the form shows the view's three controls the moment it opens -- Snap, Other parts, Section, " +
+      "in the Display panel's words and order -- and the Display panel holds them once, as the defaults",
+      entered.map((r) => r.key).join() === "snap,others,cut" && entered.every((r) => !r.own) &&
+      defaultsRows.map((r) => r.key).join() === "snap,others,cut" && heading &&
+      entered.every((r, i) => defaultsRows[i].text.indexOf(r.text) !== -1) &&
+      (await page.locator('#navform [data-form-act="save-view"]').count()) === 1);
+
+    // Section, then Other parts, on this feature alone: each changes the scene.
+    await page.locator('#navform [data-view-setting="cut"] input').first().click({ timeout: 10000 }).catch(() => {});
+    const cutOwn = await ownIs({ cut: true });
+    const cut1 = await inPane((w) => w.__scene.cutPlane());
+    await page.selectOption('#navform [data-view-setting="others"] select', "hide").catch(() => {});
+    const hideOwn = await ownIs({ cut: true, others: "hide" });
+    const shown1 = await shown();
+    const marked = await formRows();
+    push("[real] a form's Section and Other parts act on the scene at once and are marked as this feature's own",
+      cutOwn && !!cut1 && hideOwn && shown1 < shown0 &&
+      marked.filter((r) => r.own).map((r) => r.key).join() === "others,cut");
+
+    // Snap off on this feature: the camera eases back; its ↺ takes it to the view again.
+    await page.locator('#navform [data-view-setting="snap"] input').first().click({ timeout: 10000 }).catch(() => {});
+    await ownIs({ cut: true, others: "hide", snap: false });
+    await until((w) => !w.__scene.cameraMoving(), null, 30000).catch(() => {});
+    const offCam = await camera();
+    const offView = await inPane((w) => w.__featureView);
+    await page.locator('#navform [data-view-setting="snap"] [data-form-act="view-default"]').first()
+      .click({ timeout: 10000 }).catch(() => {});
+    await ownIs({ cut: true, others: "hide" });
+    await viewed();
+    const backCam = await camera();
+    console.log(`      [${label}] snap off -> ${JSON.stringify(offCam.position.map(Math.round))} ` +
+      `(opened from ${JSON.stringify(before.position.map(Math.round))}); default again -> ` +
+      `${JSON.stringify(backCam.position.map(Math.round))} (view ${JSON.stringify(atView.position.map(Math.round))})`);
+    push("[real] Snap off on one feature puts the camera back where it was and drops the view; its ↺ takes it " +
+      "back to the default, and the view",
+      !offView && near(offCam, before, 0.05) && sameLook(backCam, atView));
+    await cancel();
+
+    // The next feature follows the defaults; a default switched while its form
+    // is open reaches it at once.
+    await open(G);
+    await viewed();
+    const g0 = await viewState();
+    await inPane((w) => w.AnnotateApp.exec(["arm", "others", "wireframe"]));
+    await inPane((w) => w.AnnotateApp.exec(["view", "cut", "on"]));
+    const g1 = await viewState();
+    const gWired = await wired();
+    push("[real] an override is not carried to the next feature, and a default switched while that form is open " +
+      "reaches it at once",
+      JSON.stringify(g0.own) === "{}" && g0.others === "ghost" && !g0.cut &&
+      JSON.stringify(g1.own) === "{}" && g1.others === "wireframe" && !!g1.cut && gWired > 0);
+    await cancel();
+
+    // After a reload: the feature's own still stand, past the changed defaults;
+    // the other feature follows the defaults.
+    await boot();
+    await open(F);
+    await viewed();
+    const f2 = await viewState();
+    const fRows = await formRows();
+    await cancel();
+    await open(G);
+    await viewed();
+    const g2 = await viewState();
+    await cancel();
+    console.log(`      [${label}] after a reload: ${F} own ${JSON.stringify(f2.own)} others ${f2.others} ` +
+      `cut ${!!f2.cut}; ${G} own ${JSON.stringify(g2.own)} others ${g2.others} cut ${!!g2.cut}`);
+    push("[real] after a reload a feature's own settings are still there, and the changed defaults left them " +
+      "alone; the next feature opens on the defaults",
+      JSON.stringify(f2.own) === JSON.stringify({ cut: true, others: "hide" }) && f2.others === "hide" && !!f2.cut &&
+      fRows.filter((r) => r.own).map((r) => r.key).join() === "others,cut" &&
+      JSON.stringify(g2.own) === "{}" && g2.others === "wireframe" && !!g2.cut);
   } finally {
     await page.close().catch(() => {});
     server.close();
@@ -16788,6 +17405,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         (label) => testContextMenus(browser, label, topologies)],
       ["the map (the counts on both models, the one selection on four surfaces, the view)",
         (label) => testTheMap(browser, label, topologies)],
+      ["a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)",
+        (label) => testStudyRouteAndToolbar(browser, label, topologies)],
       ["the Groups switches (the map's containers on both models, the grid's assemblies on the fixture)",
         (label) => testGroupsSwitches(browser, label, topologies)],
       ["the tree holds still (open, close, select, a write, a pane update, a scene pick, the pane closed and reopened)",
@@ -16800,6 +17419,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         (label) => testBindingFormWidthViewAndGlow(browser, label, topologies)],
       ["a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
         (label) => testFeatureOpensOnItsView(browser, label, topologies)],
+      ["the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+        (label) => testTheChecklist(browser, label)],
       ["the annotate pane's browser check (the mock passes of apps/annotate/run_browser_check.mjs)",
         (label) => testAnnotateBrowserCheck(label)],
     ];

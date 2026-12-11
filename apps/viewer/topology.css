@@ -366,6 +366,20 @@ body.tv-resizing .flyout__frame { pointer-events: none; }
 .navform__run { flex: none; color: var(--muted); font-size: var(--t-micro); white-space: nowrap;
   font-variant-numeric: tabular-nums; }
 .navform__views { display: flex; gap: 6px; }
+/* The view's controls for this feature alone (2026-12-10): one row each, the
+   pane's words; a setting of the feature's own carries a muted mark and the
+   quiet way back to the default. */
+.navform__viewgroup { display: flex; flex-direction: column; gap: 2px; }
+.navform__setting { display: flex; align-items: center; gap: 6px; padding: 1px 6px; font-size: var(--t-meta); }
+.navform__setting-label { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.navform__setting-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.navform__setting-select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line);
+  border-radius: 4px; padding: 0 4px; min-width: 0; }
+.navform__setting-gap { flex: none; width: 13px; margin: 3px 3px 3px 4px; }
+.navform__own { flex: none; color: var(--ink); font-weight: 600; }
+.navform__back { flex: none; font: inherit; color: var(--muted); background: transparent; cursor: pointer;
+  border: 1px solid transparent; border-radius: 4px; padding: 0 4px; }
+.navform__back:hover, .navform__back:focus-visible { color: var(--ink); border-color: var(--line); outline: none; }
 .navform__view { flex: none; font: inherit; font-size: var(--t-meta); color: var(--muted); background: transparent;
   cursor: pointer; border: 1px solid transparent; border-radius: 4px; padding: 1px 6px; }
 .navform__view:hover, .navform__view:focus-visible { color: var(--ink); border-color: var(--line); outline: none; }
@@ -408,6 +422,9 @@ body.tv-resizing .flyout__frame { pointer-events: none; }
   padding: 5px 8px; border-radius: 4px; cursor: pointer;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ctxmenu__item:hover, .ctxmenu__item:focus-visible { background: #20242c; outline: none; }
+/* A view control in the menu: checked or not, its tick in a column of its own. */
+.ctxmenu__item[aria-checked]::before { content: ""; display: inline-block; width: 1.2em; }
+.ctxmenu__item[aria-checked="true"]::before { content: "✓"; }
 .navform__foot { display: flex; }
 .navform__history { color: var(--muted); font-size: var(--t-meta); }
 .navform__summary { cursor: pointer; }
@@ -1379,6 +1396,23 @@ dialog#legend-dialog::backdrop, dialog#worksheet-dialog::backdrop {
 /* A kinematic term whose value is another model's: metadata, so muted --
    never a state colour (2026-11-22). It leads the name cell. */
 .tvflag--borrowed { color: var(--muted); margin-right: 4px; }
+/* Where a drawing-cited value comes from (VA.LINK_STATES, 2026-12-10): one
+   quiet lowercase word leading the name cell. Read from a parsed callout is
+   ink, read by hand is metadata, and only a link waiting on Jeff is a state
+   colour. */
+.tvlink { font-size: var(--t-micro); color: var(--muted); }
+.tvcell--linkword { text-align: left; line-height: normal; padding: 0 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvcell--linkword .tvmark { margin-right: 4px; }
+.detail__chips .tvlink { margin-left: 2px; }
+.tvlink--linked { color: inherit; }
+.tvlink--waits { color: var(--inferred); }
+.tvsum__links { margin: 0 0 8px; font-size: var(--t-meta); }
+.tvlinks__item .tvgaps__where { display: block; }
+.tvlinks__item .tvgaps__text { font-variant-numeric: tabular-nums; }
+.tvlinks__pics { display: flex; gap: 8px; margin: 4px 0 8px; }
+.tvlinks__pic { margin: 0; flex: 1 1 0; min-width: 0; }
+.tvlinks__img { width: 100%; }
 
 /* --- the findings table -------------------------------------------------
    viewer_summary_balance_sheet (2026-09-22), replacing two stacked
@@ -1539,7 +1573,7 @@ dialog#legend-dialog::backdrop, dialog#worksheet-dialog::backdrop {
 .pinglyph__head { fill: currentColor; }
 .pinglyph__needle { stroke: currentColor; stroke-width: 1.4; fill: none; }
 .detail__previewbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 24px; }
-/* A node's sides, each with what identifies its part and its picture. */
+/* A node's sides, each with what identifies its part. */
 .detail__sides {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 10px; margin: 10px 0;
@@ -1703,3 +1737,62 @@ a.chip--drawing:hover, a.chip--drawing:focus-visible { color: var(--ink); border
 .tvview__item select { font: inherit; font-size: var(--t-dense); color: var(--ink);
   background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; }
 
+
+/* The model's hit-list (views/checklist.js): a head with four counts, then
+   one table grouped by body and part. The mark is the row's one colour, and
+   it is a state's: green signed, red wrong, amber needs Jeff, grey open. */
+.ck__head { display: flex; align-items: baseline; gap: 16px; margin: 0 0 8px; }
+.ck__title { font-size: var(--t-title); margin: 0; }
+.ck__count { display: flex; gap: 14px; }
+.ck__stat { display: inline-flex; align-items: baseline; gap: 4px; }
+.ck__num { font-size: var(--t-dense); font-variant-numeric: tabular-nums; }
+.ck__label { font-size: var(--t-meta); }
+.ck__table { width: 100%; border-collapse: collapse; font-size: var(--t-dense); }
+.ck__table th { text-align: left; font-weight: normal; color: var(--muted); font-size: var(--t-micro);
+  padding: 2px 6px; }
+.ck__group th { padding-top: 8px; color: var(--ink); font-size: var(--t-meta); }
+.ck__group--part th { padding-top: 4px; color: var(--muted); }
+.ck__row { cursor: pointer; }
+.ck__row td { padding: 2px 6px; vertical-align: baseline; }
+.ck__row:hover, .ck__row--open { background: var(--panel); }
+.ck__name { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck__kind { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
+.ck__value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck__who, .ck__kind { white-space: nowrap; font-size: var(--t-meta); }
+.ck__mark { font-size: var(--t-micro); white-space: nowrap; }
+.ck__mark--open { color: var(--muted); }
+.ck__mark--ok { color: var(--pass); }
+.ck__mark--bad { color: var(--fail); }
+.ck__mark--ask { color: var(--marginal); }
+.ck__detailrow > td { padding: 4px 6px 10px 18px; background: var(--panel); }
+.ck__facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0 0 6px;
+  max-width: var(--measure); }
+.ck__k { color: var(--muted); font-size: var(--t-meta); }
+.ck__v { margin: 0; overflow-wrap: anywhere; }
+.ck__answers { border-collapse: collapse; margin: 0 0 6px; }
+.ck__answers td { padding: 1px 10px 1px 0; }
+.ck__answer--no { color: var(--fail); }
+.ck__answer--yes { color: var(--pass); }
+.ck__answer--does_not_apply { color: var(--muted); }
+.ck__link, .ck__choice, .ck__go { font: inherit; font-size: var(--t-meta); color: var(--muted);
+  background: none; border: 1px solid var(--line); border-radius: 3px; padding: 0 6px; cursor: pointer; }
+.ck__link { border: none; padding: 0; text-decoration: underline; }
+.ck__choice[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
+.ck__link:hover, .ck__choice:hover, .ck__go:hover { color: var(--ink); }
+.ck__sign > summary { cursor: pointer; color: var(--muted); font-size: var(--t-meta); }
+.ck__signrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.ck__verdict, .ck__text { font: inherit; font-size: var(--t-meta); color: var(--ink);
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; }
+.ck__text { flex: 1 1 20ch; min-width: 12ch; }
+.ck__said { font-size: var(--t-meta); }
+/* The study's count of signed lines, under its verdicts: a quiet link. */
+.kmhead__review { display: inline-block; margin: 4px 0 0; font: inherit; font-size: var(--t-meta);
+  color: var(--muted); background: none; border: none; padding: 0; cursor: pointer; }
+.kmhead__review:hover { color: var(--ink); text-decoration: underline; }
+
+/* What a feature with no citation of its own stands on (element_record.js,
+   VA.STANDS_ON_KINDS), one line each, and the line naming what a spec crop
+   lights under its picture (VA.cropRowCaption). */
+.detail__standson { margin: 10px 0; font-size: var(--t-meta); }
+.detail__standson-row { margin: 2px 0; }
+.detail__crop-caption { font-size: var(--t-meta); margin: 4px 0; }

@@ -1,0 +1,168 @@
+[
+ {
+  "t": 0,
+  "controls": [
+   "snap",
+   "others",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": false,
+   "view": "derived",
+   "shown": 21,
+   "own": {}
+  }
+ },
+ {
+  "t": 60,
+  "controls": [
+   "snap",
+   "others*",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": false,
+   "view": "derived",
+   "shown": 1,
+   "own": {
+    "others": "hide"
+   }
+  }
+ },
+ {
+  "t": 120,
+  "controls": [
+   "snap",
+   "others*",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": false,
+   "view": "derived",
+   "shown": 1,
+   "own": {
+    "others": "hide"
+   }
+  }
+ },
+ {
+  "t": 180,
+  "controls": [
+   "snap",
+   "others*",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": false,
+   "view": "derived",
+   "shown": 1,
+   "own": {
+    "others": "hide"
+   }
+  }
+ },
+ {
+  "t": 240,
+  "controls": [
+   "snap",
+   "others*",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": false,
+   "view": "derived",
+   "shown": 1,
+   "own": {
+    "others": "hide"
+   }
+  }
+ },
+ {
+  "t": 300,
+  "controls": [
+   "snap",
+   "others*",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": false,
+   "view": "derived",
+   "shown": 1,
+   "own": {
+    "others": "hide"
+   }
+  }
+ },
+ {
+  "t": 360,
+  "controls": [
+   "snap",
+   "others*",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": false,
+   "view": "derived",
+   "shown": 1,
+   "own": {
+    "others": "hide"
+   }
+  }
+ },
+ {
+  "t": 420,
+  "controls": [
+   "snap",
+   "others*",
+   "cut"
+  ],
+  "scene": {
+   "position": [
+    -228,
+    44,
+    259
+   ],
+   "moving": false,
+   "view": "derived",
+   "shown": 1,
+   "own": {
+    "others": "hide"
+   }
+  }
+ }
+]

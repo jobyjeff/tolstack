@@ -25,3 +25,13 @@ two links:
 
 None of them changes a number. The DAG's own share is a separate issue,
 `ISSUE_20261114_the_dag_draws_no_nested_outline_for_a_part_inside_an_assembly.md`.
+
+> **2026-12-10 addendum** (`the_display_buttons_act_and_the_active_path_is_one_heavy_line`):
+> the toolbar's **Collapse assemblies / Expand all** are now drawn only where
+> folding would change the grid's rows (`VA.gridAssemblyFolds`), so a
+> kinematic page no longer offers them -- before, both buttons were drawn on
+> v2's kinematic study and a click changed nothing, which is half of Jeff's
+> 2026-12-10 note (`20261210T143025_hu14bf`). The kinematic-grid row above is
+> now the whole reason the buttons are absent there: once a stop's stack folds
+> an assembly, `VA.gridAssemblyFolds` should stop returning "neither" for a
+> kinematic page.

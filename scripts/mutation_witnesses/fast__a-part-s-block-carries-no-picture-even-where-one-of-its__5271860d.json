@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a part's block carries no picture, even where one of its rows cropped: its drawing is its name's link",
+  "mutations": [
+    {
+      "contract": "A part's block carries no picture of its own.",
+      "issue": null,
+      "note": "Declared with the guard by handoff a_feature_shows_its_own_citation_or_none (2026-12-10). Puts a picture field back on the part.",
+      "file": "apps/viewer/element_record.js",
+      "find": "      meshed: VA.partHasMesh(topoProj, part.id),",
+      "replace": "      thumb: null,\n      meshed: VA.partHasMesh(topoProj, part.id),"
+    }
+  ]
+}

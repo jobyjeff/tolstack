@@ -517,3 +517,161 @@ by 0m38s on the ledger (`--role triage`). Budget 10m00s. Top of `--durations=15`
 `test_the_l1_topology_is_a_ring_and_draws_as_two_rails` (setup) 6.4 s. The suite has grown
 from 3141 to 3212 tests since 2026-12-08 at about the same wall time.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261210_triage_sweep.md)
+
+## Addendum 2026-12-10 (a_ruled_band_waits_on_a_rule_not_a_drawing)
+
+Default tier in a worktree, bare `venv-win/Scripts/python.exe -m pytest -q` (pytest-xdist not installed here, `-n` refused): 13m03s, 3202 passed, 23 skipped, 2 failed (the documented worktree-only js-suite tests). Over the 10-minute budget.
+
+## 2026-12-10 — a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form
+
+675 s against the 600 s budget (over by 1m15s), from the worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+— 1 failed (the worktree node-fs skip wrapper), 3225 passed, 1 skipped. Ledger row recorded.
+This branch adds no Python test; two browser suites and the witness runner were
+sharing the box for part of the window. (found_by for this entry:
+docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)
+
+## 2026-12-10 — review of a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form
+
+653 s against the 600 s budget (over by 0m53s), post-merge in the review worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+— 2 failed (the two worktree-only js-suite wrappers), 3202 passed, 23 skipped. Ledger row recorded.
+The whole browser tier was starting under the slot for part of the window. (found_by for this entry:
+docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)
+
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list
+
+630 s against the 600 s budget (over by 0m30s), in the handoff's worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+— 2 failed (the worktree-only viewer js-suite wrapper, and a spec file name of this branch's, renamed and
+green since), 3227 passed, 23 skipped. Ledger row recorded. This branch adds `tests/test_model_review.py`
+(18 tests, about 2 s). The witness runner and a browser walk held the slot for part of the window.
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list, review round 2
+
+652 s against the 600 s budget (over by 0m52s), in the handoff's worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 2 failed, 3228 passed, 23 skipped. Ledger row recorded.
+- Both failures are the JS-suite wrappers. The viewer one is the worktree-only
+  skip.
+- The annotate one is its `[real]` check refusing a projection stamped before
+  this round's commit. Rebuilt, `node apps/annotate/run_tests.cjs` read 343/343.
+
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list, review (post-merge)
+
+1668 s against the 600 s budget (OVER BUDGET by 17m48s, ledger row recorded),
+in the review worktree on merged tree `1c0f73d4`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 1 failed, 3225 passed, 23 skipped, 4 errors. **This is not a clean
+measurement.** It ran alongside the reviewer's scratch-root build of all eleven
+projections, and contact suggestions alone takes about 18 minutes. The 4 errors
+are `tests/test_mutation_witnesses.py` setup, where `guard_enumeration.mjs
+--executed` hit its 600 s subprocess timeout. Run alone afterwards, that file was
+49 passed in 93 s. The failure is the worktree-only viewer JS wrapper. Read the
+tactical's 652 s above as this tree's figure.
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
+## 2026-12-10 — a_feature_shows_its_own_citation_or_none (tactical)
+
+604 s against the 600 s budget (over by 0m04s), in the worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider`
+— 3 failed (the two worktree-only js-suite wrappers, and the enrollment census on a
+browser pin this branch updated after the run started), 3201 passed, 23 skipped.
+Ledger row recorded. Three `--only` browser suites ran under the slot for most of the
+window. This branch adds no Python test. (found_by for this entry:
+docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md)
+
+## 2026-12-10 — a_slice_of_the_model_reads_its_values_from_the_parsed_drawing
+
+675 s against the 600 s budget (over by 1m15s), single process, in the tactical
+worktree: `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rf`
+— 4 failed (the two worktree-only JS-suite wrappers, plus two this branch then
+fixed: a re-pointed witness anchor and three PROVENANCE rows), 3227 passed,
+24 skipped. An earlier full run the same session took 709 s. This branch adds
+`tests/test_callout_links.py` (~20 s, of which most is five whole-projection
+builds over the real topologies). Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)
+
+## 2026-12-10 (later) — a_slice_of_the_model_reads_its_values_from_the_parsed_drawing, review round 1
+
+666 s against the 600 s budget (over by 1m06s), same spelling, tactical worktree,
+nothing else running: 3 failed (the two worktree-only JS-suite wrappers and one
+witness anchor this round moved, re-pointed and witnessed after), 3229 passed,
+24 skipped. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)
+
+## Addendum 2026-12-11 (review of the_display_buttons_act_and_the_active_path_is_one_heavy_line)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`,
+review worktree, post-merge: 616 s, over the 10-min budget by 16 s -- 2 failed (the two
+worktree-only JS-suite wrappers), 3202 passed, 23 skipped. The whole viewer browser tier
+ran under the slot for the entire window. The tactical run of the same tree, alone-ish,
+was 595 s. No `--durations` taken. This branch adds no Python test.
+## Measurement 2026-12-10 (the_first_body_is_worked_down_the_hit_list)
+
+618 s (over by 18 s), single process, in the worktree at `d8fd4f18`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
+1 failed (the documented worktree skip of the node-fs tier), 3229 passed,
+23 skipped. An earlier run of the same session, at `9a33a955`, took 616 s.
+
+## Measurement 2026-12-10 (review of the_first_body_is_worked_down_the_hit_list)
+
+625 s (over by 25 s), single process, in the review worktree at `ec9316de`
+(post-merge, a fast-forward of the branch above):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
+1 failed (the documented worktree skip of the node-fs tier), 3229 passed,
+23 skipped, 4 deselected. Nothing else ran alongside it. Ledger row recorded.
+(found_by for this entry:
+docs/sessions/active/HANDOFF_20261210_the_first_body_is_worked_down_the_hit_list.md)
+
+## Measurement 2026-12-10 -- handoff `view_defaults_sit_outside_the_binding_menu_and_overrides_inside`
+
+629 s (budget 600 s, over by 29 s), serial (the venv has no xdist), in the
+worktree, nothing else of this session running:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+-> 1 failed (the worktree's known `test_viewer_js_suite` skip-is-red), 3229
+passed, 23 skipped, 4 deselected. Recorded with `dispatch suite-time record`.
+No `--durations` pareto was taken on this run.
+
+## Measurement 2026-12-11 -- the same handoff's review round
+
+637 s (over by 37 s), the same spelling, serial, in the worktree: 1 failed (the
+worktree's `test_viewer_js_suite`), 3229 passed, 23 skipped, 4 deselected.
+
+## Measurement 2026-12-11 -- the same handoff's review, round 2, post-merge
+
+637 s (over by 37 s), the same spelling, serial, in the review worktree:
+1 failed (the worktree's `test_viewer_js_suite`), 3229 passed, 23 skipped,
+4 deselected. Ledger row recorded.
+
+## 2026-12-10 (night) — a_slice_of_the_model_reads_its_values_from_the_parsed_drawing, review round 2
+
+650 s against the 600 s budget (over by 50 s), single process, in the review
+worktree at `b5521e01` (post-merge of the round-2 branch and integration):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rf`
+— 2 failed (the two worktree-only JS-suite wrappers), 3256 passed, 24 skipped,
+4 deselected. Nothing else ran alongside it. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)
+
+## 2026-12-11 — view_defaults_sit_outside_the_binding_menu_and_overrides_inside, review round 3
+
+669 s against the 600 s budget (over by 69 s), single process, in the review
+worktree at `ddf78067` (tree `c397946c`, the round-3 branch merged with
+integration `25bc8580`):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 2 failed (the two worktree-only JS-suite wrappers), 3256 passed,
+24 skipped, 4 deselected. Nothing else ran alongside it. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)
+
+## 2026-12-11 14:14 UTC: 689 s (over by 1m29s)
+
+The batch 1 reviewer, `batch_1_is_walked_counted_and_the_next_is_staged`, in its
+worktree at `aea1aff6` plus a docs-only diff:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`.
+Result: 2 failed (the two worktree-only JS-suite wrappers), 3256 passed,
+24 skipped, 4 deselected in 689.24 s. Nothing else ran alongside it. Ledger row
+recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_batch_1_is_walked_counted_and_the_next_is_staged.md)

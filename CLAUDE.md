@@ -84,7 +84,10 @@ traced ratio" — never restate the rule elsewhere).
   correction, never used (same section, "A high proposal stands until Jeff
   says otherwise") -- unless, since 2026-12-09, it names the very surfaces he
   bound on another mesh of the part: that one stands, and the feature stays
-  checked (same section). Since 2026-10-29 a joint end's Pick in sweep mode arms a
+  checked (same section). Since 2026-12-10 a proposal on another mesh of the
+  part is shown in the form on its twins, or as a line naming its mesh, and
+  the tick never lets go of faces the form could not show (same section, "A
+  proposal on another mesh of the part is shown in the form"). Since 2026-10-29 a joint end's Pick in sweep mode arms a
   CAD-style pick — isolate, filter, pre-select, click
   (`docs/ANNOTATION_SURFACE.md`, "Picking a face — how it began"). Since
   2026-11-03 every end with a proposal or contact faces opens to that list,
@@ -123,7 +126,11 @@ traced ratio" — never restate the rule elsewhere).
   derived from its faces -- that its form opens on with **Snap to the
   suggested view** on, every app camera move is eased, and Next walks the
   tree's Unchecked or Bound run; a view is its own event stream,
-  `data/inbox/feature-views/` (same document, "A feature's view").
+  `data/inbox/feature-views/` (same document, "A feature's view"). Since
+  2026-12-10 its controls (Snap, Other parts, Section) are two layers of one
+  set: the Display panel's defaults, and the form's own for one feature, an
+  `adjusted` event a changed default never rewrites (same section, whose table
+  is the one statement of them).
 - **Where a feature is, in the assembly** → `scripts/fit_bound_features.py`
   and `tolerance_stack/feature_geometry.py` (2026-09-30). A committed binding
   becomes a *fitted nominal* — a sphere centre, a bore axis — in the part's
@@ -143,6 +150,14 @@ traced ratio" — never restate the rule elsewhere).
   2026-09-17 pass settled. It states no numbers — they live in
   `apps/viewer/style.css`'s `:root`, paired against both apps by
   `tests/test_app_type_scale.py`.
+- **A drawing-cited value read from drawing-checker's parsed callout** →
+  `docs/SOP_TOLERANCE_STACK.md`'s `element_id` bullet, then
+  `tolerance_stack/callout_links.py` (2026-12-10). `element_id` null is a hand
+  reading; set, the value is linked to a callout in drawing-checker's callout
+  identity index and the projections read it from the newest export. Only
+  `scripts/propose_callout_links.py` writes it: an agent proposes on the
+  evidence, a sure proposal stands, and Jeff's accept or reject wins. The
+  first slice is 212966-006's values in v2.
 - **Reviewing** → `docs/prompts/REVIEW_AGENT.md`. It is both the checklist and
   the per-repo override dispatch serves to review agents.
 - **How the code is shaped and why** → `ARCHITECTURE.md`. Its module inventory is
@@ -226,9 +241,9 @@ Know these before you write code; each has a test standing on it.
   `.dispatch.toml`'s `[tests] candidate_inputs`, and tolstack is the first repo
   in the workspace to do it (2026-10-01).** It names `data/inbox/specs`,
   `data/inbox/drawings`, `data/inbox/feature-identity`,
-  `data/inbox/tolerance_stacks`, `data/inbox/linkage-sweeps` and `data/meshes`
-  — read-only, confirmed by a before/after manifest diff across a full suite
-  plus an actuator rebuild (zero bytes changed in the main checkout). **It is
+  `data/inbox/tolerance_stacks`, `data/inbox/linkage-sweeps`,
+  `data/inbox/callout-links` (2026-12-10) and `data/meshes` — read-only,
+  confirmed by a before/after manifest diff across a full suite plus an actuator rebuild (zero bytes changed in the main checkout). **It is
   live, not inert:** at the 2026-10-21 batch merge `dispatch bridge-test-inputs`
   printed four of the then-five paths `linked` and only
   `data/inbox/feature-identity` `present` (a fresh worktree carries its tracked

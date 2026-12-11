@@ -88,3 +88,25 @@ slide, and it needs no new root decision.
 > `no_callout_text`, because a ruled band with width has no rule yet.
 > Recommendation: take this with option (a), one handoff, since both are the
 > hinge's two supports.
+
+## Addendum 2026-12-10 (the_whole_model_is_read_once_more_against_the_drawings)
+
+A fresh read of v2 against 214373-003, 216332, 211395-007 and 216231 found
+this same node again, and adds three facts:
+
+- **Both of its sides are surfaces other nodes already hold.** Its hub
+  binding is the KP52BFS428 inner ring's bore, solid 47 of the hub assembly's
+  mesh, which is `blade_outboard_bearing_bore`. Its blade binding is the
+  outboard land, which is `blade_root_outboard_bearing_seat`. So it is a
+  third spelling of the outboard support, not a third surface.
+- **216332's ⌖ Ø 0.08 A B is cited twice off it**: on
+  `blade_root_bearing_to_pitch_arm_boss` and on
+  `blade_root_bearing_to_pitch_arm_shoulder`. Meanwhile the real path's
+  `blade_root_boss_to_outboard_bearing_seat` is left open, so a chain through
+  the bearings stops there.
+- **211395-007 gives the shoulder-to-boss relation directly**: ⊥ Ø 0.01 A on
+  datum B, from the Ø 64 journal to the flange face A. No v2 edge uses it.
+
+The axial half (the blade's place along its axis) is filed separately:
+`ISSUE_20261210_the_blades_axial_place_through_its_inboard_bearing_has_no_route.md`.
+Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f03_root_bearing_bore_third_path.png`.

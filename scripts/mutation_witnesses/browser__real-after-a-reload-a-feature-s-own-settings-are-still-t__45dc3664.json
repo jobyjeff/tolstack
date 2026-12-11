@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
+  "expect_red": "[real] after a reload a feature's own settings are still there, and the changed defaults left them alone; the next feature opens on the defaults",
+  "mutations": [
+    {
+      "contract": "A feature's own settings are read back when its form opens.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md",
+      "note": "Declared with the guard by handoff view_defaults_sit_outside_the_binding_menu_and_overrides_inside (2026-12-10). The `adjusted` event is written and never read, so a reload loses the override.",
+      "file": "apps/annotate/app.js",
+      "find": "  try { return AA.viewSettingsOf(state.views, e.key); } catch (_) { return {}; }",
+      "replace": "  try { return {}; } catch (_) { return {}; }"
+    }
+  ]
+}

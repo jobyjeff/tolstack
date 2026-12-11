@@ -375,7 +375,9 @@ must be confirmed before the property is looked up.
   contact pressure, friction and hoop stress are all outside it, so a `pass` is
   necessary and not sufficient. If a stack's joint has no cotter/castellation
   hardware, check 6 exits — but require the *analogous* caveat rather than none.
-- **Schema hygiene.** `element_id` / `run_id` null; every hardware entry's `gaps`
+- **Schema hygiene.** `element_id` / `run_id` null (a hand reading) or both set
+  by `scripts/propose_callout_links.py` and nothing else (a link to a parsed
+  callout, since 2026-12-10 — a hand-typed `element_id` is a finding); every hardware entry's `gaps`
   non-empty; every `hardware_ref` resolves; `values_status` ∈
   `inline | library | not_transcribed`; the `schema` string present and `/v0`.
   `library_ref` is **no longer always null** — since 2026-08-05 (`spec_library_v0`)
@@ -514,7 +516,10 @@ problem as an unrecorded full suite one step later.
   the viewer fast tier through `--repo` (the nine `the map's …` tests), and
   the browser suite `--only "the map (the counts on both models"` on a root
   built from this tree (**corrected 2026-11-20**: the suite was renamed, and
-  `"the map (Map"` now selects nothing). The layout file is a projection
+  `"the map (Map"` now selects nothing). A change to a study's route, the
+  lit/unlit strengths or the toolbar (`views/topology.js`'s
+  `renderTopoToolbar`, `VA.gridAssemblyFolds`) adds `--only "a study's route
+  and the toolbar's buttons"` (2026-12-10). The layout file is a projection
   input (`load_topology_map` ships it verbatim), so the rebuild trap below
   applies to it. Classic retired 2026-11-17, so there is no second drawing to
   drive after the map any more.
@@ -760,6 +765,20 @@ deliberately absent here). Recipe and the resolution-ceiling trick are in
 ## Recurring bugs to check (any work here, stack or not)
 
 Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
+
+- [ ] **A control whose check asserts its own label, or a pure function of
+      the state it sets, and never what the page then draws.** The Unused
+      toggle changed only its word on the map for 23 days (`68050619` retired
+      the rails it dimmed; the map never read `unlitStyle`), and Collapse
+      assemblies never acted on any v2 study, while "kinematic study page"
+      stayed green on the label and on `VA.bandLayout`'s walk. When a diff
+      adds, moves or retires a drawing a toolbar control acts on, ask which
+      check clicks the control and reads the *drawn* DOM (computed style, row
+      count) on the real projection; since 2026-12-10 the suite "a study's
+      route and the toolbar's buttons" is that shape for the map's toolbar.
+      Also grep the browser runner and `tests/debug_*.mjs` for
+      `locator("#<id>").click` on a control the diff now hides in some state:
+      Playwright waits for visibility, so the click hangs to its timeout.
 
 - [ ] **A "no callout places X from datum Y" gap was read off the GD&T frames
       alone.** A chain of ± linear dimensions starting at a datum face places
@@ -3294,6 +3313,17 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       the copies never called
       (`ISSUE_20260914_three_dead_copies_of_dismisscard_in_the_browser_runner.md`).
 
+- [ ] **A control's other buttons, checked only on its NON-default setting.**
+      New 2026-12-10 (`view_defaults_sit_outside_the_binding_menu_and_overrides_inside`,
+      REQUEST CHANGES). The browser check turned Snap on in step 1 and drove
+      Save view / Suggested view only after that. With Snap off (the
+      default), Suggested view wrote `cleared`, but the camera stayed, the
+      button stayed and the stale view blocked a later Snap on. When a diff
+      makes a verb conditional on a setting (`else if (setting)`), drive the
+      verb at the setting's DEFAULT. A probe recipe: copy the runner to
+      `scripts/_probe.mjs`, append sub-checks before the suite's
+      `} finally {`, run `--only`, then delete the copy.
+
 - [ ] **A persistence guard that returns the toggle to its default BEFORE the
       only switch it could observe.** New 2026-09-15
       (`viewer_leader_grid_legibility`), the "one line from being silently
@@ -3534,6 +3564,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       pane and passes over a real bug), and "unique `data-id`" was never this
       page's invariant anyway — `line.rail__barhit` shares each edge's
       `data-id` with its `tr.tvrow` in the settled state.
+- [ ] **A new projection FIELD or page text skips the `[real]` pairings unless
+      the tactical ran the fast tier against a root built from its own tree.**
+      2026-12-10 (`a_slice_of_the_model_reads_its_values_from_the_parsed_drawing`):
+      the record said `535/535 (node-fs tier skipped)`, and a root built from the
+      branch then reddened four pre-existing guards (fixture shape pairings ×2,
+      the name cell's whole text, the summary's no-paragraph rule). Grep the
+      tactical record for `node-fs tier skipped`; if it is there and the diff
+      touches a builder or `apps/viewer/`, build the root and run
+      `run_tests.cjs --repo <root>` before anything else.
 - [ ] **A STACK-DATA change is a viewer-test change, and `pytest -q` is
       structurally blind to it.** New 2026-09-15 (`pitch_link_known_bands`) —
       the first time a pure data handoff broke the JS `[real]` tier, and the
@@ -6394,6 +6433,12 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       append-only, so Jeff's Keep leaves the skip false and the suite goes red
       for everyone. Check that a skip condition reads the same state (folded
       or raw) as the thing the suite presses.
+      **Third sighting, the hit-list variant** (2026-12-10,
+      `the_first_body_is_worked_down_the_hit_list`): an *agent's* sign-offs
+      broke `testTheChecklist`. The fix picks "the first unsigned feature",
+      and the plan of record is to sign them all. When a suite picks its
+      subject from live data, ask what it does once the pool is empty
+      (`ISSUE_20261210_the_checklist_browser_suite_needs_an_unsigned_feature_…`).
 - [ ] **A twin edge's note copied from its sibling states a fact true of only
       one.** New 2026-11-18 (`the_pitch_plate_is_an_assembly_with_its_bushings`):
       the `tan_link_` edge note said Jeff's binding stands on
@@ -6797,6 +6842,57 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       words (forge note, or the strategy record when there is none), compare
       the quote, and read any band *derived* from the ruled cells as the
       author's derivation, not his — it is labelled `ruled` all the same.
+- [ ] **A write that lands on a mesh the page does not draw.** New
+      2026-12-10 (`a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form`):
+      a twinned accept writes the proposal's mesh, so a pitch-link feature
+      moves to the instrumented 546293-002 (`99d065c9`). The 2026-10-01 ruling
+      in `ISSUE_20260930_blade_1s_pitch_link_is_the_instrumented_546293_002.md`
+      says that is not the geometry to show. For any annotate write, fold the
+      walk's scratch events (`fold_with_models`) and read each feature's
+      `faces` sha against the part's alias mesh. Bound marks and fits follow
+      that sha.
+- [ ] **A picture borrowed from a neighbour reads as the selected thing's
+      evidence.** New 2026-12-10 (`a_feature_shows_its_own_citation_or_none`):
+      `partBlock`'s `thumb` (a part's first cropped row) showed on every node of
+      the part, so a bore citing nothing showed the end-stop length's callout.
+      For any new image on a record or Preview, ask whose crop key it is;
+      only the thing's own (`crop_key`, `size_crop_key`) or its companion may
+      render. The `[real]` walk "every feature and edge … shows only its own
+      citation's crop" covers the Preview only -- a new surface needs its own.
+- [ ] **A find number read off 217755 without its configuration.** New
+      2026-12-10 (`the_whole_model_is_read_once_more_against_the_drawings`):
+      drawing-checker's 217755 runs carry different parts lists, so find 94 is
+      `215256-001`, `MS124696` or `218066-001` depending on the run. Check a cited
+      find against a run whose `*_p01.json` also gives 45 = `GR04WB328AT11` and
+      93 = `214699-002` (the gas-spring configuration).
+- [ ] **A model-read issue filed beside a deferred one on the same edge.**
+      New 2026-12-10: the v1 spindle-edge issue repeated deferred
+      `ISSUE_20261107_one_edge_only_…` without naming it. `git grep` the edge
+      ids an issue names, across all statuses, before you accept it as new.
+- [ ] **A new viewer surface with its own number formatter.** New 2026-12-10
+      (`every_feature_and_edge_is_on_a_hit_list`): the Checklist's
+      `VA.reviewValueText` rounded to 3 dp and derived its band from the
+      limits, so 31 of 202 lines printed another number (`47.5696` as `47.57`)
+      beside the question "value and band are the callout's". The rule is
+      `apps/viewer/README.md`, "the viewer computes nothing" (`VA.fmt`,
+      `String(n)`). `git diff integration...HEAD -- apps/ | grep -n "toFixed\|Math.round\|\.min - \|\.max - "`,
+      then print every real line through the new helper in node and count
+      the ones that differ from the projection's digits.
+- [ ] **A walk-and-stage handoff's staged successors restate a count the walk
+      itself just re-measured.** New 2026-12-11
+      (`batch_1_is_walked_counted_and_the_next_is_staged`). The review page
+      measured 107 drawing-cited values and the plan's new cell says 107; two
+      of the eight handoffs it staged still said "of 103", the plan's 12-10
+      figure, because they were drafted from the issue that carried it. Same
+      handoff: the closing reviewer's text, copied forward with "the batch
+      number changed", kept "Do not stage batch 2" in its stop rules. For a
+      staging deliverable, grep every staged `HANDOFF_*.md` for each number
+      and batch ordinal the review page states and check it against the page,
+      not the plan's older column; and re-derive the page's own counts from
+      the scratch root it names (`checklist.json` `counts`, the composed
+      study's `gap` rows, `topologies.json`'s `element_id` fields) rather than
+      from the lesson.
+
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since

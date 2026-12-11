@@ -43,11 +43,14 @@ const folded = AA.foldFeatureViews(input.events);
 const ids = (m) => Object.fromEntries(Object.entries(m).map(([k, e]) => [k, e.event_id]));
 const written = AA.buildFeatureViewEvent({ eventId: "js-1", seq: 50, createdAt: "2026-12-10T00:00:00Z",
   recordedBy: "annotate-app:tester", featureKey: input.key, action: "saved", view: input.view });
+const adjusted = AA.buildFeatureViewEvent({ eventId: "js-2", seq: 51, createdAt: "2026-12-10T00:00:00Z",
+  recordedBy: "annotate-app:tester", featureKey: input.key, action: "adjusted", settings: input.settings });
 const views = { ARM_OTHERS_MODES: AA.ARM_OTHERS_MODES, VIEW_LOOKS: AA.VIEW_LOOKS,
-  FEATURE_VIEW_ACTIONS: AA.FEATURE_VIEW_ACTIONS, schema: AA.FEATURE_VIEW_SCHEMA, log: AA.FEATURE_VIEW_LOG_SCHEMA,
+  FEATURE_VIEW_ACTIONS: AA.FEATURE_VIEW_ACTIONS, VIEW_SETTING_KEYS: AA.VIEW_SETTING_KEYS,
+  schema: AA.FEATURE_VIEW_SCHEMA, log: AA.FEATURE_VIEW_LOG_SCHEMA,
   filename: AA.featureViewFilename(7, "blade_root_pitch_arm_locating_boss") };
-process.stdout.write(JSON.stringify({ folded: { saved: ids(folded.saved), proposed: ids(folded.proposed) },
-  written, views }));
+process.stdout.write(JSON.stringify({ folded: { saved: ids(folded.saved), proposed: ids(folded.proposed),
+  adjusted: ids(folded.adjusted) }, written, adjusted, views }));
 """
 
 
@@ -74,6 +77,9 @@ def _log():
         _event("agent-5", 5, by="agent:tests", proposal="proposal-0209"),
         _event("other-4", 4, key=OTHER),
         _event("other-cleared-6", 6, action="cleared", key=OTHER),
+        _event("set-8", 8, action="adjusted", settings={"cut": True}),
+        _event("set-7", 7, action="adjusted", settings={"snap": False, "others": "hide"}),
+        _event("other-set-10", 10, action="adjusted", key=OTHER, settings={}),
         bad,                                                 # refused, skipped by both
         {"schema": "something/else", "event_id": "x", "seq": 99},
     ]
@@ -94,25 +100,34 @@ def _run_js(payload):
 
 def test_one_log_folds_the_same_in_the_browser_and_here():
     log = _log()
-    got = _run_js({"events": log, "key": KEY, "view": _view(2)})
+    got = _run_js({"events": log, "key": KEY, "view": _view(2), "settings": {}})
     py = fv.fold(log)
     assert py == got["folded"]
     assert py["saved"] == {fv.feature_key_string(KEY): "v-3"}, "latest by seq; the other feature cleared"
     assert py["proposed"] == {"proposal-0209": "agent-5"}
+    # A feature's settings fold apart from its view: the other feature's
+    # `cleared` left its settings alone, and its view stays cleared.
+    assert py["adjusted"] == {fv.feature_key_string(KEY): "set-8", fv.feature_key_string(OTHER): "other-set-10"}
 
 
 def test_what_the_browser_writes_this_module_reads_and_the_vocabularies_are_one():
-    got = _run_js({"events": [], "key": KEY, "view": _view(2, solids={"2": "solid"})})
+    settings = {"others": "wireframe", "cut": True}
+    got = _run_js({"events": [], "key": KEY, "view": _view(2, solids={"2": "solid"}), "settings": settings})
     written = got["written"]
     assert fv.normalise_view(written["view"]) == written["view"], "the JS writer's view is already normal"
-    assert fv.fold([written]) == {"saved": {fv.feature_key_string(KEY): "js-1"}, "proposed": {}}
+    assert fv.fold([written, got["adjusted"]]) == {"saved": {fv.feature_key_string(KEY): "js-1"}, "proposed": {},
+                                                   "adjusted": {fv.feature_key_string(KEY): "js-2"}}
     assert fv.build_event(event_id="js-1", seq=50, created_at="2026-12-10T00:00:00Z",
                           recorded_by="annotate-app:tester", feature_key=KEY, action="saved",
                           view=_view(2, solids={"2": "solid"})) == written, "the two writers write one shape"
+    assert fv.build_event(event_id="js-2", seq=51, created_at="2026-12-10T00:00:00Z",
+                          recorded_by="annotate-app:tester", feature_key=KEY, action="adjusted",
+                          settings=settings) == got["adjusted"], "...for a feature's settings too"
     v = got["views"]
     assert tuple(v["ARM_OTHERS_MODES"]) == fv.OTHERS_MODES
     assert tuple(v["VIEW_LOOKS"]) == fv.VIEW_LOOKS
     assert tuple(v["FEATURE_VIEW_ACTIONS"]) == fv.ACTIONS
+    assert tuple(v["VIEW_SETTING_KEYS"]) == fv.SETTING_KEYS
     assert (v["schema"], v["log"]) == (fv.SCHEMA, fv.SCHEMA_LOG)
     assert v["filename"] == fv.filename(7, "blade_root_pitch_arm_locating_boss")
 
@@ -136,3 +151,10 @@ def test_a_view_the_annotator_could_not_draw_is_refused():
             fv.normalise_view(bad)
     with pytest.raises(ValueError):
         _event("c", 1, action="cleared", view=_view())
+    for bad in ({"snap": "yes"}, {"others": "translucent"}, {"zoom": True}, []):
+        with pytest.raises(ValueError):
+            fv.normalise_settings(bad)
+    with pytest.raises(ValueError):
+        _event("s", 1, action="adjusted", settings={"cut": True}, proposal="proposal-0209")
+    with pytest.raises(ValueError):
+        _event("s", 1, action="saved", settings={})  # the JS writer refuses it too

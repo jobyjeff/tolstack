@@ -1193,8 +1193,14 @@ def _gap_study_ref(study_id: str, raw: Dict[str, Any], ref: Dict[str, Any],
 
 def load_kinematic_study(path: str | Path, data_root: str | Path,
                          topologies_dir: str | Path | None = None,
+                         topologies: Optional[Dict[str, Topology]] = None,
                          ) -> Tuple[KinematicStudy, Sweep]:
     """Load a kinematic study, resolve its bands and bind it to its sweep.
+
+    ``topologies`` (by id) are models already loaded -- the projection builder
+    hands over the ones whose linked values it resolved from their parsed
+    callouts (``tolerance_stack/callout_links.py``), so this study folds the
+    numbers the topology projection folds. A model not in it is loaded here.
 
     Every refusal the module docstring names happens here, before any fold: a
     missing run, a measure the sweep lacks, a label the sweep lacks, a feature
@@ -1229,7 +1235,7 @@ def load_kinematic_study(path: str | Path, data_root: str | Path,
             f"sweep {sweep.run_id!r}'s measures with a sensitivity table "
             f"({sorted(sweep.jacobian)})")
 
-    cache: Dict[str, Topology] = {}
+    cache: Dict[str, Topology] = dict(topologies or {})
     topology = _topology(data["topology"], tdir, cache)
     study_refs: List[StudyRef] = []
     stops = _load_stops(study_id, data, sweep, tdir, cache, study_refs)

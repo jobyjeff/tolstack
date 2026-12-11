@@ -22,8 +22,15 @@
   // The served copy of the views' inbox: {schema, events} in file order.
   AA.FEATURE_VIEW_LOG_SCHEMA = "joby.tolerance_stack/feature-view-log/v0";
   //: What a view event does: `saved` is this feature's view from now on;
-  //: `cleared` puts it back to the view its faces give (the derived one).
-  AA.FEATURE_VIEW_ACTIONS = Object.freeze(["saved", "cleared"]);
+  //: `cleared` puts it back to the view its faces give (the derived one);
+  //: `adjusted` records the controls set for this feature only (its
+  //: `settings`, whole), each standing in for its default.
+  AA.FEATURE_VIEW_ACTIONS = Object.freeze(["saved", "cleared", "adjusted"]);
+  //: The view's controls, in the one order both layers show them: the pane's
+  //: Display settings hold each one's default, a feature's form the same
+  //: control for that feature only (handoff view_defaults_sit_outside_the_
+  //: binding_menu_and_overrides_inside, 2026-12-10).
+  AA.VIEW_SETTING_KEYS = Object.freeze(["snap", "others", "cut"]);
   //: How one part, or one solid of the feature's part, is drawn in a view.
   AA.VIEW_LOOKS = Object.freeze(["solid", "transparent", "wireframe", "hidden"]);
   //: Where the view a form opened on came from, best first.
@@ -40,8 +47,15 @@
   AA.VIEW_SNAP_SETTING_HINT = "opening a feature turns the camera to its faces and draws the part they are on";
   AA.VIEW_OTHERS_SETTING_LABEL = "Other parts";
   AA.VIEW_CUT_SETTING_LABEL = "Section";
-  AA.VIEW_CUT_SETTING_HINT = "cuts away what is in front of the point the camera turns about";
+  AA.VIEW_CUT_SETTING_HINT = "cuts the scene through the feature, facing the camera";
+  AA.VIEW_OTHERS_SETTING_HINT = "how every part but the feature's is drawn";
   AA.DEFAULT_VIEW_SNAP = false;
+  AA.DEFAULT_VIEW_CUT = false;
+  // The Display settings' heading over the defaults, and what a form's
+  // control says of a setting that is this feature's own.
+  AA.VIEW_DEFAULTS_HEADING = "When a feature opens";
+  AA.VIEW_BACK_TO_DEFAULT = "back to the default: {value}";
+  AA.VIEW_ON_OFF_WORDS = Object.freeze({ on: "on", off: "off" });
 
   // How long an app camera move takes, in ms (scene.js's moveCamera).
   AA.CAMERA_EASE_MS = 420;
@@ -157,7 +171,11 @@
     AA.featureViewKey(event.feature_key);
     if (o.proposal) event.proposal = String(o.proposal);
     if (o.action === AA.FEATURE_VIEW_ACTIONS[0]) event.view = AA.normaliseView(o.view);
-    else if (o.view) throw new Error("a cleared view carries no view");
+    else if (o.view) throw new Error("only a saved view carries a view");
+    if (o.action === AA.FEATURE_VIEW_ACTIONS[2]) {
+      if (o.proposal) throw new Error("a feature's settings are its own, never a proposal's");
+      event.settings = AA.normaliseViewSettings(o.settings);
+    } else if (o.settings !== undefined && o.settings !== null) throw new Error("only an adjusted view carries settings");
     return event;
   };
 
@@ -172,31 +190,100 @@
     return top + 1;
   };
 
+  // A feature's settings, checked and copied: {snap?, others?, cut?} -- only
+  // the ones set for it; a key left out follows its default.
+  AA.normaliseViewSettings = function (s) {
+    if (!s || typeof s !== "object" || Array.isArray(s)) throw new Error("a feature's settings are an object");
+    var out = {};
+    Object.keys(s).forEach(function (k) {
+      oneOf(k, AA.VIEW_SETTING_KEYS, "a view setting");
+      if (k === "others") out[k] = oneOf(s[k], AA.ARM_OTHERS_MODES, "the other parts' look");
+      else if (typeof s[k] === "boolean") out[k] = s[k];
+      else throw new Error(k + " is true or false, got " + JSON.stringify(s[k]));
+    });
+    return out;
+  };
+
   // THE FOLD: latest wins, by seq, then by log order. {saved: {featureKey:
-  // event}, proposed: {proposal id: event}}. A view naming a proposal is that
-  // proposal's (an agent's view travels with what it proposed); one naming
-  // none is the feature's own, and `cleared` takes the feature's own away. An
-  // event the format refuses is skipped, never half-read.
+  // event}, proposed: {proposal id: event}, adjusted: {featureKey: event}}. A
+  // view naming a proposal is that proposal's (an agent's view travels with
+  // what it proposed); one naming none is the feature's own, and `cleared`
+  // takes the feature's own away. A feature's settings fold apart from its
+  // view: `cleared` leaves them, `adjusted` leaves the view. An event the
+  // format refuses is skipped, never half-read.
   AA.foldFeatureViews = function (events) {
     var ordered = (events || []).map(function (e, i) { return { e: e, i: i }; })
       .filter(function (x) { return x.e && x.e.schema === AA.FEATURE_VIEW_SCHEMA; })
       .sort(function (a, b) { return (a.e.seq - b.e.seq) || (a.i - b.i); });
     var saved = {};
     var proposed = {};
+    var adjusted = {};
     ordered.forEach(function (x) {
       var e = x.e;
       var key;
       try {
         key = AA.featureViewKey(e.feature_key);
         if (e.action === AA.FEATURE_VIEW_ACTIONS[0]) AA.normaliseView(e.view);
-        else if (e.action !== AA.FEATURE_VIEW_ACTIONS[1]) return;
+        else if (e.action === AA.FEATURE_VIEW_ACTIONS[2]) {
+          if (e.proposal) return;
+          AA.normaliseViewSettings(e.settings);
+          adjusted[key] = e;
+          return;
+        } else if (e.action !== AA.FEATURE_VIEW_ACTIONS[1]) return;
       } catch (err) { return; }
       var into = e.proposal ? proposed : saved;
       var at = e.proposal ? e.proposal : key;
       if (e.action === AA.FEATURE_VIEW_ACTIONS[1]) delete into[at];
       else into[at] = e;
     });
-    return { saved: saved, proposed: proposed };
+    return { saved: saved, proposed: proposed, adjusted: adjusted };
+  };
+
+  // The settings set for one feature (its latest `adjusted`), or {}.
+  AA.viewSettingsOf = function (folded, featureKey) {
+    var e = folded && folded.adjusted && folded.adjusted[AA.featureViewKey(featureKey)];
+    return e ? AA.normaliseViewSettings(e.settings) : {};
+  };
+
+  function has(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+
+  // What each control is for one feature: its own setting where it has one,
+  // else the default. A changed default never reaches a setting of its own.
+  AA.effectiveViewSettings = function (defaults, own) {
+    var out = {};
+    AA.VIEW_SETTING_KEYS.forEach(function (k) { out[k] = has(own, k) ? own[k] : defaults[k]; });
+    return out;
+  };
+
+  // A control's value in words (an option's, or on/off).
+  AA.viewSettingWords = function (key, value) {
+    if (key === "others") return AA.VIEW_OTHERS_WORDS[value];
+    return value ? AA.VIEW_ON_OFF_WORDS.on : AA.VIEW_ON_OFF_WORDS.off;
+  };
+
+  // The controls as the Display settings, a form and a menu draw them, in
+  // AA.VIEW_SETTING_KEYS' order: {key, label, title, value, own, back,
+  // options?} -- `own` true for a setting of this feature's, `back` what its
+  // way back to the default says, `options` ([[value, words]]) for a choice
+  // and none for a box. With no `own` these are the defaults themselves.
+  AA.viewSettingRows = function (defaults, own) {
+    var now = AA.effectiveViewSettings(defaults, own);
+    var labels = { snap: AA.VIEW_SNAP_SETTING_LABEL, others: AA.VIEW_OTHERS_SETTING_LABEL, cut: AA.VIEW_CUT_SETTING_LABEL };
+    var titles = { snap: AA.VIEW_SNAP_SETTING_HINT, others: AA.VIEW_OTHERS_SETTING_HINT, cut: AA.VIEW_CUT_SETTING_HINT };
+    return AA.VIEW_SETTING_KEYS.map(function (k) {
+      var row = { key: k, label: labels[k], title: titles[k], value: now[k], own: has(own, k),
+        back: AA.VIEW_BACK_TO_DEFAULT.replace("{value}", AA.viewSettingWords(k, defaults[k])) };
+      if (k === "others") row.options = AA.ARM_OTHERS_MODES.map(function (m) { return [m, AA.VIEW_OTHERS_WORDS[m]]; });
+      return row;
+    });
+  };
+
+  // A setting's value from the word a verb carries: a mode for `others`, on
+  // or off for the boxes.
+  AA.parseViewSetting = function (key, word) {
+    oneOf(key, AA.VIEW_SETTING_KEYS, "a view setting");
+    if (key === "others") return oneOf(word, AA.ARM_OTHERS_MODES, "the other parts' look");
+    return AA.parseOnOff(word);
   };
 
   // Which view a feature opens on: its own saved one; else the view an agent
@@ -480,6 +567,31 @@
       if (draw.others === AA.ARM_OTHERS_MODES[1]) out[sha] = { look: L[2], visible: false, wire: false };
       else if (draw.others === AA.ARM_OTHERS_MODES[2]) out[sha] = { look: L[2], visible: true, wire: true };
       else out[sha] = { look: isNear ? L[1] : L[2], visible: true, wire: false };
+    });
+    return out;
+  };
+
+  // The look a part has on screen, in a view's words: hidden, wireframe,
+  // transparent (either translucent look) or solid. `p` is {visible, wire,
+  // look} as the scene reports it, or as AA.planViewDisplay plans it.
+  AA.viewLookOnScreen = function (p) {
+    if (!p.visible) return AA.VIEW_LOOKS[3];
+    if (p.wire) return AA.VIEW_LOOKS[2];
+    return p.look === AA.PART_LOOKS[0] ? AA.VIEW_LOOKS[0] : AA.VIEW_LOOKS[1];
+  };
+
+  // Save view's `draw.parts`: each other open part whose look on screen is
+  // not the one the view's `others` gives it -- one the reader hid, isolated
+  // away or drew another way -- by sha256. `onScreen` {sha: {visible, wire,
+  // look}}; `own` and `near` as AA.planViewDisplay takes them.
+  AA.viewPartLooks = function (draw, onScreen, own, near) {
+    var base = { part: draw.part, solids: draw.solids, others: draw.others, parts: {} };
+    var plan = AA.planViewDisplay(base, Object.keys(onScreen), own, near);
+    var out = {};
+    Object.keys(onScreen).forEach(function (sha) {
+      if ((own || []).indexOf(sha) !== -1) return;
+      var now = AA.viewLookOnScreen(onScreen[sha]);
+      if (now !== AA.viewLookOnScreen(plan[sha])) out[sha] = now;
     });
     return out;
   };

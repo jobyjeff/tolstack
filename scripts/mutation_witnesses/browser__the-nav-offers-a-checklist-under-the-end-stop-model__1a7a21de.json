@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+  "expect_red": "the nav offers a Checklist under the end-stop model",
+  "mutations": [
+    {
+      "contract": "the open model's studies list starts with its Checklist",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
+      "note": "the row is drawn but no longer reads as the Checklist",
+      "file": "apps/viewer/views/nav.js",
+      "find": "crow.setAttribute(\"data-nav-kind\", \"checklist\");",
+      "replace": "crow.setAttribute(\"data-nav-kind\", \"study\");"
+    }
+  ]
+}

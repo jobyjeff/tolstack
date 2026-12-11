@@ -1746,6 +1746,7 @@
   VA.KINEMATIC_COMPOSED_GAP_REASONS = VOCAB.table("KINEMATIC_COMPOSED_GAP_REASONS", {
     no_value: { words: "no tolerance on file", group: "drawing" },
     no_callout_text: { words: "the citation quotes no callout", group: "drawing" },
+    no_ruled_rule: { words: "no rule reads a ruled band's kind yet", group: "built" },
     unread_callout: { words: "the callout could not be read", group: "drawing" },
     no_rule: { words: "no rule for this callout yet", group: "built" },
     class_mismatch: { words: "the callout does not fit the feature's shape", group: "built" },
@@ -2175,6 +2176,9 @@
     } else {
       root.appendChild(head);
     }
+    // Its drawing-cited bands by where each comes from (VA.LINK_STATES).
+    var linkLine = VA.linkCountsText(study.link_counts);
+    if (linkLine) root.appendChild(VA.el("div", "muted tvsum__links", "From drawings: " + linkLine));
 
     if (studyFailed(study)) {
       var status = VA.KINEMATIC_STUDY_STATUSES[study.status];
@@ -2189,6 +2193,22 @@
       return root;
     }
     root.appendChild(verdictStrip(study, decimals, ctx));
+    // How many of the hit-list's lines this study's rows stand on are signed
+    // (views/checklist.js); it opens the Checklist.
+    if (ctx.reviewCount) {
+      var n = ctx.reviewCount;
+      var signed = VA.el(ctx.onChecklist ? "button" : "span", "kmhead__review",
+        n.signed + " of " + n.lines + " lines signed" +
+        (n.wrong ? " \u00b7 " + n.wrong + " wrong" : "") +
+        (n.needs_jeff ? " \u00b7 " + n.needs_jeff + " need Jeff" : ""));
+      signed.setAttribute("data-review-study-count", String(n.signed));
+      signed.setAttribute("title", "The model's lines this study stands on, and how many are signed off");
+      if (ctx.onChecklist) {
+        signed.setAttribute("type", "button");
+        signed.onclick = ctx.onChecklist;
+      }
+      root.appendChild(signed);
+    }
     var totals = composedHead(study, decimals);
     if (totals) root.appendChild(totals);
     if (ctx.poseNote) root.appendChild(VA.el("p", "muted kmhead__pose", ctx.poseNote));

@@ -1,0 +1,42 @@
+---
+type: feature
+priority: med
+status: open
+area: callout-links
+reporter: agent
+audience: strategy
+found_by: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md
+---
+
+# Ninety drawing-cited values are still hand readings
+
+The slice linked 212966-006's 13 values in v2 (`tolerance_stack/callout_links.py`,
+`scripts/propose_callout_links.py`). Every other drawing-cited value in the two
+models is a hand reading: 90 of 103 (plan of record line A4). The handoff fenced
+every other drawing out ("the hit-list handoff corrects those"), so nothing owns
+linking them once that handoff closes.
+
+## What the same pass says about them (a dry run, 2026-12-10, a projection)
+
+`propose` graded over every drawing-cited value of both models against
+drawing-checker's real index, minus the hub:
+
+| outcome | values | why |
+|---|---:|---|
+| sure on the evidence (would stand) | 29 | |
+| needs a look (would wait on Jeff, or an agent's `look`) | 51 | parser names another view 38, box not where the citation read 16, form differs 14, value differs 4, no band parsed 4, rival 2 (a value can carry several) |
+| no candidate | 10 | no parsed callout on the sheet has the value or sits in a cited box (213668-002 ×4, 214700-002 ×3, 214698-002 ×2, 214820-002 ×1) |
+
+On the hub a look took about two minutes. Fifty-one looks is about 100 agent
+minutes; the ten with no candidate need drawing-checker to read the frame or
+the dimension first (its `fill`/eager pass), or a ruling that they stay hand
+readings.
+
+## Ask (strategy)
+
+Stage the linking per drawing, best first (215735 9 sure / 7 looks, 215198
+4 / 5, 214700-002 4 / 4 / 3 none, 214699-002 4 sure), each run as
+`propose --drawing <n>` then `look` for the rest, and re-measure the share on a
+direct link (the plan's number to watch). The four "value differs" rows are the
+ones to read first: either the hand reading or the parse is wrong, and Jeff has
+not ruled which wins.

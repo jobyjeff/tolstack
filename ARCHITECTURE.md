@@ -90,6 +90,24 @@ tolerance_stack/
                     adds no contributors together. stdlib only. Added
                     2026-12-01 -- see docs/DAG_TOPOLOGY.md, "A deviation
                     reaches every joint on its body".
+  callout_links.py  a model value linked to drawing-checker's parsed callout:
+                    the event log under data/inbox/callout-links/ (an agent
+                    proposes on the evidence, a sure proposal stands, Jeff's
+                    word wins), the readings a callout gives a value through,
+                    and the resolution a projection runs before it folds --
+                    a linked value takes its callout's value at the newest
+                    export, a disagreement keeps the hand reading, a change is
+                    listed. stdlib plus feature_identity and stack. Added
+                    2026-12-10 -- see docs/SOP_TOLERANCE_STACK.md, element_id.
+  model_review.py   the model's hit-list: a line per node and per edge of a
+                    model with what a checker reads (value, band, citation,
+                    its own crop, the bound surface and whose, the study rows
+                    on it) and the snapshot a sign-off vouches for; the
+                    questions, answers and verdicts; the sign-off event, the
+                    fold (a moved snapshot un-signs, a person's wins) and the
+                    inbox data/inbox/model-review/ with its served copy.
+                    stdlib plus feature_identity and topology. Added
+                    2026-12-10.
 scripts/
   build_viewer_projection.py   fold() -> data/projections/viewer/results.json
   build_viewer_crops.py        source_ref -> a crop PNG + crops.json (needs PyMuPDF)
@@ -117,8 +135,9 @@ scripts/
                                and still uncited.
   projection_provenance.py     which tree built a projection, + the ancestry gate
                                that refuses an older tree's rebuild. Added
-                               2026-08-10; stdlib only. Imported by all twelve
+                               2026-08-10; stdlib only. Imported by all thirteen
                                projection writers (the three above and
+                               `scripts/build_model_review_projection.py`, 2026-12-10,
                                `scripts/build_part_names_projection.py`, 2026-10-20,
                                `scripts/build_feature_frames.py`, 2026-12-01,
                                `scripts/build_feature_sensitivities.py`, 2026-12-01,
@@ -238,12 +257,32 @@ scripts/
                                build_topology_projection and feature_views.
                                Since 2026-12-09 a row may carry its view,
                                written as a view event naming the proposal.
+  propose_callout_links.py     the writer of data/inbox/callout-links/ and of
+                               source_ref.element_id/run_id: an agent's
+                               proposal per drawing-cited value (graded on the
+                               evidence), an agent's look, Jeff's accept, link
+                               and reject, and a table; a write ends by
+                               syncing the fold into the topology file. Added
+                               2026-12-10; stdlib plus callout_links,
+                               feature_identity and topology.
   feature_views.py             a feature's view, the Python side of
                                apps/annotate/feature_view.js: the event's
                                format and writer, the latest-wins fold, the
                                inbox data/inbox/feature-views/ (never rewritten) and its
                                served copy under data/projections/viewer/.
                                Added 2026-12-09; stdlib only.
+  review_model.py              the agent write path into
+                               data/inbox/model-review/: list a model's lines,
+                               show a line, sign it off (or the rows of a
+                               report, refused whole), checked against the line and the
+                               questions first; rewrites the served copy.
+                               Added 2026-12-10; stdlib plus model_review.
+  build_model_review_projection.py the hit-list ->
+                               data/projections/viewer/model-review/checklist.json,
+                               stamped, and the served copy of the sign-off
+                               inbox beside it, which the viewer's Checklist
+                               reads. Added 2026-12-10; stdlib plus model_review
+                               and projection_provenance.
   record_spec_crop_region.py   the verb behind docs/spec_library/crop_regions.json:
                                validates a rect against the pile document and the
                                sheet it names, previews it, and appends the entry.
@@ -361,7 +400,7 @@ here that nothing checks is the defect, not the value it happens to have.
 
 | name | what it is |
 |---|---|
-| `SourceRef` | where a value came from; `confidence`, plus `element_id`/`run_id` held open for feature identity |
+| `SourceRef` | where a value came from; `confidence`, plus `element_id`/`run_id`: null for a hand reading, or the parsed callout a value is linked to (`callout_links.py`) |
 | `StackElement` | one ordered element: `nominal`/`min`/`max` lengths, `lmc`/`mmc` as transcribed, `hardware_ref`, `source_ref` |
 | `Term` | an element, a sign (`+1`/`-1`), and a positive `coefficient` (default `1.0`), all validated |
 | `Interval` | a fold result: nominal, worst-case min/max, RSS center/half |

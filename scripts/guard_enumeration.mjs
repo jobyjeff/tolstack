@@ -427,7 +427,31 @@ export const DECLARED_GUARDS = {
   // projection. Each carries a spec.
   // 2026-12-09 (a_suggestion_opens_on_its_own_view): +1 -- Next's run and the
   // form's view controls. It carries a spec.
-  fast: { declared: 634, enrollable: 634, names: "726cbee993b2" },
+  // 2026-12-10 (a_feature_shows_its_own_citation_or_none): +2 and four renamed --
+  // a node's crop key reads by_topology_node; a spec crop lit on a row names the
+  // cited cell. The part block, the node record, the node Preview and the [real]
+  // part-picture checks now say a feature shows its own crop or none. Each of the
+  // six carries a spec (the two renamed ones that had specs re-keyed with them).
+  // 2026-12-10 (a_slice_of_the_model_reads_its_values_from_the_parsed_drawing): +4 --
+  // a study's link counts as one line, a link's hover, a drawing-cited row's link
+  // word, and the study pane's counts and link panel. Each carries a spec.
+  // Review round 1: the row's link word moved from the element cell to the
+  // sourcing cell, and its guard was renamed for it; its spec is renamed with it.
+  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +1 -- the Checklist
+  // prints a value and its limits as transcribed. It carries a spec.
+  // 2026-12-10 (the_display_buttons_act_and_the_active_path_is_one_heavy_line):
+  // +1 -- a study's route on the map: every entity lit or unlit, the route
+  // closed over the interfaces between its features. It carries a spec.
+  // Review merge (2026-12-10, round 2, second integration move): 634 on the
+  // merge base, + 2 (a_feature_shows_its_own_citation_or_none), + 1
+  // (every_feature_and_edge_is_on_a_hit_list), + 1 (the_display_buttons_act_
+  // and_the_active_path_is_one_heavy_line), + 4 (this branch) = 642; names
+  // digest re-measured on the merge.
+  // 2026-12-10 (view_defaults_sit_outside_the_binding_menu_and_overrides_inside): +1 --
+  // the form's view controls for one feature, its own marked, and the scene menu's
+  // same controls. It carries a spec. Review merge onto integration (2026-12-11):
+  // 642 + 1 = 643; names digest re-measured on the merge.
+  fast: { declared: 643, enrollable: 643, names: "16b748b3cca0" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -556,7 +580,13 @@ export const DECLARED_GUARDS = {
   // Each carries a spec.
   // 2026-12-09 (a_suggestion_opens_on_its_own_view): +4 -- a feature's view:
   // the fold, the derived view, the part frame, what it draws. Each carries a spec.
-  annotate: { declared: 341, enrollable: 341, names: "f728f369334b" },
+  // 2026-12-10 (a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form): +2 --
+  // a face's twin on the drawn mesh, and the tick that never lets go of what the
+  // form did not show. Each carries a spec.
+  // 2026-12-10 (view_defaults_sit_outside_the_binding_menu_and_overrides_inside): +2 --
+  // a feature's view in two layers (the defaults, its own settings) and Save view
+  // keeping each part's look. Each carries a spec.
+  annotate: { declared: 345, enrollable: 345, names: "eaf2d15710e8" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the
@@ -903,7 +933,27 @@ export const DECLARED_GUARDS = {
   // its own view": Snap, Save view, the eased move, Next under Bound, each with
   // a spec; and its `[real] ... (skipped: ...)` push, whose condition is the
   // literal `true`, so no mutation can redden it.
-  browser: { declared: 822, enrollable: 795, names: "c1faff40509e" },
+  // 2026-12-10 (a_feature_shows_its_own_citation_or_none): 0, three renamed --
+  // the fixture seat's, arm_tip's and the real boundary node's Preview checks now
+  // say a node pictures no side and shows at most its own crop. None of the three
+  // had a spec before the rename and none has one now; the fast tier's six
+  // witnessed specs (the [real] walk among them) carry the contract.
+  // 2026-12-10 (the_display_buttons_act_and_the_active_path_is_one_heavy_line):
+  // +9 -- one new suite, a study's route and the toolbar's buttons: on each of
+  // v2's studies one path, two strengths, Unused in place and no assembly
+  // shortcut; Collapse and Expand all on the whole model; no Unused without a
+  // study; Fit only off the fit; the rest of the bar. Every check carries a
+  // spec but the suite's `(skipped: ...)` push.
+  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +16 -- "the model's
+  // Checklist": fifteen, each with a spec (the grid's selection among them), and
+  // its `[real] ... (skipped: ...)` push, whose condition is the literal `true`.
+  // Review merge of the two (2026-12-11): counts summed against the merge base, names digest re-measured.
+  // 2026-12-10 (view_defaults_sit_outside_the_binding_menu_and_overrides_inside): +5 --
+  // "a feature opens on its own view" gains its two layers: the controls at once,
+  // a form's own Section and Other parts, Snap off and back, a default reaching an
+  // open form and not an override, and an override read back after a reload. Each
+  // carries a spec. Its review round: +1, Suggested view with Snap off. It carries a spec.
+  browser: { declared: 853, enrollable: 826, names: "c90c2f79ca4c" },
 };
 
 

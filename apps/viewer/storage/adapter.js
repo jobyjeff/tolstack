@@ -56,6 +56,12 @@
 //          annotator after each event it writes. The page folds it
 //          (identity_fold.js, VA.identityFromSources) and reads the projection
 //          above only where no log is reached. null if absent. Added 2026-11-12.
+//   readModelReview(): Promise<{checklist, log}|null>
+//        -- parsed data/projections/viewer/model-review/checklist.json and
+//          log.json (VA.CONFIG.modelReviewChecklist / modelReviewLog): the
+//          model's hit-list and the served copy of its sign-offs
+//          (scripts/build_model_review_projection.py). null when no checklist
+//          is built -- the nav then offers no Checklist. Added 2026-12-10.
 //   readCropImage(relPath): Promise<{ url, name }|null>
 //        — an object URL for data/projections/viewer/<relPath> (a crops/*.png).
 //          null when the file is gone, e.g. a stale crops.json.

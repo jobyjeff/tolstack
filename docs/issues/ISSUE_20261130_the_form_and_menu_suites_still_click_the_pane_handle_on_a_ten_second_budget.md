@@ -36,3 +36,19 @@ owns the form):
 
 **Fix:** replace each with `await openPaneReported(page, label);` once those
 handoffs have landed.
+
+## Sighting 2026-12-11 — view_defaults_sit_outside_the_binding_menu_and_overrides_inside, review rounds 2 and 3
+
+"a feature's form" went red in the whole tier twice on this branch's merged
+trees: `c7c65b23` in round 2, `c397946c` in round 3. Both times it was 0/2 in
+619 s, with `pilot form (pencils 0, opened false)` and the page error
+`TypeError: Cannot read properties of null (reading 'length')`. Run alone with
+`--only`, it was 14/14 on the round-2 merge and on its `integration`
+baseline. For the round-3 run alone, see that review's report. Earlier
+reviews logged the same whole-tier-only red:
+`REVIEW_20261210_every_feature_and_edge_is_on_a_hit_list.md` and
+`REVIEW_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md`,
+plus `LESSONS_20261202_the_december_2_rulings_are_entered.md`. It now reddens
+nearly every whole-tier run, so `low` and a deferral to 2026-12-31 may be
+too gentle.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)

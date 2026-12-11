@@ -759,3 +759,90 @@ the selection 150; the map 142; topology file:// 118; the 3D pane keeps its fram
 the DAG zoom 96; a feature opens on its own view 93; no nav click wedges the page 93;
 a saved folder the browser never answers about 90; every study opens in 3D 87.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261210_triage_sweep.md)
+
+## 2026-12-10 — review of a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv1210m`
+(merged tree `e623ee5f`): 54/54 green, 3399 s on the runner's own ledger row against the 1800 s budget.
+The default pytest tier shared the box for its first ~8 minutes. (found_by for this entry:
+docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)
+
+## 2026-12-10 — a_feature_shows_its_own_citation_or_none (review, post-merge)
+
+3448 s against the 1800 s merge budget (the runner's own ledger row, sha `e2e7b3c1`,
+tree `8053d1bb`), from the review worktree:
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/own1210`
+— 50/54 suites; the four red were annotate-pane suites (the scene pane over HTTP's
+chevron check, a saved folder the browser never answers about, the right-click menus,
+the tree holds still), each re-run alone in the review report. (found_by for this entry:
+docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md)
+
+## Addendum 2026-12-11 (review of the_display_buttons_act_and_the_active_path_is_one_heavy_line)
+
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/db1210`, review worktree, tree `1e34e349`: 3449 s (57m29s) of run alone (`slot_wait_s` 0), over the 30-min merge budget by 27m29s; 54/55 suites (the right-click menus aborted mid-run on a null `getBoundingClientRect` and were 13/13 alone in 272 s). The default pytest tier ran concurrently for the first ~10 min. This handoff adds one suite (97 s). The runner's top 15:
+
+```
+   3448.8s 1001 checks  TOTAL running
+    353.8s    1 checks  the annotate pane's browser check (the mock passes of apps/annotate/run_browser_check.mjs)
+    241.6s   25 checks  the model drawn alone (the end-stop model's parts only, one light on the tree, the grid, the map and the scene)
+    191.8s    7 checks  the binding form keeps its width, the view stays put and one instance glows (a drag in each state, the camera with the option off and on, the lit occurrences on hover)
+    186.0s   14 checks  a feature's form (two shoulders, a pattern from one hole, a face out, X, an unchanged tick, Next, sibling proposals)
+    160.5s  158 checks  topology http
+    157.9s   32 checks  3D pane follows the selection (sweep, bind, reload, hover)
+    149.6s    1 checks  the right-click menus (a row's, a face's: in and out of the set, Bind to, isolate and show, Esc, a right-drag, the tree's accept against the form's tick)
+    139.0s   32 checks  the map (the counts on both models, the one selection on four surfaces, the view)
+    116.9s    7 checks  the 3D pane keeps its framing, scope and width (a middle-click orbit point, the reset, a width change, isolate off, the grid in the window)
+    115.9s   16 checks  no nav click wedges the page
+    111.8s  106 checks  topology file://
+     97.3s    8 checks  a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)
+     95.4s   35 checks  the DAG zoom, Fit and the grid header
+     94.3s    4 checks  a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)
+     86.2s   11 checks  every study opens in 3D showing only its parts
+```
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list, review (post-merge)
+
+4025 s against the 1800 s merge budget. The runner wrote its own ledger row
+(tree `5a63628a`). Command: `node scripts/run_viewer_browser_tests.mjs --repo
+C:/workspace/tolstack/data/scratch/hl1210`. Result: 53/55. The reds are "a
+feature's form" (0/2, 618 s; 14/14 when run alone) and "annotate rail holds
+still" (aborted; the deferred pause/play timing class). Slowest suites:
+- 618 s: a feature's form (a stall, red)
+- 347 s: the annotate pane's browser check
+- 265 s: the right-click menus
+- 237 s: the model drawn alone
+- 210 s: topology file://
+- 193 s: the binding form keeps its width
+- 179 s: topology http
+- 142 s: 3D pane follows the selection
+
+This handoff's own suite took 20 s.
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
+## Measurement 2026-12-11 -- review round 2 of `view_defaults_sit_outside_the_binding_menu_and_overrides_inside`
+
+4209 s for the whole tier (budget 1800 s), tree `c7c65b23`, 54/56 suites,
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack`.
+The runner wrote its own ledger row. Two `--only` baselines from this review
+queued on the slot during the last part of the run. The slowest suites:
+- 619 s: a feature's form. It timed out waiting for 19 pencils that never
+  drew, then failed. Run alone it took 194 s.
+- 358 s: the annotate pane's browser check
+- 269 s: the right-click menus
+- 237 s: the model drawn alone
+- 197 s: the binding form keeps its width
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)
+
+## 2026-12-11 — view_defaults_sit_outside_the_binding_menu_and_overrides_inside, review round 3
+
+4189 s for the whole tier (budget 1800 s), tree `c397946c`, 55/56 suites,
+`node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv1211`
+(a scratch root built from this tree). The runner wrote its own ledger row,
+with a slot wait of 0 s. The slowest suites:
+- 619 s: a feature's form. It was red again (0/2, 0 pencils, `TypeError
+  … reading 'length'`), the same whole-tier-only failure seen in earlier
+  reviews.
+- 359 s: the annotate pane's browser check
+- 271 s: the right-click menus
+- 240 s: the model drawn alone
+- 194 s: the binding form keeps its width
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)

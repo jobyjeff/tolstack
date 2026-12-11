@@ -48,6 +48,12 @@
   --tree-band-spine: 3px;
   --tree-band-wash: 16%;
   --tree-ease: 140ms;
+  /* A study's route on the map (apps/viewer/map.css; the_display_buttons_act_
+     and_the_active_path_is_one_heavy_line, 2026-12-10): how heavy its line is,
+     in the map's world units like every stroke there, and the one strength
+     everything off it is drawn at. Two levels, so two numbers. */
+  --map-route-width: 9;
+  --map-unlit: .22;
   --bg: #16181d; --panel: #1e2128; --panel2: #12141a; --ink: #e6e8ec;
   --muted: #9aa1ac; --accent: #6ea8fe; --on: #2b6cb0; --line: #2b2f38;
   /* The provenance palette. These three are the whole point of the app, so

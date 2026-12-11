@@ -139,3 +139,24 @@ The open edge `piston_body_id_datum_to_head_seat` is gone. The feather stop's
 chain is now v2's own study, `study_vpa_end_stop_v2_feather_stop_axial_position.json`,
 and both rows derive at both stops. They come out tilt-led:
 `ISSUE_20261209_the_piston_body_rows_read_their_tilt_off_the_top_face_and_the_sheets_parallelisms_are_carried_by_no_edge.md`.
+
+## Addendum 2026-12-10 (the_whole_model_is_read_once_more_against_the_drawings)
+
+Item 1 reads as a structural repeat in the model, not only a study choice.
+
+- **Each link's length is stated twice inside one body.** There is
+  `*_length` (sphere centre to sphere centre) and there is the path sphere
+  centre → race outside → `*_press_fit` → `*_race_bores` → press fit → race
+  outside → sphere centre. Both run inside the link's body.
+- **The two pitch-link statements disagree.** `pitch_link_length` carries the
+  260825 workbook's untraced ±0.03. `pitch_link_race_bores` carries 213861-002's
+  traced ±0.075 (⌖ Ø 0.15 B). A fold that takes the `*_length` path understates
+  that band 2.5× and cites nothing.
+- **The tangential link's two agree.** `tan_link_length` repeats 213863's
+  citation, so the values match, but it is still a repeat.
+- **Only the machined parts carry a length.** The link assemblies' sheets
+  (213862, 212956) give reference lengths only.
+
+The fix the item already names (make `*_length` the sum, or drop it) closes
+both repeats.
+Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f05_pitch_link_length_twice.png`.

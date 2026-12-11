@@ -27,3 +27,16 @@ Next over the Unchecked and Bound runs, an agent's view through
 | the camera's roll | `up` is recorded; the orbit turns about the assembly's up, so a view never rolls | none needed unless a feature reads wrong upright |
 | a view's solids on a part drawn a second time after the view opened | the solid overlay is built for the occurrences drawn when it opens | rebuild it on `_syncMarks` like a mark |
 | Snap is off by default | so the 2026-12-01 rule ("the camera stays where the reader put it") still holds for a reader who has not asked | Jeff's call; one box |
+
+## Addendum 2026-12-10 -- handoff `view_defaults_sit_outside_the_binding_menu_and_overrides_inside`
+
+Three rows moved; status left to triage.
+
+| row | now |
+|---|---|
+| the settings "in the binding context menu" | **built**: the Display panel holds the defaults ("When a feature opens"), and the form shows the same three controls for one feature, written as an `adjusted` feature-view event; the scene's right-click menu offers them as items while a form is open (`docs/ANNOTATION_SURFACE.md`, "A feature's view", the controls table) |
+| a look per other part | **built, but for one look**: Save view keeps each other part's look where it differs from Other parts -- hidden, solid, see-through, wireframe (`AA.viewPartLooks`). A part *sectioned* while another is not is not built: the section is the renderer's one clipping plane, so it cuts every part or none. A per-part section needs per-material clipping in `scene.js` across every overlay material (marks, solids, hover, proposals), which share materials across parts |
+| Snap is off by default | unchanged, and now a default the reader sets in one box; a feature can carry its own |
+
+Still open as before: no agent computes a view; views do not roll; a view's
+solids on a part drawn a second time after the view opened.

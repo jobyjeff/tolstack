@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a {topology, node} crop key reads by_topology_node, and an edge's same-named key never does",
+  "mutations": [
+    {
+      "contract": "A node's size crop is read out of by_topology_node, an edge's out of by_topology.",
+      "issue": null,
+      "note": "Declared with the guard by handoff a_feature_shows_its_own_citation_or_none (2026-12-10). Reads every topology key out of by_topology.",
+      "file": "apps/viewer/viewer.js",
+      "find": "    var space = cropKey.node !== undefined\n      ? (cropsIndex.by_topology_node || {}) : (cropsIndex.by_topology || {});",
+      "replace": "    var space = cropsIndex.by_topology || {};"
+    }
+  ]
+}

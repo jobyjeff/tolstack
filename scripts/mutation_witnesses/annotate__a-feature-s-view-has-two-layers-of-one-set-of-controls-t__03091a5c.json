@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "a feature's view has two layers of one set of controls: the Display panel's defaults, and a feature's own settings (an `adjusted` event, whole) that stand in for them -- a changed default never reaches a setting of the feature's own, and `default` takes one back",
+  "mutations": [
+    {
+      "contract": "A feature's own view setting stands in for its default.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md",
+      "note": "Declared with the guard by handoff view_defaults_sit_outside_the_binding_menu_and_overrides_inside (2026-12-10). Every feature follows the defaults, so an override is written and never drawn.",
+      "file": "apps/annotate/feature_view.js",
+      "find": "    AA.VIEW_SETTING_KEYS.forEach(function (k) { out[k] = has(own, k) ? own[k] : defaults[k]; });",
+      "replace": "    AA.VIEW_SETTING_KEYS.forEach(function (k) { out[k] = defaults[k]; });"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a study's drawing-cited values read as one line, the empty states left out, and nothing at all when it has none",
+  "mutations": [
+    {
+      "contract": "A state with no values is left out of the count line.",
+      "note": "Declared with the guard by handoff a_slice_of_the_model_reads_its_values_from_the_parsed_drawing (2026-12-10). Every state prints, zeros included, and an all-zero study gets a line.",
+      "file": "apps/viewer/topology.js",
+      "find": "    return VOCAB.list(\"LINK_STATES\").filter(function (state) {\n      return counts[state];\n    }).map(",
+      "replace": "    return VOCAB.list(\"LINK_STATES\").filter(function (state) {\n      return true;\n    }).map(",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md"
+    }
+  ]
+}

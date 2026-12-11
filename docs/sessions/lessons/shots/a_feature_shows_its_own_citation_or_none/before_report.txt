@@ -1,0 +1,67 @@
+== node piston_cover_pilot_bore
+imgs: ["crop of 214958-002-A.pdf sheet 3"]
+pilot bore
+datum feature
+2 edge(s)
+on a clearance ⇔ 214958-002 piston cover
+The bore at the foot of the piston cover that locates it radially on the gas-spring mount's boss. On the 214958-002 mesh (`asm217755_214958_002`): faces 92 and 93, two halves of one bore, diameter 58.572, z 203.93 to 210.22, coaxial with the boss. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value.
+214958-002 piston cover rev A
+⤢
+
+== node hub_spindle_bore_axis
+imgs: ["crop of 212966-006-A.pdf sheet 3"]
+locating boss
+datum feature
+4 edge(s)
+BRANCH POINT
+on a clearance ⇔ 214373-002 propeller hub
+Concentric by design with the main bearings the whole propeller turns on; those bearings and the shaft are not in this model.
+214373-002 propeller hub · 214373-003 (different dash number) rev A
+4 older
+⤢
+
+== node tan_link_upper_inner_race_clamp_seat
+imgs: ["crop of RBC_Aerospace_Plain_Bearings_Web.pdf sheet 22","crop of 214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf sheet 1"]
+clamped face
+mating surface
+contact
+2 edge(s)
+on MS14103-3 inner race, plate end ⇔ 214820-002 straight bushing, tangential link
+The inner race's other face, clamped by the straight bushing's end (Jeff's note 20261119T142516_ci28ci: 'the other side is clamped by the straight bushing'). One node on both parts. On the MS14103-3 mesh (one solid): face 10, 4.38 to 5.21 from the straight bushing's outer end; the straight bushing's end, 214820-002 mesh face 13, is at 4.76. The bearing is one solid placed with the link, so its faces lean on the lug's axis. Measured along the bolt's axis with every part at its recorded occurrence; a measurement of a mesh, never a value.
+MS14103-3 inner race, plate end
+dimensions from forge note 20261202T173820_lb9fv7; RBC_Aerospace_Plain_Bearings_Web.pdf · sheet 22
+⤢
+214820-002 straight bushing, tangential link rev A
+⤢
+
+== node tan_link_upper_inner_race_bore
+imgs: ["crop of RBC_Aerospace_Plain_Bearings_Web.pdf sheet 22"]
+bore
+datum feature
+2 edge(s)
+on MS14103-3 inner race, plate end ⇔ a clearance
+MS14103-3 inner race, plate end
+dimensions from forge note 20261202T173820_lb9fv7; RBC_Aerospace_Plain_Bearings_Web.pdf · sheet 22
+⤢
+
+== edge tan_link_upper_inner_race_width
+imgs: ["crop of RBC_Aerospace_Plain_Bearings_Web.pdf sheet 22"]
+flange-side face to clamped face
+traced
+dimension
+authored in the topology
+a dimension of MS14103-3 inner race, plate end · flange-side face → clamped face
+Drawing crop
+⤢
+How this crop was matched
+nominal
+11.1
+min … max
+11.05 … 11.1
+The inner race's width between its two faces, the ball width W of MS14103-3's sheet.
+RBC_Aerospace_Plain_Bearings_Web.pdf · sheet 22 · MS14103 grooved dash -3, DIMENSIONS - TOLERANCES · cell MS14103-3 row, column W
+.437 in / 11.10 mm, +.000/-.002 in (+.00/-.05 mm)
+Library MS14103-3 ball_width_W, event 20261122-rbc-aerospace-plain-bearings-2008-agentmanual-v0-hw-correction (which corrects event 0006: its H and W columns were swapped for MS14101-3). The band is the column W header, printed once for every dash: +.000/-.002 in = +.00/-.05 mm, so the minimum is the sheet's mm column subtracted from its nominal. The ball is the inner race, so W is the width between its two faces.
+Read from RBC_Aerospace_Plain_Bearings_Web.pdf
+pinned to this exact file, by checksum
+data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec.

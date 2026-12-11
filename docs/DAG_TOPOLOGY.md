@@ -881,9 +881,30 @@ by entity rather than by element key — a node two parts share is two pins,
 one per feature — in the two strengths every surface wears, and nothing goes
 opaque. Every curve takes `fill: none` in the markup and in the stylesheet.
 
+**A study's route** (2026-12-10, `the_display_buttons_act_and_the_active_path_is_one_heavy_line`;
+Jeff: the lit part was "extremely subtle", in "multiple levels of
+brightness", and its edges did not "trace a complete, continuous path").
+With a study on -- a chain study's lit set (`VA.studyLitSet`) or a kinematic
+page's (`VA.kinematicLitSet`) -- every drawn entity is on its route or off
+it (`VA.mapRouteKeys`), and those are the map's only two strengths: the
+route's jumpers and connectors one heavy line in the study's colour (its
+kind's `--group-*`, as the grid's bracket is) and its pins in it too;
+everything else -- edges, pins, boxes, names, districts -- at one dim
+strength, or, under **Unused: hidden**, not drawn and not hit, in place, so
+nothing on the route moves. The two numbers are `--map-route-width` and
+`--map-unlit` in `apps/viewer/style.css`'s `:root`. The route is the lit
+set's dimensions and interfaces with their features, **closed over the
+interfaces between its features**: a node two parts share is one node in
+the walk, so the lit set runs through it with no edge, but the map draws
+it as a feature on each part and an interface between them, and unclosed
+each part's lit dimensions stood as an island -- the isolated lit edges of
+the 2026-12-10 note. The parts its features sit on, every assembly round
+them and their bodies are on it. Every study on both models is one piece
+on the map this way; the browser suite reads it per study on v2.
+
 **Not drawn yet**, each a later handoff: a fold control on an assembly's
 outline (`ISSUE_20261114_assembly_folding_left_out_of_three_surfaces`); a
-study lit as a route (`ISSUE_20261116_what_the_map_does_not_draw_yet`); a
+chain study's order along its route (`ISSUE_20261116_what_the_map_does_not_draw_yet`); a
 hand arrangement of v1's routes; and the compound joints the model does not
 author yet (the map draws each as it is authored).
 
@@ -1918,7 +1939,8 @@ citation is `ruled` and quotes no callout (the SOP's Step 5c, "A ruling") has
 no text to take a kind from. A band of zero on both sides is `ruled_zero`: the
 far feature held in every freedom, counted and printed with the ruling as its
 citation and `ruled` as its confidence. A ruled band that is not zero stays a
-`no_callout_text` gap that says so.
+`no_ruled_rule` gap that says so (a distinct reason since 2026-12-10: the band
+waits on a rule, not on a drawing, so the study page counts it as being built).
 
 **A footprint is the points the face reaches** (2026-12-02). The frames
 projection writes a disc or a ring as round, with its outer radius, and a
@@ -2009,7 +2031,7 @@ the race. A part whose interfaces are none of these is not reduced; two pilots
 that are not a shaft's two supports (a bushing in a bore with a bolt through
 it) are flagged as such.
 
-A gap's reason is one of `no_value | no_callout_text | unread_callout | no_rule | class_mismatch | no_frame | no_footprint | no_length | no_diameter | no_pin | no_engagement | no_play | no_pattern_radius | no_ring_span`.
+A gap's reason is one of `no_value | no_callout_text | no_ruled_rule | unread_callout | no_rule | class_mismatch | no_frame | no_footprint | no_length | no_diameter | no_pin | no_engagement | no_play | no_pattern_radius | no_ring_span`.
 
 **Out, by name** (the scope's O1 to O3, each Jeff's to pull in). A datum
 feature's own form error moving the frame the other callouts hang from: the

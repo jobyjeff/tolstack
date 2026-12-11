@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)",
+  "expect_red": "[real] on each of v2's studies no assembly shortcut is drawn, since folding would change no row",
+  "mutations": [
+    {
+      "contract": "An assembly shortcut is drawn only where it would change the grid.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md",
+      "note": "Draws both shortcuts on every model with an assembly, as before 2026-12-10, where neither changes a study's rows.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "        .filter(function (spec) { return spec[0] ? folds.collapse : folds.expand; })",
+      "replace": "        .filter(function () { return true; }) /* mutated: always both */"
+    }
+  ]
+}

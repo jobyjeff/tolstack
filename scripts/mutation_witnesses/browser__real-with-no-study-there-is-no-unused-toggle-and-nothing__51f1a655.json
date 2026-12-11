@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)",
+  "expect_red": "[real] with no study there is no Unused toggle and nothing on the map is dimmed",
+  "mutations": [
+    {
+      "contract": "With nothing lit there is nothing unused to dim or hide, so no toggle.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md",
+      "note": "Draws the Unused toggle on the whole model, where it can change nothing.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "    if (handlers.onUnlitStyle && (state.mode === \"kinematic\" || state.studyId)) {",
+      "replace": "    if (handlers.onUnlitStyle) { /* mutated: offered with nothing lit */"
+    }
+  ]
+}

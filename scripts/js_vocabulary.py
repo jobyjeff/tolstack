@@ -140,10 +140,22 @@ def _kinematic_module():
     return kinematic
 
 
+def _model_review_module():
+    from tolerance_stack import model_review  # noqa: PLC0415
+
+    return model_review
+
+
 def _feature_identity_module():
     from tolerance_stack import feature_identity  # noqa: PLC0415
 
     return feature_identity
+
+
+def _callout_links_module():
+    from tolerance_stack import callout_links  # noqa: PLC0415
+
+    return callout_links
 
 
 def _feature_geometry_module():
@@ -514,6 +526,16 @@ VOCABULARIES: Tuple[Vocabulary, ...] = (
     Vocabulary("viewer", "STANDING_CONFIDENCES",
                "tolerance_stack/feature_identity.py: STANDING_CONFIDENCES",
                _const(_feature_identity_module, "STANDING_CONFIDENCES")),
+    # Where a drawing-cited value comes from (a parsed callout, a hand
+    # reading, a link waiting on Jeff), and what happened to a linked callout
+    # since the export it was linked on -- the words a row, the study header
+    # and the model's lists print (apps/viewer/views/topology.js).
+    Vocabulary("viewer", "LINK_STATES",
+               "tolerance_stack/callout_links.py: LINK_STATES",
+               _const(_callout_links_module, "LINK_STATES")),
+    Vocabulary("viewer", "EXPORT_CHANGES",
+               "tolerance_stack/callout_links.py: EXPORT_CHANGES",
+               _const(_callout_links_module, "EXPORT_CHANGES")),
     Vocabulary("viewer", "ACTOR_KINDS",
                "tolerance_stack/feature_identity.py: ACTOR_KINDS",
                _const(_feature_identity_module, "ACTOR_KINDS")),
@@ -626,6 +648,28 @@ VOCABULARIES: Tuple[Vocabulary, ...] = (
     Vocabulary("viewer", "KINEMATIC_COMPOSED_QUALIFIERS",
                "scripts/build_kinematic_projection.py: COMPOSED_QUALIFIERS",
                _const(_kinematic_projection_module, "COMPOSED_QUALIFIERS")),
+    # --- apps/viewer/views/checklist.js ------------------------------------ #
+    Vocabulary("viewer", "REVIEW_LINE_KINDS",
+               "tolerance_stack/model_review.py: LINE_KINDS",
+               _const(_model_review_module, "LINE_KINDS")),
+    Vocabulary("viewer", "REVIEW_QUESTIONS",
+               "tolerance_stack/model_review.py: QUESTIONS",
+               _const(_model_review_module, "QUESTIONS")),
+    Vocabulary("viewer", "REVIEW_ANSWERS",
+               "tolerance_stack/model_review.py: ANSWERS",
+               _const(_model_review_module, "ANSWERS")),
+    Vocabulary("viewer", "REVIEW_VERDICTS",
+               "tolerance_stack/model_review.py: VERDICTS",
+               _const(_model_review_module, "VERDICTS")),
+    Vocabulary("viewer", "REVIEW_LINE_STATES",
+               "tolerance_stack/model_review.py: LINE_STATES",
+               _const(_model_review_module, "LINE_STATES")),
+    Vocabulary("viewer", "REVIEW_SNAPSHOT_FIELDS",
+               "tolerance_stack/model_review.py: SNAPSHOT_FIELDS",
+               _const(_model_review_module, "SNAPSHOT_FIELDS")),
+    Vocabulary("viewer", "REVIEW_ACTOR_KINDS",
+               "tolerance_stack/model_review.py: ACTOR_KINDS",
+               _const(_model_review_module, "ACTOR_KINDS")),
     # --- apps/annotate/binding_state.js ------------------------------------ #
     Vocabulary("annotate", "STACK_KEY_KINDS",
                "tolerance_stack/feature_identity.py: STACK_KEY_KINDS",

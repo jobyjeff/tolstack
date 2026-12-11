@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a study's route on the map: every entity is lit or unlit, the route is closed over the interfaces between its features, and the drawing names the study's kind and whether the unlit part is hidden",
+  "mutations": [
+    {
+      "contract": "An interface whose ends are both route features is on the route.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md",
+      "note": "Leaves the route unclosed, so the interface between two lit dimensions' features is not lit.",
+      "file": "apps/viewer/views/map.js",
+      "find": "      if (ends.length && ends.every(function (fid) { return out[key(F.feature, fid)]; })) {",
+      "replace": "      if (false) { /* mutated: the route is not closed over its interfaces */"
+    }
+  ]
+}

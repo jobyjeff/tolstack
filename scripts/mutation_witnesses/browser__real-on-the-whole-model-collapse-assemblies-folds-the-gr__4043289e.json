@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)",
+  "expect_red": "[real] on the whole model Collapse assemblies folds the grid's rows and then only Expand all is offered, which opens them again",
+  "mutations": [
+    {
+      "contract": "Expand all is offered where an assembly is folded.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md",
+      "note": "Never finds a folded row, so after Collapse there is no way to open the assemblies again.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "    var expand = plan.rows.some(function (row) { return !!row.rollup; });",
+      "replace": "    var expand = false; /* mutated: nothing reads as folded */"
+    }
+  ]
+}

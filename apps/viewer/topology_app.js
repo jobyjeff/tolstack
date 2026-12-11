@@ -69,6 +69,17 @@
     // walk's elements are emphasized, which leaders are drawn and which rows
     // the grid beside them holds. The retired `layoutMode` used to live here.
     studyId: null,
+    // The model's hit-list on screen in place of a study's results (handoff
+    // every_feature_and_edge_is_on_a_hit_list): set only by onNavChecklist,
+    // cleared by every other way of choosing what the page shows. The map and
+    // the grid stay as they are with no study; a row selects its element.
+    checklist: false,
+    // The checklist row that is open, by line id, or null.
+    reviewOpen: null,
+    // {checklist, log}: the hit-list projection and the served copy of its
+    // sign-offs (adapter.readModelReview), or null where none is built. A
+    // sign-off made on this page replaces `log` with the inbox it wrote.
+    review: null,
     // {axis: [value, ...]}: the nav's tag chips (VA.studyMatchesTags).
     tagFilter: {},
     // The Parts filter (VA.NAV_FILTERS): the page's, not the model's -- it
@@ -622,11 +633,17 @@
       typeof adapter.readIdentityLog === "function"
         ? adapter.readIdentityLog().catch(function () { return null; })
         : Promise.resolve(null),
+      // The model's hit-list; null is "none built", and the nav offers no
+      // Checklist then.
+      typeof adapter.readModelReview === "function"
+        ? adapter.readModelReview().catch(function () { return null; })
+        : Promise.resolve(null),
     ]).then(function (all) {
       state.topologies = all[0];
       state.crops = all[1];
       state.stacksResults = all[2];
       state.kinematic = all[3] || null;
+      state.review = all[6] || null;
       var identity = VA.identityFromSources(all[5], all[4], null,
         (state.topologies && state.topologies.topologies) || null);
       state.identity = identity.projection;
@@ -687,6 +704,9 @@
     state.mode = "topology";
     state.topologyId = topologyId;
     VA.writeStoredModel(widthStore(), topologyId);
+    // The Checklist is this model's page, chosen again on another.
+    state.checklist = false;
+    state.reviewOpen = null;
     // A study id from the previous topology means nothing on this one, and a
     // selection pointing at its nodes means less than nothing — an id that
     // happens to exist in both would show the wrong element under the right
@@ -889,6 +909,7 @@
     }
     state.mode = "kinematic";
     state.kinematicId = studyId;
+    state.checklist = false;
     state.topologyId = study ? study.topology : null;
     VA.writeStoredModel(widthStore(), state.topologyId);
     setSelected(null);
@@ -976,6 +997,65 @@
     navigate(rewind);
   }
 
+  // The Checklist row: the model with no study, its hit-list in the results'
+  // place.
+  function onNavChecklist(topologyId) {
+    if (state.mode !== "topology" || state.topologyId !== topologyId) selectTopology(topologyId);
+    state.studyId = null;
+    state.checklist = true;
+    setSelected(null);
+    state.detailImage = null;
+    navigate(rewind);
+  }
+
+  // --- the hit-list (views/checklist.js) -------------------------------------
+
+  var reviewWriter = null;
+
+  function reviewCtx(topoProj) {
+    return {
+      list: VA.reviewChecklistOf(state.review, state.topologyId),
+      events: VA.reviewEventsOf(state.review),
+      topology: topoProj,
+      openLine: state.reviewOpen,
+      // A row opened selects its feature or edge on the map and in the grid
+      // (which repaints); a row shut repaints here.
+      onOpen: function (line) {
+        state.reviewOpen = line ? line.id : null;
+        if (!line) render();
+      },
+      onSelect: function (line) {
+        selectElement(VA.REVIEW_LINE_KINDS[line.kind].focus, line.element);
+      },
+      // The line's own crop, never its part's.
+      onCrop: function (line, trigger) {
+        var entry = ((state.crops && state.crops[VA.REVIEW_LINE_KINDS[line.kind].crops]) || {})[state.topologyId];
+        entry = entry ? entry[line.element] : null;
+        if (entry) showCrop(entry, trigger);
+      },
+      // Jeff's sign-off, through a folder grant asked for in this click.
+      onSign: VA.ReviewWriter && VA.ReviewWriter.isSupported() ? signLine : null,
+    };
+  }
+
+  function signLine(line, form) {
+    if (!reviewWriter) reviewWriter = new VA.ReviewWriter();
+    var evidence = [line.crop ? { crop: line.crop } : { note: "the Checklist row as shown" }];
+    return reviewWriter.write(line.id, function (seq) {
+      return VA.buildReviewEvent({
+        eventId: "review-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+        seq: seq, createdAt: new Date().toISOString().slice(0, 19) + "+00:00",
+        recordedBy: VA.reviewHumanActor(VA.CONFIG.reviewer),
+        topologyId: state.topologyId, line: line, answers: form.answers, verdict: form.verdict,
+        what: form.what, question: form.question, evidence: evidence, supersedes: form.supersedes,
+      });
+    }).then(function (written) {
+      state.review = { checklist: state.review.checklist,
+                       log: { schema: VA.REVIEW_LOG_SCHEMA, events: written.events } };
+      render();
+    });
+  }
+
   function onNavStudy(topologyId, studyId) {
     // From another topology, or from a kinematic study's page -- which has
     // the topology open under it, so the id alone would match.
@@ -983,6 +1063,7 @@
       selectTopology(topologyId);
     }
     state.studyId = studyId || null;
+    state.checklist = false;
     // Selecting a study drops the grid to the chain's rows. A study that
     // REFUSED has no chain, so it leaves the grid exactly as it was -- and
     // that is the same condition views/topology.js's `marking` tests, not a
@@ -1224,10 +1305,14 @@
     // Both topology-shaped pages select topology elements; stack mode its rows.
     if (state.mode !== "stack") {
       var selection = state.selection;
-      if (!selection || selection.kind !== "edge") return Promise.resolve();
-      var edge = VA.topologyIndex(currentTopology()).edges[selection.id];
-      if (!edge || !edge.crop_key) return Promise.resolve();
-      entry = VA.cropForKey(state.crops, edge.crop_key);
+      if (!selection) return Promise.resolve();
+      // An edge's crop is its citation's; a node's, its own size's.
+      var index = VA.topologyIndex(currentTopology());
+      var thing = selection.kind === "edge" ? index.edges[selection.id]
+        : selection.kind === "node" ? index.nodes[selection.id] : null;
+      var key = thing && (selection.kind === "edge" ? thing.crop_key : thing.size_crop_key);
+      if (!key) return Promise.resolve();
+      entry = VA.cropForKey(state.crops, key);
     } else {
       var stackProj = currentStack();
       // A material row resolves to no crop entry here and that is correct:
@@ -1436,12 +1521,6 @@
     };
     (card.crops || []).forEach(function (crop) { add(crop.entry); });
     (card.thumbs || []).forEach(function (thumb) { add(thumb.entry); });
-    // A node card names one thumbnail per side (viewer_dag_hover_cards) --
-    // the adjacent parts' own component thumbnails, so a boundary dot fetches
-    // two PNGs and an internal one fetches at most one.
-    (card.sides || []).forEach(function (side) {
-      if (side.thumb) add(side.thumb.entry);
-    });
     add(card.entry);
     return pngs;
   }
@@ -1636,19 +1715,15 @@
     head.appendChild(label);
   }
 
-  // The pictures a record shows: its crop (and a balloon crop's parts-list
-  // companion), or a node's sides' part pictures. Most are cached already --
-  // the grid's thumbnails fetch every resolved crop the topology addresses --
-  // and one that is not is fetched and the Preview repainted if it is still
-  // showing the same element.
+  // The pictures a record shows: its own crop (and a balloon crop's
+  // parts-list companion) -- an edge's citation's, a node's size's. An edge's
+  // is usually cached already, and one that is not is fetched and the Preview
+  // repainted if it is still showing the same element.
   function fetchPreviewImages(key) {
     var record = key && preview ? preview.records[key] : null;
     if (!record || !adapter) return;
     var entries = [];
     if (record.crop) entries.push(record.crop.entry);
-    (record.sides || []).forEach(function (side) {
-      if (side.thumb) entries.push(side.thumb.entry);
-    });
     var pngs = [];
     entries.forEach(function (entry) {
       if (!entry || entry.status !== "resolved") return;
@@ -1765,6 +1840,12 @@
       if (Object.prototype.hasOwnProperty.call(imageCache, entry.png)) return;
       if (thumbFetches[entry.png]) return;
       if (wanted.indexOf(entry.png) === -1) wanted.push(entry.png);
+    });
+    // ...and the link panel's pictures: a disagreement's two, a change's one.
+    VA.linkCropPngs(state.crops, topoProj).forEach(function (png) {
+      if (Object.prototype.hasOwnProperty.call(imageCache, png)) return;
+      if (thumbFetches[png] || wanted.indexOf(png) !== -1) return;
+      wanted.push(png);
     });
     if (!wanted.length) return;
     Promise.all(wanted.map(function (png) {
@@ -2350,6 +2431,7 @@
     VA.renderFeatureForm(nodes.navform, plan, {
       onSaveView: function () { postToPane(["view", "save"]); },
       onResetView: function () { postToPane(["view", "clear"]); },
+      onViewSetting: function (key, value) { postToPane(["view", "set", key, value]); },
       onOk: formOk,
       onCancel: function () { closeFeatureForm(false); },
       onDrop: function (key) { postToPane(["edit", "drop", key]); },
@@ -2603,6 +2685,9 @@
       syncSceneVisibility();
     } else if (item.act === A.goTo) {
       selectEntity({ kind: item.kind, id: item.id });
+    } else if (item.act === A.viewSet) {
+      // The form's own control, pressed from the menu.
+      postToPane(["view", "set", item.key, item.value]);
     }
   }
 
@@ -3035,6 +3120,15 @@
 
   function fitDag() {
     if (nodes.pane && typeof nodes.pane.mapFit === "function") nodes.pane.mapFit();
+  }
+
+  // Fit can do nothing while the map is at its fit, so it is not shown then
+  // -- hidden in its place, so the buttons beside it do not move as the
+  // reader pans (views/map.js reports each view through `onMapView`).
+  function showFit() {
+    var fit = nodes.toolbar && nodes.toolbar.querySelector && nodes.toolbar.querySelector("#dag-fit");
+    var view = nodes.pane && typeof nodes.pane.mapView === "function" ? nodes.pane.mapView() : null;
+    if (fit) fit.style.visibility = view && view.auto ? "hidden" : "";
   }
 
   // The context the pane was last painted from.
@@ -3690,6 +3784,9 @@
         model: currentModel(),
         selectedEntity: state.focus.selected,
         onHotEntity: function (entity) { setHovered(entity, "dag"); },
+        // Every view the map takes, its first paint's included: Fit shows
+        // only once the reader has moved off the fit (showFit).
+        onMapView: showFit,
         onSelectEntity: selectEntity,
         // A paint rebuilt the marks: lit again from the one state.
         onPainted: function () { applyFocus(); },
@@ -3770,9 +3867,23 @@
       };
       // What the toolbar reads off the pane each time it is drawn: the pane
       // opens and closes between paints (repaintToolbar).
+      // The assembly shortcuts are drawn only where they would change the
+      // grid (VA.gridAssemblyFolds), which the pane's paint measures: a paint
+      // that changes what they could do draws the toolbar again (afterPane).
+      var drawnFolds = null;
+      var foldsNow = function () {
+        var r = VA.lastTopoRender;
+        return r && topoProj && r.topologyId === topoProj.id ? r.assemblyFolds || null : null;
+      };
       repaintToolbarFn = function () {
         toolbarHandlers.paneOpen = !!(nodes.flyout && nodes.flyout.open);
+        toolbarHandlers.assemblyFolds = foldsNow();
+        drawnFolds = JSON.stringify(toolbarHandlers.assemblyFolds);
         VA.renderTopoToolbar(nodes.toolbar, state, topoProj, toolbarHandlers);
+        showFit();
+      };
+      var afterPane = function () {
+        if (JSON.stringify(foldsNow()) !== drawnFolds) repaintToolbarFn();
       };
       repaintToolbarFn();
       // The region's and the grid's own repaint, for the controls that change
@@ -3783,6 +3894,7 @@
       repaintDag = function (rewound) {
         if (rewound) repaintToolbarFn();
         VA.renderTopoPane(nodes.pane, ctx);
+        afterPane();
         if (rewound) scrollRegionsToTop();
         syncSceneModel();
         applyFocus();
@@ -3790,9 +3902,11 @@
       if (showTopology) VA.renderTopoJoint(nodes.topojoint, topoProj, study);
       paneCtx = ctx;
       VA.renderTopoPane(nodes.pane, ctx);
+      afterPane();
       if (showTopology) {
         VA.renderTopoTotals(nodes.totals, topoProj, study, VA.topologyIndex(topoProj),
-          function (studyId) { onNavStudy(topoProj.id, studyId); });
+          function (studyId) { onNavStudy(topoProj.id, studyId); },
+          { crops: state.crops, images: imageCache });
       }
     }
     // The right-hand pane, on every page with a model or a study: the page's
@@ -3833,6 +3947,11 @@
             ? "The 3D pane shows run " + paneRunMismatch + ", not this study's; its poses are not applied"
             : null,
           annotateMount: state.annotateMount,
+          // How many of the hit-list's lines the study's rows stand on are
+          // signed (views/checklist.js), or null where none is built.
+          reviewCount: kinematicStudy
+            ? VA.reviewStudyCount(state.review, kinematicStudy.topology, kinematicStudy.id) : null,
+          onChecklist: kinematicStudy ? function () { onNavChecklist(kinematicStudy.topology); } : null,
           // The study's one sheet, where it has one (views/sheet.js).
           sheetHref: VA.kinematicSheetHref(kinematicStudy, pageIsMock()),
           onAttach3d: launchAnnotate,
@@ -3847,6 +3966,8 @@
             } : null,
         };
         nodes.detail.appendChild(VA.renderKinematicResults(VA.el("section"), kinematicCtx));
+      } else if (showTopology && state.checklist) {
+        nodes.detail.appendChild(VA.renderChecklist(VA.el("section", "detail__results"), reviewCtx(topoProj)));
       } else if (study) {
         var chainResults = VA.el("section", "detail__results");
         chainResults.appendChild(VA.verdictStrip(VA.chainVerdictItems(study), { onCardShow: showCard }));
@@ -3927,6 +4048,8 @@
     VA.renderNavTree(nodes.navtree, tree, state, {
       onTopology: onNavTopology,
       onStudy: onNavStudy,
+      onChecklist: onNavChecklist,
+      hasChecklist: function (topologyId) { return !!VA.reviewChecklistOf(state.review, topologyId); },
       onTag: onNavTag,
       onNavFilter: onNavFilter,
       onNavGroup: onNavGroup,

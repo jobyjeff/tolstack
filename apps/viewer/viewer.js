@@ -1329,8 +1329,12 @@
         reason: "no drawing crops have been prepared yet.",
       };
     }
-    var byTopology = cropsIndex.by_topology || {};
-    var entry = (byTopology[cropKey.topology] || {})[cropKey.edge];
+    // A node's own size addresses `by_topology_node` as {topology, node}
+    // (build_viewer_crops.py, 2026-12-04); an edge, `by_topology`.
+    var space = cropKey.node !== undefined
+      ? (cropsIndex.by_topology_node || {}) : (cropsIndex.by_topology || {});
+    var entry = (space[cropKey.topology] || {})[
+      cropKey.node !== undefined ? cropKey.node : cropKey.edge];
     if (!entry) {
       return {
         status: "no-entry",
@@ -1549,6 +1553,16 @@
           (e.pdf_name || "(the entry names no file)") + ") — " + VA.cropShaText(e);
       },
     },
+    linked_callout_run: {
+      legacy: false,
+      // A citation linked to a parsed callout (tolerance_stack/
+      // callout_links.py): the export is the newest one drawing-checker read
+      // the callout on, not the one the hand reading names.
+      text: function (e) {
+        return "the newest export its linked callout was read on, " +
+          (e.pdf_name || "(the entry names no file)") + " — " + VA.cropShaText(e);
+      },
+    },
     joint_export_run: {
       legacy: true,
       text: function (e) {
@@ -1625,6 +1639,9 @@
     },
     sheet_full: {
       text: function (e) { return e.note || "whole sheet"; },
+    },
+    linked_callout: {
+      text: function () { return "showing the linked callout's own box"; },
     },
   });
 

@@ -1,0 +1,28 @@
+---
+type: bug
+priority: low
+status: open
+area: annotate/form
+reporter: agent
+audience: strategy
+class: form_arms_one_mesh
+found_by: docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md
+---
+
+# What a set on another mesh of the part still does not reach
+
+Handoff `a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form` (2026-12-10)
+shows a standing or proposed set on another mesh of the part in the feature's
+form, on its twins (fingerprint pairing) or as a line naming the mesh. Four sites
+it deliberately left alone, each needing a decision of its own:
+
+| site | what happens now | why left |
+|---|---|---|
+| Old same-mesh proposals on a feature whose accepted correction moved the set to another mesh | Accepting 0196 writes faces 62/63 on 546293-002; 0010 and 0013 (face 140 on 213862-002, the same surface) stay open, and will read as a correction "takes out 1" against the new set | a ratification must bind the proposal's own (sha, face) keys, so one event cannot answer both meshes; whether to answer them as `rejected`, or to let the restating rule close them, is a fold decision |
+| The scene's bound marks (`AA.planBoundMarks`) | a feature bound only on blade 1's mesh draws no mark on the design blade (the drawn mesh) | marks read `VA.drawnFaces`, which pairs only for a restated feature; twinning there means a pairing in the mark planner and the light resolver |
+| A disagreement whose sets are on another mesh | each disagreeing set is still filtered to the armed mesh (`editSuggestions`, `W.disagree`) and can read empty | no live case; the shape would follow the proposal path |
+| The re-armed mesh's place in the scene | taking an "on <mesh>" line opens that mesh where the assembly records it; blade 1's instrumented link (546293-002) is drawn away from the posed pitch link, and the camera stays put unless Frame the part being bound is on | the 2026-12-01 camera rule; framing it on take is a small, reversible call a strategy session should make with Jeff's view on it |
+
+Recommendation: the first row matters most, since BIND lists count open
+proposals. The simplest rule is for an accept on another mesh to answer, with
+`rejected`, every open proposal whose faces all twin faces of the new set.

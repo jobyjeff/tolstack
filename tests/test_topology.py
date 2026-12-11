@@ -1404,20 +1404,22 @@ def test_v2_hub_folds_datum_a_to_the_mount_seat_as_the_sheet_and_the_mesh_measur
     assert result.interval.nominal == pytest.approx(109.30, abs=1e-9)
     assert (result.interval.min, result.interval.max) == pytest.approx((109.10, 109.50), abs=1e-9)
 
-#: Left open on 2026-12-02, each note opening "Open. ": the arm's bolt and the two
-#: new fasteners' shanks (a straightness rate), and the outboard seat's place,
-#: which 216332 already cites from the bearing node.
+#: Left open on 2026-12-02, each note opening "Open. ": the outboard seat's
+#: place, which 216332 already cites from the bearing node. (The mount screw's
+#: race-to-countersunk span was left open the same day for want of a length;
+#: since 2026-12-10 it carries the shank's rate, below.)
 V2_LEFT_OPEN_DECEMBER_2 = {
-    "tan_link_mount_screw_shank_race_to_countersunk",
     "blade_root_boss_to_outboard_bearing_seat",
 }
 
-#: The three shank edges whose sheets print straightness per inch of length
+#: The shank edges whose sheets print straightness per inch of length
 #: (2026-12-09, handoff four_rules_derive_the_rows_that_wait_on_no_one): no
 #: dimension, a cited ``per_length`` rate the zone rules read over the span.
+#: The mount screw's second span joined on 2026-12-10 (handoff
+#: the_first_body_is_worked_down_the_hit_list): one shank, one rate.
 V2_STRAIGHTNESS_PER_INCH = {
     "pitch_arm_bolt_shank_link_bore_to_race", "pitch_arm_clocking_bolt_shank_root_to_arm",
-    "tan_link_mount_screw_shank_sealed_to_race",
+    "tan_link_mount_screw_shank_sealed_to_race", "tan_link_mount_screw_shank_race_to_countersunk",
 }
 
 #: The piston body placed as 214700-002 A dimensions it (2026-12-09, handoff
@@ -3743,8 +3745,13 @@ def test_v2_loads_every_cited_size_and_every_named_gap():
     # later on 2026-12-09 the sheets arrived: the KP52BFS428's two rings off
     # MS27642G's -52 row (Jeff's ruling), the 212475-003-B race's outside and
     # the 214936-002-A countersunk bushing's outside and bore, five gaps closed
-    # (the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps)
-    assert sum(n.size is not None for n in v2.nodes) == 53
+    # (the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps);
+    # 2026-12-10, the base body worked down its hit-list: the two mount-on-mount
+    # pilots' boss and bore (213668-002 Ø 220.37, 215198-A Ø 220.42) and the
+    # piston cover's boss and pilot bore (213668-002 Ø 58.458, 214958-002
+    # Ø 58.572), four sizes the sheets print and the nodes did not carry
+    # (the_first_body_is_worked_down_the_hit_list)
+    assert sum(n.size is not None for n in v2.nodes) == 57
     assert sum(n.size_gap is not None for n in v2.nodes) == 0
 
 

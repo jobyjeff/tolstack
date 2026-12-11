@@ -839,7 +839,7 @@ being edited, and the tick or the X drops back to the tree.
 | click a line in **Suggested** | puts its faces in the set as one line (`edit take <key>`); a pattern's other holes join the hole they were offered with as one pattern line |
 | ✕ on a proposal's line | turns it down — written at the tick, with the rest (`edit dismiss <id>`) |
 | **✓** or **Enter** | writes (`edit ok`, `AA.planEditCommit`): ONE event holding the whole set, superseding every feature-keyed binding standing, ratifying the surest open proposal the set holds; a `rejected` for each proposal dismissed; and, because a proposal is ratified by one event only, one more `bound` with the same set for each further proposal the set holds (the same face proposed on a sibling edge). A set equal to what is bound, answering and dismissing nothing, writes nothing. An empty set over a bound feature lets it go. The form closes either way |
-| **Next** | the tick, then the form of the next feature of the run: under the tree's Unchecked or Bound filter every feature it keeps, otherwise the unbound ones after this one in the part's order ("A feature's view", below, which also has the form's "3 of 14", **Save view**, **Suggested view** and the Display panel's **Snap to the suggested view**, **Other parts** and **Section**); none past the last, where Next is not shown and the tick returns to the tree |
+| **Next** | the tick, then the form of the next feature of the run: under the tree's Unchecked or Bound filter every feature it keeps, otherwise the unbound ones after this one in the part's order ("A feature's view", below, which also has the form's "3 of 14", the view's controls -- **Snap to the suggested view**, **Other parts** and **Section**, the defaults in the Display panel and this feature's own in the form -- and **Save view** and **Suggested view**); none past the last, where Next is not shown and the tick returns to the tree |
 | **✕** or **Esc** | leaves without writing (`arm off`) |
 | **Unbind** | lets the feature go now (`unbind`, one `retracted`), and closes the form. A refusal (busy behind another write, a log error) leaves the form open with "not written" and the reason under its head, the Unbind marked; a row menu's Unbind runs through this form, so it says the same |
 | ▶, a step, the scrubber or Space (sweep mode) | held while a feature's form is open: disabled with the reason on hover, and the verbs refuse in the same words. A move of the pose closes the arm, so it would drop the set unwritten; leave the form (✓ or ✕) first |
@@ -948,11 +948,12 @@ both).
 | field | what it holds |
 |---|---|
 | `feature_key` | `{topology_id, part, node}`, the binding fold's own key for the feature |
-| `action` | `saved` (this is the feature's view from now on) or `cleared` (back to the suggested one) |
+| `action` | `saved` (this is the feature's view from now on), `cleared` (back to the suggested one) or `adjusted` (the feature's own settings, below; since 2026-12-10) |
+| `settings` | on `adjusted` only, never with a `proposal`: the controls set for this feature alone, whole -- `snap` and `cut` true or false, `others` one of the arm's modes; a key left out follows its default, and `{}` puts every one back. Folded apart from the view: `cleared` leaves them, `adjusted` leaves the view |
 | `proposal` | optional: the proposal event the view travels with -- an agent's view, written by `scripts/propose_bindings.py` from a report row's `view`. A view naming a proposal is that proposal's and never the feature's own |
 | `view.frame` | `{sha256, occurrence}`: the mesh the view is in, and the recorded occurrence it was looked at on |
 | `view.camera` | `{position, target, up, fov, zoom}`, in that mesh's own frame |
-| `view.draw` | `part` (the feature's part: `solid`, `transparent`, `wireframe` or `hidden`), `solids` (a look per solid of that part, by `solid_id`), `others` (every other part: `ghost`, `hide` or `wireframe`, the arm's own modes), `parts` (a look per other part, by sha256, where one differs) |
+| `view.draw` | `part` (the feature's part: `solid`, `transparent`, `wireframe` or `hidden`), `solids` (a look per solid of that part, by `solid_id`), `others` (every other part: `ghost`, `hide` or `wireframe`, the arm's own modes, as on screen at Save; the form's **Other parts** draws them), `parts` (a look per other part, by sha256, wherever its look on screen at Save -- hidden, solid, see-through or wireframe -- is not the one `others` gives it; `AA.viewPartLooks`) |
 | `view.cut` | null, or `{point, normal}` in the same frame: everything on the side the normal points to is cut away |
 
 **The frame.** A view is stored in the feature's part frame, with the
@@ -978,17 +979,38 @@ on solid, the rest of their part see-through, and the other parts as **Other
 parts** says. Where it was poor when first walked, and what changed, is the
 lesson's (`LESSONS_20261209_a_suggestion_opens_on_its_own_view.md`).
 
-**The controls**, in the pane's Display settings beside **Frame the part being
-bound** (the two stay apart: Frame turns to the part, Snap goes to the
-feature's view and wins where both are on), and in the form:
+**The controls are two layers of one set** (2026-12-10, handoff
+`view_defaults_sit_outside_the_binding_menu_and_overrides_inside`, Jeff: "the
+settings outside the context menu would control what happens by default when
+you enter the context menu ... and then within the context menu, a second set
+of controls that are only active with that context menu"). The **defaults**
+sit in the pane's Display settings under **When a feature opens**, beneath
+**Frame the part being bound** (the two stay apart: Frame turns to the part,
+Snap goes to the feature's view and wins where both are on). The **form**
+shows the same three controls, in the same words and order
+(`AA.viewSettingRows`), the moment it opens, under **View**: each says what it
+is for this feature now and changes the scene when pressed. A press there is
+this feature's **own** setting: written at once as one `adjusted` event
+holding the feature's whole set, marked **•** on the control, and taken back
+by its **↺** ("back to the default: on"). A feature's own setting stands
+until its ↺; a default switched -- even with a form open -- reaches every
+control that is not some feature's own, the open form's included, and never
+one that is. While a form is open the scene's right-click menu offers the same
+controls as items, each the form control's own press. **This table is the
+one statement of the controls.**
 
-| control | what it does |
-|---|---|
-| **Snap to the suggested view** (off by default, remembered) | opening a feature's form, or Next onto one, goes to its view; leaving puts the camera back, as Frame does (`view snap`) |
-| **Other parts**: others transparent, only this part, others wireframe | how every part but the feature's is drawn while a form is open (`arm others ghost\|hide\|wireframe`); the open view follows, and Save view keeps it |
-| **Section** | cuts the scene through the point the camera turns about, facing the camera (`view cut`); an open view's section is this, and Save view keeps it |
-| the form's **Save view** | writes the camera and the drawing on screen as this feature's view (`view save`, one `saved` event) |
-| the form's **Suggested view** (only when the feature has its own) | puts it back to the one its faces give (`view clear`, one `cleared` event) |
+| control | the default (Display, **When a feature opens**; remembered) | this feature's own (the form's **View**, the scene's menu) |
+|---|---|---|
+| **Snap to the suggested view** | off. On: opening a form, or Next onto one, glides to the feature's view; leaving puts the camera back, as Frame does (`view snap on\|off`) | on glides to the view now; off takes the view's drawing down and glides the camera back to where it was when the view was taken (`view set snap on\|off\|default`) |
+| **Other parts**: others transparent, only this part, others wireframe | others transparent: how every part but the feature's is drawn while a form is open (`arm others ghost\|hide\|wireframe`) | the same, for this feature (`view set others <mode>\|default`) |
+| **Section** | off. On: a form opens cut through the view's own section where it has one (a bore, a ball), else through the point the camera turns about, facing the camera (`view cut on\|off`) | the same, for this feature (`view set cut on\|off\|default`) |
+| **Save view** (the form only) | -- | writes the camera and each part's look on screen as this feature's view (`view save`, one `saved` event); its own settings are not part of it |
+| **Suggested view** (the form only, when the feature has a saved view) | -- | puts the view back to the one its faces give (`view clear`, one `cleared` event) and glides the camera there, with Snap on or off -- the saved view leaves, and the button with it; its own settings stay. A view gone to by hand with Snap off stays until Snap itself takes it down |
+
+The form's lone **Save view**, which wrote and then showed **Suggested view**
+and nothing else, is what Jeff read as a "same view" button that only revealed
+another; until 2026-12-10 the Display panel's Other parts and Section acted on
+the open form and were the only set.
 
 **Every camera move the app makes is eased** (`scene.js`'s `_moveCamera`): a
 fit, a view, Reset view, a camera put back, the orbit point. The direction
@@ -1008,9 +1030,11 @@ carried by Next, so the form's "3 of 14" counts one run as the ticks go by.
 A tick that changes nothing writes nothing, so walking a finished model's
 bindings writes nothing. **Next never lets a feature go**: on an empty set over a feature
 that holds faces (which the tick reads as a let-go) it opens the next form and
-writes nothing -- walking the Unchecked run, a feature whose standing faces are
-on another mesh of the part opens with an empty set
-(`ISSUE_20261210_an_unchecked_feature_whose_faces_are_on_another_mesh_opens_with_an_empty_set.md`).
+writes nothing. Since 2026-12-10 a feature whose standing faces are on
+another mesh of the part opens with their twins as its set, so Next accepts
+it like any other; where they do not pair the set is empty and the tick
+itself writes nothing either ("A proposal on another mesh of the part is
+shown in the form", below).
 
 **A BIND list's pictures** are taken from these views:
 `node scripts/bind_list_pictures.mjs --list <BIND list> --root <data root>`
@@ -1702,6 +1726,26 @@ a proposal is never used until he accepts it.
   closes the form. Every line of the set and of
   Suggested names the solid its faces are on, by number (the meshes carry no
   solid names); hovering a line lights its faces alone.
+- **A proposal on another mesh of the part is shown in the form
+  (2026-12-10).** Handoff `a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form`.
+  The form arms the mesh the page draws; faces standing or proposed on
+  another mesh of the part are found there by the same fingerprint
+  (`AA.twinFaces` with `VA.faceMatches`: each face's twin is the drawn face
+  within both tolerances, its own id first where the drawn mesh holds two
+  coincident copies -- the design blade's solids 2 and 17 -- else the lowest).
+  A set every face of which pairs is shown and taken on its twins, and the
+  tick writes **the faces they twin**, so an accept names the very faces
+  proposed (an event is on one mesh, and Python refuses a `ratifies` that
+  binds anything else). A proposal none of whose faces pair is a line naming
+  its mesh in everyday words (`on 546293-002 · 2 faces`); taking it re-arms
+  the form on that mesh, opened where the assembly records it, with the
+  proposal's faces as the set. Standing faces that do not pair leave the set
+  without them and a `bound` line naming their mesh, and **the tick never
+  lets go of what the form did not show**: on such a form an emptied or
+  untouched set writes nothing but what was dismissed (`AA.planEditCommit`'s
+  `unshown`). Unbind is the let-go. Measured on the live log: 0189, 0194,
+  0190, 0195 and 0196 pair; 0197 and 0198 (blade 1's instrumented link,
+  546293-002) do not.
 
 **The morning list -- `docs/sessions/lessons/BIND_<date>_<topic>.md`.** A BIND
 list is what an agent hands Jeff after proposing. From 2026-12-02 it holds the

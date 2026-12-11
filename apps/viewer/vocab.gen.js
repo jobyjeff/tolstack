@@ -103,6 +103,12 @@
     // tolerance_stack/feature_identity.py: STANDING_CONFIDENCES
     STANDING_CONFIDENCES: ["high"],
 
+    // tolerance_stack/callout_links.py: LINK_STATES
+    LINK_STATES: ["linked", "hand reading", "link waits on Jeff"],
+
+    // tolerance_stack/callout_links.py: EXPORT_CHANGES
+    EXPORT_CHANGES: ["value changed", "needs a look", "callout gone"],
+
     // tolerance_stack/feature_identity.py: ACTOR_KINDS
     ACTOR_KINDS: ["annotate-app", "agent"],
 
@@ -130,12 +136,15 @@
 
     // scripts/build_viewer_crops.py: the `resolved_by` literals in
     // resolve_pdf
-    CROP_RULES: ["joint_export_run", "source_ref_export", "spec_pile"],
+    CROP_RULES: [
+      "joint_export_run", "linked_callout_run", "source_ref_export",
+      "spec_pile"
+    ],
 
     // scripts/build_viewer_crops.py: the `located_by` literals in locate()
     CROP_PLACEMENTS: [
-      "balloon_view", "callout_text", "declared_region", "page_context",
-      "sheet_full", "zone_cell"
+      "balloon_view", "callout_text", "declared_region", "linked_callout",
+      "page_context", "sheet_full", "zone_cell"
     ],
 
     // scripts/build_viewer_crops.py: HIGHLIGHT_KINDS
@@ -223,8 +232,8 @@
 
     // scripts/build_kinematic_projection.py: COMPOSED_GAP_REASONS
     KINEMATIC_COMPOSED_GAP_REASONS: [
-      "no_value", "no_callout_text", "unread_callout", "no_rule",
-      "class_mismatch", "no_frame", "no_footprint", "no_length",
+      "no_value", "no_callout_text", "no_ruled_rule", "unread_callout",
+      "no_rule", "class_mismatch", "no_frame", "no_footprint", "no_length",
       "no_diameter", "no_pin", "no_engagement", "no_play",
       "no_pattern_radius", "no_ring_span", "no_body", "other_occurrence",
       "unresolved_loop", "no_joint_frame", "no_link_end",
@@ -237,6 +246,33 @@
     KINEMATIC_COMPOSED_QUALIFIERS: [
       "held", "locates_no_joint", "past_first_order", "first_order"
     ],
+
+    // tolerance_stack/model_review.py: LINE_KINDS
+    REVIEW_LINE_KINDS: ["feature", "edge"],
+
+    // tolerance_stack/model_review.py: QUESTIONS
+    REVIEW_QUESTIONS: [
+      "value_is_the_callout", "callout_is_this_feature",
+      "crop_shows_the_callout", "surface_is_this_feature",
+      "edge_joins_its_features"
+    ],
+
+    // tolerance_stack/model_review.py: ANSWERS
+    REVIEW_ANSWERS: ["yes", "no", "does_not_apply"],
+
+    // tolerance_stack/model_review.py: VERDICTS
+    REVIEW_VERDICTS: ["checked", "corrected", "wrong", "needs_jeff"],
+
+    // tolerance_stack/model_review.py: LINE_STATES
+    REVIEW_LINE_STATES: [
+      "not_checked", "checked", "corrected", "wrong", "needs_jeff"
+    ],
+
+    // tolerance_stack/model_review.py: SNAPSHOT_FIELDS
+    REVIEW_SNAPSHOT_FIELDS: ["value", "citation", "binding", "ends"],
+
+    // tolerance_stack/model_review.py: ACTOR_KINDS
+    REVIEW_ACTOR_KINDS: ["agent", "viewer"],
   });
 
   root.annotate = namespace("annotate", {

@@ -248,6 +248,22 @@
     return box;
   };
 
+  // What a spec crop's box lights, said under the picture (handoff a_feature_
+  // shows_its_own_citation_or_none, 2026-12-10). The clamped face showed a
+  // whole datasheet row lit for a citation naming one cell of it. Every
+  // declared region today is a row (docs/spec_library/crop_regions.json
+  // declares no cell), so the caption names the lit row and, where the
+  // citation names a cell, the cell it cites -- no cell box is invented.
+  // null for anything but a spec citation cropped to a declared region.
+  VA.cropRowCaption = function (entry, sourceRef) {
+    if (!entry || !sourceRef || sourceRef.kind !== VA.SPEC_CITATION_KIND) return null;
+    if (entry.located_by !== "declared_region" || !entry.region_label) return null;
+    var lit = VA.CROP_ROW_LIT_TEXT + entry.region_label;
+    return sourceRef.cell ? lit + VA.CROP_CELL_CITED_TEXT + sourceRef.cell : lit;
+  };
+  VA.CROP_ROW_LIT_TEXT = "row lit: ";
+  VA.CROP_CELL_CITED_TEXT = " · cited cell: ";
+
   // The two strings above, module-level so the four surfaces and the tests
   // that pin them cannot drift (repo rule: never an inline literal).
   VA.CROP_PROVENANCE_SUMMARY = "How this crop was matched";

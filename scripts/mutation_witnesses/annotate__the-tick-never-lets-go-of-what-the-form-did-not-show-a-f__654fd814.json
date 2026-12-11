@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "THE TICK NEVER LETS GO OF WHAT THE FORM DID NOT SHOW: a feature standing on an agent's proposal on another mesh is accepted on that mesh's faces, and an empty or untouched set over faces the form could not show writes nothing but what was dismissed",
+  "mutations": [
+    {
+      "contract": "An empty or untouched set over faces the form could not show is not a let-go.",
+      "issue": "docs/issues/ISSUE_20261210_an_unchecked_feature_whose_faces_are_on_another_mesh_opens_with_an_empty_set.md",
+      "note": "Declared with the guard by handoff a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form (2026-12-10). Without it a tick on a form that opened empty rejects the agent's proposal unseen, as it did to 0189 and 0194 on a scratch log.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "    if (a.unshown && (!faces.length || a.untouched)) return out;",
+      "replace": "    if (a.unshown && a.untouched && faces.length) return out;"
+    }
+  ]
+}

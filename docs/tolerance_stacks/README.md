@@ -119,10 +119,10 @@ CTE values are prohibited on the same footing as recalled fastener dimensions.
 **source_ref** — `document` / `revision` / `sheet` / `zone` / `view` / `callout`
 is what a human needs to re-find a value, plus a `confidence` of
 `traced` | `inferred` | `untraced`. `element_id` and `run_id` are the slot for
-feature identity: when extraction addresses a dimension stably, an element cites
-the extracted element instead of a human reading and a re-exported drawing
-re-runs the stack with no re-transcription. Slice 1 leaves both `None`
-everywhere — the door is open, nothing walks through it.
+feature identity: `None` is a hand reading; set, the value is linked to
+drawing-checker's parsed callout and read from it at the newest export
+(`tolerance_stack/callout_links.py`, since 2026-12-10; the SOP's `element_id`
+bullet says how a link is made). Every stack element is still a hand reading.
 
 **hardware entry** (`joby.tolerance_stack/hardware_entry/v0`) — a standard part
 whose `library_ref` is filled **if and only if** its `values_status` is `library`;

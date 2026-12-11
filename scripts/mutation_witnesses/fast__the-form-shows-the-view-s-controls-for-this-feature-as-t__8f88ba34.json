@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "the form shows the view's controls for this feature as the pane hands them over -- a box, Other parts' choice, a box -- each posting `view set`; one of the feature's own wears the mark and the way back to the default; and the scene's menu offers the same controls while the form is open",
+  "mutations": [
+    {
+      "contract": "The scene menu's view box toggles the control.",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md",
+      "note": "Declared with the guard by handoff view_defaults_sit_outside_the_binding_menu_and_overrides_inside (2026-12-10). The menu's Snap and Section items set what is already set, so pressing them changes nothing.",
+      "file": "apps/viewer/views/nav.js",
+      "find": "          { key: row.key, value: row.value ? \"off\" : \"on\", checked: !!row.value, title: title }));",
+      "replace": "          { key: row.key, value: row.value ? \"on\" : \"off\", checked: !!row.value, title: title }));"
+    }
+  ]
+}

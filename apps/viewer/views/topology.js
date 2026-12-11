@@ -63,18 +63,6 @@
     edgeMode.onclick = handlers.onEdgeValueOnly;
     root.appendChild(edgeMode);
 
-    // Fit: the wheel zooms the map and a drag pans it; this one click fits
-    // the whole map to its region again (views/map.js's `mapFit`). `0` is its
-    // key. Always present -- every model draws a map.
-    if (handlers.onFit) {
-      var fit = VA.el("button", "ghost tvpick__mode", "Fit");
-      fit.setAttribute("id", "dag-fit");
-      fit.setAttribute("title", "Fit the whole map to its region. " +
-        "Scroll wheel zooms, drag pans.");
-      fit.onclick = handlers.onFit;
-      root.appendChild(fit);
-    }
-
     // Which of the 3D pane and the DAG the middle shows (VA.PANE_VIEWS), only
     // while the pane is open: with it closed the DAG has the middle anyway.
     if (handlers.onPaneView && handlers.paneOpen) {
@@ -108,10 +96,14 @@
 
     // The grid's assemblies (a_part_may_contain_parts): fold each to its one
     // rolled-up row, or open them all. Shown only where the model has one.
+    // Each only where it would change the grid on screen
+    // (VA.gridAssemblyFolds, `handlers.assemblyFolds`).
     if (handlers.onAssemblies && (handlers.assemblies || []).length) {
+      var folds = handlers.assemblyFolds || { collapse: true, expand: true };
       [[true, "Collapse assemblies", "assemblies-collapse",
         "Show each assembly as one row: its parts' total, so the stack's total is unchanged."],
        [false, "Expand all", "assemblies-expand", "Show every part of every assembly."]]
+        .filter(function (spec) { return spec[0] ? folds.collapse : folds.expand; })
         .forEach(function (spec) {
           var b = VA.el("button", "ghost tvpick__mode", spec[1]);
           b.setAttribute("id", spec[2]);
@@ -202,6 +194,21 @@
         };
         root.appendChild(view3d);
       }
+    }
+
+    // Fit: the wheel zooms the map and a drag pans it; this one click fits
+    // the whole map to its region again (views/map.js's `mapFit`). `0` is its
+    // key. Last on the bar: it shows only once the reader has moved the map
+    // off its fit (topology_app.js's showFit), and hidden there it leaves no
+    // hole between two buttons that stay (the_display_buttons_act_and_the_
+    // active_path_is_one_heavy_line).
+    if (handlers.onFit) {
+      var fit = VA.el("button", "ghost tvpick__mode", "Fit");
+      fit.setAttribute("id", "dag-fit");
+      fit.setAttribute("title", "Fit the whole map to its region. " +
+        "Scroll wheel zooms, drag pans.");
+      fit.onclick = handlers.onFit;
+      root.appendChild(fit);
     }
     return root;
   };
@@ -348,6 +355,8 @@
         out[leader.id] = leader.beforeEdge || null;
         return out;
       }, {}),
+      assemblyFolds: VA.gridAssemblyFolds(layout, topoProj,
+        lit && ctx.stack ? null : lit, plan, !!ctx.stack),
     };
     var index = VA.topologyIndex(topoProj);
 
@@ -381,6 +390,23 @@
       if (carriedGrid.left) place();
     }
     return drawn;
+  };
+
+  // What the toolbar's two assembly shortcuts can do to the grid just drawn
+  // (the_display_buttons_act_and_the_active_path_is_one_heavy_line,
+  // 2026-12-10): `collapse` when folding every assembly would change its rows,
+  // `expand` when one of its rows is a folded assembly. A shortcut that can do
+  // nothing is not drawn: a study whose chain runs through no assembly offered
+  // both and changed nothing. A kinematic page's stack folds its own
+  // sub-stacks and no assembly (VA.gridPlan), so it offers neither.
+  VA.gridAssemblyFolds = function (layout, topoProj, focus, plan, kinematic) {
+    var none = { collapse: false, expand: false };
+    if (kinematic || !topoProj || !plan) return none;
+    var all = VA.assemblyIds(topoProj);
+    if (!Object.keys(all).length) return none;
+    var folded = VA.gridPlan(layout, topoProj, focus, all);
+    var expand = plan.rows.some(function (row) { return !!row.rollup; });
+    return { collapse: folded.rows.length !== plan.rows.length, expand: expand };
   };
 
   // The grid's own scroll, carried across a repaint of the same topology; a
@@ -528,8 +554,11 @@
     // 2026-11-09: "The Contribution column is still way too wide"), and a
     // reader who wants a long term whole drags it wider.
     { cls: "contribution", label: "contribution", width: 172, resizable: true },
-    // One mark, no words (VA.rowSourcingMark); its header is the mark too.
-    { cls: "sourcing", label: "", title: "sourcing", width: 30, resizable: true },
+    // One mark (VA.rowSourcingMark), and for a drawing-cited value the one
+    // word for where its number comes from (VA.LINK_STATES, 2026-12-10);
+    // "link waits on Jeff" at the micro size beside a mark is 118px. Its
+    // header is the mark.
+    { cls: "sourcing", label: "", title: "sourcing", width: 124, resizable: true },
   ];
 
   // The array IS the width, and since viewer_leader_grid_legibility it is the
@@ -1524,12 +1553,37 @@
     return chip;
   }
 
-  // The sourcing cell: the row's mark or nothing. The mark node rides on the
-  // cell (`cell.mark`) for a caller that makes it a card trigger.
-  function sourcingCell(mark) {
+  // Where a drawing-cited value comes from (VA.LINK_STATES): one quiet word,
+  // what it rests on in its hover. On a grid row it sits in the sourcing
+  // cell after the mark -- the column that already says where a value comes
+  // from -- so the element cell stays the name and nothing else.
+  function linkBadge(link) {
+    var node = VA.el("span", "tvlink tvlink--" + VA.LINK_STATES[link.state].cls, link.state);
+    node.setAttribute("title", VA.linkTitle(link));
+    node.setAttribute("data-link-state", link.state);
+    return node;
+  }
+
+  // An edge's link, or a node's size's, off the projection.
+  function linkOf(topoProj, kind, id) {
+    var list = (topoProj && (kind === "node" ? topoProj.nodes : topoProj.edges)) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return (kind === "node" ? list[i].size_link : list[i].link) || null;
+    }
+    return null;
+  }
+
+  // The sourcing cell: the row's mark or nothing, then -- for a value cited
+  // to a drawing -- where its number comes from (linkBadge). The mark node
+  // rides on the cell (`cell.mark`) for a caller that makes it a card trigger.
+  function sourcingCell(mark, link) {
     var cell = VA.el("td", "tvcell tvcell--sourcing");
     cell.mark = mark ? sourcingMark(mark) : null;
     if (cell.mark) cell.appendChild(cell.mark);
+    if (link) {
+      cell.className += " tvcell--linkword";
+      cell.appendChild(linkBadge(link));
+    }
     return cell;
   }
 
@@ -2019,7 +2073,7 @@
     // this cell used to carry -- the citation, the note, DERIVED, the gap,
     // the transform -- are the Preview's, one hover away on this same row.
     var mark = edge ? VA.rowSourcingMark(confidence, edge, !!(term && term.flag)) : null;
-    var markCell = sourcingCell(mark);
+    var markCell = sourcingCell(mark, edge && edge.link || null);
     // A kinematic term with no band on file: its mark opens the card that
     // names what would resolve it (VA.kinematicGapCard).
     if (mark && term && term.flag && ctx.onCardShow && ctx.kinematicStudy) {
@@ -2214,7 +2268,9 @@
   // the forks are and never chooses one." until 2026-11-19 (the_viewer_says_
   // nothing_about_itself: a page never describes itself).
   VA.STUDY_PICKER_PLACEHOLDER = "Pick a study";
-  VA.renderTopoTotals = function (root, topoProj, study, index, onStudy) {
+  // `media` ({crops, images}) is the crop index and the page's image cache:
+  // the link panel's pictures. Absent, the panel lists without them.
+  VA.renderTopoTotals = function (root, topoProj, study, index, onStudy, media) {
     VA.clear(root);
     root.className = "tvtotals";
     if (!study) {
@@ -2222,7 +2278,8 @@
       if (picker) root.appendChild(picker);
       // The gap panel is a fact about the TOPOLOGY, not about the selected
       // study, so it is on screen before one is picked — which is also the
-      // state a reader arrives in.
+      // state a reader arrives in. So is the link panel.
+      root.appendChild(linksPanel(topoProj, media));
       root.appendChild(gapsPanel(topoProj));
       return root;
     }
@@ -2237,6 +2294,7 @@
 
     if (study.status !== "ok") {
       root.appendChild(errorBlock(study));
+      root.appendChild(linksPanel(topoProj, media));
       root.appendChild(gapsPanel(topoProj));
       return root;
     }
@@ -2264,9 +2322,74 @@
       });
       root.appendChild(more);
     }
+    root.appendChild(linksPanel(topoProj, media));
     root.appendChild(gapsPanel(topoProj));
     return root;
   };
+
+  // The model's linked values a reader has to look at (the projection's
+  // `callout_links`): every disagreement between a hand reading and its
+  // parsed callout, with both pictures; every change since the export a link
+  // was made on, old and new; every link waiting on Jeff. Folded, like the
+  // gap panel beside it, and nothing at all when the three are empty.
+  function linksPanel(topoProj, media) {
+    var panel = VA.el("section", "tvgaps tvlinks");
+    var links = topoProj && topoProj.callout_links;
+    if (!links) return panel;
+    var groups = [
+      { heading: "Disagree with the hand reading", rows: links.disagreements || [],
+        line: function (r) {
+          return "by hand " + VA.linkBandText(r.hand) + " · parsed " + VA.linkBandText(r.linked_on);
+        }, pictures: ["hand", "callout"] },
+      { heading: "Changed since the export it was linked on", rows: links.since_export || [],
+        line: function (r) {
+          return r.change + ": " + (r.change === "value changed"
+            ? VA.linkBandText(r.change_from) + " → " + VA.linkBandText(r.parsed)
+            : VA.EXPORT_CHANGES[r.change].did);
+        }, pictures: ["callout"] },
+      { heading: "Link waits on Jeff", rows: links.waiting || [],
+        line: function (r) { return VA.linkTitle(r); }, pictures: [] },
+    ].filter(function (group) { return group.rows.length; });
+    if (!groups.length) return panel;
+    var total = groups.reduce(function (n, group) { return n + group.rows.length; }, 0);
+    var box = VA.el("details", "tvgaps__box");
+    var summary = VA.el("summary", "tvgaps__summary");
+    summary.appendChild(VA.el("span", "tvgaps__summarytext", "Linked values to look at"));
+    summary.appendChild(VA.chip("tvflag tvflag--incomplete", String(total)));
+    box.appendChild(summary);
+    groups.forEach(function (group) {
+      var section = VA.el("div", "tvgaps__group");
+      section.appendChild(VA.el("h4", "tvgaps__heading",
+        group.heading + " (" + group.rows.length + ")"));
+      var list = VA.el("ul", "tvgaps__list");
+      group.rows.forEach(function (row) {
+        var item = VA.el("li", "tvgaps__item tvlinks__item");
+        item.setAttribute("data-link-value", row.owner + ":" + row.id);
+        item.appendChild(VA.el("span", "tvgaps__where", row.name || row.id));
+        item.appendChild(VA.el("span", "tvgaps__text", group.line(row)));
+        var entry = media ? VA.linkCropEntry(media.crops, topoProj.id, row) : null;
+        if (entry && group.pictures.length) {
+          var pics = VA.el("div", "tvlinks__pics");
+          group.pictures.forEach(function (which) {
+            var shown = which === "hand" ? entry.hand : entry;
+            if (!shown) return;
+            var fig = VA.el("figure", "tvlinks__pic");
+            fig.appendChild(VA.cropFigure(shown, (media.images || {})[shown.png] || null,
+              "tvlinks__img"));
+            fig.appendChild(VA.el("figcaption", "muted",
+              which === "hand" ? "read by hand" : "parsed callout"));
+            pics.appendChild(fig);
+          });
+          item.appendChild(pics);
+        }
+        list.appendChild(item);
+      });
+      section.appendChild(list);
+      box.appendChild(section);
+    });
+    panel.appendChild(box);
+    return panel;
+  }
 
   // The empty results pane's one control: the model's studies, under a
   // placeholder that is the action. null for a model with no studies.
@@ -2556,6 +2679,8 @@
     chips.appendChild(VA.chip("chip--kind chip--word", VA.elementKindWord(record.elementKind)));
     if (record.jointKind) chips.appendChild(VA.chip("chip--kind chip--word", VA.interfaceKindWord(record.jointKind)));
     chips.appendChild(VA.chip("chip--kind chip--word", record.degree + " edge(s)"));
+    var sizeLink = linkOf(ctx.topoProj, "node", record.id);
+    if (sizeLink) chips.appendChild(linkBadge(sizeLink));
     if (record.branch) {
       chips.appendChild(VA.chip("chip--branch", "BRANCH POINT",
         "a study reaching this node with two unconsumed selected edges raises " +
@@ -2596,11 +2721,28 @@
       root.appendChild(citation(record.citation, record.confidence));
     }
 
-    // Each side's part, in what identifies it (VA.renderPartSource) and its
-    // own picture where it has one (the part's first resolved crop): what the
-    // dot's and the merged cell's hover cards used to carry, at a legible
-    // size. A clearance is named above and has no part to show; a part with no
-    // crop shows no picture -- absent is absent.
+    // The feature's own size and its own picture -- its size's crop -- or,
+    // with none, what it stands on instead (handoff a_feature_shows_its_own_
+    // citation_or_none). Never a part's picture: the pilot bore showed the
+    // end-stop length's callout here, its part's first crop.
+    if (record.size) {
+      var values = VA.el("div", "detail__values");
+      row(values, "nominal", VA.fmt(record.size.nominal));
+      row(values, "min … max", VA.fmt(record.size.min) + " … " + VA.fmt(record.size.max));
+      root.appendChild(values);
+    }
+    if (record.crop) {
+      root.appendChild(cropSection(record, ctx,
+        record.cropOwner ? record.cropOwner.label : null));
+    }
+    if (record.sizeCitation) {
+      root.appendChild(citation(record.sizeCitation, record.sizeCitation.confidence));
+    }
+    if (record.standsOn.length) root.appendChild(standsOnBlock(record, ctx));
+
+    // Each side's part, in what identifies it: its name, the part number
+    // linking to its drawing in drawing-checker (VA.renderPartName), and
+    // VA.renderPartSource. A clearance is named above and has no part to show.
     var parts = record.sides.filter(function (side) { return side.id; });
     if (parts.length) {
       var box = VA.el("div", "detail__sides");
@@ -2612,11 +2754,6 @@
         if (older) figure.appendChild(older);
         var source = VA.renderPartSource(side);
         if (source) figure.appendChild(source);
-        if (side.thumb) {
-          figure.appendChild(VA.cropFigure(side.thumb.entry,
-            ctx.cropImages ? ctx.cropImages[side.thumb.entry.png] : null,
-            "detail__crop-img"));
-        }
         box.appendChild(figure);
       });
       root.appendChild(box);
@@ -2624,6 +2761,61 @@
     // It ended "An interface is a location, not a value — there is no
     // dimension and no crop behind it. ..." until 2026-11-19: a sentence
     // about what the pane does not show.
+  }
+
+  // The words for each of VA.STANDS_ON_KINDS (element_record.js), keyed by
+  // the kind, so a kind added there without words here throws on load.
+  VA.STANDS_ON_WORDS = Object.freeze({
+    fit: "a fit between two cited sizes",
+    contact: "a contact",
+    // A mating surface's contact is of the two parts named, each with its
+    // drawing's link, in the sides just below: the line does not repeat them.
+    contactOfParts: "a contact of its two parts",
+    mesh: "a mesh measurement",
+    nothing: "nothing yet",
+  });
+  VA.STANDS_ON_KINDS.forEach(function (kind) {
+    if (!VA.STANDS_ON_WORDS[kind]) throw new Error("no words for stands-on kind " + kind);
+  });
+  VA.STANDS_ON_HEAD = "Stands on";
+
+  // A feature with no citation of its own: what it stands on, one line each,
+  // each a link -- the edge selects it, a part opens its drawing, a mesh
+  // measurement opens the 3D pane on the part.
+  function standsOnBlock(record, ctx) {
+    var box = VA.el("div", "detail__standson");
+    box.appendChild(VA.el("h4", null, VA.STANDS_ON_HEAD));
+    record.standsOn.forEach(function (item) {
+      var line = VA.el("div", "detail__standson-row");
+      line.setAttribute("data-kind", item.kind);
+      var bare = item.kind === "nothing" || !!item.parts;
+      line.appendChild(VA.el("span", "muted",
+        (item.parts ? VA.STANDS_ON_WORDS.contactOfParts : VA.STANDS_ON_WORDS[item.kind]) +
+        (bare ? "" : ": ")));
+      if (item.edge) {
+        var follow = VA.el("button", "detail__bandlink", item.edge.title);
+        follow.onclick = function () { if (ctx.onSelect) ctx.onSelect("edge", item.edge.id); };
+        line.appendChild(follow);
+      }
+      if (item.part) {
+        var params = item.params;
+        if (params && ctx.annotateMount && ctx.onAttach3d) {
+          var open = VA.el("button", "detail__bandlink", item.part.label);
+          open.onclick = function () { ctx.onAttach3d(params); };
+          line.appendChild(open);
+        } else if (params) {
+          var link = VA.el("a", "detail__runlink", item.part.label);
+          link.setAttribute("href", VA.annotateLink(params));
+          link.setAttribute("target", "_blank");
+          link.setAttribute("rel", "noopener");
+          line.appendChild(link);
+        } else {
+          line.appendChild(VA.el("span", null, item.part.label));
+        }
+      }
+      box.appendChild(line);
+    });
+    return box;
   }
 
   // What identifies a part, said once: its drawing (less the number its name
@@ -2754,7 +2946,12 @@
     }
     var drawingChip = VA.drawingStatusChip(record.drawingStatus, ctx.config || VA.CONFIG);
     if (drawingChip) chips.appendChild(drawingChip);
+    var edgeLink = linkOf(ctx.topoProj, "edge", record.id);
+    if (edgeLink) chips.appendChild(linkBadge(edgeLink));
     root.appendChild(chips);
+    if (edgeLink && edgeLink.state !== "hand reading") {
+      root.appendChild(VA.el("div", "detail__link muted", VA.linkTitle(edgeLink)));
+    }
 
     // The part and the two interfaces, in their own names.
     var partLabel = record.part ? record.part.label : null;
@@ -2964,9 +3161,10 @@
   // key is making). An edge with no key is not a stale index and must not
   // read like one: it is a workbook/assumed dimension, or the derived gap a
   // study computes, and it says which.
-  function cropSection(record, ctx) {
+  // `owner` names the part the crop is of, on a node two parts share.
+  function cropSection(record, ctx, owner) {
     var box = VA.el("div", "detail__crop");
-    box.appendChild(VA.el("h4", null, "Drawing crop"));
+    box.appendChild(VA.el("h4", null, "Drawing crop" + (owner ? " — " + owner : "")));
     if (!record.crop) {
       box.className = "detail__crop detail__crop--no-key";
       var ref = record.citation;
@@ -2998,6 +3196,8 @@
     box.appendChild(VA.cropFigure(entry, image, "detail__crop-img"));
     var companion = VA.companionFigure(entry, ctx.cropImages);
     if (companion) box.appendChild(companion);
+    var lit = VA.cropRowCaption(entry, record.kind === "node" ? record.sizeCitation : record.citation);
+    if (lit) box.appendChild(VA.el("div", "detail__crop-caption muted", lit));
     // The reference, its links and the folded matching provenance, from the
     // ONE builder every crop surface shares (VA.cropReference, views/crop.js).
     // This pane used to print the reference, then the provenance line in the

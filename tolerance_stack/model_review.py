@@ -1,0 +1,515 @@
+"""The model's hit-list: one line per feature and per edge, and who signed it.
+
+    docs/topologies/topology_<id>.json            (the lines: every node, every edge)
+  + docs/topologies/kinematic_study_*.json, study_*.json   (which rows stand on a line)
+  + data/inbox/feature-identity/                  (a feature's bound surface, and whose)
+  + data/projections/viewer/crops.json            (the citation's own crop)
+  + data/inbox/model-review/<NNNN>_<line>_review.json      (one sign-off a file)
+ -> data/projections/viewer/model-review/checklist.json    (the lines, built)
+ -> data/projections/viewer/model-review/log.json          (the served copy of the inbox)
+
+Built 2026-12-10 by handoff ``every_feature_and_edge_is_on_a_hit_list`` (Jeff:
+"make a checklist of every single feature/edge in the current topology, and then
+have agents verify/correct and sign off on each and every one";
+``docs/PLAN_many_streams.md``, decision 2 and acceptance line A2).
+
+A LINE is a node (a feature) or an edge of one model. It carries what a checker
+needs in one row -- the part, the name, the kind, the value and its band, the
+citation, the citation's own crop, the bound surface and whose binding it is,
+and the study rows that stand on it -- and a SNAPSHOT of the facts a sign-off
+vouches for (:data:`SNAPSHOT_FIELDS`). A SIGN-OFF is an immutable event: the
+line, each of :data:`QUESTIONS` answered from :data:`ANSWERS`, a verdict from
+:data:`VERDICTS`, the actor, the evidence looked at, and the line's snapshot as
+it was signed. Agents write it through ``scripts/review_model.py`` only; Jeff
+writes it from the Checklist on the page (``apps/viewer/views/checklist.js``).
+
+The fold (:func:`fold`, and the page's ``VA.foldReview`` -- one log folds the
+same in both, ``tests/test_model_review.py``):
+
+* a sign-off counts only while its snapshot is the line's snapshot; a line whose
+  value, citation, binding or ends moved after it was signed reads
+  ``not_checked`` again and names what moved (``changed``);
+* among the sign-offs that count, a human's wins over an agent's, and the latest
+  wins within each (by ``seq``, then log order); every event stays in
+  ``history``;
+* a line nobody signed is ``not_checked`` -- a state, never a refusal: nothing
+  stops a build, a merge or a study because a line is unsigned.
+
+Stdlib only.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+
+SCHEMA = "joby.tolerance_stack/model-review/v0"
+SCHEMA_LOG = "joby.tolerance_stack/model-review-log/v0"
+SCHEMA_CHECKLIST = "joby.tolerance_stack/model-review-checklist/v0"
+
+#: What a line is: a node of the model (a feature) or an edge.
+LINE_KINDS = ("feature", "edge")
+
+#: The fixed questions a checker answers on a line, in the order they are asked.
+#: Which apply to which kind of line is :data:`QUESTION_LINES`; the words a
+#: reader sees are the page's (``VA.REVIEW_QUESTIONS``), the words an agent sees
+#: are :data:`QUESTION_PROMPTS`.
+QUESTIONS = (
+    "value_is_the_callout",
+    "callout_is_this_feature",
+    "crop_shows_the_callout",
+    "surface_is_this_feature",
+    "edge_joins_its_features",
+)
+
+#: The line kinds each question is asked of.
+QUESTION_LINES = {
+    "value_is_the_callout": LINE_KINDS,
+    "callout_is_this_feature": LINE_KINDS,
+    "crop_shows_the_callout": LINE_KINDS,
+    "surface_is_this_feature": (LINE_KINDS[0],),
+    "edge_joins_its_features": (LINE_KINDS[1],),
+}
+
+#: What an agent reads for each question (``scripts/review_model.py show``).
+QUESTION_PROMPTS = {
+    "value_is_the_callout": "the value and band are what the cited callout says (read the callout itself)",
+    "callout_is_this_feature": "the callout is on the right feature (a bore's citation is a bore, not a length two views away)",
+    "crop_shows_the_callout": "the crop shows that callout, and nothing else stands in for it",
+    "surface_is_this_feature": "the bound surface is this feature on this part",
+    "edge_joins_its_features": "the edge joins the two features it names, in the right kind (fit, dimension, contact, clocking)",
+}
+
+#: Each question's answer.
+ANSWERS = ("yes", "no", "does_not_apply")
+
+#: A sign-off's verdict. ``wrong`` says what is wrong (``what``); ``corrected``
+#: says what was corrected (``what``); ``needs_jeff`` asks him one question
+#: (``question``).
+VERDICTS = ("checked", "corrected", "wrong", "needs_jeff")
+
+#: Where a line stands on the page: not signed, or its standing verdict.
+LINE_STATES = ("not_checked",) + VERDICTS
+
+#: The facts a sign-off vouches for. A later change to any one of them un-signs
+#: the line and is named in ``changed``.
+SNAPSHOT_FIELDS = ("value", "citation", "binding", "ends")
+
+#: Who wrote a sign-off, as the prefix of ``recorded_by`` (``<kind>:<who>``):
+#: an agent through the script, or a person from the page. A person's wins.
+ACTOR_KINDS = ("agent", "viewer")
+HUMAN_ACTOR = ACTOR_KINDS[1]
+
+#: What an evidence entry may name.
+EVIDENCE_KEYS = ("document", "revision", "sheet", "view", "zone", "run", "crop", "file", "note")
+
+#: The parts of a citation a sign-off vouches for -- what was read, not which
+#: drawing-checker runs happen to have exported it since.
+CITATION_FIELDS = ("kind", "document", "revision", "sheet", "zone", "view", "cell", "callout", "confidence")
+
+EVENTS_SUBDIR = Path("inbox") / "model-review"
+SERVED_SUBDIR = Path("projections") / "viewer" / "model-review"
+SERVED_LOG_NAME = "log.json"
+CHECKLIST_NAME = "checklist.json"
+
+_NUMBERED = re.compile(r"^(\d{4})_")
+
+
+# --------------------------------------------------------------------------- #
+# the lines                                                                   #
+# --------------------------------------------------------------------------- #
+
+def line_id(kind: str, element_id: str) -> str:
+    """``feature:<node>`` or ``edge:<edge>``."""
+    if kind not in LINE_KINDS:
+        raise ValueError(f"a line is one of {', '.join(LINE_KINDS)}, got {kind!r}")
+    return f"{kind}:{element_id}"
+
+
+def questions_for(kind: str) -> Tuple[str, ...]:
+    """The questions asked of a line of this kind, in :data:`QUESTIONS` order."""
+    return tuple(q for q in QUESTIONS if kind in QUESTION_LINES[q])
+
+
+def _citation(source_ref: Any) -> Optional[Dict[str, Any]]:
+    if source_ref is None:
+        return None
+    return {f: getattr(source_ref, f, None) for f in CITATION_FIELDS}
+
+
+def _value(dim: Any) -> Optional[Dict[str, Any]]:
+    if dim is None:
+        return None
+    return {"nominal": dim.nominal, "min": dim.min, "max": dim.max}
+
+
+def fingerprint(snapshot: Dict[str, Any]) -> str:
+    """One string per snapshot: the sha256 of its canonical JSON."""
+    text = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _crop(crops: Optional[Dict[str, Any]], space: str, topology_id: str, key: str) -> Optional[str]:
+    record = (((crops or {}).get(space) or {}).get(topology_id) or {}).get(key)
+    if isinstance(record, dict) and record.get("status") == "resolved" and record.get("png"):
+        return record["png"]
+    return None
+
+
+def _binding(topology: Any, node: Any, topologies: Dict[str, Any], identity: Any) -> Optional[Dict[str, Any]]:
+    """Per part of the node: the faces it is bound to, whose binding stands, and
+    whether a person has checked it -- or ``None`` when no part of it is bound."""
+    from tolerance_stack import feature_identity as fi  # noqa: PLC0415
+    from tolerance_stack import topology as tp  # noqa: PLC0415
+
+    if identity is None:
+        return None
+    out: Dict[str, Any] = {}
+    for part in node.parts:
+        model = tp.feature_identity_topology_id(topology, part, node.id, topologies)
+        record = identity.for_feature(fi.FeatureKey(topology_id=model, part=part, node=node.id))
+        if record is None or not record.bindings:
+            continue
+        faces = sorted(f"{k.source_step_sha256}:{k.face_id}" for k in record.faces)
+        by = record.bindings[0].recorded_by
+        out[part] = {"faces": faces, "by": by, "checked": record.standing is None}
+    return out or None
+
+
+def _study_rows(topology: Any, topologies_dir: Path) -> List[Dict[str, Any]]:
+    """Every row of every kinematic study on this model, with the edges and
+    nodes it stands on: a contributor stands on its edge, the edge its value
+    is read from and the feature it moves; a sub-study row on every edge it
+    selects or sets beside, and every one of those edges' ends."""
+    studies: Dict[str, Dict[str, Any]] = {}
+    for path in sorted(Path(topologies_dir).glob("study_*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        studies[raw.get("id")] = raw
+    edges = {e.id: e for e in topology.edges}
+
+    def ends(edge_ids: Iterable[str]) -> List[str]:
+        out = []
+        for eid in edge_ids:
+            if eid in edges:
+                out += [edges[eid].from_node, edges[eid].to_node]
+        return out
+
+    rows: List[Dict[str, Any]] = []
+    for path in sorted(Path(topologies_dir).glob("kinematic_study_*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if raw.get("topology") != topology.id:
+            continue
+        for c in raw.get("contributors") or []:
+            on_edges = [c.get("edge"), (c.get("dimension_ref") or {}).get("edge")]
+            on_edges = [e for e in dict.fromkeys(on_edges) if e]
+            on_nodes = ends(on_edges) + [((c.get("feature") or {}).get("node"))]
+            label = edges[c["edge"]].name if c.get("edge") in edges else c.get("edge")
+            rows.append({"study": raw["id"], "study_title": raw.get("title"), "row": f"contributor:{c.get('edge')}",
+                         "label": label, "edges": on_edges, "nodes": [n for n in dict.fromkeys(on_nodes) if n]})
+        seen = set()
+        for stop in raw.get("stops") or []:
+            for entry in stop.get("axial_stack") or []:
+                ref = (entry.get("study_ref") or {}).get("study_id")
+                if not ref or ref in seen:
+                    continue
+                seen.add(ref)
+                sub = studies.get(ref) or {}
+                on_edges = list(dict.fromkeys(list(sub.get("selection") or []) + list(entry.get("beside") or [])))
+                rows.append({"study": raw["id"], "study_title": raw.get("title"), "row": f"study:{ref}",
+                             "label": sub.get("title") or ref, "edges": on_edges,
+                             "nodes": list(dict.fromkeys(ends(on_edges)))})
+    return rows
+
+
+def build_lines(topology: Any, topologies: Dict[str, Any], *, topologies_dir: Path,
+                identity: Any = None, crops: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    """Every line of ``topology``: its nodes in file order, then its edges."""
+    rows = _study_rows(topology, topologies_dir)
+    nodes = {n.id: n for n in topology.nodes}
+
+    def body_of(part: Optional[str]) -> Optional[str]:
+        body = topology.body_of(part) if part else None
+        return body.id if body else None
+
+    def standing_on(kind: str, eid: str) -> List[Dict[str, str]]:
+        key = "nodes" if kind == LINE_KINDS[0] else "edges"
+        return [{"study": r["study"], "row": r["row"], "label": r["label"]} for r in rows if eid in r[key]]
+
+    lines: List[Dict[str, Any]] = []
+    for node in topology.nodes:
+        binding = _binding(topology, node, topologies, identity)
+        snapshot = {
+            "value": _value(node.size),
+            "citation": _citation(node.size.source_ref if node.size else node.source_ref),
+            # The surfaces, not who bound them or whether he ticked them.
+            "binding": {part: b["faces"] for part, b in binding.items()} if binding else None,
+            "ends": None,
+        }
+        part = node.parts[0] if node.parts else None
+        lines.append({
+            "id": line_id(LINE_KINDS[0], node.id), "kind": LINE_KINDS[0], "element": node.id,
+            "name": node.name, "type": node.kind, "interface": node.interface,
+            "parts": list(node.parts), "part": part, "body": body_of(part),
+            "value": snapshot["value"], "citation": snapshot["citation"],
+            "crop": _crop(crops, "by_topology_node", topology.id, node.id),
+            "binding": binding, "ends": None,
+            "questions": list(questions_for(LINE_KINDS[0])),
+            "rows": standing_on(LINE_KINDS[0], node.id),
+            "snapshot": snapshot, "fingerprint": fingerprint(snapshot),
+        })
+    for edge in topology.edges:
+        ends = {"from": edge.from_node, "to": edge.to_node, "kind": edge.kind, "interface": edge.interface}
+        dim = edge.dimension
+        snapshot = {
+            "value": _value(dim),
+            "citation": _citation(dim.source_ref if dim else None),
+            "binding": None,
+            "ends": ends,
+        }
+        part = edge.part
+        if part is None:
+            first = nodes.get(edge.from_node)
+            part = first.parts[0] if first and first.parts else None
+        lines.append({
+            "id": line_id(LINE_KINDS[1], edge.id), "kind": LINE_KINDS[1], "element": edge.id,
+            "name": edge.name, "type": edge.kind, "interface": edge.interface,
+            "parts": [part] if part else [], "part": part, "body": body_of(part),
+            "value": snapshot["value"], "citation": snapshot["citation"],
+            "crop": _crop(crops, "by_topology", topology.id, edge.id),
+            "binding": None, "ends": ends,
+            "questions": list(questions_for(LINE_KINDS[1])),
+            "rows": standing_on(LINE_KINDS[1], edge.id),
+            "snapshot": snapshot, "fingerprint": fingerprint(snapshot),
+        })
+    return lines
+
+
+def study_row_ids(lines: Sequence[Dict[str, Any]], study_id: str) -> List[str]:
+    """The lines any row of ``study_id`` stands on."""
+    return [line["id"] for line in lines if any(r["study"] == study_id for r in line["rows"])]
+
+
+# --------------------------------------------------------------------------- #
+# the event                                                                   #
+# --------------------------------------------------------------------------- #
+
+def actor_kind(recorded_by: str) -> Optional[str]:
+    kind = str(recorded_by or "").split(":", 1)[0]
+    return kind if kind in ACTOR_KINDS and ":" in str(recorded_by) else None
+
+
+def _evidence(entries: Any) -> List[Dict[str, Any]]:
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("a sign-off names the evidence looked at (at least one entry)")
+    out = []
+    for entry in entries:
+        if not isinstance(entry, dict) or not entry:
+            raise ValueError(f"an evidence entry is an object, got {entry!r}")
+        unknown = sorted(set(entry) - set(EVIDENCE_KEYS))
+        if unknown:
+            raise ValueError(f"an evidence entry names {', '.join(EVIDENCE_KEYS)}; not {', '.join(unknown)}")
+        out.append({k: entry[k] for k in EVIDENCE_KEYS if entry.get(k) not in (None, "")})
+    return out
+
+
+def check_signoff(line: Dict[str, Any], answers: Dict[str, str], verdict: str, *,
+                  what: Optional[str] = None, question: Optional[str] = None) -> Dict[str, str]:
+    """The answers, complete and checked against the verdict -- raises on
+    anything the page could not show honestly. A question that does not apply
+    to the line's kind is recorded ``does_not_apply``."""
+    if verdict not in VERDICTS:
+        raise ValueError(f"a verdict is one of {', '.join(VERDICTS)}, got {verdict!r}")
+    asked = questions_for(line["kind"])
+    unknown = sorted(set(answers) - set(QUESTIONS))
+    if unknown:
+        raise ValueError(f"no such question: {', '.join(unknown)} (the questions: {', '.join(QUESTIONS)})")
+    out: Dict[str, str] = {}
+    for q in QUESTIONS:
+        a = answers.get(q)
+        if q not in asked:
+            if a not in (None, ANSWERS[2]):
+                raise ValueError(f"{q} is not asked of {line['kind']} lines")
+            out[q] = ANSWERS[2]
+            continue
+        if a not in ANSWERS:
+            raise ValueError(f"{q} needs an answer, one of {', '.join(ANSWERS)}; got {a!r}")
+        out[q] = a
+    noes = [q for q, a in out.items() if a == ANSWERS[1]]
+    if verdict == VERDICTS[0] and noes:
+        raise ValueError(f"'checked' with a no ({', '.join(noes)}): the verdict is 'wrong' or 'corrected'")
+    if verdict == VERDICTS[2] and not noes:
+        raise ValueError("'wrong' names the question it fails: answer at least one 'no'")
+    if verdict in (VERDICTS[1], VERDICTS[2]) and not (what or "").strip():
+        raise ValueError(f"'{verdict}' says what (--what)")
+    if verdict == VERDICTS[3] and not (question or "").strip():
+        raise ValueError("'needs_jeff' asks him one question (--question)")
+    return out
+
+
+def build_event(*, event_id: str, seq: int, created_at: str, recorded_by: str, topology_id: str,
+                line: Dict[str, Any], answers: Dict[str, str], verdict: str, evidence: Any,
+                what: Optional[str] = None, question: Optional[str] = None,
+                supersedes: Optional[str] = None) -> Dict[str, Any]:
+    """One sign-off, in the page's writer's shape (``VA.buildReviewEvent``)."""
+    if not isinstance(seq, int) or seq < 1:
+        raise ValueError("a sign-off is numbered from 1")
+    if actor_kind(recorded_by) is None:
+        raise ValueError(f"recorded_by is '<{'|'.join(ACTOR_KINDS)}>:<who>', got {recorded_by!r}")
+    checked = check_signoff(line, answers, verdict, what=what, question=question)
+    event: Dict[str, Any] = {
+        "schema": SCHEMA, "event_id": event_id, "seq": seq, "created_at": created_at,
+        "recorded_by": recorded_by, "topology_id": topology_id, "line": line["id"],
+        "answers": checked, "verdict": verdict, "evidence": _evidence(evidence),
+        "snapshot": line["snapshot"], "fingerprint": line["fingerprint"],
+    }
+    if verdict in (VERDICTS[1], VERDICTS[2]):
+        event["what"] = what.strip()
+    if verdict == VERDICTS[3]:
+        event["question"] = question.strip()
+    if supersedes:
+        event["supersedes"] = supersedes
+    return event
+
+
+# --------------------------------------------------------------------------- #
+# the fold                                                                    #
+# --------------------------------------------------------------------------- #
+
+def _valid(event: Any) -> bool:
+    seq = event.get("seq") if isinstance(event, dict) else None
+    return (isinstance(event, dict) and event.get("schema") == SCHEMA and isinstance(event.get("event_id"), str)
+            and isinstance(seq, int) and not isinstance(seq, bool) and seq >= 1
+            and isinstance(event.get("line"), str) and event.get("verdict") in VERDICTS
+            and actor_kind(event.get("recorded_by")) is not None and isinstance(event.get("snapshot"), dict))
+
+
+def changed_fields(signed: Dict[str, Any], now: Dict[str, Any]) -> List[str]:
+    """Which of :data:`SNAPSHOT_FIELDS` differ between a signed snapshot and the line's."""
+    return [f for f in SNAPSHOT_FIELDS if signed.get(f) != now.get(f)]
+
+
+def fold(lines: Sequence[Dict[str, Any]], events: Iterable[Dict[str, Any]],
+         topology_id: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
+    """``{line id: {"state", "event", "by", "at", "changed", "stale", "history"}}``
+    for every line -- the page's ``VA.foldReview``, by event id."""
+    ordered = [e for _, e in sorted(
+        ((i, e) for i, e in enumerate(events) if _valid(e)
+         and (topology_id is None or e.get("topology_id") == topology_id)),
+        key=lambda pair: (pair[1].get("seq", 0), pair[0]))]
+    out: Dict[str, Dict[str, Any]] = {}
+    for line in lines:
+        mine = [e for e in ordered if e["line"] == line["id"]]
+        fresh = [e for e in mine if e.get("fingerprint") == line["fingerprint"]]
+        human = [e for e in fresh if actor_kind(e["recorded_by"]) == HUMAN_ACTOR]
+        standing = (human or fresh or [None])[-1]
+        stale = None
+        changed: List[str] = []
+        if standing is None and mine:
+            people = [e for e in mine if actor_kind(e["recorded_by"]) == HUMAN_ACTOR]
+            stale = (people or mine)[-1]
+            changed = changed_fields(stale["snapshot"], line["snapshot"])
+        out[line["id"]] = {
+            "state": standing["verdict"] if standing else LINE_STATES[0],
+            "event": standing["event_id"] if standing else None,
+            "by": standing["recorded_by"] if standing else None,
+            "at": standing["created_at"] if standing else None,
+            "changed": changed,
+            "stale": stale["event_id"] if stale else None,
+            "history": [e["event_id"] for e in mine],
+        }
+    return out
+
+
+def counts(lines: Sequence[Dict[str, Any]], folded: Dict[str, Dict[str, Any]],
+           only: Optional[Iterable[str]] = None) -> Dict[str, int]:
+    """Lines, signed, wrong and needs-Jeff -- the Checklist's head, and a
+    study's when ``only`` names its lines."""
+    keep = set(only) if only is not None else None
+    states = [folded[line["id"]]["state"] for line in lines if keep is None or line["id"] in keep]
+    return {
+        "lines": len(states),
+        "signed": sum(1 for s in states if s != LINE_STATES[0]),
+        "wrong": sum(1 for s in states if s == VERDICTS[2]),
+        "needs_jeff": sum(1 for s in states if s == VERDICTS[3]),
+    }
+
+
+# --------------------------------------------------------------------------- #
+# the inbox and its served copy                                               #
+# --------------------------------------------------------------------------- #
+
+def load_events(data_root: Path) -> List[Dict[str, Any]]:
+    """Every event file in the inbox, in file-name order (the served copy's)."""
+    folder = Path(data_root) / EVENTS_SUBDIR
+    if not folder.is_dir():
+        return []
+    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))]
+
+
+def next_numbers(data_root: Path, planned: int = 0) -> Tuple[int, int]:
+    """``(file number, seq)`` for the next event, past every one in the folder."""
+    folder = Path(data_root) / EVENTS_SUBDIR
+    names = [p.name for p in folder.glob("*.json")] if folder.is_dir() else []
+    numbers = [int(m.group(1)) for m in (_NUMBERED.match(n) for n in names) if m]
+    seqs = [e.get("seq", 0) for e in load_events(data_root) if isinstance(e, dict)]
+    return max(numbers, default=0) + 1 + planned, max(seqs, default=0) + 1 + planned
+
+
+def filename(file_no: int, line: str) -> str:
+    """``<NNNN>_<line>_review.json`` -- the page's ``VA.reviewFilename``."""
+    return f"{file_no:04d}_{re.sub(r'[^a-z0-9_]+', '_', line, flags=re.IGNORECASE)}_review.json"
+
+
+def write_events(data_root: Path, named: Iterable[Tuple[str, Dict[str, Any]]]) -> List[Path]:
+    """Write ``(filename, event)`` pairs; never overwrites."""
+    folder = Path(data_root) / EVENTS_SUBDIR
+    folder.mkdir(parents=True, exist_ok=True)
+    out = []
+    for name, event in named:
+        path = folder / name
+        if path.exists():
+            raise FileExistsError(f"{path} exists -- the inbox is append-only")
+        path.write_text(json.dumps(event, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        out.append(path)
+    return out
+
+
+def write_served_log(data_root: Path) -> Path:
+    """Rewrite the served copy from the inbox, whole. A copy of data, built
+    from no tree, so it carries no provenance stamp (as the identity log's)."""
+    out = Path(data_root) / SERVED_SUBDIR / SERVED_LOG_NAME
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"schema": SCHEMA_LOG, "events": load_events(data_root)}, indent=2,
+                              ensure_ascii=False) + "\n", encoding="utf-8")
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# the whole model, from a tree and a data root                                #
+# --------------------------------------------------------------------------- #
+
+def load_checklists(topologies_dir: Path, data_root: Path, *,
+                    meshes_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """One checklist per model in ``topologies_dir``: ``{"topology", "title",
+    "lines"}``, read against the identity log and the crops under ``data_root``."""
+    from tolerance_stack import feature_identity as fi  # noqa: PLC0415
+    from tolerance_stack.topology import load_topology  # noqa: PLC0415
+
+    topologies = {}
+    for path in sorted(Path(topologies_dir).glob("topology_*.json")):
+        t = load_topology(path)
+        topologies[t.id] = t
+    data_root = Path(data_root)
+    events_dir = data_root / "inbox" / "feature-identity"
+    identity = None
+    if events_dir.is_dir():
+        _, identity = fi.fold_with_models(events_dir, data_root, Path(topologies_dir), meshes_dir)
+    crops_path = data_root / "projections" / "viewer" / "crops.json"
+    crops = json.loads(crops_path.read_text(encoding="utf-8")) if crops_path.is_file() else None
+    return [{"topology": t.id, "title": t.title,
+             "lines": build_lines(t, topologies, topologies_dir=Path(topologies_dir), identity=identity,
+                                  crops=crops)}
+            for t in topologies.values()]

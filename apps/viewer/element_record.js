@@ -64,18 +64,10 @@
     return VA.CONFIDENCE_LABEL[confidence] || confidence;
   }
 
-  function partBlock(topoProj, partId, crops) {
+  function partBlock(topoProj, partId) {
     if (!partId) return null;
     var index = VA.topologyIndex(topoProj);
     var part = index.parts[partId] || { id: partId };
-    var thumb = null;
-    ((topoProj && topoProj.edges) || []).forEach(function (edge) {
-      if (thumb || edge.part !== partId || !edge.crop_key) return;
-      var entry = VA.cropForKey(crops, edge.crop_key);
-      if (entry.status === "resolved") {
-        thumb = { edgeId: edge.id, edgeName: edge.name, entry: entry };
-      }
-    });
     var label = VA.componentLabel(part);
     // Where a part with no drawing of its own gets its dimensions, and whether
     // that makes it a STANDARD part: every document its rows cite is a
@@ -93,10 +85,12 @@
         });
       }),
       note: part.note || null,
-      // A part's picture is the first resolved crop of one of its OWN rows'
-      // citations -- a crop of that part's drawing by construction. A part
-      // none of whose rows cropped has none: absent is absent.
-      thumb: thumb,
+      // A part has no picture (handoff a_feature_shows_its_own_citation_or_
+      // none, 2026-12-10). It carried `thumb`, the first resolved crop of one
+      // of its rows, and every node of the part showed it: the pilot bore,
+      // which cites nothing, showed the end-stop length's callout, and Jeff
+      // read it as the bore's evidence. A part's drawing is its name's link
+      // (`runs`); a picture is only ever the selected thing's own citation.
       meshed: VA.partHasMesh(topoProj, part.id),
       runs: drawingRuns(part),
     };
@@ -127,8 +121,8 @@
   // A part's block, the one every record that names the part carries: a
   // node's side, an edge's part. Public so a surface that lists parts can ask
   // for the same block the records hold rather than composing its own.
-  VA.elementPart = function (topoProj, partId, crops) {
-    return partBlock(topoProj, partId, crops || null);
+  VA.elementPart = function (topoProj, partId) {
+    return partBlock(topoProj, partId);
   };
 
   // The active study's reading of an edge: a chain study's contribution (the
@@ -161,7 +155,7 @@
     var index = VA.topologyIndex(topoProj);
     var edge = index.edges[id];
     if (!edge) return null;
-    var part = partBlock(topoProj, edge.part, opts.crops);
+    var part = partBlock(topoProj, edge.part);
     var dimension = edge.dimension || null;
     var sourceRef = (dimension && dimension.source_ref) || null;
     var record = {
@@ -231,10 +225,81 @@
     return record;
   }
 
+  // What a feature with no picture of its own stands on instead, in the
+  // order the Preview lists them (handoff a_feature_shows_its_own_citation_
+  // or_none, 2026-12-10). `fit`: a gap edge on it whose two ends both carry a
+  // cited size. `contact`: any other gap edge on it, or the two parts that
+  // meet at a mating surface. `mesh`: a part side whose feature is bound in
+  // 3D -- a measurement of a mesh, never a value. `nothing`: none of those.
+  VA.STANDS_ON_KINDS = Object.freeze(["fit", "contact", "mesh", "nothing"]);
+
+  // The part side a cited size belongs to: the one part whose drawing or own
+  // rows' documents name the citation's document. null when no side, or more
+  // than one, does -- a label is never guessed.
+  function citationOwner(sides, sourceRef) {
+    var document = sourceRef && sourceRef.document ? String(sourceRef.document) : null;
+    if (!document) return null;
+    var owners = sides.filter(function (side) {
+      if (!side || !side.id) return false;
+      var drawing = side.runs && side.runs.number;
+      if (drawing && document.indexOf(drawing) === 0) return true;
+      return (side.references || []).some(function (r) { return r.document === document; });
+    });
+    return owners.length === 1 ? { id: owners[0].id, label: owners[0].label } : null;
+  }
+
+  function standsOn(topoProj, node, sides, opts) {
+    var index = VA.topologyIndex(topoProj);
+    var out = [];
+    var sized = function (nodeId) {
+      var other = index.nodes[nodeId];
+      return !!(other && other.size && other.size.source_ref);
+    };
+    (topoProj.edges || []).forEach(function (edge) {
+      if (edge.kind !== "gap" || (edge.from !== node.id && edge.to !== node.id)) return;
+      out.push({
+        kind: sized(edge.from) && sized(edge.to) ? VA.STANDS_ON_KINDS[0] : VA.STANDS_ON_KINDS[1],
+        edge: { id: edge.id, title: edge.name },
+      });
+    });
+    var parts = sides.filter(function (side) { return side && side.id; });
+    if (node.kind === "mating_surface" && parts.length === 2) {
+      out.push({ kind: VA.STANDS_ON_KINDS[1], parts: parts.map(function (side) {
+        return { id: side.id, label: side.label };
+      }) });
+    }
+    parts.forEach(function (side) {
+      var feature = opts.identity && VA.featureRecordOf ? VA.featureRecordOf(opts.identity,
+        { topology_id: topoProj.id, part: side.id, node: node.id }) : null;
+      if (feature && feature.state === VA.FEATURE_STATES[0]) {
+        out.push({ kind: VA.STANDS_ON_KINDS[2], part: { id: side.id, label: side.label },
+                   params: side.meshed ? { topologyId: topoProj.id, part: side.id } : null });
+      }
+    });
+    if (!out.length) out.push({ kind: VA.STANDS_ON_KINDS[3] });
+    return out;
+  }
+
   function nodeRecord(topoProj, id, opts) {
     var node = VA.topologyIndex(topoProj).nodes[id];
     if (!node) return null;
     var adjacent = VA.nodeAdjacentParts(topoProj)[id] || [];
+    var sides = adjacent.map(function (partId) {
+      if (partId === null) {
+        return { id: null, label: VA.CLEARANCE_SIDE_LABEL, drawing: null,
+                 references: [], standardPart: false, note: null,
+                 meshed: false, runs: null };
+      }
+      return partBlock(topoProj, partId);
+    });
+    var size = node.size || null;
+    var sizeRef = (size && size.source_ref) || null;
+    // The feature's OWN picture: its size's crop (`size_crop_key`, into
+    // crops.json's `by_topology_node`), and nothing else. A feature with no
+    // cited size shows no drawing at all and says what it stands on.
+    var crop = node.size_crop_key
+      ? { key: node.size_crop_key, entry: VA.cropForKey(opts.crops, node.size_crop_key) }
+      : null;
     return {
       key: VA.elementKey("node", id),
       kind: "node",
@@ -257,14 +322,19 @@
       // (VA.nodeAdjacentParts) -- what the leader rule reads and what the
       // picture is drawn from -- never the document's own `parts` list. A
       // clearance is a side and is named.
-      sides: adjacent.map(function (partId) {
-        if (partId === null) {
-          return { id: null, label: VA.CLEARANCE_SIDE_LABEL, drawing: null,
-                   references: [], standardPart: false, note: null, thumb: null,
-                   meshed: false, runs: null };
-        }
-        return partBlock(topoProj, partId, opts.crops);
-      }),
+      sides: sides,
+      // The feature's own size (docs/DAG_TOPOLOGY.md, "A node's own size"),
+      // its values as projected, or null; `sizeGap` the reason none is cited.
+      size: size ? { name: size.name || null, nominal: size.nominal,
+                     min: size.min, max: size.max } : null,
+      sizeCitation: sizeRef,
+      sizeGap: node.size_gap || null,
+      crop: crop,
+      // On a node two parts share, which part the size's citation is of
+      // (each side's own citation, labelled, or none).
+      cropOwner: crop && sides.filter(function (s) { return s.id; }).length > 1
+        ? citationOwner(sides, sizeRef) : null,
+      standsOn: crop || sizeRef ? [] : standsOn(topoProj, node, sides, opts),
       binding: {
         wanted: !node.source_ref,
         meshed: adjacent.some(function (partId) {
@@ -288,6 +358,8 @@
       kinematicStops: null,
       // {edgeId: true} where a binding stands, from the page's identity fold.
       boundEdges: VA.boundEdgeIds(opts.identity || null, opts.topoProj || null),
+      // The feature fold, for whether a node's feature is bound in 3D.
+      identity: opts.identity || null,
     };
     if (opts.kinematicStudy && opts.topoProj && VA.kinematicTable) {
       var table = VA.kinematicTable(opts.kinematicStudy, opts.topoProj, opts.decimals);
