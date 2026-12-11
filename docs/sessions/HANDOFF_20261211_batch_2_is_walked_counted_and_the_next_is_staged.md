@@ -1,6 +1,6 @@
 ---
 priority: high
-depends_on: [four_more_drawings_are_linked_to_their_parsed_callouts, the_small_findings_of_the_batch_1_walk_are_fixed, a_projection_reads_stale_when_a_linked_drawing_is_re_exported]
+depends_on: [four_more_drawings_are_linked_to_their_parsed_callouts, the_grid_is_the_checklist, a_projection_reads_stale_when_a_linked_drawing_is_re_exported]
 model: fable
 hitl: false
 needs_trunk: false
@@ -21,7 +21,12 @@ live test when they are confident it is actually ready/done." Baseline:
 `the_last_three_bodies_are_worked_down_the_hit_list`,
 `four_more_drawings_are_linked_to_their_parsed_callouts`,
 `the_small_findings_of_the_batch_1_walk_are_fixed` and
-`a_projection_reads_stale_when_a_linked_drawing_is_re_exported`. Batch 1's reviewer
+`a_projection_reads_stale_when_a_linked_drawing_is_re_exported`, and the two
+the strategy session of 2026-12-11 added: `the_blade_root_is_a_line_through_its_two_bearings`
+(lane A, between the pitch plate and the last three bodies; 13 of the 20 open
+rows) and `the_grid_is_the_checklist` (lane B, after the small findings; Jeff's
+12-10 ruling that the hit-list and the grid are one surface, which batch 1's
+reviewer did not stage). Batch 1's reviewer
 staged them on 2026-12-11 (`docs/sessions/reviews/REVIEW_20261211_batch_1.md`, the count
 291 → 192; read it first). Scope: one
 review page with shots, `docs/PLAN_many_streams.md` (State cells, the acceptance
@@ -97,6 +102,25 @@ five minutes.
    - the study's open rows, only where the rule or ruling they wait on exists
      (Jeff's answers, if he gave them, are recorded in the plan or the scope
      doc; never guess one);
+   - the issues the 2026-12-11 backlog burndown routed to batch 3, each read
+     in full first (its `## Strategy disposition` section says why):
+     `ISSUE_20261209_the_piston_body_rows_read_their_tilt_off_the_top_face_and_the_sheets_parallelisms_are_carried_by_no_edge.md`
+     (a wrong number: the composed −7 worst case is overstated by about
+     0.115 deg; its option (b));
+     `ISSUE_20261119_a_hover_waits_behind_the_pane_opening_its_model_before_the_scene_lights_it.md`
+     (the pane's opening queue: a hover lights nothing and a tree right-click
+     shows nothing while the pane loads; takes
+     `ISSUE_20261105_3d_pane_follows_selection_suite_flakes_under_the_witness_runner.md`
+     and `ISSUE_20261119_the_first_write_of_a_page_still_opens_every_event_file_to_find_the_next_seq.md`
+     with it);
+     `ISSUE_20260930_a_valueless_structural_edge_is_invisible_to_the_gap_list.md`
+     (v2's open structural edges read "DERIVED" on the page and are missing
+     from the gap list);
+     `ISSUE_20261202_design_a_ruled_rows_preview_prints_a_lessons_file_name_and_spec_event_ids.md`
+     (internal names on the page);
+     `ISSUE_20261110_rebuild_projections_cannot_run_from_a_worktree_so_a_handoff_cannot_prove_a_projection_input_change.md`
+     (the rebuild script takes a data root, so no handoff composes a scratch
+     build by hand);
    - then, if the above is small: edges coloured by contribution and animated
      with the mechanism, and a picture of each bound face in the preview pane
      (both Jeff's, 2026-12-10).

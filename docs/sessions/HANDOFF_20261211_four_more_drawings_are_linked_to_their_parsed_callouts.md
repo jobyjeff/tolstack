@@ -66,6 +66,13 @@ sourcing cell, the Preview's "read from the parsed callout" line and crop,
 the headers' counts, and the ninety-values issue (update its counts). A value
 whose parse disagrees reaches only the lesson and the issue.
 
+Added by the strategy session of 2026-12-11 (backlog burndown): in
+`docs/SOP_TOLERANCE_STACK.md`, the trap that still tells an author that
+`element_id` and `run_id` stay null contradicts the SOP's own `element_id`
+bullet since 2026-12-10. Correct that trap to the linked procedure in this
+handoff (one passage, nothing else in the SOP), since an agent following it
+would undo your links.
+
 ## Definition of done
 
 - The link log holds one event per proposal and per look, all

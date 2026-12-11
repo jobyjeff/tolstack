@@ -75,6 +75,22 @@ two rules whose shape their issues already state. Every closed row moves the
    footprint, every digit against the code's, in the lesson.
 6. **The scope ledger**: update S4, S5, S10 and S11's Status cells in
    `docs/SCOPE_end_stop_feature_solver.md` as measured, dated.
+7. **Added by the strategy session of 2026-12-11 (backlog burndown), two
+   small things on rows you are already in:**
+   - The footprint rule of deliverable 3 closes the tangential lug seat's
+     tilt. It does not place the seat along the bolt
+     (`ISSUE_20261209_nothing_places_the_tangential_lug_seat_along_the_bolt.md`,
+     worth 0.02 to 0.03 deg). The row keeps naming that gap; it must not read
+     complete.
+   - `ISSUE_20261103_one_drawing_band_enters_a_stop_twice_as_two_independent_terms.md`:
+     in `kinematic_study_vpa_end_stop_v2_blade_pitch_at_the_stops.json` the
+     contributor `tan_link_mount_height` borrows the band of the edge
+     `tan_link_mount_overall_height`, which the feather stack also uses. The
+     issue's own condition for a fix reads as met (v2 traces the mount bore's
+     own position band). Check that against the topology; if it holds, the
+     contributor uses its own traced band, and both stops are re-measured
+     with the change named in the totals table. If it does not hold, say why
+     in the lesson and leave the study as it is.
 
 Sites each rule reaches: the composed study's row at both stops, the header's
 open count and groups (`VA.KINEMATIC_OPEN_GROUPS` reads the reason: a row that

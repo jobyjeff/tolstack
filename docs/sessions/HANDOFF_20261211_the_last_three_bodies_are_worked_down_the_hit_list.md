@@ -1,6 +1,6 @@
 ---
 priority: high
-depends_on: [the_pitch_plate_is_worked_down_the_hit_list]
+depends_on: [the_blade_root_is_a_line_through_its_two_bearings]
 model: opus
 hitl: false
 needs_trunk: false
@@ -13,7 +13,13 @@ one"; plan of record `docs/PLAN_many_streams.md` (decision 2, acceptance A2);
 staged by `batch_1_is_walked_counted_and_the_next_is_staged`
 (`docs/sessions/reviews/REVIEW_20261211_batch_1.md`). Baseline: `integration`
 with `the_pitch_plate_is_worked_down_the_hit_list` merged (read its lesson's
-rate and its unclear questions first). Scope: `docs/topologies/topology_vpa_end_stop_v2.json`
+rate and its unclear questions first) and, since the strategy session of
+2026-12-11, `the_blade_root_is_a_line_through_its_two_bearings` after it: the
+blade root's bearing nodes and fits are re-authored there, so read its lesson
+and count the blade's lines again before you start (the numbers below are
+batch 1's). Where this handoff tells you to sign a blade-root line `wrong`
+against the two-bearings issue, check the line as that handoff left it
+instead. Scope: `docs/topologies/topology_vpa_end_stop_v2.json`
 for corrections, sign-off events through `scripts/review_model.py` into
 `C:\workspace\tolstack\data\inbox\model-review\`, crops through their builder.
 Do NOT touch `apps/`, `tolerance_stack/`, `scripts/`, v1's topology, or a line
