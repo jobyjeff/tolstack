@@ -71,7 +71,9 @@ surface where the checker answers "value and band are the callout's".
 | `pytest -q tests/test_model_review.py tests/test_architecture_inventory.py tests/test_js_vocabulary_is_generated.py tests/test_js_python_vocabulary.py tests/test_mutation_witnesses.py tests/test_rebuild_projections_script.py tests/test_projection_provenance.py tests/test_rebuild_terminal_state_pairing.py tests/test_viewer_readme_doc_facts.py tests/test_viewer_deep_link_contract.py tests/test_app_type_scale.py tests/test_claims_registry.py tests/test_tolerance_stack.py tests/test_provenance.py` | 424 passed, 147 s |
 | prose subset after my overlay edit (`test_tolerance_stack`, `test_provenance`, `test_thermal_exception_list`, `test_claims_registry`) | 222 passed |
 | `node apps/annotate/run_tests.cjs` | 343/343, no SKIP lines |
-| `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` | `[real]` refused: the main checkout's projections were built from `455b4d02` (see the note below). A scratch root was built from `2ccf03aa`. Results are in the next section |
+| `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack` | `[real]` refused: the main checkout's projections were built from `455b4d02` (see the note below) |
+| `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/hl1210` (scratch root, every builder run from `2ccf03aa` with `--data-root`; the three stamps my uncommitted report dirtied were rebuilt clean after committing) | **634/634**, `projection paired with this tree` |
+| `node scripts/run_viewer_browser_tests.mjs --repo …/hl1210 --only "the model's Checklist"` | **14/14**, 20 s: "263 rows, 263 nodes and edges in the file"; the study header reads "1 of 147 lines signed" after the suite's own sign-off in its fake folder |
 
 No post-merge full suite, browser whole tier or witness gate was run. The verdict is
 REQUEST CHANGES, so nothing lands on `integration`, and those runs belong to the round
