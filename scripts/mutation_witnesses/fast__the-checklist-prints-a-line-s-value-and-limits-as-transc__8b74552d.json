@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "the Checklist prints a line's value and limits as transcribed, four decimals and all",
+  "mutations": [
+    {
+      "contract": "the checker compares the callout with the model's own digits, never a rounded copy",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
+      "note": "the round-1 defect: a three-decimal rounding of an inch-converted nominal (47.5696 read 47.57)",
+      "file": "apps/viewer/views/checklist.js",
+      "find": "return VA.fmt(v.nominal) + \" [\" + VA.fmt(v.min) + \", \" + VA.fmt(v.max) + \"]\";",
+      "replace": "return VA.fmt(Math.round(v.nominal * 1000) / 1000) + \" [\" + VA.fmt(v.min) + \", \" + VA.fmt(v.max) + \"]\";"
+    }
+  ]
+}

@@ -14414,6 +14414,12 @@
       throws(function () { SX.buildCsv(exportDoc, ["joint|tan_link|a"], { orientation: "sideways" }); },
         "orientation is one of");
     });
+    await test("the Checklist prints a line's value and limits as transcribed, four decimals and all", function () {
+      eq(VA.reviewValueText({ nominal: 47.5696, min: 47.5696, max: 47.7012 }), "47.5696 [47.5696, 47.7012]");
+      eq(VA.reviewValueText({ nominal: 4.8133, min: 4.8006, max: 4.8133 }), "4.8133 [4.8006, 4.8133]");
+      eq(VA.reviewValueText({ nominal: 0, min: -0.09017, max: 0.09017 }), "0 [-0.09017, 0.09017]");
+      eq(VA.reviewValueText(null), "");
+    });
     await test("point export: a bound feature's per-point world coordinates ride along as extras", function () {
       var extras = [{ id: "node|n", label: "gas spring, upper", part: "p",
         world: [[1, 1, 1], null, [3, 3, 3]] }];

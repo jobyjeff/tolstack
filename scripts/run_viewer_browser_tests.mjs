@@ -3694,6 +3694,15 @@ async function testTheChecklist(browser, label) {
       .map((n) => n.getAttribute("data-map-id")));
     push("opening a row selects its element on the map",
       selected.some((id) => String(id).includes("piston_cover_pilot_bore")));
+    // ...and an edge's row selects its row in the grid, too.
+    const endStop = "edge:piston_cover_flange_to_end_stop";
+    await page.click(`#detail tr.ck__row[data-review-line="${endStop}"]`);
+    await page.waitForSelector(`#detail [data-review-detail="${endStop}"]`, { timeout: 10000 });
+    const gridSelected = await page.$$eval("#topogrid tr.tvrow--selected", (trs) =>
+      trs.map((tr) => tr.getAttribute("data-id")));
+    console.log(`  the grid's selected rows: ${gridSelected.join(", ")}`);
+    push("opening a row selects its element in the grid",
+      gridSelected.some((id) => String(id).includes("piston_cover_flange_to_end_stop")));
 
     // Jeff signs a line from the row: the event is the script's shape, the
     // served copy is rewritten, and the row turns.

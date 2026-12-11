@@ -91,6 +91,7 @@
   function valid(e) {
     return !!e && typeof e === "object" && e.schema === VA.REVIEW_SCHEMA &&
       typeof e.event_id === "string" && typeof e.line === "string" &&
+      typeof e.seq === "number" && Math.floor(e.seq) === e.seq && e.seq >= 1 &&
       V.indexOf(e.verdict) !== -1 && actorKind(e.recorded_by) !== null &&
       !!e.snapshot && typeof e.snapshot === "object";
   }
@@ -236,26 +237,31 @@
 
   // --- drawing ---------------------------------------------------------------
 
-  function fmt(x) {
-    return typeof x === "number" ? (Math.round(x * 1000) / 1000).toFixed(3).replace(/\.?0+$/, "") : "";
-  }
-
-  // "215.9 [215.85, 215.9]" in the grid's terms: the nominal and its band.
+  // "47.5696 [47.5696, 47.7012]": the nominal and its limits as transcribed
+  // (VA.fmt, the grid's rule) -- no rounding and no band worked out here, so
+  // the checker compares the callout with the model's own digits
+  // (README, "The one rule: the viewer computes nothing").
   VA.reviewValueText = function (v) {
     if (!v) return "";
-    var lo = v.min - v.nominal, hi = v.max - v.nominal;
-    var band = Math.abs(lo + hi) < 1e-9
-      ? "±" + fmt(hi)
-      : (hi >= 0 ? "+" : "") + fmt(hi) + "/" + (lo >= 0 ? "+" : "") + fmt(lo);
-    return fmt(v.nominal) + " " + band;
+    return VA.fmt(v.nominal) + " [" + VA.fmt(v.min) + ", " + VA.fmt(v.max) + "]";
   };
+
+  // A sign-off's moment on the reader's own calendar: "12-10", or with
+  // `clock` "2026-12-10 16:31".
+  function localStamp(iso, clock) {
+    var d = new Date(String(iso || ""));
+    if (isNaN(d.getTime())) return String(iso || "");
+    var two = function (n) { return (n < 10 ? "0" : "") + n; };
+    var day = two(d.getMonth() + 1) + "-" + two(d.getDate());
+    return clock ? d.getFullYear() + "-" + day + " " + two(d.getHours()) + ":" + two(d.getMinutes()) : day;
+  }
 
   function who(state) {
     if (!state.by) return "";
     var kind = actorKind(state.by);
     var name = state.by.slice(state.by.indexOf(":") + 1);
     var label = kind === HUMAN ? name : VA.REVIEW_ACTOR_KINDS[kind].words;
-    return label + " · " + String(state.at || "").slice(5, 10);
+    return label + " · " + localStamp(state.at, false);
   }
 
   function mark(state) {
@@ -334,7 +340,7 @@
       kv(said, "Question", signed.question);
       kv(said, "Evidence", (signed.evidence || []).map(evidenceText).join("; "));
       kv(said, "By", signed.recorded_by.slice(signed.recorded_by.indexOf(":") + 1) + " · " +
-        String(signed.created_at || "").slice(0, 16).replace("T", " "));
+        localStamp(signed.created_at, true));
       box.appendChild(said);
     }
     if (ctx.onSign) box.appendChild(signForm(line, state, ctx));
