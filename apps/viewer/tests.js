@@ -14943,14 +14943,16 @@
         });
       });
 
-      await test("[real] the pitch-link stack's three unverified bands render untraced, not zero-width", function () {
+      await test("[real] the pitch-link stack's two unverified bands render untraced, not zero-width, " +
+        "and the bushing read on its drawing renders traced", function () {
         // The other half of the same change, and the half Jeff's 2026-09-15
         // ruling is actually about: a band nobody in this repo can re-check has
         // to LOOK different from one they can. `zero_width` used to carry that
         // signal on this stack and now carries nothing here, so the confidence
         // class carries it alone -- and a badge keyed on `zero_width` would show
         // the reader nothing at all. Three rows since `stack_fable_audit`
-        // added the eye placeholder (MS14101-3, bearing identity unconfirmed).
+        // added the eye placeholder (MS14101-3, bearing identity unconfirmed);
+        // two since 2026-12-11, when the bushing was cited to its own drawing.
         var root = render(function (r) { VA.renderStack(r, pitch, realCrops, {}); });
         eq(all(root, "tr.el-row--zero-width").length, 0);
         // One class per selector: the DOM shim's matcher handles "tag", ".class"
@@ -14959,10 +14961,13 @@
         var untraced = all(root, "tr.conf--untraced").filter(function (tr) {
           return hasClass(tr, "el-row");
         });
-        eq(untraced.length, 3);
-        has(untraced[0].textContent, "bushing_214820");     // 214820-002 drawing, read by an operator
-        has(untraced[1].textContent, "pitch_link_eye");     // RBC catalog band, bearing identity open
-        has(untraced[2].textContent, "washer_nas1149v0332"); // 260729 workbook E11/F11
+        eq(untraced.length, 2);
+        has(untraced[0].textContent, "pitch_link_eye");     // RBC catalog band, bearing identity open
+        has(untraced[1].textContent, "washer_nas1149v0332"); // 260729 workbook E11/F11
+        // 214820-002 rev A SECTION A-A, at an established export.
+        ok(all(root, "tr.conf--traced").some(function (tr) {
+          return hasClass(tr, "el-row") && tr.textContent.indexOf("bushing_214820") !== -1;
+        }), "the bushing renders traced");
       });
 
       await test("[real] the folded numbers reach the page verbatim", function () {

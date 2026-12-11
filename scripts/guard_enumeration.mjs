@@ -454,7 +454,9 @@ export const DECLARED_GUARDS = {
   // 2026-12-11 (the_small_findings_of_the_batch_1_walk_are_fixed): +2 -- a read
   // in flight says nothing, and a turned-down folder ask in everyday words.
   // Each carries a spec.
-  fast: { declared: 645, enrollable: 645, names: "d2a7c15baa1a" },
+  // Same handoff, 0 -- one renamed: the pitch-link stack's [real] row check now
+  // reads two untraced bands and the bushing traced. It had no spec and has none.
+  fast: { declared: 645, enrollable: 645, names: "6eeabae3a3df" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
