@@ -75,3 +75,14 @@ b221f534 104/105, with 1, 8, 12 and 195 accepted.
   `·`), so use `grep -a`.
 - The witness run took about 2.5 min per mutation because the default tier
   was running beside it. It reached and witnessed all three.
+- Changing the lines of the tick broke three existing witness anchors:
+  `annotate__a-tick-answering-several-proposals…70876882` and the two
+  `browser__real-…` specs that anchored on `faces: editPlanFaces(e),`. Only
+  `tests/test_mutation_witnesses.py` caught them. Before running the whole
+  tier, grep `scripts/mutation_witnesses/` for every line you rewrote. I
+  re-pointed all three. The annotate one is witnessed again. The two browser
+  `[real]` ones cannot run from a worktree.
+- Changing `tolerance_stack/feature_identity.py` makes `topologies.json` an
+  input from another tree. So `tests/test_annotate_js_suite.py` is red in a
+  worktree as well as the viewer's: its two `[real]` checks refuse the stale
+  projection. That red is expected and is not a regression.
