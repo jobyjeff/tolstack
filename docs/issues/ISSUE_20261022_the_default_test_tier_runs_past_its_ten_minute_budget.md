@@ -626,3 +626,12 @@ was 595 s. No `--durations` taken. This branch adds no Python test.
 23 skipped, 4 deselected. Nothing else ran alongside it. Ledger row recorded.
 (found_by for this entry:
 docs/sessions/active/HANDOFF_20261210_the_first_body_is_worked_down_the_hit_list.md)
+
+## 2026-12-10 (night) — a_slice_of_the_model_reads_its_values_from_the_parsed_drawing, review round 2
+
+650 s against the 600 s budget (over by 50 s), single process, in the review
+worktree at `b5521e01` (post-merge of the round-2 branch and integration):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rf`
+— 2 failed (the two worktree-only JS-suite wrappers), 3256 passed, 24 skipped,
+4 deselected. Nothing else ran alongside it. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)
