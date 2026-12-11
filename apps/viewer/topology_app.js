@@ -704,13 +704,14 @@
     state.mode = "topology";
     state.topologyId = topologyId;
     VA.writeStoredModel(widthStore(), topologyId);
+    // The Checklist is this model's page, chosen again on another.
+    state.checklist = false;
+    state.reviewOpen = null;
     // A study id from the previous topology means nothing on this one, and a
     // selection pointing at its nodes means less than nothing — an id that
     // happens to exist in both would show the wrong element under the right
     // name.
     state.studyId = null;
-    state.checklist = false;
-    state.reviewOpen = null;
     state.detailImage = null;
     // The tree's folds, its hidden parts and its selection are this model's;
     // another model starts from the defaults.

@@ -46,17 +46,24 @@
   function idbPut(idb, where, value) {
     return new Promise(function (resolve) {
       if (!idb) return resolve(false);
-      var open = idb.open(where.db);
+      var open;
+      try { open = idb.open(where.db); } catch (_) { return resolve(false); }
       open.onupgradeneeded = function () {
         if (!open.result.objectStoreNames.contains(where.store)) open.result.createObjectStore(where.store);
       };
       open.onerror = function () { resolve(false); };
       open.onsuccess = function () {
         var db = open.result;
-        var tx = db.transaction(where.store, "readwrite");
-        tx.objectStore(where.store).put(value, where.key);
-        tx.oncomplete = function () { db.close(); resolve(true); };
-        tx.onerror = function () { db.close(); resolve(false); };
+        // A handle the store cannot clone is not remembered; the write goes on.
+        try {
+          var tx = db.transaction(where.store, "readwrite");
+          tx.objectStore(where.store).put(value, where.key);
+          tx.oncomplete = function () { db.close(); resolve(true); };
+          tx.onerror = function () { db.close(); resolve(false); };
+        } catch (_) {
+          db.close();
+          resolve(false);
+        }
       };
     });
   }
