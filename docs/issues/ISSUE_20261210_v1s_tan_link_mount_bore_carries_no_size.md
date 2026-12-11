@@ -22,3 +22,14 @@ corrected v2 features have no node in v1.
 Fix, if v1 is still worked: copy v2's `size` block (its `export` and note
 included), or record why v1 leaves the bore unsized. Then v1's hit-list line
 for it can be signed.
+
+## A second v1 finding: a stale seat name, held in v2 by the copy rule
+
+`gas_spring_mount_datum_a_to_end_stop`'s citation note, in both models, reads
+the gas-spring mount's datum A as `gas_spring_mount_hub_face`, "the face the
+mount bolts to the hub by". Jeff's 2026-11-10 ruling ("mount on mount")
+retired that face: the seat is `tan_link_mount_gas_spring_seat`. v2's edge
+is one of ten copied from v1 and must equal v1's dimension exactly
+(`tests/test_kinematic.py::test_real_the_ten_copied_edges_carry_v1s_dimension_exactly`),
+note included, so the fix has to land in both files in one change. The value,
+band and citation fields are right.

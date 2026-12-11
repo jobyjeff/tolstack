@@ -5721,7 +5721,7 @@
       "part": "screw_nas1153e14d",
       "from": "tan_link_mount_screw_shank_at_race",
       "to": "tan_link_mount_screw_shank_at_countersunk",
-      "note": "Straightness per inch: NAS1153E14D's shank is straight within .0040 per inch of length and .005 over the whole; the row's band is that rate over the shank length the two places span. The same rate as tan_link_mount_screw_shank_sealed_to_race's: one shank, one sheet (2026-12-10; this span was left open on 2026-12-02 for want of a length, which the rate's reading supplies).",
+      "note": "Straightness per inch: NAS1153E14D's shank is straight within .0040 per inch of length and .005 over the whole; the row's band is that rate over the shank length the two places span. The same rate as tan_link_mount_screw_shank_sealed_to_race's: one shank, one sheet.",
       "per_length": {
         "characteristic": "straightness",
         "rate": 0.004,

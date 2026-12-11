@@ -1576,8 +1576,10 @@ def test_v2_projection_carries_every_size_and_gap_the_loader_reads(projection):
     # naming the blade bearings' missing sheets; 2026-12-09 the plate's pilot
     # boss and the piston body's bore (the_piston_body_is_held_in_the_end_stop_model);
     # later that day the arrived sheets close all five gaps
-    # (the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps)
-    assert len(sized) == 53
+    # (the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps);
+    # 2026-12-10 four the base body's sheets print and its nodes lacked
+    # (the_first_body_is_worked_down_the_hit_list)
+    assert len(sized) == 57
     assert sum(1 for n in row["nodes"] if n["size_gap"]) == 0
     assert sum(1 for n in row["nodes"] if n["size"] and n["size"].get("library")) == 23
     keyed = [n for n in row["nodes"] if n["size_crop_key"]]
