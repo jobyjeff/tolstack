@@ -169,3 +169,35 @@ the selected thing's evidence". It says which keys may render, and that the
 
 Nothing. The review worktree was clean, and I touched no main-checkout tracked
 path.
+
+## Second integration merge (before landing)
+
+`integration` moved to `2c10fe2c` while the tiers ran. It brought
+`the_chevron_check_says_why_it_is_red` (a change to
+`scripts/run_viewer_browser_tests.mjs`) and
+`the_whole_model_is_read_once_more_against_the_drawings`, which is docs,
+issues and shots only: no topology, stack, spec-library or `apps/` file. So no
+projection input moved, and `own1210` still pairs.
+
+- **Conflict:** `docs/prompts/REVIEW_AGENT.md`. Both sides appended to the
+  end of **Recurring bugs**: this review's "borrowed picture" entry, and
+  integration's two model-read entries. Resolved by keeping both, mine first.
+  No marker lines remain.
+- `scripts/run_viewer_browser_tests.mjs` auto-merged. The chevron hunk and
+  this branch's hunks are in different suites.
+- Re-run on `413a5594`:
+  - prose and witness subset (`test_tolerance_stack`, `test_provenance`,
+    `test_thermal_exception_list`, `test_claims_registry`,
+    `test_mutation_witnesses`): **271 passed**;
+  - viewer fast tier via `--repo own1210`: **636/636**, paired;
+  - browser `--only "the scene pane reads over HTTP"`: **10/10**;
+  - browser `--only "topology http"`: **158/158**.
+
+Integration's own overlay entry, **"A part number matched to a drawing by a
+second rule"**, under Architectural errors, names this branch's
+`citationOwner` shape. It decides which side a size belongs to with
+`document.indexOf(side.runs.number) === 0`, a prefix test. The number it
+tests against comes from `part_drawing_runs`, the one place. A bare-base run
+(`215175`) prefix-matches every dash's document, which agrees with that rule.
+No live two-part node has a size, so nothing reaches it today. I added this to
+the filed inline-literal issue rather than holding the merge.

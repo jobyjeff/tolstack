@@ -26,3 +26,15 @@ compare against that. The same handoff's `standsOnBlock` in
 cosmetic, but fixing both together costs nothing.
 
 Found in review of `a_feature_shows_its_own_citation_or_none` (2026-12-10).
+
+## Also: `citationOwner` is a third drawing matcher
+
+`apps/viewer/element_record.js` `citationOwner` picks the side a node's size
+belongs to by `document.indexOf(side.runs.number) === 0`. That is a prefix test,
+the shape the review overlay's architectural entry "A part number matched to a
+drawing by a second rule" asks to agree with `part_drawing_runs` and
+`drawing_on_file`. It reads `runs.number` from the one place, so a bare-base run
+matches every dash, which is consistent. But it is still text against text, and
+no live two-part node has a size to exercise it. Whoever fixes the literal above
+should make it compare against what the projection already resolved (the
+part's `runs` or its rows' `references`) rather than a prefix.
