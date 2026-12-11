@@ -16955,7 +16955,7 @@
               });
             });
             var shown = 0, pictured = { node: 0, edge: 0 }, bare = { node: 0, edge: 0 };
-            var pilot = null;
+            var pilot = null, shoulder = null;
             realTopologies.topologies.forEach(function (topoProj) {
               var things = (topoProj.nodes || []).map(function (n) {
                 return { kind: "node", item: n, key: n.size_crop_key };
@@ -16986,16 +16986,22 @@
                 shown += srcs.length;
                 if (srcs.length) pictured[thing.kind] += 1; else bare[thing.kind] += 1;
                 if (thing.item.id === "piston_cover_pilot_bore") pilot = { srcs: srcs, pane: pane };
+                if (thing.item.id === "piston_cover_end_stop_shoulder") shoulder = { srcs: srcs, pane: pane };
               });
             });
-            // Not vacuous: real features and edges show their own crops, and
-            // the case Jeff reported is walked and shows none.
+            // Not vacuous: real features and edges show their own crops, the
+            // case Jeff reported is walked and shows its own size's crop (its
+            // Ø 58.572 was cited 2026-12-10, handoff
+            // the_first_body_is_worked_down_the_hit_list), and a feature of
+            // the same part with no size shows none.
             ok(pictured.node > 0, "no live feature shows its own size's crop");
             ok(pictured.edge > 0, "no live edge shows its own crop");
             ok(pilot, "the pilot bore is not in the live projection");
-            eq(pilot.srcs, [], "the pilot bore shows a picture");
-            ok(pilot.pane.querySelector("div.detail__standson"),
-              "the pilot bore says what it stands on");
+            eq(pilot.srcs.length, 1, "the pilot bore does not show its own size's crop");
+            ok(shoulder, "the cover's end stop shoulder is not in the live projection");
+            eq(shoulder.srcs, [], "the cover's end stop shoulder shows a picture");
+            ok(shoulder.pane.querySelector("div.detail__standson"),
+              "the cover's end stop shoulder says what it stands on");
             console.log("      features: " + pictured.node + " pictured, " + bare.node +
               " show none; edges: " + pictured.edge + " pictured, " + bare.edge + " none");
           });

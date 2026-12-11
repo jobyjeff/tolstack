@@ -1208,7 +1208,7 @@ def test_each_per_length_edge_cites_the_library_rate_it_carries(library):
             family = library.value("NAS1151 thru NAS1158", "shank_straightness_frame").value
             assert spec["overall"] == pytest.approx(family.max * 25.4, abs=1e-12), edge["id"]
         assert spec["source_ref"]["document"] == library.value(ref["subject"], ref["field"]).document
-    assert seen == 3
+    assert seen == 4  # the mount screw's second span joined 2026-12-10
 
 
 def test_nas8703du8s_grip_and_length_are_dash_8_and_length_is_grip_plus_t(library):
