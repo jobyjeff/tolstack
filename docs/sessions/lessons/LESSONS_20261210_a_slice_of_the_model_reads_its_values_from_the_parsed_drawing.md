@@ -201,3 +201,18 @@ write verb would re-sync the topology file from them.
   tier. It now asserts only no disagreement at each link's own export.
 - **A parse with no band no longer reads as a disagreement** (tested).
 - The reviewer's comment-order fix to `stack.py` is cherry-picked.
+- **Round-1 record.**
+  - `node apps/viewer/run_tests.cjs --repo C:\workspace\tolstack\data\scratch\sl1211`
+    (all ten builders run from this branch into that root, inbox/meshes/other
+    projections copied, `docs/` copied): **638/638, `[real]` tier armed**. The
+    first run without `docs/` was 633/638, all five worksheet reads.
+  - `node apps/annotate/run_tests.cjs`: 341/341.
+  - Default tier, worktree: **3 failed, 3229 passed, 24 skipped in 666 s**
+    (over budget by 1m06s, appended to the budget issue). The failures: the two
+    worktree-only JS-suite wrappers, and the column-grip spec's anchor on the
+    sourcing column's width, re-pointed (30 → 124) and witnessed; then
+    `tests/test_mutation_witnesses.py` 49 passed.
+  - Witness runner: the renamed row guard (its spec renamed, with a second
+    mutation that puts the word back in the element cell), the study-pane guard
+    and the count-line guard 5/5; the column-grip spec 1/1.
+  - Shots `round2_*` (sourcing-cell word, the basis card's "from drawings").
