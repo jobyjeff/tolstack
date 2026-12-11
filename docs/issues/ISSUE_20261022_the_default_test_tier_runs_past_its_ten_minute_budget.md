@@ -590,3 +590,13 @@ docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.m
 `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
 1 failed (the documented worktree skip of the node-fs tier), 3229 passed,
 23 skipped. An earlier run of the same session, at `9a33a955`, took 616 s.
+
+## Measurement 2026-12-10 (review of the_first_body_is_worked_down_the_hit_list)
+
+625 s (over by 25 s), single process, in the review worktree at `ec9316de`
+(post-merge, a fast-forward of the branch above):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
+1 failed (the documented worktree skip of the node-fs tier), 3229 passed,
+23 skipped, 4 deselected. Nothing else ran alongside it. Ledger row recorded.
+(found_by for this entry:
+docs/sessions/active/HANDOFF_20261210_the_first_body_is_worked_down_the_hit_list.md)
