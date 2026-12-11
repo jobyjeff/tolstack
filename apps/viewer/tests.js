@@ -5140,7 +5140,8 @@
       "per picture, and the count is parity rather than a constant",
       function () {
         var images = {};
-        [TOPOCROPS.by_stack, TOPOCROPS.by_topology].forEach(function (space) {
+        [TOPOCROPS.by_stack, TOPOCROPS.by_topology,
+         TOPOCROPS.by_topology_node].forEach(function (space) {
           Object.keys(space || {}).forEach(function (outer) {
             Object.keys(space[outer] || {}).forEach(function (inner) {
               var entry = space[outer][inner];
@@ -5162,7 +5163,8 @@
             }));
           })]);
         });
-        // A node's Preview shows each side's picture (the record's `sides`).
+        // A node's Preview shows its own size's crop, where it has one
+        // (arm_tip), and never a side's part picture.
         (TOPO.nodes || []).forEach(function (node) {
           surfaces.push(["the pane on node " + node.id, render(function (r) {
             VA.renderTopoDetail(r, topoCtx({ cropImages: images,
@@ -5181,7 +5183,10 @@
              pair[0] + " must carry one launcher per picture");
           pictures += shown.length;
         });
-        ok(pictures >= 3, "the walk must not be vacuous: " + pictures +
+        // Two since a_feature_shows_its_own_citation_or_none (2026-12-10):
+        // base_thickness's own crop and arm_tip's size crop. The node panes'
+        // part pictures that made it three are gone.
+        ok(pictures >= 2, "the walk must not be vacuous: " + pictures +
            " pictures over " + surfaces.length + " surfaces");
         // The grid shows no crop at all since 2026-11-05 (the_grid_fits_the_
         // screen_and_its_brackets_say_what_nests_in_what: Jeff, "the crops are
@@ -6877,24 +6882,68 @@
         eq(record.crop.entry.png, "crops/demo_mechanism__arm_pin_to_tip.png");
       });
 
-    await test("a part's picture is derived from its OWN rows' resolved crops, " +
-      "and a part with none has none", function () {
+    await test("a {topology, node} crop key reads by_topology_node, and an edge's " +
+      "same-named key never does", function () {
+        eq(VA.cropForKey(TOPOCROPS, { topology: "demo_mechanism", node: "arm_tip" }).png,
+          "crops/demo_mechanism__node__arm_tip.png");
+        eq(VA.cropForKey(TOPOCROPS, { topology: "demo_mechanism", edge: "arm_tip" }).status,
+          "no-entry");
+      });
+
+    await test("a spec crop lit on a declared row says so under the picture, and " +
+      "names the cell its citation cites", function () {
+        var entry = { status: "resolved", located_by: "declared_region",
+                      region_label: "MS14103-3 row" };
+        var cell = { kind: VA.SPEC_CITATION_KIND, cell: "MS14103-3 row, column H" };
+        eq(VA.cropRowCaption(entry, cell),
+          VA.CROP_ROW_LIT_TEXT + "MS14103-3 row" + VA.CROP_CELL_CITED_TEXT +
+          "MS14103-3 row, column H");
+        eq(VA.cropRowCaption(entry, { kind: VA.SPEC_CITATION_KIND }),
+          VA.CROP_ROW_LIT_TEXT + "MS14103-3 row");
+        // A drawing citation, or a crop placed by anything but a declared
+        // region, says nothing extra.
+        eq(VA.cropRowCaption(entry, { kind: "drawing", cell: "x" }), null);
+        eq(VA.cropRowCaption({ located_by: "zone_cell", region_label: null }, cell), null);
+        // ...and the Preview prints it under the crop.
+        var topo = JSON.parse(JSON.stringify(TOPO));
+        var crops = JSON.parse(JSON.stringify(TOPOCROPS));
+        var node = topo.nodes.filter(function (n) { return n.id === "arm_tip"; })[0];
+        node.size.source_ref.kind = VA.SPEC_CITATION_KIND;
+        node.size.source_ref.cell = "dash 3 row, column W";
+        var e = crops.by_topology_node.demo_mechanism.arm_tip;
+        e.located_by = "declared_region";
+        e.region_label = "dash 3 row";
+        var images = {};
+        images[e.png] = { url: "blob:x" };
+        var root = render(function (r) {
+          VA.renderTopoDetail(r, topoCtx({ topoProj: topo, crops: crops, cropImages: images,
+            selection: { kind: "node", id: "arm_tip" } }));
+        });
+        eq(root.querySelector("div.detail__crop-caption").textContent,
+          VA.CROP_ROW_LIT_TEXT + "dash 3 row" + VA.CROP_CELL_CITED_TEXT + "dash 3 row, column W");
+      });
+
+    await test("a part's block carries no picture, even where one of its rows " +
+      "cropped: its drawing is its name's link", function () {
         var part = function (edgeId) {
           return VA.elementRecord(TOPO, "edge|" + edgeId, { crops: TOPOCROPS }).part;
         };
-        eq(part("base_thickness").thumb.edgeId, "base_thickness");
-        eq(part("base_thickness").thumb.entry.status, "resolved");
-        // post's one keyed edge (post_height) is unresolvable: no picture, and
-        // nothing invented in its place. arm's edge has no crop key at all.
-        eq(part("post_height").thumb, null);
-        eq(part("arm_pin_to_tip").thumb, null);
+        // base_thickness's crop resolves, and is base_thickness's own; the
+        // part it is a row of shows none of it (a_feature_shows_its_own_
+        // citation_or_none: the pilot bore showed its part's first crop).
+        eq(VA.elementRecord(TOPO, "edge|base_thickness", { crops: TOPOCROPS })
+          .crop.entry.status, "resolved");
+        ["base_thickness", "post_height", "arm_pin_to_tip"].forEach(function (id) {
+          eq(Object.prototype.hasOwnProperty.call(part(id), "thumb"), false, id);
+        });
+        ok(part("base_thickness").runs, "the part's drawing is carried as its runs");
         eq(part("base_thickness").meshed, true);
         eq(part("post_height").meshed, false);
         ok(part("arm_pin_to_tip").meshed, "arm resolves through the alias table");
       });
 
-    await test("a node's record names its DERIVED sides, pictures only the side " +
-      "whose own rows cropped, and names a clearance rather than skipping it",
+    await test("a node's record names its DERIVED sides and a clearance rather " +
+      "than skipping it, and its picture is its own size's crop or none",
       function () {
         var seat = VA.elementRecord(TOPO, "node|base_post_seat", { crops: TOPOCROPS });
         eq(seat.kind, "node");
@@ -6905,19 +6954,42 @@
         eq(seat.internal, false);
         eq(seat.sides.map(function (side) { return side.id; }), ["base", "post"]);
         eq(seat.sides[0].label, "215197 base plate");
-        // A side's picture IS its part's picture, so the node and every row of
-        // the part cannot disagree about what that part looks like.
-        eq(seat.sides[0].thumb,
-          VA.elementRecord(TOPO, "edge|base_thickness", { crops: TOPOCROPS }).part.thumb);
-        eq(seat.sides[1].thumb, null);
+        // The seat cites nothing of its own, so it has no picture -- base's
+        // row base_thickness crops, and that is base_thickness's picture, not
+        // the seat's -- and it stands on the contact of the two parts.
+        eq(seat.crop, null);
+        eq(seat.standsOn, [{ kind: "contact", parts: [
+          { id: "base", label: "215197 base plate" }, { id: "post", label: "post" }] }]);
         var inside = VA.elementRecord(TOPO, "node|base_datum", { crops: TOPOCROPS });
         eq(inside.internal, true);
         eq(inside.sides.length, 1);
+        eq(inside.crop, null);
+        eq(inside.standsOn, [{ kind: "nothing" }]);
+        // arm_tip's size cites a sheet, and its crop is that size's own entry
+        // in by_topology_node; it stands on its own citation, so nothing else.
         var tip = VA.elementRecord(TOPO, "node|arm_tip", { crops: TOPOCROPS });
         eq(tip.internal, false);
         eq(tip.sides[1].id, null);
         eq(tip.sides[1].label, VA.CLEARANCE_SIDE_LABEL);
-        eq(tip.sides[1].thumb, null);
+        eq(tip.crop.entry.png, "crops/demo_mechanism__node__arm_tip.png");
+        eq(tip.size.nominal, TOPO.nodes.filter(function (n) {
+          return n.id === "arm_tip"; })[0].size.nominal);
+        eq(tip.standsOn, []);
+        // strut_end's one gap edge meets arm_tip, whose size is cited, and
+        // strut_end's is not: a contact, not a fit between two cited sizes.
+        var end = VA.elementRecord(TOPO, "node|strut_end", { crops: TOPOCROPS });
+        eq(end.crop, null);
+        eq(end.standsOn[0].kind, "contact");
+        eq(end.standsOn[0].edge.id, "tip_to_strut_end");
+        // A feature bound in 3D stands on a mesh measurement of its part.
+        var bound = VA.elementRecord(TOPO, "node|base_datum", { crops: TOPOCROPS,
+          identity: { features: [{ feature_key: { topology_id: TOPO.id, part: "base",
+            node: "base_datum" }, state: VA.FEATURE_STATES[0], outcome: null, faces: [],
+            bindings: [], disagreement: [], proposals: [], rejected_proposals: [],
+            accepted_proposals: [], superseded: [], retracted: [], replaced: [],
+            owner_not_in_set: [], read_through: [], history: [] }] } });
+        eq(bound.standsOn.map(function (s) { return s.kind; }), ["mesh"]);
+        eq(bound.standsOn[0].params, { topologyId: TOPO.id, part: "base" });
         eq(VA.elementRecord(TOPO, "node|not_a_node", {}), null);
       });
 
@@ -7101,11 +7173,13 @@
         });
       });
 
-    await test("a node's Preview names its sides and pictures only the side " +
-      "whose crop resolves", function () {
+    await test("a node's Preview names its sides, pictures only its own size's " +
+      "crop, and says what a feature with none stands on", function () {
         var images = {};
         images[TOPOCROPS.by_stack.demo_joint.plate.png] =
           { url: "blob:plate", width: 400, height: 300 };
+        images[TOPOCROPS.by_topology_node.demo_mechanism.arm_tip.png] =
+          { url: "blob:arm_tip", width: 400, height: 300 };
         var root = render(function (r) {
           VA.renderTopoDetail(r, topoCtx({ cropImages: images,
             selection: { kind: "node", id: "base_post_seat" } }));
@@ -7115,22 +7189,40 @@
         has(root.textContent, "3 edge(s)");
         has(root.textContent, "BRANCH POINT");
         has(root.textContent, "base plate ⇔ post");
-        // Both sides are parts and both are named; only base's picture exists.
+        // Both sides are parts and both are named. base's row base_thickness
+        // crops and its image is on hand: the seat shows none of it -- it was
+        // that row's picture, never the seat's.
         var sideBoxes = all(root, "div.detail__side");
         eq(sideBoxes.length, 2);
-        eq(all(sideBoxes[0], "img").length, 1);
-        eq(all(sideBoxes[1], "img").length, 0);
+        eq(all(root, "img").length, 0);
+        // It says what it stands on: the contact of its two parts.
+        var stands = all(root, "div.detail__standson-row");
+        eq(stands.length, 1);
+        eq(stands[0].getAttribute("data-kind"), "contact");
+        has(stands[0].textContent, VA.STANDS_ON_WORDS.contact);
+        has(stands[0].textContent, "base plate");
         // ...and no sentence about what an interface is not (it ended "An
         // interface is a location, not a value ..." until 2026-11-19).
         eq(root.textContent.indexOf("not a value"), -1);
-        // A dot neither of whose sides cropped gets NO picture slot at all.
-        var bare = render(function (r) {
+        // arm_tip's size is cited: its own crop, its values, its citation,
+        // and no stands-on line.
+        var tip = render(function (r) {
           VA.renderTopoDetail(r, topoCtx({ cropImages: images,
             selection: { kind: "node", id: "arm_tip" } }));
         });
-        eq(all(bare, "div.detail__side").length, 1);
-        eq(all(bare, "img").length, 0);
-        has(bare.textContent, VA.CLEARANCE_SIDE_LABEL);
+        eq(all(tip, "div.detail__side").length, 1);
+        eq(all(tip, "img").map(function (img) { return img.getAttribute("src"); }),
+          ["blob:arm_tip"]);
+        has(tip.textContent, VA.CLEARANCE_SIDE_LABEL);
+        eq(all(tip, "div.detail__standson").length, 0);
+        // A feature with nothing behind it says so, and shows no picture.
+        var datum = render(function (r) {
+          VA.renderTopoDetail(r, topoCtx({ cropImages: images,
+            selection: { kind: "node", id: "base_datum" } }));
+        });
+        eq(all(datum, "img").length, 0);
+        has(datum.querySelector("div.detail__standson").textContent,
+          VA.STANDS_ON_WORDS.nothing);
       });
 
     await test("a hovered element's Preview shows ITS crop, never the " +
@@ -16833,13 +16925,74 @@
             eq(record.crop.entry.status, "resolved");
           });
 
-        await test("[real] a pitch_system part's record derives a picture " +
-          "from its own rows' crops", function () {
-            // hub's blade-root-seat position callout is cropped (by_topology),
-            // so hub's part block carries a real derived picture.
-            var part = VA.elementPart(livePitch, "hub", realCrops);
-            ok(part.thumb, "hub has at least one resolved crop");
-            eq(part.thumb.entry.status, "resolved");
+        // Handoff a_feature_shows_its_own_citation_or_none (2026-12-10), the
+        // walk its definition of done asks for. Jeff clicked the pilot bore
+        // and its Preview showed the end-stop length's callout: its part's
+        // first crop, decoration that read as evidence. Every image the
+        // Preview draws for a feature or an edge must be that thing's own
+        // citation's crop (an edge's `crop_key`, a node's `size_crop_key`)
+        // or that crop's parts-list companion -- every resolved crop's image
+        // is on hand here, so a borrowed one would render.
+        await test("[real] every feature and edge of every live topology " +
+          "shows only its own citation's crop", function () {
+            var images = {};
+            var stamp = function (entry) {
+              if (!entry) return;
+              if (entry.png) images[entry.png] = { url: "png:" + entry.png };
+              if (entry.companion && entry.companion.png) {
+                images[entry.companion.png] = { url: "png:" + entry.companion.png };
+              }
+            };
+            ["by_stack", "by_topology", "by_topology_node"].forEach(function (space) {
+              var outer = realCrops[space] || {};
+              Object.keys(outer).forEach(function (a) {
+                Object.keys(outer[a] || {}).forEach(function (b) { stamp(outer[a][b]); });
+              });
+            });
+            var shown = 0, pictured = { node: 0, edge: 0 }, bare = { node: 0, edge: 0 };
+            var pilot = null;
+            realTopologies.topologies.forEach(function (topoProj) {
+              var things = (topoProj.nodes || []).map(function (n) {
+                return { kind: "node", item: n, key: n.size_crop_key };
+              }).concat((topoProj.edges || []).map(function (e) {
+                return { kind: "edge", item: e, key: e.crop_key };
+              }));
+              things.forEach(function (thing) {
+                var own = thing.key ? VA.cropForKey(realCrops, thing.key) : null;
+                var allowed = [];
+                if (own && own.png) allowed.push("png:" + own.png);
+                if (own && own.companion && own.companion.png) {
+                  allowed.push("png:" + own.companion.png);
+                }
+                var pane = render(function (r) {
+                  VA.renderTopoDetail(r, {
+                    topoProj: topoProj, study: null, crops: realCrops,
+                    cropImages: images, detailImage: null,
+                    selection: { kind: thing.kind, id: thing.item.id },
+                    onSelect: function () {},
+                  });
+                });
+                var srcs = all(pane, "img").map(function (img) { return img.getAttribute("src"); });
+                srcs.forEach(function (src) {
+                  ok(allowed.indexOf(src) !== -1, topoProj.id + "/" + thing.kind + " " +
+                    thing.item.id + " shows " + src + ", which is not its own " +
+                    "citation's crop (" + JSON.stringify(thing.key) + ")");
+                });
+                shown += srcs.length;
+                if (srcs.length) pictured[thing.kind] += 1; else bare[thing.kind] += 1;
+                if (thing.item.id === "piston_cover_pilot_bore") pilot = { srcs: srcs, pane: pane };
+              });
+            });
+            // Not vacuous: real features and edges show their own crops, and
+            // the case Jeff reported is walked and shows none.
+            ok(pictured.node > 0, "no live feature shows its own size's crop");
+            ok(pictured.edge > 0, "no live edge shows its own crop");
+            ok(pilot, "the pilot bore is not in the live projection");
+            eq(pilot.srcs, [], "the pilot bore shows a picture");
+            ok(pilot.pane.querySelector("div.detail__standson"),
+              "the pilot bore says what it stands on");
+            console.log("      features: " + pictured.node + " pictured, " + bare.node +
+              " show none; edges: " + pictured.edge + " pictured, " + bare.edge + " none");
           });
 
         await test("[real] a citation card renders from a real spec citation, " +
@@ -17006,7 +17159,7 @@
 
         await test("[real] every dot of every live topology has a record, and " +
           "says boundary-or-internal from the projection alone", function () {
-            var boundary = 0, internal = 0, thumbed = 0, clearances = 0;
+            var boundary = 0, internal = 0, clearances = 0;
             realTopologies.topologies.forEach(function (topoProj) {
               (topoProj.nodes || []).forEach(function (node) {
                 var card = VA.elementRecord(topoProj, "node|" + node.id,
@@ -17026,25 +17179,15 @@
                     clearances += 1;
                   } else {
                     ok(side.label, topoProj.id + "/" + side.id + ": unlabelled side");
-                    // A picture is never invented: where one exists it IS that
-                    // part's own block's picture, the one every row of it shows.
-                    var own = VA.elementPart(topoProj, side.id, realCrops);
-                    eq(side.thumb, own.thumb,
-                      topoProj.id + "/" + side.id + ": the dot and the part's " +
-                      "rows disagree about this part's picture");
-                    if (side.thumb) thumbed += 1;
                   }
                 });
                 if (card.internal) internal += 1; else boundary += 1;
               });
             });
             // All three states have to be live for the walk above to mean
-            // anything — an all-boundary or all-thumbless projection would
-            // pass it vacuously.
+            // anything — an all-boundary projection would pass it vacuously.
             ok(boundary > 0, "no live node is a part boundary");
             ok(internal > 0, "no live node is internal to one part");
-            ok(thumbed > 0, "no live node side resolves a thumbnail — rebuild " +
-              "crops.json against the main checkout's data/");
             ok(clearances > 0, "no live node sits against a clearance, so the " +
               "clearance-side wording went unexercised");
           });
