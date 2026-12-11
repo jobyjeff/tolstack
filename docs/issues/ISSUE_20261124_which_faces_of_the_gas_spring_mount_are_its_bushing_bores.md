@@ -1,7 +1,7 @@
 ---
 type: chore
 priority: low
-status: open
+status: resolved
 area: feature identity / gas-spring mount
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261122_the_walk_binds_through_the_form_on_the_merged_page.md
@@ -9,7 +9,7 @@ needs: jeff
 ask: When you next bind: take the two Slydring seat grooves (faces 53/610 and 109/628) as the gas-spring mount's bushing bores
 todo: 20261125T125730_f67du5
 audience: strategy
-resolution: triage 2026-12-01: escalation refused the ask as a decision, not a task; audience: strategy so a strategy session puts it to Jeff | burndown #7 2026-12-02 (strategy): Kept as Jeff's tick. He answered 2026-11-30 (the two Slydring seat grooves); his log still holds one face. Staged: `a_high_confidence_proposal_stands_until_jeff_says_otherwise` proposes both grooves (faces 53 and 610, 109 and 628) as a suggested correction, second on the morning list. The guide rings' spacing does not wait on it: the rulings handoff measures it from the model (his ruling A, 2026-12-02).
+resolution: triage 2026-12-01: escalation refused the ask as a decision, not a task; audience: strategy so a strategy session puts it to Jeff | burndown #7 2026-12-02 (strategy): Kept as Jeff's tick. He answered 2026-11-30 (the two Slydring seat grooves); his log still holds one face. Staged: `a_high_confidence_proposal_stands_until_jeff_says_otherwise` proposes both grooves (faces 53 and 610, 109 and 628) as a suggested correction, second on the morning list. The guide rings' spacing does not wait on it: the rulings handoff measures it from the model (his ruling A, 2026-12-02). | strategy 2026-12-10: resolved. Jeff ticked both ring grooves on 2026-12-09 (feature-identity event 0201); nothing is left to ask
 ---
 
 # Which faces of the gas-spring mount are its "bushing bores"

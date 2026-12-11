@@ -1,0 +1,106 @@
+# Plan of record — the tolerance model on many streams
+
+Written 2026-12-10 by the strategy session, after Jeff found the model's values
+were typed in by agents and the drawing link had never been built. Jeff, the same
+day: "The drawing checker acts as a parser, and that structured data (once linked
+by agents) feeds the tolerance model, that way the tolerance model automatically
+updates when an updated drawing is dropped in the drawing inbox." He read the
+nine links below and said the plan "looks sound".
+
+**This file is the plan of record.** `docs/SCOPE_end_stop_feature_solver.md`
+stays the scope of the solver (links 7 and 8 here). A handoff may change a
+State cell or add a row to the count history. Only Jeff, through a strategy
+session, changes a link, an acceptance line or a rule of the loop.
+
+## The nine links
+
+| # | Link | State 2026-12-10 |
+|---|---|---|
+| 1 | A drawing in drawing-checker's inbox is parsed into dimensions and feature control frames as text | built there; 213 frames read, 112 present but unread; runs older than its extractor carry none |
+| 2 | Each parsed element keeps its identity when the drawing is exported again | not built |
+| 3 | An agent links a model dimension to its parsed element; a link it is sure of stands, Jeff checks the rest | not built |
+| 4 | The model's value is the parsed element's value; a hand reading is a named exception | not built; all 202 cited values are hand readings (`element_id` null) |
+| 5 | A new revision in the inbox re-runs the linked values and shows what changed | not built |
+| 6 | The picture shown for a thing is its own linked element's box, or none | not built; a feature with no citation shows its part's first crop |
+| 7 | A bound 3D face gives the feature its frame, size and freedoms | built (scope S1 to S3) |
+| 8 | A callout is a zone on those freedoms, carried to the joints | built for most rows; 20 of the study's 72 rows open |
+| 9 | A parsed callout names the 3D feature it controls | not built |
+
+Later, not now (Jeff, 2026-12-10): once an identity is linked to both a 3D
+surface and a 2D tolerance, the tolerance can be written into the STEP geometry
+as a 3D annotation and shown in the 3D pane. Build links 2, 3 and 9 so that
+stays possible. It is not a priority.
+
+## Jeff's decisions, 2026-12-10
+
+1. **Two tracks side by side.** The hand-built model is carried on to a working
+   stack. The identity work and a narrow linked slice of the model run beside
+   it. His concern, to be measured and not argued: the gap in effort between a
+   first linked slice and links that hold across the whole model.
+2. **A hit-list.** Every feature and every edge of the current model on one
+   checklist. Agents verify or correct each line and sign it off.
+3. **One more agent read of the whole model**, fresh, against the drawings.
+4. **Identity carries across exports by evidence, with a confidence.** His
+   evidence: the tolerance's text and its leader sit in nearly the same place in
+   the view's own coordinates; the leader lands on the same edge; the form is
+   the same (still a true position, still the same datums); a whole view that
+   moved on the sheet moved its elements with it. Below the threshold an agent
+   looks, with vision, and re-links. The threshold starts high.
+5. **The hand-built model helps the links**: its crops are the reference an
+   agent uses to find the parsed element.
+6. **A reviewer ends each batch** (his idea): it uses the page as he does,
+   re-measures the count, reports, and stages the next batch. It comes to him
+   when the acceptance list passes or the count stops falling.
+
+## The acceptance list
+
+Checked on the served page, the way Jeff uses it, by the reviewer that ends each
+batch. A line passes only when it was looked at that day.
+
+| # | Line | 2026-12-10 |
+|---|---|---|
+| A1 | In "Blade pitch at the end stops", every row has a value or names the document or ruling it waits on. No row reads "being built". | fails: 18 being built |
+| A2 | Every line of the hit-list is signed off | no hit-list yet |
+| A3 | The picture shown for a selected feature or row is that thing's own citation, or there is none | fails: the pilot bore shows the end-stop dimension |
+| A4 | Every value cited to a drawing is linked to a parsed element or is a named hand reading | fails: 0 of 103 linked |
+| A5 | With a study selected, its path through the map is one continuous heavy line and everything else is one dim level | fails: four stroke opacities, isolated lit edges |
+| A6 | Every button on the page changes what is shown | fails: "Unused" and "Collapse assemblies" change nothing |
+| A7 | Binding views: the defaults are set outside the right-click menu, and the menu holds the overrides for the one binding | fails |
+| A8 | A new export of a linked drawing dropped in the inbox changes the linked values and shows what changed | not built |
+
+## The count
+
+One number, re-measured by each reviewer on the merged tree and printed even
+when it went up: **open rows of the study + hit-list lines not signed off +
+acceptance lines failing.**
+
+| Date | Open rows | Lines not signed | Acceptance failing | Count | By |
+|---|---:|---:|---:|---:|---|
+| 2026-12-10 | 20 | 263 (112 features, 151 edges of v2) | 8 | 291 | strategy session |
+
+## The loop
+
+- A batch ends on one handoff that walks, counts and stages the next batch.
+- It stages only inside this repo. Work for another repo is filed as an issue
+  with `audience: strategy`.
+- It never calls a batch the last one and gives no estimate. It prints the
+  count, the measured rate (lines signed per agent hour, rows closed per batch)
+  and what it did not look at.
+- **It stops and names Jeff** when the acceptance list passes, when two batches
+  in a row did not lower the count, or after three batches without him.
+- Waiting for the next batch, in this order once the page fixes land: the
+  study's open rows (three answers of Jeff's from `REVIEW_20261210_the_closing_study.md`
+  part 8 decide four of them); the rest of the hit-list; edges coloured by
+  their contribution, animated with the mechanism; a 3D picture of each bound
+  face in the preview pane.
+
+## Where the plan was first written (the trail)
+
+| Date | Where | What it says |
+|---|---|---|
+| 2026-07-06 | `dispatch/docs/strategy/HANDOFF_20260706_tolerance_analysis_strategy.md` | "Input contract: drawing-checker's structured JSON ... is the intended feed"; a new revision updates the existing stacks |
+| 2026-08-03 | Jeff's note `20260803T153839_cwzuzq` | "for now we can just have the agent brute force it" |
+| 2026-08-04 | Jeff's note `20260804T173624_vwb8ia` | drawing-checker parses, this repo analyses, overrides follow identity across revisions |
+| 2026-08-04 | `docs/SOP_TOLERANCE_STACK.md`, on `element_id` | "the reserved slot ... a re-exported drawing will re-run the stack with no re-transcription"; "Do not fill them in" |
+| 2026-08-13 | `dispatch/docs/strategy/HANDOFF_20260813_identity_strategy.md` | feature identity is "phase 2"; never scheduled after |
+| 2026-09-04 | drawing-checker `dimension_fcf_extraction` | the parser lands; nothing here reads its values |
