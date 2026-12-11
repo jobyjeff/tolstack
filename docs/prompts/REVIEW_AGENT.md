@@ -3311,6 +3311,17 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       the copies never called
       (`ISSUE_20260914_three_dead_copies_of_dismisscard_in_the_browser_runner.md`).
 
+- [ ] **A control's other buttons, checked only on its NON-default setting.**
+      New 2026-12-10 (`view_defaults_sit_outside_the_binding_menu_and_overrides_inside`,
+      REQUEST CHANGES). The browser check turned Snap on in step 1 and drove
+      Save view / Suggested view only after that. With Snap off (the
+      default), Suggested view wrote `cleared`, but the camera stayed, the
+      button stayed and the stale view blocked a later Snap on. When a diff
+      makes a verb conditional on a setting (`else if (setting)`), drive the
+      verb at the setting's DEFAULT. A probe recipe: copy the runner to
+      `scripts/_probe.mjs`, append sub-checks before the suite's
+      `} finally {`, run `--only`, then delete the copy.
+
 - [ ] **A persistence guard that returns the toggle to its default BEFORE the
       only switch it could observe.** New 2026-09-15
       (`viewer_leader_grid_legibility`), the "one line from being silently
