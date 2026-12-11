@@ -22,6 +22,7 @@ from pathlib import Path
 
 import pytest
 
+from tolerance_stack import callout_links  # noqa: E402
 from tolerance_stack import (
     CONFIDENCES, ELEMENT_ROLES, SOURCE_REF_KINDS, VERDICT_SCOPES, CheckResult,
     ExportRun, SourceExport, SourceRef, StackDefinition, StackElement, Term, fold,
@@ -1326,14 +1327,30 @@ def test_every_element_carries_a_source_ref_with_a_confidence(filename):
 
 
 @pytest.mark.parametrize("filename", ALL_STACK_FILES)
-def test_source_ref_leaves_the_feature_identity_slot_open_and_empty(filename):
-    """Slice 1 cites human readings only. When extraction addresses dimensions
-    stably, element_id/run_id get filled -- until then they must be None, so a
-    later consumer can tell 'not yet wired' from 'wired to nothing'."""
+def test_source_ref_identity_slot_is_a_hand_reading_or_a_parsed_callouts_id(filename):
+    """``element_id`` null means a **hand reading**, and then ``run_id`` is null
+    too; set, it is a drawing-checker callout the value is linked to, on the
+    run it was linked on, and that id is in drawing-checker's index.
+
+    Until 2026-12-10 this asserted both were always null ("not yet wired"):
+    extraction could not address a dimension durably. drawing-checker's callout
+    identity index now does, and ``tolerance_stack/callout_links.py`` links a
+    value to it -- see that module, and ``tests/test_callout_links.py`` for the
+    topologies, where the first links are. Every stack element is still a hand
+    reading today; this keeps the two halves of the slot honest when one is not.
+    """
     stack = load_stack(STACKS_DIR / filename)
+    index = callout_links.CalloutIndex.load(callout_links.DEFAULT_INDEX_DIR)
     for element in stack.elements:
         ref = element.source_ref
-        assert ref.element_id is None and ref.run_id is None
+        if ref.element_id is None:
+            assert ref.run_id is None, f"{stack.id}:{element.id}: a run_id with no element_id"
+        else:
+            # SourceRef refuses the wrong shape; what is left is existence.
+            if index.available:
+                assert index.callout(ref.element_id) is not None, (
+                    f"{stack.id}:{element.id} links {ref.element_id}, which "
+                    f"drawing-checker's index does not hold")
         # Read out of the definition rather than re-listed. This line used to be
         # a hand-copy of the six words -- the copy that "spec" reached late,
         # breaking the suite for the first from-scratch stack to cite a spec
@@ -1449,25 +1466,23 @@ def test_the_export_is_a_sibling_of_the_feature_identity_slot_not_a_filling_in()
     export block dropped for the same reason), so the total is gone and the
     instruction above is taken. What is left is the invariant this test was
     always about -- an export is a SIBLING of the feature-identity slot, so
-    filling one must never fill the other -- checked in both directions, which
-    the total never was: no `export` implies a filled `run_id`, and no
-    `element_id`/`run_id` is filled at all. The count is not lost; it is
+    filling one must never fill the other. The count is not lost; it is
     derivable and is printed by
     `tests/debug_report_tolerance_stacks.py` if anyone wants it.
+
+    Since 2026-12-10 the slot can be filled (`tolerance_stack/callout_links.py`),
+    and a linked citation keeps its export -- what was read by hand, and when --
+    beside the callout it now reads from. So the invariant is the one that
+    stays true: a `run_id` is never there without the `element_id` it is the
+    run of. A `run_id` alone is the export written in the wrong place.
     """
     for filename in ALL_STACK_FILES:
         for element in load_stack(STACKS_DIR / filename).elements:
             ref = element.source_ref
-            if ref.export is None:
-                continue
-            assert ref.run_id is None, (
-                f"{filename}:{element.id} has an export AND a run_id -- the "
-                f"export is a sibling of the identity slot, not a filling-in"
+            assert ref.run_id is None or ref.element_id is not None, (
+                f"{filename}:{element.id} has a run_id and no element_id -- the "
+                f"export goes in `export.runs`, not in the identity slot"
             )
-    for filename in ALL_STACK_FILES:
-        for element in load_stack(STACKS_DIR / filename).elements:
-            ref = element.source_ref
-            assert ref.element_id is None and ref.run_id is None
 
 
 def cited_exports(stack):

@@ -584,6 +584,25 @@ Ledger row recorded. Three `--only` browser suites ran under the slot for most o
 window. This branch adds no Python test. (found_by for this entry:
 docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md)
 
+## 2026-12-10 — a_slice_of_the_model_reads_its_values_from_the_parsed_drawing
+
+675 s against the 600 s budget (over by 1m15s), single process, in the tactical
+worktree: `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rf`
+— 4 failed (the two worktree-only JS-suite wrappers, plus two this branch then
+fixed: a re-pointed witness anchor and three PROVENANCE rows), 3227 passed,
+24 skipped. An earlier full run the same session took 709 s. This branch adds
+`tests/test_callout_links.py` (~20 s, of which most is five whole-projection
+builds over the real topologies). Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)
+
+## 2026-12-10 (later) — a_slice_of_the_model_reads_its_values_from_the_parsed_drawing, review round 1
+
+666 s against the 600 s budget (over by 1m06s), same spelling, tactical worktree,
+nothing else running: 3 failed (the two worktree-only JS-suite wrappers and one
+witness anchor this round moved, re-pointed and witnessed after), 3229 passed,
+24 skipped. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)
+
 ## Addendum 2026-12-11 (review of the_display_buttons_act_and_the_active_path_is_one_heavy_line)
 
 `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`,
@@ -627,3 +646,12 @@ worktree's `test_viewer_js_suite`), 3229 passed, 23 skipped, 4 deselected.
 637 s (over by 37 s), the same spelling, serial, in the review worktree:
 1 failed (the worktree's `test_viewer_js_suite`), 3229 passed, 23 skipped,
 4 deselected. Ledger row recorded.
+
+## 2026-12-10 (night) — a_slice_of_the_model_reads_its_values_from_the_parsed_drawing, review round 2
+
+650 s against the 600 s budget (over by 50 s), single process, in the review
+worktree at `b5521e01` (post-merge of the round-2 branch and integration):
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rf`
+— 2 failed (the two worktree-only JS-suite wrappers), 3256 passed, 24 skipped,
+4 deselected. Nothing else ran alongside it. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)

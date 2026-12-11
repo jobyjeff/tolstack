@@ -103,6 +103,12 @@
     // tolerance_stack/feature_identity.py: STANDING_CONFIDENCES
     STANDING_CONFIDENCES: ["high"],
 
+    // tolerance_stack/callout_links.py: LINK_STATES
+    LINK_STATES: ["linked", "hand reading", "link waits on Jeff"],
+
+    // tolerance_stack/callout_links.py: EXPORT_CHANGES
+    EXPORT_CHANGES: ["value changed", "needs a look", "callout gone"],
+
     // tolerance_stack/feature_identity.py: ACTOR_KINDS
     ACTOR_KINDS: ["annotate-app", "agent"],
 
@@ -130,12 +136,15 @@
 
     // scripts/build_viewer_crops.py: the `resolved_by` literals in
     // resolve_pdf
-    CROP_RULES: ["joint_export_run", "source_ref_export", "spec_pile"],
+    CROP_RULES: [
+      "joint_export_run", "linked_callout_run", "source_ref_export",
+      "spec_pile"
+    ],
 
     // scripts/build_viewer_crops.py: the `located_by` literals in locate()
     CROP_PLACEMENTS: [
-      "balloon_view", "callout_text", "declared_region", "page_context",
-      "sheet_full", "zone_cell"
+      "balloon_view", "callout_text", "declared_region", "linked_callout",
+      "page_context", "sheet_full", "zone_cell"
     ],
 
     // scripts/build_viewer_crops.py: HIGHLIGHT_KINDS

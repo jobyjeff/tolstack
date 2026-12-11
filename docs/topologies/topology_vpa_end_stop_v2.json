@@ -441,7 +441,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL D, page 1683.78 x 1190.56 pt: Ø 215.900 at bbox [456.7, 81.5, 503.4, 97.6], 0.000/-0.050 at [508.5, 88.3, 549.3, 104.4], its frame ⊥ Ø0.05 F at [462.7, 104.1, 534.1, 120.3]. The size band only."
+          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL D, page 1683.78 x 1190.56 pt: Ø 215.900 at bbox [456.7, 81.5, 503.4, 97.6], 0.000/-0.050 at [508.5, 88.3, 549.3, 104.4], its frame ⊥ Ø0.05 F at [462.7, 104.1, 534.1, 120.3]. The size band only.",
+          "element_id": "co_bedec201c4a1",
+          "run_id": "20261001_181931_212966-006-A"
         }
       }
     },
@@ -3228,7 +3230,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL E, page 1683.78 x 1190.56 pt: Ø 202.140 at bbox [458.4, 857.2, 506.0, 873.3], ±0.015 at [511.1, 857.2, 550.2, 873.3], ⌭ at [451.7, 888.4, 465.3, 904.5], ⊥ Ø0.015 A at [473.8, 905.4, 530.7, 921.5], the datum B box at [485.0, 942.2, 491.8, 958.4]. The size band only."
+          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL E, page 1683.78 x 1190.56 pt: Ø 202.140 at bbox [458.4, 857.2, 506.0, 873.3], ±0.015 at [511.1, 857.2, 550.2, 873.3], ⌭ at [451.7, 888.4, 465.3, 904.5], ⊥ Ø0.015 A at [473.8, 905.4, 530.7, 921.5], the datum B box at [485.0, 942.2, 491.8, 958.4]. The size band only.",
+          "element_id": "co_bf0a0dee034e",
+          "run_id": "20261001_181931_212966-006-A"
         }
       }
     },
@@ -3279,7 +3283,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F, page 1683.78 x 1190.56 pt: Ø 92.030 at bbox [1095.1, 830.4, 1135.8, 846.5], its frame ⌖ Ø0.10Ⓛ A B C at [1077.8, 858.7, 1166.2, 874.9], datum D at [1135.3, 901.2, 1142.1, 917.4], 5X INDIVIDUALLY. The size band only."
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F, page 1683.78 x 1190.56 pt: Ø 92.030 at bbox [1095.1, 830.4, 1135.8, 846.5], its frame ⌖ Ø0.10Ⓛ A B C at [1077.8, 858.7, 1166.2, 874.9], datum D at [1135.3, 901.2, 1142.1, 917.4], 5X INDIVIDUALLY. The size band only.",
+          "element_id": "co_f1dee94d6b9b",
+          "run_id": "20261001_181931_212966-006-A"
         }
       }
     },
@@ -3330,7 +3336,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F, page 1683.78 x 1190.56 pt: Ø 106.310 at bbox [119.9, 955.1, 164.9, 971.2], its frame ⌖ Ø0.10Ⓛ A B C at [116.8, 994.8, 205.2, 1010.9], datum E at [156.4, 1031.6, 162.3, 1047.8], 5X INDIVIDUALLY. The size band only."
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F, page 1683.78 x 1190.56 pt: Ø 106.310 at bbox [119.9, 955.1, 164.9, 971.2], its frame ⌖ Ø0.10Ⓛ A B C at [116.8, 994.8, 205.2, 1010.9], datum E at [156.4, 1031.6, 162.3, 1047.8], 5X INDIVIDUALLY. The size band only.",
+          "element_id": "co_b2987c4d2024",
+          "run_id": "20261001_181931_212966-006-A"
         }
       }
     },
@@ -3540,7 +3548,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no sheet of 214373-002 is in hand). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "inferred",
-          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL D, page 1683.78 x 1190.56 pt: Ø 215.900 0.000/-0.050 at bbox [456.7, 81.5, 503.4, 97.6], its frame ⊥ Ø0.05 F at [494.2, 104.1, 534.1, 120.3]. F is the face the mount seats on (⏥ 0.05, DETAIL AA, zone F1, with the boss 12.05 ±0.05 above it). The boss's axis is square to F within a Ø0.05 cylinder: +/-0.025 about zero, an orientation zone as an offset, hence inferred. The boss carries no frame to the main bearing bore, datum B (Ø 202.140 ±0.015, DETAIL E)."
+          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL D, page 1683.78 x 1190.56 pt: Ø 215.900 0.000/-0.050 at bbox [456.7, 81.5, 503.4, 97.6], its frame ⊥ Ø0.05 F at [494.2, 104.1, 534.1, 120.3]. F is the face the mount seats on (⏥ 0.05, DETAIL AA, zone F1, with the boss 12.05 ±0.05 above it). The boss's axis is square to F within a Ø0.05 cylinder: +/-0.025 about zero, an orientation zone as an offset, hence inferred. The boss carries no frame to the main bearing bore, datum B (Ø 202.140 ±0.015, DETAIL E).",
+          "element_id": "co_cac4c76a1755",
+          "run_id": "20261001_181931_212966-006-A"
         }
       },
       "note": "The boss the mount's pilot bore sits on, square to the face the mount seats on: 212966-006's ⊥ Ø0.05 F on the Ø 215.900 boss, as +/-0.025. Another dash of the modelled hub's machined part."
@@ -7031,7 +7041,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [1077.8, 858.7, 1166.2, 874.9] under Ø 92.030 [1095.1, 830.4, 1135.8, 846.5], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component along the hub's axis from A, a radius of 0.05 about zero. The other component is hub_main_bearing_bore_to_blade1_inboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [1077.8, 858.7, 1166.2, 874.9] under Ø 92.030 [1095.1, 830.4, 1135.8, 846.5], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component along the hub's axis from A, a radius of 0.05 about zero. The other component is hub_main_bearing_bore_to_blade1_inboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`.",
+          "element_id": "co_1cc9bc413d19",
+          "run_id": "20261001_181931_212966-006-A"
         }
       },
       "note": "The inboard bearing bore's place along the hub axis from A: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 92.030 bore, as +/-0.05."
@@ -7079,7 +7091,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [1077.8, 858.7, 1166.2, 874.9] under Ø 92.030 [1095.1, 830.4, 1135.8, 846.5], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component across the hub's axis from B, a radius of 0.05 about zero. The other component is hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [1077.8, 858.7, 1166.2, 874.9] under Ø 92.030 [1095.1, 830.4, 1135.8, 846.5], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component across the hub's axis from B, a radius of 0.05 about zero. The other component is hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`.",
+          "element_id": "co_1cc9bc413d19",
+          "run_id": "20261001_181931_212966-006-A"
         }
       },
       "note": "The inboard bearing bore's place across the hub axis from B: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 92.030 bore, as +/-0.05."
@@ -7127,7 +7141,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [116.8, 994.8, 205.2, 1010.9] under Ø 106.310 [119.9, 955.1, 164.9, 971.2], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component along the hub's axis from A, a radius of 0.05 about zero. The other component is hub_main_bearing_bore_to_blade1_outboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [116.8, 994.8, 205.2, 1010.9] under Ø 106.310 [119.9, 955.1, 164.9, 971.2], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component along the hub's axis from A, a radius of 0.05 about zero. The other component is hub_main_bearing_bore_to_blade1_outboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`.",
+          "element_id": "co_e074b6fb02a8",
+          "run_id": "20261001_181931_212966-006-A"
         }
       },
       "note": "The outboard bearing bore's place along the hub axis from A: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 106.310 bore, as +/-0.05."
@@ -7175,7 +7191,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [116.8, 994.8, 205.2, 1010.9] under Ø 106.310 [119.9, 955.1, 164.9, 971.2], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component across the hub's axis from B, a radius of 0.05 about zero. The other component is hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`."
+          "note": "212966-006 sheet 4 (PART DEFINITION), DETAIL F (5 PLACES), page 1683.78 x 1190.56 pt: the frame ⌖ Ø0.10Ⓛ A B C at bbox [116.8, 994.8, 205.2, 1010.9] under Ø 106.310 [119.9, 955.1, 164.9, 971.2], 5X INDIVIDUALLY. Datum A is the main bearing seat face (▱ 0.015, sheet 3 zone E12), B the Ø 202.140 main bearing bore (sheet 3 zone C9), C the blade bore's end face (5X ⌓ 0.3 A B, 188.50 basic from the hub's axis, sheet 2 zone D9). The bore's axis lies in a Ø0.10 zone at its basic place, which the sheet leaves to the model (note 8): the zone's component across the hub's axis from B, a radius of 0.05 about zero. The other component is hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore. Ⓛ: the zone is Ø0.10 with the bore at its largest and grows as the bore departs toward its smallest (up to 0.022 or 0.025 more); the stated zone is read, the bonus is not, as on `pitch_arm_bore_to_clocking_holes`.",
+          "element_id": "co_e074b6fb02a8",
+          "run_id": "20261001_181931_212966-006-A"
         }
       },
       "note": "The outboard bearing bore's place across the hub axis from B: 212966-006's ⌖ Ø0.10Ⓛ A B C on the Ø 106.310 bore, as +/-0.05."
@@ -7223,7 +7241,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 6 (PART DEFINITION), DETAIL M (10 PLACES), page 1683.78 x 1190.56 pt: Ø 5.50 ±0.10 at bbox [523.6, 947.7, 585.7, 963.9], its frame ⌖ Ø0.10Ⓜ A B C at [495.3, 981.8, 583.7, 997.9]. Each hole's axis lies in a Ø0.10 zone at its basic place from A, B and C: a radius of 0.05 about zero, the component across the hub's axis, which is what clocks the mount. Ⓜ: the bonus as the holes depart from their smallest is not read."
+          "note": "212966-006 sheet 6 (PART DEFINITION), DETAIL M (10 PLACES), page 1683.78 x 1190.56 pt: Ø 5.50 ±0.10 at bbox [523.6, 947.7, 585.7, 963.9], its frame ⌖ Ø0.10Ⓜ A B C at [495.3, 981.8, 583.7, 997.9]. Each hole's axis lies in a Ø0.10 zone at its basic place from A, B and C: a radius of 0.05 about zero, the component across the hub's axis, which is what clocks the mount. Ⓜ: the bonus as the holes depart from their smallest is not read.",
+          "element_id": "co_29ff241eb15f",
+          "run_id": "20261001_181931_212966-006-A"
         }
       },
       "note": "The mount's fastener holes in the hub, from the hub's axis: 212966-006's ⌖ Ø0.10Ⓜ A B C on the 10X Ø 5.50 holes, as +/-0.05."
@@ -7404,7 +7424,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 2 (PART DEFINITION), SECTION A-A, page 1683.78 x 1190.56 pt: 103.35 at bbox [1136.6, 735.2, 1175.7, 751.3], ±0.10 at [1180.8, 735.2, 1212.2, 751.3]. Its lower extension line is the plane of the main bearing seat face, datum A (▱ 0.015, sheet 3 DETAIL E); its upper line the floor of the Ø 132.073 top bearing bore. Read 2026-12-03 off a render of SECTION A-A; the hub assembly's mesh puts the two faces 103.35 apart (faces 1105 and 753). A plain ± dimension from the datum face."
+          "note": "212966-006 sheet 2 (PART DEFINITION), SECTION A-A, page 1683.78 x 1190.56 pt: 103.35 at bbox [1136.6, 735.2, 1175.7, 751.3], ±0.10 at [1180.8, 735.2, 1212.2, 751.3]. Its lower extension line is the plane of the main bearing seat face, datum A (▱ 0.015, sheet 3 DETAIL E); its upper line the floor of the Ø 132.073 top bearing bore. Read 2026-12-03 off a render of SECTION A-A; the hub assembly's mesh puts the two faces 103.35 apart (faces 1105 and 753). A plain ± dimension from the datum face.",
+          "element_id": "co_4bb261a75cba",
+          "run_id": "20261001_181931_212966-006-A"
         }
       },
       "note": "The top bearing bore's floor above datum A: 212966-006's 103.35 ±0.10."
@@ -7452,7 +7474,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL D, page 1683.78 x 1190.56 pt: 18.00 at bbox [83.7, 226.0, 115.1, 242.2], ±0.05 at [120.3, 226.0, 153.4, 242.2], from the top of the Ø 215.900 boss down to the floor of the Ø 132.073 bore. v1 carries this edge, under this id, as Jeff's workbook B44 (0.10 wide), the sheet's band."
+          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL D, page 1683.78 x 1190.56 pt: 18.00 at bbox [83.7, 226.0, 115.1, 242.2], ±0.05 at [120.3, 226.0, 153.4, 242.2], from the top of the Ø 215.900 boss down to the floor of the Ø 132.073 bore. v1 carries this edge, under this id, as Jeff's workbook B44 (0.10 wide), the sheet's band.",
+          "element_id": "co_c0100ffc6a31",
+          "run_id": "20261001_181931_212966-006-A"
         }
       },
       "note": "The top of the boss above the top bearing bore's floor: 212966-006's 18.00 ±0.05."
@@ -7500,7 +7524,9 @@
             "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
           },
           "confidence": "traced",
-          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL AA, page 1683.78 x 1190.56 pt: 12.05 at bbox [1087.3, 281.3, 1118.7, 297.4], ±0.05 at [1123.8, 281.3, 1157.0, 297.4], from the top of the boss down to F, the face with ⏥ 0.05 and the datum F box at [1551.6, 278.2, 1599.2, 294.3]. Oriented from F up to the top of the boss, the direction the sheet's 12.05 measures, so a chain from datum A that reaches F crosses it the other way and subtracts it: 103.35 + 18.00 - 12.05 = 109.30."
+          "note": "212966-006 sheet 3 (PART DEFINITION), DETAIL AA, page 1683.78 x 1190.56 pt: 12.05 at bbox [1087.3, 281.3, 1118.7, 297.4], ±0.05 at [1123.8, 281.3, 1157.0, 297.4], from the top of the boss down to F, the face with ⏥ 0.05 and the datum F box at [1551.6, 278.2, 1599.2, 294.3]. Oriented from F up to the top of the boss, the direction the sheet's 12.05 measures, so a chain from datum A that reaches F crosses it the other way and subtracts it: 103.35 + 18.00 - 12.05 = 109.30.",
+          "element_id": "co_e54929576d64",
+          "run_id": "20261001_181931_212966-006-A"
         }
       },
       "note": "The top of the boss above the mount's seat face F: 212966-006's 12.05 ±0.05."

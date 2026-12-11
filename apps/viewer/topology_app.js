@@ -1841,6 +1841,12 @@
       if (thumbFetches[entry.png]) return;
       if (wanted.indexOf(entry.png) === -1) wanted.push(entry.png);
     });
+    // ...and the link panel's pictures: a disagreement's two, a change's one.
+    VA.linkCropPngs(state.crops, topoProj).forEach(function (png) {
+      if (Object.prototype.hasOwnProperty.call(imageCache, png)) return;
+      if (thumbFetches[png] || wanted.indexOf(png) !== -1) return;
+      wanted.push(png);
+    });
     if (!wanted.length) return;
     Promise.all(wanted.map(function (png) {
       thumbFetches[png] = true;
@@ -3899,7 +3905,8 @@
       afterPane();
       if (showTopology) {
         VA.renderTopoTotals(nodes.totals, topoProj, study, VA.topologyIndex(topoProj),
-          function (studyId) { onNavStudy(topoProj.id, studyId); });
+          function (studyId) { onNavStudy(topoProj.id, studyId); },
+          { crops: state.crops, images: imageCache });
       }
     }
     // The right-hand pane, on every page with a model or a study: the page's

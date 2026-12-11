@@ -432,16 +432,26 @@ export const DECLARED_GUARDS = {
   // cited cell. The part block, the node record, the node Preview and the [real]
   // part-picture checks now say a feature shows its own crop or none. Each of the
   // six carries a spec (the two renamed ones that had specs re-keyed with them).
+  // 2026-12-10 (a_slice_of_the_model_reads_its_values_from_the_parsed_drawing): +4 --
+  // a study's link counts as one line, a link's hover, a drawing-cited row's link
+  // word, and the study pane's counts and link panel. Each carries a spec.
+  // Review round 1: the row's link word moved from the element cell to the
+  // sourcing cell, and its guard was renamed for it; its spec is renamed with it.
+  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +1 -- the Checklist
+  // prints a value and its limits as transcribed. It carries a spec.
   // 2026-12-10 (the_display_buttons_act_and_the_active_path_is_one_heavy_line):
   // +1 -- a study's route on the map: every entity lit or unlit, the route
   // closed over the interfaces between its features. It carries a spec.
-  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +1 -- the Checklist
-  // prints a value and its limits as transcribed. It carries a spec.
-  // Review merge of the two (2026-12-11): counts summed against the merge base, names digest re-measured.
+  // Review merge (2026-12-10, round 2, second integration move): 634 on the
+  // merge base, + 2 (a_feature_shows_its_own_citation_or_none), + 1
+  // (every_feature_and_edge_is_on_a_hit_list), + 1 (the_display_buttons_act_
+  // and_the_active_path_is_one_heavy_line), + 4 (this branch) = 642; names
+  // digest re-measured on the merge.
   // 2026-12-10 (view_defaults_sit_outside_the_binding_menu_and_overrides_inside): +1 --
   // the form's view controls for one feature, its own marked, and the scene menu's
-  // same controls. It carries a spec.
-  fast: { declared: 639, enrollable: 639, names: "cd2a48993717" },
+  // same controls. It carries a spec. Review merge onto integration (2026-12-11):
+  // 642 + 1 = 643; names digest re-measured on the merge.
+  fast: { declared: 643, enrollable: 643, names: "16b748b3cca0" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.

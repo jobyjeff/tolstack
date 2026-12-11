@@ -398,7 +398,7 @@
               // link into drawing-checker is CALLED, and are written only where
               // a run exists to link to -- this entry has none.
               context_label: null, find_no: null,
-              drawing_no: null, drawing_revision: null, companion: null,
+              drawing_no: null, drawing_revision: null, companion: null, hand: null,
               note: "printed zone D10 padded by 1 cell(s)",
               rect_pt: [0, 0, 100, 100],
               // The boxes drawn over the crop, as fractions of it. This one
@@ -448,7 +448,7 @@
               cited_zone: null, zone_grid: "read", callout_text_in_zone: null,
               region_label: null, region_match: null,
               context_label: null, find_no: null,
-              drawing_no: null, drawing_revision: null, companion: null,
+              drawing_no: null, drawing_revision: null, companion: null, hand: null,
               note: "whole sheet -- no zone cited and the callout text " +
                 "matches zero or many places",
               rect_pt: [0, 0, 100, 100],
@@ -486,7 +486,7 @@
               cited_zone: null, zone_grid: "read", callout_text_in_zone: null,
               region_label: null, region_match: null,
               context_label: null, find_no: null,
-              drawing_no: null, drawing_revision: null, companion: null,
+              drawing_no: null, drawing_revision: null, companion: null, hand: null,
               note: "whole sheet -- no zone cited and the callout text " +
                 "matches zero or many places",
               rect_pt: [0, 0, 100, 100],

@@ -2176,6 +2176,9 @@
     } else {
       root.appendChild(head);
     }
+    // Its drawing-cited bands by where each comes from (VA.LINK_STATES).
+    var linkLine = VA.linkCountsText(study.link_counts);
+    if (linkLine) root.appendChild(VA.el("div", "muted tvsum__links", "From drawings: " + linkLine));
 
     if (studyFailed(study)) {
       var status = VA.KINEMATIC_STUDY_STATUSES[study.status];

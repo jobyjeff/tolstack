@@ -375,7 +375,9 @@ must be confirmed before the property is looked up.
   contact pressure, friction and hoop stress are all outside it, so a `pass` is
   necessary and not sufficient. If a stack's joint has no cotter/castellation
   hardware, check 6 exits — but require the *analogous* caveat rather than none.
-- **Schema hygiene.** `element_id` / `run_id` null; every hardware entry's `gaps`
+- **Schema hygiene.** `element_id` / `run_id` null (a hand reading) or both set
+  by `scripts/propose_callout_links.py` and nothing else (a link to a parsed
+  callout, since 2026-12-10 — a hand-typed `element_id` is a finding); every hardware entry's `gaps`
   non-empty; every `hardware_ref` resolves; `values_status` ∈
   `inline | library | not_transcribed`; the `schema` string present and `/v0`.
   `library_ref` is **no longer always null** — since 2026-08-05 (`spec_library_v0`)
@@ -3562,6 +3564,15 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       pane and passes over a real bug), and "unique `data-id`" was never this
       page's invariant anyway — `line.rail__barhit` shares each edge's
       `data-id` with its `tr.tvrow` in the settled state.
+- [ ] **A new projection FIELD or page text skips the `[real]` pairings unless
+      the tactical ran the fast tier against a root built from its own tree.**
+      2026-12-10 (`a_slice_of_the_model_reads_its_values_from_the_parsed_drawing`):
+      the record said `535/535 (node-fs tier skipped)`, and a root built from the
+      branch then reddened four pre-existing guards (fixture shape pairings ×2,
+      the name cell's whole text, the summary's no-paragraph rule). Grep the
+      tactical record for `node-fs tier skipped`; if it is there and the diff
+      touches a builder or `apps/viewer/`, build the root and run
+      `run_tests.cjs --repo <root>` before anything else.
 - [ ] **A STACK-DATA change is a viewer-test change, and `pytest -q` is
       structurally blind to it.** New 2026-09-15 (`pitch_link_known_bands`) —
       the first time a pure data handoff broke the JS `[real]` tier, and the

@@ -90,6 +90,15 @@ tolerance_stack/
                     adds no contributors together. stdlib only. Added
                     2026-12-01 -- see docs/DAG_TOPOLOGY.md, "A deviation
                     reaches every joint on its body".
+  callout_links.py  a model value linked to drawing-checker's parsed callout:
+                    the event log under data/inbox/callout-links/ (an agent
+                    proposes on the evidence, a sure proposal stands, Jeff's
+                    word wins), the readings a callout gives a value through,
+                    and the resolution a projection runs before it folds --
+                    a linked value takes its callout's value at the newest
+                    export, a disagreement keeps the hand reading, a change is
+                    listed. stdlib plus feature_identity and stack. Added
+                    2026-12-10 -- see docs/SOP_TOLERANCE_STACK.md, element_id.
   model_review.py   the model's hit-list: a line per node and per edge of a
                     model with what a checker reads (value, band, citation,
                     its own crop, the bound surface and whose, the study rows
@@ -248,6 +257,14 @@ scripts/
                                build_topology_projection and feature_views.
                                Since 2026-12-09 a row may carry its view,
                                written as a view event naming the proposal.
+  propose_callout_links.py     the writer of data/inbox/callout-links/ and of
+                               source_ref.element_id/run_id: an agent's
+                               proposal per drawing-cited value (graded on the
+                               evidence), an agent's look, Jeff's accept, link
+                               and reject, and a table; a write ends by
+                               syncing the fold into the topology file. Added
+                               2026-12-10; stdlib plus callout_links,
+                               feature_identity and topology.
   feature_views.py             a feature's view, the Python side of
                                apps/annotate/feature_view.js: the event's
                                format and writer, the latest-wins fold, the
@@ -383,7 +400,7 @@ here that nothing checks is the defect, not the value it happens to have.
 
 | name | what it is |
 |---|---|
-| `SourceRef` | where a value came from; `confidence`, plus `element_id`/`run_id` held open for feature identity |
+| `SourceRef` | where a value came from; `confidence`, plus `element_id`/`run_id`: null for a hand reading, or the parsed callout a value is linked to (`callout_links.py`) |
 | `StackElement` | one ordered element: `nominal`/`min`/`max` lengths, `lmc`/`mmc` as transcribed, `hardware_ref`, `source_ref` |
 | `Term` | an element, a sign (`+1`/`-1`), and a positive `coefficient` (default `1.0`), all validated |
 | `Interval` | a fold result: nominal, worst-case min/max, RSS center/half |

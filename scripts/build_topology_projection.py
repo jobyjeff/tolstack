@@ -102,6 +102,7 @@ from build_viewer_crops import croppable as _croppable  # noqa: E402
 from build_viewer_crops import DEFAULT_DC_ROOT, run_dirs  # noqa: E402
 from build_part_names_projection import drawing_number  # noqa: E402
 from tolerance_stack.stack import CONFIDENCES, SCHEMA_HARDWARE  # noqa: E402
+from tolerance_stack import callout_links  # noqa: E402
 from tolerance_stack.model_view import model_view, part_label  # noqa: E402
 from tolerance_stack.topology import (  # noqa: E402
     Contribution,
@@ -1651,8 +1652,8 @@ def node_size(node: Node) -> Optional[Dict[str, Any]]:
     return row
 
 
-def project_node(topology: Topology, node: Node, branch_nodes: Sequence[str]
-                 ) -> Dict[str, Any]:
+def project_node(topology: Topology, node: Node, branch_nodes: Sequence[str],
+                 links: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     return {
         "id": node.id,
         "name": node.name,
@@ -1671,6 +1672,10 @@ def project_node(topology: Topology, node: Node, branch_nodes: Sequence[str]
         # none is cited. `null` on a node that says neither.
         "size": node_size(node),
         "size_gap": node.size_gap,
+        # Where the size's value comes from when its drawing is cited
+        # (tolerance_stack/callout_links.py): a parsed callout, a hand reading,
+        # or a link waiting on Jeff. `null` on a size cited to anything else.
+        "size_link": (links or {}).get(f"node:{node.id}"),
         # Where this size's crop is in `crops.json`'s `by_topology_node`
         # (`scripts/build_viewer_crops.py`), `null` when its citation could
         # never be cropped.
@@ -1683,7 +1688,8 @@ def project_node(topology: Topology, node: Node, branch_nodes: Sequence[str]
 
 
 def project_edge(topology: Topology, edge: Edge,
-                 drawing_status: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                 drawing_status: Optional[Dict[str, Any]] = None,
+                 links: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     dimension = edge.dimension
     transform = topology.transform(edge.transform)
     return {
@@ -1726,6 +1732,36 @@ def project_edge(topology: Topology, edge: Edge,
         # Where this dimension's drawing stands, when it has no value
         # (`dimension_drawing_status`); `null` on a cited edge and a gap edge.
         "drawing_status": drawing_status,
+        # Where the value comes from when its drawing is cited
+        # (tolerance_stack/callout_links.py); `null` otherwise.
+        "link": (links or {}).get(f"edge:{edge.id}"),
+    }
+
+
+def link_counts(study: Study, links: Dict[str, Any]) -> Dict[str, int]:
+    """How many of a study's drawing-cited edges read each link state."""
+    counts = {state: 0 for state in callout_links.LINK_STATES}
+    for edge_id in study.selection:
+        row = links.get(f"edge:{edge_id}")
+        if row is not None:
+            counts[row["state"]] += 1
+    return counts
+
+
+def project_links(report: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """The model's linked values in the three lists the page reads: every
+    disagreement between a hand reading and its callout, every change since
+    the export a link was made on, and every link waiting on Jeff."""
+    report = report or {"values": {}, "counts": {s: 0 for s in callout_links.LINK_STATES},
+                        "index": {"available": False, "directory": None}}
+    rows = list(report["values"].values())
+    return {
+        "states": list(callout_links.LINK_STATES),
+        "counts": report["counts"],
+        "index": report.get("index"),
+        "disagreements": [r for r in rows if r["disagrees"]],
+        "since_export": [r for r in rows if r["change"]],
+        "waiting": [r for r in rows if r["state"] == callout_links.WAITS],
     }
 
 
@@ -2060,8 +2096,10 @@ def project_topology(path: Path, raw: Dict[str, Any], topology: Topology,
                      hardware: Optional[Dict[str, Any]] = None,
                      runs: Sequence[Dict[str, Any]] = (),
                      models: Optional[Dict[str, Topology]] = None,
+                     links: Optional[Dict[str, Any]] = None,
                      ) -> Dict[str, Any]:
     branch_nodes = topology.branch_nodes()
+    link_rows = (links or {}).get("values") or {}
     counts: Dict[str, int] = {}
     for edge in topology.edges:
         confidence = confidence_of(edge.dimension)
@@ -2074,6 +2112,8 @@ def project_topology(path: Path, raw: Dict[str, Any], topology: Topology,
         # The stack this study's chain re-expresses: its joint block and its
         # worksheet are the selected study's, not the page's (`study_stack`).
         row["stack"] = study_stack(topology, raw, s)
+        # Its drawing-cited values by link state: the study header's counts.
+        row["link_counts"] = link_counts(s, link_rows)
         study_rows.append(row)
     part_rows = [project_part(p, meshes, aliases, runs) for p in topology.parts]
     parts_by_id = {row["id"]: row for row in part_rows}
@@ -2086,7 +2126,8 @@ def project_topology(path: Path, raw: Dict[str, Any], topology: Topology,
                 if part is not None and not part.get("drawing") else None)
         return dimension_drawing_status(edge, part, runs_known, spec)
 
-    edge_rows = [project_edge(topology, e, drawing_status(e)) for e in topology.edges]
+    edge_rows = [project_edge(topology, e, drawing_status(e), link_rows)
+                 for e in topology.edges]
     return {
         "id": topology.id,
         "title": topology.title,
@@ -2109,7 +2150,7 @@ def project_topology(path: Path, raw: Dict[str, Any], topology: Topology,
         # `results.json` carries for a stack.
         "worksheet_source": worksheet_source,
         "parts": part_rows,
-        "nodes": [project_node(topology, n, branch_nodes) for n in topology.nodes],
+        "nodes": [project_node(topology, n, branch_nodes, link_rows) for n in topology.nodes],
         "edges": edge_rows,
         "transforms": [dataclasses.asdict(topology.transform(t.id))
                        for t in topology.transforms],
@@ -2142,6 +2183,9 @@ def project_topology(path: Path, raw: Dict[str, Any], topology: Topology,
         # session works from.
         "drawing_status_counts": drawing_status_counts(edge_rows),
         "drawings_read_uncited": drawings_read_uncited(edge_rows),
+        # Every drawing-cited value's link, and the three lists that need a
+        # reader: disagreements, changes since an export, links waiting on Jeff.
+        "callout_links": project_links(links),
     }
 
 
@@ -2160,8 +2204,16 @@ def build(topologies_dir: Path,
           provenance: Optional[Dict[str, Any]] = None,
           meshes_dir: Optional[Path] = None,
           hardware_path: Optional[Path] = None,
-          drawing_checker_root: Optional[Path] = None) -> Dict[str, Any]:
+          drawing_checker_root: Optional[Path] = None,
+          callout_index_dir: Optional[Path] = None,
+          callout_events_dir: Optional[Path] = None) -> Dict[str, Any]:
     """The whole projection. ``meshes_dir`` is the data root's ``meshes/``.
+
+    ``callout_index_dir`` is drawing-checker's callout identity index and
+    ``callout_events_dir`` this repo's ``data/inbox/callout-links/``: every
+    linked value is resolved from them before any study folds
+    (:func:`tolerance_stack.callout_links.resolve_all`). ``None`` means no
+    index, and every linked value keeps its hand reading.
 
     ``drawing_checker_root`` is the drawing-checker checkout whose
     ``data/runs/`` a part's ``drawing_runs`` are read from
@@ -2203,6 +2255,9 @@ def build(topologies_dir: Path,
         provenance = prov.stamp(REPO_ROOT, topologies_dir, BUILT_BY)
 
     models = {t.id: t for _, _, t in topologies}
+    # Before anything folds: a linked value takes its parsed callout's value.
+    links = callout_links.resolve_all(models.values(), callout_index_dir,
+                                      callout_events_dir)
     meshes = installed_meshes(meshes_dir)
     aliases = load_mesh_aliases(topologies_dir)
     runs = drawing_checker_runs(drawing_checker_root)
@@ -2225,7 +2280,8 @@ def build(topologies_dir: Path,
         "variant_axis": VARIANT_AXIS,
         "topologies": [
             project_topology(path, raw, topology, studies.get(topology.id, []),
-                             meshes, aliases, hardware, runs, models)
+                             meshes, aliases, hardware, runs, models,
+                             links.get(topology.id))
             for path, raw, topology in in_model_order(topologies)
         ],
         "orphan_studies": orphans,
@@ -2255,6 +2311,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         default=str(DEFAULT_DC_ROOT),
         help="the drawing-checker checkout whose data/runs/ a part's drawing "
         "runs are read from",
+    )
+    ap.add_argument(
+        "--callout-index",
+        default=None,
+        help="drawing-checker's callout identity index (default: "
+        "<drawing-checker-root>/data/callout_identity/index); a copy in a scratch "
+        "root shows what a new export would change",
     )
     args = ap.parse_args(argv)
 
@@ -2305,8 +2368,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"note: no drawing-checker runs at {dc_root / 'data' / 'runs'} -- "
               f"every part projects no drawing runs", file=sys.stderr)
 
+    index_dir = Path(args.callout_index) if args.callout_index \
+        else dc_root / callout_links.INDEX_SUBDIR
+    if not index_dir.is_dir():
+        print(f"note: no callout identity index at {index_dir} -- every linked "
+              f"value keeps its hand reading", file=sys.stderr)
     projection = build(topologies_dir, provenance, meshes_dir,
-                       drawing_checker_root=dc_root)
+                       drawing_checker_root=dc_root,
+                       callout_index_dir=index_dir,
+                       callout_events_dir=Path(args.data_root) / callout_links.EVENTS_SUBDIR)
 
     # Wipe-and-rebuild, but only this script's own file.
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -2329,6 +2399,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"{sum(1 for p in topology['parts'] if p['drawing_runs'])} with a "
             f"drawing run"
         )
+        links = topology["callout_links"]
+        print("    drawing-cited values: " + ", ".join(
+            f"{n} {s}" for s, n in links["counts"].items())
+            + f"; {len(links['disagreements'])} disagreement(s), "
+            f"{len(links['since_export'])} change(s) since an export")
         for part in meshed:
             via = "" if part["mesh"]["part_id"] == part["id"] else \
                 f" (alias -> {part['mesh']['part_id']})"

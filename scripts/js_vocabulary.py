@@ -152,6 +152,12 @@ def _feature_identity_module():
     return feature_identity
 
 
+def _callout_links_module():
+    from tolerance_stack import callout_links  # noqa: PLC0415
+
+    return callout_links
+
+
 def _feature_geometry_module():
     from tolerance_stack import feature_geometry  # noqa: PLC0415
 
@@ -520,6 +526,16 @@ VOCABULARIES: Tuple[Vocabulary, ...] = (
     Vocabulary("viewer", "STANDING_CONFIDENCES",
                "tolerance_stack/feature_identity.py: STANDING_CONFIDENCES",
                _const(_feature_identity_module, "STANDING_CONFIDENCES")),
+    # Where a drawing-cited value comes from (a parsed callout, a hand
+    # reading, a link waiting on Jeff), and what happened to a linked callout
+    # since the export it was linked on -- the words a row, the study header
+    # and the model's lists print (apps/viewer/views/topology.js).
+    Vocabulary("viewer", "LINK_STATES",
+               "tolerance_stack/callout_links.py: LINK_STATES",
+               _const(_callout_links_module, "LINK_STATES")),
+    Vocabulary("viewer", "EXPORT_CHANGES",
+               "tolerance_stack/callout_links.py: EXPORT_CHANGES",
+               _const(_callout_links_module, "EXPORT_CHANGES")),
     Vocabulary("viewer", "ACTOR_KINDS",
                "tolerance_stack/feature_identity.py: ACTOR_KINDS",
                _const(_feature_identity_module, "ACTOR_KINDS")),
