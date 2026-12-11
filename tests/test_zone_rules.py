@@ -909,6 +909,12 @@ def test_a_modifier_and_a_composite_segment_are_read():
 # [real] -- every distinct callout text the end-stop study's edges cite, value by
 # value. The texts are the committed model's; a re-worded citation reddens here.
 REAL_CALLOUTS = [
+    # 2026-12-11, the pitch link's length reads its machined link's sheet (handoff
+    # the_fresh_reads_sure_findings_are_entered_in_the_model)
+    ("106.0 (basic, boxed) with ⌖ Ø0.15 B on Ø 14.288 ±0.006", None, [
+        ("basic", 106.0, {}),
+        ("position", 0.15, {"diametral": True, "datums": ["B"]}),
+        ("size", 14.288, {"plus": 0.006, "minus": 0.006, "diametral": True})]),
     ("Ø 4.826 ±0.010 (CF) with ⌖ Ø0.13Ⓛ A B C, 50.00 basic from datum B", None, [
         ("size", 4.826, {"plus": 0.01, "minus": 0.01, "diametral": True}),
         ("position", 0.13, {"modifier": "lmc", "diametral": True, "datums": ["A", "B", "C"]}),
@@ -944,7 +950,8 @@ REAL_CALLOUTS = [
         ("plus_minus", 1.575, {"plus": 0.0, "minus": 0.13})]),
     ("79.00 ±0.10", None, [("plus_minus", 79.0, {"plus": 0.1, "minus": 0.1})]),
     ("76.86 ±0.10", None, [("plus_minus", 76.86, {"plus": 0.1, "minus": 0.1})]),
-    ("⏥0.05", None, [("flatness", 0.05, {})]),
+    # 2026-12-11: the lower head's lower face cites its own parallelism to A
+    ("∥0.05 A", None, [("parallelism", 0.05, {"datums": ["A"]})]),
     ("5.00 ±0.05", None, [("plus_minus", 5.0, {"plus": 0.05, "minus": 0.05})]),
     ("113.67 (no tolerance printed); sheet 1 general-tolerance block X.XX = ±0.10", None, [
         ("plus_minus", 113.67, {"plus": 0.1, "minus": 0.1})]),

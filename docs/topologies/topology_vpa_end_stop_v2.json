@@ -5019,7 +5019,7 @@
       "part": "gas_spring_piston_214700_002",
       "from": "gas_spring_piston_body_od",
       "to": "gas_spring_piston_fastener_clocking",
-      "note": "The five holes the plate's fasteners enter, about the outer cylinder the guide rings ride on: 214700-002's ⌖ Ø0.2Ⓜ A B, as +/-0.1. Rooted on datum B since 2026-12-11, as option 1 of ISSUE_20261201_v2s_open_edges_start_at_a_feature_the_drawing_does_not_datum.md chose.",
+      "note": "The five holes the plate's fasteners enter, about the outer cylinder the guide rings ride on: 214700-002's ⌖ Ø0.2Ⓜ A B, as +/-0.1. Rooted on datum B, as the sheet places it.",
       "dimension": {
         "id": "piston_body_id_datum_to_fasteners",
         "name": "flange holes' position from the outer cylinder",
@@ -5059,7 +5059,7 @@
       "part": "gas_spring_piston_214700_002",
       "from": "gas_spring_piston_body_od",
       "to": "piston_body_head_locating_boss",
-      "note": "The spigot both piston heads sit on, about the outer cylinder the guide rings ride on: 214700-002's ⌖ Ø0.025Ⓜ A B on the Ø 40.000 boss, datum C, as +/-0.0125. Rooted on datum B since 2026-12-11, as option 1 of ISSUE_20261201_v2s_open_edges_start_at_a_feature_the_drawing_does_not_datum.md chose.",
+      "note": "The spigot both piston heads sit on, about the outer cylinder the guide rings ride on: 214700-002's ⌖ Ø0.025Ⓜ A B on the Ø 40.000 boss, datum C, as +/-0.0125. Rooted on datum B, as the sheet places it.",
       "dimension": {
         "id": "piston_body_id_datum_to_head_boss",
         "name": "head locating boss's position from the outer cylinder",

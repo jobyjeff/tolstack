@@ -52,3 +52,10 @@ model:
   instead of the shift.
 
 The citation fix this issue names still stands, and no number moves.
+
+## Addendum 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`): v2 entered, v1 left frozen
+
+v2's `piston_head_lower_face_flatness` now cites `∥0.05 A` (214699-002 sheet 1, zone B6, bbox [347.0, 637.6, 409.1, 653.8]). The band, ±0.025 inferred, is unchanged; the dimension's name now says parallelism. The feature layer reads the new callout as an orientation to A, not a flatness shift. The composed −7 row moves 0.0432 → 0.0431, and the +72 row is unchanged.
+
+v1 keeps `⏥0.05`, because the handoff froze v1 apart from two edges. `tests/test_kinematic.py` now pins the edge under `TEN_COPIED_THEN_RECITED`: the same band and another callout. v1's half is what remains here.
+

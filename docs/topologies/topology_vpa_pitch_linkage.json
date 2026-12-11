@@ -1559,7 +1559,7 @@
       "interface": "cylindrical_slide",
       "from": "hub_spindle_bore_axis",
       "to": "pitch_plate_spindle_bore_axis",
-      "note": "No joint. The pitch plate does not ride on the spindle: it is guided by the piston body in the gas-spring mount's guide rings (Jeff, 2026-12-10: 'The spindle doesn't interact with the gas spring/pitch plate (though it is coaxial in CAD)'). Neither end is the spindle either: `hub_spindle_bore_axis` is the hub boss the tangential link mount pilots on, and `pitch_plate_spindle_bore_axis` the plate's boss that pilots in the piston body. The edge is kept, not retired: feature-identity events 0003 and 0005 stand on its ends, ids are join keys, and its interface word is the axis comparison the annotator draws (ISSUE_20261107_one_edge_only_should_claim_the_plate_slide_interface.md). No value recorded, and none is to come."
+      "note": "No joint. The pitch plate does not ride on the spindle: it is guided by the piston body in the gas-spring mount's guide rings (Jeff: 'The spindle doesn't interact with the gas spring/pitch plate (though it is coaxial in CAD)'). Neither end is the spindle either: `hub_spindle_bore_axis` is the hub boss the tangential link mount pilots on, and `pitch_plate_spindle_bore_axis` the plate's boss that pilots in the piston body. The edge is kept, not retired: feature-identity events 0003 and 0005 stand on its ends, ids are join keys, and its interface word is the axis comparison the annotator draws (ISSUE_20261107_one_edge_only_should_claim_the_plate_slide_interface.md). No value recorded, and none is to come."
     },
     {
       "id": "pitch_plate_slide_bushings_to_piston_body",

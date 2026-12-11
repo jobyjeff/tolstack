@@ -77,8 +77,9 @@ def v1_view():
 MODEL_V2_COUNTS = {
     # 2026-12-09 (the_piston_body_is_held_in_the_end_stop_model): the piston
     # body's top face, one feature; its two dimensions in and the bore-to-shoulder
-    # edge out, one dimension more.
-    "bodies": 5, "parts": 40, "features": 137, "dimensions": 109,
+    # edge out, one dimension more. 2026-12-11: the gas-spring mount's boss
+    # from its datum B, one more.
+    "bodies": 5, "parts": 40, "features": 137, "dimensions": 110,
     "interfaces": 67, "contacts": 25, "gaps": 42,
     "between_bodies": 10, "within_bodies": 57, "joints": 50,
     # Since 2026-12-03 (the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount)
@@ -201,7 +202,7 @@ MODEL_V2_BASE_PARTS = {
     "hub": (10, 11),
     "tan_link_mount_215175_002": (9, 8),
     "sealed_bushing_214723_002": (4, 3),
-    "gas_spring_mount_213668_002": (9, 8),
+    "gas_spring_mount_213668_002": (9, 9),  # +1 2026-12-11: the boss from B
     "piston_cover_214958_002": (4, 3),
 }
 
