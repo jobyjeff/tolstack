@@ -30,6 +30,19 @@
     // (identity_fold.js). Under projectionDir for the reason the kinematic
     // projection is: that is the one directory drawing-checker serves.
     identityLog: ["feature-identity", "log.json"],
+    // The model's hit-list, under projectionDir
+    // (scripts/build_model_review_projection.py; tolerance_stack/
+    // model_review.py's SERVED_SUBDIR): the Checklist's lines, and the served
+    // copy of the sign-off inbox, which the page folds against them.
+    modelReviewChecklist: ["model-review", "checklist.json"],
+    modelReviewLog: ["model-review", "log.json"],
+    // The sign-off inbox, repo-relative: where a sign-off made on the page is
+    // written, through a folder grant asked for at the first one
+    // (storage/review_writer.js).
+    modelReviewInbox: ["data", "inbox", "model-review"],
+    // Who signs on this machine: a sign-off made on the page is recorded as
+    // "viewer:<reviewer>" (tolerance_stack/model_review.py's ACTOR_KINDS).
+    reviewer: "jeff",
     stacksDir: ["docs", "tolerance_stacks"],
 
     // drawing-checker's local web UI. A crop resolved through a run links to

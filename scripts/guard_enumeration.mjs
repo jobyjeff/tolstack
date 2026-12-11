@@ -437,9 +437,12 @@ export const DECLARED_GUARDS = {
   // word, and the study pane's counts and link panel. Each carries a spec.
   // Review round 1: the row's link word moved from the element cell to the
   // sourcing cell, and its guard was renamed for it; its spec is renamed with it.
-  // Review merge (2026-12-10, round 2): integration's 636 + this branch's 4 against
-  // the merge base's 634, names digest re-measured on the merge.
-  fast: { declared: 640, enrollable: 640, names: "3712fa1aa136" },
+  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +1 -- the Checklist
+  // prints a value and its limits as transcribed. It carries a spec.
+  // Review merge (2026-12-10, round 2): 634 on the merge base, + 2
+  // (a_feature_shows_its_own_citation_or_none), + 1 (every_feature_and_edge_
+  // is_on_a_hit_list), + 4 (this branch) = 641; names digest re-measured on the merge.
+  fast: { declared: 641, enrollable: 641, names: "ad5a11b9ecdc" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -923,7 +926,10 @@ export const DECLARED_GUARDS = {
   // say a node pictures no side and shows at most its own crop. None of the three
   // had a spec before the rename and none has one now; the fast tier's six
   // witnessed specs (the [real] walk among them) carry the contract.
-  browser: { declared: 822, enrollable: 795, names: "02fdfabdaf2d" },
+  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +16 -- "the model's
+  // Checklist": fifteen, each with a spec (the grid's selection among them), and
+  // its `[real] ... (skipped: ...)` push, whose condition is the literal `true`.
+  browser: { declared: 838, enrollable: 811, names: "4e05e05543c8" },
 };
 
 

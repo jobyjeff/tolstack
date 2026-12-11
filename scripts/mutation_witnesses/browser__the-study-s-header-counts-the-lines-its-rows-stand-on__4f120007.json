@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+  "expect_red": "the study's header counts the lines its rows stand on",
+  "mutations": [
+    {
+      "contract": "the study's count is of the lines its rows stand on",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
+      "note": "the whole model's count instead of the study's",
+      "file": "apps/viewer/views/checklist.js",
+      "find": "var only = VA.reviewStudyLines(list.lines, studyId);\n    if (!only.length) return null;",
+      "replace": "var only = null;"
+    }
+  ]
+}

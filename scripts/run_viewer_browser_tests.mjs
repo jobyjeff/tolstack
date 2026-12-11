@@ -3600,6 +3600,186 @@ async function twoBodyModel() {
 const MAP_BOUND_FEATURE = "hub@hub_spindle_bore_axis";
 const MAP_BOUND_EDGE = "hub_boss_in_tan_link_mount_pilot";
 
+// The model's hit-list (handoff every_feature_and_edge_is_on_a_hit_list): the
+// Checklist under the end-stop model lists every node and edge of its topology
+// file, each row's mark is what the served log says of it, a row opens to its
+// questions and evidence and selects its element on the map and in the grid,
+// the study header counts the lines its rows stand on, and a sign-off made on
+// the page (through a folder grant faked in memory) is written in the
+// script's shape and turns its row.
+const CHECKLIST_TOPOLOGY = "vpa_end_stop_v2";
+const CHECKLIST_STUDY = "vpa_end_stop_v2_blade_pitch_at_the_stops";
+
+async function testTheChecklist(browser, label) {
+  const checks = [];
+  const push = (name, cond) => checks.push({ name, cond: !!cond });
+  const errors = [];
+  const projection = await readProjection("model-review/checklist.json");
+  const servedLog = await readProjection("model-review/log.json");
+  const list = projection && (projection.checklists || []).find((c) => c.topology === CHECKLIST_TOPOLOGY);
+  if (!list) {
+    push("[real] the Checklist on the end-stop model (skipped: no model-review/checklist.json -- " +
+      "run scripts/build_model_review_projection.py, or pass --repo <a root built from this tree>)", true);
+    return reportSuite(label, checks, errors);
+  }
+  const file = JSON.parse(await readFile(join(REPO, "docs", "topologies", "topology_vpa_end_stop_v2.json"), "utf8"));
+  const events = ((servedLog && servedLog.events) || []).filter((e) => e && e.topology_id === CHECKLIST_TOPOLOGY);
+  const signedLines = new Set(events.map((e) => e.line));
+  const server = await startRepoRootServer();
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const page = await browser.newPage({ viewport: { width: 1700, height: 1200 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  // A folder grant in memory: the repo root with an empty data/ tree.
+  await page.addInitScript(() => {
+    function dir(name) {
+      const kids = new Map();
+      return {
+        kind: "directory", name, kids,
+        async queryPermission() { return "granted"; },
+        async requestPermission() { return "granted"; },
+        async getDirectoryHandle(n, o) {
+          if (!kids.has(n)) {
+            if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+            kids.set(n, dir(n));
+          }
+          return kids.get(n);
+        },
+        async getFileHandle(n, o) {
+          if (!kids.has(n)) {
+            if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+            let text = "";
+            kids.set(n, { kind: "file", name: n,
+              async createWritable() { let buf = ""; return { async write(t) { buf += t; }, async close() { text = buf; } }; },
+              async getFile() { return { async text() { return text; } }; } });
+          }
+          return kids.get(n);
+        },
+        async *entries() { for (const [k, v] of kids) yield [k, v]; },
+      };
+    }
+    const root = dir("tolstack");
+    root.kids.set("data", dir("data"));
+    window.__fakeRoot = root;
+    window.showDirectoryPicker = async () => root;
+  });
+  try {
+    await page.goto(`${url}/apps/viewer/topology.html?topology=${CHECKLIST_TOPOLOGY}`, { waitUntil: "load" });
+    const entry = `#navtree [data-nav-kind="checklist"][data-nav-id="${CHECKLIST_TOPOLOGY}"]`;
+    const offered = await page.waitForSelector(entry, { timeout: 30000 }).then(() => true, () => false);
+    push("the nav offers a Checklist under the end-stop model", offered);
+    if (!offered) throw new Error("no Checklist in the nav");
+    await page.click(entry);
+    await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 15000 });
+    const rows = await page.$$eval("#detail .ck tr.ck__row", (trs) =>
+      trs.map((tr) => [tr.getAttribute("data-review-line"),
+        tr.querySelector("[data-review-state]").getAttribute("data-review-state")]));
+    const want = file.nodes.map((n) => `feature:${n.id}`).concat(file.edges.map((e) => `edge:${e.id}`));
+    console.log(`  the Checklist: ${rows.length} rows, ${want.length} nodes and edges in the file`);
+    push("the Checklist has one row per node and edge of the topology file", rows.length === want.length &&
+      [...new Set(rows.map((r) => r[0]))].sort().join() === [...want].sort().join());
+    const count = await page.$eval('#detail [data-review-count="lines"] .ck__num', (n) => n.textContent);
+    push("the head counts the lines", Number(count) === want.length);
+    const unsignedOpen = rows.filter((r) => !signedLines.has(r[0])).every((r) => r[1] === "not_checked");
+    push("every line the served log does not name reads not checked", unsignedOpen);
+    push("the Checklist is grouped by body then part",
+      (await page.$$("#detail .ck tr.ck__group--body")).length >= 5 &&
+      (await page.$$("#detail .ck tr.ck__group--part")).length >= 10);
+
+    // The pilot bore: its mark is the log's, and its row opens to the evidence.
+    const pilot = "feature:piston_cover_pilot_bore";
+    const pilotEvents = events.filter((e) => e.line === pilot);
+    const pilotRow = rows.find((r) => r[0] === pilot);
+    if (pilotEvents.length) {
+      const last = pilotEvents[pilotEvents.length - 1];
+      push("the pilot bore's row reads the served log's verdict", pilotRow && pilotRow[1] === last.verdict);
+    }
+    await page.click(`#detail tr.ck__row[data-review-line="${pilot}"]`);
+    await page.waitForSelector(`#detail [data-review-detail="${pilot}"]`, { timeout: 10000 });
+    const detailText = await page.$eval(`#detail [data-review-detail="${pilot}"]`, (n) => n.textContent);
+    push("an open row shows its citation, its crop and its bound surface",
+      /Citation/.test(detailText) && /Crop/.test(detailText) && /Bound/.test(detailText));
+    if (pilotEvents.length) {
+      const ev = pilotEvents[pilotEvents.length - 1].evidence[0];
+      push("an open signed row shows its answers and evidence",
+        /Evidence/.test(detailText) && detailText.includes(ev.document || ev.note || "") &&
+        (await page.$$(`#detail [data-review-detail="${pilot}"] .ck__answer`)).length > 0);
+    }
+    const selected = await page.evaluate(() => Array.from(document.querySelectorAll(
+      "#topopane svg.tv__map [data-map-kind]")).filter((n) => /--selected\b/.test(n.getAttribute("class") || ""))
+      .map((n) => n.getAttribute("data-map-id")));
+    push("opening a row selects its element on the map",
+      selected.some((id) => String(id).includes("piston_cover_pilot_bore")));
+    // ...and an edge's row selects its row in the grid, too.
+    const endStop = "edge:piston_cover_flange_to_end_stop";
+    await page.click(`#detail tr.ck__row[data-review-line="${endStop}"]`);
+    await page.waitForSelector(`#detail [data-review-detail="${endStop}"]`, { timeout: 10000 });
+    const gridSelected = await page.$$eval("#topogrid tr.tvrow--selected", (trs) =>
+      trs.map((tr) => tr.getAttribute("data-id")));
+    console.log(`  the grid's selected rows: ${gridSelected.join(", ")}`);
+    push("opening a row selects its element in the grid",
+      gridSelected.some((id) => String(id).includes("piston_cover_flange_to_end_stop")));
+
+    // Jeff signs a line from the row: the event is the script's shape, the
+    // served copy is rewritten, and the row turns.
+    const boss = "feature:hub_spindle_bore_axis";
+    await page.click(`#detail tr.ck__row[data-review-line="${boss}"]`);
+    const form = `#detail [data-review-detail="${boss}"] details.ck__sign`;
+    await page.waitForSelector(form, { timeout: 10000 });
+    await page.click(`${form} > summary`);
+    for (const q of ["value_is_the_callout", "callout_is_this_feature", "crop_shows_the_callout",
+      "surface_is_this_feature"]) {
+      await page.click(`${form} button[data-question="${q}"][data-answer="yes"]`);
+    }
+    await page.selectOption(`${form} select.ck__verdict`, "checked");
+    await page.click(`${form} button.ck__go`);
+    await page.waitForFunction((l) => {
+      const m = document.querySelector(`#detail tr.ck__row[data-review-line="${l}"] [data-review-state]`);
+      return m && m.getAttribute("data-review-state") === "checked";
+    }, boss, { timeout: 10000 }).catch(() => {});
+    const written = await page.evaluate(async () => {
+      const inbox = await (await (await window.__fakeRoot.getDirectoryHandle("data")).getDirectoryHandle("inbox"))
+        .getDirectoryHandle("model-review");
+      const out = [];
+      for await (const [name, h] of inbox.entries()) out.push([name, JSON.parse(await (await h.getFile()).text())]);
+      const served = await (await (await (await (await window.__fakeRoot.getDirectoryHandle("data"))
+        .getDirectoryHandle("projections")).getDirectoryHandle("viewer")).getDirectoryHandle("model-review"))
+        .getFileHandle("log.json");
+      return { out, served: JSON.parse(await (await served.getFile()).text()) };
+    }).catch((e) => ({ error: String(e) }));
+    const ev = written.out && written.out[0] && written.out[0][1];
+    const line = list.lines.find((l) => l.id === boss);
+    if (written.error) console.log(`  the fake folder: ${written.error}`);
+    push("a sign-off on the page writes one event in the script's shape",
+      ev && written.out.length === 1 && written.out[0][0] === "0001_feature_hub_spindle_bore_axis_review.json" &&
+      ev.schema === "joby.tolerance_stack/model-review/v0" && ev.recorded_by === "viewer:jeff" &&
+      ev.verdict === "checked" && ev.fingerprint === line.fingerprint && ev.answers.edge_joins_its_features === "does_not_apply");
+    push("the served copy is rewritten from the inbox",
+      written.served && written.served.events && written.served.events.length === 1);
+    const bossState = await page.$eval(`#detail tr.ck__row[data-review-line="${boss}"] [data-review-state]`,
+      (n) => n.getAttribute("data-review-state"));
+    push("the signed row turns", bossState === "checked");
+
+    // The study's header counts the lines its rows stand on.
+    const study = `#navtree [data-nav-kind="kinematic"][data-nav-id="${CHECKLIST_STUDY}"]`;
+    await page.click(study);
+    await page.waitForSelector("#detail [data-review-study-count]", { timeout: 15000 });
+    const studyText = await page.$eval("#detail [data-review-study-count]", (n) => n.textContent);
+    const standing = list.lines.filter((l) => (l.rows || []).some((r) => r.study === CHECKLIST_STUDY)).length;
+    console.log(`  the study's header: ${studyText}; ${standing} lines stand under it`);
+    push("the study's header counts the lines its rows stand on",
+      new RegExp(`^\\d+ of ${standing} lines signed`).test(studyText));
+    await page.click("#detail [data-review-study-count]");
+    push("the study's count opens the Checklist",
+      await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 10000 }).then(() => true, () => false));
+  } catch (err) {
+    errors.push(String(err && err.stack || err));
+  } finally {
+    await page.close();
+    server.close();
+  }
+  return reportSuite(label, checks, errors);
+}
+
 async function testTheMap(browser, label, topologies) {
   const checks = [];
   const push = (name, cond) => checks.push({ name, cond: !!cond });
@@ -16824,6 +17004,8 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         (label) => testBindingFormWidthViewAndGlow(browser, label, topologies)],
       ["a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
         (label) => testFeatureOpensOnItsView(browser, label, topologies)],
+      ["the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+        (label) => testTheChecklist(browser, label)],
       ["the annotate pane's browser check (the mock passes of apps/annotate/run_browser_check.mjs)",
         (label) => testAnnotateBrowserCheck(label)],
     ];

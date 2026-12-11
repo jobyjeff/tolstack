@@ -99,6 +99,15 @@ tolerance_stack/
                     export, a disagreement keeps the hand reading, a change is
                     listed. stdlib plus feature_identity and stack. Added
                     2026-12-10 -- see docs/SOP_TOLERANCE_STACK.md, element_id.
+  model_review.py   the model's hit-list: a line per node and per edge of a
+                    model with what a checker reads (value, band, citation,
+                    its own crop, the bound surface and whose, the study rows
+                    on it) and the snapshot a sign-off vouches for; the
+                    questions, answers and verdicts; the sign-off event, the
+                    fold (a moved snapshot un-signs, a person's wins) and the
+                    inbox data/inbox/model-review/ with its served copy.
+                    stdlib plus feature_identity and topology. Added
+                    2026-12-10.
 scripts/
   build_viewer_projection.py   fold() -> data/projections/viewer/results.json
   build_viewer_crops.py        source_ref -> a crop PNG + crops.json (needs PyMuPDF)
@@ -126,8 +135,9 @@ scripts/
                                and still uncited.
   projection_provenance.py     which tree built a projection, + the ancestry gate
                                that refuses an older tree's rebuild. Added
-                               2026-08-10; stdlib only. Imported by all twelve
+                               2026-08-10; stdlib only. Imported by all thirteen
                                projection writers (the three above and
+                               `scripts/build_model_review_projection.py`, 2026-12-10,
                                `scripts/build_part_names_projection.py`, 2026-10-20,
                                `scripts/build_feature_frames.py`, 2026-12-01,
                                `scripts/build_feature_sensitivities.py`, 2026-12-01,
@@ -261,6 +271,18 @@ scripts/
                                inbox data/inbox/feature-views/ (never rewritten) and its
                                served copy under data/projections/viewer/.
                                Added 2026-12-09; stdlib only.
+  review_model.py              the agent write path into
+                               data/inbox/model-review/: list a model's lines,
+                               show a line, sign it off (or the rows of a
+                               report, refused whole), checked against the line and the
+                               questions first; rewrites the served copy.
+                               Added 2026-12-10; stdlib plus model_review.
+  build_model_review_projection.py the hit-list ->
+                               data/projections/viewer/model-review/checklist.json,
+                               stamped, and the served copy of the sign-off
+                               inbox beside it, which the viewer's Checklist
+                               reads. Added 2026-12-10; stdlib plus model_review
+                               and projection_provenance.
   record_spec_crop_region.py   the verb behind docs/spec_library/crop_regions.json:
                                validates a rect against the pile document and the
                                sheet it names, previews it, and appends the entry.

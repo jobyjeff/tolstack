@@ -539,6 +539,41 @@ docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_i
 The whole browser tier was starting under the slot for part of the window. (found_by for this entry:
 docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)
 
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list
+
+630 s against the 600 s budget (over by 0m30s), in the handoff's worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+— 2 failed (the worktree-only viewer js-suite wrapper, and a spec file name of this branch's, renamed and
+green since), 3227 passed, 23 skipped. Ledger row recorded. This branch adds `tests/test_model_review.py`
+(18 tests, about 2 s). The witness runner and a browser walk held the slot for part of the window.
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list, review round 2
+
+652 s against the 600 s budget (over by 0m52s), in the handoff's worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 2 failed, 3228 passed, 23 skipped. Ledger row recorded.
+- Both failures are the JS-suite wrappers. The viewer one is the worktree-only
+  skip.
+- The annotate one is its `[real]` check refusing a projection stamped before
+  this round's commit. Rebuilt, `node apps/annotate/run_tests.cjs` read 343/343.
+
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list, review (post-merge)
+
+1668 s against the 600 s budget (OVER BUDGET by 17m48s, ledger row recorded),
+in the review worktree on merged tree `1c0f73d4`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 1 failed, 3225 passed, 23 skipped, 4 errors. **This is not a clean
+measurement.** It ran alongside the reviewer's scratch-root build of all eleven
+projections, and contact suggestions alone takes about 18 minutes. The 4 errors
+are `tests/test_mutation_witnesses.py` setup, where `guard_enumeration.mjs
+--executed` hit its 600 s subprocess timeout. Run alone afterwards, that file was
+49 passed in 93 s. The failure is the worktree-only viewer JS wrapper. Read the
+tactical's 652 s above as this tree's figure.
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
 ## 2026-12-10 — a_feature_shows_its_own_citation_or_none (tactical)
 
 604 s against the 600 s budget (over by 0m04s), in the worktree:
