@@ -776,3 +776,22 @@ tree `8053d1bb`), from the review worktree:
 chevron check, a saved folder the browser never answers about, the right-click menus,
 the tree holds still), each re-run alone in the review report. (found_by for this entry:
 docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md)
+
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list, review (post-merge)
+
+4025 s against the 1800 s merge budget. The runner wrote its own ledger row
+(tree `5a63628a`). Command: `node scripts/run_viewer_browser_tests.mjs --repo
+C:/workspace/tolstack/data/scratch/hl1210`. Result: 53/55. The reds are "a
+feature's form" (0/2, 618 s; 14/14 when run alone) and "annotate rail holds
+still" (aborted; the deferred pause/play timing class). Slowest suites:
+- 618 s: a feature's form (a stall, red)
+- 347 s: the annotate pane's browser check
+- 265 s: the right-click menus
+- 237 s: the model drawn alone
+- 210 s: topology file://
+- 193 s: the binding form keeps its width
+- 179 s: topology http
+- 142 s: 3D pane follows the selection
+
+This handoff's own suite took 20 s.
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)

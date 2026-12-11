@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md
 reviewer: agent
 date: 2026-12-10
-verdict: REQUEST CHANGES
-blockers: 1
+verdict: APPROVE (round 2)
+blockers: 0
 ---
 
 # Review 2026-12-10 — every_feature_and_edge_is_on_a_hit_list
@@ -179,3 +179,89 @@ the missing deep link were filed by the tactical agent as
 - Re-run the tactical row of CLAUDE.md's table, including `--only "the model's
   Checklist"`.
 - In the lesson, quote the node line that prints a four-decimal value as transcribed.
+
+## Re-run 2026-12-10 — round 2
+
+Round 1 was REQUEST CHANGES with 1 blocker. **Round 2 is APPROVE with 0 blockers.**
+Every round-1 finding is closed by `439bc994` and `30dc7e60`, both on
+`handoff/every_feature_and_edge_is_on_a_hit_list` at `30dc7e60`.
+
+| Round-1 finding | Round 2 |
+|---|---|
+| **B1**: rounded value and a JS-computed band | `VA.reviewValueText` now prints `VA.fmt(nominal) [VA.fmt(min), VA.fmt(max)]` with no arithmetic. A fast-tier test pins `47.5696 [47.5696, 47.7012]`, `4.8133 [4.8006, 4.8133]` and `0 [-0.09017, 0.09017]`. The fast spec is witnessed (below). **Closed.** |
+| **S1**: README says read-only and omits the Checklist | "Read-only, with one exception" names the one write. A new section, "The Checklist — the model's hit-list", describes the page. The Layout lists `storage/review_writer.js` and `checklist`, and `adapter.js` is now "every method reads". **Closed.** |
+| N1: the DoD test used another feature | Added `test_the_pilot_bore_signed_wrong_reads_not_signed_once_it_gains_a_cited_size`: `wrong` reads `not_checked` with `changed == ["value", "citation"]`. **Closed.** |
+| N2: no test for selection in the grid | Browser check "opening a row selects its element in the grid", with a spec. **Closed.** |
+| N3: UTC date on the row | `localStamp` reads the reader's calendar. **Closed.** |
+| N4: Python and JS disagree on a non-integer `seq` | Both folds now skip a non-integer `seq`, and both reject `true`. The parity test plants `"9"` and `true`. **Closed.** One residue: Python skips a float like `9.0` and JS keeps it. No writer produces one, so I'm not filing it. |
+
+The round-2 lesson section re-derives. Its 31-of-202 figure is mine from round
+1, and its "fast spec proved by hand" is confirmed by the runner below.
+
+### Merges
+
+- `c486e476` merges `handoff/…@30dc7e60`. `1c0f73d4` merges `integration@c3483e7b`
+  (only the chevron suite's `namedWait` in the browser runner).
+- `415c1b11` merges `integration@8ecdc8c2`, which brought
+  `a_feature_shows_its_own_citation_or_none` (viewer `element_record.js`,
+  `topology_app.js`, `detail.js`, `crop.js` and the guard pins). It had three
+  conflicts:
+  - `apps/viewer/topology.css`: both sides appended a block at the file's end.
+    I kept both, this handoff's `.ck__*` and `.kmhead__review` first, then
+    integration's `.detail__standson*` and `.detail__crop-caption`.
+  - `docs/issues/ISSUE_20261022_…ten_minute_budget.md`: both sides appended
+    dated measurement sections. I kept both.
+  - `scripts/guard_enumeration.mjs`: each side's pins were measured without the
+    other's guards, so neither side was right. I took integration's as a
+    placeholder and re-measured with `node scripts/guard_enumeration.mjs --json`:
+    - fast `637/637 fd2020adba3e` = integration's 636 + this handoff's 1;
+    - browser `838/811 4e05e05543c8` = integration's 822/795 + this handoff's 16.
+    I kept both sides' comments. `git diff HEAD | grep` for marker lines finds
+    none.
+
+### Post-merge tiers
+
+The tiers ran on `1c0f73d4`, and those marked † were re-run on `415c1b11` after
+the second merge. The scratch root was `C:/workspace/tolstack/data/scratch/hl1210`,
+all eleven builders run from the review worktree with `--data-root`. Every stamp
+was clean and paired with the tree.
+
+| Tier | Result |
+|---|---|
+| default, `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, review worktree | 1 failed, 3225 passed, 23 skipped, 4 errors, 1668 s (see the list below) |
+| † risky subset: `test_model_review`, `test_mutation_witnesses`, `test_js_vocabulary_is_generated`, `test_js_python_vocabulary`, `test_viewer_readme_doc_facts`, `test_viewer_deep_link_contract`, `test_architecture_inventory`, `test_app_type_scale`, `test_claims_registry`, `test_viewer_projection` | 278 passed |
+| † `node apps/viewer/run_tests.cjs --repo …/hl1210` | **637/637**, paired at `1c0f73d4` (the second merge moved no projection input) |
+| `node apps/annotate/run_tests.cjs` | 343/343, no SKIP lines |
+| whole browser tier, `node scripts/run_viewer_browser_tests.mjs --repo …/hl1210` | 53/55, 4025 s (ledger `merge` row, tree `5a63628a`; see the list below) |
+| † `--only "the model's Checklist"` | **15/15** |
+| witness gate, `--repo …/hl1210 --changed-since master --budget-min 10` | exit 0: 97 selected, 15/97 reached, 15/15 witnessed, 10m37s, 82 left to the sweep |
+| witness `--only` on the two round-2 specs (the gate left both to the sweep) | **2/2 witnessed**, 1m51s |
+
+About the default tier:
+- The failure is the worktree-only `test_viewer_js_suite` wrapper, covered by the
+  `--repo` row.
+- The 4 errors are `test_mutation_witnesses.py` setup: a 600 s subprocess timeout,
+  under contention with my own projection build. That file ran 49 passed when
+  alone.
+- The conftest prints no contention header lines here.
+- The 1668 s is contended and over budget. It is recorded on the ledger and
+  appended to `ISSUE_20261022_…`.
+
+About the browser tier's two reds:
+- **"a feature's form"**: 0/2 in the tier (618 s stall), then 14/14 alone.
+- **"annotate rail holds still"**: aborted in the tier, then 7/9 and 8/9 alone,
+  failing on `[real] and a pause in the pane holds the page on the frame it
+  stopped on`. It passed 9/9 on an `integration` baseline worktree, and 9/9
+  twice on `415c1b11`. This diff touches nothing in `apps/annotate/` or the
+  pane's transport. It is the deferred timing class
+  `ISSUE_20261210_the_rail_suites_pane_play_check_samples_before_the_transport_starts.md`,
+  and I appended a dated sighting there.
+- The tier's 4025 s is over budget and appended to
+  `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`.
+
+The scratch root, the baseline worktree and the junctions are removed after
+landing. Nothing was written to the main checkout's `data/`. The round-1 note
+still stands: the main checkout's `topologies.json` and
+`model-review/checklist.json` carry this branch's stamp until the batch merge.
+
+**APPROVE (round 2).** Landing on `integration` by fast-forward from this branch.
