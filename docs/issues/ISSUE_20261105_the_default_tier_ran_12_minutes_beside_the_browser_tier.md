@@ -33,3 +33,7 @@ alone, close this issue as contention.
 
 ## Addendum 2026-11-08 (the_annotate_pacing_checks_step_a_virtual_clock)
 `venv-win/Scripts/python.exe -m pytest -q` (serial; `-n` is not installed in the main venv), worktree, ran 666 s (11m06s) beside a concurrent annotate browser loop: 1737 passed, 1 skipped, 1 expected worktree red. Over the 10-minute budget by 1m06s.
+
+## Addendum 2026-12-10 (the_chevron_check_says_why_it_is_red)
+
+Default tier in a worktree: 726 s (12m06s), over the 10 min budget by 2m06s; 3224 passed, 2 failed (the two worktree-only JS-suite reds), 1 skipped. Run beside other sessions' browser runs. No `--durations` taken.
