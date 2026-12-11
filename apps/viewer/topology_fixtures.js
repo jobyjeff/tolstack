@@ -65,6 +65,12 @@
 // and the builder writes exactly these for a model with no open dimension. A
 // chip of each status is stated in tests.js, on a copy.
 //
+// Each node's `size_link: null` and each edge's `link: null` are the eighth
+// (handoff a_slice_of_the_model_reads_its_values_from_the_parsed_drawing,
+// 2026-12-10): the builder writes them on every node and edge, null where the
+// value is not cited to a drawing, and no demo value is. A row's link word and
+// the link panel are stated in tests.js, on a copy.
+//
 // Each study's `checks: []` is the third thing patched in by hand
 // (viewer_error_surface_and_layout, 2026-09-09): `topology_projection_emits_
 // study_checks` (391dc7c) added the field to project_study() after this
@@ -490,6 +496,7 @@
             "interface": null,
             "size": null,
             "size_gap": null,
+            "size_link": null,
             "size_crop_key": null
           },
           {
@@ -510,6 +517,7 @@
             "interface": null,
             "size": null,
             "size_gap": null,
+            "size_link": null,
             "size_crop_key": null
           },
           {
@@ -530,6 +538,7 @@
             "interface": null,
             "size": null,
             "size_gap": null,
+            "size_link": null,
             "size_crop_key": null
           },
           {
@@ -590,6 +599,7 @@
               }
             },
             "size_gap": null,
+            "size_link": null,
             "size_crop_key": {
               "topology": "demo_mechanism",
               "node": "arm_tip"
@@ -613,6 +623,7 @@
             "interface": null,
             "size": null,
             "size_gap": "the bushing bore is not dimensioned on any sheet in hand",
+            "size_link": null,
             "size_crop_key": null
           },
           {
@@ -632,6 +643,7 @@
             "interface": null,
             "size": null,
             "size_gap": null,
+            "size_link": null,
             "size_crop_key": null
           }
         ],
@@ -701,7 +713,8 @@
             },
             "transform_declared": null,
             "interface": null,
-            "drawing_status": null
+            "drawing_status": null,
+            "link": null
           },
           {
             "id": "post_height",
@@ -768,7 +781,8 @@
             },
             "transform_declared": null,
             "interface": null,
-            "drawing_status": null
+            "drawing_status": null,
+            "link": null
           },
           {
             "id": "arm_pin_to_tip",
@@ -822,7 +836,8 @@
             },
             "transform_declared": "arm_linear_to_rotary",
             "interface": null,
-            "drawing_status": null
+            "drawing_status": null,
+            "link": null
           },
           {
             "id": "post_bushing_offset",
@@ -862,7 +877,8 @@
             },
             "transform_declared": null,
             "interface": null,
-            "drawing_status": null
+            "drawing_status": null,
+            "link": null
           },
           {
             "id": "strut_length",
@@ -922,7 +938,8 @@
             },
             "transform_declared": null,
             "interface": null,
-            "drawing_status": null
+            "drawing_status": null,
+            "link": null
           },
           {
             "id": "tip_to_strut_end",
@@ -948,7 +965,8 @@
             },
             "transform_declared": null,
             "interface": null,
-            "drawing_status": null
+            "drawing_status": null,
+            "link": null
           }
         ],
         "transforms": [
