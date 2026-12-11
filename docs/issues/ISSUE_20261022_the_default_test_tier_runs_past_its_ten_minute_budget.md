@@ -538,3 +538,12 @@ docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_i
 — 2 failed (the two worktree-only js-suite wrappers), 3202 passed, 23 skipped. Ledger row recorded.
 The whole browser tier was starting under the slot for part of the window. (found_by for this entry:
 docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md)
+
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list
+
+630 s against the 600 s budget (over by 0m30s), in the handoff's worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+— 2 failed (the worktree-only viewer js-suite wrapper, and a spec file name of this branch's, renamed and
+green since), 3227 passed, 23 skipped. Ledger row recorded. This branch adds `tests/test_model_review.py`
+(18 tests, about 2 s). The witness runner and a browser walk held the slot for part of the window.
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
