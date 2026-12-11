@@ -1,6 +1,6 @@
 ---
 priority: high
-depends_on: []
+depends_on: [batch_1_is_walked_counted_and_the_next_is_staged]
 model: opus
 hitl: false
 needs_trunk: false
