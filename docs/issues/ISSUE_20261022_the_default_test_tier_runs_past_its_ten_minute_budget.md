@@ -675,3 +675,11 @@ Result: 2 failed (the two worktree-only JS-suite wrappers), 3256 passed,
 24 skipped, 4 deselected in 689.24 s. Nothing else ran alongside it. Ledger row
 recorded.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_batch_1_is_walked_counted_and_the_next_is_staged.md)
+
+## Measurement 2026-12-11 (handoff an_accepted_twin_stays_on_the_design_mesh)
+
+989 s (16m29s) against the 10-minute budget, OVER BUDGET by 6m29s, for
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
+single process, in a worktree. The run was inflated: for about 7.5 minutes it
+overlapped a mutation-witness `--only` run (three annotate mutations) on the
+same machine. No `--durations` was taken in this run.
