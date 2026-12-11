@@ -149,3 +149,46 @@ suite.
 `docs/prompts/REVIEW_AGENT.md`: one new Recurring-bugs entry (above), and the
 map row of "Choosing the risky subset" now adds
 `--only "a study's route and the toolbar's buttons"`.
+
+## After merging the moved `integration` (2026-12-11)
+
+`integration` moved to `93355537` while I was reviewing: the hit-list work
+(`every_feature_and_edge_is_on_a_hit_list`) landed, adding Python, a
+model-review projection and a browser suite. The merge into the review branch
+is `aae90438`. It conflicted in three files, and I resolved all three.
+
+- **`scripts/guard_enumeration.mjs`.** Both sides raised the fast and browser
+  pins from the same base: fast 636 → 637 on each side, browser 822/795 →
+  831/804 (this handoff) and 838/811 (the hit-list). I kept both comments,
+  summed the counts to fast 638/638 and browser 847/820, and re-measured the
+  name digests with `census()`: fast `9c5299282aeb`, browser `61357a4c880a`.
+  The census's own declared and enrollable counts equal the sums exactly.
+- **`scripts/run_viewer_browser_tests.mjs`.** Both sides added a whole suite
+  function at the same spot. I kept both functions, each with its own
+  `finally`/`reportSuite` tail; both registry rows were already present.
+  `node --check` passes.
+- **`ISSUE_20261106_…browser_tier…`.** Both sides appended a dated addendum.
+  I kept both.
+
+Re-run on a scratch root built from the merged tree (`data/scratch/rv1211`,
+every builder except contact suggestions re-run from this worktree; the
+freshness line pairs every projection at `aae90438`):
+
+- Viewer fast tier **638/638**. Annotate fast tier **343/343**, armed with no
+  `SKIP` lines.
+- `pytest -q tests/test_mutation_witnesses.py tests/test_js_vocabulary_is_generated.py tests/test_architecture_inventory.py tests/test_js_python_vocabulary.py tests/test_viewer_readme_doc_facts.py tests/test_app_type_scale.py tests/test_model_review.py`:
+  **175 passed**. That includes the pin census.
+- Browser `--only "a study's route and the toolbar's buttons"`: **8/8**.
+- Browser `--only "the model's Checklist"`: **12/15 on the live inbox,
+  13/13 on an empty one.** `integration`'s own tree on the same live root
+  gives 14/15. The cause is in the hit-list suite, not this handoff. Tonight's
+  real sign-offs already mark the hub row `checked`, so the suite's wait
+  returns before the page's write, and the merge's extra toolbar repaint
+  loses that race. A hand probe of the same flow on the merge found the write
+  made. Filed `high`, because the batch merge will hit it on live data:
+  `ISSUE_20261211_the_checklist_suite_reads_the_fake_folder_before_the_sign_off_is_written_when_the_live_log_already_signed_its_line.md`.
+
+I did not re-run the whole browser tier and the default tier on `aae90438`.
+The handoff's own surface was covered whole on `1e34e349` above, and on this
+tree by its suite, the fast tiers and the conflict-touched suites. Verdict
+unchanged: **APPROVE**.
