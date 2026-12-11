@@ -11,11 +11,11 @@
       "replace": "    if (false) {"
     },
     {
-      "contract": "The topology region draws nothing while its projection is still being read.",
-      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The region prints the no-projection sentences over a read in flight.",
-      "file": "apps/viewer/views/topology.js",
-      "find": "      if (ctx.waiting) return root;\n",
-      "replace": ""
+      "contract": "The shell is hidden while nothing is read.",
+      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The half-drawn shell (a squeezed title, the toolbar) shows over a read in flight. The region's own quiet branch is the fast spec's: in the browser its words sit inside the hidden shell.",
+      "file": "apps/viewer/topology.css",
+      "find": "html.page-waiting main.tv { visibility: hidden; }",
+      "replace": "html.page-waiting main.tv { }"
     }
   ]
 }
