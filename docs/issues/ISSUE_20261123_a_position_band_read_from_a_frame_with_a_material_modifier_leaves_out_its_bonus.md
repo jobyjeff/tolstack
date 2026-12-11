@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: closed
 area: SOP/GD&T readings
 audience: strategy
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets.md
 class: domain_rule_awaiting_strategy
-defer_until: 2026-12-25
-resolution: deferred 2026-11-25 (triage) -- low, deferred by default
+resolution: burndown 2026-12-11 (strategy): bonus tolerance is out of scope by name (`docs/SCOPE_end_stop_feature_solver.md`, row O2): the zone is taken at its stated size and the modifier is printed. Jeff's to pull in.
 ---
 
 # A position band read from a frame with a material modifier leaves out its bonus
@@ -36,3 +35,7 @@ rule for the SOP, made once. Recommendation: carry the largest zone the
 printed limits allow, say so in the note, and add a row to that SOP table.
 None of these three edges is a contributor of a study today, so no published
 number moves either way.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Bonus tolerance is out of scope by name (`docs/SCOPE_end_stop_feature_solver.md`, row O2): the zone is taken at its stated size and the modifier is printed. Jeff's to pull in.

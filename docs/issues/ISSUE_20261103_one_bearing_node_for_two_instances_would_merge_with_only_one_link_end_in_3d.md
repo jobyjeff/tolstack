@@ -1,14 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: closed
 area: annotate/model-layer
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261103_coaxial_ends_share_one_3d_node.md
 class: coaxial_node_merge
-defer_until: 2027-01-07
-resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date) | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
+resolution: burndown 2026-12-11 (strategy): v2 took option (b), a ball centre per instance; v1 is frozen.
 ---
 
 # One bearing node stands for two instances, so in 3D it would join only one of the pitch link's two ends
@@ -41,3 +40,7 @@ Options (strategy's call, nothing to fix today):
   instances. This is a feature-identity change.
 
 Recommendation: (a) until a binding is accepted there, then (b).
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+V2 took option (b), a ball centre per instance; v1 is frozen.

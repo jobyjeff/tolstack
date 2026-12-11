@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: viewer/nav
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261110_the_model_is_derived_once_and_the_left_column_is_its_tree.md
-defer_until: 2027-01-09
 class: internals_on_a_user_surface
-resolution: deferred 2026-11-10 (triage) -- low defers by default | woke 2026-12-10 -- date trigger passed; re-triage | re-deferred (triage 2026-12-10): low by default
+resolution: burndown 2026-12-11 (strategy): no legend repeats under a feature since 2026-11-11; a feature opens its form.
 ---
 
 # The faces layer repeats the marks' legend under every selected feature
@@ -34,3 +33,7 @@ issue's question; the repetition it names is gone. The browser check
 `[real] the legend draws every mark once, as the annotator names them` was
 retired with its spec. See also
 `ISSUE_20261111_renderscenetree_and_the_marks_legend_are_tested_but_the_app_no_longer_draws_them.md`.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+No legend repeats under a feature since 2026-11-11; a feature opens its form.

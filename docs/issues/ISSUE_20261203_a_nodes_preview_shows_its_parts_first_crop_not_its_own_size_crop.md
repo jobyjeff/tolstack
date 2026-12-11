@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: viewer/preview
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261202_the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount.md
 class: preview_reach
-defer_until: 2027-01-03
-resolution: triage 2026-12-04: low deferred by default (30d); class has no program, so a date
+resolution: burndown 2026-12-11 (strategy): fixed by `a_feature_shows_its_own_citation_or_none` (completed 2026-12-10): a sized node shows its own size's crop (`apps/viewer/element_record.js`, `size_crop_key`); acceptance A3 passed on 2026-12-11.
 ---
 
 # A node's Preview shows its part's first crop, not the crop of its own cited size
@@ -34,3 +33,7 @@ Options: (a) a node with a cited size shows its size's crop, and the part's
 picture only when it has none; (b) show both, the size's first; (c) keep it,
 and label the part's picture as the part's. Recommendation: (a). It is the
 smallest change and makes the picture match the words above it.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Fixed by `a_feature_shows_its_own_citation_or_none` (completed 2026-12-10): a sized node shows its own size's crop (`apps/viewer/element_record.js`, `size_crop_key`); acceptance A3 passed on 2026-12-11.

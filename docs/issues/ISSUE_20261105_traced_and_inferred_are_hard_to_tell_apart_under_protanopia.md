@@ -1,14 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: closed
 area: design/palette
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261105_the_dag_is_coloured_by_a_chosen_attribute_and_spaced_to_taste.md
-defer_until: 2027-01-07
 class: reading_surface_copy
-resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
+resolution: burndown 2026-12-11 (strategy): the overlay that had no word on its mark retired with the rails; the grid's chips carry the word. Check colour again when edges are coloured by contribution.
 ---
 
 # Traced green and inferred amber are hard to tell apart under protanopia
@@ -43,3 +42,7 @@ Options, for a strategy session:
    truth.
 
 Recommendation: option 1. It improves every surface at once and is one token.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The overlay that had no word on its mark retired with the rails; the grid's chips carry the word. Check colour again when edges are coloured by contribution.

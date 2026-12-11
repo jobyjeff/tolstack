@@ -1,15 +1,14 @@
 ---
 type: chore
 priority: med
-status: deferred
+status: closed
 area: topology/v2
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261117_the_blade_and_piston_joints_are_authored_as_what_the_parts_show.md
 audience: strategy
 strategy: dispatch/docs/strategy/HANDOFF_20261201_2_strategy.md
-resolution: repointed 2026-12-02 (triage): the 11-18 strategy record is consumed; Q1 was answered 11-30 and landed (the_pitch_arm_sits_on_its_shoulder...), Q2 (the piston body's top pockets) carries as needs-Jeff #96 in the live record | burndown #7 2026-12-02 (strategy): Kept as one ask. Q1 landed 2026-11-30. Q2 (what the piston body's three pockets, six holes and centre bore are for, and whether any locates the upper head) has been on three review pages unanswered; it is on dispatch/docs/strategy/ASKS_20261202_jeff_sends.md, and the default if he does not answer stays: none locates the head, nothing authored. -- triage 2026-12-04: its strategy: link is a dispatch strategy record, not a brief, so treated as open; Q2 is a fact Jeff hand-carries into a strategy session (on ASKS_20261202_jeff_sends.md), not agent work; med beyond budget of 3, deferred 14d; class has no program, so a date
+resolution: burndown 2026-12-11 (strategy): question 1 landed 2026-11-30; for question 2 the 12-10 fresh read against 217755 sheet 6 finds the upper head on its spigot with three bolts, so no pocket locates the head and nothing is authored.
 class: domain_rule_awaiting_strategy
-defer_until: 2026-12-18
 ---
 
 # The blade and piston joints: two findings the meshes do not settle
@@ -69,3 +68,7 @@ questions as Needs-Jeff #96 (Q1, Q2), and they sit as D1 and D2 on
 `docs/sessions/lessons/REVIEW_20261118_the_binding_flow_and_the_pitch_plate.md`,
 the page Jeff reads. Whoever takes his answers authors the seat or the
 missing constraint and resolves this.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Question 1 landed 2026-11-30; for question 2 the 12-10 fresh read against 217755 sheet 6 finds the upper head on its spigot with three bolts, so no pocket locates the head and nothing is authored.

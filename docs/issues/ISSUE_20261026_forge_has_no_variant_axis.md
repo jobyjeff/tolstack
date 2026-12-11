@@ -24,3 +24,7 @@ bodies and the two gas-spring studies with it. Options: add a `variant` axis in
 forge (recommended: single-valued), or express it as `variant-of` edges and
 derive the tag. Once decided, empty or rename `PROVISIONAL_AXES`/`VARIANT_AXIS`
 and re-tag the model.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: a registry edit, so a strategy session's (a single-valued `variant` axis in forge's identity.toml), then a small tolstack chore. Not done on 2026-12-11.

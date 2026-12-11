@@ -107,3 +107,7 @@ is the same design question as above, which is why it is a paragraph here
 rather than an issue of its own.
 
 > **Moved to the strategy backlog 2026-10-16.** This was escalated as a task on Jeff's list (`20261007T161823_wfdngo`). That was wrong: a todo has no reply box, and its answer would have to be hand-carried into a strategy session. The strategy session that takes this up asks Jeff directly and acts on the answer.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: thermal-fit page, parked by scope O7.

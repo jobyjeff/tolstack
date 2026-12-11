@@ -28,3 +28,7 @@ two `untraced` bands. They are the open work: read 215071-001's link hole to clo
 holes and 213862-002's centre distance from their drawings and replace the
 workbook bands on v2 (and v1). Until then these two are gaps by the repo's
 rule, not citations.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+V2's half is batch 2's (F5); v1 is frozen. Close when F5 lands.

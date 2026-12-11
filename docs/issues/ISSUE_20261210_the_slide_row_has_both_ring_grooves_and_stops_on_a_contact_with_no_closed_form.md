@@ -43,3 +43,7 @@ it is the only stop-chain row left open. Its first cut has no figure either.
 Needs a design call on whether the plate's tilt in its rings reaches the stop
 contact at all, or is reacted by the spindle (`pitch_plate_spindle_bore_axis`).
 That is why this goes to strategy.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: Jeff's answer of 12-10 frees option 1, but the slide ring as a third guide (the fresh read's F1) may change the zone and its drawing, 215256, is in neither inbox.

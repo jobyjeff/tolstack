@@ -51,3 +51,7 @@ Options for the strategy session:
 
 Recommendation: 1, with the N-blade reading written down, until a three-blade
 sweep exists.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: a blade-1 proxy study now, or wait for a three-blade model, is Jeff's call. Put to him on 2026-12-11.

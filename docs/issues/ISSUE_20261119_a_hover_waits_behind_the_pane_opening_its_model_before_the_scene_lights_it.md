@@ -74,3 +74,7 @@ would feel the whole page, nav included, lag for those seconds. So option 2
 shortens the queue but, if the context parts still load on this thread, not
 the lag; whatever is chosen should be measured by input latency on the page,
 not only by when the light lands.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Routed to batch 3 (named in the batch 2 reviewer's handoff): the one thing here a reader hits today. For tens of seconds after the pane opens a hover lights nothing and a tree right-click shows nothing. Takes the 3D-pane suite's flake and the first-write timing with it.

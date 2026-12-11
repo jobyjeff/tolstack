@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: med
-status: deferred
+status: closed
 area: viewer/dag-joints
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261105_the_rail_holds_still_and_takes_the_face_jeff_picked.md
-defer_until: 2026-12-22
 class: reading_surface_copy
-resolution: woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): med beyond tolstack's budget of 3 (spent this sweep); deferred to 2026-12-05 | deferred 2026-11-06 (triage) -- med beyond tolstack's budget of 3 (two highs and one class-scoped handoff staged); 14 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): med beyond tolstack's budget of 3 (spent: tree_holds_still, clocking bolts, fixture drift); deferred to 2026-12-22
+resolution: burndown 2026-12-11 (strategy): the DAG hover retired; a shared node's Preview names both parts and its joint kind.
 ---
 
 # The DAG's joint hover and the grid's joint row do not name their two parts yet
@@ -41,3 +40,7 @@ Options:
 
 Recommendation: A, with the part numbers built in Python, so one function owns
 the words and the generated JS vocabulary carries the interface words.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The DAG hover retired; a shared node's Preview names both parts and its joint kind.

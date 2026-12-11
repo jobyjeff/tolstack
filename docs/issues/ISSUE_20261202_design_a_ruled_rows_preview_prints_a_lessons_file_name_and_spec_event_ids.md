@@ -38,3 +38,7 @@ This is the same class as
 (the joint preview), on the edge preview. The notes are authored data, so the
 fix is either a fold on the Preview's note blocks or shorter notes, which is
 for whoever takes it to choose. Non-blocking.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Routed to batch 3's page handoff (named in the batch 2 reviewer's handoff): Jeff's copy rule already decides it, no internal names on a page.

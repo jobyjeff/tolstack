@@ -1,15 +1,14 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: closed
 area: viewer/nav
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261110_one_selection_one_hover_and_leaders_off.md
 class: internals_on_a_user_surface
-defer_until: 2026-12-11
 handoff: docs/sessions/active/HANDOFF_20261112_a_binding_shows_the_moment_it_is_made_and_is_corrected_where_it_is_shown.md
-resolution: triage 2026-11-11 -- low, deferred by default (a viewer refinement; F1c is next on the strategy chain); class has no program; 30-day date
+resolution: burndown 2026-12-11 (strategy): since 2026-11-23 a feature opens its form, not a body of sweep rows.
 ---
 
 # A feature the newest sweep does not carry opens to an empty body
@@ -45,3 +44,7 @@ face**, which arms the pick on the feature's own part. That is the pick this
 issue left out. A suggestion is still the pane's candidate rows. The probe
 `tests/debug_binding_corrected_where_shown_20261112.mjs` walks every v2
 feature and counts any twisty that opens to nothing.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Since 2026-11-23 a feature opens its form, not a body of sweep rows.

@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: viewer/preview
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261029_a_preview_pane_replaces_the_hover_popups_and_one_record_backs_every_mark.md
 class: preview_reach
-defer_until: 2026-12-31
-resolution: triage 2026-10-30: low, deferred by default to a date (class has no program) | woke 2026-12-01: still live; low, deferred by default 30 days
+resolution: burndown 2026-12-11 (strategy): since 2026-11-24 a right-click on a part's tree row offers Isolate (`apps/viewer/views/nav.js`), the one click this asked for.
 ---
 
 # The Preview has no "this part on its own in 3D", which the component card had
@@ -42,3 +41,7 @@ The pane now has a part-set filter, `isolate parts <part…>` (`docs/ANNOTATION_
 so a one-part scope is one command. Nothing offers it yet: this issue's question —
 where the control lives (a node Preview's per-side button, the component cell, or
 nowhere) — is unchanged and still the open design call. Not resolved by that handoff.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Since 2026-11-24 a right-click on a part's tree row offers Isolate (`apps/viewer/views/nav.js`), the one click this asked for.

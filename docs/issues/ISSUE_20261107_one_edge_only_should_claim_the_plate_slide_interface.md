@@ -16,3 +16,7 @@ defer_until: 2027-01-07
 Linkage asked that only `pitch_plate_slide_bushings_to_piston_body` claim to be the plate slide. `hub_to_pitch_plate_spindle_coaxiality` still has `interface: cylindrical_slide` because `AXIS_INTERFACES` in `tolerance_stack/interface_contact.py` judges an edge as axes by that word, and `test_real_the_hub_and_pitch_plate_coaxiality_is_judged_as_axes`, the annotate and browser suites depend on it.
 
 Option: add a separate interface word for an axis-to-axis comparison, move `AXIS_INTERFACES` to it, and change the coaxiality edge. It touches the vocabulary (`INTERFACE_KINDS`, generated JS, glyphs). Recommendation: do it only if the hub edge reading as a slide confuses a reader; otherwise leave.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Batch 2's `the_fresh_reads_sure_findings_are_entered_in_the_model`, deliverable 5, re-notes this v1 edge as no joint. Close when it lands.

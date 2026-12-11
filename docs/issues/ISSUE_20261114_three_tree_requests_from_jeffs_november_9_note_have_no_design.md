@@ -29,3 +29,7 @@ Recommendation: the stacks row is small and reversible. Hide stack topologies
 from the dropdown until they belong to a model. The first two rows belong with
 the "single page per model / analyses list" question Jeff raised in the same
 note.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: the filter shipped. Whether the two thermal-fit stacks leave the model picker, and whether the page may add or remove a part on a body, were put to Jeff on 2026-12-11.

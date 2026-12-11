@@ -25,3 +25,7 @@ control Jeff named); or open the pane when the reader asks to play; or let the
 chart itself be scrubbed (a drag on the cursor sets the same pose through the
 typed-angle path, not a second transport). Recommendation: leave it until
 someone is blocked by it.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: meets the plan's animated-with-the-mechanism item.

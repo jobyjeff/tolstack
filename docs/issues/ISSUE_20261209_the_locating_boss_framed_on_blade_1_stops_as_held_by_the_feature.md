@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: med
-status: deferred
+status: triaged
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 class: held_by_the_feature
 found_by: docs/sessions/active/HANDOFF_20261209_the_same_faces_on_another_mesh_are_not_a_correction.md
-defer_until: 2026-12-24
-resolution: deferred (triage 2026-12-10): med beyond the 3-handoff budget, 14 days
+resolution: burndown 2026-12-11 (strategy): in `the_blade_root_is_a_line_through_its_two_bearings`.
+handoff: docs/sessions/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
 ---
 
 # The pitch arm locating boss, framed on blade 1 at last, stops as held_by_the_feature
@@ -40,3 +40,7 @@ routed (a feature holding its own part) is back on a row of the composed
 study. Which way the inverse should run here (move the arm about the boss, or
 keep the boss row as the root's own seat) is the propagation's call, not the
 binding layer's; `body_propagation.py` was fenced out of this handoff.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+In `the_blade_root_is_a_line_through_its_two_bearings`.

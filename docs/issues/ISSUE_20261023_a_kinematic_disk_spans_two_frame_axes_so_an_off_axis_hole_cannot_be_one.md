@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: closed
 area: tolerance_stack/kinematic
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261022_the_pitch_plate_link_hole_states_its_axis.md
 class: zone_kind_cannot_express_the_callout
-defer_until: 2026-12-31
-resolution: deferred 2026-10-27 (triage) -- low by default | woke 2026-12-01: still live (disk zone has no axis); low, deferred by default 30 days
+resolution: burndown 2026-12-11 (strategy): the composed study places each zone in its feature's own frame (scope S1 to S8); only the first cut keeps the two-label disk.
 ---
 
 # A kinematic `disk` spans two frame axes, so a hole whose axis is not a CAD axis cannot be one
@@ -46,3 +45,7 @@ a larger tangential sensitivity would not be negligible.
 
 Whichever is chosen, `ZONE_KINDS` / `ZONE_PARAMETER_COUNTS` and the SOP's rule move
 together, and the viewer's kinematic page renders the new row.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The composed study places each zone in its feature's own frame (scope S1 to S8); only the first cut keeps the two-label disk.

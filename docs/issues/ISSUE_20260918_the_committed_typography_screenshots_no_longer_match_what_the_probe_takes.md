@@ -1,14 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: closed
 area: docs/sessions
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20260918_visual_rules_nothing_checks.md
 class: unpaired_hand_copy
-defer_until: class:unpaired_hand_copy
-needs: agent
+resolution: burndown 2026-12-11 (strategy): a lesson's screenshots are dated evidence; no reader can reach this.
 ---
 
 # 7 of the 13 committed `design_pass_typography` screenshots no longer match what the probe takes off `integration`, so the byte-identical property the pair leaned on is gone
@@ -103,3 +102,7 @@ Nothing a reader of the app can hit, and the shipped CSS is correct — the
 review that took the shots verified that independently. What has decayed is a
 piece of committed evidence's ability to be re-verified, which is worth exactly
 one decision and not a session.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+A lesson's screenshots are dated evidence; no reader can reach this.

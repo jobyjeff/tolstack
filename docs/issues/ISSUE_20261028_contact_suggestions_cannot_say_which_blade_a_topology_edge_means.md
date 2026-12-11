@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: med
-status: deferred
+status: resolved
 area: contact-suggestions
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261028_an_interface_suggests_the_faces_that_touch.md
 class: contact_engine_ignores_end_geometry
-defer_until: 2026-12-15
-resolution: triage 2026-10-29: med beyond the budget; deferred onto the_contact_engine_asks_the_ends_what_shape_they_are, whose engine changes this issue's premise -- woke 2026-10-29 -- the_contact_engine_asks_the_ends_what_shape_they_are completed; re-triage; triage 2026-10-30: med beyond the per-repo budget, deferred 14 days to a date (the class's program the_contact_engine_asks_the_ends_what_shape_they_are has landed, so a date) | woke 2026-11-15 -- date trigger passed; re-triage | re-deferred 2026-11-15 (triage) -- med beyond budget (tolstack's 3 went to two highs and the fits.json rail) | woke 2026-12-01: v2's silent wrong write fixed (137b9ac3, occurrences declared); v1's shared-part joints still ambiguous_with; med beyond budget (3/3), deferred 14 days
+resolution: burndown 2026-12-11 (strategy): v2 declares its occurrences (`137b9ac3`), and every end of the study is bound or framed from its mate.
 ---
 
 # Contact suggestions cannot say which blade a topology edge means, and on a part shared by every blade the faces differ per blade
@@ -83,3 +82,7 @@ Take on any v2 lug feature is not trustworthy; Pick a face is.
 Priority note for triage: this was deferred as a question about v1's joint
 edges. On v2 it is a silent wrong write on the features Jeff is about to
 re-pick (`REVIEW_20261119_the_links_and_the_pitch_plate_stack.md`, D-rows).
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+V2 declares its occurrences (`137b9ac3`), and every end of the study is bound or framed from its mate.

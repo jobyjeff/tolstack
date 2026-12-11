@@ -1,15 +1,14 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: closed
 area: apps/annotate
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261014_parts_sit_where_the_assembly_puts_them.md
 todo: 20261015T015550_cp6rqz
 audience: strategy
-defer_until: 2026-12-21
 class: unmeasured_on_target_hardware
-resolution: woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): low, the default knob; deferred to 2026-12-21 | triage 2026-10-21: low, deferred to 2026-11-20 by default
+resolution: burndown 2026-12-11 (strategy): a developer's number with no failure behind it; Jeff has reported no sluggishness.
 ---
 
 # Sweep mode's frame-rate figure cannot read below 4, and the whole placed linkage has never been timed on a GPU
@@ -61,3 +60,7 @@ assert: **58.1 drawn fps with the layer, 60.3 without, 56.9 with it again.**
 The cost is inside the run-to-run noise of a shared box. Both figures sit far
 above the 4 fps floor this issue is about, so the floor is still unread; and
 still nothing has been timed on a GPU.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+A developer's number with no failure behind it; Jeff has reported no sluggishness.

@@ -44,3 +44,7 @@ Two candidate fixes, one per repo — a strategy call on which side owns it:
 Until one lands, the cards' run links go to the immutable page, which itself
 offers the container/version navigation once opened — nothing is unreachable,
 just one hop less stable than the brief wanted.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: half gone, a linked value carries its container. Do it when a page handoff next touches citation links.

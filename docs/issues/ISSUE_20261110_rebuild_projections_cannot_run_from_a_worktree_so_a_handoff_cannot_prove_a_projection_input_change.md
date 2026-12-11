@@ -27,3 +27,7 @@ could not be shown. Options for strategy: a `-DataRoot`/scratch-projection mode
 handoffs and let the batch merge rebuild. Also: `pytest -n 16 --dist loadfile`
 (CLAUDE.md's documented parallelism) fails here, as `pytest-xdist` is not installed
 in `venv-win`.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Routed to batch 3 (named in the batch 2 reviewer's handoff): the rebuild script takes a data root, since every batch handoff builds a scratch root by hand.

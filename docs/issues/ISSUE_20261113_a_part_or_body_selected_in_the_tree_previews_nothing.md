@@ -38,3 +38,7 @@ Options:
 
 Needs a design call on what a part's Preview carries beyond the link, so it is a
 strategy question, not a fix.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Batch 2's `the_small_findings_of_the_batch_1_walk_are_fixed`, deliverable 6, may take it (a part's Preview lists its features and drawing link). Stays open if it is left.

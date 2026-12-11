@@ -45,3 +45,7 @@ the grid row of the same node do not.
 Recommendation: option 1. It is the same "built once, from the projections" rule
 the record follows everywhere else. It also keeps the record identical whether or
 not the 3D pane is open.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: part of the plan's next item, a picture of each bound face in the Preview.

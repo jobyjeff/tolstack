@@ -122,3 +122,7 @@ Shots: `docs/sessions/lessons/shots/the_walk_reads_the_v2_study_and_the_map_on_t
 `15_open_untraced_pitch_arm_row.png`. Of v2's 105 edges, 81 carry no value.
 By this issue's own finding (`value_source` is `derived` on every edge with no
 dimension), each of them would read this chip. The walk opened only these two.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Routed to batch 3 (named in the batch 2 reviewer's handoff): on today's page v2's open structural edges read "DERIVED, the quantity a study computes" beside their own Open note, and the gap list skips them.

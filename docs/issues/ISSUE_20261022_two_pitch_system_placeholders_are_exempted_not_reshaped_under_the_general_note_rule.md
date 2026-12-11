@@ -1,14 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: closed
 area: topologies/pitch-system
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261022_a_general_profile_note_bands_a_model_defined_term.md
 class: retired_stand_in_exemption
-defer_until: 2026-12-21
-resolution: woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): low, the default knob; deferred to 2026-12-21
+resolution: burndown 2026-12-11 (strategy): v2 re-authored the end stop from drawings with no exemptions; v1's placeholders are not being worked.
 ---
 
 # Two pitch-system placeholders are exempted from the retired-stand-in rule, not re-shaped by it
@@ -60,3 +59,7 @@ pin in `tests/test_general_note_band.py` now lists six:
 
 The two "made by the fold" rows are the ones to act on first: read 214373-002
 and 216332-001 for those two quantities, then cite or make each a gap.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+V2 re-authored the end stop from drawings with no exemptions; v1's placeholders are not being worked.

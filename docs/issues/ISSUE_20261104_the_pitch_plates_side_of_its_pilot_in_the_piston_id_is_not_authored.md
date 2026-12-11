@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: topology/vpa_pitch_linkage
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261104_the_viewer_real_tier_follows_the_slide_re_author.md
 class: topology_authoring_gap
-defer_until: 2027-01-07
-resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date) | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
+resolution: burndown 2026-12-11 (strategy): v2 authors the pilot clearance as the gap edge `pitch_plate_pilot_in_piston`; v1 is frozen.
 ---
 
 # The pitch plate's boss and the piston's ID datum are not joined by any edge
@@ -28,3 +27,7 @@ Options for a strategy session: author the gap edge and take the layout cost (an
 re-pin), or leave the clearance to a study's own selection, or find the walk order
 that closes the loop without the crossings. Recommendation: author it only with the
 layout work that makes the loop cheap; no value exists to put on it today.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+V2 authors the pilot clearance as the gap edge `pitch_plate_pilot_in_piston`; v1 is frozen.

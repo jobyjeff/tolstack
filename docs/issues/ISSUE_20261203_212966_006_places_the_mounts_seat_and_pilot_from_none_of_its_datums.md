@@ -61,3 +61,7 @@ if the holes, not the boss, carry the load. Recommendation: option 1 first.
 > diameter; the boss carries `⊥ Ø0.05 F` alone. The finding stands. It is now
 > a named gap row of the composed study at both stops,
 > `hub_blade_axis_offset`, whose new `open` field says it in words.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Batch 2's `four_open_rows_close_on_what_is_already_in_hand`, deliverable 2, reads 212966-007 for the boss's place or records the gap.

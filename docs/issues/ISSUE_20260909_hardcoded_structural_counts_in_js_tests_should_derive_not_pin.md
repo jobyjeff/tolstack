@@ -1,14 +1,12 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: closed
 area: apps/viewer/tests.js
 reporter: agent
 audience: strategy
 class: unpaired_hand_copy
-defer_until: class:unpaired_hand_copy
-resolution: re-dispositioned by the 2026-09-30 triage sweep -- the strategy: back-link named a CONSUMED brief, which every sweep is told to skip and which close-out refuses to advance, so the issue had left the process silently; deferred under its class program instead. Prior note: parent brief consumed 2026-09-23 (framework + R1-R8 agenda adopted, triage standing owner); this issue's class is routed via the refactor agenda, not a single handoff — re-checked by the 2026-09-23 triage sweep
-needs: agent
+resolution: burndown 2026-12-11 (strategy): the test it cites went when pitch_system folded and Classic retired; a test-pinning rule with no fresh failure is not built.
 ---
 
 # A bare literal structural count (`branch_nodes.length === N`) in a JS test can go stale for months under "one pre-existing unrelated failure" cover
@@ -49,3 +47,7 @@ the open question.
 Not fixed as part of `tolstack_viewer_js_suite_drift`: that handoff's scope
 was the two red assertions themselves, not a redesign of how the test
 suite pins structural counts.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The test it cites went when pitch_system folded and Classic retired; a test-pinning rule with no fresh failure is not built.

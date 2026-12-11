@@ -36,3 +36,7 @@ half-width beside it. The table reads neither today -- a position with no `Ø`
 is `no_rule` (it bounds a centre plane), and the `±` is a size between the
 ear's two faces. Both are this model's to author and the rule table's to read;
 neither was moved onto the squareness edge.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept. Batch 2's footprint rule closes this row's tilt, not its place along the bolt (0.02 to 0.03 deg); `four_open_rows` was amended so the row keeps naming that gap.

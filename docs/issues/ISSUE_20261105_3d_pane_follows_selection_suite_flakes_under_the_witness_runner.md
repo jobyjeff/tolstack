@@ -100,3 +100,7 @@ intermittent. Two reds in three shadow runs is not enough to say that
 handoff widened the window. It only touched the disagreement body and the
 pane's write repaint, neither on this hover path. It is not enough to rule
 that out either.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: likely the pane's opening queue; re-measure with that fix (batch 3).

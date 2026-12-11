@@ -1,14 +1,13 @@
 ---
 type: bug
 priority: low
-status: deferred
+status: closed
 area: contact-suggestions
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261029_the_contact_engine_asks_the_ends_what_shape_they_are.md
 class: contact_engine_ignores_end_geometry
-defer_until: 2026-12-31
-resolution: triage 2026-10-30: low, deferred by default to a date (the class's program has landed) | woke 2026-12-01: still live (projection matches the issue's ranks exactly); low, deferred by default 30 days
+resolution: burndown 2026-12-11 (strategy): a contact rank is display only, and the v2 ends it would have proposed for are bound.
 ---
 
 # A ball's seat ranks the plate's companion Ø8.520 bore over the Ø7.950 attach bore the topology itself cites
@@ -49,3 +48,7 @@ drawing callout that the topology already cites break the tie. Recommendation:
 decide (b) vs (c) in strategy; (c) is the repo's "a drawing citation still
 wins" rule, but the engine is fenced from reading values, so it may belong to
 the proposal pass rather than the engine.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+A contact rank is display only, and the v2 ends it would have proposed for are bound.

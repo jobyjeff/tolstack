@@ -1,14 +1,14 @@
 ---
 type: bug
 priority: low
-status: deferred
+status: triaged
 area: tolerance_stack/zone_rules
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_piston_body_is_held_in_the_end_stop_model.md
 class: role_read_off_an_id
-defer_until: 2027-01-09
-resolution: deferred (triage 2026-12-10): low by default, 30 days
+resolution: burndown 2026-12-11 (strategy): in `the_blade_root_is_a_line_through_its_two_bearings`: a role read before the id marks.
+handoff: docs/sessions/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
 ---
 
 # A fit's pin is read off its node id, and the plate's pilot boss keeps v1's id, which names a bore
@@ -51,3 +51,7 @@ the id-matching heuristic into a fallback.
 > `hub_spindle_bore_axis`, so hole and hole; 0.050 to 0.130 loose). None of
 > them moves a joint yet (see the blade-bearings issue's addendum of the same
 > date), so no number is wrong today.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+In `the_blade_root_is_a_line_through_its_two_bearings`: a role read before the id marks.

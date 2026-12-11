@@ -160,3 +160,7 @@ Item 1 reads as a structural repeat in the model, not only a study choice.
 The fix the item already names (make `*_length` the sum, or drop it) closes
 both repeats.
 Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f05_pitch_link_length_twice.png`.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Item 1 is batch 2's (`the_fresh_reads_sure_findings_are_entered_in_the_model`, F5); items 3 and 4 and the sealed-bushing wall stay open.

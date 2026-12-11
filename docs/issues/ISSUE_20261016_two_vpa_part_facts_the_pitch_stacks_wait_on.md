@@ -25,3 +25,7 @@ That session can ask Jeff directly and act on the answer:
    2026-10-26, when `topology_pitch_system.json` was folded into it with ids
    unchanged). Overlaps
    `rotorkit/docs/issues/ISSUE_20260914_vpa_body_has_no_extractable_drawing_number.md`.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Question 2 is answered by v2's piston read. Question 1, the VPA output rod end's part number (its 8.66/8.71 band matches MS14101-4), was put to Jeff on 2026-12-11.

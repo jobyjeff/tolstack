@@ -57,3 +57,7 @@ Not urgent: the framing added 2026-09-08 already tells an agent correctly
 which document to start from and that the citation core is shared, so nobody
 is currently misled by the document's shape — this is a documentation-quality
 follow-up, not a correctness gap.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept until the linked procedure settles. Its trap 4 ("element_id / run_id stay null") now contradicts the SOP's own element_id bullet; batch 2's `four_more_drawings_are_linked_to_their_parsed_callouts` was amended to correct that line.

@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: med
-status: deferred
+status: triaged
 area: tolerance_stack/feature_geometry
 reporter: agent
 audience: strategy
 class: footprint
 found_by: docs/sessions/HANDOFF_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md
-defer_until: 2026-12-24
-resolution: deferred (triage 2026-12-10): med beyond the 3-handoff budget, 14 days
+resolution: burndown 2026-12-11 (strategy): batch 2's `four_open_rows_close_on_what_is_already_in_hand`, deliverable 3, is this issue's option 2.
+handoff: docs/sessions/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md
 ---
 
 # The tangential lug seat is a rectangle with rounded corners, and has no footprint
@@ -35,3 +35,7 @@ The pitch arm's datum A is the only other bound planar face with no footprint
 
 Recommendation: 2, for the same reason the ring rule was taken; 3 when a face
 needs the exact number.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Batch 2's `four_open_rows_close_on_what_is_already_in_hand`, deliverable 3, is this issue's option 2.

@@ -65,3 +65,7 @@ single contributor to the name column's 460 px, which is most of
 
 The session's read is that the chips are worth the 400 px. It is not the
 session's call.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: loose-stack page, parked by scope O7; carries the results table's width too.

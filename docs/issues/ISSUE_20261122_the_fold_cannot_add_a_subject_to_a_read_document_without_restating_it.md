@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: closed
 area: spec_library
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261122_v2s_standard_parts_cite_their_spec_sheets.md
 class: missing_capability
-defer_until: 2026-12-25
-resolution: deferred 2026-11-25 (triage) -- low, deferred by default
+resolution: burndown 2026-12-11 (strategy): duplicate of `ISSUE_20261202_the_spec_library_has_no_mode_for_adding_names_to_a_document_already_read.md`; the add-only mode is tracked there.
 ---
 
 # The spec library cannot add a subject to an already-read document without restating the whole document
@@ -29,3 +28,7 @@ rule that a subject already present is an error.
 Related, same handoff: a straightness rule stated per inch of length (NAS6403
 note (e), BB) has no home in an edge's `min`/`max`; any edge that wants it needs
 the span's length, which belongs to the model, not the sheet.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Duplicate of `ISSUE_20261202_the_spec_library_has_no_mode_for_adding_names_to_a_document_already_read.md`; the add-only mode is tracked there.

@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: closed
 area: viewer/nav
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261110_the_model_is_derived_once_and_the_left_column_is_its_tree.md
-defer_until: 2027-01-09
 class: fixed_at_one_of_n_sites
-resolution: deferred 2026-11-10 (triage) -- low defers by default | woke 2026-12-10 -- date trigger passed; re-triage | re-deferred (triage 2026-12-10): low by default
+resolution: burndown 2026-12-11 (strategy): the grid's kinematic stack is the contributors' home, and the type chips were a filter Jeff did not want on the tree.
 ---
 
 # The sweep rail's contributor rows and type chips left the nav
@@ -32,3 +31,7 @@ reachable from the nav:
 Nothing is lost from the pane itself (its rail is intact, hidden when
 embedded). File here so the next handoff on the kinematic page decides where a
 contributor's Pick lives.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The grid's kinematic stack is the contributors' home, and the type chips were a filter Jeff did not want on the tree.

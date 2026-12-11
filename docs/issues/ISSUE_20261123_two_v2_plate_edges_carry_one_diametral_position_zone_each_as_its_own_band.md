@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: closed
 area: topology/v2 pitch plate
 audience: strategy
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261122_v2_reads_the_pitch_plate_the_pitch_arm_and_the_tangential_link_sheets.md
 class: stack_term_double_count
-defer_until: 2026-12-25
-resolution: deferred 2026-11-25 (triage) -- low, deferred by default
+resolution: burndown 2026-12-11 (strategy): since S7/S8 the composed study reads the position callout as one zone on the bore; no study folds both edges and no wrong number has been seen. The load-time refusal it proposes has no failure behind it (guards earn their false positives).
 ---
 
 # Two v2 plate edges carry one diametral position zone, each as its own band
@@ -43,3 +42,7 @@ Options:
 Reviewer's recommendation: option 2. It keeps each edge's citation where the
 viewer shows it, and it turns the double read into a refusal at load time
 instead of a silent overcount.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Since S7/S8 the composed study reads the position callout as one zone on the bore; no study folds both edges and no wrong number has been seen. The load-time refusal it proposes has no failure behind it (guards earn their false positives).

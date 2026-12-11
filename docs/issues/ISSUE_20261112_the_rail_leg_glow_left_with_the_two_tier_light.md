@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: closed
 area: viewer/dag
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261112_hover_and_select_light_the_same_things_on_all_four_surfaces_and_nothing_goes_opaque.md
 class: one_selection_many_surfaces
-defer_until: 2026-12-15
-resolution: deferred 2026-11-15 (triage) -- low defers by default
+resolution: burndown 2026-12-11 (strategy): the rails retired on 2026-11-17; the path's emphasis is the one heavy line of acceptance A5, which passed on 2026-12-11.
 ---
 
 # The rail-leg glow left with the two-tier light
@@ -34,3 +33,7 @@ leg a mark sat on (`hot.rail`, `hot.railOf`, `hot.railOfLink` in
 lighter, so the cost is the rule and the CSS, not the bookkeeping. The rail's
 hit paths still tell the page their key (`rail|<i>`), which the page resolves
 to no entity.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The rails retired on 2026-11-17; the path's emphasis is the one heavy line of acceptance A5, which passed on 2026-12-11.

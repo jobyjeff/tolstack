@@ -1,15 +1,13 @@
 ---
 type: chore
 priority: med
-status: deferred
+status: closed
 area: topologies
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261001_one_part_feature_one_value_across_topologies.md
 class: one_fact_written_twice
-defer_until: 2026-12-22
-resolution: woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): med beyond tolstack's budget of 3 (spent this sweep); deferred to 2026-12-05 | deferred 2026-10-01 (triage, second sweep) -- med beyond this sweep's BUDGET=3 for this repo. Not a judgement that it is unimportant; it is what the budget rule does with med past the cap. -- class trigger `class:one_fact_written_twice` moved to 2026-11-20 -- class has no program (HANDOFF_20261016_class_triggers_resolve_through_a_program_registry, 2026-10-21) | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): med beyond tolstack's budget of 3 (spent: tree_holds_still, clocking bolts, fixture drift); deferred to 2026-12-22
-needs: agent
+resolution: burndown 2026-12-11 (strategy): both briefs are consumed; the sites left are dated records, which stay as written.
 ---
 
 # Four documents outside `docs/topologies/` still state the pitch link's superseded 109.4 mm, and one open brief's argument rests on it
@@ -75,3 +73,7 @@ row.
 > `105.9908` — the sweep sheet's own cells, re-derived at review as
 > `|A − P| = 105.99079988848088` over `C83:E83`/`G83:I83` and constant to
 > 0.0019 mm across all 80 rows, and the mesh fit.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Both briefs are consumed; the sites left are dated records, which stay as written.

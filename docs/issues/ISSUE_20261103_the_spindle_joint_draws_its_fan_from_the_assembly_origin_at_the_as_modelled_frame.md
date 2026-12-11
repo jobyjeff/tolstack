@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: med
-status: deferred
+status: closed
 area: annotate/model-layer
 reporter: agent
 audience: strategy
 found_by: docs/sessions/reviews/REVIEW_20261103_coaxial_ends_share_one_3d_node.md
 strategy: docs/strategy/BRIEF_20261030_topology_layout_questions_the_redesign_left_open.md
-resolution: re-triaged 2026-11-21: its layout brief was consumed and names this issue (options a/b/c) as Q8's own carrier; med beyond tolstack's budget of 3, deferred to 2026-12-05 -- a strategy call for the session that writes F4 | triage 2026-11-05: folded into the layout brief as an addendum (Q7/Q8) rather than a new brief | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): med beyond tolstack's budget of 3 (spent: tree_holds_still, clocking bolts, fixture drift); deferred to 2026-12-22
-defer_until: 2026-12-22
+resolution: burndown 2026-12-11 (strategy): Jeff, 2026-12-10: the spindle does not hold the plate; v2 states the plate's axis as its pilot in the piston. Refile with a v2 picture if a fan from the origin reappears.
 class: three_d_visibility_policy
 ---
 
@@ -50,3 +49,7 @@ Options (a display rule, so the call is Jeff's by eye):
 
 Recommendation: (b). It keeps the joint on the axis the solver states. It
 also removes the one picture that looks like the defect.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Jeff, 2026-12-10: the spindle does not hold the plate; v2 states the plate's axis as its pilot in the piston. Refile with a v2 picture if a fan from the origin reappears.

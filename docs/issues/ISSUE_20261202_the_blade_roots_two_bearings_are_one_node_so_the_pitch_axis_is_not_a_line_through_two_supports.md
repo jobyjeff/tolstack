@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: med
-status: deferred
+status: triaged
 area: topology/v2 blade root
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md
 class: one_joint_modelled_at_two_granularities
-defer_until: 2026-12-18
-resolution: triage 2026-12-04: end-stop design call for the night-3 strategy chain (docs/SCOPE_end_stop_feature_solver.md), not staged by triage so it does not race that chain; med beyond budget of 3, deferred 14d; class has no program, so a date
+resolution: burndown 2026-12-11 (strategy): option (a) adopted (Jeff's two-support rule of 2026-12-02): staged in batch 2 as `the_blade_root_is_a_line_through_its_two_bearings`, with the three issues that hang on it.
+handoff: docs/sessions/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
 ---
 
 # The blade root's two bearings are one node, so the pitch axis is not a line through two supports
@@ -110,3 +110,7 @@ this same node again, and adds three facts:
 The axial half (the blade's place along its axis) is filed separately:
 `ISSUE_20261210_the_blades_axial_place_through_its_inboard_bearing_has_no_route.md`.
 Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f03_root_bearing_bore_third_path.png`.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Option (a) adopted (Jeff's two-support rule of 2026-12-02): staged in batch 2 as `the_blade_root_is_a_line_through_its_two_bearings`, with the three issues that hang on it.

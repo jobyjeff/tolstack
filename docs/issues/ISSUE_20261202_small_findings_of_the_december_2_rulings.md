@@ -1,14 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: closed
 area: topology/v2, spec library
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261202_the_december_2_rulings_are_entered.md
 class: walk_small_findings
-defer_until: 2027-01-03
-resolution: triage 2026-12-04: low deferred by default (30d); class has no program, so a date
+resolution: burndown 2026-12-11 (strategy): rows 1 and 2 are carried by the blade-root and slide issues, rows 3 and 5 need nothing, row 4 is below the model's resolution.
 ---
 
 # Small findings of the December 2 rulings
@@ -22,3 +21,7 @@ Each row is small and none was the handoff's to settle.
 | 3 | Spec event 0004 recorded NAS1151-1158's title as "OFFSET CRUCIFORM RECESS PAN HEAD, MACHINE SCREW"; the sheet's title block and figure are a 100° flush head. Event 0015 records the sheet's title and says so | `docs/spec_library/events/` | nothing: the fold now carries the right title; noted so a reader of 0004 is not misled |
 | 4 | The STEP describes NAS8703DU8 as "CADMIUM PLATED"; the part number's U is passivated (sheet 3 CODE). The unplated ØD (.1895/.1890) is cited; the plated column's minimum is .1885 | `pitch_arm_bolt_shank_at_*` | a parts list or a Jeff answer on which finish is fitted, if the 0.0127 mm matters |
 | 5 | The STEP's instance names disagree with their products again: NAS1153E14D's instances are `NAS1153E13D.2`, 214936-002's `NAS76A3-006P.1` | the two parts' `naming_note` | nothing for the model; the alias table records the product |
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Rows 1 and 2 are carried by the blade-root and slide issues, rows 3 and 5 need nothing, row 4 is below the model's resolution.

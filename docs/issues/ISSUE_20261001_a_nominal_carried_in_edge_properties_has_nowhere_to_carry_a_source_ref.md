@@ -1,15 +1,13 @@
 ---
 type: feature
 priority: med
-status: deferred
+status: closed
 area: topologies
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261001_one_part_feature_one_value_across_topologies.md
 class: a_value_with_no_place_to_cite
-defer_until: 2026-12-22
-resolution: woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): med beyond tolstack's budget of 3 (spent this sweep); deferred to 2026-12-05 | deferred 2026-10-01 (triage, second sweep) -- med beyond this sweep's BUDGET=3 for this repo. Not a judgement that it is unimportant; it is what the budget rule does with med past the cap. -- class trigger `class:a_value_with_no_place_to_cite` moved to 2026-11-20 -- class has no program (HANDOFF_20261016_class_triggers_resolve_through_a_program_registry, 2026-10-21) | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): med beyond tolstack's budget of 3 (spent: tree_holds_still, clocking bolts, fixture drift); deferred to 2026-12-22
-needs: agent
+resolution: burndown 2026-12-11 (strategy): v2 carries no `properties`, and batch 2's F5 makes `pitch_link_length` cite 213861-002. v1 is not being worked.
 ---
 
 # A nominal carried in an edge's `properties` has nowhere to put a `source_ref`, so this repo's one rule does not reach it
@@ -74,3 +72,7 @@ The alternatives are a real choice, not a detail:
 
 Whichever wins, the rule to restore is that a number a reader can see is a
 number that says where it came from.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+V2 carries no `properties`, and batch 2's F5 makes `pitch_link_length` cite 213861-002. v1 is not being worked.

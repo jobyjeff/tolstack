@@ -1,15 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: closed
 area: prompts/review
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20260918_mutation_witness_enrollment_gaps.md
 class: fixed_at_one_of_n_sites
-defer_until: 2026-12-21
-needs: agent
-resolution: woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): low, the default knob; deferred to 2026-12-21 | class trigger `class:fixed_at_one_of_n_sites` moved to 2026-11-20 -- class has no program (HANDOFF_20261016_class_triggers_resolve_through_a_program_registry, 2026-10-21)
+resolution: burndown 2026-12-11 (strategy): the 2026-10-26 gate (changed-since at the merge, the whole registry on a schedule) replaced this principle.
 ---
 
 # The review-merge rule landed in tolstack's override; the principle behind it is not repo-specific
@@ -80,3 +78,7 @@ issue's tolstack half was about:
 What this issue is actually for is unchanged, and it is why it stays open:
 `audience: strategy`, the principle is not repo-specific, and it lives in
 tolstack's review override rather than anywhere dispatch serves from.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The 2026-10-26 gate (changed-since at the merge, the whole registry on a schedule) replaced this principle.

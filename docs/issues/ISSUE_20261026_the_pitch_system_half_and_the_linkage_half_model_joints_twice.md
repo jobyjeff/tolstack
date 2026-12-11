@@ -1,13 +1,12 @@
 ---
 type: chore
 priority: med
-status: deferred
+status: closed
 area: topologies/vpa-pitch-linkage
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261026_pitch_system_folds_into_the_pitch_linkage_model.md
-defer_until: 2026-12-24
-resolution: deferred 2026-10-27 (triage) -- med beyond BUDGET=3 | woke 2026-11-10 -- date trigger passed; re-triage | deferred 2026-11-10 (triage) -- med beyond BUDGET=3 | woke 2026-11-25 -- date trigger passed; re-triage | deferred 2026-11-25 (triage) -- med beyond BUDGET=3 | woke 2026-12-10 -- date trigger passed; re-triage | re-deferred (triage 2026-12-10): med beyond the 3-handoff budget
+resolution: burndown 2026-12-11 (strategy): v2 models each joint once; the blade root's third spelling is `the_blade_root_is_a_line_through_its_two_bearings`'s.
 class: one_joint_modelled_at_two_granularities
 ---
 
@@ -43,3 +42,7 @@ a granularity difference, and Jeff can settle it from the CAD in a minute. The
 gas-spring-at-plate row is the same shape as the pitch-link joints and can take
 the same treatment once someone decides whether the pitch-system studies should
 cross a joint gap at all.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+V2 models each joint once; the blade root's third spelling is `the_blade_root_is_a_line_through_its_two_bearings`'s.

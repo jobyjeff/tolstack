@@ -50,3 +50,7 @@ The composed −7 worst case is overstated by about 0.115 deg (+72: 0.083).
 **Recommendation: (b).** It is the general rule. The −7 margin moves with it
 (composed −0.803 today), and several other faces in the model carry a ± beside
 an orientation.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Routed to batch 3 (named in the batch 2 reviewer's handoff): a wrong number, the composed -7 worst case is overstated by about 0.115 deg. Option (b).

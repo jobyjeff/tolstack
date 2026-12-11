@@ -1,14 +1,13 @@
 ---
 type: bug
 priority: low
-status: deferred
+status: closed
 area: contact suggestions
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261122_a_seat_and_a_pattern_get_contact_suggestions_too.md
 class: mesh_placement_disagrees_with_the_mechanism
-defer_until: 2026-12-25
-resolution: deferred 2026-11-25 (triage) -- low, deferred by default
+resolution: burndown 2026-12-11 (strategy): moot since scope row S12: every end of the study is bound or framed from its mate, so the missing contact row blocks nothing.
 ---
 
 # The tangential link's MS14103-3 sits six degrees off its bolt, so its race seats get no contact row
@@ -30,3 +29,7 @@ whose faces touch (gap within `plane_gap_mm`) with an angle past the margin is
 offered with the angle in its evidence and never as "clear"; (c) widen the
 margin. Recommendation: (a) until a second model shows the same shape; (c)
 would admit the near misses the 2026-10-28 measurement separated by angle.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Moot since scope row S12: every end of the study is bound or framed from its mate, so the missing contact row blocks nothing.

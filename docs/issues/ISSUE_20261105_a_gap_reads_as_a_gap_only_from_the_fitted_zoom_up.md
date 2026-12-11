@@ -1,14 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: closed
 area: viewer/dag
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261105_the_dag_is_coloured_by_a_chosen_attribute_and_spaced_to_taste.md
-defer_until: 2027-01-07
 class: reading_surface_copy
-resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
+resolution: burndown 2026-12-11 (strategy): the rails drawing retired on 2026-11-17; the map draws no dashed gap bar.
 ---
 
 # A gap reads as a gap only from about the fitted zoom up
@@ -35,3 +34,7 @@ at small zoom.
 
 This needs a design call on whether marks should keep their screen size
 while zooming. It should not be a one-off for gaps.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The rails drawing retired on 2026-11-17; the map draws no dashed gap bar.

@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: triaged
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 class: unresolved_loop
 found_by: docs/sessions/HANDOFF_20261208_the_clocking_bolts_carry_both_clearances_into_the_propagation.md
-defer_until: 2027-01-09
-resolution: deferred (triage 2026-12-10): low by default, 30 days
+resolution: burndown 2026-12-11 (strategy): in `the_blade_root_is_a_line_through_its_two_bearings` (option 1).
+handoff: docs/sessions/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
 ---
 
 # The root-side clocking clearance, once framed, reaches nothing the propagation can follow
@@ -52,3 +52,7 @@ from that branch @ `9f1711b6` over the live log through 0210, with no new
 event of Jeff's, `blade_root_clocking_fastener_clearance` reads
 `unresolved_loop` at both stops, as the simulated tick above did. This issue
 is now that row's only blocker.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+In `the_blade_root_is_a_line_through_its_two_bearings` (option 1).

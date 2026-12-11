@@ -34,3 +34,7 @@ alone crosses every leader. Three options:
 
 Recommendation: 3, because it keeps the stack's geometry intact. Size: a
 pure ranking plus one cell, about half a session.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: folds into the plan's edges coloured by contribution.

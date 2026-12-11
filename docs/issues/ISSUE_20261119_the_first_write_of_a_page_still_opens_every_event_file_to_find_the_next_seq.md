@@ -47,3 +47,7 @@ Every later write in the page: 0.1–0.6 s to disk.
 
 Recommendation: 1, if the walk on the real grant still shows a slow first
 press; otherwise 3.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: its slow row is mostly the pane's loading window (batch 3).

@@ -1,14 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: closed
 area: topology / vpa_pitch_linkage
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261103_each_stop_is_its_own_stack.md
 class: one_fact_written_twice
-defer_until: 2027-01-07
-resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date) | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
+resolution: burndown 2026-12-11 (strategy): the duplicate is v1's; v1 is frozen and v2 states 113.67 once.
 ---
 
 # The gas-spring mount's base face and the piston body's length are each stated twice in vpa_pitch_linkage
@@ -45,3 +44,7 @@ What to decide: whether the pitch-system-era `vpa_piston` /
 `gas_spring_mount_hub_face` modelling is retired in favour of the parts the end-stop
 worksheet identified, which would merge each pair into one edge or node (and
 move the pitch-system studies that select the legacy ones).
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The duplicate is v1's; v1 is frozen and v2 states 113.67 once.

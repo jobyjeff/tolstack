@@ -1,14 +1,14 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: triaged
 area: viewer/kinematic
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps.md
-defer_until: 2027-01-09
 class: kinematic_grid_coverage
-resolution: deferred (triage 2026-12-10): low by default, 30 days
+resolution: burndown 2026-12-11 (strategy): in batch 2's `the_grid_is_the_checklist`: the grid lists every row the study counts.
+handoff: docs/sessions/HANDOFF_20261211_the_grid_is_the_checklist.md
 ---
 
 # The kinematic grid shows no row for the edges beside the hub chain
@@ -29,3 +29,7 @@ with the composed figure only (no first-cut cells, which they have none of);
 (b) leave them to the header's list. Recommendation: (a), so the one derived
 row can be opened like any other. The viewer's `[real]` check that pairs grid
 rows with composed rows already allows a `beside` row off the grid.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+In batch 2's `the_grid_is_the_checklist`: the grid lists every row the study counts.

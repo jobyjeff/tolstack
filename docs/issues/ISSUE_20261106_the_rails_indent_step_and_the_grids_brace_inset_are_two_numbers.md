@@ -1,14 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: closed
 area: design
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261105_the_rail_reads_as_a_tree_of_bodies_joints_and_faces.md
-defer_until: 2027-01-07
 class: unpaired_hand_copy
-resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
+resolution: burndown 2026-12-11 (strategy): the rail's tree and its step are gone; one number is left.
 ---
 
 # The rail's indent step and the grid's brace inset are two numbers on two branches
@@ -47,3 +46,7 @@ Jeff has already rejected that depth as too shallow.
 > `docs/sessions/lessons/shots/the_rail_reads_as_a_tree_of_bodies_joints_and_faces/07_rail_beside_grid_2560.png`
 > shows the rail beside the grid's bracketed rows at one zoom. The
 > recommendation, (a), is unchanged and now actionable.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The rail's tree and its step are gone; one number is left.

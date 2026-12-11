@@ -34,3 +34,7 @@ real stacks are loose today, so the choice decides how much of the corpus the
 Context: `apps/viewer/views/stack.js` (classic mode) renders no annotate
 affordance at all today — this was true before `study_3d_flyout` and is
 unchanged by it.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: loose-stack page work, parked by scope O7.

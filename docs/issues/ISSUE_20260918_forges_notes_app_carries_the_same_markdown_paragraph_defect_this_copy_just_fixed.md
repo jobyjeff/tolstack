@@ -76,3 +76,7 @@ The options, as this session saw them:
 * `apps/viewer/tests.js` — the five fixture cases and the `[real]` bound
 * `tests/debug_reader_facing_second_pass.mjs` — re-takes the before/after
   paragraph counts (`--phase before|after`)
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept, not staged: forge's notes app is Jeff's own channel, and joining lines would change how a note he typed line by line reads. His call; put to him on 2026-12-11.

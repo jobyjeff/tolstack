@@ -80,3 +80,7 @@ against the three constraints above and adds the control.
 * `apps/annotate/style.css` — `:root`, `color-scheme: dark`, and this app's own
   functional colours (literal hexes, not the provenance palette)
 * `docs/DESIGN_TYPE_AND_COLOUR.md` — "One theme"
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: nobody has asked for a second theme.

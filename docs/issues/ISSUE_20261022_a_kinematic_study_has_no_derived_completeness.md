@@ -1,14 +1,13 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: kinematic study / viewer
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261022_a_study_says_it_is_incomplete_without_inventing_a_check.md
 class: study_kind_feature_parity
-defer_until: 2026-12-21
-resolution: woke 2026-11-21 -- date trigger passed; re-triaged (triage 2026-11-21): low, the default knob; deferred to 2026-12-21
+resolution: burndown 2026-12-11 (strategy): the study's header counts its open rows and who each waits on (scope S14, acceptance A1).
 ---
 
 # A kinematic study has no derived completeness, so its nav row and page never say "incomplete"
@@ -27,3 +26,7 @@ section of the nav rail (`VA.kinematicNav`, `navStatus` there carries only a
 verdict). Options and a recommendation belong to a strategy session; the
 cheapest honest shape is the same `{complete, reason, open_terms}` derived in
 `kinematic.py` over contributors whose band is assumed/untraced.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The study's header counts its open rows and who each waits on (scope S14, acceptance A1).

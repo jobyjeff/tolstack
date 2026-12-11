@@ -59,3 +59,7 @@ not built, because the honest key is not a small change.
 
 Nothing in the handoff's scope adds a tier, a gate or a refusal, which is why this
 is filed rather than built.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Kept: a cache is built once the scratch build shows as the bottleneck in a batch's rate table.

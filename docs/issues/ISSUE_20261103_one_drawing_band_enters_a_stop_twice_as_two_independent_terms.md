@@ -1,14 +1,14 @@
 ---
 type: bug
 priority: low
-status: deferred
+status: triaged
 area: kinematic study / correlated terms
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261103_each_stop_is_its_own_stack.md
 class: stack_term_double_count
-defer_until: 2027-01-07
-resolution: triage 2026-11-05: low deferred by default (30d; class row has no program, so a date) | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
+resolution: burndown 2026-12-11 (strategy): its own condition is met (v2 traces the bore's own position band), so batch 2's `four_open_rows_close_on_what_is_already_in_hand` was amended to drop the borrowed band and re-measure both stops.
+handoff: docs/sessions/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md
 ---
 
 # One drawing band, 215198's 79.00 ±0.10, enters each stop twice as two independent terms
@@ -40,3 +40,7 @@ borrowing says and what the bore's own missing dimension forces; (2) let a
 contributor and a stack leaf declare one variate and fold their coefficients
 signed. Recommendation: 1 until 215198 dimensions the bore's height, then cite
 the bore's own band.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Its own condition is met (v2 traces the bore's own position band), so batch 2's `four_open_rows_close_on_what_is_already_in_hand` was amended to drop the borrowed band and re-measure both stops.

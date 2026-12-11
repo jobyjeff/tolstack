@@ -1,13 +1,12 @@
 ---
 type: bug
 priority: med
-status: deferred
+status: closed
 area: meshes/assembly-placement
 reporter: agent
 class: mesh_placement_disagrees_with_the_mechanism
 found_by: docs/sessions/HANDOFF_20261103_the_slide_joint_is_the_mounts_bushings_against_the_piston_body.md
-defer_until: 2026-12-18
-resolution: triage 2026-11-05: med beyond BUDGET=3 (3 staged: the seam/rail settled-state class, the annotator declared face, the one-band cylinder fit), deferred 14d; class row has no landed program, so a date; needs the PMF200521 mesh's stroke or an as-modelled STEP -- a CAD fact for a strategy session to ask Jeff, not a todo | woke 2026-11-19 -- date trigger passed; re-triage | re-deferred 2026-11-19 (triage): med beyond budget of 3 (defect re-checked live on a0c7cc58) -- woke 2026-12-04 -- date trigger passed; re-triage -- triage 2026-12-04: re-deferred: med beyond budget of 3; needs the PMF200521 mesh's stroke or an as-modelled STEP, a CAD fact for a strategy session; class has no program, so a date
+resolution: burndown 2026-12-11 (strategy): the rod-to-plate pin lives only in frozen v1; v2, the model of record, carries no gas-spring rod joint. Refile with a v2 contact reading if the stroke matters there.
 audience: strategy
 ---
 
@@ -30,3 +29,7 @@ Not fixable by a margin. Fixing it needs one of:
 - a statement of which stroke the PMF200521 mesh is at, so that a sweep frame
   can place it;
 - a STEP export at the as-modelled pose.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+The rod-to-plate pin lives only in frozen v1; v2, the model of record, carries no gas-spring rod joint. Refile with a v2 contact reading if the stroke matters there.

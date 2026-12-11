@@ -1,13 +1,12 @@
 ---
 type: bug
 priority: low
-status: deferred
+status: closed
 area: topology/v2
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261110_the_gas_spring_mount_sits_on_the_tan_link_mount_in_the_end_stop_model.md
 audience: strategy
-resolution: deferred 2026-11-15 (triage) -- low defers by default
-defer_until: 2026-12-15
+resolution: burndown 2026-12-11 (strategy): duplicate of `ISSUE_20261202_the_blade_roots_two_bearings_are_one_node_so_the_pitch_axis_is_not_a_line_through_two_supports.md`, staged as `the_blade_root_is_a_line_through_its_two_bearings`.
 class: model_fixture_geometry
 ---
 
@@ -35,3 +34,7 @@ the two heads on each other, and the pitch arm on the blade root.
 If a root bearing sits between, the fix is either to add it as a part or to
 add it to v2's "left out, on purpose" note, which is one line. Not changed
 here: the handoff limits itself to the gas-spring mount's seat.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Duplicate of `ISSUE_20261202_the_blade_roots_two_bearings_are_one_node_so_the_pitch_axis_is_not_a_line_through_two_supports.md`, staged as `the_blade_root_is_a_line_through_its_two_bearings`.

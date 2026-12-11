@@ -1,14 +1,14 @@
 ---
 type: chore
 priority: low
-status: open
+status: triaged
 area: topology/v2 hub chain
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps.md
 class: ruled_band_reading
-defer_until: a_ruled_band_waits_on_a_rule_not_a_drawing
-resolution: deferred (triage 2026-12-10): low; wakes when a_ruled_band_waits_on_a_rule_not_a_drawing lands (same row) -- woke 2026-12-10 -- a_ruled_band_waits_on_a_rule_not_a_drawing completed; re-triage
+resolution: burndown 2026-12-11 (strategy): batch 2's `four_open_rows_close_on_what_is_already_in_hand`, deliverable 1, re-reads MIL-B-7949E 4.5.2 and re-derives the band. No ask to Jeff.
+handoff: docs/sessions/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md
 ---
 
 # The outboard bearing's ruled band reads MS27642's "eccentricity" as a centre distance, on no sheet
@@ -67,3 +67,7 @@ Whoever re-reads the band should consider splitting it in two:
 - the internal clearance, as a gap between the rings.
 
 Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f10_outboard_bearing_play.png`.
+
+## Strategy disposition, 2026-12-11 (burndown #8)
+
+Batch 2's `four_open_rows_close_on_what_is_already_in_hand`, deliverable 1, re-reads MIL-B-7949E 4.5.2 and re-derives the band. No ask to Jeff.
