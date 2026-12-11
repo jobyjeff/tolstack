@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+  "expect_red": "the study's count opens the Checklist",
+  "mutations": [
+    {
+      "contract": "the count opens its evidence, the Checklist",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
+      "note": "the count drawn as a button that does nothing",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "        signed.onclick = ctx.onChecklist;\n",
+      "replace": ""
+    }
+  ]
+}

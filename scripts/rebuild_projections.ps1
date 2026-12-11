@@ -16,6 +16,7 @@
       8. venv-win\Scripts\python.exe scripts\build_contact_suggestions.py
       9. venv-win\Scripts\python.exe scripts\build_kinematic_projection.py
      10. venv-win\Scripts\python.exe scripts\build_feature_sensitivities.py
+     11. venv-win\Scripts\python.exe scripts\build_model_review_projection.py
     (PyMuPDF lives only in drawing-checker's venv -- build_viewer_crops.py's own
     docstring says so, and that fallback stays intact here.)
 
@@ -48,6 +49,13 @@
     could be each gap edge's interface, read off the installed meshes. BEFORE
     the kinematic step, because that step copies it into the annotator's served
     read set, as it does the part names.
+
+    The model review step (data\projections\viewer\model-review\: the
+    Checklist's lines and the served copy of data\inbox\model-review\) runs
+    after the contact suggestions and before the two legs below: AFTER the crops
+    and the identity log, whose crop and binding each line carries, and on this
+    side of the kinematic leg so a missing sweep cannot leave the Checklist
+    unbuilt (handoff every_feature_and_edge_is_on_a_hit_list).
 
     Step 9 is the feature sensitivities
     (data\projections\feature-geometry\sensitivities.json): blade pitch per
@@ -215,6 +223,11 @@ Invoke-Step -Name "contact suggestions" -Exe $TolstackPython -Arguments @(
     (Join-Path $ScriptsDir "build_contact_suggestions.py")
 )
 
+Invoke-Step -Name "model review" -Exe $TolstackPython -Arguments @(
+    (Join-Path $ScriptsDir "build_model_review_projection.py"),
+    "--data-root", (Join-Path $RepoRoot "data")
+)
+
 Invoke-Step -Name "feature sensitivities" -Exe $TolstackPython -Arguments @(
     (Join-Path $ScriptsDir "build_feature_sensitivities.py"),
     "--data-root", (Join-Path $RepoRoot "data")
@@ -230,7 +243,7 @@ $ProjDir = Join-Path $RepoRoot "data\projections\viewer"
 $Projections = @("topologies.json", "results.json", "crops.json",
     "kinematic\kinematic_studies.json", "..\feature-identity\bindings.json",
     "..\feature-geometry\fits.json", "..\feature-geometry\frames.json",
-    "..\feature-geometry\sensitivities.json")
+    "..\feature-geometry\sensitivities.json", "model-review\checklist.json")
 
 Write-Host ""
 Write-Host "==> provenance stamps"

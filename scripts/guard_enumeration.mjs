@@ -435,7 +435,10 @@ export const DECLARED_GUARDS = {
   // 2026-12-10 (the_display_buttons_act_and_the_active_path_is_one_heavy_line):
   // +1 -- a study's route on the map: every entity lit or unlit, the route
   // closed over the interfaces between its features. It carries a spec.
-  fast: { declared: 637, enrollable: 637, names: "1fb5d7792c73" },
+  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +1 -- the Checklist
+  // prints a value and its limits as transcribed. It carries a spec.
+  // Review merge of the two (2026-12-11): counts summed against the merge base, names digest re-measured.
+  fast: { declared: 638, enrollable: 638, names: "9c5299282aeb" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -925,7 +928,11 @@ export const DECLARED_GUARDS = {
   // shortcut; Collapse and Expand all on the whole model; no Unused without a
   // study; Fit only off the fit; the rest of the bar. Every check carries a
   // spec but the suite's `(skipped: ...)` push.
-  browser: { declared: 831, enrollable: 804, names: "d944c6d2eb79" },
+  // 2026-12-10 (every_feature_and_edge_is_on_a_hit_list): +16 -- "the model's
+  // Checklist": fifteen, each with a spec (the grid's selection among them), and
+  // its `[real] ... (skipped: ...)` push, whose condition is the literal `true`.
+  // Review merge of the two (2026-12-11): counts summed against the merge base, names digest re-measured.
+  browser: { declared: 847, enrollable: 820, names: "61357a4c880a" },
 };
 
 

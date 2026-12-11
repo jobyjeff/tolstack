@@ -85,7 +85,7 @@ DISTRIBUTIONS = {"fitz": "PyMuPDF", "pymupdf": "PyMuPDF"}
 
 NUMBER_WORDS = {
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
-    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
 }
 
 #: Every quantifier the block is allowed to contain, and the test that reads it
@@ -98,7 +98,7 @@ PINNED_CLAIMS = (
      "test_every_row_claiming_stdlib_only_imports_only_the_stdlib"),
     (re.compile(r"needs PyMuPDF"),
      "test_the_block_names_a_dependency_for_exactly_the_modules_that_have_one"),
-    (re.compile(r"all twelve projection writers"),
+    (re.compile(r"all thirteen projection writers"),
      "test_the_projection_provenance_row_counts_and_names_its_importers"),
     (re.compile(r"the three above"),
      "test_the_projection_provenance_row_counts_and_names_its_importers"),
@@ -589,7 +589,7 @@ def test_the_quantifier_scan_can_fail():
     assert unpinned_quantifiers("about a thousand lines") == ["thousand"]
     # And the pinned phrases, which must not be flagged.
     assert unpinned_quantifiers(
-        "Imported by all twelve projection writers (the three above and "
+        "Imported by all thirteen projection writers (the three above and "
         "`tolerance_stack/spec_library.py`, 2026-08-12).") == []
     assert unpinned_quantifiers("source_ref -> a crop PNG (needs PyMuPDF)") == []
 

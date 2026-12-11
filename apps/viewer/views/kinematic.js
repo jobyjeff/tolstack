@@ -2190,6 +2190,22 @@
       return root;
     }
     root.appendChild(verdictStrip(study, decimals, ctx));
+    // How many of the hit-list's lines this study's rows stand on are signed
+    // (views/checklist.js); it opens the Checklist.
+    if (ctx.reviewCount) {
+      var n = ctx.reviewCount;
+      var signed = VA.el(ctx.onChecklist ? "button" : "span", "kmhead__review",
+        n.signed + " of " + n.lines + " lines signed" +
+        (n.wrong ? " \u00b7 " + n.wrong + " wrong" : "") +
+        (n.needs_jeff ? " \u00b7 " + n.needs_jeff + " need Jeff" : ""));
+      signed.setAttribute("data-review-study-count", String(n.signed));
+      signed.setAttribute("title", "The model's lines this study stands on, and how many are signed off");
+      if (ctx.onChecklist) {
+        signed.setAttribute("type", "button");
+        signed.onclick = ctx.onChecklist;
+      }
+      root.appendChild(signed);
+    }
     var totals = composedHead(study, decimals);
     if (totals) root.appendChild(totals);
     if (ctx.poseNote) root.appendChild(VA.el("p", "muted kmhead__pose", ctx.poseNote));

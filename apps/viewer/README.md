@@ -23,7 +23,9 @@ hover/click thumbnail trigger right there in the grid.
 
 Static and build-free — plain HTML + classic scripts, no framework, no npm
 build, no daemon of its own (the forge `apps/notes/` and `apps/dashboard/`
-pattern). **Read-only**: neither transport below has a write path.
+pattern). **Read-only, with one exception**: neither transport below has a write
+path. The one write is a sign-off on the model's Checklist, which goes through
+a folder grant of its own (`storage/review_writer.js`; see "The Checklist").
 
 ## Two transports, and the banner says which one is live
 
@@ -714,6 +716,50 @@ on a failed read the banner says so and the page still paints the node that was
 clicked; on a read that works the banner a previous failure wrote is retired.
 Before that, a rejected read reached no paint at all — the rail's highlight
 never moved and the only way out was F5.
+
+## The Checklist — the model's hit-list
+
+Handoff `every_feature_and_edge_is_on_a_hit_list` (2026-12-10;
+`docs/PLAN_many_streams.md`, decision 2). **Checklist** is the first row under
+Studies on a model that has one built. The page then shows one table in the
+results column, above the Preview:
+- one row per node (feature) and per edge of the model, grouped by body and
+  then part;
+- each row's mark is its state: not checked, checked, corrected, wrong, or
+  needs Jeff;
+- who signed it and on which day, on the reader's own calendar;
+- the counts at the top.
+
+The map and the grid stay on screen. A row opens to:
+- its part;
+- its ends, for an edge;
+- its value and limits, printed as transcribed through `VA.fmt` (the rule
+  above);
+- its citation, and its own crop or none (never its part's first);
+- its bound surface, and who bound it;
+- the study rows it stands under;
+- the answers, verdict and evidence of the sign-off that stands on it.
+
+Opening a row selects its feature or edge on the map and in the grid.
+
+The lines and the facts on them are Python's (`tolerance_stack/model_review.py`,
+built by `scripts/build_model_review_projection.py` into
+`model-review/checklist.json`). The page folds the served copy of the sign-off
+inbox, `model-review/log.json`, against them (`VA.foldReview`, folding exactly
+as `model_review.fold` does). So a sign-off written since the last build shows
+without a rebuild. A line whose value, citation, bound faces or ends moved
+after it was signed reads not checked again, and names what moved. A person's
+sign-off outranks an agent's.
+
+**Signing from the page.** An open row folds a Sign control: one answer per
+question, a verdict, and a line saying what or asking the question. It writes
+one event through `storage/review_writer.js`. The writer asks for a read-write
+grant on the repo folder inside that click. It tries the annotator's remembered
+folder on the same origin first. Agents sign through `scripts/review_model.py`
+and never through the page.
+
+A kinematic study's header says how many of the lines its rows stand on are
+signed. The count opens the Checklist.
 
 ## The topology mode
 
@@ -2087,7 +2133,7 @@ apps/viewer/
                       (VA.WARNING_ICON_PATH / _PX / VA.warningIcon) — a file of
                       its own since 2026-09-22 because apps/annotate loads it
                       as a sibling, which it cannot do with views/dom.js
-  storage/adapter.js  the read-only adapter contract, plus the one decision
+  storage/adapter.js  the adapter contract (every method reads), plus the one decision
                       above it: VA.chooseTransport / VA.TRANSPORT — which
                       adapter a page gets, and what a served page with
                       nothing published is told instead
@@ -2095,8 +2141,12 @@ apps/viewer/
   storage/http.js     served transport — no folder grant, probed at load time
   storage/memory.js   in-memory mock (?mock=1, tests)
   storage/node_fs.js  real-checkout adapter for the node test tier
+  storage/review_writer.js  the page's one write: a Checklist sign-off into
+                      data/inbox/model-review/ and its served copy, through
+                      a read-write folder grant asked for in the click
   views/              dom, banner, nav, stack, crop, cards, lightbox,
-                      worksheet, detail, topology, map, kinematic, sheet
+                      worksheet, detail, topology, map, kinematic, sheet,
+                      checklist
   vendor/markdown.js  vendored from forge apps/notes (namespace changed only)
   run_tests.cjs       fast-tier runner (node vm + DOM shim)
 ```

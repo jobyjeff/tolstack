@@ -29,3 +29,16 @@ So the check's sampling window opens before the transport has left the start, an
 ## What would close it
 
 The check should wait for the pane's first `annotate:pose` past the start (or for the pane's own playing state) before it opens its sampling window, rather than sampling on a fixed clock from the click.
+
+## Addendum 2026-12-10 — the pause check in the same block, a second sighting
+
+Review of `every_feature_and_edge_is_on_a_hit_list`, scratch root built from the merged tree.
+`[real] and a pause in the pane holds the page on the frame it stopped on` failed three ways:
+- in the whole browser tier, the suite ABORTED after 0 sub-checks;
+- alone with `--only`, 7/9, then 8/9 (pause only).
+
+The same suite passed 9/9 on an `integration` baseline worktree. After the next
+`integration` merge it passed 9/9 twice in a row on the merged tree. That diff
+touches nothing in `apps/annotate/` or the pane's transport, so this reads as the
+timing class above rather than a regression.
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
