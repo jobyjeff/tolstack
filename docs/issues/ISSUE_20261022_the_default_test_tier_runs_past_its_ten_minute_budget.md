@@ -547,3 +547,15 @@ docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_i
 green since), 3227 passed, 23 skipped. Ledger row recorded. This branch adds `tests/test_model_review.py`
 (18 tests, about 2 s). The witness runner and a browser walk held the slot for part of the window.
 (found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list, review round 2
+
+652 s against the 600 s budget (over by 0m52s), in the handoff's worktree:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 2 failed, 3228 passed, 23 skipped. Ledger row recorded.
+- Both failures are the JS-suite wrappers. The viewer one is the worktree-only
+  skip.
+- The annotate one is its `[real]` check refusing a projection stamped before
+  this round's commit. Rebuilt, `node apps/annotate/run_tests.cjs` read 343/343.
+
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)

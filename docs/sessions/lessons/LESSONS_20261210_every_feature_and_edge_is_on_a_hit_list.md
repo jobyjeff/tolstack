@@ -168,3 +168,63 @@ bore, `wrong`, by this session (below). That line is in no study row.
   `rebuild_projections.ps1` refuses a worktree: `build_topology_projection.py`,
   then `build_model_review_projection.py`. The builder printed
   `vpa_end_stop_v2: 263 lines, 1 signed, 1 wrong`.
+
+## Re-run 2026-12-10 — review round 2
+
+Review: `REVIEW_20261210_every_feature_and_edge_is_on_a_hit_list.md`, REQUEST
+CHANGES with one blocker.
+
+- **B1 fixed: the Checklist printed a rounded value with a band worked out in
+  JavaScript.** 31 of 202 valued lines printed a number that was not the
+  transcribed one, all of them inch-converted values. `VA.reviewValueText` now
+  prints `nominal [min, max]` through `VA.fmt`, with no rounding and no
+  computed band. On the real `checklist.json`:
+  - `feature:gas_spring_mount_bushing_bore` `{47.5696, 47.5696, 47.7012}` prints
+    `47.5696 [47.5696, 47.7012]`;
+  - `edge:blade_outboard_bearing_od_to_bore` prints `0 [-0.09017, 0.09017]`.
+
+  The new fast-tier test is "the Checklist prints a line's value and limits as
+  transcribed, four decimals and all". I wrote round 1's formatter without
+  reading the README's "The one rule: the viewer computes nothing". A new view
+  should read that rule before it prints a number.
+- **S1 fixed.** `apps/viewer/README.md` now names the one write and lists
+  `review_writer.js` and `checklist` in the Layout. A new section, "The
+  Checklist — the model's hit-list", describes the page.
+- **Nits:**
+  - N1: the pilot bore's own case is tested. Given a cited size in a scratch
+    copy, its `wrong` line reads not checked, with `changed == ["value", "citation"]`.
+  - N2: "opening a row selects its element in the grid" is asserted, on the
+    end-stop edge.
+  - N3: a row's day, and an open row's time, are on the reader's own calendar
+    rather than UTC.
+  - N4: both folds skip an event whose `seq` is not a whole number, a boolean
+    included.
+- **Witnesses.** The grid guard is witnessed by the runner (51 s). The
+  fast-tier spec read "red before the mutation" with `--repo C:/workspace/tolstack`,
+  because that projection is not paired with this tree. It was proved by hand
+  instead: the spec's `find`/`replace` applied in the worktree took
+  `node apps/viewer/run_tests.cjs` to 531/532, failing exactly that test, and
+  reverting it restored 532/532.
+- **The reviewer's note.** The main checkout's `topologies.json` and
+  `model-review/checklist.json` are stamped from this handoff branch. I rebuilt
+  them again at `439bc994` for the annotate `[real]` checks, which had skipped
+  because `tolerance_stack/model_review.py` is in the topology projection's
+  input closure. Until this lands on trunk, a trunk `rebuild_projections.ps1`
+  refuses those projections loudly (the known class,
+  `ISSUE_20260806_concurrent_worktrees_clobber_the_shared_viewer_projection`),
+  and the gate clears at the batch merge.
+
+**Round 2 verified:**
+- Default tier, `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
+  in the worktree: 2 failed, 3228 passed, 23 skipped, 652 s (over budget by
+  52 s; the ledger row is recorded and the measurement appended to the open
+  issue). Both failures are the JS-suite wrappers:
+  - the viewer's is the worktree skip;
+  - the annotator's refused a projection stamped before this round's commit,
+    and was 343/343 after the rebuild.
+- `tests/test_model_review.py`: 19 passed.
+- `node apps/viewer/run_tests.cjs`: 532/532. One tier skipped: node-fs, in the
+  worktree.
+- `node apps/annotate/run_tests.cjs`: 343/343.
+- Browser `--only "the model's Checklist"`: 15/15.
+- Witnesses: the grid guard by the runner, the fast spec by hand (above).
