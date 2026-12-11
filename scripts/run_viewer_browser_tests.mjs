@@ -3647,7 +3647,9 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
   const settle = (ms = 300) => page.waitForTimeout(ms);
   const open = async (search) => {
     await page.goto(`${url}/apps/viewer/topology.html${search}`, { waitUntil: "load" });
-    await page.waitForSelector("#topopane svg.tv__map g.map__connector", { timeout: 30000 });
+    // 60 s: a served v2 page took 17 to 30 s to draw its map on a loaded box
+    // (2026-12-11, the same on the branch's base), so 30 s aborted the suite.
+    await page.waitForSelector("#topopane svg.tv__map g.map__connector", { timeout: 60000 });
     await settle(600);
     await page.mouse.move(2, 2);
     await settle(150);
@@ -3855,7 +3857,10 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
           const kids = Array.from(g.children).filter((c) => c.getBoundingClientRect().width > 0)
             .map((c) => c.getBoundingClientRect());
           return { id: g.getAttribute("data-toolbar-group"), left: g.getBoundingClientRect().left,
-            top: g.getBoundingClientRect().top, oneLine: kids.every((r) => Math.abs(r.top - kids[0].top) < 3) };
+            // One line: every item overlaps the first one's height band (the
+            // items are centred and of different heights, so tops differ).
+            top: g.getBoundingClientRect().top,
+            oneLine: kids.every((r) => r.top < kids[0].bottom && r.bottom > kids[0].top) };
         });
         const tops = [...new Set(groups.map((g) => Math.round(g.top)))];
         const row = Math.max(...Array.from(bar.querySelectorAll("button, summary"))
@@ -15710,8 +15715,15 @@ async function testTheOneSheet(browser, fileBase, label, realProjection, realCro
         }));
         release();
         seen.drawn = await look.waitForSelector(
-          /sheet=1/.test(search) ? "article.sheet h1.sheet__title" : "#navtree select.navtree__select",
-          { timeout: 30000 }).then(() => true, () => false);
+          /sheet=1/.test(search) ? "article.sheet h1.sheet__title"
+            : /kinematic=/.test(search) ? "#detail div.kmverdict" : "#topopane svg.tv__map",
+          { timeout: 60000 }).then(() => true, () => false);
+        console.log(`  ${search} held: missing-projection words ${/No topology projection/.test(seen.text)}, ` +
+          `Connect folder ${seen.connect}, shell ${seen.shell}; drawn once answered ${seen.drawn}`);
+        if (!seen.drawn) {
+          console.log("    the page instead: " + JSON.stringify(await look.evaluate(() =>
+            document.body.innerText.slice(0, 300)).catch((e) => String(e))));
+        }
         return seen;
       } finally {
         release();
