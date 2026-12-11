@@ -3939,18 +3939,23 @@ function viewSettingsNow(a) {
 // it, and whenever a default or one of the feature's own settings changes.
 // Snap on goes to the feature's view (eased) or waits for its faces; off
 // puts the camera back where it was when the view was taken. Other parts
-// redraws every other part; Section cuts or uncuts.
+// redraws every other part; Section cuts or uncuts. A view the reader went
+// to by hand with Snap off (Save view, Suggested view) is Snap's to take down
+// only once Snap has held it (`a.snapped`): switching another control leaves it.
 function settleView(a) {
   if (!a || state.armed !== a) return;
   const s = viewSettingsNow(a);
   a.others = s.others;
   if (a.view) a.view.view.draw.others = s.others;
-  if (s.snap && !a.view && !a.viewPending && a.edit) {
+  if (s.snap && a.view) {
+    a.snapped = true;
+  } else if (s.snap && !a.viewPending && a.edit) {
     if (!a.viewFrom) a.viewFrom = state.scene.cameraState();
+    a.snapped = true;
     const v = featureView(a);
     if (v) applyFeatureView(a, v);
     else a.viewPending = true;
-  } else if (!s.snap && (a.view || a.viewPending)) {
+  } else if (!s.snap && (a.viewPending || (a.view && a.snapped))) {
     leaveFeatureView(a);
   }
   applyArmDisplay();
@@ -3980,6 +3985,7 @@ function leaveFeatureView(a) {
   const had = !!a.view;
   a.view = null;
   a.viewPending = false;
+  a.snapped = false;
   a.viewMarked = [];
   state.scene.clearMarks("view");
   if (a.edit) state.scene.setSolidEmphasis(a.edit.sha256, []);
@@ -4096,7 +4102,8 @@ async function setOwnViewSetting(a, key, word) {
   if (word === "default") delete own[key];
   else own[key] = AA.parseViewSetting(key, word);
   const written = await writeViewEvent(a, AA.FEATURE_VIEW_ACTIONS[2], { settings: own });
-  if (written.action === "busy") return written;
+  // Nothing written: the form's control goes back to what stands.
+  if (written.action === "busy") { paintEdit(); return written; }
   if (state.armed === a) {
     a.own = own;
     settleView(a);
@@ -4139,9 +4146,13 @@ async function saveFeatureView(a, save) {
     if (save) {
       a.view = { source: AA.VIEW_SOURCES[0], eventId: written.eventId, kind: null, matrix: shown.matrix,
         key: shown.key, view: AA.normaliseView(written.event.view) };
-    } else if (viewSettingsNow(a).snap) {
+    } else {
+      // The saved view is gone whatever Snap says: the form goes to the one
+      // its faces give (or an agent's), so the press moves the scene and
+      // Suggested view leaves with the saved view.
       const v = featureView(a);
       if (v) applyFeatureView(a, v);
+      else leaveFeatureView(a);
     }
     paintEdit();
   }

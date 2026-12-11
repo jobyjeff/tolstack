@@ -616,3 +616,8 @@ worktree, nothing else of this session running:
 -> 1 failed (the worktree's known `test_viewer_js_suite` skip-is-red), 3229
 passed, 23 skipped, 4 deselected. Recorded with `dispatch suite-time record`.
 No `--durations` pareto was taken on this run.
+
+## Measurement 2026-12-11 -- the same handoff's review round
+
+637 s (over by 37 s), the same spelling, serial, in the worktree: 1 failed (the
+worktree's `test_viewer_js_suite`), 3229 passed, 23 skipped, 4 deselected.

@@ -942,8 +942,8 @@ export const DECLARED_GUARDS = {
   // "a feature opens on its own view" gains its two layers: the controls at once,
   // a form's own Section and Other parts, Snap off and back, a default reaching an
   // open form and not an override, and an override read back after a reload. Each
-  // carries a spec.
-  browser: { declared: 852, enrollable: 825, names: "8e6e24fa9c12" },
+  // carries a spec. Its review round: +1, Suggested view with Snap off. It carries a spec.
+  browser: { declared: 853, enrollable: 826, names: "c90c2f79ca4c" },
 };
 
 

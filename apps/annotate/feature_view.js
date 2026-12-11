@@ -175,7 +175,7 @@
     if (o.action === AA.FEATURE_VIEW_ACTIONS[2]) {
       if (o.proposal) throw new Error("a feature's settings are its own, never a proposal's");
       event.settings = AA.normaliseViewSettings(o.settings);
-    } else if (o.settings) throw new Error("only an adjusted view carries settings");
+    } else if (o.settings !== undefined && o.settings !== null) throw new Error("only an adjusted view carries settings");
     return event;
   };
 

@@ -1506,6 +1506,8 @@
     label.setAttribute("title", row.own ? row.title + " — " + W.viewOwnTitle : row.title);
     var control;
     if (row.options) {
+      // The boxes' column, empty, so every label starts at one edge.
+      label.appendChild(VA.el("span", "navform__setting-gap"));
       label.appendChild(VA.el("span", "navform__setting-name", row.label));
       control = VA.el("select", "navform__setting-select");
       row.options.forEach(function (o) {

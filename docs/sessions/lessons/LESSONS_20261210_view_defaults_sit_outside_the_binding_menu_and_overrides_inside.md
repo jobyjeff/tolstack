@@ -121,3 +121,47 @@ control marked within one 60 ms step.
   the five browser specs this handoff added): 8/8 WITNESSED in 24m03s, exit 0.
 - Not run: the whole browser tier and the `--changed-since` witness gate (the
   review's).
+
+## Re-run 2026-12-10 — the review's REQUEST CHANGES
+
+**Blocker (fixed): Suggested view did nothing with Snap off.** I had gated the
+form's move after a `cleared` on Snap, so with Snap off (the default) the form
+kept the saved view. The button stayed, the camera stayed, each press wrote
+another `cleared`, and a later own Snap-on found a view already "open" and did
+nothing. Now `cleared` always goes to the view its faces give (or an
+agent's), as `integration` did, and the saved view and its button leave with
+it.
+
+Found while fixing it: a view the reader goes to by hand with Snap off (Save
+view, Suggested view) would have been taken down by any later default switch,
+because `settleView` left every view whenever Snap read off. Now Snap takes
+down only a view it has held (`a.snapped`). The controls table says both.
+
+The lesson for the next author: every branch I gated on a control had its
+other arm untested. The suite turned Snap on in step 1 and kept it on, so the
+default (Snap off) path was never driven. The new sub-check (4b) drives Save
+view and then Suggested view with Snap off, and it carries its own spec.
+
+**Nits fixed:**
+- The JS and Python writers now both refuse any `settings`, even `{}`, on a
+  non-`adjusted` event. This is pinned in both languages.
+- A busy override write now repaints the form, so the control goes back to
+  what stands.
+- Other parts' label now lines up with the boxes' labels (an empty box
+  column), and the own-mark is ink-coloured rather than muted.
+
+**Test record, review round** (worktree; browser and witness runs use `--repo C:/workspace/tolstack`):
+- Default tier `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`:
+  1 failed (the worktree's `test_viewer_js_suite`), 3229 passed, 23 skipped,
+  4 deselected, in 637 s. That is 37 s over budget; the measurement is
+  appended to the default-tier issue.
+- `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack`: 639/639.
+  `node apps/annotate/run_tests.cjs`: 345/345.
+- Browser `--only "a feature opens on its own view (...)"`: 10/10, including
+  the new Snap-off sub-check.
+- Witness runner, four `--only`: the new spec plus the three whose code paths
+  changed (Snap off on one feature, the two-layer fold, the form and menu
+  controls). 4/4 WITNESSED in 12m33s, exit 0.
+- The whole browser tier and the `--changed-since` gate are the review's.
+  The review asks for the whole tier this round, because of the new
+  `view set` verb and the menu items.

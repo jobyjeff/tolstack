@@ -375,7 +375,8 @@ body.tv-resizing .flyout__frame { pointer-events: none; }
 .navform__setting-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .navform__setting-select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line);
   border-radius: 4px; padding: 0 4px; min-width: 0; }
-.navform__own { flex: none; color: var(--muted); }
+.navform__setting-gap { flex: none; width: 13px; margin: 3px 3px 3px 4px; }
+.navform__own { flex: none; color: var(--ink); font-weight: 600; }
 .navform__back { flex: none; font: inherit; color: var(--muted); background: transparent; cursor: pointer;
   border: 1px solid transparent; border-radius: 4px; padding: 0 4px; }
 .navform__back:hover, .navform__back:focus-visible { color: var(--ink); border-color: var(--line); outline: none; }

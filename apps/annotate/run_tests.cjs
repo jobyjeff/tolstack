@@ -7096,6 +7096,9 @@ check("a feature's view has two layers of one set of controls: the Display panel
   let threw = null;
   try { viewEvent(9, "adjusted", { settings: {}, proposal: "proposal-0209" }); } catch (err) { threw = err.message; }
   if (!threw) throw new Error("a proposal's settings were written");
+  threw = null;
+  try { viewEvent(9, "saved", { settings: {} }); } catch (err) { threw = err.message; }
+  if (!threw) throw new Error("a saved view carrying settings, even none, was written");
   const badOnDisk = JSON.parse(JSON.stringify(viewEvent(10, "adjusted", { settings: { cut: true } })));
   badOnDisk.settings.cut = "yes";
   assertEqual(AA.viewSettingsOf(AA.foldFeatureViews([own, badOnDisk]), VIEW_KEY), { others: "hide", cut: true },
