@@ -1,12 +1,13 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: callout-links/projections
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md
 handoff: docs/sessions/active/HANDOFF_20261211_a_projection_reads_stale_when_a_linked_drawing_is_re_exported.md
+resolution: handoff completed 2026-12-11 -- closed automatically by dispatch when handoff `a_projection_reads_stale_when_a_linked_drawing_is_re_exported` moved to completed/; not independently verified.
 ---
 
 # A new drawing export does not rebuild the linked values by itself
