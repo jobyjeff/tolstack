@@ -427,7 +427,12 @@ export const DECLARED_GUARDS = {
   // projection. Each carries a spec.
   // 2026-12-09 (a_suggestion_opens_on_its_own_view): +1 -- Next's run and the
   // form's view controls. It carries a spec.
-  fast: { declared: 634, enrollable: 634, names: "726cbee993b2" },
+  // 2026-12-10 (a_feature_shows_its_own_citation_or_none): +2 and four renamed --
+  // a node's crop key reads by_topology_node; a spec crop lit on a row names the
+  // cited cell. The part block, the node record, the node Preview and the [real]
+  // part-picture checks now say a feature shows its own crop or none. Each of the
+  // six carries a spec (the two renamed ones that had specs re-keyed with them).
+  fast: { declared: 636, enrollable: 636, names: "2478910da45c" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
