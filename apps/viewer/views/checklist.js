@@ -285,12 +285,12 @@
   }
 
   // The open row: what the line is, its sign-off, and Jeff's form.
-  function detail(line, state, events, ctx) {
+  function detail(line, state, events, ctx, names) {
     var box = VA.el("div", "ck__detail");
     box.setAttribute("data-review-detail", line.id);
     var facts = VA.el("dl", "ck__facts");
-    kv(facts, "Part", (line.parts || []).join(", "));
-    if (line.ends) kv(facts, "Joins", line.ends.from + " → " + line.ends.to);
+    kv(facts, "Part", (line.parts || []).map(names.part).join(", "));
+    if (line.ends) kv(facts, "Joins", names.node(line.ends.from) + " → " + names.node(line.ends.to));
     kv(facts, "Value", VA.reviewValueText(line.value) || "none");
     kv(facts, "Citation", citationText(line.citation) || "none");
     if (line.crop && ctx.onCrop) {
@@ -304,7 +304,7 @@
     if (line.kind === VOCAB.list("REVIEW_LINE_KINDS")[0]) {
       var b = line.binding;
       kv(facts, "Bound", b ? Object.keys(b).map(function (p) {
-        return p + ": " + b[p].faces.length + " face" + (b[p].faces.length === 1 ? "" : "s") + " by " +
+        return names.part(p) + ": " + b[p].faces.length + " face" + (b[p].faces.length === 1 ? "" : "s") + " by " +
           b[p].by.slice(b[p].by.indexOf(":") + 1) + (b[p].checked ? "" : " (unchecked)");
       }).join("; ") : "no");
     }
@@ -428,9 +428,15 @@
     root.appendChild(head);
 
     var topo = ctx.topology || {};
-    var bodyName = {}, partName = {};
+    var bodyName = {}, partName = {}, nodeName = {};
     (topo.bodies || []).forEach(function (b) { bodyName[b.id] = b.name; });
     (topo.parts || []).forEach(function (p) { partName[p.id] = p.display_name || p.name; });
+    (topo.nodes || []).forEach(function (n) { nodeName[n.id] = n.name; });
+    // Everyday names on the surface, never an id.
+    var names = {
+      part: function (id) { return partName[id] || id; },
+      node: function (id) { return nodeName[id] || id; },
+    };
     // Grouped by body then part, bodies in the model's order, parts as met.
     var bodies = (topo.bodies || []).map(function (b) { return b.id; });
     var groups = {};
@@ -466,7 +472,7 @@
         pr.appendChild(VA.el("th", "", ""));
         var ph = VA.el("th", "", partName[p] || p);
         ph.setAttribute("colspan", "4");
-        ph.setAttribute("title", p);
+        ph.setAttribute("title", partName[p] || p);
         pr.appendChild(ph);
         tbody.appendChild(pr);
         groups[b].parts[p].forEach(function (line) {
@@ -476,10 +482,13 @@
           tr.setAttribute("data-review-line", line.id);
           tr.appendChild(VA.el("td", "ck__markcell", mark(state)));
           var name = VA.el("td", "ck__name", line.name);
-          name.setAttribute("title", line.name + " (" + line.element + ")");
+          name.setAttribute("title", line.name);
           tr.appendChild(name);
-          tr.appendChild(VA.el("td", "ck__kind muted", line.kind === VOCAB.list("REVIEW_LINE_KINDS")[1]
-            ? (line.interface || line.type).replace(/_/g, " ") : line.type.replace(/_/g, " ")));
+          var kind = (line.kind === VOCAB.list("REVIEW_LINE_KINDS")[1] ? (line.interface || line.type)
+            : line.type).replace(/_/g, " ");
+          var kindCell = VA.el("td", "ck__kind muted", kind);
+          kindCell.setAttribute("title", kind);
+          tr.appendChild(kindCell);
           tr.appendChild(VA.el("td", "ck__value", VA.reviewValueText(line.value)));
           var w = VA.el("td", "ck__who muted", state.changed.length ? "changed" : who(state));
           tr.appendChild(w);
@@ -492,7 +501,7 @@
             var dr = VA.el("tr", "ck__detailrow");
             var td = VA.el("td", "");
             td.setAttribute("colspan", "5");
-            td.appendChild(detail(line, state, events, ctx));
+            td.appendChild(detail(line, state, events, ctx, names));
             dr.appendChild(td);
             tbody.appendChild(dr);
           }

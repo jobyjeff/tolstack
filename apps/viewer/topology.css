@@ -1721,7 +1721,8 @@ a.chip--drawing:hover, a.chip--drawing:focus-visible { color: var(--ink); border
 .ck__row { cursor: pointer; }
 .ck__row td { padding: 2px 6px; vertical-align: baseline; }
 .ck__row:hover, .ck__row--open { background: var(--panel); }
-.ck__name { max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck__name { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck__kind { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
 .ck__value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ck__who, .ck__kind { white-space: nowrap; font-size: var(--t-meta); }
 .ck__mark { font-size: var(--t-micro); white-space: nowrap; }
