@@ -133,11 +133,15 @@ function startServer() {
 // (handoff the_scene_pane_is_one_flyout_that_reads_over_http).
 function startRepoRootServer(opts) {
   const serveData = !opts || opts.data !== false;
+  // `opts.hold(rel)`: a promise a request waits on before it is answered --
+  // a read held in flight, the way a slow served fetch is.
+  const hold = (opts && opts.hold) || null;
   return new Promise((resolve) => {
     const server = createServer(async (req, res) => {
       try {
         const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
         const rel = normalize(urlPath).replace(/^[/\\]+/, "");
+        if (hold) await hold(rel);
         if (!serveData && rel.split(sep)[0] === "data") throw new Error("unpublished");
         const root = rel.split(sep)[0] === "data" ? DATA_REPO : REPO;
         const full = join(root, rel);
@@ -3643,7 +3647,9 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
   const settle = (ms = 300) => page.waitForTimeout(ms);
   const open = async (search) => {
     await page.goto(`${url}/apps/viewer/topology.html${search}`, { waitUntil: "load" });
-    await page.waitForSelector("#topopane svg.tv__map g.map__connector", { timeout: 30000 });
+    // 60 s: a served v2 page took 17 to 30 s to draw its map on a loaded box
+    // (2026-12-11, the same on the branch's base), so 30 s aborted the suite.
+    await page.waitForSelector("#topopane svg.tv__map g.map__connector", { timeout: 60000 });
     await settle(600);
     await page.mouse.move(2, 2);
     await settle(150);
@@ -3834,6 +3840,49 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
     push("[real] the rest of the bar acts: Rows density changes the rows' height, Rows labels " +
       "empty their names, Groups switches a container off on the map and View's palette changes " +
       "the inks, each saying which is on", bar.density && bar.labels && bar.groups && bar.palette);
+
+    // With the pane open, at 1900 and at 1700 px, the bar is one line or two,
+    // and a second line is a whole group starting at the bar's left edge --
+    // never Groups and View stranded below (the batch 1 walk, 2026-12-11).
+    await page.mouse.click(2, 2);
+    const paneOpen = await openPaneReported(page, label);
+    const toolbarAt = async (width) => {
+      await page.setViewportSize({ width, height: 1150 });
+      await settle(600);
+      return page.evaluate(() => {
+        const bar = document.getElementById("toolbar");
+        const pad = parseFloat(getComputedStyle(bar).paddingLeft);
+        const left = bar.getBoundingClientRect().left + pad;
+        const groups = Array.from(bar.querySelectorAll(":scope > .tvbar__group")).map((g) => {
+          const kids = Array.from(g.children).filter((c) => c.getBoundingClientRect().width > 0)
+            .map((c) => c.getBoundingClientRect());
+          return { id: g.getAttribute("data-toolbar-group"), left: g.getBoundingClientRect().left,
+            // One line: every item overlaps the first one's height band (the
+            // items are centred and of different heights, so tops differ).
+            top: g.getBoundingClientRect().top,
+            oneLine: kids.every((r) => r.top < kids[0].bottom && r.bottom > kids[0].top) };
+        });
+        const tops = [...new Set(groups.map((g) => Math.round(g.top)))];
+        const row = Math.max(...Array.from(bar.querySelectorAll("button, summary"))
+          .map((b) => b.getBoundingClientRect().height));
+        return { height: bar.getBoundingClientRect().height, row, lines: tops.length,
+          views: bar.querySelectorAll("#pane-view button").length,
+          groups, leftOk: groups.every((g, i) => i === 0 || g.top === groups[0].top ||
+            Math.abs(g.left - left) < 2) };
+      });
+    };
+    const barHolds = async (width) => {
+      const tb = await toolbarAt(width);
+      console.log(`      the toolbar at ${width} px, pane open: ${Math.round(tb.height)} px, ` +
+        `${tb.lines} line(s): ${tb.groups.map((g) => `${g.id}${g.oneLine ? "" : " (wrapped)"}`).join(", ")}`);
+      return paneOpen && tb.views === 3 && tb.lines <= 2 && tb.groups.every((g) => g.oneLine) &&
+        tb.leftOk && tb.height <= tb.lines * tb.row + 30;
+    };
+    push("[real] at 1900 px with the pane open the toolbar is one line, or a second line " +
+      "that is a whole group at the bar's left edge", await barHolds(1900));
+    push("[real] at 1700 px with the pane open the toolbar is one line, or a second line " +
+      "that is a whole group at the bar's left edge", await barHolds(1700));
+    await page.setViewportSize({ width: 1900, height: 1150 });
   } catch (err) {
     return reportAbortedSuite(label, checks, errors, err);
   } finally {
@@ -3903,7 +3952,17 @@ async function testTheChecklist(browser, label) {
     const root = dir("tolstack");
     root.kids.set("data", dir("data"));
     window.__fakeRoot = root;
-    window.showDirectoryPicker = async () => root;
+    // The first pick is cancelled, as a reader closing the picker does; the
+    // writer keeps the one picker it was made with, so the switch lives here.
+    window.__pickerRefuses = true;
+    window.showDirectoryPicker = async () => {
+      if (window.__pickerRefuses) {
+        window.__pickerRefuses = false;
+        throw new DOMException(
+          "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request.", "AbortError");
+      }
+      return root;
+    };
   });
   try {
     await page.goto(`${url}/apps/viewer/topology.html?topology=${CHECKLIST_TOPOLOGY}`, { waitUntil: "load" });
@@ -3979,6 +4038,16 @@ async function testTheChecklist(browser, label) {
       await page.click(`${form} button[data-question="${q}"][data-answer="yes"]`);
     }
     await page.selectOption(`${form} select.ck__verdict`, "checked");
+    // The picker cancelled: everyday words under Sign, never the exception.
+    await page.click(`${form} button.ck__go`);
+    await page.waitForFunction((f) => {
+      const s = document.querySelector(`${f} .ck__said`);
+      return s && s.textContent.length > 0;
+    }, form, { timeout: 10000 }).catch(() => {});
+    const refused = await page.$eval(`${form} .ck__said`, (n) => n.textContent).catch(() => "");
+    console.log(`  the picker cancelled: "${refused}"`);
+    push("a cancelled folder pick says no folder was granted and nothing was written",
+      refused === "No folder was granted, so nothing was written.");
     await page.click(`${form} button.ck__go`);
     await page.waitForFunction((l) => {
       const m = document.querySelector(`#detail tr.ck__row[data-review-line="${l}"] [data-review-state]`);
@@ -15618,6 +15687,98 @@ async function testTheOneSheet(browser, fileBase, label, realProjection, realCro
       const text = v.toFixed(d);
       return /^-0\.?0*$/.test(text) ? text.slice(1) : text;
     };
+
+    // While the projections are still being read, the page says nothing: no
+    // "No topology projection", no Connect folder, no shell under the sheet
+    // (the batch 1 walk, 2026-12-11: two seconds of all three before the
+    // sheet drew). The reads are held open until the page has been looked at.
+    // Served over HTTP, with topologies.json held open until the page has
+    // been looked at -- the served posture the walk saw.
+    const heldLook = async (search) => {
+      let release;
+      const held = new Promise((r) => { release = r; });
+      const server = await startRepoRootServer({
+        hold: (rel) => (/topologies\.json$/.test(rel) ? held : null),
+      });
+      const look = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+      look.on("pageerror", (e) => errors.push(String(e)));
+      try {
+        await look.goto(`http://127.0.0.1:${server.address().port}/apps/viewer/topology.html${search}`,
+          { waitUntil: "load" });
+        // Long enough for every early paint (the pane's mount probe among them).
+        await look.waitForTimeout(1500);
+        const seen = await look.evaluate(() => ({
+          text: document.body.innerText,
+          connect: [...document.querySelectorAll("button")].filter((b) =>
+            /Connect folder/.test(b.textContent) && b.offsetParent !== null).length,
+          shell: getComputedStyle(document.querySelector("main.tv")).display,
+          shown: getComputedStyle(document.querySelector("main.tv")).visibility !== "hidden",
+        }));
+        release();
+        seen.drawn = await look.waitForSelector(
+          /sheet=1/.test(search) ? "article.sheet h1.sheet__title"
+            : /kinematic=/.test(search) ? "#detail div.kmverdict" : "#topopane svg.tv__map",
+          { timeout: 60000 }).then(() => true, () => false);
+        console.log(`  ${search} held: missing-projection words ${/No topology projection/.test(seen.text)}, ` +
+          `Connect folder ${seen.connect}, shell ${seen.shell}${seen.shown ? "" : " (hidden)"}; ` +
+          `drawn once answered ${seen.drawn}`);
+        if (!seen.drawn) {
+          console.log("    the page instead: " + JSON.stringify(await look.evaluate(() =>
+            document.body.innerText.slice(0, 300)).catch((e) => String(e))));
+        }
+        return seen;
+      } finally {
+        release();
+        await look.close();
+        server.close();
+      }
+    };
+    const sheetHeld = await heldLook("?kinematic=" + STUDY + "&sheet=1");
+    push("while the sheet's study is read, the page says nothing and shows no shell",
+      !/No topology projection/.test(sheetHeld.text) && sheetHeld.connect === 0 &&
+      sheetHeld.shell === "none");
+    push("...and the sheet draws once the read answers", sheetHeld.drawn);
+    // ...and the half-drawn shell (a squeezed title, the toolbar) is not shown either.
+    const quietWhileRead = (held) =>
+      !/No topology projection/.test(held.text) && held.connect === 0 && !held.shown && held.drawn;
+    push("while the study's page is read, it shows no missing-projection words and no Connect folder",
+      quietWhileRead(await heldLook("?kinematic=" + STUDY)));
+    push("while the model's page is read, it shows no missing-projection words and no Connect folder",
+      quietWhileRead(await heldLook("?topology=vpa_end_stop_v2")));
+
+    // On a laptop window both stops' verdict lines are in the results' box,
+    // each on one line: the figures wrap before the stop's name (the batch 1
+    // walk at 1366 x 768, 2026-12-11: "+72 deg / stop / (feather)" on three
+    // lines and the -7 line under the fold).
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await boot("?kinematic=" + STUDY);
+    await page.waitForSelector("div.kmverdict", { timeout: 15000 });
+    await page.waitForTimeout(300);
+    const laptop = await page.evaluate(() => {
+      const results = document.querySelector("#detail .kmresults") || document.querySelector("#detail");
+      const box = results.getBoundingClientRect();
+      return { scrolled: results.scrollTop, bottom: box.bottom, top: box.top,
+        lines: [...document.querySelectorAll("#detail div.kmverdict")].map((v) => {
+          const rects = [...v.children].map((c) => c.getBoundingClientRect());
+          const stop = v.querySelector(".kmverdict__stop").getBoundingClientRect();
+          const lineHeight = parseFloat(getComputedStyle(v.querySelector(".kmverdict__stop")).lineHeight) ||
+            stop.height;
+          const drawn = rects.filter((r) => r.width > 0);
+          return { stop: v.getAttribute("data-stop"),
+            top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)),
+            nameLines: Math.round(stop.height / lineHeight),
+            // Side by side, no cell running into the next.
+            apart: drawn.every((r, i) => i === 0 || r.left >= drawn[i - 1].right - 1) };
+        }) };
+    });
+    console.log(`  at 1366 x 768: results ${Math.round(laptop.top)}..${Math.round(laptop.bottom)}; ` +
+      laptop.lines.map((l) => `${l.stop} ${Math.round(l.top)}..${Math.round(l.bottom)} ` +
+        `(name on ${l.nameLines} line(s)${l.apart ? "" : ", cells overlap"})`).join("; "));
+    push("at 1366 x 768 both stops' verdict lines are inside the results' box, each name on one line",
+      laptop.lines.length >= 2 && laptop.scrolled === 0 &&
+      laptop.lines.every((l) => l.top >= laptop.top - 1 && l.bottom <= laptop.bottom + 1 &&
+        l.nameLines === 1 && l.apart));
+    await page.setViewportSize({ width: 1600, height: 1000 });
 
     // The study's page offers it by one control.
     await boot("?kinematic=" + STUDY);

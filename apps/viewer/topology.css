@@ -471,11 +471,19 @@ body.tv-resizing .flyout__frame { pointer-events: none; }
    not selection, so it stays a slim strip above the grid (Jeff, 2026-11-09:
    "the banner with view settings ... can be stacked above the grid view")
    rather than growing back into a second picker. */
+/* Nothing read yet (VA.isWaiting): the shell keeps its place and shows
+   nothing until the first read answers. */
+html.page-waiting main.tv { visibility: hidden; }
+
 .tv__toolbar {
-  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  display: flex; gap: 4px 16px; align-items: center; flex-wrap: wrap;
   padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--panel2);
   flex: none;
 }
+/* Its two groups (VA.TOOLBAR_GROUPS): each holds its line, so the bar breaks
+   between them -- a deliberate second row that starts at the bar's left edge
+   -- and a group wraps inside itself only in a column too narrow for it. */
+.tvbar__group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 /* Quiet controls (design_pass_typography, 2026-09-17). These five are display
    PREFERENCES -- row density, labelled rows, bar lengths, leader style, the 3D
@@ -1547,6 +1555,11 @@ dialog#legend-dialog::backdrop, dialog#worksheet-dialog::backdrop {
 .detail--split > .kmresults, .detail--split > .detail__results {
   flex: 0 1 auto; min-height: 0; overflow-y: auto;
 }
+/* A kinematic study's head -- its title, its counts and every stop's verdict
+   -- stays in view on a short window, where the Preview's share would leave
+   the second stop under the fold (the batch 1 walk at 1366 x 768,
+   2026-12-11); the Preview gives up that much and no more. */
+.detail--split > .kmresults { min-height: min(12em, 60%); }
 .detail--split > .detail__preview {
   flex: 1 0 55%; min-height: 0; display: flex; flex-direction: column;
 }
@@ -1593,9 +1606,12 @@ a.chip--drawing:hover, a.chip--drawing:focus-visible { color: var(--ink); border
 
 /* One grid for every verdict, so the subjects, the margins and the limits
    line up in columns whatever width each verdict word's chip is. Its
-   columns shrink and wrap inside the pane rather than widen it. */
+   columns shrink and wrap inside the pane rather than widen it -- the
+   figures first, at their " · ", and the stop's name only past 14em (the
+   batch 1 walk at 1366 x 768: "+72 deg / stop / (feather)" on three lines
+   pushed the -7 line under the fold). */
 .kmhead__verdicts {
-  display: grid; grid-template-columns: max-content minmax(0, auto) max-content
+  display: grid; grid-template-columns: max-content max-content auto
     minmax(0, auto) max-content;
   column-gap: 10px; row-gap: 4px; align-items: baseline; margin-bottom: 6px;
   font-size: var(--t-dense);
@@ -1603,6 +1619,11 @@ a.chip--drawing:hover, a.chip--drawing:focus-visible { color: var(--ink); border
 .kmverdict { display: contents; }
 .kmverdict > .tvverdict { justify-self: start; }
 .kmverdict__limit { font-size: var(--t-meta); }
+.kmverdict__stop { max-width: 14em; }
+/* `.num` never wraps (style.css); here the figures wrap, each one whole, so
+   the column's narrowest is its widest figure and never overlaps the limit. */
+.kmverdict__margin { white-space: normal; text-align: left; }
+.kmverdict__figure { white-space: nowrap; }
 .kmhead__driver { margin: 4px 0 10px; font-size: var(--t-meta); }
 /* The point export: one quiet button, a panel under it. */
 .sx { margin: 0 0 10px; }

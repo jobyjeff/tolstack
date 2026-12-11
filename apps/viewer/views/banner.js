@@ -43,6 +43,14 @@
       return root;
     }
 
+    // Nothing read yet, and a read under way (VA.isWaiting): no connection
+    // state and no "no projection" box until it answers -- those words belong
+    // to a read that failed, not one in flight.
+    if (state.waiting) {
+      root.className = "banner banner--waiting";
+      return root;
+    }
+
     root.className = "banner banner--" + state.connection;
     // Which projection sits in `state.results` — see VA.PROJECTION_LABELS. The
     // topology page passes `topologies`; everything else defaults to `results`.

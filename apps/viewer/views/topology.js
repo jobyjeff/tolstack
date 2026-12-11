@@ -27,9 +27,26 @@
   // should still be visible." The DAG is always the whole walk; a study
   // selection re-arranges it around the study (VA.bandLayout) without taking
   // anything out, so there is one behaviour and nothing for a control to pick.
+  // The toolbar's two groups, in order: the grid's rows (density, labels,
+  // assembly folds), then what the middle draws (the pane's views, Unused,
+  // Groups, View, View in 3D, Fit).
+  VA.TOOLBAR_GROUPS = Object.freeze(["rows", "drawing"]);
+
   VA.renderTopoToolbar = function (root, state, topoProj, handlers) {
     VA.clear(root);
     root.className = "tv__toolbar";
+    // Two groups, each one line: the grid's rows, and what the middle draws.
+    // The bar breaks between them and nowhere else, so a narrow column gets a
+    // second row that starts with a group (VA.TOOLBAR_GROUPS) -- never Groups
+    // and View stranded below the rest (the batch 1 walk at 1900 px with the
+    // pane open, 2026-12-11).
+    var groups = {};
+    VA.TOOLBAR_GROUPS.forEach(function (id) {
+      groups[id] = VA.el("span", "tvbar__group");
+      groups[id].setAttribute("data-toolbar-group", id);
+    });
+    var rows = groups[VA.TOOLBAR_GROUPS[0]];
+    var drawing = groups[VA.TOOLBAR_GROUPS[1]];
 
     // Row density: trades reading comfort for seeing more of the grid at once.
     // Comfortable is the default 26px pitch; compact is 16px, which turns the
@@ -42,7 +59,7 @@
       "Compact rows fit more of the grid on screen at once, at the cost of " +
       "reading comfort.");
     density.onclick = handlers.onDensity;
-    root.appendChild(density);
+    rows.appendChild(density);
 
     // Experimental (default OFF, deliverable 4 of
     // viewer_error_surface_and_layout): a spreadsheet lists only the
@@ -61,7 +78,7 @@
       "labels concatenated) so the row reads as values only; hover an edge " +
       "row to see its label. Node rows are unchanged.");
     edgeMode.onclick = handlers.onEdgeValueOnly;
-    root.appendChild(edgeMode);
+    rows.appendChild(edgeMode);
 
     // Which of the 3D pane and the DAG the middle shows (VA.PANE_VIEWS), only
     // while the pane is open: with it closed the DAG has the middle anyway.
@@ -78,7 +95,7 @@
         b.onclick = function () { handlers.onPaneView(id); };
         views.appendChild(b);
       });
-      root.appendChild(views);
+      drawing.appendChild(views);
     }
 
     // The model outside the page's lit set, dimmed or hidden
@@ -91,7 +108,7 @@
       unlit.setAttribute("id", "unlit-style-toggle");
       unlit.setAttribute("title", unlitPreset.title);
       unlit.onclick = handlers.onUnlitStyle;
-      root.appendChild(unlit);
+      drawing.appendChild(unlit);
     }
 
     // The grid's assemblies (a_part_may_contain_parts): fold each to its one
@@ -109,7 +126,7 @@
           b.setAttribute("id", spec[2]);
           b.setAttribute("title", spec[3]);
           b.onclick = function () { handlers.onAssemblies(spec[0]); };
-          root.appendChild(b);
+          rows.appendChild(b);
         });
     }
 
@@ -154,7 +171,7 @@
       if (typeof document.addEventListener === "function") {
         document.addEventListener("click", away);
       }
-      root.appendChild(menu);
+      drawing.appendChild(menu);
     }
 
     // The view settings, in one popover like the groups': which set of inks
@@ -162,7 +179,7 @@
     // `handlers.dagView` is {palette}; a change is reported as (setting,
     // value).
     if (handlers.onDagView && handlers.dagView) {
-      root.appendChild(dagViewMenu(handlers.dagView, handlers.onDagView));
+      drawing.appendChild(dagViewMenu(handlers.dagView, handlers.onDagView));
     }
 
     // The study's own 3D affordance, only once a real study is selected --
@@ -192,7 +209,7 @@
         view3d.onclick = function () {
           handlers.onStudy3d({ topologyId: state.topologyId, studyId: state.studyId, trace: true });
         };
-        root.appendChild(view3d);
+        drawing.appendChild(view3d);
       }
     }
 
@@ -208,8 +225,11 @@
       fit.setAttribute("title", "Fit the whole map to its region. " +
         "Scroll wheel zooms, drag pans.");
       fit.onclick = handlers.onFit;
-      root.appendChild(fit);
+      drawing.appendChild(fit);
     }
+    VA.TOOLBAR_GROUPS.forEach(function (id) {
+      if (groups[id].childNodes.length) root.appendChild(groups[id]);
+    });
     return root;
   };
 
@@ -303,6 +323,9 @@
       if (VA.releaseMap) VA.releaseMap(root);
       VA.clear(root);
       root.className = "tv__scroll";
+      // A read still under way draws nothing: the sentences below are a
+      // failed read's (VA.isWaiting).
+      if (ctx.waiting) return root;
       // The SAME two sentences the banner's own missing-projection box shows,
       // off the same two constants rather than a second wording of the same
       // fact (policy_free_brief_residues).
