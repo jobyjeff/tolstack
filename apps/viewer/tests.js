@@ -7790,8 +7790,9 @@
         eq(VA.linkTitle(linkRow("hand reading")), "read by hand off the drawing");
       });
 
-    await test("a drawing-cited row leads its name with where its value comes " +
-      "from, and a row cited to anything else says nothing", function () {
+    await test("a drawing-cited row says where its value comes from in its " +
+      "sourcing cell, its element cell stays the name, and a row cited to " +
+      "anything else says nothing", function () {
         var topo = JSON.parse(JSON.stringify(TOPO));
         var study = topo.studies[0];
         var edgeId = study.selection[0];
@@ -7803,7 +7804,11 @@
         eq(badges.length, 1);
         eq(badges[0].textContent, "link waits on Jeff");
         ok(badges[0].className.indexOf("tvlink--waits") !== -1, badges[0].className);
-        eq(badges[0].parentNode.className.indexOf("tvcell--name") !== -1, true);
+        eq(badges[0].parentNode.className.indexOf("tvcell--sourcing") !== -1, true);
+        var row = badges[0].parentNode.parentNode;
+        var name = all(row, "td.tvcell--name")[0];
+        eq(name.textContent, name.getAttribute("title"));
+        eq(all(name, ".tvlink").length, 0);
       });
 
     await test("the study pane counts its drawing-cited values and folds the " +
@@ -7820,7 +7825,11 @@
           waiting: [],
         };
         var root = studySummary(topo, VA.findStudy(topo, study.id));
-        eq(all(root, ".tvsum__links")[0].textContent, "From drawings: 3 linked · 1 hand reading");
+        // A pair on the basis card, never a paragraph of the pane's own.
+        var labels = all(root, "dt").map(function (dt) { return dt.textContent; });
+        var at = labels.indexOf("from drawings");
+        ok(at !== -1, "the basis card counts the drawing-cited values");
+        eq(all(root, "dd")[at].textContent, "3 linked · 1 hand reading");
         var items = all(root, ".tvlinks__item");
         eq(items.map(function (li) { return li.getAttribute("data-link-value"); }),
            ["edge:d", "edge:c"]);
@@ -7835,7 +7844,8 @@
         study.link_counts = { "linked": 0, "hand reading": 0, "link waits on Jeff": 0 };
         var quiet = studySummary(topo, VA.findStudy(topo, study.id));
         eq(all(all(quiet, "section.tvlinks")[0], "summary").length, 0);
-        eq(all(quiet, ".tvsum__links").length, 0);
+        eq(all(quiet, "dt").map(function (dt) { return dt.textContent; })
+          .indexOf("from drawings"), -1);
       });
 
     await test("the whole walk has no totals footer -- a total belongs to a " +

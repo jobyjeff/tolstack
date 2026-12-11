@@ -559,3 +559,11 @@ fixed: a re-pointed witness anchor and three PROVENANCE rows), 3227 passed,
 `tests/test_callout_links.py` (~20 s, of which most is five whole-projection
 builds over the real topologies). Ledger row recorded.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)
+
+## 2026-12-10 (later) — a_slice_of_the_model_reads_its_values_from_the_parsed_drawing, review round 1
+
+666 s against the 600 s budget (over by 1m06s), same spelling, tactical worktree,
+nothing else running: 3 failed (the two worktree-only JS-suite wrappers and one
+witness anchor this round moved, re-pointed and witnessed after), 3229 passed,
+24 skipped. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md)

@@ -1383,7 +1383,11 @@ dialog#legend-dialog::backdrop, dialog#worksheet-dialog::backdrop {
    quiet lowercase word leading the name cell. Read from a parsed callout is
    ink, read by hand is metadata, and only a link waiting on Jeff is a state
    colour. */
-.tvlink { font-size: var(--t-micro); margin-right: 6px; color: var(--muted); }
+.tvlink { font-size: var(--t-micro); color: var(--muted); }
+.tvcell--linkword { text-align: left; line-height: normal; padding: 0 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvcell--linkword .tvmark { margin-right: 4px; }
+.detail__chips .tvlink { margin-left: 2px; }
 .tvlink--linked { color: inherit; }
 .tvlink--waits { color: var(--inferred); }
 .tvsum__links { margin: 0 0 8px; font-size: var(--t-meta); }

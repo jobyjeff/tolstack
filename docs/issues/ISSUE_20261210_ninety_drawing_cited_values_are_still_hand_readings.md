@@ -24,10 +24,10 @@ drawing-checker's real index, minus the hub:
 | outcome | values | why |
 |---|---:|---|
 | sure on the evidence (would stand) | 29 | |
-| needs a look (would wait on Jeff, or an agent's `look`) | 50 | parser names another view 39, box not where the citation read 16, form differs 14, value differs 4, no band parsed 4, rival 2 (a value can carry several) |
+| needs a look (would wait on Jeff, or an agent's `look`) | 51 | parser names another view 38, box not where the citation read 16, form differs 14, value differs 4, no band parsed 4, rival 2 (a value can carry several) |
 | no candidate | 10 | no parsed callout on the sheet has the value or sits in a cited box (213668-002 ×4, 214700-002 ×3, 214698-002 ×2, 214820-002 ×1) |
 
-On the hub a look took about two minutes. Fifty looks is about 100 agent
+On the hub a look took about two minutes. Fifty-one looks is about 100 agent
 minutes; the ten with no candidate need drawing-checker to read the frame or
 the dimension first (its `fill`/eager pass), or a ruling that they stay hand
 readings.

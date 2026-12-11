@@ -31,10 +31,10 @@ The same `propose` pass, dry, over both models against the real index:
 | | values | share |
 |---|---:|---:|
 | would link on the evidence alone | 29 | 32% |
-| would need a look | 50 | 56% |
+| would need a look | 51 | 57% |
 | no parsed callout to link (frame or dimension unread) | 10 | 11% |
 
-The looks' reasons (a value can have several): parser names another view 39,
+The looks' reasons (a value can have several): parser names another view 38,
 box not where the citation read 16, form differs 14 (mostly a ⌀ the parse
 missed), value differs 4, no band parsed 4, rival 2. At about 2 minutes a look,
 that is about 100 agent minutes; the 10 unreadable need drawing-checker first.
@@ -177,3 +177,42 @@ write verb would re-sync the topology file from them.
 - **Not run in the main checkout after a rebuild**: the main checkout is on
   master and this branch's code is not in it, so the post-merge rebuild and the
   default tier there are the review's.
+
+## Re-run 2026-12-10 — review round 1 (REQUEST CHANGES)
+
+- **The projection table was off by one.** It summed to 89; the reviewer's
+  recount is 29 sure / 51 look / 10 none = 90 (v1's `hub_blade_root_seat_position`,
+  a 212966-006 citation, was missed: low on box and view), and the view reason
+  is 38. Corrected in place above and in the ninety-values issue.
+- **Four `[real]` viewer guards were red** on a root built from this branch,
+  and my record said the viewer tier passed with its node-fs tier skipped. The
+  lesson for the next slice: **a branch that changes a projection's shape owes
+  `node apps/viewer/run_tests.cjs --repo <a root built from the branch>`**, not
+  the worktree run, which never sees the new fields.
+  - The fixtures lacked `callout_links`, `link_counts` and a crop's `hand`.
+  - The element cell read "linked" + the name; the guard holds the cell to the
+    name alone. The link word now sits in the sourcing cell beside the mark
+    (the column that already says where a value comes from), widened 30 → 124.
+  - The study's count line was an unfolded paragraph; it is now a pair on the
+    "What was measured" card ("from drawings"). The kinematic header keeps a
+    one-line `div`.
+- **The `[real]` hub test pinned "nothing changed since"** against
+  drawing-checker's live index, so a real second export would have reddened the
+  tier. It now asserts only no disagreement at each link's own export.
+- **A parse with no band no longer reads as a disagreement** (tested).
+- The reviewer's comment-order fix to `stack.py` is cherry-picked.
+- **Round-1 record.**
+  - `node apps/viewer/run_tests.cjs --repo C:\workspace\tolstack\data\scratch\sl1211`
+    (all ten builders run from this branch into that root, inbox/meshes/other
+    projections copied, `docs/` copied): **638/638, `[real]` tier armed**. The
+    first run without `docs/` was 633/638, all five worksheet reads.
+  - `node apps/annotate/run_tests.cjs`: 341/341.
+  - Default tier, worktree: **3 failed, 3229 passed, 24 skipped in 666 s**
+    (over budget by 1m06s, appended to the budget issue). The failures: the two
+    worktree-only JS-suite wrappers, and the column-grip spec's anchor on the
+    sourcing column's width, re-pointed (30 → 124) and witnessed; then
+    `tests/test_mutation_witnesses.py` 49 passed.
+  - Witness runner: the renamed row guard (its spec renamed, with a second
+    mutation that puts the word back in the element cell), the study-pane guard
+    and the count-line guard 5/5; the column-grip spec 1/1.
+  - Shots `round2_*` (sourcing-cell word, the basis card's "from drawings").

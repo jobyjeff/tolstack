@@ -474,6 +474,13 @@
                    title: "how many dimensions this study summed" });
       pairs.push({ key: "units", label: "units", value: result.units, title: null });
     }
+    // Its drawing-cited values by where each comes from (VA.LINK_STATES).
+    var fromDrawings = VA.linkCountsText(study.link_counts);
+    if (fromDrawings) {
+      pairs.push({ key: "from_drawings", label: "from drawings", value: fromDrawings,
+                   title: "each drawing-cited value read from a parsed callout, read " +
+                     "by hand, or a link waiting on Jeff" });
+    }
     var worst = VA.studyWorstConfidence(study, index);
     if (worst) {
       pairs.push({ key: "weakest_input", label: "weakest input",
