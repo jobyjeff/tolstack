@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261211_the_fresh_reads_sure_findings_are_entered_in_the_model.md
 reviewer: agent
 date: 2026-12-11
-verdict: REQUEST CHANGES
-blockers: 1
+verdict: APPROVE (round 2)
+blockers: 0
 ---
 
 # Review: the_fresh_reads_sure_findings_are_entered_in_the_model
@@ -176,3 +176,95 @@ default tier, whole browser tier (unless the ledger already has the tree), and
 the witness gate with `--changed-since integration --budget-min 10`. I added a
 line to the overlay's topology-data row saying the callout text is a
 feature-layer input.
+
+## Re-run 2026-12-11 (round 2)
+
+Round 1 was REQUEST CHANGES, with 1 blocker. It is closed below. Round 2's
+verdict is **APPROVE**.
+
+### Round-2 diff and B1's fix
+
+Round 2 brings two commits on the handoff branch, `23557fdb` and `b574a1ee`:
+a change to `tests/test_body_propagation.py` and a lesson re-run section.
+
+**B1 is closed.**
+- `piston_head_lower_face_flatness` moved out of `STOP_ROWS` into a new
+  `STOP_TILT_ROWS`.
+- The new list pins:
+  - rule `face_orientation`;
+  - a round footprint;
+  - contact radius ≤ footprint (to within 1e-9);
+  - worst case = `tilt_part`;
+  - worst case = first cut × min(radius, footprint) / footprint, at both stops.
+- The docstring now says why this row is a tilt and not a slab.
+
+This is the geometry I measured in round 1. At −7, 0.025 × 27.392 / 27.442
+gives 0.04312. At +72 the ring is at the footprint's own radius, so the row
+equals the first cut. The piston-body tilt rows' `radius > reach` branch is
+untouched.
+
+### The lesson's re-run section
+
+The new section matches what I measured. It names the cause plainly: a skip is
+not a pass. It also reports 166 passed for the re-pointed pair, which matches my
+own count.
+
+### Merge
+
+`handoff/…` at `b574a1ee` merged into `review/…` cleanly as `a8744fb2`. Merging
+`integration` after it was a no-op.
+
+### Post-merge chain, merged tree `a8744fb2`
+
+The tree hash is `cb30ffe2…`. All runs were sequential, none overlapping.
+
+- **Scratch rebuild.**
+  - Nine builders rebuilt into `data/scratch/fresh1211/data`, every one at
+    `exit 0`, all at `a8744fb2`.
+  - The identity builder ran with `--allow-older-tree`.
+  - The Checklist builder printed `vpa_end_stop_v2: 264 lines, 93 signed`.
+- **Re-pointed `[real]` pair** (`test_body_propagation.py` + `test_zone_rules.py`,
+  plugin re-pointing `DATA`/`FRAMES`/`SWEEP`): **166 passed, 0 skipped**.
+- **Viewer fast tier** (`--repo` scratch): **643/643**. Every projection is
+  paired at `a8744fb22f3b`.
+- **Annotate fast tier** (scratch `topologies.json` copied in, then removed):
+  **345/345**, no SKIP.
+- **Default tier**, worktree.
+  - Command: `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`.
+  - Result: **2 failed, 3276 passed, 24 skipped, 4 deselected** in 674 s.
+  - The 2 failed are the worktree-only `test_viewer_js_suite_is_green` and
+    `test_annotate_js_suite_is_green`. Their tiers are the two green runs above.
+  - The 24 skips are stale-projection skips of the worktree:
+    - 12 in body_propagation and zone_rules. The re-pointed run above covers
+      them.
+    - 8 in contact_suggestions. The contacts were not rebuilt; they are display
+      only, and this diff does not touch their inputs' meaning.
+    - 1 in callout-links: there is no log in the worktree.
+    - 1 is a mesh that is not installed.
+  - This repo's conftest prints no contention header lines.
+  - The run is **over budget by 1m14s**. The ledger row is recorded, and the
+    measurement is appended to the open
+    `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+- **Whole browser tier** (`--repo` scratch): **56/56 suites passed**. The runner
+  recorded its own merge row. It names `a8744fb2`, with `moved_to f322e6e1`:
+  only the budget-issue commit landed mid-run.
+- **Witness gate** (`--changed-since integration --budget-min 10`).
+  - It reached 4 of 1158 entries.
+  - The fast entry `[real] v2's blade-pitch study is listed under v2, …` was
+    WITNESSED in 56 s.
+  - The three python entries first came back NOT WITNESSED, because the tier's
+    process could not start. My scratch root had no `venv-win` junction. That
+    was a defect of the root, not of the guards.
+  - With the junction added, all three came back **3/3 WITNESSED** under
+    `--only`:
+    - `test_a_dimension_from_the_face_its_part_is_held_by_moves_its_other_end`
+    - `test_v2_holds_the_piston_body_on_its_flange_its_pilot_and_its_bolt_circle`
+    - `test_every_established_export_lists_exactly_the_runs_the_log_records_for_its_sha`
+- **Production data.** None of the runs wrote to the main checkout's `data/`.
+  Every build went to the scratch root, and the worktree's copied projection was
+  removed.
+
+### Verdict
+
+**APPROVE.** Every finding from round 1 is closed. No should-fix is left
+unfixed, so there is no issue to file.
