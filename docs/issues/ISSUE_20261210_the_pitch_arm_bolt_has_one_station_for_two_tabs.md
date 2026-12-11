@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: low
-status: open
+status: triaged
 area: topology/v2 pitch arm
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
+handoff: docs/sessions/HANDOFF_20261211_the_last_three_bodies_are_worked_down_the_hit_list.md
 ---
 
 # The pitch-arm bolt has one station for two tabs, and the slot is stated twice

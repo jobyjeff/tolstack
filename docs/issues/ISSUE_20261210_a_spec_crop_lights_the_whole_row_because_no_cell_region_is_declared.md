@@ -1,10 +1,13 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: viewer crops / spec_crop_regions
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md
+class: spec_crop_cells
+defer_until: 2026-12-25
+resolution: deferred 2026-12-11 (triage): med beyond budget; tolstack has ten handoffs in flight from today's chain
 ---
 
 # A spec crop lights the whole row because no cell region is declared

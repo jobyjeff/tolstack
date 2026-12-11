@@ -1,11 +1,12 @@
 ---
 type: feature
 priority: med
-status: open
+status: triaged
 area: callout-links
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md
+handoff: docs/sessions/HANDOFF_20261211_four_more_drawings_are_linked_to_their_parsed_callouts.md
 ---
 
 # Ninety drawing-cited values are still hand readings

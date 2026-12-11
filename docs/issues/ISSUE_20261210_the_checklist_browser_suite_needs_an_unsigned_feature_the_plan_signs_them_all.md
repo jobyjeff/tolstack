@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: tests/browser (Checklist suite)
 reporter: agent
 class: real_suite_gated_on_live_log_state
 found_by: docs/sessions/active/HANDOFF_20261210_the_first_body_is_worked_down_the_hit_list.md
+handoff: docs/sessions/HANDOFF_20261211_the_pitch_plate_is_worked_down_the_hit_list.md
 ---
 
 # The Checklist browser suite needs an unsigned feature, and the plan signs them all

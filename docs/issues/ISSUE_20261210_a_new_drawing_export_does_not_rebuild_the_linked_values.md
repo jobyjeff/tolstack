@@ -1,11 +1,12 @@
 ---
 type: feature
 priority: med
-status: open
+status: triaged
 area: callout-links/projections
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md
+handoff: docs/sessions/active/HANDOFF_20261211_a_projection_reads_stale_when_a_linked_drawing_is_re_exported.md
 ---
 
 # A new drawing export does not rebuild the linked values by itself

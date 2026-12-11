@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: viewer crops / vocabulary
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md
+class: test_restates_a_python_word
+defer_until: 2027-01-10
+resolution: deferred 2026-12-11 (triage): low by default
 ---
 
 # The row caption tests a Python-owned placement word as an inline literal

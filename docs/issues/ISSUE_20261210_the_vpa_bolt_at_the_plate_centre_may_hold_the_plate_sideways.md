@@ -4,9 +4,9 @@ priority: med
 status: open
 area: topology/v2 pitch plate
 reporter: agent
-needs: jeff
-ask: Tell us whether the VPA rod end bolted to the pitch plate centre can move sideways, or is held on the axis
 found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
+audience: strategy
+resolution: triage 2026-12-11: ask demoted -- its answer is a modelling decision an agent then acts on, and the 12-10 strategy session already holds it as F2 (strategy, filed); routed to the strategy backlog
 ---
 
 # The VPA's bolt at the plate centre may hold the plate sideways

@@ -1,10 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: topology/v1
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261210_the_first_body_is_worked_down_the_hit_list.md
+class: v1_model_gaps
+defer_until: 2027-01-10
+resolution: deferred 2026-12-11 (triage): low by default
 ---
 
 # v1's tan_link_mount_bore carries no size; v2 cites 215198-A's Ø 12.290

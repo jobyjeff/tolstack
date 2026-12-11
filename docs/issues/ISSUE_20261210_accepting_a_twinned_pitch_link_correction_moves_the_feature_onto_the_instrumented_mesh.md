@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: annotate/form
 reporter: agent
 audience: strategy
 class: form_arms_one_mesh
 found_by: docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md
+handoff: docs/sessions/HANDOFF_20261211_an_accepted_twin_stays_on_the_design_mesh.md
 ---
 
 # Accepting a twinned pitch-link correction moves the feature onto the instrumented mesh
