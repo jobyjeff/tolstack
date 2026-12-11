@@ -811,8 +811,12 @@ the bar at 1900 and 1700 px with the pane open).
 Until a page's first read answers it shows nothing of its own -- no banner,
 no "No topology projection", no **Connect folder** -- since those words
 belong to a read that failed, not one in flight (`VA.isWaiting`; a reload
-with data on the page never blanks it). A sheet address keeps the shell
-hidden the same way. A folder ask the reader turns down (the picker
+with data on the page never blanks it). The shell keeps its place and is
+hidden (`html.page-waiting`), and a sheet address keeps it hidden the same
+way. On a short window a kinematic study's results box keeps room for its
+head -- the title, the counts and every stop's verdict -- and the Preview
+gives up that much below its usual share; the verdict figures wrap whole, at
+their " · ", before a stop's name does. A folder ask the reader turns down (the picker
 cancelled, the prompt refused) reads "No folder was granted, so nothing was
 written." under Sign, and the pane says the same of a bind
 (`VA.folderAskWords`).
