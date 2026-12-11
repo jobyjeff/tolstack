@@ -293,7 +293,8 @@ def test_inputs_absent_names_every_missing_or_readme_only_input(tmp_path):
 def test_stamp_records_inputs_absent_and_note_lines_announce_it(tmp_path):
     stamp = prov.stamp(REPO_ROOT, tmp_path, "t", data_root=tmp_path)
     assert stamp["inputs_absent"] == [f"data/{r}" for r in prov.READ_INPUTS]
-    assert any("inputs absent (6)" in line for line in prov.note_lines(stamp))
+    assert any(f"inputs absent ({len(prov.READ_INPUTS)})" in line
+               for line in prov.note_lines(stamp))
 
 
 # --- the script, not the predicate -----------------------------------------

@@ -49,11 +49,13 @@ drawing-checker's venv, not this repo's.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 SCHEMA_PROVENANCE = "joby.tolerance_stack/projection_provenance/v0"
 
@@ -80,8 +82,18 @@ READ_INPUTS = (
     "inbox/feature-identity",
     "inbox/tolerance_stacks",
     "inbox/linkage-sweeps",
+    "inbox/callout-links",
     "meshes",
 )
+
+
+#: The key a stamp files the linked-value inputs under (:func:`callout_inputs`).
+CALLOUT_INPUTS_KEY = "callout_inputs"
+
+#: What a cited callout's id looks like inside an index file (the same shape
+#: ``tolerance_stack.callout_links.CALLOUT_ID_RE`` accepts; this module is stdlib
+#: only and cannot import it).
+_CALLOUT_ID = re.compile(r'"element_id"\s*:\s*"(co_[0-9a-f]{12})"')
 
 
 class RebuildRefused(Exception):
@@ -155,12 +167,81 @@ def absent_inputs(data_root: Path) -> List[str]:
     return absent
 
 
+def _sha256_of(path: Path) -> Optional[str]:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def cited_callout_ids(source_dir: Path) -> List[str]:
+    """Every ``element_id`` a ``*.json`` directly under ``source_dir`` names.
+
+    Read as text, never parsed: this runs before a build, under the crops
+    builder's venv too, and a malformed file is the builder's error to raise,
+    not the stamp's.
+    """
+    found = set()
+    try:
+        paths = sorted(Path(source_dir).glob("*.json"))
+    except OSError:
+        return []
+    for path in paths:
+        try:
+            found.update(_CALLOUT_ID.findall(path.read_text(encoding="utf-8")))
+        except OSError:
+            continue
+    return sorted(found)
+
+
+def callout_inputs(
+    source_dirs: Sequence[Path], index_dir: Optional[Path], events_dir: Optional[Path]
+) -> Dict[str, Any]:
+    """What a linked value was read from, as content hashes, for the stamp.
+
+    ``index_files`` holds one entry per drawing-checker callout-index file that
+    carries a callout the ``source_dirs``' files cite by ``element_id`` -- the file
+    is a drawing's whole container, so a new export of that drawing rewrites it
+    and only it. ``events`` holds every file of ``data/inbox/callout-links/``.
+    Both are ``{file name: sha256}``; ``tests/`` and
+    ``scripts/projection_freshness.cjs`` re-hash the same files later and name
+    the ones that moved. No index directory is recorded as ``index_dir: null``
+    and no files: "built with no index" is a fact, and a later index then reads
+    as moved.
+    """
+    ids = sorted({cid for d in source_dirs for cid in cited_callout_ids(d)})
+    index_files: Dict[str, Optional[str]] = {}
+    if index_dir is not None and Path(index_dir).is_dir() and ids:
+        for path in sorted(Path(index_dir).glob("*.json")):
+            try:
+                text = path.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            if any(f'"{cid}"' in text for cid in ids):
+                index_files[path.name] = _sha256_of(path)
+    events: Dict[str, Optional[str]] = {}
+    if events_dir is not None and Path(events_dir).is_dir():
+        for path in sorted(Path(events_dir).glob("*.json")):
+            events[path.name] = _sha256_of(path)
+    return {
+        "index_dir": Path(index_dir).resolve().as_posix()
+        if index_dir is not None and Path(index_dir).is_dir() else None,
+        "index_files": index_files,
+        "events_dir": Path(events_dir).resolve().as_posix()
+        if events_dir is not None else None,
+        "events": events,
+    }
+
+
 def stamp(
     repo_root: Path,
     stacks_dir: Path,
     built_by: str,
     source_key: str = "stacks_dir",
     data_root: Optional[Path] = None,
+    callout_index: Optional[Path] = None,
+    callout_events: Optional[Path] = None,
+    callout_sources: Optional[Sequence[Path]] = None,
 ) -> Dict[str, Any]:
     """The provenance block to write into a projection file.
 
@@ -179,6 +260,13 @@ def stamp(
 
     ``data_root`` is where the gitignored inputs are looked for to fill
     ``inputs_absent`` (default: this tree's own ``data/``).
+
+    ``callout_index`` and ``callout_events`` -- drawing-checker's callout identity
+    index and this repo's ``data/inbox/callout-links/`` -- are the two inputs a
+    linked value is read from, and when either is given the stamp carries
+    :func:`callout_inputs` under ``callout_inputs``. A builder that reads neither
+    leaves the key off. ``callout_sources`` are the directories whose ``*.json``
+    cite callouts (default: ``stacks_dir``).
     """
     head = git(repo_root, "rev-parse", "HEAD")
     branch = git(repo_root, "rev-parse", "--abbrev-ref", "HEAD")
@@ -197,7 +285,7 @@ def stamp(
     if trunk_sha:
         count = git(repo_root, "rev-list", "--count", f"HEAD..{TRUNK}")
         behind = int(count) if count and count.isdigit() else None
-    return {
+    block = {
         "schema": SCHEMA_PROVENANCE,
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "built_by": built_by,
@@ -223,6 +311,11 @@ def stamp(
             data_root if data_root is not None else Path(repo_root) / "data"
         ),
     }
+    if callout_index is not None or callout_events is not None:
+        block[CALLOUT_INPUTS_KEY] = callout_inputs(
+            callout_sources or [Path(stacks_dir)], callout_index, callout_events
+        )
+    return block
 
 
 def recorded(path: Path) -> Optional[Dict[str, Any]]:

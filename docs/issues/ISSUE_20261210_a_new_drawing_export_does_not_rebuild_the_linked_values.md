@@ -32,3 +32,18 @@ What is not built is the trigger. Three gaps, in order:
 Ask (strategy): decide where the trigger lives (drawing-checker's eager pass
 calling tolstack's rebuild, or a watch here), and whether the freshness stamp
 should hash the index files for the linked drawings.
+
+## 2026-12-11 — gap 3 closed in the check, gaps 1 and 2 stand
+
+Gap 3 (`a_projection_reads_stale_when_a_linked_drawing_is_re_exported`): the stamp now
+carries `callout_inputs` (content hashes of the index files that hold a callout the
+model cites, and of every link event) and `scripts/projection_freshness.cjs` reports
+a moved one by drawing name, so a projection built before a new export or a link
+event reads stale to the tiers. The viewer's own banner still cannot see it
+(`ISSUE_20261211_the_page_cannot_say_a_linked_drawing_was_re_exported.md`).
+Gap 1 (drawing-checker's `callout_identity.py build` runs only by hand) and gap 2
+(nothing rebuilds the projections when the index changes) stand. The strategy
+question stands as asked: where the trigger lives — drawing-checker's eager pass
+calling tolstack's rebuild, or a watch here. Only the second half of the old ask
+("whether the stamp should hash the index files") is answered: yes, the cited
+drawings' files only.

@@ -2331,8 +2331,12 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # The gate runs BEFORE the build, not before the write: refusing after the
     # work would still be correct and would still read as a crash.
+    index_dir = Path(args.callout_index) if args.callout_index \
+        else Path(args.drawing_checker_root) / callout_links.INDEX_SUBDIR
+    events_dir = Path(args.data_root) / callout_links.EVENTS_SUBDIR
     provenance = prov.stamp(REPO_ROOT, topologies_dir, BUILT_BY,
-                            data_root=Path(args.data_root))
+                            data_root=Path(args.data_root),
+                            callout_index=index_dir, callout_events=events_dir)
     rebuild_command = (
         f"python scripts\\build_topology_projection.py "
         f"--data-root {Path(args.data_root)}"
@@ -2368,15 +2372,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"note: no drawing-checker runs at {dc_root / 'data' / 'runs'} -- "
               f"every part projects no drawing runs", file=sys.stderr)
 
-    index_dir = Path(args.callout_index) if args.callout_index \
-        else dc_root / callout_links.INDEX_SUBDIR
     if not index_dir.is_dir():
         print(f"note: no callout identity index at {index_dir} -- every linked "
               f"value keeps its hand reading", file=sys.stderr)
     projection = build(topologies_dir, provenance, meshes_dir,
                        drawing_checker_root=dc_root,
                        callout_index_dir=index_dir,
-                       callout_events_dir=Path(args.data_root) / callout_links.EVENTS_SUBDIR)
+                       callout_events_dir=events_dir)
 
     # Wipe-and-rebuild, but only this script's own file.
     out_dir.mkdir(parents=True, exist_ok=True)

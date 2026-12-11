@@ -436,6 +436,17 @@ never a quiet pass; the argument for that posture, and for checking a *borrowed*
 projection (`--repo`) against the borrowing worktree rather than softening the
 verdict, is written where the check is.
 
+Since 2026-12-11 the stamp also carries the gitignored inputs a **linked value**
+is read from, as content hashes (`callout_inputs`, `projection_provenance.callout_inputs`):
+the drawing-checker callout-index files that hold a callout the topology files cite
+by `element_id` (one file per drawing, so a new export of that drawing moves only
+its file) and every file of `data/inbox/callout-links/` (a `READ_INPUTS` row). The
+topology, kinematic and crop builders write it; the check re-hashes the same files
+(its question 5), so a projection built before a new export or a link event reads
+stale by name. Reading cost is one pass over the index's files for the cited ids,
+and one hash per cited drawing and per link event. The viewer page itself cannot
+hash; its banner reads the stamp's own facts only.
+
 ### The thermal-fit archetype (`thermal.py`)
 
 The repo's **second** archetype, added 2026-08-05 by `hub_bearing_thermal_stack`:

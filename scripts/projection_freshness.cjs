@@ -69,6 +69,7 @@
 // to this file's own checkout. A BORROWED PROJECTION IS STILL PAIRED AGAINST
 // THE TREE UNDER TEST -- `--repo` says where the file is, never that its
 // contents may be taken on trust.
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
@@ -395,6 +396,70 @@ function stampOf(full) {
   }
 }
 
+function sha256File(full) {
+  try {
+    return crypto.createHash("sha256").update(fs.readFileSync(full)).digest("hex");
+  } catch (_) {
+    return null;
+  }
+}
+
+/** `{name: sha256}` for every `*.json` directly under `dir`; `{}` if absent. */
+function hashDir(dir) {
+  const out = {};
+  let names = [];
+  try {
+    names = fs.readdirSync(dir).filter((n) => n.endsWith(".json")).sort();
+  } catch (_) {
+    return out;
+  }
+  for (const n of names) out[n] = sha256File(path.join(dir, n));
+  return out;
+}
+
+/**
+ * What moved among the inputs a linked value was read from, as sentences; `[]`
+ * when the stamp records none (a builder that reads no callout) or nothing moved.
+ *
+ * Index: each recorded file is re-hashed in the recorded directory, or in
+ * `indexOverride` when a caller asks "would this other index change it" (the
+ * simulated export). Files are named, not counted -- a drawing's container is
+ * the unit a new export rewrites. Link log: the whole directory, so an added,
+ * removed or changed event is moved. A drawing newly cited since the build is
+ * the topology file's own diff, question 3.
+ */
+function calloutDrift(stamp, indexOverride) {
+  const rec = stamp.callout_inputs;
+  if (!rec || typeof rec !== "object") return [];
+  const out = [];
+  const indexDir = indexOverride || rec.index_dir;
+  if (rec.index_dir === null && !indexOverride) {
+    // Built with no index: only an index that has appeared since moves it, and
+    // nothing here records which drawings it would have been read for.
+  } else if (indexDir) {
+    const moved = [];
+    for (const [file, hash] of Object.entries(rec.index_files || {})) {
+      const now = sha256File(path.join(indexDir, file));
+      if (now !== hash) moved.push(file.replace(/\.json$/, "") + (now === null ? " (gone)" : ""));
+    }
+    if (moved.length) {
+      out.push(moved.length + " linked drawing(s) read at a different export than " +
+        "now sit in the callout index: " + show(moved));
+    }
+  }
+  if (rec.events_dir) {
+    const was = rec.events || {};
+    const now = hashDir(rec.events_dir);
+    const names = new Set(Object.keys(was).concat(Object.keys(now)));
+    const moved = [...names].filter((n) => was[n] !== now[n]).sort();
+    if (moved.length) {
+      out.push(moved.length + " link event(s) were added, changed or removed since " +
+        "it was built: " + show(moved));
+    }
+  }
+  return out;
+}
+
 /**
  * The `--git-dir`/`--work-tree` prefix every git call here carries, or null.
  *
@@ -453,6 +518,8 @@ function projectionFreshness(dataRoot, treeRoot, opts) {
   const files = options.files ||
     PROJECTION_FILES.map((name) => PROJECTION_DIR.slice(2).concat(name).join("/"));
   const extraInputs = options.extraInputs || [];
+  // `calloutIndex`: a directory to hash the recorded index files in INSTEAD of
+  // the recorded one (a copy holding a simulated export, `--callout-index`).
   const gitArgs = gitContext(treeRoot);
   if (gitArgs === null) {
     return {
@@ -575,11 +642,16 @@ function projectionFreshness(dataRoot, treeRoot, opts) {
       }
       untracked = lines(others);
     }
-    if (!changed.length && !untracked.length) {
+    // QUESTION 5: the gitignored inputs a LINKED VALUE is read from. Git has
+    // never heard of either, so the stamp carries content hashes
+    // (`projection_provenance.callout_inputs`) and this re-hashes the same files.
+    const moved = calloutDrift(stamp, options.calloutIndex);
+    if (!changed.length && !untracked.length && !moved.length) {
       paired.push(name + " @ " + short(sha));
       continue;
     }
     const reasons = [];
+    if (moved.length) reasons.push(moved.join("; and "));
     if (changed.length) {
       reasons.push(changed.length + " of its input file(s) differ in this " +
         "tree: " + show(changed));
@@ -658,7 +730,8 @@ if (require.main === module) {
       ? undefined : argv[at + 1].split(",").filter(Boolean);
   };
   const verdict = projectionFreshness(dataRoot, treeRoot,
-    { files: list("--files"), extraInputs: list("--extra") });
+    { files: list("--files"), extraInputs: list("--extra"),
+      calloutIndex: argv.includes("--callout-index") ? flag("--callout-index") : undefined });
   if (argv.includes("--json")) {
     console.log(JSON.stringify(verdict, null, 1));
   } else if (verdict.fresh) {

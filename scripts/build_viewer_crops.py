@@ -1311,7 +1311,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     # The gate runs first -- before the rmtree below, and before a few minutes of
     # PDF rendering. Refusing after wiping crops/ would be a refusal that
     # destroyed the thing it was protecting.
-    provenance = prov.stamp(REPO_ROOT, stacks_dir, BUILT_BY, data_root=data_root)
+    index_dir = Path(args.callout_index) if args.callout_index \
+        else dc_root / callout_links.INDEX_SUBDIR
+    provenance = prov.stamp(
+        REPO_ROOT, stacks_dir, BUILT_BY, data_root=data_root,
+        callout_index=index_dir,
+        callout_events=data_root / callout_links.EVENTS_SUBDIR,
+        callout_sources=[stacks_dir, topologies_dir])
     rebuild_command = (
         r"C:\workspace\drawing-checker\venv-win\Scripts\python.exe "
         f"scripts\\build_viewer_crops.py --data-root {data_root}"
@@ -1351,8 +1357,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
 
     # A linked citation's crop is its callout's own box (`linked_callout`).
-    index_dir = Path(args.callout_index) if args.callout_index \
-        else dc_root / callout_links.INDEX_SUBDIR
     callout_index = callout_links.CalloutIndex.load(index_dir)
     if not callout_index.available:
         print(f"note: no callout identity index at {index_dir} -- a linked "
