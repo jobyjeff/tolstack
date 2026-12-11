@@ -134,7 +134,17 @@ nothing outside `docs/`.
   no projection in a worktree — not run, not passed).
 - `node apps/annotate/run_tests.cjs`: **343/343**.
 - Default tier: `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`
-  — see the addendum below, written after the run.
+  — **2 failed, 3256 passed, 24 skipped, 4 deselected in 689.24 s**, single
+  process, run alone. The two failures are `test_viewer_js_suite` and
+  `test_annotate_js_suite`, the worktree's documented reds (the first has no
+  projection here, the second refuses the main checkout's projection as built
+  from trunk `3799d3be`); both tiers ran green directly, above. The 24 skips:
+  12 `[real]` frames readers in `test_body_propagation`, 2 in `test_zone_rules`
+  and 8 contact-suggestion checks, all because the main checkout's projections
+  are trunk's build; the callout-link log check (the log is main-checkout
+  only); one mesh re-extraction not installed. Over the 10-minute budget by
+  1m29s: ledger row recorded, measurement appended to
+  `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
 - No browser suite or guard changed, so neither the browser runner nor the
   witness runner was run. The whole browser tier and the witness gate are the
   review's.

@@ -665,3 +665,13 @@ integration `25bc8580`):
 Result: 2 failed (the two worktree-only JS-suite wrappers), 3256 passed,
 24 skipped, 4 deselected. Nothing else ran alongside it. Ledger row recorded.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)
+
+## 2026-12-11 14:14 UTC: 689 s (over by 1m29s)
+
+The batch 1 reviewer, `batch_1_is_walked_counted_and_the_next_is_staged`, in its
+worktree at `aea1aff6` plus a docs-only diff:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`.
+Result: 2 failed (the two worktree-only JS-suite wrappers), 3256 passed,
+24 skipped, 4 deselected in 689.24 s. Nothing else ran alongside it. Ledger row
+recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261210_batch_1_is_walked_counted_and_the_next_is_staged.md)
