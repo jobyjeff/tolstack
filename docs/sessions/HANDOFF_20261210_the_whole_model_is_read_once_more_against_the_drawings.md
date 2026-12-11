@@ -47,6 +47,16 @@ earlier review pages.
    is two bodies; each lug is a bolt stack; a pin, shaft or blade root held at
    two places is a line through two points; a shared node states its joint kind;
    215177 is only the container.
+5a. **The spindle (Jeff, 2026-12-10, added after staging).** "The spindle doesn't
+   interact with the gas spring/pitch plate (though it is coaxial in CAD)." The
+   2026-12-10 review asked whether "the spindle takes" the pitch plate's tilt in
+   its two Slydring grooves; that question had a wrong premise. Check everything
+   in the model that names the spindle (`pitch_plate_spindle_bore_axis`,
+   `hub_spindle_bore_axis` and any edge between them): say what each stands for
+   on the drawings, and whether any joint, fit or guide in the model lets the
+   spindle hold or steer the pitch plate. If one does, it is a finding. Then say,
+   from the drawings and meshes, what does keep the plate square to the axis as
+   it slides.
 6. **The review page**, `docs/sessions/reviews/REVIEW_20261210_the_whole_model_read_fresh.md`.
    It opens with one table: finding, where, how sure, what it would change in
    the study. Then one picture per finding (the drawing crop beside the map or
