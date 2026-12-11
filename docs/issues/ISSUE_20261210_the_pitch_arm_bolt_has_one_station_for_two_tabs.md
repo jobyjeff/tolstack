@@ -1,0 +1,38 @@
+---
+type: bug
+priority: low
+status: open
+area: topology/v2 pitch arm
+reporter: agent
+audience: strategy
+found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
+---
+
+# The pitch-arm bolt has one station for two tabs, and the slot is stated twice
+
+**Fix in one line:** split `pitch_arm_bolt_shank_at_link_bore` into a near-tab
+and a far-tab station on either side of the race, as the other three bolt
+stacks do. Then say which of the two slot edges places the far tab.
+
+**The bolt has one station where it needs two.**
+- 215071 sheet 2 shows two tabs (2.50 ±0.10 and 3.22 ±0.15) and one callout,
+  Ø 4.826 ±0.010, through both. So one bore node, `pitch_arm_link_bore`, is
+  faithful.
+- The bolt, though, is held at two places with the race between them:
+  216231 sheet 4, SECTION H-H.
+- v2 gives the bolt one station at "the link bore" and one at the race. The
+  straightness edge `pitch_arm_bolt_shank_link_bore_to_race` therefore runs
+  from a station that surrounds the race.
+- Every other stack has three stations (bushing, race, bushing): both plate
+  lugs and the tangential link mount.
+- Jeff's rule is that a pin held at two places is a line through two points.
+
+**The slot is stated twice.**
+- `pitch_arm_tab_slot_width` (7.14 +0.05/0) joins the same two seat nodes as
+  `pitch_link_lower_inner_race_width` (7.14 +0/−0.05). That is a loop of two
+  values on one pair.
+- The up-to-0.10 difference closes as the tabs flex under the clamp, and
+  nothing in the model says which edge places the far tab.
+- The mount end avoids this because its countersunk bushing floats.
+
+Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f11_arm_bolt_two_tabs.png`.
