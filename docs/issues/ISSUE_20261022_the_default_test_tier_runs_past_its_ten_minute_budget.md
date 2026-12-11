@@ -548,3 +548,11 @@ browser pin this branch updated after the run started), 3201 passed, 23 skipped.
 Ledger row recorded. Three `--only` browser suites ran under the slot for most of the
 window. This branch adds no Python test. (found_by for this entry:
 docs/sessions/active/HANDOFF_20261210_a_feature_shows_its_own_citation_or_none.md)
+
+## Addendum 2026-12-11 (review of the_display_buttons_act_and_the_active_path_is_one_heavy_line)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`,
+review worktree, post-merge: 616 s, over the 10-min budget by 16 s -- 2 failed (the two
+worktree-only JS-suite wrappers), 3202 passed, 23 skipped. The whole viewer browser tier
+ran under the slot for the entire window. The tactical run of the same tree, alone-ish,
+was 595 s. No `--durations` taken. This branch adds no Python test.

@@ -1,0 +1,151 @@
+---
+type: review
+handoff: docs/sessions/active/HANDOFF_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md
+reviewer: agent
+date: 2026-12-11
+verdict: APPROVE
+blockers: 0
+---
+
+# Review: the_display_buttons_act_and_the_active_path_is_one_heavy_line
+
+The handoff branch (`6596cd96..4b73b470`, four commits) was not already in
+`integration` (containment checked). It fast-forwarded onto the review branch,
+so the merged tree, `1e34e349`, is the handoff's own tree, and the tactical
+scratch root `data/scratch/db1210` is paired with it (the viewer fast tier
+printed "projection paired with this tree" for all four projections).
+Pre-merge and post-merge are the same tree, so the post-merge runs below are
+also the risky subset.
+
+This is not a tolerance stack. Mandatory checks 1 to 7 do not apply: no
+element, value, band or `source_ref` changed, and no Python changed.
+
+## What I verified
+
+- **Deliverable 2, the cause (continuity).** `VA.mapRouteKeys` now closes the
+  route over every interface whose ends are all lit features. This is the
+  map's twin of `VA.closeLitSet`. A shared topology node is one node in the
+  walk, but the map draws it as a feature on each part plus an interface
+  between them, so the route came out in islands. One pass is enough: a
+  closed interface's `own` set is itself plus its ends, and the ends are
+  already lit. The whole-tier run printed, for v2's four studies, **73 / 4 /
+  8 / 8 lit edges, each in 1 piece**. 73 + 103 = 176 edges, as the lesson
+  says.
+- **Deliverable 3, two levels.** Measured in the browser: lit strength 1,
+  unlit strength 0.22 on edges, pins, boxes and names, lit width 9 against an
+  unlit maximum of 4. The numbers live in `style.css`'s `:root`
+  (`--map-route-width`, `--map-unlit`). `map__quiet` is gone, and a chain
+  study now dims too (before, it passed `null`).
+- **Deliverable 1, the toolbar.** Under Unused: hidden the unlit part gets
+  `visibility: hidden` and no pointer, so nothing moves; the suite compares
+  the lit edges' rects. Collapse and Expand all are drawn only where
+  `VA.gridAssemblyFolds` says they act: on the whole model the rows go
+  151 → 119 → 151, and on v2's four studies neither button is drawn. Fit is
+  hidden in place while the map sits at its fit, and it is now last on the
+  bar.
+- **The DoD's "Collapse changes the rows on each of v2's four studies".** No
+  study can satisfy this. The three chains run through no assembly row, and a
+  kinematic stack folds no assembly by design. The agent applied deliverable
+  1's rule and does not draw the button there. I accept that. The lesson says
+  so, and `ISSUE_20261114_assembly_folding_left_out_of_three_surfaces.md`
+  carries a dated addendum.
+- **Every other `#dag-fit` click, now that Fit can be hidden.** The
+  served-mode suite and three map-suite clicks were changed to DOM clicks.
+  Both remaining `locator("#dag-fit").click()` calls in the runner come after
+  a zoom, so Fit is visible at that point (see nit 2 for the debug scripts).
+- **Lesson audit.** Commit attributions checked: `49a01088` (2026-10-26, the
+  Unused toggle born on the rails), `68050619` (2026-11-17, rails retired),
+  `f75fb5e3` (2026-11-23, `map__quiet`, confirmed by `git log -S`) and
+  `54b4cb1a` (2026-11-14, `gridPlan`). "All 28 studies" re-derived from the
+  projection: v2 has 3 chains + 1 kinematic, v1 has 23 + 1. Rows 151 → 119
+  match my run.
+- **Guards.** One fast and eight browser checks were added, the pins were
+  raised (+1 fast, +9 browser with the one `(skipped …)` push unenrollable),
+  and every check has a spec. The tactical witnessed all 9 with `--only`. My
+  capped gate witnessed the fast spec and the Fit browser spec; the cap left
+  the other seven to the sweep.
+- **Design.** I read the after stills at full window and at half. The route
+  reads at a glance in both kinds. One design finding is filed (below).
+- **Data.** Nothing under the main checkout's `data/` was written by these
+  runs. New `data/inbox/model-review/` events from the same window are
+  `recorded_by: agent:the_first_body_is_worked_down_the_hit_list`, another
+  session. The main checkout's `git status` is clean.
+
+## Tests
+
+Run in the review worktree, `node_modules` junctioned, `[real]` against
+`data/scratch/db1210`, paired with this tree:
+
+- `node apps/viewer/run_tests.cjs --repo <db1210>`: **637/637**.
+  `node apps/annotate/run_tests.cjs`: **341/341**, with 2 `SKIP` lines
+  (annotate is untouched by the diff).
+- Default tier, post-merge:
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`
+  gave **2 failed, 3202 passed, 23 skipped in 616 s**. The two failures are
+  the worktree's deliberate red: `test_viewer_js_suite_is_green` and
+  `test_annotate_js_suite_is_green` refuse the main checkout's projections,
+  and both tiers are green through the paired root above. This conftest
+  prints no contention header lines. The whole browser tier held the box for
+  the entire window. The run is 16 s over budget; a dated measurement is
+  appended to `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`
+  (deferred).
+- Whole browser tier, `node scripts/run_viewer_browser_tests.mjs --repo <db1210>`:
+  **54/55 suites, 3449 s**. The runner wrote its own ledger row. The one red
+  was "the right-click menus", which aborted mid-run on a null
+  `getBoundingClientRect`. Re-run alone on the same tree it passed **13/13**
+  (272 s, `partial` row). It is an annotate suite this diff does not touch,
+  so it is a mid-run flake, not a regression. The new suite passed **8/8**.
+  The tier was over its 30-min budget; a measurement with the top 15 is
+  appended to `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`
+  (deferred).
+- Witness gate, `node scripts/run_mutation_witness_tests.mjs --repo <db1210> --changed-since integration --budget-min 10`:
+  **16/17 witnessed**, 17 of 45 reached in 9m36s, 28 left to the sweep. The
+  one not witnessed is `fast__the-mount-without-a-launcher…__df8f9095`. It
+  was selected because a toolbar hunk landed within 30 lines of its anchor,
+  but its mutation sits inside the `studyHasMesh` block, which the diff did
+  not touch. It is already filed as
+  `ISSUE_20261105_the_mount_without_a_launcher_witness_stays_green.md`
+  (deferred), and I appended a dated sighting there.
+- Prose subset for my overlay edit (`test_tolerance_stack`, `test_provenance`,
+  `test_thermal_exception_list`, `test_claims_registry`): **222 passed**.
+
+## Findings
+
+No blockers, no should-fix.
+
+**Nits** (not filed):
+
+1. `VA.gridAssemblyFolds` decides `collapse` by comparing row **counts**. A
+   fold that turns one visible part row into one rollup row changes the grid
+   without changing the count, so Collapse would be hidden although it would
+   act. No v1 or v2 model has that shape today.
+2. Three hand-run debug scripts still click Fit through a Playwright locator:
+   `tests/debug_dag_colour_shots.mjs:183`,
+   `tests/debug_map_shots_20261116.mjs:195` and
+   `tests/debug_classic_retired_20261117.mjs:226`. With the map at its fit,
+   Fit is now hidden, so those clicks wait out their timeout. These are
+   inspection tools, never run by pytest.
+
+**Design** (filed, non-blocking):
+`ISSUE_20261211_design_a_selected_edge_on_a_kinematic_route_is_the_route_s_own_ink.md`.
+On a kinematic page the route and the selection are both `--accent`, and they
+differ by 2 world units of width.
+
+**Already filed** (by the tactical): the 120 px map strip at half of Jeff's
+window, `ISSUE_20261210_at_half_of_jeffs_window_the_map_region_is_a_strip_120px_wide.md`.
+
+## Why the tests did not notice (the DoD's question)
+
+The lesson answers this, and I agree. The "kinematic study page" suite
+asserted the Unused **label** and `VA.bandLayout`'s walk, which is a pure
+function of the lit set, and never what the map drew. Collapse's tests called
+`onclick` on a fixture and never compared rows on a study. I added this to
+the overlay as a recurring-bug entry ("a control whose check asserts its own
+label…"), and the map row of the risky-subset mapping now names the new
+suite.
+
+## Overlay
+
+`docs/prompts/REVIEW_AGENT.md`: one new Recurring-bugs entry (above), and the
+map row of "Choosing the risky subset" now adds
+`--only "a study's route and the toolbar's buttons"`.

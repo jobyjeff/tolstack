@@ -514,7 +514,10 @@ problem as an unrecorded full suite one step later.
   the viewer fast tier through `--repo` (the nine `the map's …` tests), and
   the browser suite `--only "the map (the counts on both models"` on a root
   built from this tree (**corrected 2026-11-20**: the suite was renamed, and
-  `"the map (Map"` now selects nothing). The layout file is a projection
+  `"the map (Map"` now selects nothing). A change to a study's route, the
+  lit/unlit strengths or the toolbar (`views/topology.js`'s
+  `renderTopoToolbar`, `VA.gridAssemblyFolds`) adds `--only "a study's route
+  and the toolbar's buttons"` (2026-12-10). The layout file is a projection
   input (`load_topology_map` ships it verbatim), so the rebuild trap below
   applies to it. Classic retired 2026-11-17, so there is no second drawing to
   drive after the map any more.
@@ -760,6 +763,20 @@ deliberately absent here). Recipe and the resolution-ceiling trick are in
 ## Recurring bugs to check (any work here, stack or not)
 
 Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
+
+- [ ] **A control whose check asserts its own label, or a pure function of
+      the state it sets, and never what the page then draws.** The Unused
+      toggle changed only its word on the map for 23 days (`68050619` retired
+      the rails it dimmed; the map never read `unlitStyle`), and Collapse
+      assemblies never acted on any v2 study, while "kinematic study page"
+      stayed green on the label and on `VA.bandLayout`'s walk. When a diff
+      adds, moves or retires a drawing a toolbar control acts on, ask which
+      check clicks the control and reads the *drawn* DOM (computed style, row
+      count) on the real projection; since 2026-12-10 the suite "a study's
+      route and the toolbar's buttons" is that shape for the map's toolbar.
+      Also grep the browser runner and `tests/debug_*.mjs` for
+      `locator("#<id>").click` on a control the diff now hides in some state:
+      Playwright waits for visibility, so the click hangs to its timeout.
 
 - [ ] **A "no callout places X from datum Y" gap was read off the GD&T frames
       alone.** A chain of ± linear dimensions starting at a datum face places
