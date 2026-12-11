@@ -203,6 +203,12 @@
     return this._readProjection(VA.CONFIG.kinematicProjection.join("/"));
   };
 
+  HttpAdapter.prototype.readModelReview = async function () {
+    var checklist = await this._readProjection(VA.CONFIG.modelReviewChecklist.join("/"));
+    if (!checklist) return null;
+    return { checklist: checklist, log: await this._readProjection(VA.CONFIG.modelReviewLog.join("/")) };
+  };
+
   // 404 is the ordinary "not built yet" answer, same as every other adapter's
   // reading of a missing file. Anything else — a network failure, a 5xx, a
   // non-ok response from a server that has gone away mid-session — is a REAL

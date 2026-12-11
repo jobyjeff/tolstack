@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+  "expect_red": "the signed row turns",
+  "mutations": [
+    {
+      "contract": "a sign-off made on the page shows at once",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
+      "note": "the page keeps its old log until a reload",
+      "file": "apps/viewer/topology_app.js",
+      "find": "log: { schema: VA.REVIEW_LOG_SCHEMA, events: written.events } };",
+      "replace": "log: state.review.log };"
+    }
+  ]
+}

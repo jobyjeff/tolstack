@@ -66,6 +66,8 @@
     interfaces: "Interfaces",
     between: "Joints between bodies",
     studies: "Studies",
+    // The model's hit-list (views/checklist.js), first under Studies.
+    checklist: "Checklist",
     unbodied: "Parts",
     // The row that plays the newest published sweep in 3D -- what the row
     // labelled "Kinematic model" did until 2026-11-10, named for what it does.
@@ -1002,10 +1004,22 @@
       });
       chips.push(strip);
     });
+    // The model's hit-list, where it has one (handoff every_feature_and_edge_
+    // is_on_a_hit_list): first, because every study stands on its lines.
+    if (handlers.onChecklist && handlers.hasChecklist && handlers.hasChecklist(t.id)) {
+      var on = inThisTopology && !!state.checklist;
+      var crow = VA.el("div", "navtree__row navtree__row--study" + (on ? " navtree__row--on" : ""));
+      crow.appendChild(label(VA.NAV_WORDS.checklist, null, null));
+      crow.setAttribute("data-nav-kind", "checklist");
+      crow.setAttribute("data-nav-id", t.id);
+      crow.setAttribute("data-topology-id", t.id);
+      crow.onclick = function () { handlers.onChecklist(t.id); };
+      items.push(VA.el("li", "navtree__item", crow));
+    }
     (t.studies || []).filter(function (s) {
       return VA.studyMatchesTags(s, selection, t.variantAxis);
     }).forEach(function (s) {
-      var active = inThisTopology && state.studyId === s.id;
+      var active = inThisTopology && !state.checklist && state.studyId === s.id;
       var srow = VA.el("div", "navtree__row navtree__row--study" +
         (active ? " navtree__row--on" : "") +
         (s.status === "error" ? " navtree__row--warn" : ""));

@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+  "expect_red": "the Checklist has one row per node and edge of the topology file",
+  "mutations": [
+    {
+      "contract": "every node and every edge of the model is a row",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
+      "note": "lines nobody's study stands on are the ones a checker would otherwise never meet; dropping the rest leaves the head's count right",
+      "file": "apps/viewer/views/checklist.js",
+      "find": "    list.lines.forEach(function (line) {\n      var b = line.body || \"\";",
+      "replace": "    list.lines.filter(function (l) { return !l.rows.length; }).forEach(function (line) {\n      var b = line.body || \"\";"
+    }
+  ]
+}

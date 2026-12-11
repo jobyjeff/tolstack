@@ -387,6 +387,7 @@ const files = [
   "storage/memory.js",
   "storage/node_fs.js",
   "storage/http.js",
+  "storage/review_writer.js",
   "warning_icon.js",
   "views/dom.js",
   "views/banner.js",
@@ -400,6 +401,7 @@ const files = [
   "views/topology.js",
   "views/map.js",
   "views/kinematic.js",
+  "views/checklist.js",
   "views/sheet.js",
   "tests.js",
 ];

@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+  "expect_red": "every line the served log does not name reads not checked",
+  "mutations": [
+    {
+      "contract": "a line nobody signed is not checked, never quietly signed",
+      "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
+      "note": "an unsigned line falls back to 'checked' -- the quiet fallback the hit-list exists to refuse",
+      "file": "apps/viewer/views/checklist.js",
+      "find": "state: standing ? standing.verdict : NOT_CHECKED,",
+      "replace": "state: standing ? standing.verdict : V[0],"
+    }
+  ]
+}
