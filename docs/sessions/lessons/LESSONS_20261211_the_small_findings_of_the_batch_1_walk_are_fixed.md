@@ -62,7 +62,7 @@ All runs were in this worktree, with `node_modules` junctioned from the main che
   - render crash shows the banner: 4/4
   - served mode: 15/15
   - hosted origin with nothing published: 7/7
-- **Witness runner**, `--repo <scratch root>`, one batch with an `--only` for each of the 10 new guards: 15 of 17 mutations witnessed on the first pass.
+- **Witness runner**, `--repo <scratch root>`, one batch with an `--only` for each of the 10 new guards: 14 of 16 mutations witnessed on the first pass.
   - The two misses were the region's quiet branch, removed in the browser specs: its words sit inside the hidden shell, so the browser cannot see them. Those mutations were replaced with the hidden-shell rule's removal, and both specs re-ran WITNESSED. The fast spec still carries the region's branch.
   - The re-pointed tree-fold spec: 4/4 witnessed.
 - **Not run, by the table**: the whole browser tier, and the witness `--changed-since` gate. Both are the review's.
