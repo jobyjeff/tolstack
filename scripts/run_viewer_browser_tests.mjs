@@ -11998,7 +11998,9 @@ async function testContextMenus(browser, label, topologies) {
   // bind_bar_held_leaves_the_page_and_the_drawing_wins_shows_on_the_preview):
   // Flip, owner-not-in-set and a binding's optional fields -- in the words and
   // the controls they had. Read off an open form, and off the pane's own
-  // controls while it is open.
+  // controls while it is open. The form's View group (handoff view_defaults_
+  // sit_outside_the_binding_menu_and_overrides_inside) is the view's controls,
+  // not a binding's field, so its boxes and select are not counted.
   const RETIRED_WORDS = /\bflip|move to|owner|not in this set|composition|modifier|regime|\(optional\)/i;
   const RETIRED_CONTROLS = ".an__bound-flip, .an__nis, #composition-input, #owner-part-input, #gdt-select, " +
     "#regime-input";
@@ -12006,7 +12008,8 @@ async function testContextMenus(browser, label, topologies) {
   const lookForRetired = async (where) => {
     const form = await page.evaluate(() => {
       const f = document.querySelector("#navform");
-      return { text: f ? f.innerText : "", fields: f ? f.querySelectorAll("input, select, textarea").length : 0 };
+      return { text: f ? f.innerText : "", fields: f ? Array.from(f.querySelectorAll("input, select, textarea"))
+        .filter((x) => !x.closest('[data-form-list="view"]')).length : 0 };
     });
     const pane = await inPane((w, sel) => ({
       controls: w.document.querySelectorAll(sel).length,
@@ -12134,10 +12137,15 @@ async function testContextMenus(browser, label, topologies) {
     // --- a face in the scene: in and out of the set -------------------------
     await until((w, s) => !!w.__scene.faceRecord(s, 784), MOUNT_SHA, 60000);
     const m1 = await sceneMenu(MOUNT_SHA, SHOULDER_B, true);
-    console.log(`    the scene menu, form open: ${JSON.stringify(m1)}`);
-    const sceneOk = !!m1 && m1.items.map((i) => i.act).join(",") === "add,isolate,hide" &&
+    const framed = await page.evaluate(() => document.querySelector("#annotate-flyout iframe").getBoundingClientRect());
+    console.log(`    the scene menu, form open: ${JSON.stringify(m1)}; the pane ${JSON.stringify(framed)}`);
+    // ...and, after the face's own, the form's view controls for this feature
+    // (Snap, Other parts' three looks, Section), as the form's View holds them.
+    const sceneOk = !!m1 && m1.items.map((i) => i.act).join(",") ===
+      "add,isolate,hide,view-set,view-set,view-set,view-set,view-set" &&
       m1.items[0].text === "Add to pilot bore" &&
-      m1.box.left >= pane.left - 1 && m1.box.right <= pane.right + 1 && m1.box.bottom <= pane.bottom + 1;
+      m1.box.left >= framed.left - 1 && m1.box.right <= framed.right + 1 && m1.box.top >= framed.top - 1 &&
+      m1.box.bottom <= framed.bottom + 1;
     await choose("add");
     await until((w, n) => w.__embedTree.edit && w.__embedTree.edit.lines.reduce((a, l) => a + l.faces.length, 0) > n,
       held.length, 30000);
