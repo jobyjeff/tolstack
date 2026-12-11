@@ -35,3 +35,12 @@ Neither is the spindle, which is the stationary shaft the VPA rod runs through
 asked for here, since ids are the join keys.
 
 Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f13_v1_plate_on_spindle.png`.
+
+**Related (added by the review, 2026-12-10).** The same edge is already the
+subject of `ISSUE_20261107_one_edge_only_should_claim_the_plate_slide_interface.md`
+(deferred to 2027-01-07): its `cylindrical_slide` word is what `AXIS_INTERFACES`
+judges as axes, and `test_real_the_hub_and_pitch_plate_coaxiality_is_judged_as_axes`
+plus the annotate and browser suites depend on it, so retiring the edge is not a
+note-only change. Item 2 of `ISSUE_20261103_linkages_plate_slide_still_joins_the_hub_and_the_plate.md`
+(resolved) recommended keeping it as an axis comparison. Jeff's 2026-12-10
+statement is the new evidence; whoever takes this takes that one with it.

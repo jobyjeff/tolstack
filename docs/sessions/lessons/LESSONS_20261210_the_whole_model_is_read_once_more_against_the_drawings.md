@@ -6,6 +6,11 @@ The review page is `docs/sessions/reviews/REVIEW_20261210_the_whole_model_read_f
 
 **The headline:** a third guide on the pitch plate. Slide ring 94 (215256-001) sits on the piston heads, in the piston cover's bore, and nothing in the repo had named it before. Two readers found it independently.
 
+> **Correction (review, 2026-12-10).** The repo had named the part before, though
+> not as a guide: `docs/sessions/lessons/REVIEW_20261117_the_models_parts_against_the_product_structure.md`
+> lists "215256-001 slide ring" under group P3-214700 as "not in v2", with "none
+> read". What is new here is reading it as a third guide in the cover's bore.
+
 **The spindle:** no v2 joint lets it hold the plate. v1 still says it does.
 
 ## How the read was done, and how long each part took

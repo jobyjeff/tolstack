@@ -6806,6 +6806,16 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       walk's scratch events (`fold_with_models`) and read each feature's
       `faces` sha against the part's alias mesh. Bound marks and fits follow
       that sha.
+- [ ] **A find number read off 217755 without its configuration.** New
+      2026-12-10 (`the_whole_model_is_read_once_more_against_the_drawings`):
+      drawing-checker's 217755 runs carry different parts lists, so find 94 is
+      `215256-001`, `MS124696` or `218066-001` depending on the run. Check a cited
+      find against a run whose `*_p01.json` also gives 45 = `GR04WB328AT11` and
+      93 = `214699-002` (the gas-spring configuration).
+- [ ] **A model-read issue filed beside a deferred one on the same edge.**
+      New 2026-12-10: the v1 spindle-edge issue repeated deferred
+      `ISSUE_20261107_one_edge_only_…` without naming it. `git grep` the edge
+      ids an issue names, across all statuses, before you accept it as new.
 ## Architectural errors to check
 
 - [ ] **A part number matched to a drawing by a second rule.** Since
