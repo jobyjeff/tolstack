@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: high
-status: open
+status: resolved
 area: tests/browser
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261210_the_display_buttons_act_and_the_active_path_is_one_heavy_line.md
@@ -54,3 +54,20 @@ cause — rather than on a row state the log may already hold. Make each
 check's expectation follow the served log it reads (the pilot bore's
 verdict, and the count and sequence number of the inbox's files) rather than
 assume an empty one.
+
+## Addendum 2026-12-11 (same review, after the next merge): resolved by `9a33a955`, and the diagnosis above is corrected
+
+> **Correction.** The "race" explanation above (the wait returns early and the
+> merge's repaint loses the race) is wrong. `9a33a955`'s message gives the
+> real cause. The page-sign checks hard-coded `hub_spindle_bore_axis`, which
+> the live log had already signed. Signing a signed line *supersedes* an event
+> the in-memory fake folder does not hold, so the write the checks read was
+> empty. My probe's write "succeeding" did not test that. Why `integration`'s
+> tree passed the write on the same root while the merge failed it is not
+> settled here.
+
+`9a33a955` ("Checklist browser suite signs a line the served log does not
+name") makes the checks pick the first feature line the log does not name.
+On the review's merge with it (`86cc7239`), on a root built from that tree
+with the live 95-event inbox, "the model's Checklist" is **15/15**. Resolved;
+nothing remains to schedule.

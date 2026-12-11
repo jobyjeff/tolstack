@@ -192,3 +192,25 @@ I did not re-run the whole browser tier and the default tier on `aae90438`.
 The handoff's own surface was covered whole on `1e34e349` above, and on this
 tree by its suite, the fast tiers and the conflict-touched suites. Verdict
 unchanged: **APPROVE**.
+
+## Re-run 2026-12-11: a second integration move (`42d93bcc`), merge `86cc7239`
+
+`integration` moved again, bringing `9a33a955`, which fixes the Checklist
+suite's three page-sign checks: they now sign a line the served log does not
+name. Its cause, a sign-off superseding an event the fake folder does not
+hold, replaces my "race" reading above. The issue I filed is now `resolved`
+and carries a correction blockquote. The one conflict was
+`ISSUE_20261022_…ten_minute_budget.md`, where both sides appended an
+addendum; I kept both.
+
+I rebuilt the scratch root from `86cc7239` on the live inbox (95 model-review
+events); the freshness line pairs every projection at `86cc7239`.
+
+- Viewer fast tier: **638/638**.
+- Annotate fast tier: **343/343**.
+- Browser `--only "the model's Checklist"`: **15/15**.
+- Browser `--only "a study's route and the toolbar's buttons"`: **8/8**.
+- `pytest -q tests/test_model_review.py tests/test_topology.py tests/test_topology_projection.py tests/test_spec_library.py tests/test_mutation_witnesses.py`:
+  **421 passed**.
+
+Verdict unchanged: **APPROVE**, 0 blockers.
