@@ -156,3 +156,5 @@ def test_a_view_the_annotator_could_not_draw_is_refused():
             fv.normalise_settings(bad)
     with pytest.raises(ValueError):
         _event("s", 1, action="adjusted", settings={"cut": True}, proposal="proposal-0209")
+    with pytest.raises(ValueError):
+        _event("s", 1, action="saved", settings={})  # the JS writer refuses it too

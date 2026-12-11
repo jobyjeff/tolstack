@@ -1005,7 +1005,7 @@ one statement of the controls.**
 | **Other parts**: others transparent, only this part, others wireframe | others transparent: how every part but the feature's is drawn while a form is open (`arm others ghost\|hide\|wireframe`) | the same, for this feature (`view set others <mode>\|default`) |
 | **Section** | off. On: a form opens cut through the view's own section where it has one (a bore, a ball), else through the point the camera turns about, facing the camera (`view cut on\|off`) | the same, for this feature (`view set cut on\|off\|default`) |
 | **Save view** (the form only) | -- | writes the camera and each part's look on screen as this feature's view (`view save`, one `saved` event); its own settings are not part of it |
-| **Suggested view** (the form only, when the feature has a saved view) | -- | puts the view back to the one its faces give (`view clear`, one `cleared` event); its own settings stay |
+| **Suggested view** (the form only, when the feature has a saved view) | -- | puts the view back to the one its faces give (`view clear`, one `cleared` event) and glides the camera there, with Snap on or off -- the saved view leaves, and the button with it; its own settings stay. A view gone to by hand with Snap off stays until Snap itself takes it down |
 
 The form's lone **Save view**, which wrote and then showed **Suggested view**
 and nothing else, is what Jeff read as a "same view" button that only revealed

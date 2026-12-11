@@ -13413,6 +13413,36 @@ async function testFeatureOpensOnItsView(browser, label, topologies) {
     await page.evaluate(() => { const b = document.querySelector('button[data-nav-filter="bound"]'); if (b) b.click(); });
     await page.waitForTimeout(600);
 
+    // --- 4b. Save view, then Suggested view, with Snap off -------------------
+    // The default path (Snap is off by default): the press drops the saved
+    // view, its button goes, and the camera goes to the view its faces give.
+    await inPane((w) => w.AnnotateApp.exec(["view", "snap", "off"]));
+    await open(F);
+    await orbit(140, 50);
+    await page.locator('#navform [data-form-act="save-view"]').first().click({ timeout: 10000 }).catch(() => {});
+    await until((w) => w.__embedTree && w.__embedTree.edit && w.__embedTree.edit.view &&
+      w.__embedTree.edit.view.saved, null, 30000).catch(() => {});
+    const offSaved = await inPane((w) => w.AnnotateApp.exec(["view", "state"]));
+    const offResetShown = await page.locator('#navform [data-form-act="reset-view"]').count();
+    await orbit(-180, -30);
+    const offOrbited = await camera();
+    await page.locator('#navform [data-form-act="reset-view"]').first().click({ timeout: 10000 }).catch(() => {});
+    await until((w) => w.__embedTree && w.__embedTree.edit && w.__embedTree.edit.view &&
+      !w.__embedTree.edit.view.saved, null, 30000).catch(() => {});
+    await until((w) => !w.__scene.cameraMoving(), null, 30000).catch(() => {});
+    const offCleared = await inPane((w) => w.AnnotateApp.exec(["view", "state"]));
+    const offResetAfter = await page.locator('#navform [data-form-act="reset-view"]').count();
+    const clearedCam = await camera();
+    console.log(`      [${label}] Snap off: saved ${offSaved.source} (Suggested view shown ${offResetShown}); ` +
+      `Suggested view -> ${offCleared.source}, button ${offResetAfter}, camera ` +
+      `${JSON.stringify(offOrbited.position.map(Math.round))} -> ${JSON.stringify(clearedCam.position.map(Math.round))}`);
+    push("[real] with Snap off, Suggested view after Save view drops the saved view: its button goes and the " +
+      "camera goes to the view the feature's faces give",
+      offSaved.saved && offResetShown === 1 && !offCleared.saved && offCleared.source !== "saved" &&
+      offResetAfter === 0 && !near(clearedCam, offOrbited, 1) && sameLook(clearedCam, c1));
+    await cancel();
+    await inPane((w) => w.AnnotateApp.exec(["view", "snap", "on"]));
+
     // --- 5. two layers: the defaults, and one feature's own -----------------
     // Defaults: Snap on (step 1), Other parts transparent, Section off.
     const G = editable.find((x) => x !== F && x.split("@")[0] !== F.split("@")[0]) || editable.find((x) => x !== F);

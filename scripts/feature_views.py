@@ -160,7 +160,7 @@ def build_event(*, event_id: str, seq: int, created_at: str, recorded_by: str,
         if proposal:
             raise ValueError("a feature's settings are its own, never a proposal's")
         event["settings"] = normalise_settings(settings)
-    elif settings:
+    elif settings is not None:
         raise ValueError("only an adjusted view carries settings")
     return event
 
