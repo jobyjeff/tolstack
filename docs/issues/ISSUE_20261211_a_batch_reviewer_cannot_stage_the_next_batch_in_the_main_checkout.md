@@ -1,11 +1,12 @@
 ---
 type: chore
 priority: med
-status: open
+status: resolved
 area: dispatch / board (staging from a worktree)
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261210_batch_1_is_walked_counted_and_the_next_is_staged.md
+resolution: 2026-12-11 strategy session -- option 3, narrowly. dispatch 9aa2cfbe lets a worktree session git add new docs/sessions/HANDOFF_*.md files at a main checkout's staged root and commit only those; the batch 2 reviewer's handoff names the exact form and has its first handoffs depend on the reviewer so the chain starts the next batch.
 ---
 
 # A batch reviewer cannot stage the next batch in the main checkout

@@ -104,10 +104,23 @@ five minutes.
    handoff's text with the batch number and the baseline list changed, and
    `depends_on` naming the ends of batch 3's chains.
    Write the files into the main checkout's sessions root
-   (`C:\workspace\tolstack\docs\sessions\`) and commit them there with a plain
-   `git add <those files>` and `git commit` (the server commits to that checkout
-   too: never amend, never reset). If the worktree guard refuses, commit them on
-   your branch, say so in the lesson, and file an issue with `audience: strategy`.
+   (`C:\workspace\tolstack\docs\sessions\`) and commit them there, and only
+   there: never on your branch as well, or the batch merge brings a second
+   copy back to the staged root after the first has run. The worktree guard
+   lets this through since 2026-12-11 (dispatch `9aa2cfbe`) in exactly this
+   form, each file named, no glob, no other flag:
+   `git -C C:\workspace\tolstack add docs/sessions/HANDOFF_<a>.md docs/sessions/HANDOFF_<b>.md`
+   then `git -C C:\workspace\tolstack commit -m "<one line>"`. It refuses an
+   add of anything else and a commit that would hold anything else; the server
+   commits to that checkout too, so never amend and never reset. If it still
+   refuses, say what you ran in the lesson and file an issue with
+   `audience: strategy`; then, and only then, commit them on your branch.
+   **Every batch 3 handoff that waits on nothing else names this handoff in
+   its `depends_on`** (`batch_2_is_walked_counted_and_the_next_is_staged`).
+   The chain launches a staged handoff once a handoff it names has completed,
+   so batch 3 starts by itself when your review is merged, and not before your
+   review page and issues are on `integration`. A handoff with an empty
+   `depends_on` waits for Jeff's click.
 9. **Work for another repo is an issue**, `audience: strategy`, with the handoff
    you would have written as its body. You stage nothing outside this repo.
 
