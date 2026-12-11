@@ -1292,10 +1292,10 @@ check("http: with no folder to grant, a write says so in one plain line", async 
 check("a failed bind says its class in fixed words, and never the storage layer's own text", () => {
   const abort = new Error("The user aborted a request."); abort.name = "AbortError";
   const cases = [
-    [abort, "noGrant", "Bind failed · folder access was not granted"],
-    [new Error("read/write permission was not granted"), "noGrant", "Bind failed · folder access was not granted"],
-    [new Error("re-grant was declined"), "noGrant", "Bind failed · folder access was not granted"],
-    [AA.NotReadyError("needs-regrant"), "noGrant", "Bind failed · folder access was not granted"],
+    [abort, "noGrant", "Bind failed · no folder was granted, so nothing was written"],
+    [new Error("read/write permission was not granted"), "noGrant", "Bind failed · no folder was granted, so nothing was written"],
+    [new Error("re-grant was declined"), "noGrant", "Bind failed · no folder was granted, so nothing was written"],
+    [AA.NotReadyError("needs-regrant"), "noGrant", "Bind failed · no folder was granted, so nothing was written"],
     [new Error(AA.READ_ONLY_WRITE), "readOnly", "Bind failed · binding is not available here"],
     [new Error("storage cannot write (read-only transport, or not ready)"), "readOnly",
       "Bind failed · binding is not available here"],
@@ -1311,7 +1311,7 @@ check("a failed bind says its class in fixed words, and never the storage layer'
       throw new Error("a bind failure line carries internal text: " + AA.bindFailureWords(err));
     }
   }
-  assertEqual(AA.bindFailureWords(abort, "Accept"), "Accept failed · folder access was not granted");
+  assertEqual(AA.bindFailureWords(abort, "Accept"), "Accept failed · no folder was granted, so nothing was written");
   // Every write verb's failed banner leads with its own word (the pane's exec listener).
   assertEqual(Object.keys(AA.WRITE_FAILURE_VERBS).sort(), AA.IDENTITY_WRITE_VERBS.slice().sort());
   assertEqual(AA.bindFailureWords(new Error(AA.READ_ONLY_WRITE), AA.WRITE_FAILURE_VERBS.edit),

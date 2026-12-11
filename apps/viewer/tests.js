@@ -3821,6 +3821,67 @@
       eq(all(root, ".banner__cmd").length, 0);
     });
 
+    // A read still under way is not a read that failed (the batch 1 walk,
+    // 2026-12-11: "No topology projection" and Connect folder for the two
+    // seconds a served fetch takes, before the sheet drew).
+    await test("with nothing read yet and a read under way, the banner and the " +
+      "topology region say nothing; a failed read still says what is missing", function () {
+      eq(VA.isWaiting({ loading: true, topologies: null }), true);
+      eq(VA.isWaiting({ loading: false, topologies: null }), false);
+      // A reload with data on the page never blanks it.
+      eq(VA.isWaiting({ loading: true, topologies: { topologies: [] } }), false);
+      [VA.STATE.DISCONNECTED, VA.STATE.READY].forEach(function (connection) {
+        var quiet = render(function (r) {
+          VA.renderBanner(r, { connection: connection, projection: "topologies",
+            results: null, crops: null, waiting: true }, {});
+        });
+        eq(quiet.textContent, "", connection + ": a waiting banner draws nothing");
+        eq(all(quiet, "button").length, 0, connection + ": and offers no Connect folder");
+      });
+      var region = render(function (r) {
+        VA.renderTopoPane(r, topoCtx({ topoProj: null, waiting: true }));
+      });
+      eq(region.textContent, "");
+      var failed = render(function (r) {
+        VA.renderTopoPane(r, topoCtx({ topoProj: null, waiting: false }));
+      });
+      has(failed.textContent, VA.projectionLabels("topologies").missing);
+      var told = render(function (r) {
+        VA.renderBanner(r, { connection: VA.STATE.READY, projection: "topologies",
+          results: null, crops: null, waiting: false }, {});
+      });
+      has(told.textContent, VA.projectionLabels("topologies").missing);
+    });
+
+    // A cancelled folder pick (the batch 1 walk, 2026-12-11: the browser's own
+    // "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a
+    // request." under Sign).
+    await test("a folder ask the reader turned down reads in everyday words, never " +
+      "the browser's exception", function () {
+      var aborted = { name: "AbortError",
+        message: "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request." };
+      eq(VA.folderAskWords(aborted, true), "No folder was granted, so nothing was written.");
+      eq(VA.folderAskWords(aborted, false), "No folder was granted.");
+      eq(VA.folderAskWords({ name: "NotAllowedError", message: "x" }, true),
+        VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN);
+      // The read adapter's own refusals are the same refusal.
+      eq(VA.folderAskWords(new Error("re-grant was declined"), false), "No folder was granted.");
+      eq(VA.folderAskWords(new Error("read permission was not granted"), false), "No folder was granted.");
+      // The writer's own sentences are already a reader's, and pass through.
+      eq(VA.folderAskWords(new Error("choose the tolstack folder"), true), "choose the tolstack folder");
+      // ...and the pane says the same when its own ask is turned down. The
+      // node tier loads the pane's adapter for this; the browser page does not.
+      var AA = (typeof window !== "undefined" && window.AnnotateApp) || null;
+      if (AA && AA.BIND_FAILURE_WORDS) {
+        eq(AA.BIND_FAILURE_WORDS.noGrant + ".",
+          VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN.charAt(0).toLowerCase() +
+          VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN.slice(1));
+      }
+      VA.FOLDER_REFUSAL_NAMES.forEach(function (name) {
+        ok(VA.folderAskWords({ name: name, message: "Failed to execute" }, true).indexOf("Failed") === -1, name);
+      });
+    });
+
     await test("results without crops draws the not-built / unresolvable " +
       "distinction, still with nothing to paste", function () {
       var root = render(function (r) {

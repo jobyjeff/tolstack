@@ -194,9 +194,12 @@
 
   // What a failed bind says, by failure class: the reader gets one fixed
   // line and the storage layer's own text stays in the console and on hover.
+  // `noGrant` is the viewer's own refusal (VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN,
+  // apps/viewer/viewer.js), so a cancelled pick reads alike wherever the page
+  // asks for the folder; apps/viewer/tests.js pairs the two.
   AA.BIND_FAILURE_CLASSES = Object.freeze(["noGrant", "readOnly", "collision", "other"]);
   AA.BIND_FAILURE_WORDS = Object.freeze({
-    noGrant: "folder access was not granted",
+    noGrant: "no folder was granted, so nothing was written",
     readOnly: "binding is not available here",
     collision: "this was just recorded, try again",
     other: "it could not be saved",

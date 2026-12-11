@@ -402,7 +402,7 @@
         what: v === V[1] || v === V[2] ? text.value : null,
         question: v === V[3] ? text.value : null,
         supersedes: state.event || state.stale,
-      }).catch(function (err) { said.textContent = String(err && err.message || err); });
+      }).catch(function (err) { said.textContent = VA.folderAskWords(err, true); });
     };
     [verdict, text, go, said].forEach(function (n) { row.appendChild(n); });
     form.appendChild(row);

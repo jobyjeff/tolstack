@@ -15,6 +15,11 @@
 
   var state = {
     connection: VA.STATE.DISCONNECTED,
+    // True from boot until the first read settles, and while any load() is
+    // in flight: with nothing read yet the page says nothing (VA.isWaiting),
+    // rather than "no projection" and Connect folder for the two seconds a
+    // served fetch takes (the batch 1 walk, 2026-12-11).
+    loading: true,
     topologies: null,
     // The stacks projection (results.json) — read for the loose-stack nav and
     // for the stack view, never for anything the DAG renders.
@@ -534,6 +539,7 @@
       state.error = String(err && err.message || err);
     }).then(function () {
       bootLoaded = true;
+      state.loading = false;
       render();
       openWantedPane();
     });
@@ -615,7 +621,8 @@
 
   function load() {
     imageCache = {};
-    return Promise.all([
+    state.loading = true;
+    return settleLoading(Promise.all([
       adapter.readTopologies(), adapter.readCrops(), adapter.readResults(),
       // Every adapter implements it (storage/adapter.js); the guard is for a
       // test's hand-built fake, which may predate it and should read as "not
@@ -695,7 +702,23 @@
         }
       }
       return Promise.all([loadWorksheet(), loadDetailImage()]);
+    }));
+  }
+
+  // `promise`, with state.loading cleared however it settles.
+  function settleLoading(promise) {
+    return promise.then(function (value) {
+      state.loading = false;
+      return value;
+    }, function (err) {
+      state.loading = false;
+      throw err;
     });
+  }
+
+  // Nothing read yet, and a read still to come: the page says nothing.
+  function waiting() {
+    return VA.isWaiting(state);
   }
 
   // --- selection: topology mode ---------------------------------------------
@@ -3600,6 +3623,13 @@
       topologies: state.topologies, crops: state.crops, config: VA.CONFIG,
     }) : null;
     var root = document.documentElement;
+    if (sheetWanted && waiting() && nodes.sheet) {
+      // The sheet's own blank page until the study is read: never the shell.
+      VA.clear(nodes.sheet);
+      nodes.sheet.hidden = true;
+      if (root && root.classList) root.classList.add("sheet-on");
+      return true;
+    }
     if (!model || !nodes.sheet) {
       if (nodes.sheet) nodes.sheet.hidden = true;
       if (root && root.classList) root.classList.remove("sheet-on");
@@ -3710,6 +3740,8 @@
       var ctx = {
         // The grid's own region (VA.renderTopoPane): the map's is nodes.pane.
         gridRoot: nodes.topogrid,
+        // Nothing read yet: the region draws nothing (VA.renderTopoPane).
+        waiting: waiting(),
         groupKinds: groupKinds,
         gridOuter: topoProj ? VA.readGridOuter(widthStore(), topoProj.id) : null,
         topoProj: topoProj, study: showTopology ? study : null, crops: state.crops,
@@ -4592,7 +4624,7 @@
       state.error = null;
       return load();
     }).catch(function (err) {
-      state.error = String(err && err.message || err);
+      state.error = VA.folderAskWords(err, false);
     }).then(render);
   }
 
@@ -4610,6 +4642,8 @@
       results: state.topologies,
       crops: state.crops,
       error: state.error,
+      // Nothing read yet: the banner is quiet (views/banner.js).
+      waiting: waiting(),
       extraAlarms: VA.orphanStudyAlarms(state.topologies),
       // What an inbound deep link asked for that this data could not deliver
       // — its own plain-words lines, NOT extraAlarms: those render under the
