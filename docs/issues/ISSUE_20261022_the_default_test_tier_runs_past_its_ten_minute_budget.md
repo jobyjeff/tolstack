@@ -559,3 +559,17 @@ Result: 2 failed, 3228 passed, 23 skipped. Ledger row recorded.
   this round's commit. Rebuilt, `node apps/annotate/run_tests.cjs` read 343/343.
 
 (found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
+
+## 2026-12-10 — every_feature_and_edge_is_on_a_hit_list, review (post-merge)
+
+1668 s against the 600 s budget (OVER BUDGET by 17m48s, ledger row recorded),
+in the review worktree on merged tree `1c0f73d4`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 1 failed, 3225 passed, 23 skipped, 4 errors. **This is not a clean
+measurement.** It ran alongside the reviewer's scratch-root build of all eleven
+projections, and contact suggestions alone takes about 18 minutes. The 4 errors
+are `tests/test_mutation_witnesses.py` setup, where `guard_enumeration.mjs
+--executed` hit its 600 s subprocess timeout. Run alone afterwards, that file was
+49 passed in 93 s. The failure is the worktree-only viewer JS wrapper. Read the
+tactical's 652 s above as this tree's figure.
+(found_by for this entry: docs/sessions/HANDOFF_20261210_every_feature_and_edge_is_on_a_hit_list.md)
