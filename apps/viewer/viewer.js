@@ -1549,6 +1549,16 @@
           (e.pdf_name || "(the entry names no file)") + ") — " + VA.cropShaText(e);
       },
     },
+    linked_callout_run: {
+      legacy: false,
+      // A citation linked to a parsed callout (tolerance_stack/
+      // callout_links.py): the export is the newest one drawing-checker read
+      // the callout on, not the one the hand reading names.
+      text: function (e) {
+        return "the newest export its linked callout was read on, " +
+          (e.pdf_name || "(the entry names no file)") + " — " + VA.cropShaText(e);
+      },
+    },
     joint_export_run: {
       legacy: true,
       text: function (e) {
@@ -1625,6 +1635,9 @@
     },
     sheet_full: {
       text: function (e) { return e.note || "whole sheet"; },
+    },
+    linked_callout: {
+      text: function () { return "showing the linked callout's own box"; },
     },
   });
 

@@ -89,7 +89,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -103,6 +103,7 @@ from build_viewer_projection import (  # noqa: E402
     worst_confidence,
 )
 from tolerance_stack import body_propagation as bp  # noqa: E402
+from tolerance_stack import callout_links  # noqa: E402
 from tolerance_stack.kinematic import (  # noqa: E402
     LINKAGE_SWEEPS_SUBDIR,
     SWEEP_SCHEMAS,
@@ -122,6 +123,7 @@ from tolerance_stack.kinematic import (  # noqa: E402
     rss_check_at_stop,
     study_ref_group,
 )
+from tolerance_stack.topology import load_topology  # noqa: E402
 
 SCHEMA_PROJECTION = "joby.tolerance_stack/kinematic_projection/v0"
 TOPOLOGIES_DIR = Path("docs") / "topologies"
@@ -557,7 +559,9 @@ def project_composed(study, layer: Optional[Dict[str, Any]],
 
 def project_study(path: Path, data_root: Path, topologies_dir: Path,
                   drawing_names: Sequence[str] = (),
-                  layer: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                  layer: Optional[Dict[str, Any]] = None,
+                  topologies: Optional[Dict[str, Any]] = None,
+                  links: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     raw = json.loads(path.read_text(encoding="utf-8"))
     row: Dict[str, Any] = {
         "id": raw.get("id"), "title": raw.get("title"),
@@ -566,7 +570,7 @@ def project_study(path: Path, data_root: Path, topologies_dir: Path,
         "status": "ok", "error": None,
     }
     try:
-        study, sweep = load_kinematic_study(path, data_root, topologies_dir)
+        study, sweep = load_kinematic_study(path, data_root, topologies_dir, topologies)
     except KinematicStudyError as failure:
         row["status"] = "error"
         row["error"] = {"type": type(failure).__name__, "message": str(failure)}
@@ -628,8 +632,25 @@ def project_study(path: Path, data_root: Path, topologies_dir: Path,
         "notes": study.notes,
         "datum": study.datum,
         "composed": project_composed(study, layer, topologies_dir),
+        # Its drawing-cited bands by where each comes from (callout_links):
+        # the header's counts, read off the model's own link rows.
+        "link_counts": study_link_counts(study, (links or {}).get(study.topology)),
     })
     return row
+
+
+def study_link_counts(study: Any, report: Optional[Dict[str, Any]]) -> Dict[str, int]:
+    """How many of the study's edges -- its contributors and its sub-studies'
+    terms, each once -- read each link state."""
+    counts = {state: 0 for state in callout_links.LINK_STATES}
+    rows = (report or {}).get("values") or {}
+    edges = [c.edge for c in study.contributors if c.edge]
+    edges += [t.edge for ref in study.study_refs for t in ref.terms]
+    for edge_id in dict.fromkeys(edges):
+        row = rows.get(f"edge:{edge_id}")
+        if row is not None:
+            counts[row["state"]] += 1
+    return counts
 
 
 def sweep_runs(data_root: Path) -> List[Dict[str, Any]]:
@@ -681,12 +702,30 @@ def project_models(runs: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return models
 
 
+def linked_topologies(topologies_dir: Path, data_root: Path,
+                      drawing_checker_root: Path) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """``(models, link reports)``: every model, its linked values resolved
+    from their parsed callouts the way the topology projection resolves them
+    (``callout_links.resolve_all``), so a kinematic study folds the same
+    numbers. An index or log that is not on disk leaves every value at its
+    hand reading."""
+    models = {}
+    for path in sorted(topologies_dir.glob("topology_*.json")):
+        topology = load_topology(path)
+        models[topology.id] = topology
+    reports = callout_links.resolve_all(
+        models.values(), Path(drawing_checker_root) / callout_links.INDEX_SUBDIR,
+        data_root / callout_links.EVENTS_SUBDIR)
+    return models, reports
+
+
 def build(topologies_dir: Path, data_root: Path,
           provenance: Optional[Dict[str, Any]] = None,
           drawing_checker_root: Path = DEFAULT_DRAWING_CHECKER_ROOT) -> Dict[str, Any]:
     if provenance is None:
         provenance = prov.stamp(REPO_ROOT, topologies_dir, BUILT_BY, "topologies_dir")
     layer = read_feature_layer(data_root)
+    models, links = linked_topologies(topologies_dir, data_root, Path(drawing_checker_root))
     return {
         "schema": SCHEMA_PROJECTION,
         "built_at": provenance["built_at"],
@@ -695,7 +734,8 @@ def build(topologies_dir: Path, data_root: Path,
         "study_statuses": list(STUDY_STATUSES),
         "display_decimals": DISPLAY_DECIMALS,
         "studies": [project_study(p, data_root, topologies_dir,
-                                  drawings_on_file(Path(drawing_checker_root)), layer)
+                                  drawings_on_file(Path(drawing_checker_root)), layer,
+                                  models, links)
                     for p in sorted(topologies_dir.glob(STUDY_GLOB))],
         "models": project_models(sweep_runs(data_root)),
     }

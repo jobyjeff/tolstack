@@ -122,7 +122,9 @@ BAND_DECIMALS = 6
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EVENTS_SUBDIR = Path("inbox") / "callout-links"
-DEFAULT_INDEX_DIR = Path(r"C:\workspace\drawing-checker\data\callout_identity\index")
+#: Where drawing-checker keeps the index, under its checkout.
+INDEX_SUBDIR = Path("data") / "callout_identity" / "index"
+DEFAULT_INDEX_DIR = Path(r"C:\workspace\drawing-checker") / INDEX_SUBDIR
 
 _BOX_RE = re.compile(r"\[(-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?), "
                      r"(-?\d+(?:\.\d+)?)\]")
@@ -620,7 +622,7 @@ def resolve(topology: Any, index: CalloutIndex,
         hand = band_of(dimension)
         log = folded.get(value_key(topology.id, owner, value_id))
         row: Dict[str, Any] = {
-            "owner": owner, "id": value_id, "document": ref.document,
+            "owner": owner, "id": value_id, "name": dimension.name, "document": ref.document,
             "state": HAND_READING, "element_id": ref.element_id, "run_id": ref.run_id,
             "hand": hand.as_dict(), "value_from": HAND_READING,
             "callout": None, "reading": None, "segment": None,
@@ -632,8 +634,12 @@ def resolve(topology: Any, index: CalloutIndex,
         if ref.element_id:
             row["state"] = LINKED
             row["unchecked"] = not (log and log.by_jeff)
-            hit = index.callout(ref.element_id) if index.available else None
-            if hit is None:
+            hit = index.callout(ref.element_id)
+            if not index.available:
+                # No index on this machine: the link is the file's word, and
+                # nothing here can read the callout, so the hand reading stands.
+                pass
+            elif hit is None:
                 row["change"] = CALLOUT_GONE
             else:
                 container, callout = hit
