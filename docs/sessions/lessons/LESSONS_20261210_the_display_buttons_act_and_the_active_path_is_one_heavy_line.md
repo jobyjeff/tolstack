@@ -139,3 +139,27 @@ check that was missing.
   grid's rows" for each of v2's four studies. On none of them can it: so it
   is not drawn on them, per deliverable 1, and the whole model is where the
   suite clicks it.
+
+## Verification record
+
+All in this worktree; `[real]` data from `data/scratch/db1210` (a copy of a
+root paired with this tree, see above).
+
+- Default tier: `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs`
+  -- 3202 passed, 2 failed, 23 skipped, 595 s (ledger row recorded, inside
+  budget). The two failures are `test_viewer_js_suite_is_green` and
+  `test_annotate_js_suite_is_green`, both refusing the main checkout's
+  projection as built from an older tree (the worktree's deliberate red);
+  the 23 skips are python `[real]` checks on the same stale main-checkout
+  data (`frames.json`, `contact_suggestions.json`) and one absent mesh
+  re-extraction. This change touches no python.
+- Fast tiers against the paired root: `node apps/viewer/run_tests.cjs --repo
+  <db1210>` 637/637; `node apps/annotate/run_tests.cjs --repo <db1210>` 341/341.
+- Browser `--only`, each green: the new suite (8/8), "the map (the counts"
+  32/32, "the DAG zoom, Fit" 35/35, "served mode" 15/15 (its Fit click
+  changed), "kinematic study page" 22/22, "the Groups switches" 11/11,
+  "topology http" 158/158, "the model drawn alone" 25/25.
+- Witness, `--repo <db1210>`, the nine new specs: 9/9 witnessed (the
+  whole-model fold guard after its clicks were made non-throwing; first run
+  8/9, "the tier never reached the witness").
+- Not run: the whole browser tier and the `--changed-since` gate (review's).
