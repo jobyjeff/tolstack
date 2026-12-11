@@ -51,3 +51,19 @@ Stake: up to 0.036 mm on one radial row of the outboard support.
 - The session's reading, not a ruling: eccentricity here is the variation an indicator shows over a turn, which is twice the
   offset between centres. Read the page itself (a render, not the text layer) and the amendment before changing the band; the
   handoff that changes it cites the paragraph.
+
+## Addendum 2026-12-10 (the_whole_model_is_read_once_more_against_the_drawings)
+
+**The bodies view of the same band.** `blade_outboard_bearing_od_to_bore`
+folds the KP52BFS428's radial internal clearance (MS27642, .0003 to .0015 in)
+into a structural band of a part in ground. The bearing is whole in `base`.
+
+That puts a joint with running play *inside* a body. A worst-case sum does not
+change. Any rule that treats a gap as play the mechanism can take up in one
+direction will instead see this clearance as fixed geometry.
+
+Whoever re-reads the band should consider splitting it in two:
+- the eccentricity, as structural;
+- the internal clearance, as a gap between the rings.
+
+Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f10_outboard_bearing_play.png`.
