@@ -684,3 +684,6 @@ Result: 5 failed (the worktree-only JS-suite wrapper, plus four reds of this
 branch's own, fixed and re-run in the next commit), 3275 passed, 2 skipped,
 4 deselected in 683.42 s. Nothing else ran alongside it. Ledger row recorded.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md)
+Re-run at `cd99afa2`, the same spelling: 1 failed (the worktree-only JS-suite
+wrapper), 3279 passed, 2 skipped, 4 deselected in 638.25 s (over by 38 s).
+Ledger row recorded.
