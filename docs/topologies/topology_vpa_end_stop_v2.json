@@ -538,6 +538,7 @@
           "document": "215198-A",
           "revision": "A",
           "sheet": 2,
+          "zone": "C11",
           "view": "DETAIL B (TANGENTIAL LINK MOUNT FEATURES, 3 PLACES)",
           "callout": "Ø 12.290 ±0.010 with ⌖ Ø0.2 A B, datum C, INDIVIDUALLY",
           "export": {
@@ -553,7 +554,7 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. 215198 is the machined mount inside the 215175-001 assembly (215175-A's find 1, 215198-001); 215175-A itself carries no dimension but the (79.00) reference. Sheet 1 note 5 names 215198-001 and its mirror -002, and sheet 1 shows '-001 SHOWN/-002 OPPOSITE'."
           },
           "confidence": "traced",
-          "note": "215198-A sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 12.290 ±0.010 at bbox [180.4, 861.2, 222.4, 872.4], the callout tan_link_mount_height and tan_link_mount_pilot_to_bore cite for its frame. The size band only."
+          "note": "215198-A sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 12.290 ±0.010 at bbox [180.4, 861.2, 222.4, 872.4], the callout tan_link_mount_height and tan_link_mount_pilot_to_bore cite for its frame. The size band only. Zone C11, read 2026-12-10 off the sheet's border (columns 12 to 1, rows H to A): the size's text is in C11, its frame below it in B11, where the two edges that read the frame cite it."
         }
       }
     },
@@ -568,7 +569,7 @@
         "part": "tan_link_mount_215175_002",
         "surface": "cylindrical"
       },
-      "note": "The bore in the mount's other cheek, across the clevis from the sealed bushing's, that the 214936-002 countersunk bushing sits in: 215198-A sheet 2, DETAIL B (3 PLACES), Ø 9.000 +0.015/0.000 ⌖ Ø0.03 C individually under flag 10; datum C is the sealed bushing's Ø 12.290 bore. Not bound.",
+      "note": "The bore in the mount's other cheek, across the clevis from the sealed bushing's, that the 214936-002 countersunk bushing sits in: 215198-A sheet 2, DETAIL B (3 PLACES), Ø 9.000 +0.015/0.000 ⌖ Ø0.03 C individually under flag 10; datum C is the sealed bushing's Ø 12.290 bore.",
       "size": {
         "id": "tan_link_mount_far_cheek_bore_diameter",
         "name": "countersunk bushing bore diameter",
@@ -925,7 +926,57 @@
         "part": "gas_spring_mount_213668_002",
         "surface": "cylindrical"
       },
-      "note": "The spigot under the gas-spring mount's base face that locates it radially in the tangential link mount. On the 213668 mesh (`machined_213668`): two lands of one boss, faces 73/622 (z 126.55 to 127.55) and 81/624 (z 132.50 to 133.50), both diameter 220.370, with a 214.782 relief between. The mount carries the boss here, the opposite of the hub joint below it. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
+      "note": "The spigot under the gas-spring mount's base face that locates it radially in the tangential link mount. On the 213668 mesh (`machined_213668`): two lands of one boss, faces 73/622 (z 126.55 to 127.55) and 81/624 (z 132.50 to 133.50), both diameter 220.370, with a 214.782 relief between. The mount carries the boss here, the opposite of the hub joint below it. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "gas_spring_mount_locating_boss_diameter",
+        "name": "locating boss diameter",
+        "nominal": 220.37,
+        "min": 220.29,
+        "max": 220.37,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "213668-002",
+          "revision": "A.1",
+          "sheet": 2,
+          "zone": "G7",
+          "view": "DETAIL B",
+          "callout": "Ø 220.37 0.00/-0.08 (CF) with ⌖ Ø0.2 A B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/213668-002 A.1 MOUNT, GAS SPRING, PROPELLER.pdf",
+            "sha256": "dea285f5e3a93929f611d6f7e16841f35537cd3f1101bf9776de9d061ce6fc76",
+            "runs": [
+              {
+                "run_id": "20261119_132629_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-11-19T21:27:04.861494+00:00"
+              },
+              {
+                "run_id": "20260714_111124_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-14T11:11:24+00:00"
+              },
+              {
+                "run_id": "20260727_145424_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-27T14:54:24+00:00"
+              },
+              {
+                "run_id": "20260730_133150_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-30T20:32:14.614196+00:00"
+              },
+              {
+                "run_id": "20260813_180536_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-08-14T01:05:58.595436+00:00"
+              },
+              {
+                "run_id": "20260819_150314_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-08-19T22:03:41.397347+00:00"
+              }
+            ],
+            "note": "Read 2026-12-10 off a render of sheet 2, not from a run's extraction; the file in drawing-checker's drawings inbox re-hashes to this sha256 (2026-12-10). The runs are the ones gas_spring_mount_boss_to_seat lists for this export."
+          },
+          "confidence": "traced",
+          "note": "213668-002 sheet 2 (PART DETAIL), DETAIL B (SCALE 4:1), page 1683.78 x 1190.56 pt: Ø 220.37 0.00/-0.08 at bbox [817.6, 174.3, 859.6, 185.5] under the CF flag, its frame ⌖ Ø0.2 A B below it (the frame is gas_spring_mount_boss_to_seat's). The size band only. The node's binding fits one cylinder, Ø 220.370, the printed nominal."
+        }
+      }
     },
     {
       "id": "tan_link_mount_gas_spring_pilot_bore",
@@ -938,7 +989,37 @@
         "part": "tan_link_mount_215175_002",
         "surface": "cylindrical"
       },
-      "note": "The bore at the top of the tangential link mount the gas-spring mount's locating boss sits in. On the 215175-001 mesh (`asm217755_215175_001`): faces 687 and 909, two halves of one bore, diameter 220.421, z 125.98 to 133.14, coaxial with the boss. Named for the part it receives, as the pitch plate's pitch link bore is. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
+      "note": "The bore at the top of the tangential link mount the gas-spring mount's locating boss sits in. On the 215175-001 mesh (`asm217755_215175_001`): faces 687 and 909, two halves of one bore, diameter 220.421, z 125.98 to 133.14, coaxial with the boss. Named for the part it receives, as the pitch plate's pitch link bore is. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "tan_link_mount_gas_spring_pilot_bore_diameter",
+        "name": "gas-spring mount pilot bore diameter",
+        "nominal": 220.42,
+        "min": 220.42,
+        "max": 220.5,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "215198-A",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "G5",
+          "view": "SECTION C-C",
+          "callout": "2X Ø 220.42 +0.08/0.00 with ⌖ Ø0.2 A B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/215198-A.pdf",
+            "sha256": "7b35fde1488410293e1d8fccc418fc4760ff0880accfe4b719438913ef3b6e80",
+            "runs": [
+              {
+                "run_id": "20260910_154303_215198-A",
+                "ts": "2026-09-10T22:43:46.565105+00:00"
+              }
+            ],
+            "note": "Read 2026-12-10 off a render of sheet 1, not from the run's extraction; the file in drawing-checker's drawings inbox re-hashes to this sha256 (2026-12-10). 215198 is the machined mount inside the 215175-001 assembly (215175-A's find 1, 215198-001); sheet 1 note 5 names 215198-001 and its mirror -002."
+          },
+          "confidence": "traced",
+          "note": "215198-A sheet 1 (PART LAYOUT AND DRAWING NOTES), SECTION C-C, page 1683.78 x 1190.56 pt: 2X Ø 220.42 +0.08/0.00 at bbox [970.5, 159.7, 1012.4, 170.9], its frame ⌖ Ø0.2 A B at [970.3, 187.8, 1018.7, 199.0] (the frame is tan_link_mount_gas_spring_pilot_to_pilot's). 2X: the bore's two lands. The size band only. The node's binding fits one cylinder, Ø 220.421."
+        }
+      }
     },
     {
       "id": "gas_spring_mount_fastener_clocking",
@@ -1048,7 +1129,57 @@
         "part": "gas_spring_mount_213668_002",
         "surface": "cylindrical"
       },
-      "note": "The spigot above the gas-spring mount's top face that the piston cover's pilot bore sits on. On the 213668 mesh (`machined_213668`): two lands of one boss, faces 1061/1063 (z 203.19 to 204.27) and 1074/1075 (z 208.78 to 210.11), diameter 58.458. Named for the part it receives, beside the mount's own locating boss. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
+      "note": "The spigot above the gas-spring mount's top face that the piston cover's pilot bore sits on. On the 213668 mesh (`machined_213668`): two lands of one boss, faces 1061/1063 (z 203.19 to 204.27) and 1074/1075 (z 208.78 to 210.11), diameter 58.458. Named for the part it receives, beside the mount's own locating boss. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "gas_spring_mount_cover_locating_boss_diameter",
+        "name": "piston cover locating boss diameter",
+        "nominal": 58.458,
+        "min": 58.445,
+        "max": 58.471,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "213668-002",
+          "revision": "A.1",
+          "sheet": 2,
+          "zone": "B5",
+          "view": "DETAIL D",
+          "callout": "Ø 58.458 ±0.013 (CF)",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/213668-002 A.1 MOUNT, GAS SPRING, PROPELLER.pdf",
+            "sha256": "dea285f5e3a93929f611d6f7e16841f35537cd3f1101bf9776de9d061ce6fc76",
+            "runs": [
+              {
+                "run_id": "20261119_132629_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-11-19T21:27:04.861494+00:00"
+              },
+              {
+                "run_id": "20260714_111124_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-14T11:11:24+00:00"
+              },
+              {
+                "run_id": "20260727_145424_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-27T14:54:24+00:00"
+              },
+              {
+                "run_id": "20260730_133150_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-07-30T20:32:14.614196+00:00"
+              },
+              {
+                "run_id": "20260813_180536_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-08-14T01:05:58.595436+00:00"
+              },
+              {
+                "run_id": "20260819_150314_213668-002_A.1_MOUNT,_GAS_SPRING,_PROPELLER",
+                "ts": "2026-08-19T22:03:41.397347+00:00"
+              }
+            ],
+            "note": "Read 2026-12-10 off a render of sheet 2, not from a run's extraction; the file in drawing-checker's drawings inbox re-hashes to this sha256 (2026-12-10). The runs are the ones gas_spring_mount_boss_to_seat lists for this export."
+          },
+          "confidence": "traced",
+          "note": "213668-002 sheet 2 (PART DETAIL), DETAIL D (SCALE 2:1): Ø 58.458 ±0.013 under the CF flag, with no frame (gas_spring_mount_cover_boss_to_flange). The size band only. The node's binding fits one cylinder, Ø 58.458, the printed nominal."
+        }
+      }
     },
     {
       "id": "piston_cover_pilot_bore",
@@ -1061,7 +1192,37 @@
         "part": "piston_cover_214958_002",
         "surface": "cylindrical"
       },
-      "note": "The bore at the foot of the piston cover that locates it radially on the gas-spring mount's boss. On the 214958-002 mesh (`asm217755_214958_002`): faces 92 and 93, two halves of one bore, diameter 58.572, z 203.93 to 210.22, coaxial with the boss. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
+      "note": "The bore at the foot of the piston cover that locates it radially on the gas-spring mount's boss. On the 214958-002 mesh (`asm217755_214958_002`): faces 92 and 93, two halves of one bore, diameter 58.572, z 203.93 to 210.22, coaxial with the boss. Every mesh named here places its part at the identity, so the numbers are in the assembly frame; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "piston_cover_pilot_bore_diameter",
+        "name": "pilot bore diameter",
+        "nominal": 58.572,
+        "min": 58.547,
+        "max": 58.597,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214958-002",
+          "revision": "A",
+          "sheet": 3,
+          "zone": "F7",
+          "view": "SECTION CUT A-A",
+          "callout": "Ø 58.572 ±0.025 with ⌖ Ø0.05Ⓜ A B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214958-002-A.pdf",
+            "sha256": "60ab1edc85e3cb72c4ad4b9bc21b646c26a2a8a566f9f962ad3da97ad4d04503",
+            "runs": [
+              {
+                "run_id": "20261020_134315_214958-002-A",
+                "ts": "2026-10-20T20:43:50.392797+00:00"
+              }
+            ],
+            "note": "Read 2026-12-10 off a render of sheet 3, not from the run's extraction; the file in drawing-checker's drawings inbox re-hashes to this sha256 (2026-12-10), the one the run's run_meta.json records as its input."
+          },
+          "confidence": "traced",
+          "note": "214958-002 sheet 3 (DETAILS CONT'D), SECTION CUT A-A: Ø 58.572 ±0.025 at the bore's foot, its frame ⌖ Ø0.05Ⓜ A B under it. A is the flange face (▱ 0.05, sheet 2), B the Ø 56.972 bore (sheet 2). The size band only. The node's binding fits one cylinder, Ø 58.572, the printed nominal."
+        }
+      }
     },
     {
       "id": "piston_cover_fastener_clocking",
@@ -3587,7 +3748,7 @@
       "interface": "pin_in_bore",
       "from": "tan_link_mount_gas_spring_pilot_bore",
       "to": "gas_spring_mount_locating_boss",
-      "note": "The gas-spring mount's radial location. Value to come from 213668-002's boss and 215175-001's bore."
+      "note": "The gas-spring mount's radial location. Value to come from the fit rule over its two ends' diameters, both cited: the mount's pilot bore (215198-A 2X Ø 220.42 +0.08/0.00) and the gas-spring mount's boss (213668-002 Ø 220.37 0.00/-0.08), 0.05 to 0.21 loose."
     },
     {
       "id": "gas_spring_mount_boss_to_seat",
@@ -3932,7 +4093,7 @@
       "interface": "pin_in_bore",
       "from": "gas_spring_mount_cover_locating_boss",
       "to": "piston_cover_pilot_bore",
-      "note": "The piston cover's radial location. Value to come from 213668-002's boss and 214958-002's bore."
+      "note": "The piston cover's radial location. Value to come from the fit rule over its two ends' diameters, both cited: the cover's pilot bore (214958-002 Ø 58.572 ±0.025) and the gas-spring mount's cover boss (213668-002 Ø 58.458 ±0.013), 0.076 to 0.152 loose."
     },
     {
       "id": "piston_cover_flange_to_end_stop",
@@ -5560,7 +5721,34 @@
       "part": "screw_nas1153e14d",
       "from": "tan_link_mount_screw_shank_at_race",
       "to": "tan_link_mount_screw_shank_at_countersunk",
-      "note": "Open. NAS1153E14D's sheet (NAS1151- NAS1158.PDF, library NAS1153E14D) gives the one shank diameter (.1895/.1885 in) and, on sheet 1's figure, a straightness 'TOL Z/1.00' with Z .0040 for NAS1153 (TABLE II): a rate per inch, and this span's length is not the sheet's to give, so no band is cited."
+      "note": "Straightness per inch: NAS1153E14D's shank is straight within .0040 per inch of length and .005 over the whole; the row's band is that rate over the shank length the two places span. The same rate as tan_link_mount_screw_shank_sealed_to_race's: one shank, one sheet.",
+      "per_length": {
+        "characteristic": "straightness",
+        "rate": 0.004,
+        "reading": "surface_element",
+        "overall": 0.127,
+        "library": {
+          "subject": "NAS1153E14D",
+          "field": "shank_straightness_Z"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS1151- NAS1158.PDF",
+          "sheet": 2,
+          "view": "TABLE II - DIMENSIONS",
+          "cell": "row NAS1153, column Z",
+          "callout": ".0040",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS1151- NAS1158.PDF",
+            "sha256": "5b380132e5375a5e0bb8587402edca958b9532a3bb224a8509fef38d5df22983",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS1153E14D shank_straightness_Z, event 20261209-nas1151-nas1158-2012-agentmanual-v0-nas1153-straightness. Sheet 1's frame on the shank, '⏤ .005 / TOL Z/1.00' (the family's shank_straightness_frame): Z per 1.00 of length, and .005 over the whole. A rate: .0040 in per inch is 0.0040 mm per mm; overall is .005 in, 0.127 mm at exactly 25.4 mm/in."
+        }
+      }
     },
     {
       "id": "tan_link_mount_countersunk_bushing_fit",

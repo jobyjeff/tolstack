@@ -6411,6 +6411,12 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       append-only, so Jeff's Keep leaves the skip false and the suite goes red
       for everyone. Check that a skip condition reads the same state (folded
       or raw) as the thing the suite presses.
+      **Third sighting, the hit-list variant** (2026-12-10,
+      `the_first_body_is_worked_down_the_hit_list`): an *agent's* sign-offs
+      broke `testTheChecklist`. The fix picks "the first unsigned feature",
+      and the plan of record is to sign them all. When a suite picks its
+      subject from live data, ask what it does once the pool is empty
+      (`ISSUE_20261210_the_checklist_browser_suite_needs_an_unsigned_feature_…`).
 - [ ] **A twin edge's note copied from its sibling states a fact true of only
       one.** New 2026-11-18 (`the_pitch_plate_is_an_assembly_with_its_bushings`):
       the `tan_link_` edge note said Jeff's binding stands on
