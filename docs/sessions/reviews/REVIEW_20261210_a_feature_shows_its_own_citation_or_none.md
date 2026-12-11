@@ -201,3 +201,15 @@ tests against comes from `part_drawing_runs`, the one place. A bare-base run
 (`215175`) prefix-matches every dash's document, which agrees with that rule.
 No live two-part node has a size, so nothing reaches it today. I added this to
 the filed inline-literal issue rather than holding the merge.
+
+## Landing
+
+Fast-forwarded locally with `git fetch . review/a_feature_shows_its_own_citation_or_none:integration`
+(`2c10fe2c..713f5eb8`). The handoff branch is now an ancestor of `integration`.
+
+## Blocked actions
+
+- `git push origin integration`, to publish the landing. It was refused by
+  the auto-mode classifier ([Sensitive Information Leakage]; it was chained
+  with the local fetch). I did not retry it. The local `integration` holds
+  the landing, and the operator's next push or batch merge publishes it.
