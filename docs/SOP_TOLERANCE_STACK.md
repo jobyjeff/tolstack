@@ -1415,9 +1415,11 @@ checkout too if you like, but never only that one.
 2. `nominal` is transcribed, not computed, and may sit outside its own min/max.
 3. Every value cites a `source_ref`; recall is not a source; `untraced` only as a
    listed gap.
-4. `element_id` / `run_id` stay null — the export goes in `export.runs`, not
-   there, and each run is `{run_id, ts}` with the `ts` from its own
-   `run_meta.json`.
+4. Never type `element_id` / `run_id`, and never clear them: null is a hand
+   reading, and a link to the parsed callout is written only by
+   `scripts/propose_callout_links.py` (the `element_id` bullet above). The
+   export goes in `export.runs`, not there, and each run is `{run_id, ts}` with
+   the `ts` from its own `run_meta.json`.
 5. A filled `library_ref` and `values_status: "library"` are one decision — never
    write one without the other, in either direction; every hardware entry needs a
    non-empty `gaps` list.
