@@ -509,6 +509,13 @@ def test_an_agent_that_looked_links_at_high_but_never_a_disagreeing_value(worksp
     event = cl.load_events(workspace["events"])[-1]
     assert event["confidence"] == "high" and event["looked"] == "DETAIL AA on the sheet"
     assert event["evidence"] == {"value": True, "box": True, "view": False, "form": True}
+    # A later propose grades the same callout low again; the look settled it,
+    # so nothing is written and the link stands.
+    pcl.main(["propose", "--drawing", HUB] + workspace["args"])
+    assert [e for e in cl.load_events(workspace["events"])
+            if e["value"]["id"] == "hub_tan_link_mount_seat_to_top_deck"] == [event]
+    ref = _ref(workspace["topology"], "edge", "hub_tan_link_mount_seat_to_top_deck")
+    assert ref["element_id"] == callout_id
     other = hub_id("hub_top_flange_to_top_deck")
     with pytest.raises(SystemExit, match="cannot make a link that disagrees stand"):
         pcl.main(["look", "--value", "edge:hub_tan_link_mount_seat_to_top_deck",
