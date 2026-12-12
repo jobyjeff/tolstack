@@ -692,6 +692,43 @@ check("a proposal on another mesh of the part is found on the mesh the page draw
   assertEqual(AA.twinFaces([], records, VA.faceMatches).paired, false);
   assertEqual(AA.twinFaces(p.geometry_keys, null, VA.faceMatches).paired, false, "the part not open");
 });
+check("AN ACCEPTED TWIN STAYS ON THE BOUND MESH: a correction every face of which twins the mesh the feature " +
+  "is bound on is written there, the accept names its pairs, and the old proposals the set holds agree", () => {
+  const p = otherProposal("p1", 3, [[20, 1380], [21, 1381]]);
+  const map = { 1380: p.geometry_keys[0], 1381: p.geometry_keys[1] };
+  const twins = { sha256: OTHER_SHA, map };
+  const tok = (sha, f) => sha + ":" + f;
+  // Bound on the drawn mesh: the set stays there; the pairs read other -> drawn.
+  assertEqual(AA.twinPlan(BORE_SHA, [1380, 1381], twins, BORE_SHA),
+    { onTwins: false, twins: { [tok(OTHER_SHA, 20)]: tok(BORE_SHA, 1380), [tok(OTHER_SHA, 21)]: tok(BORE_SHA, 1381) } });
+  // Bound nowhere, or on the other mesh: as before, the faces they twin.
+  [null, OTHER_SHA].forEach((home) => assertEqual(AA.twinPlan(BORE_SHA, [1380, 1381], twins, home).onTwins, true, home));
+  // Some faces twin: the set is the drawn mesh's, the one pair kept for answering.
+  assertEqual(AA.twinPlan(BORE_SHA, [1380, 1509], twins, null),
+    { onTwins: false, twins: { [tok(OTHER_SHA, 20)]: tok(BORE_SHA, 1380) } });
+  assertEqual(AA.twinPlan(BORE_SHA, [1380], null, BORE_SHA), { onTwins: false, twins: null }, "no twins");
+  const log = [boreProposal("old", 1, [1380]), boreBind("b1", 2, [1380]), p];
+  const record = boreRecord(log);
+  const plan = AA.twinPlan(BORE_SHA, [1380, 1381], twins, BORE_SHA);
+  const events = AA.planEditCommit({ featureKey: BORE_KEY, standing: record.bindings, proposals: record.proposals,
+    dismissed: [], faces: boreFaces([1380, 1381]), twins: plan.twins,
+    fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
+  assertEqual(events.map((e) => [e.ratifies, e.twins || null]).sort(),
+    [["old", null], ["p1", plan.twins]], "one tick: the twinned correction by its pairs, the old one as it is");
+  const after = boreRecord(log.concat(events));
+  assertEqual([after.state, after.proposals.length, after.faces.map((f) => [f.source_step_sha256 === BORE_SHA, f.face_id])],
+    ["bound", 0, [[true, 1380], [true, 1381]]]);
+  // Half a pairing answers nothing through it.
+  const half = AA.planEditCommit({ featureKey: BORE_KEY, standing: record.bindings, proposals: record.proposals,
+    dismissed: [], faces: boreFaces([1380, 1381]), twins: { [tok(OTHER_SHA, 20)]: tok(BORE_SHA, 1380) },
+    fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
+  assertEqual(half.map((e) => e.ratifies), ["old"]);
+  // A twin the set does not hold holds nothing.
+  const without = AA.planEditCommit({ featureKey: BORE_KEY, standing: record.bindings, proposals: record.proposals,
+    dismissed: [], faces: boreFaces([1380, 1509]), twins: plan.twins,
+    fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
+  assertEqual(without.map((e) => e.ratifies), ["old"], "1381 is not in the set");
+});
 check("THE TICK NEVER LETS GO OF WHAT THE FORM DID NOT SHOW: a feature standing on an agent's proposal on " +
   "another mesh is accepted on that mesh's faces, and an empty or untouched set over faces the form could " +
   "not show writes nothing but what was dismissed", () => {

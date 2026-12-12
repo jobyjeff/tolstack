@@ -682,6 +682,14 @@ recorded.
 635.7 s (10m36), 3265 passed / 24 skipped / 2 failed (the two worktree-only JS-suite
 reds). Over the 600 s budget by 36 s; the box was shared. No `--durations` taken.
 
+## Measurement 2026-12-11 (handoff an_accepted_twin_stays_on_the_design_mesh)
+
+989 s (16m29s) against the 10-minute budget, OVER BUDGET by 6m29s, for
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
+single process, in a worktree. The run was inflated: for about 7.5 minutes it
+overlapped a mutation-witness `--only` run (three annotate mutations) on the
+same machine. No `--durations` was taken in this run.
+
 ## Measurement 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`, tactical)
 
 The default tier took 1161 s (19m20s), against a 10-minute budget. The command was
@@ -717,3 +725,9 @@ review worktree at the merge `6ce73469`: 661 s (11m01), 3276 passed / 24 skipped
 2 failed (the two worktree-only JS-suite wrappers). Over the 600 s budget by 61 s. Its first ~2 min
 overlapped a scratch projection build; no `--durations` taken. Ledger row recorded.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md)
+## Measurement 2026-12-11 (review of an_accepted_twin_stays_on_the_design_mesh, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, review
+worktree at `2e34bcf9`: 677 s (11m17s), 3274 passed / 24 skipped / 4 deselected / 2 failed (the two
+worktree-only JS-suite wrappers). OVER BUDGET by 1m17s. Run alone, after the scratch build and
+before the browser tier; no `--durations` taken. Ledger row recorded (`--role review`).

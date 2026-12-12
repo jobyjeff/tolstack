@@ -4320,7 +4320,7 @@ function onPreselect(face) {
 // Faces standing on another mesh of the part (an agent's proposal on blade
 // 1's own mesh, where the page draws the design blade) are held as their
 // twins on the armed mesh (AA.twinFaces), and the tick writes them back as
-// the faces they twin (editPlanFaces). Where they do not all pair, the set
+// the faces they twin (editPlan). Where they do not all pair, the set
 // leaves them out, `unshown` names their mesh, a line of the form offers it
 // (editSuggestions), and the tick will not read the set as a let-go
 // (2026-12-10: two such features opened empty and a press rejected both).
@@ -4614,14 +4614,27 @@ function holesIn(text) {
   return m ? parseInt(m[1], 10) : 0;
 }
 
-// The set as the tick writes it: each face's geometry key -- or, a set every
-// face of which twins a face on another mesh of the part, the faces it twins,
-// so an accept names the very faces proposed (an event is on one mesh).
-function editPlanFaces(e) {
+// The set as the tick writes it (AA.twinPlan): each face's geometry key -- or,
+// a set every face of which twins a face on another mesh of the part, the
+// faces it twins (an event is on one mesh), unless the feature is bound on
+// the mesh the page draws, where it stays. {faces, twins}: `twins` are the
+// pairs an accept is matched through (AA.planEditCommit).
+function editPlan(a) {
+  const e = a.edit;
   const faces = AA.editFaces(e.lines);
-  const map = e.twins ? e.twins.map : null;
-  if (map && faces.length && faces.every((f) => map[f])) return faces.map((f) => heldFaceFields(map[f]));
-  return faces.map((f) => faceGeometryKey(e.sha256, f));
+  const plan = AA.twinPlan(e.sha256, faces, e.twins, editHome(a));
+  return { faces: plan.onTwins ? faces.map((f) => heldFaceFields(e.twins.map[f]))
+    : faces.map((f) => faceGeometryKey(e.sha256, f)), twins: plan.twins };
+}
+
+// The mesh the feature's human bindings stand on, or null (none, or more
+// than one).
+function editHome(a) {
+  const meshes = new Set();
+  AA.humanBindings(editRecord(a).standing).forEach((b) => AA.eventFaceDicts(b).forEach((d) => {
+    if (d) meshes.add(d.source_step_sha256);
+  }));
+  return meshes.size === 1 ? Array.from(meshes)[0] : null;
 }
 
 // The set is the one the form opened with.
@@ -4644,8 +4657,9 @@ function editSnapshot() {
   try {
     // What the tick would answer, as AA.planEditCommit decides it.
     const corrects = !!record && AA.humanBindings(record.bindings || []).length > 0;
-    answers = AA.tickAnswers(editRecord(a).proposals, editPlanFaces(e),
-      e.dismissed, same, corrects, same && record && record.restating ? [record.restating] : null).length;
+    const plan = editPlan(a);
+    answers = AA.tickAnswers(editRecord(a).proposals, plan.faces,
+      e.dismissed, same, corrects, same && record && record.restating ? [record.restating] : null, plan.twins).length;
   } catch (_) { answers = 0; }
   // A set that leaves out faces standing elsewhere changes nothing emptied
   // or untouched (AA.planEditCommit's `unshown`).
@@ -4778,9 +4792,10 @@ async function editCommit(a) {
   const e = a.edit;
   const VA = window.ViewerApp;
   const known = editRecord(a);
+  const set = editPlan(a);
   const plan = (seq) => AA.planEditCommit({
     featureKey: e.key, standing: known.standing, proposals: known.proposals,
-    dismissed: e.dismissed, faces: editPlanFaces(e), unshown: !!e.unshown, untouched: editUntouched(e),
+    dismissed: e.dismissed, faces: set.faces, twins: set.twins, unshown: !!e.unshown, untouched: editUntouched(e),
     fields: { eventId: "annotate-" + Date.now() + "-" + slugify(e.key ? e.key.node : a.edgeId) + "-edit", seq,
       createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer) },
   });

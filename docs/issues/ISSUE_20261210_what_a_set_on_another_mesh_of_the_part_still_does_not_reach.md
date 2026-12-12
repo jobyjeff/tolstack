@@ -27,3 +27,17 @@ it deliberately left alone, each needing a decision of its own:
 Recommendation: the first row matters most, since BIND lists count open
 proposals. The simplest rule is for an accept on another mesh to answer, with
 `rejected`, every open proposal whose faces all twin faces of the new set.
+
+## Addendum 2026-12-11 (handoff an_accepted_twin_stays_on_the_design_mesh)
+
+Row 1 is fixed: accepting 0196 on the design link writes faces 140/141 on
+213862-002 (the twins), and the same tick accepts 0010 and 0013 (face 140,
+inside the new set). They read as **agreeing**, not `rejected`: once the set
+stays on the design mesh their face is in it, and a `rejected` would also bar
+face 140 from ever being proposed for that feature again. Measured on a scratch
+copy of the log: `pitch_link_upper_sphere_centre` folds bound on `b221f534`
+140/141 with no open proposal (accepted 2, 10, 13, 196); the 0195 sibling
+likewise (104/105; accepted 1, 8, 12, 195).
+
+Rows 2–4 are out of that handoff's scope and are filed again as
+`ISSUE_20261211_bound_marks_disagreements_and_the_rearmed_mesh_still_read_one_mesh.md`.

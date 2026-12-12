@@ -846,3 +846,10 @@ with a slot wait of 0 s. The slowest suites:
 - 240 s: the model drawn alone
 - 194 s: the binding form keeps its width
 (found_by for this entry: docs/sessions/active/HANDOFF_20261210_view_defaults_sit_outside_the_binding_menu_and_overrides_inside.md)
+
+## Measurement 2026-12-11 (review of an_accepted_twin_stays_on_the_design_mesh)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo <scratch root>` on tree `138f1526`
+(`2e34bcf9`): 3528 s for 56 suites / 1022 checks, 55/56 (the right-click menus, a page error;
+13/13 alone). Over the 30-minute budget by about 29 minutes. Run alone; the runner's own ledger row.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_an_accepted_twin_stays_on_the_design_mesh.md)

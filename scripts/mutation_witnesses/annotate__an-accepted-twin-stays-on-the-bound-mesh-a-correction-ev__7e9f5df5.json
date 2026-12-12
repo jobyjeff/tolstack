@@ -1,0 +1,31 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "AN ACCEPTED TWIN STAYS ON THE BOUND MESH: a correction every face of which twins the mesh the feature is bound on is written there, the accept names its pairs, and the old proposals the set holds agree",
+  "mutations": [
+    {
+      "contract": "A set every face of which twins is written on the mesh the feature is bound on, when that is the drawn mesh.",
+      "issue": "docs/issues/ISSUE_20261210_accepting_a_twinned_pitch_link_correction_moves_the_feature_onto_the_instrumented_mesh.md",
+      "note": "Declared with the guard by handoff an_accepted_twin_stays_on_the_design_mesh (2026-12-11). Without the home test, accepting 0196 moves pitch_link_upper_sphere_centre from the design link Jeff bound onto blade 1's instrumented one.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "    var onTwins = !!map && faces.length > 0 && home !== sha256 && faces.every(function (f) { return map[f]; });",
+      "replace": "    var onTwins = !!map && faces.length > 0 && faces.every(function (f) { return map[f]; });"
+    },
+    {
+      "contract": "An accept held through twins names the pairs it was matched through.",
+      "issue": "docs/issues/ISSUE_20261210_accepting_a_twinned_pitch_link_correction_moves_the_feature_onto_the_instrumented_mesh.md",
+      "note": "Declared with the guard by handoff an_accepted_twin_stays_on_the_design_mesh (2026-12-11). Without the pairs Python's ratification check refuses the accept, and the rebuild stops on Jeff's log.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "      if (pairs && Object.keys(pairs).length) event.twins = pairs;",
+      "replace": "      if (false) event.twins = pairs;"
+    },
+    {
+      "contract": "A proposal is held only when every face is held, itself or by its twin.",
+      "issue": "docs/issues/ISSUE_20261210_accepting_a_twinned_pitch_link_correction_moves_the_feature_onto_the_instrumented_mesh.md",
+      "note": "Declared with the guard by handoff an_accepted_twin_stays_on_the_design_mesh (2026-12-11). Half a pairing would ratify a proposal whose other face the set does not hold, which Python refuses.",
+      "file": "apps/annotate/binding_state.js",
+      "find": "      if (!twin || !have[twin]) return false;",
+      "replace": "      if (!twin) return false;"
+    }
+  ]
+}

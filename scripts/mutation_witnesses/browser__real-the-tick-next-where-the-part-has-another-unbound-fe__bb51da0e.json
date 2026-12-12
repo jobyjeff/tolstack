@@ -8,8 +8,8 @@
       "issue": "docs/sessions/lessons/LESSONS_20261122_editing_a_feature_opens_its_form_where_the_tree_was.md",
       "note": "Declared with the guard by handoff editing_a_feature_opens_its_form_where_the_tree_was (2026-11-23). Writes the first nine faces only.",
       "file": "apps/annotate/app.js",
-      "find": "    dismissed: e.dismissed, faces: editPlanFaces(e),",
-      "replace": "    dismissed: e.dismissed, faces: editPlanFaces(e).slice(0, 9),"
+      "find": "    dismissed: e.dismissed, faces: set.faces,",
+      "replace": "    dismissed: e.dismissed, faces: set.faces.slice(0, 9),"
     }
   ]
 }

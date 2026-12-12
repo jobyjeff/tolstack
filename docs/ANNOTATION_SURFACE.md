@@ -1735,8 +1735,8 @@ a proposal is never used until he accepts it.
   coincident copies -- the design blade's solids 2 and 17 -- else the lowest).
   A set every face of which pairs is shown and taken on its twins, and the
   tick writes **the faces they twin**, so an accept names the very faces
-  proposed (an event is on one mesh, and Python refuses a `ratifies` that
-  binds anything else). A proposal none of whose faces pair is a line naming
+  proposed (an event is on one mesh) -- unless the feature is bound on the
+  drawn mesh (the next bullet). A proposal none of whose faces pair is a line naming
   its mesh in everyday words (`on 546293-002 · 2 faces`); taking it re-arms
   the form on that mesh, opened where the assembly records it, with the
   proposal's faces as the set. Standing faces that do not pair leave the set
@@ -1746,6 +1746,20 @@ a proposal is never used until he accepts it.
   `unshown`). Unbind is the let-go. Measured on the live log: 0189, 0194,
   0190, 0195 and 0196 pair; 0197 and 0198 (blade 1's instrumented link,
   546293-002) do not.
+- **An accepted twin stays on the mesh the feature is bound on
+  (2026-12-11).** Handoff `an_accepted_twin_stays_on_the_design_mesh`.
+  Where the feature is bound on the mesh the page draws, a set every face of
+  which twins is written **on the drawn mesh** (`AA.twinPlan`), and the
+  accept names each pair it was matched through in `twins` (proposed face
+  token -> bound face token). Python's ratification check counts a paired
+  face as proposed only when the two fingerprint alike (`face_matches`), so
+  the accept still records a human agreeing to the very surface proposed --
+  on the design link, which the 2026-10-01 ruling says a pitch link is.
+  Bound nowhere, or bound on the other mesh, the set goes where the
+  proposal's faces are, as before. The same tick answers every open proposal
+  the set holds, itself or by a twin: accepting 0196 also accepts 0010 and
+  0013 (face 140 on 213862-002, inside the new set), which read as agreeing
+  rather than as a correction that takes a face out.
 
 **The morning list -- `docs/sessions/lessons/BIND_<date>_<topic>.md`.** A BIND
 list is what an agent hands Jeff after proposing. From 2026-12-02 it holds the
