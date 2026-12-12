@@ -4059,6 +4059,23 @@ async function testTheChecklist(browser, label) {
     push("opening a row selects its element on the map",
       selected.some((id) => String(id).includes("piston_cover_pilot_bore")));
 
+    // A count is its filter, and its address is in the URL.
+    // Before the sign-off below: after it the page holds the fake folder's
+    // one event, and no line would need Jeff.
+    const needJeff = (await gridRows()).filter((r) => r[4] === "needs_jeff").map(lineIdOf).sort();
+    await page.click('#topogrid [data-review-count="needs_jeff"]');
+    await page.waitForFunction(() => /[?&]review=needs_jeff/.test(window.location.search), null, { timeout: 10000 })
+      .catch(() => {});
+    const filtered = (await gridRows()).filter((r) => r[0] === "node" || r[0] === "edge");
+    const address = await page.evaluate(() => window.location.search);
+    console.log(`  need Jeff chosen: ${filtered.length} rows (${needJeff.length} lines need Jeff), address ${address}`);
+    push("a count chosen filters the grid to its rows, and the address keeps it",
+      filtered.map(lineIdOf).sort().join() === needJeff.join() && filtered.length === needJeff.length &&
+      /[?&]review=needs_jeff/.test(address) && /[?&]topology=vpa_end_stop_v2/.test(address));
+    await page.click('#topogrid [data-review-count="lines"]');
+    await page.waitForFunction(() => !/[?&]review=/.test(window.location.search), null, { timeout: 10000 })
+      .catch(() => {});
+
     // Jeff signs a line from its row's Preview: Sign holds the Preview while
     // the pointer crosses the grid, the event is the script's shape, the
     // served copy is rewritten, and the row turns. On the feature picked
@@ -4119,19 +4136,6 @@ async function testTheChecklist(browser, label) {
     const bossState = await page.$eval(turned, (n) => n.getAttribute("data-review-state"));
     push("the signed row turns", bossState === "checked");
 
-    // A count is its filter, and its address is in the URL.
-    const afterSign = await gridRows();
-    const needJeff = afterSign.filter((r) => r[4] === "needs_jeff").map(lineIdOf).sort();
-    await page.click('#topogrid [data-review-count="needs_jeff"]');
-    await page.waitForFunction(() => /[?&]review=needs_jeff/.test(window.location.search), null, { timeout: 10000 })
-      .catch(() => {});
-    const filtered = (await gridRows()).filter((r) => r[0] === "node" || r[0] === "edge");
-    const address = await page.evaluate(() => window.location.search);
-    console.log(`  need Jeff chosen: ${filtered.length} rows (${needJeff.length} lines need Jeff), address ${address}`);
-    push("a count chosen filters the grid to its rows, and the address keeps it",
-      filtered.map(lineIdOf).sort().join() === needJeff.join() && filtered.length === needJeff.length &&
-      /[?&]review=needs_jeff/.test(address) && /[?&]topology=vpa_end_stop_v2/.test(address));
-    await page.click('#topogrid [data-review-count="lines"]');
 
     // The study's header counts the lines its rows stand on; its grid lists
     // the rows beside the hub chain under the chain's row, and every row
