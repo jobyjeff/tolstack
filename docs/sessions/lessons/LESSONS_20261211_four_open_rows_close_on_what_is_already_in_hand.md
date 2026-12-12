@@ -226,3 +226,48 @@ No closed row exists to open to its translation and tilt parts.
 - Resolved here: `ISSUE_20261209_the_clocking_bolts_straightness_row_cannot_pair_two_shanks_in_pieces.md`.
 - The bearing, footprint and borrowed-band issues carry this handoff as
   `handoff:`, so dispatch closes them on Complete.
+
+## The Checklist
+
+v2 still has 264 lines; signed went from 93 to 92. One line changed its
+fingerprint: `edge:blade_outboard_bearing_od_to_bore`, whose value moved from
+±0.09017 to ±0.05461. It was signed, so it is un-signed now, by design. The hub
+edge's note changed, but notes are not in the fingerprint.
+
+## Test record
+
+- **Default tier**, worktree, at `fd921153`:
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`.
+  - 3 failed, 3279 passed, 25 skipped, 4 deselected, in 674 s. That is over the
+    10-minute budget by 74 s; the ledger row is recorded and the measurement is
+    appended to `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+  - Two of the failures are `test_viewer_js_suite_is_green` and
+    `test_annotate_js_suite_is_green`, the worktree reds CLAUDE.md documents.
+  - The third was mine. The hub edge's note carried the 212966-007 export's
+    sha256 and text boxes, which `test_topology_prose_for_a_reader` bans in a
+    string the viewer renders. I trimmed it at `f294c6dd`; the prose, topology
+    and zone-rule files then gave 1572 passed and 3 skipped.
+  - The 25 skips are `[real]` checks that refuse the main checkout's
+    projections, which were not built from this tree: body_propagation,
+    zone_rules, contact suggestions and callout-links, plus one fixture that is
+    not installed.
+- **The `[real]` propagation and zone-rule tests, re-pointed** at
+  `data/scratch/four1211/a/data` (built from this branch) with a scratchpad
+  plugin: `tests/test_body_propagation.py tests/test_zone_rules.py` gave
+  **169 passed, 0 skipped**. That includes the new
+  `test_real_the_three_rules_of_2026_12_11_reach_their_rows`. A scratch root
+  for this has to sit at `<root>/data/projections`: `stale_reason` resolves
+  paths under `data/projections`.
+- **Fast node tiers.** `node apps/viewer/run_tests.cjs --repo
+  C:/workspace/tolstack/data/scratch/four1211/a` gave 643/643 against the
+  root rebuilt at `f294c6dd`. `node apps/annotate/run_tests.cjs` gave 343/343,
+  but its two `[real]` checks read the main checkout's projection and skipped:
+  it takes no `--repo`.
+- **Witness**, run once with five `--only` flags (four new specs, plus the
+  ruled-zero spec whose anchor this change moved): **5/5 witnessed**, 1m20s.
+- **Not run here (the review's):** the whole browser tier and the witness gate
+  `--changed-since`. No browser suite was added or changed.
+- **A gotcha:** I moved the scratch root after building it, and the viewer tier
+  refused it. The projection's stamp records the callout-links directory by
+  absolute path, so a moved root reads as "14 link events changed". Rebuild
+  after a move.
