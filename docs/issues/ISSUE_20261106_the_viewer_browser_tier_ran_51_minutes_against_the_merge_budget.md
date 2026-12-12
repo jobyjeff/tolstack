@@ -853,3 +853,12 @@ Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo <scratch root>` on
 (`2e34bcf9`): 3528 s for 56 suites / 1022 checks, 55/56 (the right-click menus, a page error;
 13/13 alone). Over the 30-minute budget by about 29 minutes. Run alone; the runner's own ledger row.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261211_an_accepted_twin_stays_on_the_design_mesh.md)
+
+## Measurement 2026-12-12 (review of four_open_rows_close_on_what_is_already_in_hand)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo <scratch root>` on tree `dd87707a`
+(`92ce30df`): 3801 s for 56 suites / 1034 checks, 55/56. The red suite was "3D pane follows the
+selection", 29/32; it passed 32/32 `--only` later on the same tree (filed as
+`ISSUE_20261212_selecting_the_chain_study_in_the_nav_stays_in_sweep_mode_twice_then_passes.md`).
+Over the 30-minute budget by about 33 minutes. Slot wait 0 s; the runner's own ledger row.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md)

@@ -738,3 +738,10 @@ before the browser tier; no `--durations` taken. Ledger row recorded (`--role re
 worktree at `fd921153`: 674 s (11m14s), against the 600 s budget, over by 74 s. Result: 3279 passed,
 25 skipped, 3 failed (the two worktree-only JS-suite wrappers, plus one note fixed afterwards). It
 ran alone: no scratch build or witness run beside it. No `--durations` taken. Ledger row recorded.
+
+## Measurement 2026-12-12 (review of four_open_rows_close_on_what_is_already_in_hand, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs`, review
+worktree at `92ce30df`: 719 s (11m59s), 3289 passed / 25 skipped / 5 deselected / 2 failed (the two
+worktree-only JS-suite wrappers). OVER BUDGET by 1m59s. Run alone, after the scratch build and before
+the browser tier; no `--durations` taken. Ledger row recorded (`--role review`).

@@ -6918,6 +6918,16 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       Read the proposal's own `feature_key` in
       `data/inbox/feature-identity/<nnnn>_*_proposed.json` (the file name
       carries it) before reproducing a DoD that names both.
+- [ ] **A handoff scoped to `zone_rules` whose definition of done counts
+      composed-study rows.** New 2026-12-11
+      (`four_open_rows_close_on_what_is_already_in_hand`). All four rules
+      landed and no row moved: three of the four stopped one layer later, in
+      `body_propagation` (`locates_no_joint`, `unresolved_loop`), which the
+      handoff did not scope. For each row, read its reason off the scratch
+      root's `kinematic_studies.json` `composed.edges.<id>` at both stops,
+      before and after. Then check that every new stop has an owning issue or
+      a staged handoff (a `handoff:` back-link). "The zone exists" is not
+      "the row closes".
 
 ## Architectural errors to check
 
