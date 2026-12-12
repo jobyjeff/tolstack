@@ -382,6 +382,13 @@ New here:
   - An earlier targeted run, at the topology edit, found the one pin the new
     band moved (the valued-edge set in `test_topology.py`). After the fix,
     `tests/test_topology.py tests/test_mutation_witnesses.py` gave 253 passed.
+- **After the lesson was committed,** the 15 test files that read lessons or
+  issues gave 1670 passed and 1 failed. The failure is
+  `test_mutation_witness_shadow_concurrency.py::test_two_different_repo_roots_both_still_succeed`,
+  which is deselected by default and fails on MAX_PATH only when named
+  explicitly. Every path it lists is an older lesson's; none is this session's.
+  It is already filed as
+  `ISSUE_20261104_a_lesson_screenshot_name_overflows_max_path_in_the_shadow_concurrency_test.md`.
 - **Fast node tiers, against the scratch root:**
   - `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/lt1212/after`
     gave **645/645**, with the `[real]` tier armed.
