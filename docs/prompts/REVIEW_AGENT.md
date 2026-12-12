@@ -6898,6 +6898,16 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       the scratch root it names (`checklist.json` `counts`, the composed
       study's `gap` rows, `topologies.json`'s `element_id` fields) rather than
       from the lesson.
+- [ ] **A data change that retires the "live example" a CODE comment names.**
+      New 2026-12-12 (`the_small_findings_of_the_batch_1_walk_are_fixed`):
+      `bushing_214820` went `untraced`/`unestablished` → `traced`/`established`,
+      and `apps/viewer/views/cards.js` still called it the one live loud
+      export, "whose drawing is not in this repo at all"; a fixture note in
+      `apps/viewer/tests.js` still says the same. The test-side pins all moved
+      in the same commit; the comments, which no test reads, did not. When a
+      diff changes an element's `confidence`, `export.status` or citation,
+      `git grep -n <element id>` and `<part number>` over `apps/`, `scripts/`
+      and `tolerance_stack/` and read each comment that cites it as an example.
 - [ ] **A handoff's definition of done names a feature for a proposal number,
       and the two disagree.** New 2026-12-11
       (`an_accepted_twin_stays_on_the_design_mesh`). The DoD said "accept 0196

@@ -706,6 +706,25 @@ review worktree at `a8744fb2`: 674 s (11m14), 3276 passed / 24 skipped / 2 faile
 worktree-only JS-suite wrappers). Over the 600 s budget by 74 s. Run alone, after the scratch build
 and before the browser tier; no `--durations` taken. Ledger row recorded.
 
+## 2026-12-11 23:55 UTC: 683 s (over by 1m23s)
+
+`the_small_findings_of_the_batch_1_walk_are_fixed`, in its worktree at `12eb72b1`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 5 failed (the worktree-only JS-suite wrapper, plus four reds of this
+branch's own, fixed and re-run in the next commit), 3275 passed, 2 skipped,
+4 deselected in 683.42 s. Nothing else ran alongside it. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md)
+Re-run at `cd99afa2`, the same spelling: 1 failed (the worktree-only JS-suite
+wrapper), 3279 passed, 2 skipped, 4 deselected in 638.25 s (over by 38 s).
+Ledger row recorded.
+
+## Measurement 2026-12-12 (`the_small_findings_of_the_batch_1_walk_are_fixed`, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider tests/`,
+review worktree at the merge `6ce73469`: 661 s (11m01), 3276 passed / 24 skipped / 4 deselected /
+2 failed (the two worktree-only JS-suite wrappers). Over the 600 s budget by 61 s. Its first ~2 min
+overlapped a scratch projection build; no `--durations` taken. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md)
 ## Measurement 2026-12-11 (review of an_accepted_twin_stays_on_the_design_mesh, post-merge)
 
 `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, review

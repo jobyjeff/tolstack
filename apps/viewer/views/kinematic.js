@@ -269,7 +269,7 @@
         marginText: "margin " + withUnit(
           VA.kinematicSigned(check.margin, decimals), check.units) +
           (typeof check.rss_margin === "number"
-            ? " · RSS " + VA.kinematicSigned(check.rss_margin, decimals) : ""),
+            ? VA.VERDICT_FIGURE_SEPARATOR + "RSS " + VA.kinematicSigned(check.rss_margin, decimals) : ""),
         limitText: check.limit ? limitWords(check, decimals) : null,
         limitCard: check.limit ? VA.citationCard(check.limit.source_ref || null) : null,
         contextCard: VA.citationCard(check.context_ref ||
@@ -2435,6 +2435,10 @@
   // scope -- a kinematic study's per stop, a chain study's per check
   // (VA.chainVerdictItems). The class names are the kinematic page's, where
   // it was first drawn.
+  // Between a verdict's figures ("margin +0.701 deg · RSS +1.643"): written
+  // once, so the strip can break the line there and nowhere inside a figure.
+  VA.VERDICT_FIGURE_SEPARATOR = " · ";
+
   VA.verdictStrip = function (items, ctx) {
     var strip = VA.el("div", "kmhead__verdicts");
     items.forEach(function (v) {
@@ -2445,7 +2449,14 @@
       item.appendChild(chip);
       item.appendChild(citationTrigger(VA.el("span", "kmverdict__stop", v.subject || ""),
         v.subjectCard || null, ctx));
-      var margin = VA.el("span", "kmverdict__margin num", v.marginText || "");
+      // The figures wrap before the stop's name does (the batch 1 walk at
+      // 1366 x 768, 2026-12-11), and only between the margin and the RSS:
+      // each figure is one unbroken piece, the " · " the one place to break.
+      var margin = VA.el("span", "kmverdict__margin num");
+      String(v.marginText || "").split(VA.VERDICT_FIGURE_SEPARATOR).forEach(function (piece, i) {
+        if (i) margin.appendChild(document.createTextNode(VA.VERDICT_FIGURE_SEPARATOR));
+        margin.appendChild(VA.el("span", "kmverdict__figure", piece));
+      });
       if (v.marginTitle) margin.setAttribute("title", v.marginTitle);
       item.appendChild(margin);
       // Always five cells, empty where there is nothing to say: the strip is

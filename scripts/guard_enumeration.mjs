@@ -451,7 +451,12 @@ export const DECLARED_GUARDS = {
   // the form's view controls for one feature, its own marked, and the scene menu's
   // same controls. It carries a spec. Review merge onto integration (2026-12-11):
   // 642 + 1 = 643; names digest re-measured on the merge.
-  fast: { declared: 643, enrollable: 643, names: "16b748b3cca0" },
+  // 2026-12-11 (the_small_findings_of_the_batch_1_walk_are_fixed): +2 -- a read
+  // in flight says nothing, and a turned-down folder ask in everyday words.
+  // Each carries a spec.
+  // Same handoff, 0 -- one renamed: the pitch-link stack's [real] row check now
+  // reads two untraced bands and the bushing traced. It had no spec and has none.
+  fast: { declared: 645, enrollable: 645, names: "6eeabae3a3df" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -955,7 +960,12 @@ export const DECLARED_GUARDS = {
   // a form's own Section and Other parts, Snap off and back, a default reaching an
   // open form and not an override, and an override read back after a reload. Each
   // carries a spec. Its review round: +1, Suggested view with Snap off. It carries a spec.
-  browser: { declared: 853, enrollable: 826, names: "c90c2f79ca4c" },
+  // 2026-12-11 (the_small_findings_of_the_batch_1_walk_are_fixed): +8 -- the
+  // one sheet's suite gains the held read (sheet, study and model pages quiet,
+  // the sheet drawn once it answers) and the verdict lines at 1366 x 768; the
+  // Checklist a cancelled pick; the toolbar suite the bar at 1900 and 1700 px
+  // with the pane open. Each carries a spec.
+  browser: { declared: 861, enrollable: 834, names: "aafdd2a7461d" },
 };
 
 

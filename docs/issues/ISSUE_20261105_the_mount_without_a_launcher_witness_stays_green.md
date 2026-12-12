@@ -37,3 +37,13 @@ Still `NOT WITNESSED (the witness cannot see the difference)` on master `1f8c638
 ## Addendum 2026-12-11 (review of the_display_buttons_act_and_the_active_path_is_one_heavy_line)
 
 Sighted again: the `--changed-since integration` gate selected it (a toolbar hunk in `apps/viewer/views/topology.js` within 30 lines of its anchor) and reported NOT WITNESSED, "the tier stayed GREEN with the mutation applied", in 19 s. The diff moved the Fit button below the `studyHasMesh` block and did not touch the block, so the decay is this issue's, not that handoff's.
+
+## Sighting 2026-12-12 (review of the_small_findings_of_the_batch_1_walk_are_fixed)
+
+The review's witness gate (`--changed-since integration --budget-min 10`) selected it because the
+handoff's toolbar hunks sit within 30 lines, and reported it NOT WITNESSED at `6ce73469` and
+again at `18f4433b`. The mutation was applied by hand to that handoff's `apps/viewer/views/topology.js`
+and to the base's (`7d013b5d`): the guard passes under both. So the decay predates the handoff.
+The fast fixture's `demo_base_to_tip` study has no meshed part, so `VA.studyHasMesh` is false
+and the `annotateMount && onStudy3d` branch is never reached in the guard's two renders.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md)

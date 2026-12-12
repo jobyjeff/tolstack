@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "a study's route and the toolbar's buttons (v2's studies: one heavy path, one dim level, Unused, the assembly shortcuts, Fit and the rest of the bar)",
+  "expect_red": "[real] at 1700 px with the pane open the toolbar is one line, or a second line that is a whole group at the bar's left edge",
+  "mutations": [
+    {
+      "contract": "Each toolbar group holds its line, so the bar breaks between groups.",
+      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The groups lose their box, and the bar wraps button by button as it did at the walk.",
+      "file": "apps/viewer/topology.css",
+      "find": ".tvbar__group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }",
+      "replace": ".tvbar__group { display: contents; }",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md"
+    }
+  ]
+}

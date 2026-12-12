@@ -778,7 +778,11 @@
     var T = VA.NAV_ROW_TYPES;
     var li = VA.el("li", "navtree__item navtree__item--" + node.type);
     li.setAttribute("data-depth", String(depth));
-    var open = node.type !== T.feature && !!node.children.length && isOpen(state, node.fold, node.type === T.body);
+    // Under a filter every fold it leaves starts open: what it kept is the
+    // list the reader came for, and a part folded to "1 of 3" hides it (the
+    // batch 1 walk, 2026-12-11). The reader's own fold still wins.
+    var open = node.type !== T.feature && !!node.children.length &&
+      isOpen(state, node.fold, node.type === T.body || filtering(state));
     li.appendChild(planRow(model, node, state, handlers, open));
     if (open) {
       var list = VA.el("ul", "navtree__children");

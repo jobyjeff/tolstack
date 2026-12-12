@@ -2095,6 +2095,42 @@
   VA.PROJECTION_BUILT_ELSEWHERE =
     "It is built in the tolerance-stack repository.";
 
+  // Whether a page has nothing read yet and a read still under way -- the
+  // state in which it shows nothing rather than the words of a failed read
+  // ("No topology projection", Connect folder). `page.loading` is the page's
+  // own flag, set from boot until the first read settles and while any later
+  // read is in flight; data already on the page is never blanked by a reload.
+  VA.isWaiting = function (page) {
+    return !!(page && page.loading && !page.topologies);
+  };
+
+  // A folder ask the reader turned down -- the picker cancelled, the
+  // permission prompt refused -- says so in everyday words, never the
+  // browser's exception ("Failed to execute 'showDirectoryPicker' on 'Window':
+  // The user aborted a request.", the batch 1 walk, 2026-12-11). The names are
+  // the browser's declined-grant DOMExceptions (the pane's AA.classifyBindFailure
+  // reads the same three); the pattern is the storage adapters' own sentences
+  // for the same refusal (storage/fsa.js).
+  VA.FOLDER_REFUSAL_NAMES = Object.freeze(["AbortError", "NotAllowedError", "SecurityError"]);
+  VA.FOLDER_NOT_GRANTED = "No folder was granted";
+  VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN = VA.FOLDER_NOT_GRANTED + ", so nothing was written.";
+
+  VA.isFolderRefusal = function (err) {
+    var name = err && err.name ? String(err.name) : "";
+    var text = err && err.message ? String(err.message) : "";
+    return VA.FOLDER_REFUSAL_NAMES.indexOf(name) !== -1 || /not granted|declined/.test(text);
+  };
+
+  // What a failed folder ask says: the refusal in the words above (`writing`:
+  // the ask was a write's, so nothing was written), anything else as thrown --
+  // the adapters' and the review writer's own sentences are already a reader's.
+  VA.folderAskWords = function (err, writing) {
+    if (VA.isFolderRefusal(err)) {
+      return writing ? VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN : VA.FOLDER_NOT_GRANTED + ".";
+    }
+    return String(err && err.message || err);
+  };
+
   // Which projection the banner is describing. Two pages share views/banner.js
   // and they read DIFFERENT files: index.html renders `results.json`,
   // topology.html renders `topologies.json`. The banner's job is identical for

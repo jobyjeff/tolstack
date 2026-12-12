@@ -870,19 +870,24 @@ def test_pitch_link_carries_its_two_unverified_bands_loudly_and_not_as_traced(pi
         e.id for e in pitch_link.elements if e.source_ref.confidence == "untraced"}
     # Three since 2026-09-15 (`stack_fable_audit`): the eye joined as a
     # catalog-valued placeholder whose bearing IDENTITY is the unverified half.
-    assert unverified == {"bushing_214820", "washer_nas1149v0332", "pitch_link_eye"}
+    # Two since 2026-12-11: the bushing's band is read on its own drawing.
+    assert unverified == {"washer_nas1149v0332", "pitch_link_eye"}
 
     bushing = pitch_link.element("bushing_214820")
-    # 214820-002 SECTION A-A "4.76 +0.00/-0.13", read by Jeff 2026-09-15
+    # 214820-002 rev A SECTION A-A "4.76 0.00/-0.13" -- Jeff's 2026-09-15 reading,
+    # now on the hashed export in drawing-checker's inbox (2026-12-11).
     assert (bushing.min, bushing.nominal, bushing.max) == (4.63, 4.76, 4.76)
     assert (bushing.lmc, bushing.mmc) == (4.63, 4.76)
     assert bushing.plus_minus is None, "the band is one-sided; +- would misstate it"
     assert bushing.source_ref.kind == "drawing"
     assert bushing.source_ref.document == "214820-002"
-    # The drawing is not in this repo, so the export cannot be established --
-    # and saying so is the difference between this and a laundered citation.
-    assert bushing.source_ref.export.status == "unestablished"
-    assert "20260915T145908_fwc7qp" in bushing.source_ref.export.why
+    assert (bushing.source_ref.revision, bushing.source_ref.view) == ("A", "SECTION A-A")
+    # Traced only because the export is established: the bytes Jeff read are
+    # hashed, so a reader of this repo can re-find the callout.
+    assert bushing.source_ref.confidence == "traced"
+    assert bushing.source_ref.export.status == "established"
+    assert bushing.source_ref.export.sha256 == (
+        "2d6fdedda07fcb0d83056e2a601a8046440554564e4d3b63870954af0f2f5742")
 
     washer = pitch_link.element("washer_nas1149v0332")
     # 260729_sample_tol_stack.xlsx "grip length tols old" E11/F11, .032 +-.004 in
@@ -895,7 +900,7 @@ def test_pitch_link_carries_its_two_unverified_bands_loudly_and_not_as_traced(pi
 
     # Loudly, in the element a reader opens as well as in the field the viewer
     # reads. All three notes name the source that would close the gap.
-    assert "UNVERIFIED SOURCE" in bushing.note and "UNVERIFIED SOURCE" in washer.note
+    assert "UNVERIFIED SOURCE" in washer.note
     eye = pitch_link.element("pitch_link_eye")
     assert "PLACEHOLDER" in eye.note and "UNCONFIRMED" in eye.note
 
@@ -912,9 +917,10 @@ def test_pitch_link_untraced_values_are_exactly_the_listed_gaps(pitch_link):
     test is what stops a third untraced value arriving without one.
     """
     confidences = [e.source_ref.confidence for e in pitch_link.elements]
-    assert confidences.count("traced") == 4
+    # The bushing moved untraced -> traced on 2026-12-11 (its drawing, rev A).
+    assert confidences.count("traced") == 5
     assert confidences.count("inferred") == 1     # the NAS77A3-015A flange
-    assert confidences.count("untraced") == 3     # bushing, washer, eye
+    assert confidences.count("untraced") == 2     # washer, eye
 
     worksheet = (STACKS_DIR / "WORKSHEET_pitch_link_to_pitch_plate.md").read_text(
         encoding="utf-8")
@@ -922,7 +928,6 @@ def test_pitch_link_untraced_values_are_exactly_the_listed_gaps(pitch_link):
     # The three documents that would close them, in the ranked table and nowhere
     # else -- `excluded_terms` feeds the viewer's gap list, not this one.
     assert "213862-002" in gaps
-    assert "214820-002" in gaps
     assert "NAS1149" in gaps
     for e in pitch_link.elements:
         if e.source_ref.confidence != "untraced":
@@ -1636,6 +1641,14 @@ _RUNS_CLEARED_WITHOUT_A_TIMESTAMP = {
         "path into that repo. Weaker than a commit-date argument, same as the "
         "two above."
     ),
+    "20261130_161352_214820-002_A.1_BUSHING,_PLAIN,_ALUMINUM_BRONZE,_.1900_ID_X_.1875_LONG": (
+        "214820-002 rev A, the bushing's own drawing and its only run (added "
+        "2026-12-11 by the_small_findings_of_the_batch_1_walk_are_fixed, when "
+        "bushing_214820 was cited to it). ts 2026-12-01T00:14:07Z, purpose "
+        "'eager' in its run_meta.json -- drawing-checker's eager door wrote it; "
+        "tolstack has no write path into that repo. Same weakness as the rows "
+        "above."
+    ),
     "20260819_163640_217755_A.1_PROPULSION_ASSEMBLY,_PROPELLER": (
         "217755 joint export, run 4 of 4 (added 2026-10-23, same handoff). ts "
         "2026-08-19T23:39:11Z, purpose 'eager' -- written by drawing-checker's "
@@ -1736,7 +1749,10 @@ def test_the_pitch_link_stacks_cited_runs_predate_that_sessions_first_commit():
     assert set(cited) == {"20260813_180734", "20260819_153213",
                           "20260803_145243", "20260804_114000",
                           "20260817_151224_217755_A.1_PROPULSION_ASSEMBLY,_PROPELLER",
-                          "20260819_163640_217755_A.1_PROPULSION_ASSEMBLY,_PROPELLER"}
+                          "20260819_163640_217755_A.1_PROPULSION_ASSEMBLY,_PROPELLER",
+                          # The bushing's own drawing, cited 2026-12-11.
+                          "20261130_161352_214820-002_A.1_BUSHING,_PLAIN,_ALUMINUM_BRONZE,"
+                          "_.1900_ID_X_.1875_LONG"}
     for run_id, ts in cited.items():
         if ts < PITCH_LINK_FIRST_COMMIT:
             continue
@@ -2542,7 +2558,11 @@ def test_the_seeded_traced_ratio_is_the_number_every_document_quotes():
     # `traced` do not move, and neither does the SEEDED ratio above:
     # rotor_fastener_length is not one of the three seeded files, so the "5 of
     # 26" figure the eleven ratio publishers quote is untouched.
-    assert every == {"instances": 61, "traced": 30, "inferred": 16, "ruled": 0, "untraced": 15}
+    # Moved 2026-12-11 (`the_small_findings_of_the_batch_1_walk_are_fixed`):
+    # traced 30 -> 31, untraced 15 -> 14. `pitch_link_to_pitch_plate`'s bushing
+    # is cited to the 214820-002 drawing itself at an established export. Not a
+    # seeded stack, so the seeded ratio above does not move.
+    assert every == {"instances": 61, "traced": 31, "inferred": 16, "ruled": 0, "untraced": 14}
 
     # Instances, not distinct ids, and not "elements that carry a hardware_ref".
     # Those are the two denominators a reader reaches for by mistake; recording
@@ -3452,6 +3472,16 @@ WORKBOOK_BACKED_BANDS = {
 #: workbook has to name the artifact it came from, or name a document that
 #: actually prints it. A parts-list row prints a nominal and never a band, so
 #: ``kind: "parts_list"`` here would be the exact defect.
+#: Elements whose hardware entry is still a workbook transcription but whose
+#: band is now read on the part's own drawing, at an established export -- so
+#: `traced` is the drawing's support, not the workbook's. Curated, like the two
+#: tables around it. ``bushing_214820`` since 2026-12-11
+#: (``the_small_findings_of_the_batch_1_walk_are_fixed``): 214820-002 rev A
+#: SECTION A-A prints 4.76 0.00/-0.13, the band the entry transcribes.
+RETRACED_TO_A_DRAWING = {
+    "pitch_link_to_pitch_plate": {"bushing_214820": "214820-002"},
+}
+
 WORKBOOK_BACKED_CITATIONS = {
     "pitch_link_to_pitch_plate": {
         "bushing_214820": ("drawing", "214820-002"),
@@ -3557,6 +3587,14 @@ def test_a_from_scratch_stack_takes_no_band_from_a_workbook_sourced_entry(stack_
             continue
         src = entries[element.hardware_ref]["values_source"]
         if not (src and src["kind"] == "workbook" and element.min != element.max):
+            continue
+        if element.id in RETRACED_TO_A_DRAWING.get(stack_id, {}):
+            ref = element.source_ref
+            # The band is the drawing's own, read on a hashed export -- not the
+            # workbook's under a drawing's name.
+            assert (ref.kind, ref.document) == (
+                "drawing", RETRACED_TO_A_DRAWING[stack_id][element.id])
+            assert ref.export.status == "established" and ref.export.sha256
             continue
         if element.source_ref.confidence != "untraced":
             laundered.append((element.id, element.source_ref.confidence))

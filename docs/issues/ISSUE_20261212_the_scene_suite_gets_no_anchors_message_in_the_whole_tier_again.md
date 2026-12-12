@@ -1,0 +1,48 @@
+---
+type: bug
+priority: med
+status: open
+area: tests/browser annotate scene
+reporter: agent
+class: flaky_browser_suite
+found_by: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md
+---
+
+# The scene suite gets no anchors message in the whole tier again
+
+The browser suite "annotate model in the scene (anchors, lines, the sweep, the
+anchors message)" went red in the whole browser tier and green alone on the
+same tree, with the symptom of the resolved
+`ISSUE_20261123_the_scene_suite_gets_no_anchors_message_once_v2_takes_ten_values.md`.
+
+## Measured
+
+Review of `the_small_findings_of_the_batch_1_walk_are_fixed`, merge `6ce73469`
+(tree `a3302c98`), scratch root `data/scratch/rvsf1211` built from that tree:
+
+- Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo <root>`:
+  55/56 suites. This one was 19/22, and the three reds were the anchors-message
+  sub-checks. Its diagnostic line: `the anchors message cannot be read:
+  window.__lastAnchors (no anchors message was ever posted) is missing`, and
+  `anchors messages seen by the shell: 0`.
+- The same tree and root, `--only "annotate model in the scene"`: 22/22, with
+  `anchors messages seen by the shell: 1; the last places 59 of 79 nodes`.
+
+The diff under review does not touch the anchors path (`postModelAnchors`, the
+pane's model layer). It does hide the shell (`html.page-waiting`) until the
+first read answers, but the class is lifted before the pane opens
+(`topology_app.js`: `state.loading = false; render(); openWantedPane()`).
+
+## Why it is filed
+
+Both earlier issues on this suite are `resolved`
+(`ISSUE_20261112_…_red_run_alone_and_green_in_the_full_tier.md`,
+`ISSUE_20261123_…`). A whole-tier-only red on a merge-tier suite costs each
+review a baseline run to clear it.
+
+## Lead
+
+The 11-23 issue's fix named what is missing instead of throwing. It did not
+make the message arrive. In the whole tier the pane may still be loading when
+the suite reads `window.__anchorMessages`. A wait on the message, not on a
+fixed settle, is the first thing to try.
