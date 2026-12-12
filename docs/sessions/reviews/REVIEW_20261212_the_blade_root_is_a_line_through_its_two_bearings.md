@@ -299,3 +299,14 @@ input.
 - the nits: four of the thirteen rows shot, and the `ruled_zero` scope.
 
 **Verdict: APPROVE (round 2).**
+
+## Landing
+
+`integration` was fast-forwarded locally, `b8b84e67..7f7405f4`, with
+`git fetch . review/<slug>:integration`, and contains `handoff/<slug>`.
+
+### Blocked actions
+
+- `git push origin integration` was refused by the auto-mode classifier
+  (`[Sensitive Information Leakage]`) and not retried. The local fast-forward
+  is the landing. The push is left to the operator.
