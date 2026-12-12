@@ -2139,7 +2139,41 @@
         "part": "pitch_plate_215735_001",
         "surface": "cylindrical"
       },
-      "note": "The plate's other lug bore, across the bearing from the flanged one, that the pitch link straight bushing sits in: 215735-A sheet 2, SECTION A-A: 5X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ GⓂ (5X individually). On the 215735-001 mesh and solid 0 of the 215177 mesh: faces 1380 and 1381, diameter 8.520, 2.20 long; empty in the 215177 mesh, which has no straight bushing. Named for the part it receives. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value."
+      "note": "The plate's other lug bore, across the bearing from the flanged one, that the pitch link straight bushing sits in: 215735-A sheet 2, SECTION A-A: 5X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ GⓂ (5X individually). On the 215735-001 mesh and solid 0 of the 215177 mesh: faces 1380 and 1381, diameter 8.520, 2.20 long; empty in the 215177 mesh, which has no straight bushing. Named for the part it receives. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "pitch_plate_link_straight_bushing_bore_diameter",
+        "name": "pitch link straight bushing bore diameter",
+        "nominal": 8.52,
+        "min": 8.512,
+        "max": 8.528,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "215735-A",
+          "revision": "A",
+          "sheet": 2,
+          "zone": "B9",
+          "view": "SECTION A-A",
+          "callout": "5X Ø 8.520 ±0.008 with ⌖ Ø0.03Ⓜ GⓂ, 5X INDIVIDUALLY",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/215735-A.pdf",
+            "sha256": "a06526c2682de7a91cd76e3aa9463b043f50061da316ccecbf544b46a921c004",
+            "runs": [
+              {
+                "run_id": "20260813_180734_215735-A",
+                "ts": "2026-08-14T01:07:56.112994+00:00"
+              },
+              {
+                "run_id": "20260819_153213_215735-A",
+                "ts": "2026-08-19T22:32:36.201417+00:00"
+              }
+            ],
+            "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
+          },
+          "confidence": "traced",
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 8.520 ±0.008 at bbox [478.2, 900.3, 511.3, 916.5], the callout pitch_plate_link_bushing_bores_position cites for its frame. The size band only."
+        }
+      }
     },
     {
       "id": "pitch_link_flanged_bushing_od",
@@ -2234,7 +2268,37 @@
         "part": "bushing_214820_002",
         "surface": "cylindrical"
       },
-      "note": "The straight bushing's outside, in the plate's pitch link straight bushing bore. On the 214820-002 mesh (`asm217755_214820_002`): faces 10 and 11, diameter 8.506, 4.25 long. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value."
+      "note": "The straight bushing's outside, in the plate's pitch link straight bushing bore. On the 214820-002 mesh (`asm217755_214820_002`): faces 10 and 11, diameter 8.506, 4.25 long. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "pitch_link_straight_bushing_od_diameter",
+        "name": "outer cylinder diameter",
+        "nominal": 8.506,
+        "min": 8.49,
+        "max": 8.522,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214820-002",
+          "revision": "A.1",
+          "sheet": 1,
+          "zone": "C7",
+          "view": "front view",
+          "callout": "Ø 8.506 ±0.016, datum A",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf",
+            "sha256": "2d6fdedda07fcb0d83056e2a601a8046440554564e4d3b63870954af0f2f5742",
+            "runs": [
+              {
+                "run_id": "20261130_161352_214820-002_A.1_BUSHING,_PLAIN,_ALUMINUM_BRONZE,_.1900_ID_X_.1875_LONG",
+                "ts": "2026-12-01T00:14:07.577377+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214820-002's own (DRAWING NO 214820-002), exported 2026-11-30; one part number serves both links' straight bushings."
+          },
+          "confidence": "traced",
+          "note": "214820-002 sheet 1 of 1 (PART DETAIL), front view, page 1190.56 x 841.89 pt: Ø 8.506 ±0.016 at bbox [251.9, 483.7, 285.0, 499.8], the datum A box under it. The size band only."
+        }
+      }
     },
     {
       "id": "pitch_link_straight_bushing_bore",
@@ -2247,7 +2311,37 @@
         "part": "bushing_214820_002",
         "surface": "cylindrical"
       },
-      "note": "The straight bushing's bore the pitch link bolt passes through. On the 214820-002 mesh: faces 4 and 5, diameter 4.826 (.1900 in), 3.16 long. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value."
+      "note": "The straight bushing's bore the pitch link bolt passes through. On the 214820-002 mesh: faces 4 and 5, diameter 4.826 (.1900 in), 3.16 long. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "pitch_link_straight_bushing_bore_diameter",
+        "name": "bore diameter",
+        "nominal": 4.826,
+        "min": 4.826,
+        "max": 4.864,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214820-002",
+          "revision": "A.1",
+          "sheet": 1,
+          "zone": "D7",
+          "view": "front view",
+          "callout": "Ø 4.826 +0.038/0.000 with ⌖ Ø0.02 A",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf",
+            "sha256": "2d6fdedda07fcb0d83056e2a601a8046440554564e4d3b63870954af0f2f5742",
+            "runs": [
+              {
+                "run_id": "20261130_161352_214820-002_A.1_BUSHING,_PLAIN,_ALUMINUM_BRONZE,_.1900_ID_X_.1875_LONG",
+                "ts": "2026-12-01T00:14:07.577377+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214820-002's own (DRAWING NO 214820-002), exported 2026-11-30; one part number serves both links' straight bushings."
+          },
+          "confidence": "traced",
+          "note": "214820-002 sheet 1 of 1 (PART DETAIL), front view, page 1190.56 x 841.89 pt: Ø 4.826 +0.038/0.000 at bbox [249.4, 282.8, 283.4, 299.0], its frame ⌖ Ø0.02 A beside it. The size band only."
+        }
+      }
     },
     {
       "id": "pitch_link_bolt_shank_at_straight",
@@ -2260,7 +2354,35 @@
         "part": "bolt_nas6403u11d",
         "surface": "cylindrical"
       },
-      "note": "The length of the pitch link bolt's plain shank inside the straight bushing's bore: the pin of that joint (Jeff's note 20261119T142516_ci28ci: the shoulder bolt has a bore-boss to each). One cylinder with the other two lengths; the bolt's dimensions between them are its shank. faces 36 and 37 of the NAS6403U11D mesh (`asm217755_NAS6403U11D`), diameter 4.813, where the straight bushing's bore is: 0.80 to 3.96 under the head. Measured along the bolt's axis with every part at its recorded occurrence; a measurement of a mesh, never a value."
+      "note": "The length of the pitch link bolt's plain shank inside the straight bushing's bore: the pin of that joint (Jeff's note 20261119T142516_ci28ci: the shoulder bolt has a bore-boss to each). One cylinder with the other two lengths; the bolt's dimensions between them are its shank. faces 36 and 37 of the NAS6403U11D mesh (`asm217755_NAS6403U11D`), diameter 4.813, where the straight bushing's bore is: 0.80 to 3.96 under the head. Measured along the bolt's axis with every part at its recorded occurrence; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "pitch_link_bolt_shank_at_straight_diameter",
+        "name": "shank at straight bushing diameter",
+        "nominal": 4.8133,
+        "min": 4.8006,
+        "max": 4.8133,
+        "library": {
+          "subject": "NAS6403U11D",
+          "field": "shank_dia"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS6403-NAS6420 Rev 4.pdf",
+          "sheet": 1,
+          "view": "BASIC NUMBER dimensions",
+          "cell": "row NAS6403, column D Dia / Unplated",
+          "callout": ".1895 / .1890",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS6403-NAS6420 Rev 4.pdf",
+            "sha256": "24276f73d4e4521221a35ca0bd170cfceb96f3d9390427f2b29dbfcde9480b73",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS6403U11D shank_dia, event 20261122-nas6403-nas6420-rev4-agentmanual-v0-u14d. The sheet prints inches, 0.1895 / 0.189; stored in mm at exactly 25.4 mm/in. It prints a band and no nominal, so the nominal is the band's first printed number, its max; the fit rule reads min and max only."
+        }
+      }
     },
     {
       "id": "pitch_link_bolt_shank_at_race",
@@ -2432,7 +2554,41 @@
         "part": "pitch_plate_215735_001",
         "surface": "cylindrical"
       },
-      "note": "The plate's other lug bore, across the bearing from the flanged one, that the tangential link straight bushing sits in: 215735-A sheet 2, SECTION A-A: 3X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ FⓂ (3X individually). On the 215735-001 mesh and solid 0 of the 215177 mesh: faces 1370 and 1371, diameter 8.520, 2.20 long; empty in the 215177 mesh, which has no straight bushing. Named for the part it receives. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value."
+      "note": "The plate's other lug bore, across the bearing from the flanged one, that the tangential link straight bushing sits in: 215735-A sheet 2, SECTION A-A: 3X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ FⓂ (3X individually). On the 215735-001 mesh and solid 0 of the 215177 mesh: faces 1370 and 1371, diameter 8.520, 2.20 long; empty in the 215177 mesh, which has no straight bushing. Named for the part it receives. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "pitch_plate_tan_link_straight_bushing_bore_diameter",
+        "name": "tangential link straight bushing bore diameter",
+        "nominal": 8.52,
+        "min": 8.512,
+        "max": 8.528,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "215735-A",
+          "revision": "A",
+          "sheet": 2,
+          "zone": "D4",
+          "view": "SECTION A-A",
+          "callout": "3X Ø 8.520 ±0.008 with ⌖ Ø0.03Ⓜ FⓂ, 3X INDIVIDUALLY",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/215735-A.pdf",
+            "sha256": "a06526c2682de7a91cd76e3aa9463b043f50061da316ccecbf544b46a921c004",
+            "runs": [
+              {
+                "run_id": "20260813_180734_215735-A",
+                "ts": "2026-08-14T01:07:56.112994+00:00"
+              },
+              {
+                "run_id": "20260819_153213_215735-A",
+                "ts": "2026-08-19T22:32:36.201417+00:00"
+              }
+            ],
+            "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
+          },
+          "confidence": "traced",
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X Ø 8.520 ±0.008 at bbox [1234.1, 591.0, 1267.2, 607.2], the callout pitch_plate_tan_link_bushing_bores_position cites for its frame. The size band only."
+        }
+      }
     },
     {
       "id": "tan_link_flanged_bushing_od",
@@ -2527,7 +2683,37 @@
         "part": "straight_bushing_214820_002",
         "surface": "cylindrical"
       },
-      "note": "The straight bushing's outside, in the plate's tangential link straight bushing bore. On the 214820-002 mesh (`asm217755_214820_002`): faces 10 and 11, diameter 8.506, 4.25 long. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value."
+      "note": "The straight bushing's outside, in the plate's tangential link straight bushing bore. On the 214820-002 mesh (`asm217755_214820_002`): faces 10 and 11, diameter 8.506, 4.25 long. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "tan_link_straight_bushing_od_diameter",
+        "name": "outer cylinder diameter",
+        "nominal": 8.506,
+        "min": 8.49,
+        "max": 8.522,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214820-002",
+          "revision": "A.1",
+          "sheet": 1,
+          "zone": "C7",
+          "view": "front view",
+          "callout": "Ø 8.506 ±0.016, datum A",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf",
+            "sha256": "2d6fdedda07fcb0d83056e2a601a8046440554564e4d3b63870954af0f2f5742",
+            "runs": [
+              {
+                "run_id": "20261130_161352_214820-002_A.1_BUSHING,_PLAIN,_ALUMINUM_BRONZE,_.1900_ID_X_.1875_LONG",
+                "ts": "2026-12-01T00:14:07.577377+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214820-002's own (DRAWING NO 214820-002), exported 2026-11-30; one part number serves both links' straight bushings."
+          },
+          "confidence": "traced",
+          "note": "214820-002 sheet 1 of 1 (PART DETAIL), front view, page 1190.56 x 841.89 pt: Ø 8.506 ±0.016 at bbox [251.9, 483.7, 285.0, 499.8], the datum A box under it. The size band only."
+        }
+      }
     },
     {
       "id": "tan_link_straight_bushing_bore",
@@ -2540,7 +2726,37 @@
         "part": "straight_bushing_214820_002",
         "surface": "cylindrical"
       },
-      "note": "The straight bushing's bore the tangential link bolt passes through. On the 214820-002 mesh: faces 4 and 5, diameter 4.826 (.1900 in), 3.16 long. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value."
+      "note": "The straight bushing's bore the tangential link bolt passes through. On the 214820-002 mesh: faces 4 and 5, diameter 4.826 (.1900 in), 3.16 long. Every mesh named here is in its own part's frame, the 215177 mesh's solids in the plate's; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "tan_link_straight_bushing_bore_diameter",
+        "name": "bore diameter",
+        "nominal": 4.826,
+        "min": 4.826,
+        "max": 4.864,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214820-002",
+          "revision": "A.1",
+          "sheet": 1,
+          "zone": "D7",
+          "view": "front view",
+          "callout": "Ø 4.826 +0.038/0.000 with ⌖ Ø0.02 A",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf",
+            "sha256": "2d6fdedda07fcb0d83056e2a601a8046440554564e4d3b63870954af0f2f5742",
+            "runs": [
+              {
+                "run_id": "20261130_161352_214820-002_A.1_BUSHING,_PLAIN,_ALUMINUM_BRONZE,_.1900_ID_X_.1875_LONG",
+                "ts": "2026-12-01T00:14:07.577377+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214820-002's own (DRAWING NO 214820-002), exported 2026-11-30; one part number serves both links' straight bushings."
+          },
+          "confidence": "traced",
+          "note": "214820-002 sheet 1 of 1 (PART DETAIL), front view, page 1190.56 x 841.89 pt: Ø 4.826 +0.038/0.000 at bbox [249.4, 282.8, 283.4, 299.0], its frame ⌖ Ø0.02 A beside it. The size band only."
+        }
+      }
     },
     {
       "id": "tan_link_bolt_shank_at_straight",
@@ -2553,7 +2769,35 @@
         "part": "bolt_nas6403u14d",
         "surface": "cylindrical"
       },
-      "note": "The length of the tangential link bolt's plain shank inside the straight bushing's bore: the pin of that joint (Jeff's note 20261119T142516_ci28ci: the shoulder bolt has a bore-boss to each). One cylinder with the other two lengths; the bolt's dimensions between them are its shank. No mesh: data/meshes/ has no NAS6403U14D, so this length has no face to bind yet. Measured along the bolt's axis with every part at its recorded occurrence; a measurement of a mesh, never a value."
+      "note": "The length of the tangential link bolt's plain shank inside the straight bushing's bore: the pin of that joint (Jeff's note 20261119T142516_ci28ci: the shoulder bolt has a bore-boss to each). One cylinder with the other two lengths; the bolt's dimensions between them are its shank. No mesh: data/meshes/ has no NAS6403U14D, so this length has no face to bind yet. Measured along the bolt's axis with every part at its recorded occurrence; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "tan_link_bolt_shank_at_straight_diameter",
+        "name": "shank at straight bushing diameter",
+        "nominal": 4.8133,
+        "min": 4.8006,
+        "max": 4.8133,
+        "library": {
+          "subject": "NAS6403U14D",
+          "field": "shank_dia"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS6403-NAS6420 Rev 4.pdf",
+          "sheet": 1,
+          "view": "BASIC NUMBER dimensions",
+          "cell": "row NAS6403, column D Dia / Unplated",
+          "callout": ".1895 / .1890",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS6403-NAS6420 Rev 4.pdf",
+            "sha256": "24276f73d4e4521221a35ca0bd170cfceb96f3d9390427f2b29dbfcde9480b73",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS6403U14D shank_dia, event 20261122-nas6403-nas6420-rev4-agentmanual-v0-u14d. The sheet prints inches, 0.1895 / 0.189; stored in mm at exactly 25.4 mm/in. It prints a band and no nominal, so the nominal is the band's first printed number, its max; the fit rule reads min and max only."
+        }
+      }
     },
     {
       "id": "tan_link_bolt_shank_at_race",
@@ -2753,7 +2997,7 @@
           "revision": "A",
           "sheet": 2,
           "zone": "C5",
-          "view": "SECTION A-A",
+          "view": "Side View",
           "callout": "Ø 47.574 0.000/-0.051 with ⊥ Ø0.1 A, datum B",
           "export": {
             "status": "established",
@@ -2801,7 +3045,37 @@
         "part": "gas_spring_piston_214700_002",
         "surface": "cylindrical"
       },
-      "note": "The spigot at the top of the piston body that both piston heads' pilot bores sit on. On the 214700-002 mesh (`asm217755_214700_002`): faces 4 and 5, two halves of one boss, diameter 40.000, z 211.64 to 214.84, above the head seat face (face 168, z 210.835). The plate, the piston body and both heads carry one placement, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
+      "note": "The spigot at the top of the piston body that both piston heads' pilot bores sit on. On the 214700-002 mesh (`asm217755_214700_002`): faces 4 and 5, two halves of one boss, diameter 40.000, z 211.64 to 214.84, above the head seat face (face 168, z 210.835). The plate, the piston body and both heads carry one placement, so the numbers are in the assembly frame; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "piston_body_head_locating_boss_diameter",
+        "name": "piston head locating boss diameter",
+        "nominal": 40.0,
+        "min": 39.984,
+        "max": 40.0,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214700-002",
+          "revision": "A",
+          "sheet": 2,
+          "zone": "F5",
+          "view": "SECTION A-A",
+          "callout": "Ø 40.000 0.000/-0.016 with ⌖ Ø0.025Ⓜ A B, datum C",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214700-002-A.pdf",
+            "sha256": "795b557ed1fa29123f3fb785274e19efb3a66ee580361d206bf56e970775d9f2",
+            "runs": [
+              {
+                "run_id": "20260904_181232_214700-002-A",
+                "ts": "2026-09-05T01:12:55.159701+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
+          },
+          "confidence": "traced",
+          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 40.000 0.000/-0.016 at bbox [510.2, 55.8, 596.9, 78.8], the callout piston_body_id_datum_to_head_boss cites for its frame. The size band only."
+        }
+      }
     },
     {
       "id": "piston_head_lower_pilot_bore",
@@ -2814,7 +3088,37 @@
         "part": "piston_head_lower_214699_002",
         "surface": "cylindrical"
       },
-      "note": "The lower head's bore, which locates it radially on the piston body's spigot. On the 214699-002 mesh (`asm217755_214699_002`): faces 1 and 2, two halves of one bore, diameter 40.000, z 211.84 to 213.33, coaxial with the spigot. The head is a plain ring of ten faces: no holes, so no fastener pattern. The plate, the piston body and both heads carry one placement, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
+      "note": "The lower head's bore, which locates it radially on the piston body's spigot. On the 214699-002 mesh (`asm217755_214699_002`): faces 1 and 2, two halves of one bore, diameter 40.000, z 211.84 to 213.33, coaxial with the spigot. The head is a plain ring of ten faces: no holes, so no fastener pattern. The plate, the piston body and both heads carry one placement, so the numbers are in the assembly frame; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "piston_head_lower_pilot_bore_diameter",
+        "name": "pilot bore diameter",
+        "nominal": 40.0,
+        "min": 40.0,
+        "max": 40.025,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214699-002",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "F6",
+          "view": "TOP VIEW",
+          "callout": "Ø 40.000 +0.025/0.000 with ⊥ Ø0.2 A, datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214699-002-A.pdf",
+            "sha256": "3960b56f05d0450e6b971c2c7a31fafb126ce965a9f64623a6cd82ccf9e21a6d",
+            "runs": [
+              {
+                "run_id": "20261020_134300_214699-002-A",
+                "ts": "2026-10-20T20:43:13.096539+00:00"
+              }
+            ],
+            "note": "The run's own run_meta.json records this sha256 as its input, and the file in drawing-checker's drawings inbox re-hashes to it (2026-10-20). Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "traced",
+          "note": "214699-002 sheet 1 (OVERVIEW), the plan view, page 1190.56 x 841.89 pt: Ø 40.000 +0.025/0.000 at bbox [341.6, 130.5, 383.2, 146.7], its frame ⊥ Ø0.2 A and the datum B box under it. The size band only."
+        }
+      }
     },
     {
       "id": "piston_heads_seat",
@@ -2836,7 +3140,37 @@
         "part": "piston_head_upper_214698_002",
         "surface": "cylindrical"
       },
-      "note": "The bore in the upper head's recess, which locates it radially on the piston body's spigot above the lower head. On the 214698-002 mesh (`asm217755_214698_002`): faces 114 and 115, two halves of one bore, diameter 40.000, z 213.83 to 214.94, so it takes the top 1.0 of the spigot. The upper head's other diameter at the joint, 56.784 (faces 108/109), is an outside diameter beside the lower head's 56.884 and locates nothing. The plate, the piston body and both heads carry one placement, so the numbers are in the assembly frame; a measurement of a mesh, never a value."
+      "note": "The bore in the upper head's recess, which locates it radially on the piston body's spigot above the lower head. On the 214698-002 mesh (`asm217755_214698_002`): faces 114 and 115, two halves of one bore, diameter 40.000, z 213.83 to 214.94, so it takes the top 1.0 of the spigot. The upper head's other diameter at the joint, 56.784 (faces 108/109), is an outside diameter beside the lower head's 56.884 and locates nothing. The plate, the piston body and both heads carry one placement, so the numbers are in the assembly frame; a measurement of a mesh, never a value.",
+      "size": {
+        "id": "piston_head_upper_pilot_bore_diameter",
+        "name": "pilot bore diameter",
+        "nominal": 40.0,
+        "min": 40.0,
+        "max": 40.025,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "214698-002",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "B6",
+          "view": "SECTION A-A",
+          "callout": "Ø 40.000 +0.025/0.000 with ⌖ Ø0.02Ⓜ A B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/214698-002-A.pdf",
+            "sha256": "512597e9ad716aabc171d4fd7b61ae69300c672ee8246fcb05037a5ee5249228",
+            "runs": [
+              {
+                "run_id": "20261020_134240_214698-002-A",
+                "ts": "2026-10-20T20:42:55.842745+00:00"
+              }
+            ],
+            "note": "The run's own run_meta.json records this sha256 as its input, and the file in drawing-checker's drawings inbox re-hashes to it (2026-10-22). Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "traced",
+          "note": "214698-002 sheet 1 (OVERVIEW), SECTION A-A, page 1190.56 x 841.89 pt: Ø 40.000 +0.025/0.000 at bbox [388.5, 563.9, 430.1, 580.1], its frame ⌖ Ø0.02Ⓜ A B under it. The size band only."
+        }
+      }
     },
     {
       "id": "piston_head_upper_fastener_clocking",
@@ -5139,7 +5473,7 @@
       "interface": "pin_in_bore",
       "from": "piston_body_head_locating_boss",
       "to": "piston_head_lower_pilot_bore",
-      "note": "The lower piston head's radial location. Value to come from 214700-002's boss and 214699-002's bore."
+      "note": "The lower piston head's radial location. Value to come from the fit rule over its two ends' diameters, both cited: 214700-002's Ø 40.000 0.000/-0.016 boss and 214699-002's Ø 40.000 +0.025/0.000 bore."
     },
     {
       "id": "piston_body_boss_in_upper_head_pilot",
@@ -5148,7 +5482,7 @@
       "interface": "pin_in_bore",
       "from": "piston_body_head_locating_boss",
       "to": "piston_head_upper_pilot_bore",
-      "note": "The upper piston head's radial location, on the same spigot as the lower head's. Value to come from 214700-002's boss and 214698-002's bore."
+      "note": "The upper piston head's radial location, on the same spigot as the lower head's. Value to come from the fit rule over its two ends' diameters, both cited: 214700-002's Ø 40.000 0.000/-0.016 boss and 214698-002's Ø 40.000 +0.025/0.000 bore."
     },
     {
       "id": "piston_head_lower_face_flatness",
@@ -6344,7 +6678,7 @@
       "interface": "transition_fit",
       "from": "pitch_link_straight_bushing_od",
       "to": "pitch_plate_link_straight_bushing_bore",
-      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 5X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ GⓂ (5X individually); 214820-002's outside diameter is Ø 8.506 ±0.016 (214820-002 A.1 sheet 1, bbox [251.9, 483.7, 329.2, 499.8]), so 0.010 tight to 0.038 loose, not yet entered on this edge's end. `214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf` is in drawing-checker's drawings inbox. 217755 A.1's flag note 8 ('DRY INSTALL INDICATED ITEM (BUSHING) PER JPS00078 ... PRESS FIT.', sheet 1) is flagged on find 34, this bushing, in sheet 4 DETAIL B: the note calls it a press fit, and the kind stays transition_fit because its limits are one. The meshes are 8.506 in 8.520, never a value."
+      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 5X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ GⓂ (5X individually); 214820-002's outside diameter is Ø 8.506 ±0.016 (214820-002 A.1 sheet 1, bbox [251.9, 483.7, 329.2, 499.8]), so 0.010 tight to 0.038 loose. `214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf` is in drawing-checker's drawings inbox. 217755 A.1's flag note 8 ('DRY INSTALL INDICATED ITEM (BUSHING) PER JPS00078 ... PRESS FIT.', sheet 1) is flagged on find 34, this bushing, in sheet 4 DETAIL B: the note calls it a press fit, and the kind stays transition_fit because its limits are one. The meshes are 8.506 in 8.520, never a value."
     },
     {
       "id": "pitch_plate_link_bushing_bores_position",
@@ -6726,7 +7060,7 @@
       "interface": "pin_in_bore",
       "from": "pitch_link_bolt_shank_at_straight",
       "to": "pitch_link_straight_bushing_bore",
-      "note": "The bolt through the straight bushing's bore. No value recorded. Value to come from 214820-002's bore band (Ø 4.826 +0.038/0.000 on 214820-002 A.1 sheet 1, in drawing-checker's drawings inbox) and NAS6403U11D's shank, from NAS6403-NAS6420 Rev 4 (data/inbox/specs/), not read into the spec library yet (docs/spec_library/events/ has no NAS6403 event)."
+      "note": "The bolt through the straight bushing's bore. Value to come from the fit rule over its two ends' diameters, both cited: NAS6403U11D's shank (spec library, NAS6403-NAS6420 Rev 4) and 214820-002's bore (Ø 4.826 +0.038/0.000, 214820-002 A.1 sheet 1)."
     },
     {
       "id": "pitch_link_bolt_shank_straight_to_race",
@@ -6735,7 +7069,33 @@
       "part": "bolt_nas6403u11d",
       "from": "pitch_link_bolt_shank_at_straight",
       "to": "pitch_link_bolt_shank_at_race",
-      "note": "Open. NAS6403U11D's sheet (NAS6403-NAS6420 Rev 4, library NAS6403U11D) gives the one shank diameter (.1895/.1890 in) and straightness 'within BB values TIR per inch of length' (note (e); BB .0040 in for NAS6403, library shank_straightness_BB). That is a rate; the sheet does not say over which length, and this span's length is not the sheet's to give, so no band is cited."
+      "note": "Straightness per inch: NAS6403U11D's shank is straight within .0040 TIR per inch of length; the row's band is that rate over the shank length the two places span.",
+      "per_length": {
+        "characteristic": "straightness",
+        "rate": 0.004,
+        "reading": "indicator",
+        "library": {
+          "subject": "NAS6403U11D",
+          "field": "shank_straightness_BB"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS6403-NAS6420 Rev 4.pdf",
+          "sheet": 1,
+          "view": "second table (U/W/X/Y/AA/BB/CC)",
+          "cell": "row NAS6403, column BB",
+          "callout": ".0040",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS6403-NAS6420 Rev 4.pdf",
+            "sha256": "24276f73d4e4521221a35ca0bd170cfceb96f3d9390427f2b29dbfcde9480b73",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS6403U11D shank_straightness_BB, event 20261122-nas6403-nas6420-rev4-agentmanual-v0-u14d. Sheet 2 note (e): 'Shank straightness: Within \"BB\" values TIR per inch of length.' (the family's shank_straightness_rule). A rate: .0040 in per inch is 0.0040 mm per mm. The sheet prints no overall figure."
+        }
+      }
     },
     {
       "id": "pitch_link_bolt_shank_race_to_flanged",
@@ -6744,7 +7104,33 @@
       "part": "bolt_nas6403u11d",
       "from": "pitch_link_bolt_shank_at_race",
       "to": "pitch_link_bolt_shank_at_flanged",
-      "note": "Open. NAS6403U11D's sheet (NAS6403-NAS6420 Rev 4, library NAS6403U11D) gives the one shank diameter (.1895/.1890 in) and straightness 'within BB values TIR per inch of length' (note (e); BB .0040 in for NAS6403, library shank_straightness_BB). That is a rate; the sheet does not say over which length, and this span's length is not the sheet's to give, so no band is cited."
+      "note": "Straightness per inch: NAS6403U11D's shank is straight within .0040 TIR per inch of length; the row's band is that rate over the shank length the two places span.",
+      "per_length": {
+        "characteristic": "straightness",
+        "rate": 0.004,
+        "reading": "indicator",
+        "library": {
+          "subject": "NAS6403U11D",
+          "field": "shank_straightness_BB"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS6403-NAS6420 Rev 4.pdf",
+          "sheet": 1,
+          "view": "second table (U/W/X/Y/AA/BB/CC)",
+          "cell": "row NAS6403, column BB",
+          "callout": ".0040",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS6403-NAS6420 Rev 4.pdf",
+            "sha256": "24276f73d4e4521221a35ca0bd170cfceb96f3d9390427f2b29dbfcde9480b73",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS6403U11D shank_straightness_BB, event 20261122-nas6403-nas6420-rev4-agentmanual-v0-u14d. Sheet 2 note (e): 'Shank straightness: Within \"BB\" values TIR per inch of length.' (the family's shank_straightness_rule). A rate: .0040 in per inch is 0.0040 mm per mm. The sheet prints no overall figure."
+        }
+      }
     },
     {
       "id": "pitch_link_straight_bushing_bore_to_end",
@@ -6771,7 +7157,7 @@
       "interface": "transition_fit",
       "from": "tan_link_straight_bushing_od",
       "to": "pitch_plate_tan_link_straight_bushing_bore",
-      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 3X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ FⓂ (3X individually); 214820-002's outside diameter is Ø 8.506 ±0.016 (214820-002 A.1 sheet 1, bbox [251.9, 483.7, 329.2, 499.8]), so 0.010 tight to 0.038 loose, not yet entered on this edge's end. `214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf` is in drawing-checker's drawings inbox. 217755 A.1's flag note 8 ('DRY INSTALL INDICATED ITEM (BUSHING) PER JPS00078 ... PRESS FIT.', sheet 1) is flagged on find 34, this bushing, in sheet 4 DETAIL B: the note calls it a press fit, and the kind stays transition_fit because its limits are one. The meshes are 8.506 in 8.520, never a value."
+      "note": "The straight bushing in the plate's other bore: a transition fit, so it could fall out before the fastener is in, which is why it is installed at the top level (Jeff). No value recorded. Value to come from the bore's band less the bushing's outside diameter band. The bore's band is cited, 215735-A sheet 2, SECTION A-A: 3X Ø 8.520 ±0.008, ⌖ Ø0.03Ⓜ FⓂ (3X individually); 214820-002's outside diameter is Ø 8.506 ±0.016 (214820-002 A.1 sheet 1, bbox [251.9, 483.7, 329.2, 499.8]), so 0.010 tight to 0.038 loose. `214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf` is in drawing-checker's drawings inbox. 217755 A.1's flag note 8 ('DRY INSTALL INDICATED ITEM (BUSHING) PER JPS00078 ... PRESS FIT.', sheet 1) is flagged on find 34, this bushing, in sheet 4 DETAIL B: the note calls it a press fit, and the kind stays transition_fit because its limits are one. The meshes are 8.506 in 8.520, never a value."
     },
     {
       "id": "pitch_plate_tan_link_bushing_bores_position",
@@ -7109,7 +7495,7 @@
       "interface": "pin_in_bore",
       "from": "tan_link_bolt_shank_at_straight",
       "to": "tan_link_straight_bushing_bore",
-      "note": "The bolt through the straight bushing's bore. No value recorded. Value to come from 214820-002's bore band (Ø 4.826 +0.038/0.000 on 214820-002 A.1 sheet 1, in drawing-checker's drawings inbox) and NAS6403U14D's shank, from NAS6403-NAS6420 Rev 4 (data/inbox/specs/), not read into the spec library yet (docs/spec_library/events/ has no NAS6403 event)."
+      "note": "The bolt through the straight bushing's bore. Value to come from the fit rule over its two ends' diameters, both cited: NAS6403U14D's shank (spec library, NAS6403-NAS6420 Rev 4) and 214820-002's bore (Ø 4.826 +0.038/0.000, 214820-002 A.1 sheet 1)."
     },
     {
       "id": "tan_link_bolt_shank_straight_to_race",
@@ -7118,7 +7504,33 @@
       "part": "bolt_nas6403u14d",
       "from": "tan_link_bolt_shank_at_straight",
       "to": "tan_link_bolt_shank_at_race",
-      "note": "Open. NAS6403U14D's sheet (NAS6403-NAS6420 Rev 4, library NAS6403U14D) gives the one shank diameter (.1895/.1890 in) and straightness 'within BB values TIR per inch of length' (note (e); BB .0040 in for NAS6403, library shank_straightness_BB). That is a rate; the sheet does not say over which length, and this span's length is not the sheet's to give, so no band is cited."
+      "note": "Straightness per inch: NAS6403U14D's shank is straight within .0040 TIR per inch of length; the row's band is that rate over the shank length the two places span.",
+      "per_length": {
+        "characteristic": "straightness",
+        "rate": 0.004,
+        "reading": "indicator",
+        "library": {
+          "subject": "NAS6403U14D",
+          "field": "shank_straightness_BB"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS6403-NAS6420 Rev 4.pdf",
+          "sheet": 1,
+          "view": "second table (U/W/X/Y/AA/BB/CC)",
+          "cell": "row NAS6403, column BB",
+          "callout": ".0040",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS6403-NAS6420 Rev 4.pdf",
+            "sha256": "24276f73d4e4521221a35ca0bd170cfceb96f3d9390427f2b29dbfcde9480b73",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS6403U14D shank_straightness_BB, event 20261122-nas6403-nas6420-rev4-agentmanual-v0-u14d. Sheet 2 note (e): 'Shank straightness: Within \"BB\" values TIR per inch of length.' (the family's shank_straightness_rule). A rate: .0040 in per inch is 0.0040 mm per mm. The sheet prints no overall figure."
+        }
+      }
     },
     {
       "id": "tan_link_bolt_shank_race_to_flanged",
@@ -7127,7 +7539,33 @@
       "part": "bolt_nas6403u14d",
       "from": "tan_link_bolt_shank_at_race",
       "to": "tan_link_bolt_shank_at_flanged",
-      "note": "Open. NAS6403U14D's sheet (NAS6403-NAS6420 Rev 4, library NAS6403U14D) gives the one shank diameter (.1895/.1890 in) and straightness 'within BB values TIR per inch of length' (note (e); BB .0040 in for NAS6403, library shank_straightness_BB). That is a rate; the sheet does not say over which length, and this span's length is not the sheet's to give, so no band is cited."
+      "note": "Straightness per inch: NAS6403U14D's shank is straight within .0040 TIR per inch of length; the row's band is that rate over the shank length the two places span.",
+      "per_length": {
+        "characteristic": "straightness",
+        "rate": 0.004,
+        "reading": "indicator",
+        "library": {
+          "subject": "NAS6403U14D",
+          "field": "shank_straightness_BB"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS6403-NAS6420 Rev 4.pdf",
+          "sheet": 1,
+          "view": "second table (U/W/X/Y/AA/BB/CC)",
+          "cell": "row NAS6403, column BB",
+          "callout": ".0040",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS6403-NAS6420 Rev 4.pdf",
+            "sha256": "24276f73d4e4521221a35ca0bd170cfceb96f3d9390427f2b29dbfcde9480b73",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS6403U14D shank_straightness_BB, event 20261122-nas6403-nas6420-rev4-agentmanual-v0-u14d. Sheet 2 note (e): 'Shank straightness: Within \"BB\" values TIR per inch of length.' (the family's shank_straightness_rule). A rate: .0040 in per inch is 0.0040 mm per mm. The sheet prints no overall figure."
+        }
+      }
     },
     {
       "id": "tan_link_straight_bushing_bore_to_end",
