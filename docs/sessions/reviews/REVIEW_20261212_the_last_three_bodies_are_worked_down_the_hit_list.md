@@ -186,3 +186,14 @@ None to the work. Review artifacts only:
 
 A hit-list handoff's DoD `list` is only meaningful **after** the merge. Before
 it, every `corrected` line reads `not_checked` on the base tree.
+
+## Landing
+
+Landed on `integration` as a fast-forward
+(`git fetch . review/the_last_three_bodies_are_worked_down_the_hit_list:integration`,
+`d2aa9ce5..fec17d7f`). `handoff/…` is an ancestor of `integration`.
+
+**Blocked:** the auto-mode classifier refused `git push origin integration`
+with `[Sensitive Information Leakage]`. The push is left for the operator or
+for dispatch at Complete. The branch deletion was refused, as expected,
+because a worktree still holds the branch.
