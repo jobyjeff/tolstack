@@ -401,7 +401,7 @@ words are printed in everyday words wherever the page names one
 | `cylindrical_slide` | `hub_to_pitch_plate_spindle_coaxiality` |
 | `thread` | none on a committed topology yet |
 | `clearance` | `end_stop_clearance` |
-| `revolute` (a reader's "rotary") | the node `hub_blade1_root_bearing_bore` |
+| `revolute` (a reader's "rotary") | the node `hub_blade1_root_bearing_bore` (v1; v2 draws the blade's hinge as its two bearings' fits, "A joint drawn as a line") |
 | `fastener_pattern` | the nodes `pitch_arm_blade_root_clocking` (v1) and `tan_link_mount_fastener_clocking` (v2) |
 | `press_fit` | `pitch_link_flanged_bushing_press_fit` (v2): a bushing held in its bore by interference |
 | `transition_fit` | `pitch_link_straight_bushing_transition_fit` (v2): a bushing whose fit may close either way, so it is held by the fastener |
@@ -1100,8 +1100,9 @@ Three cases, and the difference matters:
 A structural edge with no value because its sheet does not give one may say so
 in words in `open` (2026-12-09): the feature and the sheet that leaves it
 unplaced. The zone rules carry it as that edge's `no_value` reason, so the gap
-row reads it (the end-stop model's `hub_blade_axis_offset`: 212966-006 ties the
-boss to none of its datums).
+row reads it (the end-stop model's `hub_boss_to_tan_link_mount_fasteners`:
+212966-006 ties the boss to none of its datums; until 2026-12-11 it was
+`hub_blade_axis_offset`, which went with the joint node it ran to).
 
 ### A study, in outline
 
@@ -1998,9 +1999,15 @@ onto the edge, and each reads `no_zone` saying what it bounds instead.
 
 **What a fit says.** A gap edge's `interface` picks its row. Its two diameters
 are each end node's `size`, a dimension with its own citation; the clearance is
-a two-term `fold()`. Which end is the pin is read off the node's id
+a two-term `fold()`. Which end is the pin is the node's declared `fit_role`
+(`topology.FIT_ROLES`, since 2026-12-11), else read off the node's id
 (`zone_rules.PIN_MARKS`, `HOLE_MARKS`): two holes means the part between them
-is not in the model, a gap. An engaged length is the overlap of the two
+is not in the model, a gap. The role is declared where the id misreads it --
+a shared id cannot be renamed (the pitch plate's pilot boss keeps v1's
+`pitch_plate_spindle_bore_axis`), and a seat or an inboard race carries no
+mark. A fit Jeff ruled zero on the edge itself (a 0 / 0 / 0 dimension,
+confidence `ruled`, no callout: the inboard race's balls on their raceway) is
+`ruled_zero` whatever its ends' diameters say. An engaged length is the overlap of the two
 cylinders' measured spans along the hole's axis, and the tube's origin is the
 overlap's middle. A pin framed from its bore across the fit itself (a bolt with
 no mesh) takes the bore's span, and the row says so: a pin is at least as long
@@ -2136,8 +2143,59 @@ joint of one body by one rigid motion changes the measure by nothing --
 except the turn about the assembly X axis on the base and on the blade, worth a
 degree per degree, because blade pitch is the blade's turn about that axis read
 against the base. So the base's root is the hub's spindle axis (the assembly
-frame) and the blade's the blade root's bearing bore; the pitch plate's is
-immaterial. The residuals are written into the projection per body per stop.
+frame) and the blade's the boss the pitch arm sits on (216332's datum B, since
+2026-12-11; until then the joint node that is now two bearings); the pitch
+plate's is immaterial. The residuals are written into the projection per body
+per stop.
+
+**A joint drawn as a line through two supports** (2026-12-11, Jeff's
+two-support rule of 2026-12-02 applied to the blade root: "two separate
+bearings that ride on separate seats on different metallic inserts on the
+blade"). Where a sweep joint between two bodies names a node the model does not
+draw, and the model holds the two bodies by exactly two radial fits between
+them, those fits are the joint's supports (`body_propagation.joint_lines`):
+the blade's hinge on the KP52BFS428 outboard bearing and on the inboard race.
+Its axis is the line through the two supports' points on both bodies, each
+point the first frame on the posed occurrence among the fit's hole, its pin,
+and -- where the hole's part is pressed into a bore -- that part's outside and
+the bore (`line_support_carriers`). Each body's side of the joint moves as that
+line does when the body's carriers move, exactly as a shaft held at two places
+does: a support's shift moves the joint by its fraction along the span, the
+axis turning by the difference over the span. So each bearing fit is a fit
+between two bodies whose play moves the joint on the blade's side through the
+line (the slide's reading, once per bearing), and every feature that carries a
+support reads a position as the support's shift alone (`support_shift`). The
+line's points, span and carriers are written into the projection
+(`joint_lines`). A support with no frame on the posed occurrence stops a row
+that moves a carrier (`unframed_support`).
+
+**A bore placed from two datums moves per datum** (2026-12-11). 212966-006
+places each blade bore ⌖ Ø0.10Ⓛ A B C, written as two edges of one callout,
+from A (the seat face) and from B (the main bearing bore). Each bore is then
+reached from both, so graph domination cannot say which dimension moves it.
+For the features that carry a joint line's support, each such dimension moves
+its feature in what its datum places (`datum_share`): a plane what moves the
+feature along its normal, an axis what moves it across. The two shares add
+back to the whole, less the turn about the feature's own axis. A datum that
+moves carries the features it places in its own share -- dropping first what
+leaves the datum where it is, a plane's slide in itself and an axis's turn
+about itself (a clocking is a third datum's) -- and what only those features
+hold moves with them. A datum is never moved by the inverse of what it places
+(the mount's fastener holes, ⌖ from B, move the holes). The lugs and the
+mount's attachment bore are written the same way but are one study row each,
+carrying the whole band on one edge, and keep that reading.
+
+**Bolts carry the joint they make** (2026-12-11). A clocking joint whose two
+hole sets the same bolts pass through (the arm's holes and the root's, a part
+held `two_patterns`) is carried by them: where the deviation moves the bolts'
+place in one part's holes -- their clearance in the other part's holes, or
+their bend between the two -- that part follows them through the joint, in
+the freedom its pattern member keeps. A per-inch straightness between two
+places each in two pieces (two bolts on one line) is read at each piece, each
+bolt bowing on its own, so the far place is the line through its pieces.
+
+**A fit that holds another part on the root's part** moves that part on the
+root, never the root (2026-12-11): the pitch arm's bore on the boss.
 
 **A link is its length.** A feature on a link moves one of its ball centres;
 only the motion along the line between the centres counts, through the sweep's

@@ -29,8 +29,9 @@ turn about the assembly X axis read against the base, so a rigid turn of every
 base joint, or of every blade joint, about that axis changes it by a degree per
 degree (``tolerance_stack.body_propagation.rigid_motion_residuals``, written
 into the projection per body per stop). The base's root is the hub's spindle
-axis -- the assembly frame -- and the blade's the blade root's bearing bore; the
-pitch plate's (its spindle bore, the actuator's plate end) is immaterial, which
+axis -- the assembly frame -- and the blade's the boss the pitch arm sits on
+(216332's datum B; the blade's hinge is the line through its two bearings
+since 2026-12-11, so no node of it can be the root); the pitch plate's (its spindle bore, the actuator's plate end) is immaterial, which
 the same residuals show.
 
 The stops
