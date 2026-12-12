@@ -2169,6 +2169,12 @@ def test_real_the_projection_says_where_each_v2_value_comes_from():
     assert v1["ids_from"] is None
 
 
+def unlinked(dimension):
+    import dataclasses
+    return dataclasses.replace(dimension, source_ref=dataclasses.replace(
+        dimension.source_ref, element_id=None, run_id=None))
+
+
 def test_real_the_ten_copied_edges_carry_v1s_dimension_exactly():
     from tolerance_stack.topology import load_topology
     t1 = load_topology(REPO_ROOT / "docs" / "topologies" / "topology_vpa_pitch_linkage.json")
@@ -2176,7 +2182,9 @@ def test_real_the_ten_copied_edges_carry_v1s_dimension_exactly():
     for edge in TEN_COPIED:
         e1, e2 = t1.edge(edge), t2.edge(edge)
         assert (e2.part, e2.from_node, e2.to_node) == (e1.part, e1.from_node, e1.to_node), edge
-        assert e2.dimension is not None and e2.dimension == e1.dimension, edge
+        # A link to the parsed callout is each model's own (the callout-link log
+        # keys it by topology), so the copy is the dimension without it.
+        assert e2.dimension is not None and unlinked(e2.dimension) == unlinked(e1.dimension), edge
     # re-cited on v2 alone: the same edge and the same band, another callout
     for edge in TEN_COPIED_THEN_RECITED:
         e1, e2 = t1.edge(edge), t2.edge(edge)

@@ -793,3 +793,11 @@ reported by pytest), OVER BUDGET by 2m00s. 2 failed (the two worktree-only
 JS-suite wrappers; both suites green when armed, 645/645 and 346/346),
 3295 passed, 26 skipped, 5 deselected. Ran alone, after the browser tier and
 witness gate. No `--durations` taken. Ledger row recorded (`--role review`).
+
+## Measurement 2026-12-12 (four_more_drawings_are_linked_to_their_parsed_callouts)
+
+706 s (11m46s) single process, worktree, over by 1m46s:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -p repoint_log -rfs`
+(the plugin re-points one `[real]` log path; `pytest -n` is refused here).
+3 failed, 3295 passed, 25 skipped. No `--durations` run; the shape matches the
+earlier measurements in this file.
