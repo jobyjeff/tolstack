@@ -776,3 +776,11 @@ worktree at the merge plus one issue commit (tree `423b2d54`): 736 s (12m16s), 3
 26 skipped / 5 deselected / 2 failed (the two worktree-only JS-suite wrappers; both suites green
 when armed, 645/645 and 346/346). OVER BUDGET by 2m16s. Run alone, after the scratch build ended.
 No `--durations` taken. Ledger row recorded (`--role review`).
+
+## 2026-12-12 — the_last_three_bodies_are_worked_down_the_hit_list (tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`
+in the worktree at `e16208c1`: **704 s** (11m44s), over the 10-minute budget by
+1m44s. 2 failed (the documented worktree JS-suite wrappers), 3295 passed, 26
+skipped, 5 deselected. That is about level with the blade root's 700 s
+the day before. The diff added one test.
