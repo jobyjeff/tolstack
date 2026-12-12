@@ -1578,10 +1578,12 @@ def test_v2_projection_carries_every_size_and_gap_the_loader_reads(projection):
     # later that day the arrived sheets close all five gaps
     # (the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps);
     # 2026-12-10 four the base body's sheets print and its nodes lacked
-    # (the_first_body_is_worked_down_the_hit_list)
-    assert len(sized) == 57
+    # (the_first_body_is_worked_down_the_hit_list); 2026-12-11 eleven more off
+    # the pitch plate's sheets, two of them the NAS6403 shanks' library size
+    # (the_pitch_plate_is_worked_down_the_hit_list)
+    assert len(sized) == 68
     assert sum(1 for n in row["nodes"] if n["size_gap"]) == 0
-    assert sum(1 for n in row["nodes"] if n["size"] and n["size"].get("library")) == 23
+    assert sum(1 for n in row["nodes"] if n["size"] and n["size"].get("library")) == 25
     keyed = [n for n in row["nodes"] if n["size_crop_key"]]
     assert all(n["size_crop_key"] == {"topology": "vpa_end_stop_v2", "node": n["id"]}
                for n in keyed)

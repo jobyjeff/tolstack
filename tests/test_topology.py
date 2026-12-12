@@ -1307,17 +1307,17 @@ V2_CITE_THEIR_SPEC_SHEETS = {
     "tan_link_flanged_bushing_flange_thickness",
 }
 
-#: The other eighteen edges on those parts, read against the same sheets and
-#: left open, each note saying what the sheet gives instead of the missing
-#: relation: nine race centre and bore edges and the bushings' wall and
-#: squareness, and the bolts' shank straightness (a per-inch rate).
+#: The other edges on those parts, read against the same sheets and left
+#: open, each note saying what the sheet gives instead of the missing
+#: relation: the race centre and bore edges and the bushings' wall and
+#: squareness. The bolts' shank spans left on 2026-12-11 for
+#: V2_STRAIGHTNESS_PER_INCH.
 V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET = {
     f"{k}_{s}" for k in ("pitch_link", "tan_link") for s in (
         "lower_outer_race_od_to_centre", "upper_outer_race_od_to_centre",
         "lower_inner_race_bore_to_ball", "upper_inner_race_bore_to_ball",
         "upper_inner_race_face_to_ball", "flanged_bushing_wall",
-        "flanged_bushing_bore_to_flange", "bolt_shank_straight_to_race",
-        "bolt_shank_race_to_flanged")} | {"pitch_link_lower_inner_race_face_to_ball"} | {
+        "flanged_bushing_bore_to_flange")} | {"pitch_link_lower_inner_race_face_to_ball"} | {
     # 2026-12-01: the four ball joints, whose sheets print a breakaway torque
     # and no radial play (spec library event 0012)
     f"{k}_{end}_ball_joint" for k in ("pitch_link", "tan_link") for end in ("lower", "upper")}
@@ -1427,11 +1427,14 @@ V2_LEFT_OPEN_DECEMBER_2 = {
 #: (2026-12-09, handoff four_rules_derive_the_rows_that_wait_on_no_one): no
 #: dimension, a cited ``per_length`` rate the zone rules read over the span.
 #: The mount screw's second span joined on 2026-12-10 (handoff
-#: the_first_body_is_worked_down_the_hit_list): one shank, one rate.
+#: the_first_body_is_worked_down_the_hit_list): one shank, one rate. The two
+#: NAS6403 bolts' four spans joined on 2026-12-11 (handoff
+#: the_pitch_plate_is_worked_down_the_hit_list): their BB, as NAS6304's.
 V2_STRAIGHTNESS_PER_INCH = {
     "pitch_arm_bolt_shank_link_bore_to_race", "pitch_arm_clocking_bolt_shank_root_to_arm",
     "tan_link_mount_screw_shank_sealed_to_race", "tan_link_mount_screw_shank_race_to_countersunk",
-}
+} | {f"{k}_bolt_shank_{s}" for k in ("pitch_link", "tan_link")
+     for s in ("straight_to_race", "race_to_flanged")}
 
 #: The piston body placed as 214700-002 A dimensions it (2026-12-09, handoff
 #: the_piston_body_is_held_in_the_end_stop_model): from the flange face up to
@@ -3765,8 +3768,12 @@ def test_v2_loads_every_cited_size_and_every_named_gap():
     # pilots' boss and bore (213668-002 Ø 220.37, 215198-A Ø 220.42) and the
     # piston cover's boss and pilot bore (213668-002 Ø 58.458, 214958-002
     # Ø 58.572), four sizes the sheets print and the nodes did not carry
-    # (the_first_body_is_worked_down_the_hit_list)
-    assert sum(n.size is not None for n in v2.nodes) == 57
+    # (the_first_body_is_worked_down_the_hit_list); 2026-12-11, the pitch plate's
+    # eleven: its two straight bushing bores, the straight bushings' outside and
+    # bore on each link, the two bolts' shank at the straight bushing, the
+    # piston body's spigot and both heads' pilot bores
+    # (the_pitch_plate_is_worked_down_the_hit_list)
+    assert sum(n.size is not None for n in v2.nodes) == 68
     assert sum(n.size_gap is not None for n in v2.nodes) == 0
 
 

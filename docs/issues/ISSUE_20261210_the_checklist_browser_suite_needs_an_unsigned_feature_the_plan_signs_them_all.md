@@ -1,12 +1,11 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: open
 area: tests/browser (Checklist suite)
 reporter: agent
 class: real_suite_gated_on_live_log_state
 found_by: docs/sessions/active/HANDOFF_20261210_the_first_body_is_worked_down_the_hit_list.md
-handoff: docs/sessions/HANDOFF_20261211_the_pitch_plate_is_worked_down_the_hit_list.md
 ---
 
 # The Checklist browser suite needs an unsigned feature, and the plan signs them all
@@ -41,3 +40,14 @@ Same class as
 `ISSUE_20261118_the_opposite_pattern_browser_suite_skips_once_jeff_binds_the_tan_link_mounts_side.md`
 and `ISSUE_20261122_two_annotate_browser_suites_assume_live_features_are_still_unbound.md`.
 This time an agent's sign-offs flipped the suite's premise, not Jeff's click.
+
+## 2026-12-11 — not fixed by the pitch plate's session; set back to open
+
+This issue was triaged into `the_pitch_plate_is_worked_down_the_hit_list`, but
+that handoff fences `scripts/` out and runs the suite only if its fixture is
+touched, and it was not. That session signed the pitch plate's 100 lines.
+After it, v2 still has 30 unsigned features with four questions (blade 45,
+pitch link 11 and tangential link 11 lines unsigned in all), so `boss` still
+finds a candidate. The `handoff:` back-link is removed and the status is
+`open` again, so that handoff's Complete does not mark this resolved. The
+blade's session is the one most likely to take the count near zero.
