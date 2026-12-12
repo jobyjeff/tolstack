@@ -3603,6 +3603,12 @@ async function twoBodyModel() {
 // hub's mesh, the pilot gap's from-end), so the scene has a face to pick.
 const MAP_BOUND_FEATURE = "hub@hub_spindle_bore_axis";
 const MAP_BOUND_EDGE = "hub_boss_in_tan_link_mount_pilot";
+// The blade's hinge on v2: the line through its two bearings' fits, between
+// the blade body and the base (since 2026-12-11, the_blade_root_is_a_line_
+// through_its_two_bearings -- no node joins the hub to the blade root), and
+// the hub's two shrink fits that hold those bearings.
+const MAP_HINGE_FITS = ["blade_root_outboard_seat_in_bearing_bore", "blade_root_inboard_race_on_outer_raceway"];
+const MAP_HUB_BEARING_FITS = ["blade_outboard_bearing_shrink_fit", "blade_inboard_bearing_outer_race_shrink_fit"];
 
 // A study's route on the map and the toolbar's buttons
 // (the_display_buttons_act_and_the_active_path_is_one_heavy_line,
@@ -4224,7 +4230,7 @@ async function testTheMap(browser, label, topologies) {
       opened.map === 1 && opened.rails === 0 && opened.switches === 0 && opened.grid > 0);
 
     // --- 2. the counts -------------------------------------------------------
-    const counts = await page.evaluate(() => {
+    const counts = await page.evaluate((HINGE_FITS) => {
       const svg = document.querySelector("#topopane svg.tv__map");
       const ids = (sel) => Array.from(svg.querySelectorAll(sel)).map((n) => n.getAttribute("data-map-id"));
       const once = (list) => new Set(list).size === list.length;
@@ -4236,19 +4242,20 @@ async function testTheMap(browser, label, topologies) {
         dimensions: jumpers.length, interfaces: connectors.length },
         once: [districts, boxes, pins, jumpers, connectors].every(once),
         symbols: Array.from(svg.querySelectorAll("g.map__symbol")).map((s) => s.getAttribute("data-symbol")),
-        // The hub to blade joint: its symbol on the map, and its word in the
-        // tree's "Joints between bodies" row (a_joint_says_what_kind_it_is).
-        bearing: (() => {
-          const g = svg.querySelector('g.map__connector[data-map-id="hub_blade1_root_bearing_bore"]');
+        // The blade's hinge: each of its two bearing fits' symbols on the map
+        // (a_joint_says_what_kind_it_is; since 2026-12-11, the_blade_root_is_
+        // a_line_through_its_two_bearings, the hinge is the line through the
+        // two fits and no node joins the hub to the blade root). The tree's
+        // words are read below, with the tree on screen.
+        hinge: Object.fromEntries(HINGE_FITS.map((id) => {
+          const g = svg.querySelector(`g.map__connector[data-map-id="${id}"]`);
           const sym = g ? g.querySelector("g.map__symbol") : null;
-          const row = document.querySelector('.navtree__row--interface[data-nav-id="hub_blade1_root_bearing_bore"]');
-          const word = row ? row.querySelector(".navtree__count") : null;
-          return { symbol: sym ? sym.getAttribute("data-symbol") : null,
+          return [id, { symbol: sym ? sym.getAttribute("data-symbol") : null,
             title: sym && sym.querySelector("title") ? sym.querySelector("title").textContent : null,
-            tree: word ? word.textContent : null };
-        })(),
+            tree: null }];
+        })),
         notes: window.ViewerApp.lastMapLight.geometry.notes };
-    });
+    }, MAP_HINGE_FITS);
     const c = model.model.counts;
     const expected = { bodies: c.bodies, parts: c.parts, features: c.features, dimensions: c.dimensions, interfaces: c.interfaces };
     console.log(`      [${label}] drawn ${JSON.stringify(counts.drawn)} for ${JSON.stringify(expected)}; symbols ` +
@@ -4299,21 +4306,31 @@ async function testTheMap(browser, label, topologies) {
     push("[real] with the 3D pane open beside it the region still draws the map",
       sceneReady && stillMap);
     // The tree is on screen only with the pane (2026-11-22), and lists
-    // interfaces by joint: the hub to blade joint's word is read there.
+    // interfaces by joint: each hinge fit's word is read there.
     await page.locator('#navtree [data-nav-group-by="joint"]').first().click({ timeout: 5000, noWaitAfter: true }).catch(() => {});
     await settle(400);
-    counts.bearing.tree = await page.evaluate(() => {
-      const row = document.querySelector('.navtree__row--interface[data-nav-id="hub_blade1_root_bearing_bore"]');
+    const hingeWords = await page.evaluate((ids) => ids.map((id) => {
+      const row = document.querySelector(`.navtree__row--interface[data-nav-id="${id}"]`);
       const word = row ? row.querySelector(".navtree__count") : null;
       return word ? word.textContent : null;
-    });
+    }), MAP_HINGE_FITS);
+    MAP_HINGE_FITS.forEach((id, k) => { counts.hinge[id].tree = hingeWords[k]; });
     await page.locator('#navtree [data-nav-group-by="part"]').first().click({ timeout: 5000, noWaitAfter: true }).catch(() => {});
     await settle(400);
-    console.log(`      [${label}] the hub to blade joint: ${JSON.stringify(counts.bearing)}`);
-    push("[real] the hub to blade joint is the model's rotary joint: the map draws its rotary symbol, " +
-      "its hover says so, and the tree's joint row reads rotary",
-      counts.bearing.symbol === "revolute" && /a rotary joint$/.test(counts.bearing.title || "") &&
-      counts.bearing.tree === "rotary");
+    const hubToRoot = model.model.interfaces.filter((i) =>
+      (i.parts || []).indexOf("hub") !== -1 && (i.parts || []).indexOf("blade_root") !== -1).map((i) => i.id);
+    const hingeBodies = MAP_HINGE_FITS.map((id) => {
+      const i = model.model.interfaces.find((x) => x.id === id);
+      return i ? (i.bodies || []).slice().sort().join("+") : null;
+    });
+    console.log(`      [${label}] the blade's hinge: ${JSON.stringify(counts.hinge)}; bodies ${JSON.stringify(hingeBodies)}; ` +
+      `hub to blade root ${JSON.stringify(hubToRoot)}`);
+    push("[real] the blade's hinge is its two bearing fits: no interface joins the hub to the blade root, and " +
+      "each fit joins the blade to the base, wears the boss-in-bore symbol, says so on hover and reads " +
+      "pin in bore in the tree's joint row",
+      hubToRoot.length === 0 && hingeBodies.every((b) => b === "base+blade") &&
+      MAP_HINGE_FITS.every((id) => counts.hinge[id].symbol === "pin_in_bore" &&
+        /a boss in a bore$/.test(counts.hinge[id].title || "") && counts.hinge[id].tree === "pin in bore"));
 
     // --- 5. hover, map -> tree, grid, scene -----------------------------------
     // The pane runs the page's commands one at a time, in arrival order
@@ -4374,7 +4391,7 @@ async function testTheMap(browser, label, topologies) {
       "and the interfaces to its neighbours as touching",
       s.mapLead.indexOf("part:hub") !== -1 &&
       hubFeatures.every((f) => s.mapLead.indexOf("feature:" + f) !== -1) &&
-      s.mapHot.indexOf("interface:hub_blade1_root_bearing_bore") !== -1 &&
+      MAP_HUB_BEARING_FITS.every((f) => s.mapHot.indexOf("interface:" + f) !== -1) &&
       s.mapHot.indexOf("interface:" + MAP_BOUND_EDGE) !== -1 &&
       s.mapLead.indexOf("part:tan_link_mount_215175_002") === -1);
     await restHover();

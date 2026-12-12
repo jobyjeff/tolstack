@@ -969,7 +969,11 @@ export const DECLARED_GUARDS = {
   // the sheet drawn once it answers) and the verdict lines at 1366 x 768; the
   // Checklist a cancelled pick; the toolbar suite the bar at 1900 and 1700 px
   // with the pane open. Each carries a spec.
-  browser: { declared: 861, enrollable: 834, names: "aafdd2a7461d" },
+  // 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings), review
+  // round 1: 0, one renamed -- the map suite's "the hub to blade joint is the
+  // model's rotary joint" read the node v2 no longer has, and now reads the
+  // blade's hinge as its two bearing fits. It carries a spec.
+  browser: { declared: 861, enrollable: 834, names: "0d59ecba6c58" },
 };
 
 

@@ -375,3 +375,46 @@ stay signed, because the snapshot does not see it (issue above).
 Nothing: the worktree was clean. The only writes outside the worktree went to
 the scratch root `data/scratch/blade1211/`. The propose_bindings dry run wrote
 nothing.
+
+## Review round 1 (2026-12-12)
+
+The review (`REVIEW_20261212_the_blade_root_is_a_line_through_its_two_bearings.md`)
+found one blocker. The test record's "No browser suite was added or changed"
+was true of the diff and false of its effect. Two `[real]` checks in the map's
+browser suite read `hub_blade1_root_bearing_bore`, the node this change retired.
+The whole tier went red there, at 30/32. I had grepped `apps/viewer/` for the
+retired ids and not `scripts/run_viewer_browser_tests.mjs`.
+
+- **The rotary-joint check is renamed and re-pointed.** "the hub to blade
+  joint is the model's rotary joint" is now "the blade's hinge is its two
+  bearing fits". It checks four things:
+  - no interface joins the hub to the blade root;
+  - each of `blade_root_outboard_seat_in_bearing_bore` and
+    `blade_root_inboard_race_on_outer_raceway` joins the blade body to the base;
+  - each wears the boss-in-bore symbol and its hover says "a boss in a bore";
+  - each reads "pin in bore" in the tree's joint row.
+- **Its spec moved with it.** It has two mutations:
+  - an edge's stated kind drawn bare;
+  - the tree's joint row printing the stored word.
+
+  The old spec's first mutation, a shared node drawn as a seat, cannot reach
+  edge-stated fits. The old tree mutation, underscores spaced, prints
+  "pin in bore" unchanged. So neither carried over.
+- **The browser names digest moved** to `0d59ecba6c58`. The count stays at 861.
+- **The hub-row hover check keeps its name.** It now expects the hub's two
+  shrink fits, `blade_outboard_bearing_shrink_fit` and
+  `blade_inboard_bearing_outer_race_shrink_fit`, to light as touching, where
+  the retired node used to. Its spec is unchanged.
+- **Whether the map should draw the hinge itself** is a page question,
+  outside this handoff's fence. It is filed as
+  `ISSUE_20261212_the_map_draws_no_hinge_between_the_hub_and_the_blade.md`.
+- **Checked:**
+  - `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rvbl1211/a --only "the map (the counts on both models"`
+    gave **32/32** in 150 s, with slot wait 0 s.
+  - `tests/test_mutation_witnesses.py` gave 49 passed.
+  - The witness run, `--only` for both guards, gave **3/3 witnessed** in 9m47s (the hover spec, and both of the hinge spec's mutations).
+- **Gotcha:** a browser runner run from a worktree needs `node_modules`. I made
+  a temporary junction to the main checkout's and removed it afterwards.
+- **The two review nits are left as filed:**
+  - only four of the thirteen rows were shot open to their evidence;
+  - `ruled_zero` applies only when an end's diameter is missing.
