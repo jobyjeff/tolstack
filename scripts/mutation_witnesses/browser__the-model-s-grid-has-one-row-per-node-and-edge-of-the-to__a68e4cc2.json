@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
+  "expect_red": "the model's grid has one row per node and edge of the topology file",
+  "mutations": [
+    {
+      "contract": "every node and every edge of the model is a row of its grid",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). Only the features some study stands on get a row; the ones a checker would otherwise never meet go.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "    return { features: reviewIdx.features(featureKeep), keep: keep };",
+      "replace": "    return { features: reviewIdx.features(featureKeep || function (l) { return l.rows.length > 0; }), keep: keep };"
+    }
+  ]
+}

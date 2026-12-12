@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a kinematic study's rows set beside its hub chain are listed under the chain's own row with the features' figure, and its header counts them",
+  "mutations": [
+    {
+      "contract": "every row the study sets beside a sub-study is a row of its grid",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). The beside rows are counted by the header and never listed (the 2026-12-09 issue's state).",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "      beside.forEach(function (c) { entries.push(besideTerm(c, g.study)); });\n",
+      "replace": ""
+    }
+  ]
+}

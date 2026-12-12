@@ -14958,9 +14958,15 @@
         has(cell("edge", "strut_length", "verified").getAttribute("title"), "value changed since it was signed");
         eq(cell("edge", "arm_pin_to_tip", "verified").textContent, "", "nobody signed it: nothing");
         eq(cell("edge", "strut_length", "verified").getAttribute("data-review-state"), "not_checked");
-        // Every row has a cell under every column.
+        // Every row has a cell under every column, in the columns' order: the
+        // three facts beside the name, ahead of the numbers.
+        var order = VA.TOPO_COLUMNS.map(function (c) { return c.cls; });
+        eq(order.slice(3, 7), ["name", "sourcing", "surface", "verified"]);
         rows.forEach(function (tr) {
-          eq(all(tr, "td").length, VA.TOPO_COLUMNS.length, tr.getAttribute("data-id"));
+          eq(all(tr, "td").map(function (td) {
+            var m = /tvcell--([a-z]+)/.exec(td.className);
+            return m ? m[1] : "";
+          }), order, tr.getAttribute("data-id"));
         });
         // The counts over the grid, each a filter.
         eq(all(grid, "button.ck__stat").map(function (b) {

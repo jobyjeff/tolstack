@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a deep link's review filter opens the model's grid on that count; an unknown count, a study beside it or no topology is said and shows every row",
+  "mutations": [
+    {
+      "contract": "a count's filter is the model's page; a study beside it wins and is said",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). A filter beside a study is applied quietly, to a page that has no counts.",
+      "file": "apps/viewer/topology.js",
+      "find": "        } else if (out.studyId) {",
+      "replace": "        } else if (false) {"
+    }
+  ]
+}

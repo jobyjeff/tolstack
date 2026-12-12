@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "DEEP_LINK_PARAMS is the documented eight, and parseDeepLink reads exactly them",
+  "mutations": [
+    {
+      "contract": "`?review=<key>` is a param of the viewer's inbound deep-link contract.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). Removes the count filter's param from the constant: a documented link then opens the whole grid.",
+      "file": "apps/viewer/viewer.js",
+      "find": "  VA.DEEP_LINK_PARAMS = [\"topology\", \"study\", \"edge\", \"node\", \"stack\", \"element\",\n                         \"kinematic\", \"review\"];",
+      "replace": "  VA.DEEP_LINK_PARAMS = [\"topology\", \"study\", \"edge\", \"node\", \"stack\", \"element\",\n                         \"kinematic\"];"
+    }
+  ]
+}

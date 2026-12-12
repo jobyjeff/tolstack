@@ -567,6 +567,19 @@
     { cls: "description", label: "description", width: 140, resizable: true },
     { cls: "ord", label: "#", width: 30, resizable: true },
     { cls: "name", label: "element", width: 220, resizable: true },
+    // One mark (VA.rowSourcingMark), and for a drawing-cited value the one
+    // word for where its number comes from (VA.LINK_STATES, 2026-12-10);
+    // "link waits on Jeff" at the micro size beside a mark is 118px. Its
+    // header is the mark.
+    { cls: "sourcing", label: "", title: "where the value comes from", width: 124, resizable: true },
+    // Jeff's other two (the_grid_is_the_checklist, 2026-12-11): a feature's
+    // bound surface ("unchecked" is the widest word), and who verified the
+    // row and when ("needs Jeff · 12-10" at the micro size). The three sit
+    // beside the element's name, ahead of its numbers, so they are on screen
+    // in a column the width of the default pane (`seatFacts` puts each row's
+    // cells in this order).
+    { cls: "surface", label: "3d", title: "bound surface", width: 64, resizable: true },
+    { cls: "verified", label: "verified", title: "who verified it, and when", width: 100, resizable: true },
     // A totals row's RSS bound, `-13.735566` (the M10 grip), is 82px.
     { cls: "nominal", label: "nominal", width: 84, resizable: true },
     { cls: "min", label: "min", width: 84, resizable: true },
@@ -585,16 +598,6 @@
     // 2026-11-09: "The Contribution column is still way too wide"), and a
     // reader who wants a long term whole drags it wider.
     { cls: "contribution", label: "contribution", width: 172, resizable: true },
-    // One mark (VA.rowSourcingMark), and for a drawing-cited value the one
-    // word for where its number comes from (VA.LINK_STATES, 2026-12-10);
-    // "link waits on Jeff" at the micro size beside a mark is 118px. Its
-    // header is the mark.
-    { cls: "sourcing", label: "", title: "where the value comes from", width: 124, resizable: true },
-    // Jeff's other two (the_grid_is_the_checklist, 2026-12-11): a feature's
-    // bound surface ("unchecked" is the widest word), and who verified the
-    // row and when ("needs Jeff · 12-10" at the micro size).
-    { cls: "surface", label: "3d", title: "bound surface", width: 76, resizable: true },
-    { cls: "verified", label: "verified", title: "who verified it, and when", width: 112, resizable: true },
   ];
 
   // The array IS the width, and since viewer_leader_grid_legibility it is the
@@ -1306,6 +1309,30 @@
   // the whole group via rowspan, so a component is said once and its
   // tolerance sub-rows read as one block. Node rows are gone — an interface
   // is its dot and (at a part boundary) its leader, both clickable.
+  // A row's cells in COLUMNS' order: every builder below appends its
+  // sourcing cell and the two fact cells last, and this seats the three after
+  // the row's name (its element cell, or a foot row's label). Re-appended,
+  // not inserted: a node appended again moves, and the fast tier's shim has no
+  // insertBefore.
+  var FACT_CELLS = ["tvcell--sourcing", "tvcell--surface", "tvcell--verified"];
+  function seatFacts(tr) {
+    var kids = Array.prototype.slice.call(tr.childNodes || []);
+    var isFact = function (n) {
+      return FACT_CELLS.some(function (c) { return (" " + (n.className || "") + " ").indexOf(" " + c + " ") !== -1; });
+    };
+    var facts = kids.filter(isFact);
+    var rest = kids.filter(function (n) { return !isFact(n); });
+    var at = -1;
+    rest.forEach(function (n, i) {
+      var cls = " " + (n.className || "") + " ";
+      if (cls.indexOf(" tvcell--name ") !== -1 || cls.indexOf(" tvtotal__label ") !== -1) at = i;
+    });
+    if (at === -1 || !facts.length) return tr;
+    tr.textContent = "";
+    rest.slice(0, at + 1).concat(facts, rest.slice(at + 1)).forEach(function (n) { tr.appendChild(n); });
+    return tr;
+  }
+
   function grid(plan, index, chain, marking, ctx, hot) {
     var box = VA.el("div", "tv__rows");
     var table = VA.el("table", "tvtable");
@@ -1348,11 +1375,14 @@
                           braces.across[group.start + i] || null)
             : edgeRow(planRow, group, i === 0, index, chain, marking, ctx, hot, indent,
                       !!numbered[group.start + i], !!braces.folds[group.start + i]);
-        tbody.appendChild(row);
+        tbody.appendChild(seatFacts(row));
       }
     });
     table.appendChild(tbody);
-    if (foot) table.appendChild(foot);
+    if (foot) {
+      Array.prototype.slice.call(foot.childNodes || []).forEach(seatFacts);
+      table.appendChild(foot);
+    }
     box.appendChild(table);
     box.appendChild(braceLayer(braceGeo, ctx, hot));
     // What the sourcing marks say, under the rows they mark: below the last
@@ -2031,6 +2061,9 @@
     }
     var description = VA.el("td", "tvcell tvcell--description",
       words ? words.description : "");
+    // Which part's run the row is in, for a reader of the page (and the
+    // browser tier) that does not reconstruct the brackets.
+    el.setAttribute("data-part", group.part === null || group.part === undefined ? "" : group.part);
     if (words && (group.title || group.label)) {
       number.setAttribute("title", group.title || group.label);
       description.setAttribute("title", group.title || group.label);

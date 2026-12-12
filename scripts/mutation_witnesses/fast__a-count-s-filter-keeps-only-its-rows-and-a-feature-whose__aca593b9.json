@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a count's filter keeps only its rows, and a feature whose part has no edge row left gets a run of its own in its part's bracket",
+  "mutations": [
+    {
+      "contract": "a count's filter drops every row it says no to, an edge's as well as a feature's",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). The filter is asked of features only: every edge row stays under any count.",
+      "file": "apps/viewer/topology.js",
+      "find": "      if (keep && !keep(\"edge\", row.id)) return;\n",
+      "replace": ""
+    }
+  ]
+}

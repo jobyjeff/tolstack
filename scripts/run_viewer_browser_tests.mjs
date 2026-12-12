@@ -3898,13 +3898,16 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
   return reportSuite(label, checks, errors);
 }
 
-// The model's hit-list (handoff every_feature_and_edge_is_on_a_hit_list): the
-// Checklist under the end-stop model lists every node and edge of its topology
-// file, each row's mark is what the served log says of it, a row opens to its
-// questions and evidence and selects its element on the map and in the grid,
-// the study header counts the lines its rows stand on, and a sign-off made on
-// the page (through a folder grant faked in memory) is written in the
-// script's shape and turns its row.
+// The grid is the checklist (handoff the_grid_is_the_checklist, 2026-12-11;
+// the hit-list itself is every_feature_and_edge_is_on_a_hit_list): the
+// end-stop model's grid lists every node and edge of its topology file, a
+// feature at the head of its own part's run; each row says where its value
+// comes from, its bound surface and who verified it, its mark being what the
+// served log says; the four counts over the grid filter it and keep their
+// address; a row's Preview holds its sign-off and a Sign that stays put while
+// the pointer crosses the grid, written (through a folder grant faked in
+// memory) in the script's shape; and the kinematic study's grid lists the rows
+// beside the hub chain under the chain's own row, each with the same facts.
 const CHECKLIST_TOPOLOGY = "vpa_end_stop_v2";
 const CHECKLIST_STUDY = "vpa_end_stop_v2_blade_pitch_at_the_stops";
 
@@ -3914,9 +3917,10 @@ async function testTheChecklist(browser, label) {
   const errors = [];
   const projection = await readProjection("model-review/checklist.json");
   const servedLog = await readProjection("model-review/log.json");
+  const kinematic = await readProjection("kinematic/kinematic_studies.json");
   const list = projection && (projection.checklists || []).find((c) => c.topology === CHECKLIST_TOPOLOGY);
   if (!list) {
-    push("[real] the Checklist on the end-stop model (skipped: no model-review/checklist.json -- " +
+    push("[real] the grid's hit-list on the end-stop model (skipped: no model-review/checklist.json -- " +
       "run scripts/build_model_review_projection.py, or pass --repo <a root built from this tree>)", true);
     return reportSuite(label, checks, errors);
   }
@@ -3931,9 +3935,10 @@ async function testTheChecklist(browser, label) {
     l.id !== "feature:piston_cover_pilot_bore");
   const boss = ((fourQuestions.find((l) => !signedLines.has(l.id)) || fourQuestions[0]) || {}).id;
   const bossServedFiltered = signedLines.delete(boss);
+  const lineOf = new Map(list.lines.map((l) => [l.id, l]));
   const server = await startRepoRootServer();
   const url = `http://127.0.0.1:${server.address().port}`;
-  const page = await browser.newPage({ viewport: { width: 1700, height: 1200 } });
+  const page = await browser.newPage({ viewport: { width: 1900, height: 1150 } });
   page.on("pageerror", (e) => errors.push(String(e)));
   if (bossServedFiltered) {
     await page.route("**/model-review/log.json", async (route) => {
@@ -3987,42 +3992,61 @@ async function testTheChecklist(browser, label) {
       return root;
     };
   });
+  // The grid's rows as the page drew them: [kind, id, part, group start,
+  // verified state, verified words, 2D words, 3D words].
+  const gridRows = () => page.$$eval("#topogrid tr.tvrow", (trs) => trs.map((tr) => {
+    const cell = (cls) => tr.querySelector(`td.tvcell--${cls}`);
+    const verified = cell("verified");
+    return [tr.getAttribute("data-row-kind"), tr.getAttribute("data-id"), tr.getAttribute("data-part"),
+      tr.classList.contains("tvrow--group-start"),
+      verified ? verified.getAttribute("data-review-state") : null, verified ? verified.textContent : null,
+      cell("sourcing") ? cell("sourcing").textContent : null, cell("surface") ? cell("surface").textContent : null];
+  }));
+  const lineIdOf = (r) => (r[0] === "node" ? "feature:" : "edge:") + r[1];
   try {
     await page.goto(`${url}/apps/viewer/topology.html?topology=${CHECKLIST_TOPOLOGY}`, { waitUntil: "load" });
-    const entry = `#navtree [data-nav-kind="checklist"][data-nav-id="${CHECKLIST_TOPOLOGY}"]`;
-    const offered = await page.waitForSelector(entry, { timeout: 30000 }).then(() => true, () => false);
-    push("the nav offers a Checklist under the end-stop model", offered);
-    if (!offered) throw new Error("no Checklist in the nav");
-    await page.click(entry);
-    await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 15000 });
-    const rows = await page.$$eval("#detail .ck tr.ck__row", (trs) =>
-      trs.map((tr) => [tr.getAttribute("data-review-line"),
-        tr.querySelector("[data-review-state]").getAttribute("data-review-state")]));
+    await page.waitForSelector('#topogrid tr.tvrow[data-row-kind="node"]', { timeout: 30000 });
+    const rows = await gridRows();
+    const lines = rows.filter((r) => r[0] === "node" || r[0] === "edge");
     const want = file.nodes.map((n) => `feature:${n.id}`).concat(file.edges.map((e) => `edge:${e.id}`));
-    console.log(`  the Checklist: ${rows.length} rows, ${want.length} nodes and edges in the file`);
-    push("the Checklist has one row per node and edge of the topology file", rows.length === want.length &&
-      [...new Set(rows.map((r) => r[0]))].sort().join() === [...want].sort().join());
-    const count = await page.$eval('#detail [data-review-count="lines"] .ck__num', (n) => n.textContent);
+    console.log(`  the grid: ${lines.length} rows, ${want.length} nodes and edges in the file`);
+    push("the model's grid has one row per node and edge of the topology file", lines.length === want.length &&
+      [...new Set(lines.map(lineIdOf))].sort().join() === [...want].sort().join());
+    const count = await page.$eval('#topogrid [data-review-count="lines"] .ck__num', (n) => n.textContent);
     push("the head counts the lines", Number(count) === want.length);
-    const unsignedOpen = rows.filter((r) => !signedLines.has(r[0])).every((r) => r[1] === "not_checked");
+    const unsignedOpen = lines.filter((r) => !signedLines.has(lineIdOf(r))).every((r) => r[4] === "not_checked");
     push("every line the served log does not name reads not checked", unsignedOpen);
-    push("the Checklist is grouped by body then part",
-      (await page.$$("#detail .ck tr.ck__group--body")).length >= 5 &&
-      (await page.$$("#detail .ck tr.ck__group--part")).length >= 10);
+    // A feature leads its own part's run: its row is in its line's part, and
+    // every row from the run's start down to it is a feature's.
+    let led = true;
+    let runStart = 0;
+    rows.forEach((r, i) => {
+      if (r[3]) runStart = i;
+      if (r[0] !== "node") return;
+      const line = lineOf.get(lineIdOf(r));
+      if (!line || r[2] !== line.part) led = false;
+      for (let k = runStart; k < i; k++) if (rows[k][0] !== "node") led = false;
+    });
+    push("a feature row leads its own part's run in the grid", led);
 
-    // The pilot bore: its mark is the log's, and its row opens to the evidence.
+    // The pilot bore: its three facts, its mark the log's.
     const pilot = "feature:piston_cover_pilot_bore";
     const pilotEvents = events.filter((e) => e.line === pilot);
-    const pilotRow = rows.find((r) => r[0] === pilot);
+    const pilotRow = rows.find((r) => lineIdOf(r) === pilot);
+    console.log(`  the pilot bore's row: ${JSON.stringify(pilotRow)}`);
     if (pilotEvents.length) {
       const last = pilotEvents[pilotEvents.length - 1];
-      push("the pilot bore's row reads the served log's verdict", pilotRow && pilotRow[1] === last.verdict);
+      push("the pilot bore's row reads the served log's verdict", pilotRow && pilotRow[4] === last.verdict);
     }
-    await page.click(`#detail tr.ck__row[data-review-line="${pilot}"]`);
-    await page.waitForSelector(`#detail [data-review-detail="${pilot}"]`, { timeout: 10000 });
-    const detailText = await page.$eval(`#detail [data-review-detail="${pilot}"]`, (n) => n.textContent);
-    push("an open row shows its citation, its crop and its bound surface",
-      /Citation/.test(detailText) && /Crop/.test(detailText) && /Bound/.test(detailText));
+    const pilotLine = lineOf.get(pilot);
+    push("a grid row carries its three facts: where its value comes from, its bound surface, who verified it",
+      pilotRow && /hand reading|linked|link waits on Jeff|spec|not cited/.test(pilotRow[6]) &&
+      /^(bound|unchecked|none)$/.test(pilotRow[7]) &&
+      (pilotEvents.length ? pilotRow[5].length > 0 : pilotRow[5] === "") && !!pilotLine);
+    await page.click(`#topogrid tr.tvrow[data-row-kind="node"][data-id="piston_cover_pilot_bore"] td.tvcell--name`);
+    await page.waitForSelector(`#detail [data-review-detail="${pilot}"]`, { timeout: 10000 }).catch(() => {});
+    const detailText = await page.$eval(`#detail [data-review-detail="${pilot}"]`, (n) => n.textContent)
+      .catch(() => "");
     if (pilotEvents.length) {
       const ev = pilotEvents[pilotEvents.length - 1].evidence[0];
       push("an open signed row shows its answers and evidence",
@@ -4034,24 +4058,24 @@ async function testTheChecklist(browser, label) {
       .map((n) => n.getAttribute("data-map-id")));
     push("opening a row selects its element on the map",
       selected.some((id) => String(id).includes("piston_cover_pilot_bore")));
-    // ...and an edge's row selects its row in the grid, too.
-    const endStop = "edge:piston_cover_flange_to_end_stop";
-    await page.click(`#detail tr.ck__row[data-review-line="${endStop}"]`);
-    await page.waitForSelector(`#detail [data-review-detail="${endStop}"]`, { timeout: 10000 });
-    const gridSelected = await page.$$eval("#topogrid tr.tvrow--selected", (trs) =>
-      trs.map((tr) => tr.getAttribute("data-id")));
-    console.log(`  the grid's selected rows: ${gridSelected.join(", ")}`);
-    push("opening a row selects its element in the grid",
-      gridSelected.some((id) => String(id).includes("piston_cover_flange_to_end_stop")));
 
-    // Jeff signs a line from the row: the event is the script's shape, the
+    // Jeff signs a line from its row's Preview: Sign holds the Preview while
+    // the pointer crosses the grid, the event is the script's shape, the
     // served copy is rewritten, and the row turns. On the feature picked
     // above, which the log served to this page does not name.
-    console.log(`  signing from the page: ${boss}${bossServedFiltered ? " (its events left out of the served copy)" : ""}`);
-    await page.click(`#detail tr.ck__row[data-review-line="${boss}"]`);
+    const bossId = boss.slice("feature:".length);
+    console.log(`  signing from the Preview: ${boss}${bossServedFiltered ? " (its events left out of the served copy)" : ""}`);
+    await page.click(`#topogrid tr.tvrow[data-row-kind="node"][data-id="${bossId}"] td.tvcell--name`);
     const form = `#detail [data-review-detail="${boss}"] details.ck__sign`;
     await page.waitForSelector(form, { timeout: 10000 });
     await page.click(`${form} > summary`);
+    // ...the pointer crosses another row on its way back.
+    await page.hover(`#topogrid tr.tvrow[data-row-kind="edge"] td.tvcell--name`);
+    await page.waitForTimeout(400);
+    const held = await page.$eval("#detail .detail__preview", (n) => n.getAttribute("data-preview-key"));
+    console.log(`  the Preview with Sign open and the pointer on another row: ${held}`);
+    push("while Sign is open the Preview stays on its row", held === `node|${bossId}` &&
+      (await page.$$(`${form}[open]`)).length === 1);
     for (const q of ["value_is_the_callout", "callout_is_this_feature", "crop_shows_the_callout",
       "surface_is_this_feature"]) {
       await page.click(`${form} button[data-question="${q}"][data-answer="yes"]`);
@@ -4068,10 +4092,11 @@ async function testTheChecklist(browser, label) {
     push("a cancelled folder pick says no folder was granted and nothing was written",
       refused === "No folder was granted, so nothing was written.");
     await page.click(`${form} button.ck__go`);
-    await page.waitForFunction((l) => {
-      const m = document.querySelector(`#detail tr.ck__row[data-review-line="${l}"] [data-review-state]`);
+    const turned = `#topogrid td.tvcell--verified[data-review-line="${boss}"]`;
+    await page.waitForFunction((sel) => {
+      const m = document.querySelector(sel);
       return m && m.getAttribute("data-review-state") === "checked";
-    }, boss, { timeout: 10000 }).catch(() => {});
+    }, turned, { timeout: 10000 }).catch(() => {});
     const written = await page.evaluate(async () => {
       const inbox = await (await (await window.__fakeRoot.getDirectoryHandle("data")).getDirectoryHandle("inbox"))
         .getDirectoryHandle("model-review");
@@ -4083,7 +4108,7 @@ async function testTheChecklist(browser, label) {
       return { out, served: JSON.parse(await (await served.getFile()).text()) };
     }).catch((e) => ({ error: String(e) }));
     const ev = written.out && written.out[0] && written.out[0][1];
-    const line = list.lines.find((l) => l.id === boss);
+    const line = lineOf.get(boss);
     if (written.error) console.log(`  the fake folder: ${written.error}`);
     push("a sign-off on the page writes one event in the script's shape",
       ev && written.out.length === 1 && written.out[0][0] === `0001_${boss.replace(":", "_")}_review.json` &&
@@ -4091,11 +4116,26 @@ async function testTheChecklist(browser, label) {
       ev.verdict === "checked" && ev.fingerprint === line.fingerprint && ev.answers.edge_joins_its_features === "does_not_apply");
     push("the served copy is rewritten from the inbox",
       written.served && written.served.events && written.served.events.length === 1);
-    const bossState = await page.$eval(`#detail tr.ck__row[data-review-line="${boss}"] [data-review-state]`,
-      (n) => n.getAttribute("data-review-state"));
+    const bossState = await page.$eval(turned, (n) => n.getAttribute("data-review-state"));
     push("the signed row turns", bossState === "checked");
 
-    // The study's header counts the lines its rows stand on.
+    // A count is its filter, and its address is in the URL.
+    const afterSign = await gridRows();
+    const needJeff = afterSign.filter((r) => r[4] === "needs_jeff").map(lineIdOf).sort();
+    await page.click('#topogrid [data-review-count="needs_jeff"]');
+    await page.waitForFunction(() => /[?&]review=needs_jeff/.test(window.location.search), null, { timeout: 10000 })
+      .catch(() => {});
+    const filtered = (await gridRows()).filter((r) => r[0] === "node" || r[0] === "edge");
+    const address = await page.evaluate(() => window.location.search);
+    console.log(`  need Jeff chosen: ${filtered.length} rows (${needJeff.length} lines need Jeff), address ${address}`);
+    push("a count chosen filters the grid to its rows, and the address keeps it",
+      filtered.map(lineIdOf).sort().join() === needJeff.join() && filtered.length === needJeff.length &&
+      /[?&]review=needs_jeff/.test(address) && /[?&]topology=vpa_end_stop_v2/.test(address));
+    await page.click('#topogrid [data-review-count="lines"]');
+
+    // The study's header counts the lines its rows stand on; its grid lists
+    // the rows beside the hub chain under the chain's row, and every row
+    // carries the hit-list's facts.
     const study = `#navtree [data-nav-kind="kinematic"][data-nav-id="${CHECKLIST_STUDY}"]`;
     await page.click(study);
     await page.waitForSelector("#detail [data-review-study-count]", { timeout: 15000 });
@@ -4104,9 +4144,36 @@ async function testTheChecklist(browser, label) {
     console.log(`  the study's header: ${studyText}; ${standing} lines stand under it`);
     push("the study's header counts the lines its rows stand on",
       new RegExp(`^\\d+ of ${standing} lines signed`).test(studyText));
-    await page.click("#detail [data-review-study-count]");
-    push("the study's count opens the Checklist",
-      await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 10000 }).then(() => true, () => false));
+    const kstudy = kinematic && (kinematic.studies || []).find((s) => s.id === CHECKLIST_STUDY);
+    const composedStops = (kstudy && kstudy.composed && kstudy.composed.stops) || [];
+    const besideRows = ((composedStops[0] && composedStops[0].rows) || []).filter((r) => r.beside);
+    const chain = besideRows.length ? besideRows[0].beside : null;
+    if (chain) {
+      const header = `#topogrid tr.tvrow[data-substack="${chain}"]`;
+      await page.waitForSelector(header, { timeout: 10000 });
+      if ((await page.$eval(header, (n) => n.getAttribute("aria-expanded"))) === "false") {
+        await page.click(header);
+        await page.waitForFunction((h) => {
+          const n = document.querySelector(h);
+          return n && n.getAttribute("aria-expanded") === "true";
+        }, header, { timeout: 10000 }).catch(() => {});
+      }
+      const kRows = await page.$$eval("#topogrid tr.tvrow", (trs) => trs.map((tr) => [
+        tr.getAttribute("data-row-kind"), tr.getAttribute("data-id"), tr.getAttribute("data-substack"),
+        tr.querySelector("td.tvcell--verified") ? tr.querySelector("td.tvcell--verified").getAttribute("data-review-line") : null]));
+      const at = kRows.findIndex((r) => r[2] === chain);
+      let next = kRows.slice(at + 1).findIndex((r) => r[0] === "substack");
+      next = next === -1 ? kRows.length : at + 1 + next;
+      const under = new Set(kRows.slice(at + 1, next).map((r) => r[1]));
+      const missing = besideRows.filter((r) => !under.has(r.edge)).map((r) => r.edge);
+      console.log(`  under the hub chain's row: ${under.size} rows; beside it in the study: ${besideRows.length}` +
+        (missing.length ? `; missing ${missing.join(", ")}` : ""));
+      push("the kinematic study's grid lists the rows beside the hub chain under the chain's row",
+        at !== -1 && !missing.length);
+      const edgeRows = kRows.filter((r) => r[0] === "edge");
+      push("a kinematic study's grid rows carry the hit-list's facts",
+        edgeRows.length > 0 && edgeRows.every((r) => r[3] === `edge:${r[1]}`));
+    }
   } catch (err) {
     errors.push(String(err && err.stack || err));
   } finally {
@@ -17610,7 +17677,7 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         (label) => testBindingFormWidthViewAndGlow(browser, label, topologies)],
       ["a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
         (label) => testFeatureOpensOnItsView(browser, label, topologies)],
-      ["the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+      ["the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
         (label) => testTheChecklist(browser, label)],
       ["the annotate pane's browser check (the mock passes of apps/annotate/run_browser_check.mjs)",
         (label) => testAnnotateBrowserCheck(label)],

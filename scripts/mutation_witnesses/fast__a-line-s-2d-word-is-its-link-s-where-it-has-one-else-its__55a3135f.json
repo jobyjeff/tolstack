@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a line's 2D word is its link's where it has one, else its citation's kind, else not cited; its verified word is who and when",
+  "mutations": [
+    {
+      "contract": "a value with nothing cited says so in the 2D column",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). A value with no citation prints nothing, the quiet fallback that makes a row look sourced.",
+      "file": "apps/viewer/views/checklist.js",
+      "find": "if (!citation) return { word: VA.REVIEW_NOT_CITED, title: \"nothing cited for this value\" };",
+      "replace": "if (!citation) return { word: \"\", title: \"\" };"
+    }
+  ]
+}

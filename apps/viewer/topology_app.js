@@ -779,6 +779,7 @@
     var model = currentModel();
     // A new selection is the reader moving on from a Sign left open.
     reviewSigning = null;
+    reviewDraft = null;
     state.focus.selected = entity || null;
     state.selection = VA.focusElementOf(model, entity);
     // Select REVEALS, and only the selected row (2026-11-22, the_tree_sits_
@@ -1035,6 +1036,10 @@
   // The element key whose Sign is open in the Preview, or null: while it is,
   // the Preview stays on that row whatever the pointer crosses (previewKey).
   var reviewSigning = null;
+  // What Sign holds so far for one element key ({key, answers, verdict,
+  // text}): kept across a repaint of the Preview, dropped when the selection
+  // moves or the sign-off is written.
+  var reviewDraft = null;
 
   // A count over the model's grid chosen, or chosen again to show every row.
   function onReviewFilter(key) {
@@ -1096,6 +1101,7 @@
       state.review = { checklist: state.review.checklist,
                        log: { schema: VA.REVIEW_LOG_SCHEMA, events: written.events } };
       reviewSigning = null;
+      reviewDraft = null;
       render();
     });
   }
@@ -1717,12 +1723,23 @@
       preview.body.appendChild(line);
     });
     // The row's line of the hit-list: who verified it, the answers, and the
-    // Sign (the_grid_is_the_checklist, deliverable 3), under the crop the
-    // questions are about.
+    // Sign (the_grid_is_the_checklist, deliverable 3) -- above the drawing
+    // crop the questions are about, so Sign is on screen with the row's name
+    // and values and the picture is the next thing down.
     var reviewIdx = preview.ctx.review;
     var reviewLine = el && reviewIdx ? reviewIdx.lineOf(el.kind, el.id) : null;
     if (reviewLine) {
-      preview.body.appendChild(VA.renderReviewBlock(reviewLine, reviewIdx.folded[reviewLine.id], {
+      if (!reviewDraft || reviewDraft.key !== key) reviewDraft = { key: key, answers: {} };
+      var reviewCrop = null;
+      Array.prototype.forEach.call(preview.body.querySelectorAll("h4"), function (h) {
+        if (!reviewCrop && h.textContent === "Drawing crop") reviewCrop = h.parentNode;
+      });
+      var reviewAt = function (block) {
+        if (reviewCrop && reviewCrop.parentNode === preview.body) preview.body.insertBefore(block, reviewCrop);
+        else preview.body.appendChild(block);
+      };
+      reviewAt(VA.renderReviewBlock(reviewLine, reviewIdx.folded[reviewLine.id], {
+        draft: reviewDraft,
         events: reviewIdx.events,
         onSign: VA.ReviewWriter && VA.ReviewWriter.isSupported() ? signLine : null,
         signOpen: reviewSigning === key,

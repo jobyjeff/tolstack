@@ -1,6 +1,6 @@
 {
   "tier": "browser",
-  "suite": "the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+  "suite": "the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
   "expect_red": "the study's header counts the lines its rows stand on",
   "mutations": [
     {

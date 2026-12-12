@@ -434,7 +434,7 @@
     var s = VA.REVIEW_LINE_STATES[state.state];
     var mark = VA.el("span", "ck__mark ck__mark--" + s.tone, s.words);
     mark.setAttribute("data-review-state", state.state);
-    kv(said, "Checked", mark);
+    kv(said, "Verified", mark);
     if (state.changed.length) {
       kv(said, "Changed", state.changed.map(function (f) { return VA.REVIEW_SNAPSHOT_FIELDS[f].words; }).join(", ") +
         " since it was signed");
@@ -465,7 +465,10 @@
   // Jeff's sign-off: one answer per question, a verdict, and the one line it
   // needs. Folded shut; nothing is written until Sign. While it is open the
   // Preview holds on this line (ctx.onSignOpen), so the pointer crossing the
-  // grid on the way to the crop does not take the form away.
+  // grid on the way to the crop does not take the form away; and what he has
+  // chosen so far is kept in `ctx.draft` ({answers, verdict, text}), so a
+  // repaint of the Preview -- the crop arriving, say -- draws it again as he
+  // left it.
   function signForm(line, state, ctx) {
     var form = VA.el("details", "ck__sign");
     form.appendChild(VA.el("summary", "ck__signsummary", state.event ? "Sign again" : "Sign"));
@@ -473,7 +476,9 @@
     form.addEventListener("toggle", function () {
       if (ctx.onSignOpen) ctx.onSignOpen(!!form.open);
     });
-    var answers = {};
+    var draft = ctx.draft || { answers: {} };
+    if (!draft.answers) draft.answers = {};
+    var answers = draft.answers;
     var table = VA.el("table", "ck__answers");
     line.questions.forEach(function (q) {
       var tr = VA.el("tr", "");
@@ -484,7 +489,7 @@
         b.setAttribute("type", "button");
         b.setAttribute("data-question", q);
         b.setAttribute("data-answer", a);
-        b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-pressed", answers[q] === a ? "true" : "false");
         b.onclick = function (ev) {
           ev.stopPropagation();
           answers[q] = a;
@@ -507,10 +512,14 @@
       o.setAttribute("value", v);
       verdict.appendChild(o);
     });
+    if (draft.verdict) verdict.value = draft.verdict;
+    verdict.onchange = function () { draft.verdict = verdict.value; };
     var text = VA.el("input", "ck__text");
     text.setAttribute("type", "text");
     text.setAttribute("aria-label", "What, or the question");
     text.setAttribute("placeholder", "what is wrong, what was corrected, or the question");
+    if (draft.text) text.value = draft.text;
+    text.oninput = function () { draft.text = text.value; };
     var go = VA.el("button", "ck__go", "Sign");
     go.setAttribute("type", "button");
     var said = VA.el("span", "ck__said muted", "");

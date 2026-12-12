@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "the grid lists every line of the model's hit-list: a part's features lead its first run, every edge row is where it was, and a leader still binds to the edge after its seam",
+  "mutations": [
+    {
+      "contract": "a part's features lead its first run of rows",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). Features are never placed at a part's run, so all of them pile up after the walk.",
+      "file": "apps/viewer/topology.js",
+      "find": "          bindLeaders(row.id);\n          pushFeatures(part, row.body);\n",
+      "replace": "          bindLeaders(row.id);\n"
+    }
+  ]
+}

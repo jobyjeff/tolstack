@@ -460,7 +460,13 @@ export const DECLARED_GUARDS = {
   // renamed: the end-stop resolver's [real] check counts the hub's nine
   // features and ten dimensions and six joints to other bodies, the blade's
   // hinge node gone. Its spec moved with its name.
-  fast: { declared: 645, enrollable: 645, names: "9a9d28099c90" },
+  // 2026-12-11 (the_grid_is_the_checklist): +7 -- the grid lists every line of
+  // the hit-list, a count's filter, a row's three facts, a count as its filter
+  // and its address, the deep link's filter, a line's 2D and verified words,
+  // and a kinematic study's rows beside its hub chain. Each carries a spec.
+  // Same handoff, 0 -- one renamed: DEEP_LINK_PARAMS is the documented eight
+  // (`review`); its spec is renamed with it.
+  fast: { declared: 652, enrollable: 652, names: "57f1e6b89596" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -973,7 +979,15 @@ export const DECLARED_GUARDS = {
   // round 1: 0, one renamed -- the map suite's "the hub to blade joint is the
   // model's rotary joint" read the node v2 no longer has, and now reads the
   // blade's hinge as its two bearing fits. It carries a spec.
-  browser: { declared: 861, enrollable: 834, names: "0d59ecba6c58" },
+  // 2026-12-11 (the_grid_is_the_checklist): +1 -- the Checklist suite became
+  // the grid's: -6 (the nav's Checklist row, the table's rows and grouping, an
+  // open row's facts, selecting in the grid from the table, the study's count
+  // opening the table) and +7 (the model's grid has a row per node and edge, a
+  // feature leads its part's run, a row's three facts, Sign holds the Preview,
+  // a count filters the grid and keeps its address, the kinematic grid's rows
+  // beside the hub chain and their facts). Each new one carries a spec; the
+  // removed ones' specs are deleted; the suite's `[real]` skip line is renamed.
+  browser: { declared: 862, enrollable: 835, names: "f561bcbcc46f" },
 };
 
 
