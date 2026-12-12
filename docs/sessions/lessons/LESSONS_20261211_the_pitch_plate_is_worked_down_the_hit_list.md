@@ -30,6 +30,10 @@ procedure and the rate this one is measured against.
   allocation sums to about 20 minutes against 17.5 on the clock, because the
   baseline build ran while I wrote the correction script.
 
+  > **Correction (review, 2026-12-11):** Re-derived from this lesson's own
+  > per-line table, the median is **0.11**, not 0.12. The mean (0.20) and the
+  > sum (20.0 minutes over 100 lines) are right.
+
   | pass | from | min | lines served | min/line |
   |---|---|---:|---:|---:|
   | list and dump every line's `show` | 18:54:52 | 0.9 | 100 | 0.01 |
@@ -301,6 +305,14 @@ the axis. Two things a reader may stop on:
 1. **Still no question asks "does the sheet print a size this feature
    lacks?"** Twelve of the sixteen corrections were exactly that, as four of
    the base body's five were. All were found by reading around the feature.
+
+   > **Correction (review, 2026-12-11):** **eleven**, not twelve. The
+   > missing-size corrections are the eleven new `size` blocks; the sixteen
+   > also include four rates and one view. The "fifteen of the sixteen" above
+   > (eleven sizes plus four rates) is right. Filed with items 2–5 as
+   > `ISSUE_20261211_the_hit_list_questions_miss_the_same_four_cases_two_bodies_running.md`,
+   > and item 2 as
+   > `ISSUE_20261211_a_per_length_rate_is_outside_the_sign_off_fingerprint.md`.
 2. **A `per_length` span is invisible to the line.** Its snapshot carries no
    value and no citation, so `value_is_the_callout` and `crop_shows_the_callout`
    can only be `does_not_apply`, and a wrong rate would un-sign nothing.
@@ -314,6 +326,11 @@ the axis. Two things a reader may stop on:
 5. **"Open" edges again needed `does_not_apply` with the absence stated in
    the evidence** (nine of them here). The question set still has no word
    for "nothing on the sheet relates these two".
+
+   > **Correction (review, 2026-12-11):** **seven**, not nine. The topology
+   > notes seven plate edges "Open": three on the piston heads (lower pilot
+   > to feather stop, upper pilot and upper fasteners to step face) and the
+   > four bushing bore-to-flange/end edges. The other value-less edges are 14 gaps and the 4 per-length spans.
 
 ## Gotchas
 
