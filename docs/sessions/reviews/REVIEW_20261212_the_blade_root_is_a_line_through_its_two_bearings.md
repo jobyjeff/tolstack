@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
 reviewer: agent
 date: 2026-12-12
-verdict: REQUEST CHANGES
-blockers: 1
+verdict: APPROVE (round 2)
+blockers: 0
 ---
 
 # Review: the_blade_root_is_a_line_through_its_two_bearings
@@ -248,3 +248,54 @@ witness `--only` for any moved spec.
 - **My scratch root** is `C:/workspace/tolstack/data/scratch/rvbl1211/a`. It
   was built from `a269ebd7`, has every stamp clean, and the contacts were
   rebuilt. It is reusable with `--allow-older-tree`.
+
+## Re-run 2026-12-12 (round 2)
+
+Round 1 was REQUEST CHANGES with 1 blocker. It is closed below.
+
+I reviewed `fe7f3120`, one commit on `a269ebd7`, and merged it into the review
+branch as `a0d27f6f` with no conflicts. `integration` had not moved.
+
+**The blocker is closed.**
+
+- The rotary-joint check is renamed "[real] the blade's hinge is its two
+  bearing fits…". It asserts four things:
+  - no interface joins `hub` to `blade_root`;
+  - both fits join `base`+`blade`;
+  - each wears `pin_in_bore` with "a boss in a bore" on hover;
+  - each reads "pin in bore" in the tree's joint row.
+- The hub-row hover check now expects the hub's two shrink fits to light as
+  touching.
+- The old spec is removed and a new one written. Its two mutations are ones
+  the new check can see. The old ones could not reach an edge-stated fit, and
+  the lesson explains why.
+- `DECLARED_GUARDS.browser` keeps 861 / 834, and its names digest moved.
+- The page question, whether the map should draw the hinge itself, is filed
+  with `audience: strategy`:
+  `ISSUE_20261212_the_map_draws_no_hinge_between_the_hub_and_the_blade.md`.
+  The frontmatter is complete. The lesson's round-1 section is appended as
+  `M`, and the earlier text is intact.
+
+**Runs, on the round-1 scratch root.** The rework changes no projection
+input.
+
+- `node scripts/run_viewer_browser_tests.mjs --repo …/rvbl1211/a --only "the map (the counts on both models"`
+  gave **32/32**. The hinge reads
+  `{"symbol":"pin_in_bore","title":"… — a boss in a bore","tree":"pin in bore"}`
+  on both fits.
+- `pytest -q tests/test_mutation_witnesses.py tests/test_claims_registry.py`
+  gave **89 passed**.
+- Witness gate,
+  `node scripts/run_mutation_witness_tests.mjs --repo …/rvbl1211/a --changed-since a269ebd7 --budget-min 15`,
+  gave **4/4 witnessed**, 0 left to the sweep, in 11m02s.
+- The other 55 browser suites were green in round 1's whole tier, and the
+  rework touches only the map suite's code. The default tier was not re-run:
+  the rework changes test tooling and docs only, and
+  `tests/test_mutation_witnesses.py` covers the guard digest it moved.
+
+**Unchanged from round 1:**
+
+- the should-fix (the fastener row's silent zero), already filed;
+- the nits: four of the thirteen rows shot, and the `ruled_zero` scope.
+
+**Verdict: APPROVE (round 2).**
