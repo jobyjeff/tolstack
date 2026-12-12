@@ -870,3 +870,12 @@ Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo <scratch root>` at
 33 minutes. Slot wait 0 s; the runner's own ledger row. The slowest suites are in that row's
 `suites` field.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_pitch_plate_is_worked_down_the_hit_list.md)
+
+## 2026-12-12 — the_last_three_bodies_are_worked_down_the_hit_list (review)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/lt1212/after`
+at `cc52fb9c` (tree `ccb612cf`): 3837 s, 55/56 (the known "3D pane follows the
+selection" flake, 32/32 alone right after). About 34 minutes over the
+30-minute budget. Slot wait 1 s. The runner wrote its own ledger row. Slowest:
+the annotate pane's browser check 365 s, the right-click menus 259 s, the model
+drawn alone 233 s, 3D pane follows the selection 210 s, the binding form 194 s.

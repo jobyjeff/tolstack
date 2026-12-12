@@ -784,3 +784,12 @@ in the worktree at `e16208c1`: **704 s** (11m44s), over the 10-minute budget by
 1m44s. 2 failed (the documented worktree JS-suite wrappers), 3295 passed, 26
 skipped, 5 deselected. That is about level with the blade root's 700 s
 the day before. The diff added one test.
+
+## 2026-12-12 — the_last_three_bodies_are_worked_down_the_hit_list (review)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -rs -p no:cacheprovider`
+in the review worktree after the merge (`9bb3db57`): **720 s** (11m58s
+reported by pytest), OVER BUDGET by 2m00s. 2 failed (the two worktree-only
+JS-suite wrappers; both suites green when armed, 645/645 and 346/346),
+3295 passed, 26 skipped, 5 deselected. Ran alone, after the browser tier and
+witness gate. No `--durations` taken. Ledger row recorded (`--role review`).

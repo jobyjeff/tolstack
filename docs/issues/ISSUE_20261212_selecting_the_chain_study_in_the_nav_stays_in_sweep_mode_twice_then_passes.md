@@ -54,3 +54,10 @@ nothing confirms the nav row was found before the 60 s wait starts.
 Fix shape: wait for the chain row to be present and visible, click it, and
 assert the page's own selection moved before waiting on the pane. A failure
 then names the step that missed.
+
+## 2026-12-12 — another sighting (review of `the_last_three_bodies_are_worked_down_the_hit_list`)
+
+Same three sub-checks red in the whole browser tier (29/32, 55/56 suites,
+`--repo C:/workspace/tolstack/data/scratch/lt1212/after`, at `cc52fb9c`). The
+same suite run alone on the same root right after: 32/32. That diff changes
+no viewer or annotate code, only the Checklist suite's choice of line to sign.
