@@ -697,3 +697,10 @@ were running beside it. Neither run passed `--durations`, so there is no top-15 
 review worktree at `a8744fb2`: 674 s (11m14), 3276 passed / 24 skipped / 2 failed (the two
 worktree-only JS-suite wrappers). Over the 600 s budget by 74 s. Run alone, after the scratch build
 and before the browser tier; no `--durations` taken. Ledger row recorded.
+
+## Measurement 2026-12-11 (`four_open_rows_close_on_what_is_already_in_hand`, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`, run in the
+worktree at `fd921153`: 674 s (11m14s), against the 600 s budget, over by 74 s. Result: 3279 passed,
+25 skipped, 3 failed (the two worktree-only JS-suite wrappers, plus one note fixed afterwards). It
+ran alone: no scratch build or witness run beside it. No `--durations` taken. Ledger row recorded.
