@@ -1,0 +1,59 @@
+{
+  "schema": "joby.tolstack/spec-parse/v0",
+  "event_id": "20261211-ms27642g-agentmanual-v0",
+  "seq": 18,
+  "mode": "full",
+  "document": "MS27642G.pdf",
+  "parsed_at": "2026-12-11",
+  "parser": {
+    "name": "agent-manual",
+    "version": "v0",
+    "agent": "handoff four_open_rows_close_on_what_is_already_in_hand",
+    "recipe": "The file has a text layer; the cells were read off PyMuPDF renders from drawing-checker's venv, not the text layer: page 2 at 220 dpi clipped to pt rect [40, 60, 580, 340] (TABLE I) and [40, 370, 580, 700] (TABLE II), the merged cells by their ruled lines. The -52 row is the one whose bore is 3.2500."
+  },
+  "document_meta": {
+    "title": "BEARING, BALL, AIRFRAME, EXTRA LIGHT DUTY",
+    "designation": "MS27642",
+    "issuer": "Department of Defense (military standard)",
+    "revision": "G",
+    "approval_date": "20 January 1998, superseding MS27642F; superseded by SAE AS27642",
+    "note": "Calls up MIL-B-7949 for everything it does not print (event 0019 reads MIL-B-7949E's definition of the eccentricities tabulated here)."
+  },
+  "entries": [
+    {
+      "subject": "MS27642-52",
+      "subject_kind": "part_number",
+      "values": {
+        "bore_B": {
+          "nominal": 3.25,
+          "units": "in",
+          "at": {"sheet": 2, "pdf_page": 2, "table": "TABLE I. BEARING DIMENSIONS AND MAXIMUM TORQUE", "row": "-52", "column": "B BORE", "callout": "3.2500"},
+          "confidence": "traced",
+          "note": "Identifies the row: the KP52BFS428's rings on the hub assembly's mesh are 3-1/4\" by 4-3/16\" (Jeff's ruling, 2026-12-09: KP52BFS428 is MS27642-52G)."
+        },
+        "radial_internal_clearance_without_suffix_S": {
+          "min": 0.0003,
+          "max": 0.0015,
+          "units": "in",
+          "at": {"sheet": 2, "pdf_page": 2, "table": "TABLE I. BEARING DIMENSIONS AND MAXIMUM TORQUE", "row": "-52 (merged cell, -52 thru -96)", "column": "RADIAL INTERNAL CLEARANCE, WITHOUT SUFFIX S", "callout": ".0003 TO .0015"},
+          "confidence": "traced",
+          "note": "A play between the rings, not a form of either ring: one ring moves across the other by up to this much, so its centre by half of it either way."
+        },
+        "radial_eccentricity_inner": {
+          "max": 0.0012,
+          "units": "in",
+          "at": {"sheet": 2, "pdf_page": 2, "table": "TABLE II. BEARING ECCENTICITIES AND LOADS", "row": "-52 (merged cell, -52 thru -72)", "column": "ECCENTRICITIES, RADIAL, INNER", "callout": ".0012"},
+          "confidence": "traced",
+          "note": "MIL-B-7949E 4.5.2 (event 0019): the variation on a dial indicator over a turn of the inner race, the outer held, so twice the offset between the inner race's bore and its raceway; the offset is .0006."
+        },
+        "radial_eccentricity_outer": {
+          "max": 0.0016,
+          "units": "in",
+          "at": {"sheet": 2, "pdf_page": 2, "table": "TABLE II. BEARING ECCENTICITIES AND LOADS", "row": "-52 (merged cell, -52 thru -72)", "column": "ECCENTRICITIES, RADIAL, OUTER", "callout": ".0016"},
+          "confidence": "traced",
+          "note": "MIL-B-7949E 4.5.2 (event 0019): the variation over a turn of the outer race, the inner held, so twice the offset between the outer race's outside and its raceway; the offset is .0008."
+        }
+      }
+    }
+  ]
+}

@@ -238,6 +238,99 @@ def test_a_ring_with_cut_outs_brute_forced_never_understates_its_tilt():
     assert outer / reach == pytest.approx(1.0 / math.cos(math.radians(25.0)), rel=1e-6)
 
 
+def _rounded_rectangle(half_1, half_2, fillet, per_corner=16, centre=(0.0, 0.0)):
+    """A flat rectangle ``2 half_1`` by ``2 half_2`` whose corners are rounded
+    to ``fillet``, as a fan from its centre: the tangential lug seat's shape.
+    Each straight side carries nodes bowed out by float32-sized noise, as a
+    mesh's do: with none, the hull is the four arcs alone, on one circle to 2%,
+    and the ring rule takes the face instead (the real seat is not on one)."""
+    rim = []
+    corners = ((1, 1), (-1, 1), (-1, -1), (1, -1))
+    for k, (sx, sy) in enumerate(corners):
+        cx, cy = sx * (half_1 - fillet), sy * (half_2 - fillet)
+        for s in range(per_corner + 1):
+            t = math.pi / 2 * (k + s / per_corner)
+            rim.append((centre[0] + cx + fillet * math.cos(t), centre[1] + cy + fillet * math.sin(t), 0.0))
+        # The side from this corner's arc to the next's, with 7 nodes along it.
+        t = math.pi / 2 * (k + 1)
+        nx, ny = math.cos(t), math.sin(t)
+        x0, y0 = rim[-1][0], rim[-1][1]
+        nsx, nsy = corners[(k + 1) % 4]
+        x1 = centre[0] + nsx * (half_1 - fillet) + fillet * nx
+        y1 = centre[1] + nsy * (half_2 - fillet) + fillet * ny
+        for j in range(1, 8):
+            f, bow = j / 8.0, 1e-5 * math.sin(math.pi * j / 8.0)
+            rim.append((x0 + f * (x1 - x0) + bow * nx, y0 + f * (y1 - y0) + bow * ny, 0.0))
+    points = rim + [(centre[0], centre[1], 0.0)]
+    n = len(rim)
+    return points, [(i, (i + 1) % n, n) for i in range(n)]
+
+
+#: The tangential lug seat, drawn: 23.14 x 19.47 with corners rounded so that a
+#: corner of its bounding rectangle is about 0.31 off the face.
+LUG_SEAT = (23.14 / 2, 19.47 / 2, 0.75)
+
+
+def _rectangle_lift(halves, tilt):
+    return max(abs(s1 * halves[0] * tilt[1] - s2 * halves[1] * tilt[0])
+               for s1 in (-1.0, 1.0) for s2 in (-1.0, 1.0))
+
+
+def test_a_rectangle_with_rounded_corners_is_its_rectangle_at_its_smallest_reach():
+    """2026-12-11 (option 2 of the lug seat issue): a face that misses its
+    rectangle's corners, and whose hull is on no circle, is the same rectangle
+    scaled about its centre until every corner is on the hull. For a rounded
+    rectangle the corner lands on the fillet: ``s`` solves
+    ``|(s a - (a - r), s b - (b - r))| = r``. A rectangle that fills its corners
+    and a ring with cut-outs carry no ``reach_scale``."""
+    a, b, r = LUG_SEAT
+    _fit, size = _size([_rounded_rectangle(a, b, r, per_corner=64)])
+    assert size["round"] is False and size["corners_reached"] is False
+    assert "reach_radius" not in size
+    # The exact corner on the arc: (s a - p)^2 + (s b - q)^2 = r^2, p = a - r, q = b - r.
+    p, q = a - r, b - r
+    qa, qb, qc = a * a + b * b, -2 * (a * p + b * q), p * p + q * q - r * r
+    exact = (-qb + math.sqrt(qb * qb - 4 * qa * qc)) / (2 * qa)
+    assert size["reach_scale"] == pytest.approx(exact, rel=2e-4)
+    assert size["reach_scale"] < 1.0
+    _fit, square = _size([_grid((0.0, 0.0, 0.0), (1, 0, 0), (0, 1, 0), 5, 5, 6.0, 6.0)])
+    assert square["corners_reached"] is True and "reach_scale" not in square
+    _fit, cut = _size([_ring_with_gaps(128.0, NOTCHES)])
+    assert "reach_scale" not in cut and cut["reach_radius"] > 0
+
+
+def test_a_rectangle_at_its_smallest_reach_brute_forced_never_understates_its_tilt():
+    """The reach, sampled, on the rounded lug seat and on an L-shaped face (no
+    rectangle at all: the rule reaches it too, which is why it is checked):
+    over 20 000 tilts, the largest lift of the face's own vertices is never
+    less than the scaled rectangle's corners' lift, and never more than
+    ``1 / reach_scale`` times it."""
+    import random
+    ell = [_grid((0.0, 0.0, 0.0), (1, 0, 0), (0, 1, 0), 5, 3, 10.0, 4.0),
+           _grid((0.0, 4.0, 0.0), (1, 0, 0), (0, 1, 0), 3, 5, 4.0, 6.0)]
+    rounded = [_rounded_rectangle(*LUG_SEAT)]
+    rng = random.Random(1211)
+    for faces in (rounded, ell):
+        _fit, size = _size(faces)
+        s = size["reach_scale"]
+        assert 0.0 < s < 1.0
+        frame = bff.plane_size(size)["size"]
+        halves = frame["half_extents"]
+        assert halves == pytest.approx([s * h for h in size["half_extents"]])
+        (u1, u2), centre = size["footprint_axes"], size["footprint_centre"]
+        local = [(fg._dot(fg._sub(pt, centre), u1), fg._dot(fg._sub(pt, centre), u2))
+                 for points, _ in faces for pt in points]
+        worst, best = math.inf, 0.0
+        for _ in range(20000):
+            t = rng.uniform(0.0, 2 * math.pi)
+            tilt = (math.cos(t), math.sin(t))
+            lift = max(abs(x * tilt[1] - y * tilt[0]) for x, y in local)
+            ratio = lift / _rectangle_lift(halves, tilt)
+            worst, best = min(worst, ratio), max(best, ratio)
+        assert worst >= 1.0 - 1e-6
+        assert best <= 1.0 / s * (1.0 + 1e-6)
+
+
 def test_a_frame_writes_a_rectangle_only_for_a_face_that_reaches_its_corners():
     """``plane_size``: round keeps its radii, a rectangle that is reached is a
     footprint, and any other face has none -- ``size_absent`` says why and the
@@ -258,6 +351,9 @@ def test_a_frame_writes_a_rectangle_only_for_a_face_that_reaches_its_corners():
     cut = bff.plane_size(dict(base, round=True, outer_radius=8.0, inner_radius=None,
                               reach_radius=7.25, rim_gap_deg=50.0))
     assert (cut["size"]["reach_radius"], cut["size"]["rim_gap_deg"]) == (7.25, 50.0)
+    scaled = bff.plane_size(dict(base, corner_miss=0.31, corners_reached=False, reach_scale=0.5))
+    assert scaled == {"size": {"half_extents": [2.5, 1.0], "round": False, "reach_scale": 0.5,
+                               "bounding_half_extents": [5.0, 2.0]}}
 
 
 # --- a cylinder's axial span -------------------------------------------------------

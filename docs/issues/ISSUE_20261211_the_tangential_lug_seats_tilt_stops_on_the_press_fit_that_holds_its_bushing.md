@@ -1,0 +1,47 @@
+---
+type: feature
+priority: low
+status: open
+area: tolerance_stack/body_propagation
+reporter: agent
+audience: strategy
+class: unresolved_loop
+found_by: docs/sessions/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md
+---
+
+# The tangential lug seat's tilt stops on the press fit that holds its bushing
+
+`pitch_plate_tan_link_flanged_bushing_bore_to_seat` now has a zone. The seat
+(215735-001 face 577) has a footprint: the rectangle at its smallest reach,
+22.42 x 18.87, scale 0.9692 (2026-12-11, `feature_geometry.rectangle_reach`).
+The `⊥ 0.05 F` reads as the seat's two tilts over it (`square_to_bore`).
+
+The composed row still stops at both stops, now on a different reason:
+
+> `unresolved_loop`: the deviation moves `['tan_link_flanged_bushing_plate_seat']`
+> of `flanged_bushing_nas77a3_015a_tan_link`, which is held (press) by members
+> it does not move: press `tan_link_flanged_bushing_press_fit` on
+> `pitch_plate_215735_001` (still)
+
+The seat is a node that the plate shares with the NAS77A3 bushing's flange. The
+seat's tilt moves that node. The bushing, though, is held to the plate by its
+press fit alone (`zone_rules.hold_part`). A press fit holds every freedom,
+and it does not move, so the propagation finds a part moved through a node that
+is not one of the members holding it, and stops.
+
+## Options
+
+| # | Reading | This row |
+|---|---|---|
+| 1 | **The press fit holds the bushing.** A node of a held part that is not one of its holding members moves nothing: the seat's tilt does not reach the bushing. | 0 (held) at both stops, a term |
+| 2 | **The flange seats the bushing.** Its holding is a press fit plus a seat. The bore keeps the two shifts and the flange keeps the normal shift and both tilts, as `clamped` reads a race between two faces. | the seat's tilt over its footprint moves the bushing and the tangential link's upper race on it: a term near the 0.02 / 0.03 deg of the flange's own thickness row |
+| 3 | Keep the gap | gap |
+
+Recommendation: **2**. It is how a flanged bushing is installed: pressed until
+the flange is home. It also matches what the model already reads for the
+flange's thickness (`tan_link_flanged_bushing_flange_thickness`, which derives
+0.020 / 0.032 deg through the same flange). Option 1 makes the row a zero that
+the part does not justify.
+
+Either way, the seat's place along the bolt stays a separate named gap
+(`ISSUE_20261209_nothing_places_the_tangential_lug_seat_along_the_bolt.md`).

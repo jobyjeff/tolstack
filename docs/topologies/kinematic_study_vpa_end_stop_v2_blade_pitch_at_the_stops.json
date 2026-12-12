@@ -699,9 +699,9 @@
       "zone": "band",
       "dimension_ref": {
         "topology": "vpa_end_stop_v2",
-        "edge": "tan_link_mount_overall_height"
+        "edge": "tan_link_mount_height"
       },
-      "note": "v2's own tan_link_mount_overall_height (the mount's hub face to its bore), carrying v1's band, the mount's overall height."
+      "note": "v2's own tan_link_mount_height, the mount's hub face to its attachment bore: the bore's own position band, 215198-A's Ø 12.290 with position Ø0.2 A B, so the feather stack's 79.00 ±0.10 (tan_link_mount_overall_height) is no longer counted here a second time."
     },
     {
       "edge": "tan_link_mount_sealed_bushing_press_fit",

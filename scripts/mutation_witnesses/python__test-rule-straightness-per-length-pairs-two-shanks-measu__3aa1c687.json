@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_rule_straightness_per_length_pairs_two_shanks_measured_in_pieces",
+  "mutations": [
+    {
+      "contract": "Two places in the same number of pieces pair each far piece with the nearest near piece along the axis.",
+      "note": "Declared with the guard by handoff four_open_rows_close_on_what_is_already_in_hand (2026-12-11). Pairs every far piece with the near place's first piece instead of its nearest.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "            n_lo, n_hi = min(near_pieces, key=lambda s: abs((s[0] + s[1]) / 2.0 - mid))",
+      "replace": "            n_lo, n_hi = near_pieces[0]",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_four_open_rows_close_on_what_is_already_in_hand.md"
+    }
+  ]
+}

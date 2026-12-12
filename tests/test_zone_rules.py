@@ -167,6 +167,8 @@ SYNTHETIC = {
                    band("ruled_wall", 0.0, 0.0, ruled())),
         structural("ruled_band", "block", "block_top", "block_bore",
                    band("ruled_band", 0.0, 0.05, ruled("Jeff: 'call it 0.1 wide'. Synthetic."))),
+        structural("ruled_axis", "block", "block_fit_bore", "block_bore",
+                   band("ruled_axis", 0.0, 0.0546, ruled("Derived over a sheet's cells. Synthetic."))),
         structural("square_ear", "block", "block_bore", "block_top",
                    band("square_ear", 0.0, 0.025,
                         cite("3X 4.06 ±0.08 with ⌖ 0.2 A B C over ⊥ 0.05 F, 3X INDIVIDUALLY"))),
@@ -421,10 +423,23 @@ def test_rule_ruled_zero_a_ruled_zero_band_with_no_callout_holds_the_far_feature
     assert r.held_from == {"node": "syn:block@block_top"}
 
 
-def test_a_ruled_band_that_is_not_zero_has_no_callout_to_read_and_stays_a_gap(syn):
+def test_a_ruled_band_from_a_face_to_an_axis_has_no_kind_to_read_and_stays_a_gap(syn):
     g = only(zones(syn, "ruled_band"), "gap")
     assert g.reason == "no_ruled_rule" and g.confidence == RULED
     assert "a ruled band (-0.05 to 0.05 about 0) has no callout to read a kind from" in g.detail
+    assert "(plane to cylinder) are not an axis placed from an axis" in g.detail
+
+
+def test_rule_ruled_band_from_an_axis_to_an_axis_is_a_disk_of_its_half_width(syn):
+    """2026-12-11: a ruled band with width on an edge from one axis to another
+    (the outboard bearing's bore from its outside, derived over MS27642's
+    cells) is the far axis's centre across the near one, within the band's
+    half-width: a disk on the two shifts, no tilt, the ruling its citation."""
+    r = only(zones(syn, "ruled_axis"))
+    assert (r.rule, r.zone.kind, r.feature) == ("ruled_band", "disk", "syn:block@block_bore")
+    assert r.zone.radius == pytest.approx(0.0546)
+    assert r.zone.freedoms == ("shift_1", "shift_2")
+    assert r.confidence == RULED and r.held_from == {"node": "syn:block@block_fit_bore"}
 
 
 def holes_in_two_pieces(pieces=(3.0, 3.0)):
@@ -649,9 +664,12 @@ def test_rule_straightness_per_length_says_why_it_reads_no_length(syn):
     assert r.reason == "no_length" and "another occurrence" in r.detail and "pin.1" in r.detail
     pieces = dict(POSED)
     pieces["syn:pin@pin_far"] = {**POSED["syn:pin@pin_ends"]}
-    pieces["syn:pin@pin_od"] = {**POSED["syn:pin@pin_ends"]}
+    pieces["syn:pin@pin_od"] = {**POSED["syn:block@block_guide_bore"],
+                                "size": {**POSED["syn:block@block_guide_bore"]["size"],
+                                         "piece_lengths": [2.0, 2.0, 2.0],
+                                         "piece_gaps": [27.0, 27.0]}}
     r = only(zones(syn, "straight", pieces), "gap")
-    assert r.reason == "no_length" and "both places are measured in pieces" in r.detail
+    assert r.reason == "no_length" and "measured in pieces, 3 and 2" in r.detail
     # A shank framed from its bore across a fit (a bolt with no mesh) is where
     # its bore is.
     mate = dict(POSED)
@@ -662,6 +680,31 @@ def test_rule_straightness_per_length_says_why_it_reads_no_length(syn):
                                              "ends": [[0.0, 0.0, 30.0], [0.0, 0.0, 50.0]]}}
     r = only(zones(syn, "straight", mate))
     assert r.zone.radius == pytest.approx(0.004 * 46.0 / 2.0) and "block_bore" in r.needed
+
+
+def test_rule_straightness_per_length_pairs_two_shanks_measured_in_pieces(syn):
+    """2026-12-11: two bolts on one line (the clocking bolts, one each side of
+    the pitch axis), each place a bore in two pieces -- the near place's at
+    0..6 and 60..66, the far place's at 8..18 and 46..58. Each far piece is the
+    same shank as the nearest near piece along the axis: 8..18 with 0..6 spans
+    18, 46..58 with 60..66 spans 20, and the row reads the longer, 20 -- never
+    the 66 the two bolts span end to end."""
+    two = dict(POSED)
+    two["syn:pin@pin_od"] = {**POSED["syn:pin@pin_od"], **cylinder((0.0, 0.0), 0.0, 66.0,
+                                                                    pieces=[6.0, 6.0])}
+    two["syn:pin@pin_far"] = {**POSED["syn:pin@pin_far"], **cylinder((0.0, 0.0), 8.0, 58.0,
+                                                                      pieces=[10.0, 12.0])}
+    r = only(zones(syn, "straight", two))
+    assert r.zone.radius == pytest.approx(0.004 * 20.0 / 2.0)
+    assert "paired with the nearest" in r.needed and "18, 20" in r.needed
+    # The pairing is by nearness, not by order: the far place's pieces listed
+    # the other way along its axis pair the same.
+    flipped = dict(two)
+    far = flipped["syn:pin@pin_far"]
+    flipped["syn:pin@pin_far"] = {**far, "direction": [0.0, 0.0, -1.0],
+                                  "size": {**far["size"], "ends": far["size"]["ends"][::-1],
+                                           "piece_lengths": [12.0, 10.0]}}
+    assert only(zones(syn, "straight", flipped)).zone.radius == pytest.approx(0.04)
 
 
 def test_rule_straightness_per_length_brute_forced_over_bowed_shanks(syn):
@@ -1052,6 +1095,31 @@ def test_real_every_study_edge_returns_a_zone_or_a_gap(model):
             json.dumps(r.as_dict())
 
 
+def test_real_the_three_rules_of_2026_12_11_reach_their_rows(model):
+    """The outboard bearing's band is a ``ruled_band`` disk of its re-derived
+    half-width (MIL-B-7949E 4.5.2: each eccentricity is twice the offset); the
+    tangential lug seat's squareness tilts the seat over its rectangle at its
+    smallest reach; the clocking bolts' straightness pairs the two shanks in
+    pieces and reads one shank's span, never both bolts end to end."""
+    records = zr.index_frames(real_frames())
+    (bearing,) = zr.edge_zones(model, "vpa_end_stop_v2", "blade_outboard_bearing_od_to_bore",
+                               records)
+    assert (bearing.status, bearing.rule, bearing.zone.kind) == ("zone", "ruled_band", "disk")
+    assert bearing.zone.radius == pytest.approx((0.0012 / 2 + 0.0016 / 2 + 0.0015 / 2) * 25.4)
+    seat = only(zr.edge_zones(model, "vpa_end_stop_v2",
+                              "pitch_plate_tan_link_flanged_bushing_bore_to_seat", records))
+    assert (seat.rule, seat.zone.kind) == ("square_to_bore", "orientation")
+    assert seat.zone.footprint.shape == "rectangle" and "smallest reach" in seat.needed
+    size = records[model.token("vpa_end_stop_v2", "pitch_plate_215735_001",
+                               "tan_link_flanged_bushing_plate_seat")]["size"]
+    assert 0.95 < size["reach_scale"] < 1.0
+    (shank,) = zr.edge_zones(model, "vpa_end_stop_v2", "pitch_arm_clocking_bolt_shank_root_to_arm",
+                             records)
+    assert (shank.status, shank.rule) == ("zone", "straightness_per_length")
+    assert "paired with the nearest" in shank.needed
+    assert shank.zone.radius < 0.003 * 20.0 / 2.0   # one shank of ~12, not ~70 end to end
+
+
 def test_real_every_ruled_zero_the_study_reaches_is_held(model):
     """The study's structural edges Jeff ruled zero (a 0 / 0 / 0 band, no
     callout) are each a held zone with its ruling's confidence: nine of the
@@ -1062,7 +1130,7 @@ def test_real_every_ruled_zero_the_study_reaches_is_held(model):
         edge = model.topologies[topology_id].edge(edge_id)
         ref = zr._raw_dimension(model, topology_id, edge_id).get("source_ref") or {}
         # a ruled band with width (MS27642-52's, 2026-12-09) is a derivation
-        # with no callout, not a zero: its gap is no_ruled_rule
+        # with no callout, not a zero: a ruled_band disk since 2026-12-11
         zero = edge.dimension is not None and edge.dimension.min == edge.dimension.max == 0.0
         if edge.kind == "structural" and ref.get("confidence") == RULED and zero:
             ruled.append(edge_id)
@@ -1299,7 +1367,7 @@ def test_an_open_edge_says_why_in_its_own_words(model):
     the plain words."""
     (r,) = zr.edge_zones(model, "vpa_end_stop_v2", "hub_blade_axis_offset", {})
     assert (r.status, r.reason) == ("gap", "no_value")
-    assert r.detail.startswith("212966-006 places the Ø 215.900 boss")
+    assert r.detail.startswith("Neither 212966-006 A nor 212966-007 A.1 places the Ø 215.900 boss")
     raw = model.raw_edges["vpa_end_stop_v2"]
     plain = next(e for e, d in raw.items()
                  if d.get("kind") == "structural" and "dimension" not in d

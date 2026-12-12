@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_rule_ruled_band_from_an_axis_to_an_axis_is_a_disk_of_its_half_width",
+  "mutations": [
+    {
+      "contract": "A ruled band with width from an axis to an axis is a disk of its half-width, never a no_ruled_rule gap.",
+      "note": "Declared with the guard by handoff four_open_rows_close_on_what_is_already_in_hand (2026-12-11). Every ruled band with width falls back to the gap.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "        if classes != (\"cylinder\", \"cylinder\"):",
+      "replace": "        if True:",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_four_open_rows_close_on_what_is_already_in_hand.md"
+    }
+  ]
+}

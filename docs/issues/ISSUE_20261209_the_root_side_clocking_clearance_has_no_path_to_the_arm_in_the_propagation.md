@@ -56,3 +56,16 @@ is now that row's only blocker.
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 In `the_blade_root_is_a_line_through_its_two_bearings` (option 1).
+
+## Addendum 2026-12-11 (four_open_rows_close_on_what_is_already_in_hand)
+
+The clocking bolts' straightness row has a zone now, and it stops in the
+propagation too. `pitch_arm_clocking_bolt_shank_root_to_arm` pairs the two
+bolts' pieces: each arm hole is paired with the nearest root hole along the
+axis, giving two shanks of 12.38. The zone is a disk of 0.01858 (.0030 TIR per
+inch, half of 0.0371).
+
+The composed row went from `no_length` to `locates_no_joint` at both stops: a
+bend of the bolt in the arm's holes moves no joint the sweep differentiates by.
+It is the same missing path as this issue's: from the bolts to the arm's turn
+about the root. When that path exists, re-read this row with it.

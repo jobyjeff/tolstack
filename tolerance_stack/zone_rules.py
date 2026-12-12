@@ -68,8 +68,11 @@ Decisions this module takes, each printed on the result it affects
 * **A footprint is the points the face reaches**: the frames projection
   writes a round one for a disk or a ring and a rectangle only where the
   face's corners are on the face (2026-12-02); a ring with cut-outs is round
-  at its smallest reach (:func:`round_reach`, 2026-12-09); a face that is
-  none of these has no footprint, and its zone is a ``no_footprint`` gap.
+  at its smallest reach (:func:`round_reach`, 2026-12-09), and any other face
+  that misses its corners is its rectangle at its smallest reach, scaled about
+  its centre until every corner is on its hull (``reach_scale``, 2026-12-11);
+  a face with no measured footprint has none, and its zone is a
+  ``no_footprint`` gap.
 * **A fit's size is its largest diametral clearance**, bore max less pin min,
   folded by :func:`~tolerance_stack.stack.fold` from the two cited diameters on
   the fit's end nodes (each node's ``size``, ``docs/DAG_TOPOLOGY.md``). Its
@@ -165,7 +168,7 @@ RESULT_STATUSES = ("zone", "gap", "no_zone")
 GAP_REASONS = (
     "no_value",          # the edge carries no band and no fit
     "no_callout_text",   # the citation quotes no callout to read a kind from
-    "no_ruled_rule",     # a ruled band with width: no rule reads its kind (no callout by design)
+    "no_ruled_rule",     # a ruled band with width whose ends are not an axis from an axis
     "unread_callout",    # the reader could not read the text
     "no_rule",           # the table has no row for what the edge says
     "class_mismatch",    # the row needs a class of feature this one is not
@@ -307,6 +310,11 @@ RULES: Tuple[Rule, ...] = (
     Rule("ruled_zero", "a structural edge Jeff ruled zero where no sheet prints one (a 0 / 0 / 0 "
          "dimension, confidence ruled, no callout)",
          "nothing: it holds every freedom of the far feature", "none", "-", "-"),
+    Rule("ruled_band", "a structural edge from an axis to an axis carrying a band Jeff ruled "
+         "where no sheet prints one as a callout (a derivation over a sheet's cells, confidence "
+         "ruled, no callout)",
+         "the far axis's centre across the near one: no tilt", "disk",
+         "the band's half-width", "nothing"),
     Rule("square_to_bore", "an edge from a bore to a face square to it, carrying the face's "
          "perpendicularity to that bore",
          "the face's tilts, from the bore: no shift (the edge places nothing along the bore)",
@@ -1040,6 +1048,15 @@ def _footprint(record: Mapping[str, Any]) -> Tuple[Optional[fd.Footprint], str, 
     if r is not None:
         return fd.Footprint.round(r), f"a round footprint, outer radius {r:.4g}", ()
     halves = size.get("half_extents")
+    if halves and len(halves) == 2 and size.get("reach_scale"):
+        s = float(size["reach_scale"])
+        return (fd.Footprint.rectangle(halves[0], halves[1]),
+                f"a rectangle at its smallest reach: {halves[0]:.4g} x {halves[1]:.4g} "
+                f"(half-extents), its bounding rectangle scaled by {s:.4g} until every corner "
+                f"is on the face's hull",
+                (f"a face that misses its rectangle's corners is the rectangle at its smallest "
+                 f"reach: the tilt is overstated by at most {1.0 / s:.4g}x, never understated "
+                 f"(2026-12-11)",))
     if halves and len(halves) == 2:
         footprint = fd.Footprint.rectangle(halves[0], halves[1])
         return (footprint, f"a rectangle {halves[0]:.4g} x {halves[1]:.4g} (half-extents), "
@@ -1202,7 +1219,7 @@ def _structural(model: Model, topology: Topology, edge: Edge,
     if _is_link_length(topology, edge):
         return [_link_length(dimension, records, near, far, common)]
     if ref.get("confidence") == RULED and ref.get("callout") is None:
-        return [_ruled(dimension, records.get(far), far, near, common)]
+        return [_ruled(dimension, records.get(far), far, near, common, records.get(near))]
     reading = read_callout(ref.get("callout"), ref.get("note_number"))
     if not reading.statements:
         reason = "no_callout_text" if ref.get("callout") is None else "unread_callout"
@@ -1289,9 +1306,11 @@ def _per_length(spec: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]
     or its bore's), capped at the sheet's overall figure where it prints one.
     The far place's centre moves across its axis, from the near place's, within
     the share of the band the sheet's reading gives (:data:`PER_LENGTH_READINGS`)
-    -- a ``disk``, no tilt. Two places on different occurrences, or both
-    measured in pieces (a pattern of shanks: which piece is which shank is not
-    read), have no length, a gap."""
+    -- a ``disk``, no tilt. Two places both measured in the same number of
+    pieces (a pattern of shanks, 2026-12-11) pair each piece of the far place
+    with the nearest piece of the near place along the axis -- one shank per
+    pair -- and read the longest pair's span. Two places on different
+    occurrences, or in different numbers of pieces, have no length, a gap."""
     ref = dict(spec.get("source_ref") or {})
     citation = (ref,) if ref else ()
     a, b = records.get(near) or {}, records.get(far) or {}
@@ -1327,14 +1346,35 @@ def _per_length(spec: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]
         if measured is None:
             return EdgeZone(**out, status="gap", reason="no_length", detail=f"{token}: {said}")
         spans.append((token, measured, said))
-    if all(len((m.get("size") or {}).get("piece_lengths") or [1]) > 1 for _, m, _ in spans):
-        return EdgeZone(**out, status="gap", reason="no_length",
-                        detail="both places are measured in pieces (a pattern of shanks, or a "
-                               "split bore each side): which piece of one is the same shank as "
-                               "which of the other is not read")
-    along = [math.fsum((p[i] - frame.origin[i]) * frame.direction[i] for i in range(3))
-             for _, m, _ in spans for p in m["size"]["ends"]]
-    length = max(along) - min(along)
+    def at(p: Sequence[float]) -> float:
+        return math.fsum((p[i] - frame.origin[i]) * frame.direction[i] for i in range(3))
+
+    counts = [len((m.get("size") or {}).get("piece_lengths") or [1]) for _, m, _ in spans]
+    paired = ""
+    if all(c > 1 for c in counts):
+        pieces = [piece_spans(m) for _, m, _ in spans]
+        if counts[0] != counts[1] or not all(pieces):
+            return EdgeZone(**out, status="gap", reason="no_length",
+                            detail=f"both places are measured in pieces, {counts[0]} and "
+                                   f"{counts[1]}: which piece of one is the same shank as which "
+                                   f"of the other is not read")
+        # One shank per piece of the far place: the nearest piece of the near
+        # place along the axis is the same shank, and the longest pair's span
+        # is the row's length (2026-12-11).
+        near_pieces = [sorted((at(p0), at(p1))) for p0, p1 in pieces[0]]
+        lengths = []
+        for p0, p1 in pieces[1]:
+            lo, hi = sorted((at(p0), at(p1)))
+            mid = (lo + hi) / 2.0
+            n_lo, n_hi = min(near_pieces, key=lambda s: abs((s[0] + s[1]) / 2.0 - mid))
+            lengths.append(max(hi, n_hi) - min(lo, n_lo))
+        length = max(lengths)
+        paired = (f", each of the far place's {counts[1]} pieces paired with the nearest of the "
+                  f"near place's along the axis, the longest pair's span (pairs "
+                  + ", ".join(f"{x:.4g}" for x in lengths) + ")")
+    else:
+        along = [at(p) for _, m, _ in spans for p in m["size"]["ends"]]
+        length = max(along) - min(along)
     band = rate * length
     capped = overall is not None and overall < band
     if capped:
@@ -1349,24 +1389,44 @@ def _per_length(spec: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]
             + f"; the far place's centre within {said_share}, {radius:.4g}")
     where = "; ".join(f"{token.split('@')[-1]} where {said} span is" for token, _, said in spans)
     return EdgeZone(**out, status="zone", zone=fd.Disk(radius), frame=frame, size=size,
-                    needed=f"the length end to end, {length:.4g} ({where})",
+                    needed=f"the length end to end, {length:.4g} ({where}){paired}",
                     notes=("a rate per inch of length is a band over the length it spans: the "
                            "far place's centre moves across its axis from the near place's, no "
                            "tilt (2026-12-09)",))
 
 
 def _ruled(dimension: Dimension, record: Optional[Mapping[str, Any]], far: str, near: str,
-           common: Dict[str, Any]) -> EdgeZone:
+           common: Dict[str, Any], near_record: Optional[Mapping[str, Any]] = None) -> EdgeZone:
     """A value Jeff ruled where no sheet prints one (the SOP's Step 5c, "A
     ruling"): a band of zero on both sides is a zone of zero -- every freedom of
     the far feature held, the ruling its citation. A ruled band that is not zero
-    has no callout to read a kind from, so it stays a gap."""
+    has no callout to read a kind from, so the edge gives it one: from an axis
+    to an axis it is the far axis's place across the near one, a ``disk`` of the
+    band's half-width (``ruled_band``, 2026-12-11: the outboard bearing's bore
+    from its outside, derived over MS27642's cells). Any other pair of ends
+    stays a gap."""
     out = dict(common, feature=far, feature_class=(record or {}).get("class"),
                held_from={"node": near})
     if dimension.max != dimension.nominal or dimension.min != dimension.nominal:
-        return EdgeZone(**out, status="gap", reason="no_ruled_rule",
-                        detail=f"a ruled band ({dimension.min:g} to {dimension.max:g} about "
-                               f"{dimension.nominal:g}) has no callout to read a kind from")
+        classes = ((near_record or {}).get("class"), out["feature_class"])
+        half = dimension.half_range
+        if classes != ("cylinder", "cylinder"):
+            return EdgeZone(**out, status="gap", reason="no_ruled_rule",
+                            detail=f"a ruled band ({dimension.min:g} to {dimension.max:g} about "
+                                   f"{dimension.nominal:g}) has no callout to read a kind from, "
+                                   f"and its ends ({classes[0]} to {classes[1]}) are not an axis "
+                                   f"placed from an axis")
+        frame = _frame(record)
+        if frame is None:
+            return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+        return EdgeZone(**out, rule="ruled_band", status="zone", zone=fd.Disk(half),
+                        frame=frame,
+                        size=f"the ruled band's half-width, {half:.6g}: the far axis's centre "
+                             f"within it across the near one",
+                        needed="nothing: the edge's own band, read across the axis",
+                        notes=("a ruled band from an axis to an axis is the far axis's place "
+                               "across the near one, a disk of its half-width; no tilt "
+                               "(2026-12-11)",))
     freedoms = fd.FREEDOMS_BY_CLASS.get(out["feature_class"] or "")
     if freedoms is None:
         return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
