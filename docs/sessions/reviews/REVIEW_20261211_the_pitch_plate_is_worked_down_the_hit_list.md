@@ -184,3 +184,20 @@ the same NAS6403 table page as their siblings'. I accept the explanation.
 A hit-list handoff's corrections change line fingerprints. Compare `list`
 under both trees' topologies against the same event log. That one diff
 shows which lines un-signed and whether any other body moved.
+
+## Landing
+
+- `integration` fast-forwarded `b211f301` → `b7992ede` with `git fetch .
+  review/the_pitch_plate_is_worked_down_the_hit_list:integration`.
+- `handoff/<slug>` was not deleted: the tactical worktree still holds it.
+  Dispatch removes it at Complete.
+- My scratch root `data/scratch/rv1211/` is removed. The tactical's
+  `data/scratch/pp1211/` is left for its owner.
+
+## Blocked actions
+
+- `git push origin integration` was refused by the auto-mode classifier
+  (`[Sensitive Information Leakage]`). It is for publishing `integration` to
+  GitHub. I did not retry. `origin/integration` is an ancestor of local
+  `integration`, so the operator's push, or the next session's, is a
+  fast-forward.
