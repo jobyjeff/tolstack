@@ -168,7 +168,7 @@ semantics change as **breaking**, and change this section with it.
 | `stack=<id>` | stack mode — the elements table — on that stack. Resolves against the projection, not the nav, so it still reaches a stack a topology re-expresses (which has no row of its own). |
 | `element=<id>` | …with that element's row selected and its sourcing in the right pane. Requires `stack`. |
 | `kinematic=<id>` | a kinematic study's own page (see "Kinematic studies" below). Stands alone but for `edge`: given beside any other param, it wins and the banner says the rest was ignored. |
-| `review=<key>` | …with the model's grid filtered to one of its hit-list counts: `signed`, `wrong` or `needs_jeff` (the grid is the checklist; see "The grid is the checklist" below). Requires `topology`; a `study` beside it wins and the banner says so. |
+| `review=<id>` | …with the model's grid filtered to one of its hit-list counts, the id being `signed`, `wrong` or `needs_jeff` (the grid is the checklist; see "The grid is the checklist" below). Requires `topology`; a `study` beside it wins and the banner says so. |
 
 The rules a consumer can rely on:
 

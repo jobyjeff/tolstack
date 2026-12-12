@@ -410,8 +410,13 @@
              title: VA.REVIEW_LINE_STATES[state].words + " by " + whoName(s.by) + ", " + localStamp(s.at, true) };
   };
 
+  // What a sign-off looked at, in the words a reader can follow: the
+  // document and where on it, and the note. A run id, a file path and a crop
+  // path are an agent's handles -- never on the page (the copy rules).
+  VA.REVIEW_EVIDENCE_SHOWN = Object.freeze(["document", "revision", "sheet", "view", "zone", "note"]);
   function evidenceText(e) {
-    return Object.keys(e).map(function (k) { return k + " " + e[k]; }).join(" · ");
+    return VA.REVIEW_EVIDENCE_SHOWN.filter(function (k) { return e[k] !== undefined && e[k] !== null && e[k] !== ""; })
+      .map(function (k) { return k === "note" ? String(e[k]) : k + " " + e[k]; }).join(" · ");
   }
 
   function kv(list, label, value) {
@@ -444,7 +449,7 @@
       kv(said, "By", whoName(signed.recorded_by) + " · " + localStamp(signed.created_at, true));
       kv(said, "What", signed.what);
       kv(said, "Question", signed.question);
-      kv(said, "Evidence", (signed.evidence || []).map(evidenceText).join("; "));
+      kv(said, "Evidence", (signed.evidence || []).map(evidenceText).filter(Boolean).join("; "));
     }
     box.appendChild(said);
     if (signed) {

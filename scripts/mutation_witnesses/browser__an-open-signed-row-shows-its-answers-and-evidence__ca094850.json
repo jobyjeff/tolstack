@@ -8,7 +8,7 @@
       "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
       "note": "the evidence is simply not drawn",
       "file": "apps/viewer/views/checklist.js",
-      "find": "kv(said, \"Evidence\", (signed.evidence || []).map(evidenceText).join(\"; \"));",
+      "find": "kv(said, \"Evidence\", (signed.evidence || []).map(evidenceText).filter(Boolean).join(\"; \"));",
       "replace": ""
     }
   ]
