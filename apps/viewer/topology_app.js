@@ -74,17 +74,16 @@
     // walk's elements are emphasized, which leaders are drawn and which rows
     // the grid beside them holds. The retired `layoutMode` used to live here.
     studyId: null,
-    // The model's hit-list on screen in place of a study's results (handoff
-    // every_feature_and_edge_is_on_a_hit_list): set only by onNavChecklist,
-    // cleared by every other way of choosing what the page shows. The map and
-    // the grid stay as they are with no study; a row selects its element.
-    checklist: false,
-    // The checklist row that is open, by line id, or null.
-    reviewOpen: null,
     // {checklist, log}: the hit-list projection and the served copy of its
     // sign-offs (adapter.readModelReview), or null where none is built. A
-    // sign-off made on this page replaces `log` with the inbox it wrote.
+    // sign-off made on this page replaces `log` with the inbox it wrote. The
+    // grid is the hit-list (the_grid_is_the_checklist, 2026-12-11): a row
+    // per line, the three facts on each, and the Preview's Sign.
     review: null,
+    // The count over a model's grid that is chosen as its filter
+    // (VA.REVIEW_FILTERS), or null: every row. The model's page only; its
+    // address is `?review=<key>` (VA.DEEP_LINK_PARAMS).
+    reviewFilter: null,
     // {axis: [value, ...]}: the nav's tag chips (VA.studyMatchesTags).
     tagFilter: {},
     // The Parts filter (VA.NAV_FILTERS): the page's, not the model's -- it
@@ -678,6 +677,7 @@
         } else if (linked.mode === "topology") {
           selectTopology(linked.topologyId);
           state.studyId = linked.studyId;
+          state.reviewFilter = linked.reviewFilter || null;
           setSelected(linked.selection
             ? VA.focusEntityOf(currentModel(), linked.selection.kind, linked.selection.id) : null);
         } else if (linked.mode === "stack") {
@@ -732,12 +732,11 @@
   // --- selection: topology mode ---------------------------------------------
 
   function selectTopology(topologyId) {
+    // A count's filter is this model's, chosen again on another.
+    if (state.topologyId !== topologyId) state.reviewFilter = null;
     state.mode = "topology";
     state.topologyId = topologyId;
     VA.writeStoredModel(widthStore(), topologyId);
-    // The Checklist is this model's page, chosen again on another.
-    state.checklist = false;
-    state.reviewOpen = null;
     // A study id from the previous topology means nothing on this one, and a
     // selection pointing at its nodes means less than nothing — an id that
     // happens to exist in both would show the wrong element under the right
@@ -778,6 +777,8 @@
   // lesson's to list.
   function setSelected(entity) {
     var model = currentModel();
+    // A new selection is the reader moving on from a Sign left open.
+    reviewSigning = null;
     state.focus.selected = entity || null;
     state.selection = VA.focusElementOf(model, entity);
     // Select REVEALS, and only the selected row (2026-11-22, the_tree_sits_
@@ -940,7 +941,6 @@
     }
     state.mode = "kinematic";
     state.kinematicId = studyId;
-    state.checklist = false;
     state.topologyId = study ? study.topology : null;
     VA.writeStoredModel(widthStore(), state.topologyId);
     setSelected(null);
@@ -1028,50 +1028,62 @@
     navigate(rewind);
   }
 
-  // The Checklist row: the model with no study, its hit-list in the results'
-  // place.
-  function onNavChecklist(topologyId) {
-    if (state.mode !== "topology" || state.topologyId !== topologyId) selectTopology(topologyId);
-    state.studyId = null;
-    state.checklist = true;
-    setSelected(null);
-    state.detailImage = null;
-    navigate(rewind);
-  }
-
-  // --- the hit-list (views/checklist.js) -------------------------------------
+  // --- the hit-list in the grid (views/checklist.js, the_grid_is_the_
+  // checklist) ----------------------------------------------------------------
 
   var reviewWriter = null;
+  // The element key whose Sign is open in the Preview, or null: while it is,
+  // the Preview stays on that row whatever the pointer crosses (previewKey).
+  var reviewSigning = null;
 
-  function reviewCtx(topoProj) {
-    return {
-      list: VA.reviewChecklistOf(state.review, state.topologyId),
-      events: VA.reviewEventsOf(state.review),
-      topology: topoProj,
-      openLine: state.reviewOpen,
-      // A row opened selects its feature or edge on the map and in the grid
-      // (which repaints); a row shut repaints here.
-      onOpen: function (line) {
-        state.reviewOpen = line ? line.id : null;
-        if (!line) render();
-      },
-      onSelect: function (line) {
-        selectElement(VA.REVIEW_LINE_KINDS[line.kind].focus, line.element);
-      },
-      // The line's own crop, never its part's.
-      onCrop: function (line, trigger) {
-        var entry = ((state.crops && state.crops[VA.REVIEW_LINE_KINDS[line.kind].crops]) || {})[state.topologyId];
-        entry = entry ? entry[line.element] : null;
-        if (entry) showCrop(entry, trigger);
-      },
-      // Jeff's sign-off, through a folder grant asked for in this click.
-      onSign: VA.ReviewWriter && VA.ReviewWriter.isSupported() ? signLine : null,
-    };
+  // A count over the model's grid chosen, or chosen again to show every row.
+  function onReviewFilter(key) {
+    state.reviewFilter = key && VA.REVIEW_FILTERS[key] ? key : null;
+    writeReviewUrl();
+    rewind();
+  }
+
+  // The filter's address, kept in the URL while it is on.
+  function writeReviewUrl() {
+    if (typeof window === "undefined" || !window.history || !window.history.replaceState ||
+        !window.location) return;
+    var search = VA.reviewSearch(window.location.search, state.reviewFilter,
+      state.mode === "topology" ? state.topologyId : null);
+    if (search === window.location.search) return;
+    try {
+      window.history.replaceState(window.history.state, "",
+        window.location.pathname + search + (window.location.hash || ""));
+    } catch (err) {
+      // A page that cannot rewrite its URL (file://, a sandbox) still filters.
+    }
+  }
+
+  // What the grid lists besides the walk's edges (VA.gridPlan's `extra`):
+  // the hit-list's features -- every one on the model's page, the chain's
+  // on a chain study's, the lines a kinematic study's rows stand on there --
+  // and, on the model's page, the count filter.
+  function gridRowsFor(reviewIdx, topoProj, study, kinematicStudy) {
+    if (!reviewIdx) return null;
+    var featureKeep = null;
+    if (kinematicStudy) {
+      featureKeep = function (line) {
+        return (line.rows || []).some(function (r) { return r.study === kinematicStudy.id; });
+      };
+    } else if (study) {
+      var lit = VA.studyLitSet(study, topoProj);
+      featureKeep = function (line) { return !!(lit && lit.nodes && lit.nodes[line.element]); };
+    }
+    var filter = !study && !kinematicStudy ? state.reviewFilter : null;
+    var keep = filter ? function (kind, id) {
+      var line = reviewIdx.lineOf(kind, id);
+      return !!line && VA.reviewFilterKeeps(filter, reviewIdx.folded[line.id]);
+    } : null;
+    return { features: reviewIdx.features(featureKeep), keep: keep };
   }
 
   function signLine(line, form) {
     if (!reviewWriter) reviewWriter = new VA.ReviewWriter();
-    var evidence = [line.crop ? { crop: line.crop } : { note: "the Checklist row as shown" }];
+    var evidence = [line.crop ? { crop: line.crop } : { note: "the grid row as shown" }];
     return reviewWriter.write(line.id, function (seq) {
       return VA.buildReviewEvent({
         eventId: "review-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
@@ -1083,6 +1095,7 @@
     }).then(function (written) {
       state.review = { checklist: state.review.checklist,
                        log: { schema: VA.REVIEW_LOG_SCHEMA, events: written.events } };
+      reviewSigning = null;
       render();
     });
   }
@@ -1094,7 +1107,6 @@
       selectTopology(topologyId);
     }
     state.studyId = studyId || null;
-    state.checklist = false;
     // Selecting a study drops the grid to the chain's rows. A study that
     // REFUSED has no chain, so it leaves the grid exactly as it was -- and
     // that is the same condition views/topology.js's `marking` tests, not a
@@ -1632,7 +1644,7 @@
 
   // The one hover's element, else the one selection's (applyFocus).
   function previewKey() {
-    return hoveredElementKey() || selectionKey();
+    return reviewSigning || hoveredElementKey() || selectionKey();
   }
 
   function mountPreview(ctx) {
@@ -1704,6 +1716,23 @@
       line.setAttribute("title", text);
       preview.body.appendChild(line);
     });
+    // The row's line of the hit-list: who verified it, the answers, and the
+    // Sign (the_grid_is_the_checklist, deliverable 3), under the crop the
+    // questions are about.
+    var reviewIdx = preview.ctx.review;
+    var reviewLine = el && reviewIdx ? reviewIdx.lineOf(el.kind, el.id) : null;
+    if (reviewLine) {
+      preview.body.appendChild(VA.renderReviewBlock(reviewLine, reviewIdx.folded[reviewLine.id], {
+        events: reviewIdx.events,
+        onSign: VA.ReviewWriter && VA.ReviewWriter.isSupported() ? signLine : null,
+        signOpen: reviewSigning === key,
+        onSignOpen: function (open) {
+          if (open === (reviewSigning === key)) return;
+          reviewSigning = open ? key : null;
+          if (!open) paintPreview();
+        },
+      }));
+    }
     // What a reader -- and the browser tier -- can ask of the section without
     // reading its prose: which element it shows, and why.
     preview.box.setAttribute("data-preview-key", key || "");
@@ -3067,13 +3096,17 @@
     seamScrolledTo = key;
     if (!sel) return;
     var edgeId = sel.id;
-    if (sel.kind === "node") {
-      // The row its seam is above, off the paint's own plan.
+    var grid = gridScroller();
+    // A feature's own row, where the grid lists features
+    // (the_grid_is_the_checklist); else the row its seam is above, off the
+    // paint's own plan.
+    var row = grid && sel.kind === "node"
+      ? grid.querySelector('tr.tvrow[data-row-kind="node"][data-id="' + sel.id + '"]') : null;
+    if (!row && sel.kind === "node") {
       var seams = VA.lastTopoRender && VA.lastTopoRender.boundaryEdge;
       edgeId = seams ? seams[sel.id] || null : null;
     }
-    var grid = gridScroller();
-    var row = grid && edgeId ? grid.querySelector('tr.tvrow[data-id="' + edgeId + '"]') : null;
+    if (!row) row = grid && edgeId ? grid.querySelector('tr.tvrow[data-row-kind="edge"][data-id="' + edgeId + '"]') : null;
     if (row) {
       var head = grid.querySelector(".tv__head");
       bringIntoView(grid, row, head ? head.offsetHeight : 0);
@@ -3751,7 +3784,21 @@
       // body and an assembly the grid's outermost bracket is where both are
       // on (VA.gridGroupKinds).
       var groupKinds = topoProj ? VA.readGroupKinds(widthStore(), topoProj.id) : null;
+      // The model's hit-list, folded once for this paint: the grid's rows
+      // carry its facts and the Preview its Sign.
+      var reviewIdx = topoProj ? VA.reviewIndex(state.review, topoProj.id) : null;
+      var modelPage = showTopology && !study;
       var ctx = {
+        review: reviewIdx,
+        gridRows: gridRowsFor(reviewIdx, topoProj, showTopology ? study : null,
+          showKinematic ? kinematicStudy : null),
+        // The four numbers over the model's grid, each its filter.
+        reviewCounts: modelPage && reviewIdx
+          ? { counts: reviewIdx.counts, active: state.reviewFilter, onFilter: onReviewFilter } : null,
+        // A feature's 3D word opens the pane on it, where the pane is mounted.
+        onSurface: state.annotateMount ? function (nodeId) {
+          onNav3D(function () { selectElement("node", nodeId); });
+        } : null,
         // The grid's own region (VA.renderTopoPane): the map's is nodes.pane.
         gridRoot: nodes.topogrid,
         // Nothing read yet: the region draws nothing (VA.renderTopoPane).
@@ -3774,7 +3821,9 @@
         unlitStyle: state.unlitStyle,
         // The grid's folded assemblies, remembered per topology
         // (a_part_may_contain_parts): each is one rolled-up row.
-        collapsedAssemblies: topoProj ? VA.readCollapsedAssemblies(widthStore(), topoProj.id) : null,
+        // A filtered grid keeps its grouping open on what it found.
+        collapsedAssemblies: topoProj && !(modelPage && state.reviewFilter)
+          ? VA.readCollapsedAssemblies(widthStore(), topoProj.id) : null,
         onToggleAssembly: function (partId, open) {
           if (!topoProj) return;
           var folded = VA.readCollapsedAssemblies(widthStore(), topoProj.id);
@@ -3997,7 +4046,6 @@
           // signed (views/checklist.js), or null where none is built.
           reviewCount: kinematicStudy
             ? VA.reviewStudyCount(state.review, kinematicStudy.topology, kinematicStudy.id) : null,
-          onChecklist: kinematicStudy ? function () { onNavChecklist(kinematicStudy.topology); } : null,
           // The study's one sheet, where it has one (views/sheet.js).
           sheetHref: VA.kinematicSheetHref(kinematicStudy, pageIsMock()),
           onAttach3d: launchAnnotate,
@@ -4012,8 +4060,6 @@
             } : null,
         };
         nodes.detail.appendChild(VA.renderKinematicResults(VA.el("section"), kinematicCtx));
-      } else if (showTopology && state.checklist) {
-        nodes.detail.appendChild(VA.renderChecklist(VA.el("section", "detail__results"), reviewCtx(topoProj)));
       } else if (study) {
         var chainResults = VA.el("section", "detail__results");
         chainResults.appendChild(VA.verdictStrip(VA.chainVerdictItems(study), { onCardShow: showCard }));
@@ -4094,8 +4140,6 @@
     VA.renderNavTree(nodes.navtree, tree, state, {
       onTopology: onNavTopology,
       onStudy: onNavStudy,
-      onChecklist: onNavChecklist,
-      hasChecklist: function (topologyId) { return !!VA.reviewChecklistOf(state.review, topologyId); },
       onTag: onNavTag,
       onNavFilter: onNavFilter,
       onNavGroup: onNavGroup,

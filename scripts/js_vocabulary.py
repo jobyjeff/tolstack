@@ -670,6 +670,11 @@ VOCABULARIES: Tuple[Vocabulary, ...] = (
     Vocabulary("viewer", "REVIEW_ACTOR_KINDS",
                "tolerance_stack/model_review.py: ACTOR_KINDS",
                _const(_model_review_module, "ACTOR_KINDS")),
+    # The grid's 2D word for a value that is not a drawing's (a drawing's is
+    # its LINK_STATES word): what kind of document it cites.
+    Vocabulary("viewer", "SOURCE_REF_KINDS",
+               "tolerance_stack/stack.py: SOURCE_REF_KINDS",
+               _const(_stack_module, "SOURCE_REF_KINDS")),
     # --- apps/annotate/binding_state.js ------------------------------------ #
     Vocabulary("annotate", "STACK_KEY_KINDS",
                "tolerance_stack/feature_identity.py: STACK_KEY_KINDS",

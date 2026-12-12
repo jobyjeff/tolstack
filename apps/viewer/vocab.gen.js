@@ -273,6 +273,12 @@
 
     // tolerance_stack/model_review.py: ACTOR_KINDS
     REVIEW_ACTOR_KINDS: ["agent", "viewer"],
+
+    // tolerance_stack/stack.py: SOURCE_REF_KINDS
+    SOURCE_REF_KINDS: [
+      "drawing", "parts_list", "workbook", "spec", "pipeline_element",
+      "assumed", "requirement"
+    ],
   });
 
   root.annotate = namespace("annotate", {

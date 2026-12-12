@@ -649,10 +649,10 @@
     // analyses panel, `analyses_viewer_deep_link`), documented in
     // apps/viewer/README.md. A rename here is a breaking change over there.
 
-    await test("DEEP_LINK_PARAMS is the documented seven, and parseDeepLink reads " +
+    await test("DEEP_LINK_PARAMS is the documented eight, and parseDeepLink reads " +
       "exactly them", function () {
         eq(VA.DEEP_LINK_PARAMS,
-           ["topology", "study", "edge", "node", "stack", "element", "kinematic"]);
+           ["topology", "study", "edge", "node", "stack", "element", "kinematic", "review"]);
         eq(VA.parseDeepLink("?kinematic=k1"), { kinematic: "k1" });
         eq(VA.parseDeepLink("?topology=pitch_system&study=s1"),
            { topology: "pitch_system", study: "s1" });
@@ -14826,6 +14826,235 @@
       eq(VA.reviewValueText({ nominal: 0, min: -0.09017, max: 0.09017 }), "0 [-0.09017, 0.09017]");
       eq(VA.reviewValueText(null), "");
     });
+
+    // --- the grid is the checklist (the_grid_is_the_checklist, 2026-12-11) ----
+    //
+    // The model's hit-list over the demo mechanism: a line per node and per
+    // edge, as model_review.build_lines makes them, and a log that signs four.
+
+    function demoReview() {
+      var topo = TOPO;
+      var Q = VOCAB_LIST("REVIEW_QUESTIONS");
+      var line = function (kind, el, part, citation, value, ends) {
+        var snapshot = { value: value || null, citation: citation || null, binding: null, ends: ends || null };
+        return { id: kind + ":" + el.id, kind: kind, element: el.id, name: el.name, type: el.kind,
+                 interface: el.interface || null, parts: part ? [part] : [], part: part, body: null,
+                 value: snapshot.value, citation: snapshot.citation, crop: null, binding: null,
+                 ends: snapshot.ends, questions: kind === "feature" ? Q.slice(0, 4) : Q.slice(0, 3).concat([Q[4]]),
+                 rows: [], snapshot: snapshot, fingerprint: "fp-" + el.id };
+      };
+      var lines = topo.nodes.map(function (n) {
+        return line("feature", n, (n.parts || [])[0] || null,
+          n.id === "base_datum" ? { kind: "spec", document: "S-1", confidence: "traced" } : null,
+          n.id === "base_datum" ? { nominal: 10, min: 9.9, max: 10 } : null);
+      }).concat(topo.edges.map(function (e) {
+        return line("edge", e, e.part, null, null, { from: e.from, to: e.to, kind: e.kind, interface: null });
+      }));
+      var byId = {};
+      lines.forEach(function (l) { byId[l.id] = l; });
+      var ev = function (n, id, who, verdict, extra) {
+        var l = byId[id];
+        return Object.assign({ schema: VA.REVIEW_SCHEMA, event_id: "e" + n, seq: n,
+          created_at: "2026-12-10T12:00:00+00:00", recorded_by: who, topology_id: topo.id, line: id,
+          answers: {}, verdict: verdict, evidence: [{ note: "n" }], snapshot: l.snapshot,
+          fingerprint: l.fingerprint }, extra || {});
+      };
+      var events = [
+        ev(1, "edge:base_thickness", "agent:a", "checked"),
+        ev(2, "feature:arm_tip", "viewer:jeff", "wrong", { what: "not the tip" }),
+        ev(3, "edge:post_height", "agent:a", "needs_jeff", { question: "which post?" }),
+        ev(4, "edge:strut_length", "agent:a", "checked",
+           { snapshot: { value: { nominal: 1, min: 0, max: 2 }, citation: null, binding: null,
+                         ends: byId["edge:strut_length"].snapshot.ends }, fingerprint: "old" }),
+      ];
+      return { checklist: { checklists: [{ topology: topo.id, title: "demo", lines: lines }] },
+               log: { schema: VA.REVIEW_LOG_SCHEMA, events: events } };
+    }
+    function VOCAB_LIST(name) { return window.TolstackVocab.viewer.list(name); }
+    // The shim answers "tag.class" alone (run_tests.cjs), so attributes are
+    // matched here.
+    function withAttrs(root, sel, attrs) {
+      return all(root, sel).filter(function (n) {
+        return Object.keys(attrs).every(function (k) { return n.getAttribute(k) === attrs[k]; });
+      });
+    }
+
+    await test("the grid lists every line of the model's hit-list: a part's features lead its first " +
+      "run, every edge row is where it was, and a leader still binds to the edge after its seam", function () {
+        var idx = VA.reviewIndex(demoReview(), TOPO.id);
+        eq(idx.counts, { lines: 12, signed: 3, wrong: 1, needs_jeff: 1 });
+        var plan = VA.gridPlan(TOPO.layout, TOPO, null, null, { features: idx.features() });
+        eq(plan.rows.map(function (r) { return (r.feature ? "f:" : "") + r.id; }),
+          ["f:base_datum", "f:base_post_seat", "base_thickness",
+           "f:post_arm_pin", "f:post_strut_bushing", "post_height",
+           "f:arm_tip", "arm_pin_to_tip", "tip_to_strut_end",
+           "f:strut_end", "strut_length", "post_bushing_offset"]);
+        plan.rows.forEach(function (r, i) { eq(r.gridRow, i); });
+        eq(plan.groups.map(function (g) { return [g.part, g.count]; }),
+          [["base", 3], ["post", 3], ["arm", 2], [null, 1], ["strut", 2], ["post", 1]]);
+        // The edge rows alone are the walk, unchanged.
+        eq(plan.rows.filter(function (r) { return !r.feature; }).map(function (r) { return r.id; }),
+          VA.gridPlan(TOPO.layout, TOPO).rows.map(function (r) { return r.id; }));
+        plan.leaders.forEach(function (l) {
+          ok(l.beforeEdge === null || !!VA.topologyIndex(TOPO).edges[l.beforeEdge],
+             "a leader binds to an edge row, never a feature's: " + l.id);
+        });
+        eq(VA.reviewIndex(null, TOPO.id), null, "no hit-list built: nothing to index");
+      });
+
+    await test("a count's filter keeps only its rows, and a feature whose part has no edge row left " +
+      "gets a run of its own in its part's bracket", function () {
+        var idx = VA.reviewIndex(demoReview(), TOPO.id);
+        var planOf = function (filter) {
+          return VA.gridPlan(TOPO.layout, TOPO, null, null, { features: idx.features(), keep: function (kind, id) {
+            var line = idx.lineOf(kind, id);
+            return !!line && VA.reviewFilterKeeps(filter, idx.folded[line.id]);
+          } });
+        };
+        eq(planOf("wrong").rows.map(function (r) { return r.id; }), ["arm_tip"]);
+        eq(planOf("wrong").groups.map(function (g) { return [g.part, g.count]; }), [["arm", 1]]);
+        eq(planOf("needs_jeff").rows.map(function (r) { return r.id; }), ["post_height"]);
+        eq(planOf("signed").rows.map(function (r) { return r.id; }),
+          ["base_thickness", "post_height", "arm_tip"], "a stale sign-off is not signed");
+        eq(VA.reviewFilterKeeps(null, idx.folded["edge:strut_length"]), true);
+        eq(VA.reviewFilterKeeps("nonsense", idx.folded["edge:strut_length"]), true);
+      });
+
+    await test("a grid row carries the three facts: where its value comes from, a feature's bound " +
+      "surface, and who verified it and when -- or changed, or nothing", function () {
+        var review = demoReview();
+        var idx = VA.reviewIndex(review, TOPO.id);
+        var model = { featuresOfNode: function (id) { return id === "arm_tip" ? ["f1"] : id === "strut_end" ? ["f2"] : []; },
+                      checkOf: function (fid) { return fid === "f1" ? VA.BINDING_CHECKS.unchecked : VA.BINDING_CHECKS.checked; } };
+        var surfaced = [];
+        var grid = document.createElement("div");
+        var root = render(function (r) {
+          VA.renderTopoPane(r, topoCtx({ gridRoot: grid, review: idx, model: model,
+            gridRows: { features: idx.features(), keep: null },
+            onSurface: function (id) { surfaced.push(id); },
+            reviewCounts: { counts: idx.counts, active: null, onFilter: function () {} } }));
+        });
+        ok(root, "rendered");
+        var rows = all(grid, "tr.tvrow");
+        eq(rows.length, 12);
+        eq(withAttrs(grid, "tr.tvrow", { "data-row-kind": "node" }).length, 6);
+        var cell = function (kind, id, cls) {
+          var tr = withAttrs(grid, "tr.tvrow", { "data-row-kind": kind, "data-id": id })[0];
+          return tr.querySelector("td.tvcell--" + cls);
+        };
+        eq(cell("node", "base_datum", "sourcing").textContent, "spec");
+        eq(cell("edge", "base_thickness", "sourcing").textContent, "not cited");
+        eq(cell("node", "base_datum", "nominal").textContent, "", "a feature prints its projected size, which this one has none of");
+        eq(cell("node", "arm_tip", "surface").textContent, "unchecked");
+        eq(cell("node", "strut_end", "surface").textContent, "bound");
+        eq(cell("node", "base_datum", "surface").textContent, "none");
+        eq(cell("edge", "base_thickness", "surface").textContent, "", "an edge has no surface of its own");
+        cell("node", "arm_tip", "surface").querySelector("span.tvsurf").onclick({ stopPropagation: function () {} });
+        eq(surfaced, ["arm_tip"], "the 3D word opens the pane on its feature");
+        has(cell("edge", "base_thickness", "verified").textContent, "agent · ");
+        has(cell("node", "arm_tip", "verified").textContent, "wrong · ");
+        has(cell("edge", "post_height", "verified").textContent, "needs Jeff · ");
+        eq(cell("edge", "strut_length", "verified").textContent, "changed");
+        has(cell("edge", "strut_length", "verified").getAttribute("title"), "value changed since it was signed");
+        eq(cell("edge", "arm_pin_to_tip", "verified").textContent, "", "nobody signed it: nothing");
+        eq(cell("edge", "strut_length", "verified").getAttribute("data-review-state"), "not_checked");
+        // Every row has a cell under every column.
+        rows.forEach(function (tr) {
+          eq(all(tr, "td").length, VA.TOPO_COLUMNS.length, tr.getAttribute("data-id"));
+        });
+        // The counts over the grid, each a filter.
+        eq(all(grid, "button.ck__stat").map(function (b) {
+          return b.getAttribute("data-review-count") + " " + b.textContent;
+        }), ["lines 12lines", "signed 3signed", "wrong 1wrong", "needs_jeff 1need Jeff"]);
+        // No hit-list: no feature rows, and the cells are empty.
+        var bare = document.createElement("div");
+        render(function (r) { VA.renderTopoPane(r, topoCtx({ gridRoot: bare })); });
+        eq(withAttrs(bare, "tr.tvrow", { "data-row-kind": "node" }).length, 0);
+        eq(all(bare, "div.tv__reviewcounts").length, 0);
+        eq(all(bare, "span.tvverified").length, 0);
+      });
+
+    await test("a count over the grid is its filter: a click chooses it, a click on the chosen one shows " +
+      "every row again, and the filter's address is ?review=<key> beside its model", function () {
+        var chosen = [];
+        var strip = VA.renderReviewCounts({ lines: 5, signed: 2, wrong: 1, needs_jeff: 0 }, "wrong",
+          function (k) { chosen.push(k); });
+        var stat = function (k) { return withAttrs(strip, "button.ck__stat", { "data-review-count": k })[0]; };
+        eq(stat("wrong").getAttribute("aria-pressed"), "true");
+        stat("signed").onclick();
+        stat("wrong").onclick();
+        stat("lines").onclick();
+        eq(chosen, ["signed", null, null]);
+        eq(VA.reviewSearch("?topology=t&study=s&mock=1", "wrong", "t"), "?topology=t&mock=1&review=wrong");
+        eq(VA.reviewSearch("?topology=t&review=wrong", null, "t"), "?topology=t");
+        eq(VA.reviewSearch("?mock=1", null, "t"), "?mock=1");
+        eq(VA.parseDeepLink("?topology=t&review=signed"), { topology: "t", review: "signed" });
+      });
+
+    await test("a deep link's review filter opens the model's grid on that count; an unknown count, " +
+      "a study beside it or no topology is said and shows every row", function () {
+        var topologies = VA.demoTopologyProjection();
+        var out = VA.resolveDeepLink({ topology: "demo_mechanism", review: "needs_jeff" }, topologies, FIXTURE.results);
+        eq([out.mode, out.reviewFilter, out.notices], ["topology", "needs_jeff", []]);
+        var bad = VA.resolveDeepLink({ topology: "demo_mechanism", review: "maybe" }, topologies, FIXTURE.results);
+        eq(bad.reviewFilter, null);
+        has(bad.notices[0], "none of the model's counts");
+        var both = VA.resolveDeepLink({ topology: "demo_mechanism", study: "demo_base_to_tip", review: "wrong" },
+          topologies, FIXTURE.results);
+        eq([both.studyId, both.reviewFilter], ["demo_base_to_tip", null]);
+        has(both.notices[0], "the study won");
+        var none = VA.resolveDeepLink({ review: "wrong" }, topologies, FIXTURE.results);
+        eq(none.mode, null);
+        has(none.notices[0], "without a `topology`");
+      });
+
+    await test("a line's 2D word is its link's where it has one, else its citation's kind, else not " +
+      "cited; its verified word is who and when", function () {
+        eq(VA.reviewSourceWord(null).word, "not cited");
+        eq(VA.reviewSourceWord({ kind: "spec", document: "NAS1149" }).word, "spec");
+        eq(VA.reviewSourceWord({ kind: "parts_list" }).word, "parts list");
+        eq(VA.reviewSourceWord({ kind: "drawing", document: "212966-006", revision: "A", sheet: 3,
+          view: "DETAIL D", zone: "H9", callout: "Ø 215.900" }).title,
+          "212966-006 · rev A · sheet 3 · DETAIL D · zone H9 — Ø 215.900");
+        eq(VA.reviewVerifiedCell(null), { state: "not_checked", word: "", title: "" });
+        var v = VA.reviewVerifiedCell({ state: "checked", by: "viewer:jeff", at: "2026-12-10T12:00:00+00:00",
+                                        changed: [] });
+        has(v.word, "jeff · ");
+        has(v.title, "checked by jeff, 2026-12-");
+        eq(VA.reviewVerifiedCell({ state: "not_checked", by: null, changed: ["binding", "ends"] }).word, "changed");
+        eq(VA.reviewSurfaceState(null, "x"), null);
+      });
+
+    await test("a kinematic study's rows set beside its hub chain are listed under the chain's own " +
+      "row with the features' figure, and its header counts them", function () {
+        var study = withAStudyRef();
+        study.composed = {
+          status: "ok", reason: null, checks: [], edges: {},
+          stops: study.stops.map(function (s) {
+            return { id: s.id, label: s.label, index: s.index, nominal_measure: s.nominal_measure,
+              worst_case_half: 0.02, rss_half: 0.015, term_count: 0, zero_count: 0,
+              worst_case_min: -0.5, worst_case_max: 0.5, gap_count: 1, gap_first_cut_count: 0,
+              gap_first_cut: { worst_case_half: 0 }, declared_gaps: [], complete: false,
+              rows: [{ edge: "tip_to_strut_end", name: "tip to strut end", kind: "gap", reason: "no_rule",
+                       beside: "demo_travel", contribution: 0, first_cut: null, past_first_order: false,
+                       parts: [] }] };
+          }),
+        };
+        var g = kinematicGrid(study);
+        var ids = rowIds(g.rows);
+        var head = ids.indexOf("sub:demo_travel");
+        ok(head !== -1, "the chain's row");
+        eq(ids.slice(head + 1, head + 4), ["post_bushing_offset", "base_thickness", "tip_to_strut_end"]);
+        var beside = g.rows[head + 3];
+        has(beside.querySelector(".tvcell--contribution").textContent, "being built");
+        eq(beside.querySelector(".tvcell--sensitivity").textContent, "");
+        var entry = g.stack.entries.filter(function (e) { return e.beside; })[0];
+        eq([entry.edge, entry.parent, entry.depth], ["tip_to_strut_end", "demo_travel", 2]);
+        has(g.rows[head].querySelector(".tvcell--contribution").textContent, "1 open");
+        // Folded, the chain's row hides them with its terms.
+        var folded = kinematicGrid(study, { choices: { demo_travel: false } });
+        eq(rowIds(folded.rows).indexOf("tip_to_strut_end"), -1);
+      });
     await test("point export: a bound feature's per-point world coordinates ride along as extras", function () {
       var extras = [{ id: "node|n", label: "gas spring, upper", part: "p",
         world: [[1, 1, 1], null, [3, 3, 3]] }];

@@ -1,22 +1,18 @@
 // The model's hit-list (handoff every_feature_and_edge_is_on_a_hit_list,
-// 2026-12-10): one row per feature and per edge of the open model, who signed
-// it and what they found.
+// 2026-12-10): one line per feature and per edge of the open model, who signed
+// it and what they found. Since the_grid_is_the_checklist (2026-12-11) the
+// lines are the grid's rows (views/topology.js) and this file has no table of
+// its own: it folds, counts and filters, says the three facts a row carries
+// (where its value comes from in 2D, its bound surface, who verified it and
+// when), and draws the Preview's sign-off block.
 //
 // The lines are built in Python (tolerance_stack/model_review.py, through
 // scripts/build_model_review_projection.py) and carry their own snapshot and
 // fingerprint; the sign-offs are the served copy of data/inbox/model-review/.
 // This file folds the one against the other exactly as model_review.fold does
-// (tests/test_model_review.py folds one log in both), draws the table, and
-// builds the event Jeff's sign-off writes -- the snapshot it vouches for is
-// the line's own, copied, never computed here.
-//
-//   mark  name                 kind        value            who · when
-//   ----  ground ---------------------------------------------------------
-//         propeller hub ------------------------------------------------
-//   o     locating boss        datum       215.900 -0.050   agent · 12-10
-//
-// A row opens to its questions, their answers and the evidence; clicking it
-// selects its feature or edge on the map and in the grid (ctx.onSelect).
+// (tests/test_model_review.py folds one log in both) and builds the event
+// Jeff's sign-off writes -- the snapshot it vouches for is the line's own,
+// copied, never computed here.
 (function (VA, VOCAB) {
   "use strict";
 
@@ -235,6 +231,142 @@
     return event;
   };
 
+  // --- the grid's three facts (the_grid_is_the_checklist, 2026-12-11) -------
+  //
+  // Jeff, 2026-12-10: "The hit list should really be a table that tracks the
+  // status of each feature/tolerance: It's 2D source (manual citation or
+  // linked to PMI), 3d bound surface, and last date verified". The table is
+  // the grid (views/topology.js); these are the words its cells print and the
+  // block the Preview shows for the line it is on.
+
+  // The open model's lines, indexed for the grid: by line id and by the
+  // element a grid row is (`node|<id>`, `edge|<id>`), folded once against the
+  // served log. null where the model has no checklist.
+  VA.reviewIndex = function (review, topologyId) {
+    var list = VA.reviewChecklistOf(review, topologyId);
+    if (!list) return null;
+    var K = VOCAB.list("REVIEW_LINE_KINDS");
+    var events = VA.reviewEventsOf(review);
+    var byId = {};
+    var byElement = {};
+    (list.lines || []).forEach(function (line) {
+      byId[line.id] = line;
+      byElement[VA.REVIEW_LINE_KINDS[line.kind].focus + "|" + line.element] = line;
+    });
+    var folded = VA.foldReview(list.lines, events, list.topology);
+    return {
+      list: list, events: events, byId: byId, folded: folded,
+      counts: VA.reviewCounts(list.lines, folded),
+      // The line a grid row is, or null.
+      lineOf: function (kind, id) { return byElement[kind + "|" + id] || null; },
+      // The node ids of the feature lines, in the checklist's order -- every
+      // one, or those `keep` keeps.
+      features: function (keep) {
+        return (list.lines || []).filter(function (l) {
+          return l.kind === K[0] && (!keep || keep(l));
+        }).map(function (l) { return l.element; });
+      },
+    };
+  };
+
+  // The header's four numbers, and what each shows when chosen: every line,
+  // or the lines in that state. A filter's key is its address
+  // (`?review=<key>`, VA.DEEP_LINK_PARAMS).
+  VA.REVIEW_FILTERS = Object.freeze({
+    signed: { words: "signed", count: "signed" },
+    wrong: { words: "wrong", count: "wrong" },
+    needs_jeff: { words: "need Jeff", count: "needs_jeff" },
+  });
+  VA.REVIEW_ALL_WORDS = "lines";
+
+  // The filter's address: `search` with `review=<key>` set (and the model it
+  // filters, which a filter means nothing without), or with it taken out
+  // when `filter` is null. Every other param is kept, but a study's: the
+  // filter is the model's page.
+  VA.REVIEW_PARAM = "review";
+  VA.reviewSearch = function (search, filter, topologyId) {
+    var on = !!(filter && VA.REVIEW_FILTERS[filter] && topologyId);
+    var drop = on ? [VA.REVIEW_PARAM, "topology", "study", "kinematic"] : [VA.REVIEW_PARAM];
+    var kept = [];
+    var wrote = false;
+    String(search || "").replace(/^\?/, "").split("&").forEach(function (pair) {
+      if (!pair) return;
+      var cut = pair.indexOf("=");
+      var key = cut === -1 ? pair : pair.slice(0, cut);
+      if (drop.indexOf(key) !== -1) { wrote = true; return; }
+      kept.push(pair);
+    });
+    if (!on && !wrote) return String(search || "");
+    if (on) {
+      kept.unshift("topology=" + encodeURIComponent(topologyId));
+      kept.push(VA.REVIEW_PARAM + "=" + encodeURIComponent(filter));
+    }
+    return kept.length ? "?" + kept.join("&") : "";
+  };
+
+  // Whether a line in folded state `s` is shown under `filter` (null: all).
+  VA.reviewFilterKeeps = function (filter, s) {
+    if (!filter || !VA.REVIEW_FILTERS[filter]) return true;
+    var state = (s && s.state) || NOT_CHECKED;
+    if (filter === "signed") return state !== NOT_CHECKED;
+    return state === filter;
+  };
+
+  // Where a value comes from in 2D (Jeff's first column): a drawing's value
+  // says how it is read (VA.LINK_STATES: linked, a hand reading, a link
+  // waiting on him) -- the word the grid's sourcing cell already printed --
+  // and any other citation says what kind of document it is.
+  VA.REVIEW_SOURCE_KINDS = VOCAB.table("SOURCE_REF_KINDS", {
+    drawing: { words: "hand reading" },
+    parts_list: { words: "parts list" },
+    workbook: { words: "workbook" },
+    spec: { words: "spec" },
+    pipeline_element: { words: "pipeline" },
+    assumed: { words: "assumed" },
+    requirement: { words: "requirement" },
+  });
+  VA.REVIEW_NOT_CITED = "not cited";
+
+  // A citation's place, in one line: "212966-006 · rev A · sheet 3 · DETAIL D
+  // · zone H9 — Ø 215.900 0.000/-0.050".
+  VA.reviewCitationText = function (c) {
+    if (!c) return null;
+    var where = [c.document, c.revision ? "rev " + c.revision : null, c.sheet != null ? "sheet " + c.sheet : null,
+      c.view, c.zone ? "zone " + c.zone : null, c.cell].filter(Boolean).join(" · ");
+    return where + (c.callout ? " — " + c.callout : "");
+  };
+
+  // The word for a line's citation that has no link: its kind's, or "not
+  // cited". {word, title}.
+  VA.reviewSourceWord = function (citation) {
+    if (!citation) return { word: VA.REVIEW_NOT_CITED, title: "nothing cited for this value" };
+    var kind = VA.REVIEW_SOURCE_KINDS[citation.kind];
+    return { word: kind ? kind.words : String(citation.kind || VA.REVIEW_NOT_CITED),
+             title: VA.reviewCitationText(citation) || "" };
+  };
+
+  // Jeff's second column: a feature's bound surface, read live off the
+  // model the page folded (the tree's Unchecked and Bound read the same):
+  // bound by him or ticked, an agent's choice standing unchecked, or none.
+  // `tone` is the state class its colour reads.
+  VA.REVIEW_SURFACE_STATES = Object.freeze({
+    bound: { words: "bound", tone: "ok", title: "its surface is bound, and you have checked it" },
+    unchecked: { words: "unchecked", tone: "ask", title: "an agent chose its surface; you have not checked it" },
+    none: { words: "none", tone: "open", title: "no surface is bound to it" },
+  });
+
+  // A node's surface state, or null where the page has no model.
+  VA.reviewSurfaceState = function (model, nodeId) {
+    if (!model || typeof model.featuresOfNode !== "function") return null;
+    var fids = model.featuresOfNode(nodeId) || [];
+    var checks = fids.map(function (fid) { return model.checkOf ? model.checkOf(fid) : null; });
+    if (checks.indexOf(VA.BINDING_CHECKS.unchecked) !== -1) return "unchecked";
+    if (fids.length && checks.every(function (c) { return c === VA.BINDING_CHECKS.checked; })) return "bound";
+    // Bound on one part and not the other is bound where it is, for now.
+    if (checks.indexOf(VA.BINDING_CHECKS.checked) !== -1) return "bound";
+    return "none";
+  };
+
   // --- drawing ---------------------------------------------------------------
 
   // "47.5696 [47.5696, 47.7012]": the nominal and its limits as transcribed
@@ -256,27 +388,27 @@
     return clock ? d.getFullYear() + "-" + day + " " + two(d.getHours()) + ":" + two(d.getMinutes()) : day;
   }
 
-  function who(state) {
-    if (!state.by) return "";
-    var kind = actorKind(state.by);
-    var name = state.by.slice(state.by.indexOf(":") + 1);
-    var label = kind === HUMAN ? name : VA.REVIEW_ACTOR_KINDS[kind].words;
-    return label + " · " + localStamp(state.at, false);
+  function whoName(by) {
+    var kind = actorKind(by);
+    var name = String(by || "").slice(String(by || "").indexOf(":") + 1);
+    return kind === HUMAN ? name : VA.REVIEW_ACTOR_KINDS[kind].words;
   }
 
-  function mark(state) {
-    var s = VA.REVIEW_LINE_STATES[state.state];
-    var m = VA.el("span", "ck__mark ck__mark--" + s.tone, s.words);
-    m.setAttribute("data-review-state", state.state);
-    return m;
-  }
-
-  function citationText(c) {
-    if (!c) return null;
-    var where = [c.document, c.revision ? "rev " + c.revision : null, c.sheet != null ? "sheet " + c.sheet : null,
-      c.view, c.zone ? "zone " + c.zone : null, c.cell].filter(Boolean).join(" · ");
-    return where + (c.callout ? " — " + c.callout : "");
-  }
+  // Jeff's third column: who verified the line and when ("agent · 12-10"),
+  // "changed" where what was signed has moved since, or "" where nobody has
+  // signed it. {state, word, title}: `state` is the mark's
+  // (VA.REVIEW_LINE_STATES) -- a stale sign-off reads not checked.
+  VA.reviewVerifiedCell = function (s) {
+    var state = (s && s.state) || NOT_CHECKED;
+    if (s && s.changed && s.changed.length) {
+      return { state: state, word: "changed",
+               title: s.changed.map(function (f) { return VA.REVIEW_SNAPSHOT_FIELDS[f].words; }).join(", ") +
+                 " changed since it was signed" };
+    }
+    if (!s || !s.by) return { state: state, word: "", title: "" };
+    return { state: state, word: whoName(s.by) + " · " + localStamp(s.at, false),
+             title: VA.REVIEW_LINE_STATES[state].words + " by " + whoName(s.by) + ", " + localStamp(s.at, true) };
+  };
 
   function evidenceText(e) {
     return Object.keys(e).map(function (k) { return k + " " + e[k]; }).join(" · ");
@@ -290,40 +422,31 @@
     list.appendChild(dd);
   }
 
-  // The open row: what the line is, its sign-off, and Jeff's form.
-  function detail(line, state, events, ctx, names) {
-    var box = VA.el("div", "ck__detail");
+  // The Preview's block for the line its element is (the_grid_is_the_
+  // checklist): the standing sign-off -- verdict, who and when, what moved,
+  // the answers and the evidence -- and Jeff's Sign. The value, the citation
+  // and its crop are the Preview's own, above it. ctx: {events, onSign,
+  // onSignOpen(open)}.
+  VA.renderReviewBlock = function (line, state, ctx) {
+    var box = VA.el("div", "ck");
     box.setAttribute("data-review-detail", line.id);
-    var facts = VA.el("dl", "ck__facts");
-    kv(facts, "Part", (line.parts || []).map(names.part).join(", "));
-    if (line.ends) kv(facts, "Joins", names.node(line.ends.from) + " → " + names.node(line.ends.to));
-    kv(facts, "Value", VA.reviewValueText(line.value) || "none");
-    kv(facts, "Citation", citationText(line.citation) || "none");
-    if (line.crop && ctx.onCrop) {
-      var crop = VA.el("button", "ck__link", "its picture");
-      crop.setAttribute("type", "button");
-      crop.onclick = function (ev) { ev.stopPropagation(); ctx.onCrop(line, crop); };
-      kv(facts, "Crop", crop);
-    } else {
-      kv(facts, "Crop", "none");
-    }
-    if (line.kind === VOCAB.list("REVIEW_LINE_KINDS")[0]) {
-      var b = line.binding;
-      kv(facts, "Bound", b ? Object.keys(b).map(function (p) {
-        return names.part(p) + ": " + b[p].faces.length + " face" + (b[p].faces.length === 1 ? "" : "s") + " by " +
-          b[p].by.slice(b[p].by.indexOf(":") + 1) + (b[p].checked ? "" : " (unchecked)");
-      }).join("; ") : "no");
-    }
-    if ((line.rows || []).length) {
-      kv(facts, "Under", line.rows.map(function (r) { return r.label; }).join("; "));
-    }
+    var said = VA.el("dl", "ck__facts");
+    var s = VA.REVIEW_LINE_STATES[state.state];
+    var mark = VA.el("span", "ck__mark ck__mark--" + s.tone, s.words);
+    mark.setAttribute("data-review-state", state.state);
+    kv(said, "Checked", mark);
     if (state.changed.length) {
-      kv(facts, "Changed", state.changed.map(function (f) { return VA.REVIEW_SNAPSHOT_FIELDS[f].words; }).join(", ") +
+      kv(said, "Changed", state.changed.map(function (f) { return VA.REVIEW_SNAPSHOT_FIELDS[f].words; }).join(", ") +
         " since it was signed");
     }
-    box.appendChild(facts);
-
-    var signed = events.filter(function (e) { return e.event_id === (state.event || state.stale); })[0];
+    var signed = (ctx.events || []).filter(function (e) { return e.event_id === (state.event || state.stale); })[0];
+    if (signed) {
+      kv(said, "By", whoName(signed.recorded_by) + " · " + localStamp(signed.created_at, true));
+      kv(said, "What", signed.what);
+      kv(said, "Question", signed.question);
+      kv(said, "Evidence", (signed.evidence || []).map(evidenceText).join("; "));
+    }
+    box.appendChild(said);
     if (signed) {
       var table = VA.el("table", "ck__answers");
       line.questions.forEach(function (q) {
@@ -334,24 +457,22 @@
         table.appendChild(tr);
       });
       box.appendChild(table);
-      var said = VA.el("dl", "ck__facts");
-      kv(said, "Verdict", VA.REVIEW_VERDICTS[signed.verdict].words);
-      kv(said, "What", signed.what);
-      kv(said, "Question", signed.question);
-      kv(said, "Evidence", (signed.evidence || []).map(evidenceText).join("; "));
-      kv(said, "By", signed.recorded_by.slice(signed.recorded_by.indexOf(":") + 1) + " · " +
-        localStamp(signed.created_at, true));
-      box.appendChild(said);
     }
     if (ctx.onSign) box.appendChild(signForm(line, state, ctx));
     return box;
-  }
+  };
 
   // Jeff's sign-off: one answer per question, a verdict, and the one line it
-  // needs. Folded shut; nothing is written until Sign.
+  // needs. Folded shut; nothing is written until Sign. While it is open the
+  // Preview holds on this line (ctx.onSignOpen), so the pointer crossing the
+  // grid on the way to the crop does not take the form away.
   function signForm(line, state, ctx) {
     var form = VA.el("details", "ck__sign");
     form.appendChild(VA.el("summary", "ck__signsummary", state.event ? "Sign again" : "Sign"));
+    if (ctx.signOpen) form.setAttribute("open", "");
+    form.addEventListener("toggle", function () {
+      if (ctx.onSignOpen) ctx.onSignOpen(!!form.open);
+    });
     var answers = {};
     var table = VA.el("table", "ck__answers");
     line.questions.forEach(function (q) {
@@ -410,112 +531,25 @@
     return form;
   }
 
-  // The table. ctx: {list, events, topology (the projection, for body and part
-  // names), openLine, onOpen(line), onSelect(line), onCrop(line), onSign}.
-  VA.renderChecklist = function (root, ctx) {
-    VA.clear(root);
-    root.className = "ck";
-    var list = ctx.list;
-    if (!list) return root;
-    var events = ctx.events || [];
-    var folded = VA.foldReview(list.lines, events, list.topology);
-    var n = VA.reviewCounts(list.lines, folded);
-    var head = VA.el("div", "ck__head");
-    head.appendChild(VA.el("h2", "ck__title", "Checklist"));
-    var count = VA.el("div", "ck__count");
-    [["lines", n.lines], ["signed", n.signed], ["wrong", n.wrong], ["need Jeff", n.needs_jeff]].forEach(function (c) {
-      var cell = VA.el("span", "ck__stat");
-      cell.setAttribute("data-review-count", c[0]);
-      cell.appendChild(VA.el("span", "ck__num", String(c[1])));
-      cell.appendChild(VA.el("span", "ck__label muted", c[0]));
-      count.appendChild(cell);
+  // The header's four numbers over the grid, each the filter that shows its
+  // rows: "lines" shows every one, the others the lines in that state.
+  // `active` is the filter on (null: none); onFilter(key or null).
+  VA.renderReviewCounts = function (counts, active, onFilter) {
+    var strip = VA.el("div", "ck__count");
+    var cells = [[null, VA.REVIEW_ALL_WORDS, counts.lines]].concat(Object.keys(VA.REVIEW_FILTERS).map(function (k) {
+      return [k, VA.REVIEW_FILTERS[k].words, counts[VA.REVIEW_FILTERS[k].count]];
+    }));
+    cells.forEach(function (c) {
+      var on = (active || null) === c[0];
+      var cell = VA.el("button", "ck__stat" + (on ? " ck__stat--on" : ""));
+      cell.setAttribute("type", "button");
+      cell.setAttribute("data-review-count", c[0] || VA.REVIEW_ALL_WORDS);
+      cell.setAttribute("aria-pressed", on ? "true" : "false");
+      cell.appendChild(VA.el("span", "ck__num", String(c[2])));
+      cell.appendChild(VA.el("span", "ck__label muted", c[1]));
+      cell.onclick = function () { if (onFilter) onFilter(on ? null : c[0]); };
+      strip.appendChild(cell);
     });
-    head.appendChild(count);
-    root.appendChild(head);
-
-    var topo = ctx.topology || {};
-    var bodyName = {}, partName = {}, nodeName = {};
-    (topo.bodies || []).forEach(function (b) { bodyName[b.id] = b.name; });
-    (topo.parts || []).forEach(function (p) { partName[p.id] = p.display_name || p.name; });
-    (topo.nodes || []).forEach(function (n) { nodeName[n.id] = n.name; });
-    // Everyday names on the surface, never an id.
-    var names = {
-      part: function (id) { return partName[id] || id; },
-      node: function (id) { return nodeName[id] || id; },
-    };
-    // Grouped by body then part, bodies in the model's order, parts as met.
-    var bodies = (topo.bodies || []).map(function (b) { return b.id; });
-    var groups = {};
-    var order = [];
-    list.lines.forEach(function (line) {
-      var b = line.body || "";
-      if (!groups[b]) { groups[b] = { parts: {}, order: [] }; order.push(b); }
-      var p = line.part || "";
-      if (!groups[b].parts[p]) { groups[b].parts[p] = []; groups[b].order.push(p); }
-      groups[b].parts[p].push(line);
-    });
-    order.sort(function (a, c) {
-      var ia = bodies.indexOf(a), ic = bodies.indexOf(c);
-      return (ia === -1 ? 1e9 : ia) - (ic === -1 ? 1e9 : ic);
-    });
-
-    var table = VA.el("table", "ck__table");
-    var thead = VA.el("thead", "");
-    var hr = VA.el("tr", "");
-    ["", "Name", "Kind", "Value", "Signed"].forEach(function (h) { hr.appendChild(VA.el("th", "", h)); });
-    thead.appendChild(hr);
-    table.appendChild(thead);
-    var tbody = VA.el("tbody", "");
-    order.forEach(function (b) {
-      var br = VA.el("tr", "ck__group ck__group--body");
-      br.appendChild(VA.el("th", "", ""));
-      var bh = VA.el("th", "", b ? (bodyName[b] || b) : "Across bodies");
-      bh.setAttribute("colspan", "4");
-      br.appendChild(bh);
-      tbody.appendChild(br);
-      groups[b].order.forEach(function (p) {
-        var pr = VA.el("tr", "ck__group ck__group--part");
-        pr.appendChild(VA.el("th", "", ""));
-        var ph = VA.el("th", "", partName[p] || p);
-        ph.setAttribute("colspan", "4");
-        ph.setAttribute("title", partName[p] || p);
-        pr.appendChild(ph);
-        tbody.appendChild(pr);
-        groups[b].parts[p].forEach(function (line) {
-          var state = folded[line.id];
-          var open = ctx.openLine === line.id;
-          var tr = VA.el("tr", "ck__row" + (open ? " ck__row--open" : ""));
-          tr.setAttribute("data-review-line", line.id);
-          tr.appendChild(VA.el("td", "ck__markcell", mark(state)));
-          var name = VA.el("td", "ck__name", line.name);
-          name.setAttribute("title", line.name);
-          tr.appendChild(name);
-          var kind = (line.kind === VOCAB.list("REVIEW_LINE_KINDS")[1] ? (line.interface || line.type)
-            : line.type).replace(/_/g, " ");
-          var kindCell = VA.el("td", "ck__kind muted", kind);
-          kindCell.setAttribute("title", kind);
-          tr.appendChild(kindCell);
-          tr.appendChild(VA.el("td", "ck__value", VA.reviewValueText(line.value)));
-          var w = VA.el("td", "ck__who muted", state.changed.length ? "changed" : who(state));
-          tr.appendChild(w);
-          tr.onclick = function () {
-            if (ctx.onOpen) ctx.onOpen(open ? null : line);
-            if (!open && ctx.onSelect) ctx.onSelect(line);
-          };
-          tbody.appendChild(tr);
-          if (open) {
-            var dr = VA.el("tr", "ck__detailrow");
-            var td = VA.el("td", "");
-            td.setAttribute("colspan", "5");
-            td.appendChild(detail(line, state, events, ctx, names));
-            dr.appendChild(td);
-            tbody.appendChild(dr);
-          }
-        });
-      });
-    });
-    table.appendChild(tbody);
-    root.appendChild(table);
-    return root;
+    return strip;
   };
 })(window.ViewerApp = window.ViewerApp || {}, window.TolstackVocab.viewer);

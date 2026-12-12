@@ -1375,8 +1375,12 @@
   // `kinematic` (handoff the_viewer_shows_a_kinematic_study, 2026-10-20) opens a
   // kinematic study's own page. It stands alone: a kinematic study is not a
   // chain on a topology's walk, so it takes no `topology` beside it.
+  //
+  // `review` (the_grid_is_the_checklist, 2026-12-11) opens a model's grid on
+  // one of its hit-list counts (VA.REVIEW_FILTERS): its signed, wrong or
+  // need-Jeff rows. Requires `topology`, and no `study`.
   VA.DEEP_LINK_PARAMS = ["topology", "study", "edge", "node", "stack", "element",
-                         "kinematic"];
+                         "kinematic", "review"];
 
   // location.search -> { topology, study, edge, node, stack, element }, only
   // the keys the query actually carries — or null when it carries none of

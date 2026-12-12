@@ -360,7 +360,7 @@
     // each (a_part_may_contain_parts).
     var plan = VA.gridPlan(layout, topoProj,
       lit && ctx.stack ? Object.assign({}, lit, { stack: ctx.stack }) : lit,
-      ctx.collapsedAssemblies || null);
+      ctx.collapsedAssemblies || null, ctx.gridRows || null);
     // The hover state the grid registers into and reads from. Rebuilt per
     // render with the nodes it points at, so there is nothing to unwire and
     // nothing that can outlive the elements it marks.
@@ -379,13 +379,21 @@
         return out;
       }, {}),
       assemblyFolds: VA.gridAssemblyFolds(layout, topoProj,
-        lit && ctx.stack ? null : lit, plan, !!ctx.stack),
+        lit && ctx.stack ? null : lit, plan, !!ctx.stack, ctx.gridRows || null),
     };
     var index = VA.topologyIndex(topoProj);
 
     // The grid's scroller: the column header, pinned at its top by CSS
     // (`position: sticky` -- this is a real scroll container), then the rows,
     // from the top. The grips are clamped into the visible window.
+    // The model's hit-list counts over the grid, each the filter that shows
+    // its rows (the_grid_is_the_checklist, deliverable 4).
+    if (ctx.reviewCounts && gridRoot !== root) {
+      var strip = VA.renderReviewCounts(ctx.reviewCounts.counts, ctx.reviewCounts.active,
+        ctx.reviewCounts.onFilter);
+      strip.className += " tv__reviewcounts";
+      gridRoot.appendChild(strip);
+    }
     var gridScroll = VA.el("div", "tv__gridscroll");
     var gridWidth = (gridRoot && typeof gridRoot.clientWidth === "number")
       ? gridRoot.clientWidth : 0;
@@ -422,12 +430,12 @@
   // nothing is not drawn: a study whose chain runs through no assembly offered
   // both and changed nothing. A kinematic page's stack folds its own
   // sub-stacks and no assembly (VA.gridPlan), so it offers neither.
-  VA.gridAssemblyFolds = function (layout, topoProj, focus, plan, kinematic) {
+  VA.gridAssemblyFolds = function (layout, topoProj, focus, plan, kinematic, extra) {
     var none = { collapse: false, expand: false };
     if (kinematic || !topoProj || !plan) return none;
     var all = VA.assemblyIds(topoProj);
     if (!Object.keys(all).length) return none;
-    var folded = VA.gridPlan(layout, topoProj, focus, all);
+    var folded = VA.gridPlan(layout, topoProj, focus, all, extra || null);
     var expand = plan.rows.some(function (row) { return !!row.rollup; });
     return { collapse: folded.rows.length !== plan.rows.length, expand: expand };
   };
@@ -581,7 +589,12 @@
     // word for where its number comes from (VA.LINK_STATES, 2026-12-10);
     // "link waits on Jeff" at the micro size beside a mark is 118px. Its
     // header is the mark.
-    { cls: "sourcing", label: "", title: "sourcing", width: 124, resizable: true },
+    { cls: "sourcing", label: "", title: "where the value comes from", width: 124, resizable: true },
+    // Jeff's other two (the_grid_is_the_checklist, 2026-12-11): a feature's
+    // bound surface ("unchecked" is the widest word), and who verified the
+    // row and when ("needs Jeff · 12-10" at the micro size).
+    { cls: "surface", label: "3d", title: "bound surface", width: 76, resizable: true },
+    { cls: "verified", label: "verified", title: "who verified it, and when", width: 112, resizable: true },
   ];
 
   // The array IS the width, and since viewer_leader_grid_legibility it is the
@@ -1326,6 +1339,9 @@
         var indent = braceGeo.indent[group.start + i] || 4;
         var row = group.header
           ? subStackRow(planRow, ctx, hot, indent)
+          : planRow.feature
+            ? featureRow(planRow, group, i === 0, index, ctx, hot, indent,
+                         !!numbered[group.start + i], !!braces.folds[group.start + i])
           : planRow.rollup
             ? assemblyRow(planRow, group, index, marking, ctx, hot, indent,
                           !!numbered[group.start + i], !!braces.folds[group.start + i],
@@ -1599,15 +1615,112 @@
   // The sourcing cell: the row's mark or nothing, then -- for a value cited
   // to a drawing -- where its number comes from (linkBadge). The mark node
   // rides on the cell (`cell.mark`) for a caller that makes it a card trigger.
-  function sourcingCell(mark, link) {
+  function sourcingCell(mark, link, source) {
     var cell = VA.el("td", "tvcell tvcell--sourcing");
     cell.mark = mark ? sourcingMark(mark) : null;
     if (cell.mark) cell.appendChild(cell.mark);
     if (link) {
       cell.className += " tvcell--linkword";
       cell.appendChild(linkBadge(link));
+    } else if (source) {
+      // On a model with a hit-list, a value cited to anything but a drawing
+      // says what it cites -- a spec, a workbook, nothing -- in the same place
+      // (the_grid_is_the_checklist): the first of Jeff's three columns.
+      cell.className += " tvcell--linkword";
+      var word = VA.el("span", "tvlink tvlink--kind", source.word);
+      word.setAttribute("title", source.title || source.word);
+      word.setAttribute("data-source-kind", source.word);
+      cell.appendChild(word);
     }
     return cell;
+  }
+
+  // --- the hit-list's facts on a row (the_grid_is_the_checklist) -------------
+  //
+  // `ctx.review` is the open model's hit-list (VA.reviewIndex), present only
+  // where one is built; a row with no line of it prints none of these.
+
+  function reviewLine(ctx, kind, id) {
+    return ctx.review ? ctx.review.lineOf(kind, id) : null;
+  }
+
+  // The 2D word for a row whose value has no link: its citation's kind.
+  function reviewSource(ctx, kind, id) {
+    var line = reviewLine(ctx, kind, id);
+    return line ? VA.reviewSourceWord(line.citation) : null;
+  }
+
+  // The 2D word opens its evidence: the row's own crop, where it has one.
+  function wireSourceEvidence(cell, record, ctx) {
+    var entry = record && record.crop && record.crop.entry;
+    var word = cell.querySelector ? cell.querySelector(".tvlink") : null;
+    if (!word || !entry || !ctx.onCropShow) return;
+    word.className += " tvlink--open";
+    word.setAttribute("role", "button");
+    word.setAttribute("tabindex", "0");
+    word.onclick = function (event) {
+      if (event && event.stopPropagation) event.stopPropagation();
+      ctx.onCropShow(entry, word);
+    };
+  }
+
+  // The 3D cell: a feature's bound surface, opening the 3D pane on it.
+  function surfaceCell(ctx, kind, id) {
+    var cell = VA.el("td", "tvcell tvcell--surface");
+    if (kind !== "node" || !reviewLine(ctx, kind, id)) return cell;
+    var key = VA.reviewSurfaceState(ctx.model, id);
+    var s = key ? VA.REVIEW_SURFACE_STATES[key] : null;
+    if (!s) return cell;
+    var word = VA.el("span", "tvsurf tvsurf--" + s.tone, s.words);
+    word.setAttribute("title", s.title);
+    word.setAttribute("data-surface", key);
+    if (ctx.onSurface) {
+      word.className += " tvsurf--open";
+      word.setAttribute("role", "button");
+      word.setAttribute("tabindex", "0");
+      word.onclick = function (event) {
+        if (event && event.stopPropagation) event.stopPropagation();
+        ctx.onSurface(id);
+      };
+    }
+    cell.appendChild(word);
+    return cell;
+  }
+
+  // The verified cell: who signed the row and when, the verdict where it is
+  // not a plain check, "changed" where the signed facts moved; nothing where
+  // nobody signed. Its whole say is on hover, and the Preview of the row has
+  // the answers and the Sign.
+  function verifiedCell(ctx, kind, id) {
+    var cell = VA.el("td", "tvcell tvcell--verified");
+    var line = reviewLine(ctx, kind, id);
+    if (!line) return cell;
+    var v = VA.reviewVerifiedCell(ctx.review.folded[line.id]);
+    var s = VA.REVIEW_LINE_STATES[v.state];
+    cell.setAttribute("data-review-line", line.id);
+    cell.setAttribute("data-review-state", v.state);
+    var words = v.word;
+    if (v.word && v.word !== "changed" && v.state !== "checked") {
+      words = s.words + v.word.slice(v.word.indexOf(" · "));
+    }
+    if (words) {
+      var tone = v.word === "changed" ? "ask" : s.tone;
+      cell.appendChild(VA.el("span", "tvverified tvverified--" + tone, words));
+    }
+    if (v.title) cell.setAttribute("title", v.title);
+    return cell;
+  }
+
+  function reviewCells(el, ctx, kind, id) {
+    el.appendChild(surfaceCell(ctx, kind, id));
+    el.appendChild(verifiedCell(ctx, kind, id));
+  }
+
+  // A row with none of them (a sub-stack's header, a folded assembly, a foot
+  // row): the two cells, empty, so the columns stay whole.
+  function emptyReviewCells(el) {
+    el.appendChild(VA.el("td", "tvcell tvcell--surface"));
+    el.appendChild(VA.el("td", "tvcell tvcell--verified"));
   }
 
   // A sub-stack's header row (VA.kinematicStack's `sub` entry): ▸ or ▾, its
@@ -1657,6 +1770,7 @@
       };
     }
     el.appendChild(cell);
+    emptyReviewCells(el);
     el.setAttribute("tabindex", "0");
     el.setAttribute("aria-label", entry.name);
     el.onkeydown = function (event) {
@@ -1686,6 +1800,7 @@
     if (r.contributionTitle) footTotal.setAttribute("title", r.contributionTitle);
     total.appendChild(footTotal);
     total.appendChild(sourcingCell(null));
+    emptyReviewCells(total);
     foot.appendChild(total);
     var v = r.verdict;
     if (v) {
@@ -1701,6 +1816,7 @@
       tr.appendChild(margin);
       tr.appendChild(criterionCell(v.limitText || "", v.scopeChip, v.scopeTitle));
       tr.appendChild(sourcingCell(null));
+      emptyReviewCells(tr);
       foot.appendChild(tr);
     }
     return foot;
@@ -1789,6 +1905,7 @@
     num("sensitivity", "");
     num("contribution", total.half + " " + total.units);
     tr.appendChild(sourcingCell(null));
+    emptyReviewCells(tr);
     return tr;
   }
 
@@ -1826,6 +1943,7 @@
     tr.appendChild(margin);
     tr.appendChild(criterionCell(row.criterionText || "", row.scopeChip, row.scopeTitle));
     tr.appendChild(sourcingCell(null));
+    emptyReviewCells(tr);
     return tr;
   }
 
@@ -1837,6 +1955,7 @@
     if (verdict) label.setAttribute("title", verdict.title);
     tr.appendChild(label);
     tr.appendChild(sourcingCell(null));
+    emptyReviewCells(tr);
     return tr;
   }
 
@@ -2096,7 +2215,8 @@
     // this cell used to carry -- the citation, the note, DERIVED, the gap,
     // the transform -- are the Preview's, one hover away on this same row.
     var mark = edge ? VA.rowSourcingMark(confidence, edge, !!(term && term.flag)) : null;
-    var markCell = sourcingCell(mark, edge && edge.link || null);
+    var markCell = sourcingCell(mark, edge && edge.link || null, reviewSource(ctx, "edge", planRow.id));
+    wireSourceEvidence(markCell, record, ctx);
     // A kinematic term with no band on file: its mark opens the card that
     // names what would resolve it (VA.kinematicGapCard).
     if (mark && term && term.flag && ctx.onCardShow && ctx.kinematicStudy) {
@@ -2109,6 +2229,7 @@
       };
     }
     el.appendChild(markCell);
+    reviewCells(el, ctx, "edge", planRow.id);
     // The grid half of the shared hover state. Registered last, because every
     // branch above appends to `el.className` and the base this rewrites from
     // has to be the finished string. The row LEADS for its own edge and for
@@ -2127,6 +2248,53 @@
     });
     hotHover(hot, el, hotKey("edge", planRow.id));
     return nameRow(el, ctx, "edge", planRow.id, fullName);
+  }
+
+  // A feature's row (the_grid_is_the_checklist, 2026-12-11): the hit-list
+  // has a line per feature as well as per edge, and the grid lists them, a
+  // part's features at the head of its rows. It is the node as the grid's
+  // other surfaces know it -- a click selects it, a hover previews it -- and
+  // prints its own size where it has one, and the three facts.
+  function featureRow(planRow, group, first, index, ctx, hot, indent, bracketed, foldDrawn) {
+    var id = planRow.id;
+    var node = index.nodes[id] || null;
+    var el = baseRow("node", ctx, id);
+    el.className += " tvrow--feature";
+    if (first) el.className += " tvrow--group-start";
+    if (planRow.body !== null && planRow.body !== undefined) {
+      el.className += " tvrow--ink tv__fill--t" + VA.bodyTint(ctx.topoProj, planRow.body);
+    }
+    if (isSelected(ctx, "node", id)) el.className += " tvrow--selected";
+    else if (isTouched(ctx, "node", id)) el.className += " tvrow--touched";
+    partCells(el, group, first, indent, index, bracketed, ctx, false, foldDrawn);
+    el.appendChild(VA.el("td", "tvcell tvcell--ord"));
+    var record = VA.elementRecords(ctx.topoProj, VA.previewRecordOptions(ctx))[hotKey("node", id)] || null;
+    var name = record ? record.title : node ? node.name : missing(id);
+    var nameCell = VA.el("td", "tvcell tvcell--name", name);
+    nameCell.setAttribute("title", name);
+    el.appendChild(nameCell);
+    var size = record && record.size;
+    ["nominal", "min", "max"].forEach(function (k) {
+      el.appendChild(VA.el("td", "tvcell tvcell--" + k + " num", size ? VA.fmt(size[k]) : ""));
+    });
+    el.appendChild(VA.el("td", "tvcell tvcell--sensitivity num"));
+    el.appendChild(VA.el("td", "tvcell tvcell--contribution num"));
+    // A size wears its citation's mark; a feature with no size has nothing
+    // to mark (a seat is a surface, not a number).
+    var line = reviewLine(ctx, "node", id);
+    var cited = line && line.citation;
+    var mark = cited ? VA.rowSourcingMark(cited.confidence, null, false) : null;
+    var markCell = sourcingCell(mark, node && node.size_link || null, reviewSource(ctx, "node", id));
+    wireSourceEvidence(markCell, record, ctx);
+    el.appendChild(markCell);
+    reviewCells(el, ctx, "node", id);
+    hotRegister(hot, {
+      el: el, base: el.className,
+      leads: [hotKey("node", id)], self: [hotKey("node", id)],
+      hot: "tvrow--hot", lead: "tvrow--lead",
+    });
+    hotHover(hot, el, hotKey("node", id));
+    return nameRow(el, ctx, "node", id, name);
   }
 
   // A folded assembly's one row (a_part_may_contain_parts, 2026-11-14): it
@@ -2186,6 +2354,7 @@
       }
     });
     el.appendChild(sourcingCell(worst));
+    emptyReviewCells(el);
     hotRegister(hot, {
       el: el, base: el.className,
       leads: [hotKey("part", partId)].concat(edges.map(function (id) { return hotKey("edge", id); })),
