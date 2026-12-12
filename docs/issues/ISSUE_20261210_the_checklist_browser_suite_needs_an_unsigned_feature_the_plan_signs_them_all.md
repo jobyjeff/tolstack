@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: open
+status: resolved
 area: tests/browser (Checklist suite)
 reporter: agent
 class: real_suite_gated_on_live_log_state
@@ -51,3 +51,14 @@ pitch link 11 and tangential link 11 lines unsigned in all), so `boss` still
 finds a candidate. The `handoff:` back-link is removed and the status is
 `open` again, so that handoff's Complete does not mark this resolved. The
 blade's session is the one most likely to take the count near zero.
+
+## 2026-12-12 — fixed by `the_last_three_bodies_are_worked_down_the_hit_list`
+
+That session signed the last 71 lines of v2, so no four-question feature was left
+unsigned and `boss` would have been `undefined`. `testTheChecklist` now takes an
+unsigned feature if there is one. Otherwise it takes the first four-question
+feature other than the pilot bore, and serves that page a copy of the log
+without that line's events (`page.route` on `**/model-review/log.json`). This is
+the fix recommended above. Run against a scratch root where all 261 lines are
+signed, `--only "the model's Checklist"` gave 16/16. The page signed
+`feature:hub_spindle_bore_axis` from the filtered copy.
