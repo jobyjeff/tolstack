@@ -759,3 +759,12 @@ worktree-only JS-suite wrappers, and four pins this branch moved and then update
 review worktree at the merge `e85da33f`: 725 s (12m05s), 3289 passed / 25 skipped / 5 deselected /
 2 failed (the two worktree-only JS-suite wrappers). OVER BUDGET by 2m05s. Run alone; no
 `--durations` taken. Ledger row recorded (`--role review`).
+
+## Measurement 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`, run in the
+worktree at `81b1b380`: 700 s (11m40s), 3293 passed / 26 skipped / 5 deselected / 3 failed (the two
+worktree-only JS-suite wrappers, and `test_the_fast_tiers_two_body_projection_is_the_builders_own`,
+fixed after the run). OVER BUDGET by 1m40s. An earlier whole run on this branch, at `ff4c7d0d`,
+took 707 s. No `--durations` taken; the box was shared with other agents. Ledger row recorded
+(`--role tactical`).

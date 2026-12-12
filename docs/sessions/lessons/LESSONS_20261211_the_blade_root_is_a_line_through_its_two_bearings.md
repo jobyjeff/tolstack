@@ -122,7 +122,34 @@ A subagent read the sheets; renders of Q1 and Q2 are in the shots folder:
 
 Each row whose figure or reason moved, contribution in degrees:
 
-PER_ROW_TABLE
+| row | −7 before | −7 after | +72 before | +72 after |
+|---|---:|---:|---:|---:|
+| `blade_root_boss_in_pitch_arm_bore` | `held_by_the_feature` | 0.087339 | `held_by_the_feature` | 0.085569 |
+| `pitch_arm_clocking_bolt_shank_root_to_arm` | `locates_no_joint` | 0.031863 | `locates_no_joint` | 0.031863 |
+| `blade_root_clocking_fastener_clearance` | `unresolved_loop` | 0.042421 | `unresolved_loop` | 0.042421 |
+| `hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore` | `locates_no_joint` | 0.025561 | `locates_no_joint` | 0.023055 |
+| `hub_main_bearing_seat_face_to_top_bearing_flange` | `locates_no_joint` | 0.196328 | `locates_no_joint` | 0.191068 |
+| `hub_top_flange_to_top_deck` | `locates_no_joint` | 0.077773 | `locates_no_joint` | 0.074466 |
+| `hub_tan_link_mount_seat_to_top_deck` | `locates_no_joint` | 0.116660 | `locates_no_joint` | 0.111698 |
+| `blade_root_outboard_seat_in_bearing_bore` | `no_pin` | 0.011581 | `no_pin` | 0.010655 |
+| `blade_outboard_bearing_od_to_bore` | `locates_no_joint` | 0.028108 | `locates_no_joint` | 0.025861 |
+| `blade_root_inboard_race_on_outer_raceway` | `no_pin` | 0.000000 (held) | `no_pin` | 0.000000 (held) |
+| `hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore` | `locates_no_joint` | 0.103334 | `locates_no_joint` | 0.097521 |
+| `hub_main_bearing_bore_to_blade1_outboard_bearing_bore` | `locates_no_joint` | 0.002987 | `locates_no_joint` | 0.005394 |
+| `hub_main_bearing_bore_to_blade1_inboard_bearing_bore` | `locates_no_joint` | 0.014923 | `locates_no_joint` | 0.025334 |
+| `hub_blade_axis_offset` | `no_value` | not a row | `no_value` | not a row |
+| `hub_spindle_to_tan_link_mount_face` | 0.022108 | 0.007135 | 0.021097 | 0.005713 |
+| `hub_boss_in_tan_link_mount_pilot` | `no_pin` | 0.015694 | `no_pin` | 0.025989 |
+| `hub_main_bearing_bore_to_tan_link_mount_fasteners` | `locates_no_joint` | 0.000000 (zero) | `locates_no_joint` | 0.000000 (zero) |
+| `blade_root_boss_to_outboard_bearing_seat` | not a row | 0.020588 | not a row | 0.018942 |
+| `blade_root_shoulder_to_pitch_arm_boss` | not a row | 0.013285 | not a row | 0.011730 |
+| `hub_boss_to_tan_link_mount_fasteners` | not a row | `no_value` | not a row | `no_value` |
+
+`hub_blade_axis_offset`'s `no_value` is not lost: its statement now sits on
+`hub_boss_to_tan_link_mount_fasteners`, which the study names in its place.
+`hub_main_bearing_bore_to_tan_link_mount_fasteners` derives as zero, because
+the holes' shifts and tilts are held by the mount's pilot and seat (see
+Decisions below).
 
 **Hand checks** (each against the code's number):
 
@@ -178,7 +205,21 @@ gradient went 129.7 → 2.0.
 - **Each row's contribution at −7, before and after** (and +72):
   ![](shots/the_blade_root_is_a_line_through_its_two_bearings/chart_minus7.png)
   ![](shots/the_blade_root_is_a_line_through_its_two_bearings/chart_plus72.png)
-- The page: PAGE_SHOTS
+- The page: the header reads "5 open: 1 a drawing · 4 being built" at
+  each stop, ±2.135 and ±3.661 against the first cut's ±1.242 and ±2.937.
+  The banner "data is older than the code" is there because tests, fixtures
+  and docs were committed after the build; no projection input moved since.
+  ![](shots/the_blade_root_is_a_line_through_its_two_bearings/page_kinematic_header_tall.png)
+  Four rows, each opened to its Preview (its derived total, its shift and
+  tilt parts, and "first cut: none"). The outboard seat's Preview is in
+  blade 1's district of the map.
+  ![](shots/the_blade_root_is_a_line_through_its_two_bearings/row_outboard_seat_fit.png)
+  ![](shots/the_blade_root_is_a_line_through_its_two_bearings/row_hub_103_35.png)
+  ![](shots/the_blade_root_is_a_line_through_its_two_bearings/row_boss_in_arm_bore.png)
+  ![](shots/the_blade_root_is_a_line_through_its_two_bearings/row_root_clocking_clearance.png)
+- The drawings read for which inboard bore it is:
+  ![](shots/the_blade_root_is_a_line_through_its_two_bearings/sheet_212966_006_detail_f_and_g.png)
+  ![](shots/the_blade_root_is_a_line_through_its_two_bearings/sheet_214373_003_section_a_a.png)
 
 ## Decisions not in the handoff
 
@@ -261,14 +302,73 @@ stay signed, because the snapshot does not see it (issue above).
 
 - **v1.** Its joint node and bindings are unchanged, and no v1 study is
   propagated.
-- **`apps/`**, which was fenced. One `[real]` viewer check names the retired
-  node and edge ids; see the test record.
+- **`apps/` beyond test pins.** It was fenced to two page handoffs, and nothing
+  the pages draw changed. Five pins moved with the model, each the smallest
+  edit, and each may conflict textually with those handoffs:
+  - the end-stop resolver's `[real]` check in `apps/viewer/tests.js`, which
+    named the retired node, edge and joint. It was renamed, so its spec and
+    the census pin moved with it;
+  - `tests.js`'s embedded two-body projection, which gains the builder's new
+    `fit_role` key;
+  - `topology_fixtures.js`, which gains `fit_role: null` on its six nodes;
+  - the live node total, 191 → 190, in `apps/viewer/README.md` and its
+    comment copy in `views/topology.js`.
 - **The main checkout's projections.** They are master's until the batch
   merge.
 
 ## Test record
 
-TEST_RECORD
+- **Default tier, whole, in this worktree, at `81b1b380`:**
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`.
+  3 failed, 3293 passed, 26 skipped, 5 deselected, in 700 s. That is over the
+  10-minute budget by 1m40s; the ledger row is recorded and the measurement is
+  appended to `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+  - Two failures are the documented worktree reds, `test_viewer_js_suite_is_green`
+    and `test_annotate_js_suite_is_green`.
+  - The third was mine: `test_the_fast_tiers_two_body_projection_is_the_builders_own`.
+    The viewer's embedded projection lacked the new `fit_role` key. Fixed after
+    the run; `tests/test_topology_map.py` then gave 19 passed. The whole tier
+    was not run a third time.
+  - An earlier whole run, at `ff4c7d0d`, gave 12 failed in 707 s, every one a
+    pin this change moved: model-view counts, notes with history, the
+    projection's node keys, and a spec citing the not-yet-written lesson.
+    After the fixes, the ten touched files gave **1913 passed, 15 skipped**.
+- **The skips (26)** are `[real]` checks that refuse the main checkout's
+  projections, which were not built from this tree:
+  - body_propagation and zone_rules;
+  - contact suggestions;
+  - the callout-link log;
+  - one fixture that is not installed.
+- **The `[real]` propagation and zone-rule tests, re-pointed** at
+  `data/scratch/blade1211/a/data` (built from `68bbfc4b`) with a scratchpad
+  plugin: `tests/test_body_propagation.py tests/test_zone_rules.py` gave
+  **183 passed, 0 skipped**, then 184 with the new
+  `test_real_the_blade_hinge_is_the_line_through_its_two_bearings`.
+- **Fast node tiers:**
+  - `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/blade1211/a`:
+    **645/645**, the `[real]` tier armed.
+  - `node apps/annotate/run_tests.cjs`: **344/344**. Its two `[real]` checks
+    read the main checkout's projection and skipped: it takes no `--repo`.
+- **Witness**, run once with fifteen `--only` flags (thirteen new python specs,
+  the pairing spec's second mutation, the renamed viewer spec), `--repo` the
+  scratch root: **16/16 witnessed**, 1m08s. The new `[real]` hinge test has no
+  spec: a shadow tree cannot arm its projection.
+- **Not run here (the review's):** the whole browser tier and the witness gate
+  `--changed-since`. No browser suite was added or changed.
+- **Projections:** the main checkout's are not rebuilt; they stay master's.
+  Contact suggestions in the scratch root were copied, not rebuilt.
+
+## Gotchas
+
+- **Bash heredocs holding Python with backslashes or nested quotes failed or
+  silently mismatched**, twice. Edit scripts written with the Write tool to
+  the scratchpad worked every time.
+- **A projection literal or a fixture in `apps/viewer/` pairs against the
+  builder.** A new `Node` field reaches three places there: `project_node`,
+  `topology_fixtures.js`, and the embedded `RACE_ROWS_PROJECTION`.
+- **`dominated()` returned unreachable nodes as moved** before this handoff. It
+  never mattered, because no body had an unreachable node until a datum's
+  placing edges were removed from the graph.
 
 ## Found on arrival
 
