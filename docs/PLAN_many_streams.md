@@ -19,7 +19,7 @@ session, changes a link, an acceptance line or a rule of the loop.
 | 1 | A drawing in drawing-checker's inbox is parsed into dimensions and feature control frames as text | built there (2026-12-10: 213 frames read, 112 present but unread); not re-measured 2026-12-11 |
 | 2 | Each parsed element keeps its identity when the drawing is exported again | not built; a link event carries the parse it was made on, so a re-export is read against it |
 | 3 | An agent links a model dimension to its parsed element; a link it is sure of stands, Jeff checks the rest | built for one drawing: 212966-006's 13 values linked (12 on the evidence, 1 after a look); the dry run over the other 90 says 29 would link on the evidence, 51 need a look, 10 have no parsed callout |
-| 4 | The model's value is the parsed element's value; a hand reading is a named exception | built; 13 of 107 drawing-cited values linked (v2: 13 linked, 74 hand reading; v1: 0, 20), every other one a named hand reading |
+| 4 | The model's value is the parsed element's value; a hand reading is a named exception | built; 46 of 120 drawing-cited values linked on 2026-12-12 (v2: 46 linked, 52 hand reading, 2 waiting on Jeff; v1: 0, 20), every other one a named hand reading |
 | 5 | A new revision in the inbox re-runs the linked values and shows what changed | the rebuild does (proved on a copy of the index, 2026-12-10); nothing triggers it, and the freshness stamp does not count the index or the link log, so a stale projection reads fresh |
 | 6 | The picture shown for a thing is its own linked element's box, or none | built: a feature with no citation shows no picture and lists what it stands on; a sized feature shows its own size's crop; a datasheet value shows its row with the cited cell named (the row is lit, not the cell) |
 | 7 | A bound 3D face gives the feature its frame, size and freedoms | built (scope S1 to S3); 158 frame records, 86 bound features |
@@ -93,7 +93,7 @@ batch. A line passes only when it was looked at that day.
 | A1 | In "Blade pitch at the end stops", every row has a value or names the document or ruling it waits on. No row reads "being built". | fails: 18 being built | fails: 19 being built, 1 a drawing (the grid shows 5 of the 19) |
 | A2 | Every line of the hit-list is signed off | no hit-list yet | fails: 94 of 263 signed on v2, 0 of 178 on v1; 2 need Jeff |
 | A3 | The picture shown for a selected feature or row is that thing's own citation, or there is none | fails: the pilot bore shows the end-stop dimension | passes on 8 features, 4 edges and 5 grid rows |
-| A4 | Every value cited to a drawing is linked to a parsed element or is a named hand reading | fails: 0 of 103 linked | passes as written (0 values with neither); 13 of 107 on a direct link |
+| A4 | Every value cited to a drawing is linked to a parsed element or is a named hand reading | fails: 0 of 103 linked | passes as written (0 values with neither); 46 of 120 on a direct link (2026-12-12) |
 | A5 | With a study selected, its path through the map is one continuous heavy line and everything else is one dim level | fails: four stroke opacities, isolated lit edges | passes: lit marks at one strength, unlit at one level, one piece on all 7 studies looked at |
 | A6 | Every button on the page changes what is shown | fails: "Unused" and "Collapse assemblies" change nothing | passes: 31 controls clicked, each changed what is shown |
 | A7 | Binding views: the defaults are set outside the right-click menu, and the menu holds the overrides for the one binding | fails | passes |
