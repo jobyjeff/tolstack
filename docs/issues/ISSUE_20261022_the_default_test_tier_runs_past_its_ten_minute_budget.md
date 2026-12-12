@@ -768,3 +768,11 @@ worktree-only JS-suite wrappers, and `test_the_fast_tiers_two_body_projection_is
 fixed after the run). OVER BUDGET by 1m40s. An earlier whole run on this branch, at `ff4c7d0d`,
 took 707 s. No `--durations` taken; the box was shared with other agents. Ledger row recorded
 (`--role tactical`).
+
+## Measurement 2026-12-12 (the_blade_root_is_a_line_through_its_two_bearings, review)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rs`, review
+worktree at the merge plus one issue commit (tree `423b2d54`): 736 s (12m16s), 3294 passed /
+26 skipped / 5 deselected / 2 failed (the two worktree-only JS-suite wrappers; both suites green
+when armed, 645/645 and 346/346). OVER BUDGET by 2m16s. Run alone, after the scratch build ended.
+No `--durations` taken. Ledger row recorded (`--role review`).

@@ -6764,6 +6764,14 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       a projection's status vocabulary feeds a later fold, count the rows that
       are usable as a contribution and ask what machine field says which they are
       (`ISSUE_20261202_eight_of_the_eleven_derived_sensitivity_rows_are_zeros_or_past_first_order_and_the_status_does_not_say_so.md`).
+      **Second shape, 2026-12-12** (`the_blade_root_is_a_line_through_its_two_bearings`):
+      an open row that becomes a `first_order` **0.000** because the freedom
+      its callout bounds is no freedom of its zone. The mount's ⌖ A B C hole
+      pattern is read as one hole's tube, so its clocking never reaches the
+      mount; the lesson said so, the row did not, and the open count fell by one
+      (`ISSUE_20261212_the_mounts_fastener_pattern_row_derives_zero_…`). For
+      every row a diff closes to zero, ask which freedom of the joint that
+      member holds and whether the zone carries it.
 - [ ] **A walk's "agrees to every digit" beside a number it printed differently.**
       New 2026-12-02 (`the_walk_works_one_joint_by_hand_and_prints_the_scope`).
       The page printed its own worst tilt 0.666 rad and the code's note 0.579
