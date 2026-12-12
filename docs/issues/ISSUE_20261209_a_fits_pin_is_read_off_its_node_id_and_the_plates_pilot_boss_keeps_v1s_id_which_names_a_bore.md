@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: low
-status: triaged
+status: resolved
 area: tolerance_stack/zone_rules
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_piston_body_is_held_in_the_end_stop_model.md
 class: role_read_off_an_id
-resolution: burndown 2026-12-11 (strategy): in `the_blade_root_is_a_line_through_its_two_bearings`: a role read before the id marks.
+resolution: burndown 2026-12-11 (strategy): in `the_blade_root_is_a_line_through_its_two_bearings`: a role read before the id marks. -- handoff completed 2026-12-12 -- closed automatically by dispatch when handoff `the_blade_root_is_a_line_through_its_two_bearings` moved to completed/; not independently verified.
 handoff: docs/sessions/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
 ---
 

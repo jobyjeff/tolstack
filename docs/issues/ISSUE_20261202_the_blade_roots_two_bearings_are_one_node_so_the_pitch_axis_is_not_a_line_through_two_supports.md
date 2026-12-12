@@ -1,13 +1,13 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: topology/v2 blade root
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261202_a_shaft_held_at_two_places_takes_its_axis_from_both.md
 class: one_joint_modelled_at_two_granularities
-resolution: burndown 2026-12-11 (strategy): option (a) adopted (Jeff's two-support rule of 2026-12-02): staged in batch 2 as `the_blade_root_is_a_line_through_its_two_bearings`, with the three issues that hang on it.
+resolution: burndown 2026-12-11 (strategy): option (a) adopted (Jeff's two-support rule of 2026-12-02): staged in batch 2 as `the_blade_root_is_a_line_through_its_two_bearings`, with the three issues that hang on it. -- handoff completed 2026-12-12 -- closed automatically by dispatch when handoff `the_blade_root_is_a_line_through_its_two_bearings` moved to completed/; not independently verified.
 handoff: docs/sessions/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
 ---
 

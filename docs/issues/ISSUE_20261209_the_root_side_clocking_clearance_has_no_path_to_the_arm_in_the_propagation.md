@@ -1,13 +1,13 @@
 ---
 type: feature
 priority: low
-status: triaged
+status: resolved
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 class: unresolved_loop
 found_by: docs/sessions/HANDOFF_20261208_the_clocking_bolts_carry_both_clearances_into_the_propagation.md
-resolution: burndown 2026-12-11 (strategy): in `the_blade_root_is_a_line_through_its_two_bearings` (option 1).
+resolution: burndown 2026-12-11 (strategy): in `the_blade_root_is_a_line_through_its_two_bearings` (option 1). -- handoff completed 2026-12-12 -- closed automatically by dispatch when handoff `the_blade_root_is_a_line_through_its_two_bearings` moved to completed/; not independently verified.
 handoff: docs/sessions/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
 ---
 
