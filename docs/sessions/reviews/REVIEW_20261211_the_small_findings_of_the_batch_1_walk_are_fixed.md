@@ -165,3 +165,17 @@ tracks this, and I appended the measurement there rather than filing a twin.
 
 New overlay entry under "Recurring bugs": *a data change that retires the
 "live example" a code comment names*.
+
+## Landing
+
+`git fetch . review/the_small_findings_of_the_batch_1_walk_are_fixed:integration`
+fast-forwarded `integration` `50ff97fa..7d110e77`, and this note follows it.
+`handoff/…` is contained in `integration`. Both branches are still checked out
+in their worktrees, so neither could be deleted (dispatch's Complete does it).
+
+## Blocked actions
+
+- `git push origin integration`: to publish the landed `integration` to
+  GitHub. Refused by the auto-mode classifier (`[Sensitive Information
+  Leakage]`). Not retried. Local `integration` is landed. The push is the
+  operator's, or the next session that is allowed to push.
