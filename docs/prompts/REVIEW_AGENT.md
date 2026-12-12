@@ -6964,6 +6964,19 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       evidence and new `zone`s with `build_viewer_crops.page_native_grid` and
       `zone_cell`. Recount verdicts over the event range, counting the
       superseding re-signs separately.
+- [ ] **A callout-link handoff: the topology diff is link fields only, and
+      the link is per model.** New 2026-12-12
+      (`four_more_drawings_are_linked_to_their_parsed_callouts`). Load the
+      topology before and after, drop `element_id`/`run_id`, and require
+      equality; then `propose --dry-run` per drawing (expect 0) and `table`
+      per model to re-derive the lesson's counts. Run
+      `test_real_the_topologys_links_are_the_fold_of_the_log` with
+      `REAL_LOG` re-pointed at the main checkout's log (it skips in a
+      worktree). Two shapes this pass found: `same_proposal` treating a
+      look's `high` as different from the evidence's `low` (a later
+      `propose` undid every look), and a cross-model equality check
+      (`test_real_the_ten_copied_edges_…`) that compared `source_ref`
+      whole, so linking a copied edge in one model reddened it.
 
 ## Architectural errors to check
 
