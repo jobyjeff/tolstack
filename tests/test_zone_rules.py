@@ -1205,9 +1205,12 @@ def test_real_the_three_rules_of_2026_12_11_reach_their_rows(model):
     assert 0.95 < size["reach_scale"] < 1.0
     (shank,) = zr.edge_zones(model, "vpa_end_stop_v2", "pitch_arm_clocking_bolt_shank_root_to_arm",
                              records)
-    assert (shank.status, shank.rule) == ("zone", "straightness_per_length")
-    assert "paired with the nearest" in shank.needed
-    assert shank.zone.radius < 0.003 * 20.0 / 2.0   # one shank of ~12, not ~70 end to end
+    # Since 2026-12-11 each bolt bows on its own: the far place is the line
+    # through its two pieces, each within the pair's share (two_supports).
+    assert (shank.status, shank.rule) == ("zone", "two_supports")
+    assert "paired with the nearest" in shank.size
+    assert shank.zone.radius_a == shank.zone.radius_b
+    assert shank.zone.radius_a < 0.003 * 20.0 / 2.0   # one shank of ~12, not ~70 end to end
 
 
 def test_real_every_ruled_zero_the_study_reaches_is_held(model):

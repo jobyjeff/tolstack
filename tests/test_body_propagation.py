@@ -1537,6 +1537,47 @@ def _edge(data, edge_id):
     return row
 
 
+#: The rows ISSUE_20261202_the_blade_roots_two_bearings_are_one_node_so_the_pitch_axis_is_not_a_line_through_two_supports.md
+#: and the three issues that hang on it named, each a gap on 2026-12-11 and
+#: each derived since the_blade_root_is_a_line_through_its_two_bearings.
+THE_HINGES_ROWS = (
+    "hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore",
+    "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
+    "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
+    "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
+    "hub_main_bearing_seat_face_to_top_bearing_flange", "hub_top_flange_to_top_deck",
+    "hub_tan_link_mount_seat_to_top_deck", "hub_main_bearing_bore_to_tan_link_mount_fasteners",
+    "blade_root_outboard_seat_in_bearing_bore", "blade_root_inboard_race_on_outer_raceway",
+    "hub_boss_in_tan_link_mount_pilot", "blade_root_boss_in_pitch_arm_bore",
+    "blade_root_clocking_fastener_clearance", "blade_outboard_bearing_od_to_bore",
+    "pitch_arm_clocking_bolt_shank_root_to_arm",
+)
+
+
+@needs_real
+def test_real_the_blade_hinge_is_the_line_through_its_two_bearings(real_projection):
+    """v2 draws no hinge node: the line runs through the KP52BFS428 inner
+    ring's bore and the 212475-003 race's outside, about 70.8 apart along the
+    blade's axis; and every row that waited on it derives, the hub's datum rows
+    through the per-datum reading."""
+    line = real_projection["joint_lines"]["blade_hinge"]
+    assert line["fits"] == ["blade_root_outboard_seat_in_bearing_bore",
+                            "blade_root_inboard_race_on_outer_raceway"]
+    assert line["framed_by"] == ["blade_outboard_bearing_bore",
+                                 "blade_inboard_bearing_outer_race_od"]
+    assert line["span"] == pytest.approx(70.83, abs=0.05)
+    assert abs(line["direction"][0]) == pytest.approx(1.0, abs=1e-6)
+    assert real_projection["roots"]["blade"] == "blade_root_pitch_arm_locating_boss"
+    for edge_id in THE_HINGES_ROWS:
+        row = _edge(real_projection, edge_id)
+        assert row["status"] == "derived", (edge_id, row.get("reason"), row.get("detail"))
+    # The hub's axial chain moves the line: its 103.35 reaches pitch at both stops.
+    chain = _edge(real_projection, "hub_main_bearing_seat_face_to_top_bearing_flange")
+    (result,) = chain["results"]
+    assert result["qualifier"] == "first_order"
+    assert any(l["parameter"].startswith("blade_hinge.") for l in result["stops"]["minus7"]["levers"])
+
+
 @needs_real
 def test_real_the_lug_reaches_the_pitch_links_ball_value_by_value(real_projection):
     """[real] The hand-worked joint: ⌖ Ø0.2 A B C over Ø0.1 A on the plate's
