@@ -2189,9 +2189,11 @@ def joint_lines(topology: Topology, sweep: SweepGeometry, posed_frame_of) -> Dic
 def joint_line_supports(model: zr.Model, topology: Topology, sweep: SweepGeometry
                         ) -> Dict[str, str]:
     """What ``zone_rules.edge_zones`` reads as ``supports`` for a joint drawn as
-    a line (:func:`joint_lines`): each of its two fits, and each bore its hole
-    side sits in (:func:`line_support_carriers`), mapped to the joint -- a
-    position on such a bore, or such a fit, is the support's shift alone."""
+    a line (:func:`joint_lines`): each of its two fits, and every feature that
+    carries one of its supports (:func:`line_support_carriers`), mapped to the
+    joint -- a position on such a feature, or such a fit, is the support's
+    shift alone: the line is drawn through the supports' points, and a
+    support's own tilt over its short length is not used."""
     out: Dict[str, str] = {}
     for joint, bodies in _undrawn_joints(topology, sweep):
         fits = line_fits(topology, bodies)
@@ -2200,7 +2202,7 @@ def joint_line_supports(model: zr.Model, topology: Topology, sweep: SweepGeometr
         label = f"the {joint} joint"
         for fit in fits:
             out[fit.id] = label
-            for c in line_support_carriers(topology, fit)[2:]:
+            for c in line_support_carriers(topology, fit):
                 for part in topology.node(c).parts:
                     out[model.token(topology.id, part, c)] = label
     return out

@@ -1261,8 +1261,7 @@ V2_READ_OFF_THE_SHEETS_IN_HAND = {
     "gas_spring_mount_seat_to_bushing_bore", "tan_link_mount_height",
     "tan_link_mount_pilot_to_bore", "tan_link_mount_gas_spring_pilot_to_pilot",
     "pitch_link_race_bores", "pitch_link_straight_bushing_wall",
-    "tan_link_straight_bushing_wall", "blade_root_bearing_to_pitch_arm_shoulder",
-    "blade_root_bearing_to_pitch_arm_boss", "blade_root_boss_to_clocking",
+    "tan_link_straight_bushing_wall", "blade_root_boss_to_clocking",
     "hub_spindle_to_tan_link_mount_face", "tan_link_mount_sealed_bushing_wall",
     "tan_link_mount_sealed_bushing_flange_thickness",
 }
@@ -1284,7 +1283,7 @@ V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND = {
     "tan_link_mount_gas_spring_fasteners_to_fasteners",
     "tan_link_mount_bore_to_sealed_bushing_seat",
     "pitch_link_straight_bushing_bore_to_end", "tan_link_straight_bushing_bore_to_end",
-    "hub_boss_to_tan_link_mount_fasteners", "hub_blade_axis_offset",
+    "hub_boss_to_tan_link_mount_fasteners",
     "tan_link_mount_sealed_bushing_bore_to_flange",
 }
 
@@ -1419,8 +1418,20 @@ def test_v2_hub_folds_datum_a_to_the_mount_seat_as_the_sheet_and_the_mesh_measur
 #: place, which 216332 already cites from the bearing node. (The mount screw's
 #: race-to-countersunk span was left open the same day for want of a length;
 #: since 2026-12-10 it carries the shank's rate, below.)
-V2_LEFT_OPEN_DECEMBER_2 = {
-    "blade_root_boss_to_outboard_bearing_seat",
+V2_LEFT_OPEN_DECEMBER_2: set = set()
+
+#: The blade root on its two bearings (2026-12-11, handoff
+#: the_blade_root_is_a_line_through_its_two_bearings): the joint node and the
+#: three edges that hung on it are gone, 216332's ⌖ Ø0.08 A B is the outboard
+#: land's place from the boss (cited once, where it belongs), and 211395-007's
+#: ⊥ Ø0.01 A squares the boss to the shoulder. test_kinematic.py
+#: READ_OFF_THE_SHEETS pins both by value.
+V2_THE_BLADE_ROOT_ON_TWO_BEARINGS = {
+    "blade_root_boss_to_outboard_bearing_seat", "blade_root_shoulder_to_pitch_arm_boss",
+}
+V2_GONE_WITH_THE_JOINT_NODE = {
+    "hub_blade_axis_offset", "blade_root_bearing_to_pitch_arm_boss",
+    "blade_root_bearing_to_pitch_arm_shoulder",
 }
 
 #: The shank edges whose sheets print straightness per inch of length
@@ -1485,7 +1496,7 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
                        | V2_READ_OFF_THE_SHEETS_IN_HAND | V2_RULED_ZERO
                        | V2_READ_OFF_DECEMBER_2 | V2_READ_OFF_THE_HUB_SHEET
                        | V2_THE_PISTON_BODY_FROM_ITS_TOP | V2_READ_OFF_THE_ARRIVED_SHEETS
-                           | V2_READ_OFF_THE_FRESH_READ):
+                           | V2_READ_OFF_THE_FRESH_READ | V2_THE_BLADE_ROOT_ON_TWO_BEARINGS):
             assert edge.dimension is not None, edge.id
             continue
         assert edge.dimension is None, edge.id
@@ -3019,7 +3030,12 @@ def test_the_model_view_reads_a_shared_nodes_word_and_a_seat_for_none():
                  if i["source"] == "node"}
         stated = {n.id: n.interface for n in topology.nodes if len(n.parts) == 2}
         assert kinds == {k: (v or CONTACT_KIND) for k, v in stated.items()}, path.name
-        assert kinds["hub_blade1_root_bearing_bore"] == "revolute", path.name
+        if path == LINKAGE_TOPOLOGY:
+            assert kinds["hub_blade1_root_bearing_bore"] == "revolute", path.name
+        else:
+            # v2 draws the blade's hinge as the line through its two bearings
+            # (2026-12-11): two fits, no joint node.
+            assert "hub_blade1_root_bearing_bore" not in kinds, path.name
         clocking = ("pitch_arm_blade_root_clocking" if path == LINKAGE_TOPOLOGY
                     else "tan_link_mount_fastener_clocking")
         assert kinds[clocking] == "fastener_pattern", path.name

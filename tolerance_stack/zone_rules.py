@@ -1393,7 +1393,7 @@ def _per_length(spec: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]
         # One shank per piece, each bowing on its own (2026-12-11): the far
         # place is the line through its pieces, each within the radius across
         # it -- read as a shaft held at two places, as the pieces' clearance is.
-        return _two_pieces(radius, size, far_measured, dict(
+        return _two_pieces(radius, size + paired, far_measured, dict(
             out, rule="two_supports",
             notes=("a rate per inch of length is a band over the length it spans; each shank "
                    "of the pattern bows on its own, so the far place is the line through its "

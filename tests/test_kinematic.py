@@ -2317,12 +2317,12 @@ READ_OFF_THE_SHEETS.update({
     "tan_link_straight_bushing_wall": (
         0.0, 0.01, "214820-002", 1, "D7", "traced",
         "Ø 4.826 +0.038/0.000 with ⌖ Ø0.02 A"),
-    "blade_root_bearing_to_pitch_arm_shoulder": (
-        0.0, 0.04, "216332", 4, None, "inferred",
-        "⌖ Ø0.08 A B with ⌭ 0.03 on the bearing land (CC)"),
-    "blade_root_bearing_to_pitch_arm_boss": (
+    "blade_root_boss_to_outboard_bearing_seat": (
         0.0, 0.04, "216332", 4, None, "traced",
         "⌖ Ø0.08 A B with ⌭ 0.03 on the bearing land (CC)"),
+    "blade_root_shoulder_to_pitch_arm_boss": (
+        0.0, 0.005, "211395-007", 1, "H8", "traced",
+        "Ø 64.000 -0.025/-0.051 with ⊥ Ø0.01 A, datum B"),
     "blade_root_boss_to_clocking": (
         0.0, 0.025, "216332", 4, "D2", "traced",
         "Ø 6.350 +0.015/0.000 (CF, CC) with ⌖ Ø0.05 A B, datum C"),
@@ -2378,7 +2378,6 @@ LEFT_OPEN_ON_THE_SHEETS_IN_HAND = {
     "pitch_link_straight_bushing_bore_to_end": "214820-002",
     "tan_link_straight_bushing_bore_to_end": "214820-002",
     "hub_boss_to_tan_link_mount_fasteners": "212966-006",
-    "hub_blade_axis_offset": "212966-006",
     "tan_link_mount_sealed_bushing_bore_to_flange": "214723-002",
 }
 

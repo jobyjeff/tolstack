@@ -695,8 +695,11 @@ def test_rule_straightness_per_length_pairs_two_shanks_measured_in_pieces(syn):
     two["syn:pin@pin_far"] = {**POSED["syn:pin@pin_far"], **cylinder((0.0, 0.0), 8.0, 58.0,
                                                                       pieces=[10.0, 12.0])}
     r = only(zones(syn, "straight", two))
-    assert r.zone.radius == pytest.approx(0.004 * 20.0 / 2.0)
-    assert "paired with the nearest" in r.needed and "18, 20" in r.needed
+    # Each shank bows on its own (2026-12-11): the far place is the line
+    # through its pieces, each within the band's share -- two_supports.
+    assert (r.rule, r.zone.kind) == ("two_supports", "axis_two_points")
+    assert (r.zone.radius_a, r.zone.radius_b) == pytest.approx((0.004 * 20.0 / 2.0,) * 2)
+    assert "paired with the nearest" in r.size and "18, 20" in r.size
     # The pairing is by nearness, not by order: the far place's pieces listed
     # the other way along its axis pair the same.
     flipped = dict(two)
@@ -704,7 +707,7 @@ def test_rule_straightness_per_length_pairs_two_shanks_measured_in_pieces(syn):
     flipped["syn:pin@pin_far"] = {**far, "direction": [0.0, 0.0, -1.0],
                                   "size": {**far["size"], "ends": far["size"]["ends"][::-1],
                                            "piece_lengths": [12.0, 10.0]}}
-    assert only(zones(syn, "straight", flipped)).zone.radius == pytest.approx(0.04)
+    assert only(zones(syn, "straight", flipped)).zone.radius_a == pytest.approx(0.04)
 
 
 def test_rule_straightness_per_length_brute_forced_over_bowed_shanks(syn):
@@ -1365,7 +1368,7 @@ def test_an_open_edge_says_why_in_its_own_words(model):
     """2026-12-09: an edge whose sheet leaves it unplaced names the sheet in its
     ``open`` field, and its ``no_value`` gap reads it; an edge without one keeps
     the plain words."""
-    (r,) = zr.edge_zones(model, "vpa_end_stop_v2", "hub_blade_axis_offset", {})
+    (r,) = zr.edge_zones(model, "vpa_end_stop_v2", "hub_boss_to_tan_link_mount_fasteners", {})
     assert (r.status, r.reason) == ("gap", "no_value")
     assert r.detail.startswith("Neither 212966-006 A nor 212966-007 A.1 places the Ø 215.900 boss")
     raw = model.raw_edges["vpa_end_stop_v2"]
