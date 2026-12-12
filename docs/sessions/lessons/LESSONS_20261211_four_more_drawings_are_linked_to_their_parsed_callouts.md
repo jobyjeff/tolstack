@@ -142,6 +142,49 @@ script already has that shape.
 
 Nothing: the worktree was clean.
 
+## Also in this branch
+
+- **SOP trap 4** said `element_id` / `run_id` "stay null". That contradicted
+  the SOP's own `element_id` bullet, and an agent following it would have
+  cleared these links. It now says never type them and never clear them, and
+  names the one writer. That passage only.
+- **A `[real]` check the links reddened:**
+  `test_kinematic.py::test_real_the_ten_copied_edges_carry_v1s_dimension_exactly`
+  compared v2's copied edges with v1's, `source_ref` included. v2's
+  `piston_head_lower_thickness` is now linked and v1's is not. A link is each
+  model's own judgement (the log keys it by topology), so the check now
+  compares the dimension without the two link fields. **Any later handoff that
+  links a copied edge in one model only would have hit this.** Linking v1's
+  values is unscoped work; the ninety-values issue's addendum lists v1's
+  candidates on these drawings.
+
 ## Suite record
 
-See the re-run section below (filled in after the run).
+- **Default tier**, worktree, single process (`pytest -n` is refused here),
+  with a plugin that re-points `test_callout_links.REAL_LOG` at the main
+  checkout's log, so the `[real]` log check ran instead of skipping:
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -p repoint_log -rfs`
+  (`PYTHONPATH=<scratchpad>/plug`). It ran at `9a418774`: **3 failed, 3295
+  passed, 25 skipped, 5 deselected in 704.67 s**, 706 s wall time. That is
+  over budget by 1m46s: recorded on the ledger and appended to
+  `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+  - The two worktree-only JS-suite wrappers (`test_viewer_js_suite`,
+    `test_annotate_js_suite`) fail as expected.
+  - `test_real_the_ten_copied_edges_carry_v1s_dimension_exactly` was this
+    branch's failure. Fixed above, then that file, `test_callout_links.py`,
+    `test_mutation_witnesses.py`, the claims, SOP and doc-fact files: 246
+    passed.
+  - Skips: 9+2 `[real]` frames checks and 8 contact-suggestion checks, all
+    against projections built from another tree (`64acd2a37048`); one
+    re-extraction mesh not installed. All are the usual worktree skips; none
+    is this branch's.
+- **Fast tiers:** `node apps/viewer/run_tests.cjs` passed 542/542, with its
+  node-fs `[real]` tier skipped because the worktree has no projection. I did
+  not run it with `--repo` against the scratch root, which is only partly
+  rebuilt; this branch changes no projection shape. `node
+  apps/annotate/run_tests.cjs` passed 344/344.
+- **Browser tier / witness runner:** I added or changed no browser suite and
+  no guard with a witness spec, so neither was run. The page was checked by
+  the scratch shot script above (one browser-slot run, no page errors).
+- The `[real]` callout-links check against the main checkout's log passed
+  (topology file = fold of the log).
