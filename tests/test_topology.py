@@ -1267,15 +1267,16 @@ V2_READ_OFF_THE_SHEETS_IN_HAND = {
     "tan_link_mount_sealed_bushing_flange_thickness",
 }
 
-#: The eighteen the same handoff read and left open; each note opens "Open. "
+#: The ones the same handoff read and left open; each note opens "Open. "
 #: and says what its sheet gives instead (test_kinematic.py
-#: LEFT_OPEN_ON_THE_SHEETS_IN_HAND names the document). The nineteenth,
-#: piston_body_id_datum_to_head_seat, left v2 on 2026-12-09
+#: LEFT_OPEN_ON_THE_SHEETS_IN_HAND names the document).
+#: piston_body_id_datum_to_head_seat left v2 on 2026-12-09
 #: (the_piston_body_is_held_in_the_end_stop_model): 214700-002 places the
-#: shoulder from the top face, V2_THE_PISTON_BODY_FROM_ITS_TOP.
+#: shoulder from the top face, V2_THE_PISTON_BODY_FROM_ITS_TOP. The piston
+#: body's fastener and head-boss edges left on 2026-12-11, re-rooted on its
+#: datum B: V2_READ_OFF_THE_FRESH_READ.
 V2_LEFT_OPEN_BY_THE_SHEETS_IN_HAND = {
-    "piston_body_id_datum_to_fasteners",
-    "piston_body_id_datum_to_head_boss", "gas_spring_mount_boss_to_fasteners",
+    "gas_spring_mount_boss_to_fasteners",
     "gas_spring_mount_cover_boss_to_flange", "gas_spring_mount_cover_boss_to_fasteners",
     "piston_head_upper_pilot_to_step_face", "piston_head_upper_fasteners_to_step_face",
     "piston_cover_pilot_to_end_stop", "piston_cover_fasteners_to_end_stop",
@@ -1323,11 +1324,13 @@ V2_LEFT_OPEN_BY_THEIR_SPEC_SHEET = {
 
 #: The study's seven press fits (2026-12-01, handoff
 #: every_fit_in_the_end_stop_study_cites_its_two_diameters): each note opens
-#: "Press fit: " and quotes the drawing note that makes it one.
+#: "Press fit: " and quotes the drawing note that makes it one. The eighth, the
+#: countersunk bushing, by 217755's note 8 (2026-12-11, handoff
+#: the_fresh_reads_sure_findings_are_entered_in_the_model).
 V2_PRESS_FITS_CITE_WHAT_MAKES_THEM_ONE = {
     f"{k}_{end}_outer_race_press_fit" for k in ("pitch_link", "tan_link") for end in ("lower", "upper")} | {
     "pitch_link_flanged_bushing_press_fit", "tan_link_flanged_bushing_press_fit",
-    "tan_link_mount_sealed_bushing_press_fit"}
+    "tan_link_mount_sealed_bushing_press_fit", "tan_link_mount_countersunk_bushing_fit"}
 
 
 #: Values Jeff ruled on 2026-12-02 where no sheet prints one (handoff
@@ -1380,6 +1383,14 @@ V2_READ_OFF_THE_ARRIVED_SHEETS = {
     "blade_outboard_bearing_od_to_bore", "blade_inboard_bearing_outer_race_od_to_raceway",
     "tan_link_mount_countersunk_bushing_wall",
     "tan_link_mount_countersunk_bushing_bore_to_race_face",
+}
+#: The fresh read's sure findings, entered 2026-12-11 (handoff
+#: the_fresh_reads_sure_findings_are_entered_in_the_model): the piston body's
+#: holes and head boss from its datum B (F7), and the gas-spring mount's boss
+#: from its datum B (F9). test_kinematic.py READ_OFF_THE_SHEETS pins each value.
+V2_READ_OFF_THE_FRESH_READ = {
+    "piston_body_id_datum_to_fasteners", "piston_body_id_datum_to_head_boss",
+    "gas_spring_mount_bushing_bore_to_boss",
 }
 V2_HUB_CHAIN_SHRINK_FITS = {
     "blade_outboard_bearing_shrink_fit", "blade_inboard_bearing_outer_race_shrink_fit",
@@ -1470,7 +1481,8 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
                        | V2_CITE_THEIR_SPEC_SHEETS | V2_READ_OFF_215071_C
                        | V2_READ_OFF_THE_SHEETS_IN_HAND | V2_RULED_ZERO
                        | V2_READ_OFF_DECEMBER_2 | V2_READ_OFF_THE_HUB_SHEET
-                       | V2_THE_PISTON_BODY_FROM_ITS_TOP | V2_READ_OFF_THE_ARRIVED_SHEETS):
+                       | V2_THE_PISTON_BODY_FROM_ITS_TOP | V2_READ_OFF_THE_ARRIVED_SHEETS
+                           | V2_READ_OFF_THE_FRESH_READ):
             assert edge.dimension is not None, edge.id
             continue
         assert edge.dimension is None, edge.id
@@ -3667,6 +3679,9 @@ V2_FIT_END_DRAWING_SIZES = {
     "pitch_plate_tan_link_flanged_bushing_bore": ("215735-A", 2, 7.95, 7.95, 7.965),
     # 2026-12-02: the inboard root fitting, Jeff's "64 -0.025/-0.051"
     "blade_root_pitch_arm_locating_boss": ("211395-007", 1, 64.0, 63.949, 63.975),
+    # 2026-12-11: the countersunk bushing's fit is a press fit by 217755's note 8
+    "tan_link_mount_far_cheek_bore": ("215198-A", 2, 9.0, 9.0, 9.015),
+    "tan_link_mount_countersunk_bushing_od": ("214936-002", 1, 8.995, 8.98, 9.01),
 }
 
 #: The fit ends with no size, and the document their reason names.

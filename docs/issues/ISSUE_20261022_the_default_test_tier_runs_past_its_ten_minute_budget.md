@@ -689,3 +689,19 @@ reds). Over the 600 s budget by 36 s; the box was shared. No `--durations` taken
 single process, in a worktree. The run was inflated: for about 7.5 minutes it
 overlapped a mutation-witness `--only` run (three annotate mutations) on the
 same machine. No `--durations` was taken in this run.
+
+## Measurement 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`, tactical)
+
+The default tier took 1161 s (19m20s), against a 10-minute budget. The command was
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`, run
+single-process in the worktree, with no other heavy run on the box.
+
+An earlier run of the same tier that day took 1534 s; the witness runner and a projection build
+were running beside it. Neither run passed `--durations`, so there is no top-15 to give.
+
+## Measurement 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`, review round 2, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`,
+review worktree at `a8744fb2`: 674 s (11m14), 3276 passed / 24 skipped / 2 failed (the two
+worktree-only JS-suite wrappers). Over the 600 s budget by 74 s. Run alone, after the scratch build
+and before the browser tier; no `--durations` taken. Ledger row recorded.
