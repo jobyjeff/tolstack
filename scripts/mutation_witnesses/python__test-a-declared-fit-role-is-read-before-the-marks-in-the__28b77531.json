@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_a_declared_fit_role_is_read_before_the_marks_in_the_id",
+  "mutations": [
+    {
+      "contract": "A node's declared fit_role is read before any mark in its id.",
+      "issue": "docs/issues/ISSUE_20261209_a_fits_pin_is_read_off_its_node_id_and_the_plates_pilot_boss_keeps_v1s_id_which_names_a_bore.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Ignores the declaration, so the plate's pilot boss reads as a hole again.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "        if declared is not None:\n            return declared",
+      "replace": "        if False:\n            return declared"
+    }
+  ]
+}

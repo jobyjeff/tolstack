@@ -10,6 +10,14 @@
       "find": "            n_lo, n_hi = min(near_pieces, key=lambda s: abs((s[0] + s[1]) / 2.0 - mid))",
       "replace": "            n_lo, n_hi = near_pieces[0]",
       "issue": "docs/sessions/lessons/LESSONS_20261211_four_open_rows_close_on_what_is_already_in_hand.md"
+    },
+    {
+      "contract": "Two places each in two pieces read as the line through the far place's pieces, each bolt bowing on its own.",
+      "note": "Added by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Reads the pair as one disk again.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "    if paired and two_support_points(far_measured) is not None:",
+      "replace": "    if False:",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md"
     }
   ]
 }

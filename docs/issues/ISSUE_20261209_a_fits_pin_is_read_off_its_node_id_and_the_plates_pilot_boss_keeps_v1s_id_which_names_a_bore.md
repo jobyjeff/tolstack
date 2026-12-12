@@ -55,3 +55,18 @@ the id-matching heuristic into a fallback.
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 In `the_blade_root_is_a_line_through_its_two_bearings`: a role read before the id marks.
+
+## Addendum 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings): done, option (a)
+
+A node may declare `fit_role: pin | hole` (`topology.FIT_ROLES`); the fit rule
+reads it before any mark in the id (`zone_rules.fit_role`). Declared on six
+v2 nodes: the outboard seat, the inboard race and the hub's boss (pins), the
+raceway and the piston body's pilot bore (holes), and the plate's pilot boss
+(pin). The three study fits now derive: the outboard seat in its bearing
+(0.011581° at -7), the boss in the mount's pilot (0.015694°), and the inboard
+race on its raceway, held: Jeff ruled the fit zero on the edge itself, which
+`ruled_zero` now reads for a fit as it did for a dimension. The plate's pilot
+in the piston body reads as a fit too; no study row carries it. One guard
+came with it: the walk outward from a support follows press and transition
+fits only (`body_propagation.CARRYING_FITS`), so a newly declared pin cannot
+carry the lugs' supports into the piston. Lesson: `docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md`.

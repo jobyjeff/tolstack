@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_a_fit_jeff_ruled_zero_is_held_whatever_its_ends_cite",
+  "mutations": [
+    {
+      "contract": "A fit Jeff ruled zero on the edge itself is held, whatever its ends cite.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Never reads the ruling, so the inboard race's fit has no diameter again.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "    if missing and ruled is not None:",
+      "replace": "    if False and ruled is not None:"
+    }
+  ]
+}

@@ -389,6 +389,78 @@ def test_rule_pin_in_bore_a_pin_with_no_cited_diameter_is_a_gap(syn):
     assert "pin_bare_od" in r.detail
 
 
+def _with(tmp_path, nodes=(), edges=()):
+    model = json.loads(json.dumps(SYNTHETIC))
+    model["nodes"] += list(nodes)
+    model["edges"] += list(edges)
+    (tmp_path / "topology_syn.json").write_text(json.dumps(model, ensure_ascii=False),
+                                                encoding="utf-8")
+    return zr.load_model(tmp_path)
+
+
+def test_a_declared_fit_role_is_read_before_the_marks_in_the_id(tmp_path):
+    """2026-12-11 (option (a) of
+    ISSUE_20261209_a_fits_pin_is_read_off_its_node_id_and_the_plates_pilot_boss_keeps_v1s_id_which_names_a_bore.md):
+    the plate's pilot boss keeps v1's id, which names a bore, and the piston's
+    pilot bore names nothing. Read off the ids the fit has no pin; with each
+    node's ``fit_role`` declared, it is a pin in a bore whose pin is the boss."""
+    def spigot(role):
+        return node("plate_spindle_bore_axis", "plate",
+                    size=diameter("plate_spindle_bore_axis", 8.0, 7.99, 8.0),
+                    **({"fit_role": role} if role else {}))
+
+    def seat(role):
+        return node("block_pilot_id", "block", size=diameter("block_pilot_id", 8.0, 8.0, 8.02),
+                    **({"fit_role": role} if role else {}))
+
+    edge = gap("spigot_fit", "pin_in_bore", "plate_spindle_bore_axis", "block_pilot_id")
+    records = dict(RECORDS, **{"syn:plate@plate_spindle_bore_axis": cylinder((0.0, 0.0), 4.0, 30.0),
+                               "syn:block@block_pilot_id": cylinder((0.0, 0.0), 0.0, 10.0)})
+    plain = _with(tmp_path, (spigot(None), seat(None)), (edge,))
+    r = only(zones(plain, "spigot_fit", records), "gap")
+    assert r.reason == "no_pin" and "hole and neither" in r.detail
+    declared = _with(tmp_path, (spigot("pin"), seat("hole")), (edge,))
+    r = only(zones(declared, "spigot_fit", records))
+    assert (r.rule, r.feature) == ("pin_in_bore", "syn:plate@plate_spindle_bore_axis")
+    # The plate also seats on the block, so the pilot keeps its two shifts.
+    assert r.zone.kind == "disk" and r.zone.radius == pytest.approx((8.02 - 7.99) / 2.0)
+    topology = declared.topologies["syn"]
+    assert zr.fit_role(topology, "plate_spindle_bore_axis") == "pin"
+    assert zr.fit_role(topology, "block_fit_bore") == "hole"       # the id, where none is declared
+
+
+def test_a_fit_role_is_one_of_two_words_and_only_on_a_feature_of_one_part():
+    from tolerance_stack.topology import FIT_ROLES, Node, TopologyError
+    assert FIT_ROLES == ("pin", "hole")
+    assert Node(id="n", name="n", parts=("a",), kind="datum_feature", fit_role="pin").fit_role == "pin"
+    with pytest.raises(TopologyError, match="fit_role must be one of"):
+        Node(id="n", name="n", parts=("a",), kind="datum_feature", fit_role="shaft")
+    with pytest.raises(TopologyError, match="fit_role on a node two parts share"):
+        Node(id="n", name="n", parts=("a", "b"), kind="mating_surface", fit_role="pin")
+    doc = (Path(__file__).resolve().parent.parent / "docs" / "DAG_TOPOLOGY.md").read_text(
+        encoding="utf-8")
+    assert "`fit_role`" in doc and "`topology.FIT_ROLES`" in doc
+
+
+def test_a_fit_jeff_ruled_zero_is_held_whatever_its_ends_cite(tmp_path):
+    """The inboard race's balls on their raceway: Jeff ruled the fit zero, and
+    neither end cites a diameter that enters (the race's Ø 64.984 does not, by
+    his ruling). A 0 / 0 / 0 ruled dimension on the fit itself holds it
+    (``ruled_zero``), citing the ruling; without it the fit has no diameter."""
+    nodes = (node("block_race", "block", fit_role="hole"),
+             node("pin_race", "pin", fit_role="pin"))
+    records = dict(RECORDS, **{"syn:block@block_race": cylinder((0.0, 0.0), 0.0, 10.0),
+                               "syn:pin@pin_race": cylinder((0.0, 0.0), 0.0, 10.0)})
+    bare = _with(tmp_path, nodes, (gap("race_fit", "pin_in_bore", "pin_race", "block_race"),))
+    assert only(zones(bare, "race_fit", records), "gap").reason == "no_diameter"
+    ruled_fit = _with(tmp_path, nodes, (gap("race_fit", "pin_in_bore", "pin_race", "block_race",
+                                            band("race_fit", 0.0, 0.0, ruled())),))
+    r = only(zones(ruled_fit, "race_fit", records))
+    assert (r.rule, r.zone.kind, r.confidence) == ("ruled_zero", "none", RULED)
+    assert r.zone.freedoms == fd.FREEDOMS_BY_CLASS["cylinder"]
+    assert r.citation[0]["confidence"] == RULED
+
+
 def test_rule_press_fit_holds_everything_and_prints_a_clearance_the_bands_allow(syn):
     r = only(zones(syn, "press"))
     assert (r.rule, r.zone.kind) == ("press_fit", "none")

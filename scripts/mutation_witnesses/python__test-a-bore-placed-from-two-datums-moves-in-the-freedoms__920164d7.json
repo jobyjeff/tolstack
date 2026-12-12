@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_bore_placed_from_two_datums_moves_in_the_freedoms_each_datum_places",
+  "mutations": [
+    {
+      "contract": "A plane datum places only what moves the feature along its normal.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). The plane keeps the feature's whole shift, so A's row moves the bore across the hub's axis too.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    if datum_class == \"plane\":\n        d = _scale(_dot(at.d, k), k)\n        m = _scale(_dot(swing, k), k)",
+      "replace": "    if datum_class == \"plane\":\n        d = at.d\n        m = _scale(_dot(swing, k), k)"
+    }
+  ]
+}

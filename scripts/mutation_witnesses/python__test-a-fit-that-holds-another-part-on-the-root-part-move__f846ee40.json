@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_fit_that_holds_another_part_on_the_root_part_moves_that_part_not_the_root",
+  "mutations": [
+    {
+      "contract": "A fit that holds another part on the root's part moves that part, never the root.",
+      "issue": "docs/issues/ISSUE_20261209_the_locating_boss_framed_on_blade_1_stops_as_held_by_the_feature.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Lets the deviation's own fit flag the root part again: held_by_the_feature.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "                flags = [(role, mid) for role, mid in flags if mid != edge.id]",
+      "replace": "                flags = list(flags)"
+    }
+  ]
+}

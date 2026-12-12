@@ -44,3 +44,11 @@ binding layer's; `body_propagation.py` was fenced out of this handoff.
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 In `the_blade_root_is_a_line_through_its_two_bearings`.
+
+## Addendum 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings): done
+
+The arm moves about the boss, and the root stays. A fit that holds another
+part, sitting on the root's own part (the arm's bore on the root's boss),
+moves that part by its own holding (here the pilot's two shifts, the seat
+holding the tilts), and never flags the root part. `blade_root_boss_in_pitch_arm_bore`
+reads 0.087339° at -7 and 0.085569° at +72. Lesson: `docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md`.

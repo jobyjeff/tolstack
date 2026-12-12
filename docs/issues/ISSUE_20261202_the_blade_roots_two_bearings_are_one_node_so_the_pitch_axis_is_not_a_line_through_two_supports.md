@@ -128,3 +128,29 @@ beside `vpa_end_stop_v2_blade_bores_to_tan_link_mount_face`. The bore it moves
 is the outboard support of the hinge, and nothing in the base body carries a
 support's shift to the hinge yet. The line through the two bearings would.
 Nine rows now wait on that, not eight.
+
+## Addendum 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings): done
+
+Option (a), with the base side of the 12-09 addendum, is built:
+
+- **No joint node.** `hub_blade1_root_bearing_bore` is out of v2, with the three
+  edges that hung on it (`hub_blade_axis_offset`, and the two that cited
+  216332's ⌖ Ø0.08 A B, one of them inferred). Its bindings stay: they are v1's
+  node, which v1 still draws. Nothing was retracted.
+- **The hinge is the line through the two bearings, on both bodies**
+  (`body_propagation.joint_lines`): its two fits between base and blade are its
+  supports. Points: the KP52BFS428 inner ring's bore at x 176.20 and the
+  212475-003 outer race's outside at x 105.37 (the race's raceway and the
+  blade's race have no frame on blade 1's occurrence), 70.83 apart. Each body's
+  side moves as that line when its carriers move.
+- **Each bore moves per datum** (`datum_share`): A places it along the hub's
+  axis, B across it.
+- **216332's ⌖ Ø0.08 A B** is now `blade_root_boss_to_outboard_bearing_seat`,
+  cited once; 211395-007's ⊥ Ø0.01 A is `blade_root_shoulder_to_pitch_arm_boss`.
+  Both are study rows.
+- The blade's root is the boss the arm sits on (216332's datum B).
+
+Every row this issue's addenda named now derives; the per-row table and the
+totals are in the lesson (`docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md`). Left: the axial route
+(`ISSUE_20261210_the_blades_axial_place_through_its_inboard_bearing_has_no_route.md`,
+reopened), and the inboard race's own binding (filed for Jeff).

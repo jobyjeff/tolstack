@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_bolts_bend_between_its_two_places_turns_the_far_part",
+  "mutations": [
+    {
+      "contract": "A bend of the bolts between their two places moves their place in the far part's holes, and that part follows.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Never reads the bend as between two holders, so it seeds the bolts' other end and reaches nothing.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    bend = _bend_between_holders(topology, graph, root, edge, holds)\n",
+      "replace": "    bend = None\n"
+    }
+  ]
+}

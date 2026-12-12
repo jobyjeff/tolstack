@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_datums_share_drops_what_leaves_the_datum_where_it_is",
+  "mutations": [
+    {
+      "contract": "A datum's own motion that leaves it where it is (an axis turning about itself) places nothing.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Keeps an axis datum's spin, so a clocking is carried to the bores by a cylinder.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    if of_datum:\n        at = twist.about(datum.origin)",
+      "replace": "    if False:\n        at = twist.about(datum.origin)"
+    }
+  ]
+}
