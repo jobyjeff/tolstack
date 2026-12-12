@@ -862,3 +862,11 @@ selection", 29/32; it passed 32/32 `--only` later on the same tree (filed as
 `ISSUE_20261212_selecting_the_chain_study_in_the_nav_stays_in_sweep_mode_twice_then_passes.md`).
 Over the 30-minute budget by about 33 minutes. Slot wait 0 s; the runner's own ledger row.
 (found_by for this entry: docs/sessions/active/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md)
+
+## Measurement 2026-12-11 (the_pitch_plate_is_worked_down_the_hit_list, review)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo <scratch root>` at `c1332141`
+(tree `06986205`): 3760 s for 56 suites / 1042 checks, 56/56. Over the 30-minute budget by about
+33 minutes. Slot wait 0 s; the runner's own ledger row. The slowest suites are in that row's
+`suites` field.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_pitch_plate_is_worked_down_the_hit_list.md)

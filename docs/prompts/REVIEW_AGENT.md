@@ -6445,6 +6445,17 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       and the plan of record is to sign them all. When a suite picks its
       subject from live data, ask what it does once the pool is empty
       (`ISSUE_20261210_the_checklist_browser_suite_needs_an_unsigned_feature_…`).
+- [ ] **A hit-list handoff's corrections can un-sign other bodies' lines, or
+      fail to un-sign their own.** New 2026-12-11
+      (`the_pitch_plate_is_worked_down_the_hit_list`). Run
+      `review_model.py list --topology <id>` twice against the same event
+      log: once with `--topologies-dir` set to an export of `integration`'s
+      topologies, once with the merged ones. Diff the rows. Only the
+      handoff's body may differ. A corrected line whose state does *not*
+      move is outside the fingerprint: `per_length` spans are
+      (`ISSUE_20261211_a_per_length_rate_is_outside_the_sign_off_fingerprint.md`).
+      Export under `data/scratch/`; a temp-dir export hits MAX_PATH on study
+      file names.
 - [ ] **A twin edge's note copied from its sibling states a fact true of only
       one.** New 2026-11-18 (`the_pitch_plate_is_an_assembly_with_its_bushings`):
       the `tan_link_` edge note said Jeff's binding stands on

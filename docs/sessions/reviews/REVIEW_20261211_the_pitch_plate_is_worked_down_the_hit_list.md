@@ -145,10 +145,10 @@ in the default tier (below).
   a flag it ignores, so its 344/344 had two `[real]` checks unarmed.
 - **`test_body_propagation` + `test_zone_rules`**, re-pointed at the scratch
   root by a pytest plugin: **169 passed, no skips**.
-- **Post-merge default tier, in the review worktree:** RESULT_DEFAULT
-- **Browser tier, whole, `--repo` the scratch root:** RESULT_BROWSER
-- **Witness gate `--changed-since integration --budget-min 10`:** RESULT_WITNESS
-- **`data/` pollution:** RESULT_POLLUTION
+- **Post-merge default tier, in the review worktree:** **2 failed, 3289 passed, 25 skipped, 5 deselected, 725 s** (12m05s). The two failures are the worktree-only JS wrappers `test_viewer_js_suite` and `test_annotate_js_suite`; both tiers are green through the scratch root above. This repo's conftest prints no contention header lines. OVER BUDGET by 2m05s: ledger row recorded, and the measurement appended to `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+- **Browser tier, whole, `--repo` the scratch root:** **56/56 suites, 1042 checks, exit 0**, 3760 s, slot wait 0 s, with the `node_modules` junction armed. The Checklist suite passed 16/16 against the log carrying this session's sign-offs. Over the 30-minute merge budget by ~33 min: the runner recorded its own ledger row, and the measurement is appended to `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`.
+- **Witness gate `--changed-since integration --budget-min 10`:** **0 of 1181 entries reachable**, exit 0. The one entry anchored in the topology file sits more than 30 lines from every hunk and is left to the sweep.
+- **`data/` pollution:** none. No file under the main checkout's `data/` outside `data/scratch/` changed during the default tier.
 
 ## Findings
 
