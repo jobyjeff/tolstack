@@ -78,10 +78,13 @@ MODEL_V2_COUNTS = {
     # 2026-12-09 (the_piston_body_is_held_in_the_end_stop_model): the piston
     # body's top face, one feature; its two dimensions in and the bore-to-shoulder
     # edge out, one dimension more. 2026-12-11: the gas-spring mount's boss
-    # from its datum B, one more.
-    "bodies": 5, "parts": 40, "features": 137, "dimensions": 110,
-    "interfaces": 67, "contacts": 25, "gaps": 42,
-    "between_bodies": 10, "within_bodies": 57, "joints": 50,
+    # from its datum B, one more. 2026-12-11 (the_blade_root_is_a_line_through_
+    # its_two_bearings): the blade's hinge node out (two shared features, one
+    # contact between bodies, one joint) with the three edges on it, and the
+    # boss's squareness to the shoulder in: two features and two dimensions fewer.
+    "bodies": 5, "parts": 40, "features": 135, "dimensions": 108,
+    "interfaces": 66, "contacts": 24, "gaps": 42,
+    "between_bodies": 9, "within_bodies": 57, "joints": 49,
     # Since 2026-12-03 (the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount)
     # the blade's two bearings and the hub's chain: two parts (the KP52BFS428
     # outboard bearing, the 212475-003 inboard outer race); ten features (the
@@ -179,10 +182,10 @@ def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
     assert len(v2_view["bodies"]) == 5
     assert len(v2_view["parts"]) == 40
     assert len(v2_view["features"]) == MODEL_V2_COUNTS["features"]
-    assert sum(1 for f in v2_view["features"] if f["shared"]) == 50, \
-        "25 nodes on two parts are 50 shared features, two each"
+    assert sum(1 for f in v2_view["features"] if f["shared"]) == 48, \
+        "24 nodes on two parts are 48 shared features, two each"
     assert len(v2_view["dimensions"]) == MODEL_V2_COUNTS["dimensions"]
-    assert len(v2_view["interfaces"]) == 67
+    assert len(v2_view["interfaces"]) == 66
 
 
 #: The base's parts, (features, dimensions) each, since the gas-spring mount
@@ -197,9 +200,10 @@ def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
 #: the dimension from its bore to it (7, 6 -> 8, 7), and the bushing is ground's.
 #: Since 2026-12-03 the hub carries its datums A and B and blade 1's two
 #: bearing bores, the top bearing bore's floor and the top of the boss, and the
-#: eight edges between them and the mount (4, 3 -> 10, 11).
+#: eight edges between them and the mount (4, 3 -> 10, 11). Since 2026-12-11 the
+#: blade's hinge node and the open edge to it are gone (10, 11 -> 9, 10).
 MODEL_V2_BASE_PARTS = {
-    "hub": (10, 11),
+    "hub": (9, 10),
     "tan_link_mount_215175_002": (9, 8),
     "sealed_bushing_214723_002": (4, 3),
     "gas_spring_mount_213668_002": (9, 9),  # +1 2026-12-11: the boss from B
@@ -224,8 +228,9 @@ def test_model_v2_interfaces_inside_a_body_are_grounds_nine_the_plates_sixteen_t
     assert within == MODEL_V2_WITHIN
     between = [i["id"] for i in v2_view["interfaces"] if i["within"] is None]
     # 10 since 2026-12-03: the blade root's two bearing supports, each a fit
-    # between ground and the blade beside the pitch axis's joint node
-    assert len(between) == 10
+    # between ground and the blade beside the pitch axis's joint node; 9 since
+    # 2026-12-11, the joint node gone (the hinge is the line through the two)
+    assert len(between) == 9
     for interface in v2_view["interfaces"]:
         if interface["within"] is None:
             assert len(interface["bodies"]) == 2, interface["id"]

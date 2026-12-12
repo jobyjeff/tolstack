@@ -1090,6 +1090,13 @@ REAL_CALLOUTS = [
         ("plus_minus", 12.05, {"plus": 0.05, "minus": 0.05}),
         ("flatness", 0.05, {}),
         ("datum", None, {"datums": ["F"]})]),
+    ("⌖ Ø0.08 A B with ⌭ 0.03 (CC)", None, [
+        ("position", 0.08, {"diametral": True, "datums": ["A", "B"]}),
+        ("cylindricity", 0.03, {})]),
+    ("Ø 64.000 -0.025/-0.051 with ⊥ Ø0.01 A, datum B", None, [
+        ("size", 64.0, {"plus": -0.025, "minus": 0.051, "diametral": True}),
+        ("perpendicularity", 0.01, {"diametral": True, "datums": ["A"]}),
+        ("datum", None, {"datums": ["B"]})]),
     ("⌓ 0.05 B A, ⌓ 0.04 B, ⌓ 0.03 J↔K (CC)", None, [
         ("profile", 0.05, {"datums": ["B", "A"]}),
         ("profile", 0.04, {"datums": ["B"]}),
@@ -1109,6 +1116,14 @@ REAL_CALLOUTS = [
         ("size", 5.5, {"plus": 0.1, "minus": 0.1, "diametral": True}),
         ("position", 0.1, {"modifier": "mmc", "diametral": True, "datums": ["A", "B", "C"]})]),
 ]
+
+
+def test_a_size_whose_two_limits_are_both_below_its_nominal_reads():
+    """2026-12-11: 211395-007 prints the pitch arm's boss 'Ø 64.000
+    -0.025/-0.051'. The upper limit is negative too: plus -0.025, minus 0.051,
+    and the ⊥ frame after it still reads."""
+    assert statements("Ø 64.000 -0.025/-0.051") == [
+        ("size", 64.0, {"plus": -0.025, "minus": 0.051, "diametral": True})]
 
 
 def test_an_unsigned_upper_limit_needs_its_lower_limits_minus_sign():

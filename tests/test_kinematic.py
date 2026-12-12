@@ -2318,8 +2318,7 @@ READ_OFF_THE_SHEETS.update({
         0.0, 0.01, "214820-002", 1, "D7", "traced",
         "Ø 4.826 +0.038/0.000 with ⌖ Ø0.02 A"),
     "blade_root_boss_to_outboard_bearing_seat": (
-        0.0, 0.04, "216332", 4, None, "traced",
-        "⌖ Ø0.08 A B with ⌭ 0.03 on the bearing land (CC)"),
+        0.0, 0.04, "216332", 4, None, "traced", "⌖ Ø0.08 A B with ⌭ 0.03 (CC)"),
     "blade_root_shoulder_to_pitch_arm_boss": (
         0.0, 0.005, "211395-007", 1, "H8", "traced",
         "Ø 64.000 -0.025/-0.051 with ⊥ Ø0.01 A, datum B"),

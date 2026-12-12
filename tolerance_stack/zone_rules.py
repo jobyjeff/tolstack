@@ -418,8 +418,9 @@ CALLOUT_PATTERNS: Tuple[Tuple[str, str], ...] = (
     ("frame", rf"(?P<sym>{_SYM})\s*(?P<dia>Ø)?\s*(?P<val>{_NUM})(?:\s*(?P<mod>{_MOD}))?{_DATUMS}"),
     # A band's upper limit may be printed unsigned ("Ø 106.310 0.000/-0.025"):
     # its lower limit's minus sign is then required, so a bare ratio never reads.
+    # Both limits may be below the nominal ("Ø 64.000 -0.025/-0.051", 211395-007).
     ("size", rf"(?:(?P<count>\d+)X\s+)?Ø\s*(?P<nom>{_NUM})\s*(?:±\s*(?P<pm>{_NUM})|"
-             rf"(?P<signed>\+)?(?P<plus>{_NUM})\s*/\s*(?(signed)-?|-)(?P<minus>{_NUM}))"),
+             rf"(?P<signed>\+)?(?P<neg>-)?(?P<plus>{_NUM})\s*/\s*(?(signed)-?|-)(?P<minus>{_NUM}))"),
     ("basic", rf"(?P<nom>{_NUM})\s*(?:\(basic(?:,\s*boxed)?\)|basic)"
               rf"(?:\s+from\s+datum\s+(?P<from>[A-Z])(?![A-Za-z]))?"),
     ("plus_minus", rf"(?:(?P<count>\d+)X\s+)?(?P<nom>{_NUM})\s*±\s*(?P<pm>{_NUM})"),
@@ -465,6 +466,8 @@ def _statement(name: str, m: "re.Match[str]", previous: Optional[Statement]) -> 
             plus = minus = _f(g["pm"])
         else:
             plus, minus = _f(g["plus"]), _f(g["minus"])
+            if g.get("neg") and plus is not None:
+                plus = -plus
         return Statement("size", text, value=_f(g["nom"]), plus=plus, minus=minus,
                          diametral=True, count=count)
     if name == "basic":

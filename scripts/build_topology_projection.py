@@ -1664,6 +1664,9 @@ def project_node(topology: Topology, node: Node, branch_nodes: Sequence[str],
         # The kind of joint a node two parts share states (INTERFACE_KINDS,
         # since 2026-11-17), `null` for a seat and on every one-part node.
         "interface": node.interface,
+        # Which end of a fit a one-part node is, where its id would misread it
+        # (topology.FIT_ROLES, since 2026-12-11); `null` where the id decides.
+        "fit_role": node.fit_role,
         "note": node.note,
         "source_ref": as_plain(node.source_ref),
         "confidence": node.source_ref.confidence if node.source_ref else None,

@@ -154,6 +154,11 @@
 // the `{subject, field}` row node_size() writes inside a size whose node names
 // a spec-library row (`Node.size_library`). The row is a demo value, and rides
 // beside the drawing citation only to carry the key.
+//
+// The thirteenth (the_blade_root_is_a_line_through_its_two_bearings,
+// 2026-12-11), all shape and no number: every projected node's `fit_role`
+// (`null` -- no demo node declares which end of a fit it is; the builder writes
+// `null` for an undeclared one).
 
 (function (VA) {
   "use strict";
@@ -495,6 +500,7 @@
             "branch": false,
             "face": null,
             "hardware_ref": null,
+            "fit_role": null,
             "interface": null,
             "size": null,
             "size_gap": null,
@@ -516,6 +522,7 @@
             "branch": true,
             "face": null,
             "hardware_ref": null,
+            "fit_role": null,
             "interface": null,
             "size": null,
             "size_gap": null,
@@ -537,6 +544,7 @@
             "branch": false,
             "face": null,
             "hardware_ref": null,
+            "fit_role": null,
             "interface": null,
             "size": null,
             "size_gap": null,
@@ -557,6 +565,7 @@
             "branch": false,
             "face": null,
             "hardware_ref": null,
+            "fit_role": null,
             "interface": null,
             "size": {
               "id": "arm_tip_diameter",
@@ -569,6 +578,7 @@
               "mmc": null,
               "plus_minus": 0.02,
               "hardware_ref": null,
+            "fit_role": null,
               "source_ref": {
                 "kind": "drawing",
                 "document": "215197",
@@ -622,6 +632,7 @@
             "branch": false,
             "face": null,
             "hardware_ref": null,
+            "fit_role": null,
             "interface": null,
             "size": null,
             "size_gap": "the bushing bore is not dimensioned on any sheet in hand",
@@ -642,6 +653,7 @@
             "branch": false,
             "face": null,
             "hardware_ref": null,
+            "fit_role": null,
             "interface": null,
             "size": null,
             "size_gap": null,
@@ -675,6 +687,7 @@
               "mmc": null,
               "plus_minus": 0.02,
               "hardware_ref": null,
+            "fit_role": null,
               "source_ref": {
                 "kind": "drawing",
                 "document": "215197",
@@ -743,6 +756,7 @@
               "mmc": null,
               "plus_minus": null,
               "hardware_ref": null,
+            "fit_role": null,
               "source_ref": {
                 "kind": "parts_list",
                 "document": "217755",
@@ -808,6 +822,7 @@
               "mmc": null,
               "plus_minus": null,
               "hardware_ref": null,
+            "fit_role": null,
               "source_ref": {
                 "kind": "workbook",
                 "document": "demo.xlsx",
@@ -863,6 +878,7 @@
               "mmc": null,
               "plus_minus": null,
               "hardware_ref": null,
+            "fit_role": null,
               "source_ref": null,
               "note": null,
               "form": null
@@ -907,6 +923,7 @@
               "mmc": null,
               "plus_minus": null,
               "hardware_ref": null,
+            "fit_role": null,
               "source_ref": {
                 "kind": "spec",
                 "document": "STRUT-DATASHEET.pdf",

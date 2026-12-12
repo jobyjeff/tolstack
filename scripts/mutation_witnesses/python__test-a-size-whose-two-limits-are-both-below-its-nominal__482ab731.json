@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_a_size_whose_two_limits_are_both_below_its_nominal_reads",
+  "mutations": [
+    {
+      "contract": "A size whose upper limit is printed negative reads as a band below its nominal.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Drops the upper limit's sign, so the boss's band reads above its nominal.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "            if g.get(\"neg\") and plus is not None:\n                plus = -plus",
+      "replace": "            if False:\n                plus = -plus"
+    }
+  ]
+}
