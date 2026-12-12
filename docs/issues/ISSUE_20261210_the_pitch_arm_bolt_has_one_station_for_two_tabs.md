@@ -1,12 +1,11 @@
 ---
 type: bug
 priority: low
-status: triaged
+status: open
 area: topology/v2 pitch arm
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
-handoff: docs/sessions/HANDOFF_20261211_the_last_three_bodies_are_worked_down_the_hit_list.md
 ---
 
 # The pitch-arm bolt has one station for two tabs, and the slot is stated twice
@@ -37,3 +36,15 @@ stacks do. Then say which of the two slot edges places the far tab.
 - The mount end avoids this because its countersunk bushing floats.
 
 Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f11_arm_bolt_two_tabs.png`.
+
+## 2026-12-12: signed needs_jeff, not fixed; set back to open
+
+The blade's hit-list session
+(`the_last_three_bodies_are_worked_down_the_hit_list`) was told to sign this
+as what it is, not resolve it. It signed
+`feature:pitch_arm_bolt_shank_at_link_bore` `needs_jeff`, with this issue's
+question. Its value (NAS8703 ØD unplated, .1895/.1890) is right. The two
+slot edges (`pitch_arm_tab_slot_width`, `pitch_link_lower_inner_race_width`)
+and the shank's straightness span were each signed `checked` on their own
+values. The `handoff:` back-link is removed and the status is `open` again,
+so that handoff's Complete does not mark this resolved.

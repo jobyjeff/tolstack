@@ -3923,10 +3923,27 @@ async function testTheChecklist(browser, label) {
   const file = JSON.parse(await readFile(join(REPO, "docs", "topologies", "topology_vpa_end_stop_v2.json"), "utf8"));
   const events = ((servedLog && servedLog.events) || []).filter((e) => e && e.topology_id === CHECKLIST_TOPOLOGY);
   const signedLines = new Set(events.map((e) => e.line));
+  // The feature the page signs: one the served log does not name, or, once
+  // every feature is signed (2026-12-12), the first, with its events left out
+  // of the copy served to this page -- a sign-off on a signed line supersedes
+  // an event the fake folder does not hold.
+  const fourQuestions = list.lines.filter((l) => l.kind === "feature" && l.questions.length === 4 &&
+    l.id !== "feature:piston_cover_pilot_bore");
+  const boss = ((fourQuestions.find((l) => !signedLines.has(l.id)) || fourQuestions[0]) || {}).id;
+  const bossServedFiltered = signedLines.delete(boss);
   const server = await startRepoRootServer();
   const url = `http://127.0.0.1:${server.address().port}`;
   const page = await browser.newPage({ viewport: { width: 1700, height: 1200 } });
   page.on("pageerror", (e) => errors.push(String(e)));
+  if (bossServedFiltered) {
+    await page.route("**/model-review/log.json", async (route) => {
+      const res = await route.fetch();
+      const served = await res.json();
+      served.events = (served.events || []).filter((e) =>
+        !(e && e.topology_id === CHECKLIST_TOPOLOGY && e.line === boss));
+      await route.fulfill({ response: res, json: served });
+    });
+  }
   // A folder grant in memory: the repo root with an empty data/ tree.
   await page.addInitScript(() => {
     function dir(name) {
@@ -4028,13 +4045,9 @@ async function testTheChecklist(browser, label) {
       gridSelected.some((id) => String(id).includes("piston_cover_flange_to_end_stop")));
 
     // Jeff signs a line from the row: the event is the script's shape, the
-    // served copy is rewritten, and the row turns. On a feature the served
-    // log does not name (2026-12-10: the boss this used to sign is signed now,
-    // and a sign-off on a signed line supersedes an event the fake folder
-    // does not hold).
-    const boss = (list.lines.find((l) => l.kind === "feature" && !signedLines.has(l.id) &&
-      l.questions.length === 4) || {}).id;
-    console.log(`  signing from the page: ${boss}`);
+    // served copy is rewritten, and the row turns. On the feature picked
+    // above, which the log served to this page does not name.
+    console.log(`  signing from the page: ${boss}${bossServedFiltered ? " (its events left out of the served copy)" : ""}`);
     await page.click(`#detail tr.ck__row[data-review-line="${boss}"]`);
     const form = `#detail [data-review-detail="${boss}"] details.ck__sign`;
     await page.waitForSelector(form, { timeout: 10000 });
