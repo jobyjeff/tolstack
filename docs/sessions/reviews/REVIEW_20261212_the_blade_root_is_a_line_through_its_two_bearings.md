@@ -3,8 +3,8 @@ type: review
 handoff: docs/sessions/active/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
 reviewer: agent
 date: 2026-12-12
-verdict: APPROVE
-blockers: 0
+verdict: REQUEST CHANGES
+blockers: 1
 ---
 
 # Review: the_blade_root_is_a_line_through_its_two_bearings
@@ -112,12 +112,70 @@ shot (nit).
   - The run was **over budget by 2m16s**. The ledger row is recorded and
     appended to `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
   - This repo's conftest prints no contention header lines.
-- **Whole browser tier and witness gate:** see "Post-merge tiers" below.
+- **Whole browser tier and witness gate:** see "Post-merge tiers" below (one suite red: the blocker).
 
 The tactical record is consistent with the diff: a full run with counts,
 fixes, and re-runs of the touched files. Its witness run was 16/16 `--only`.
 
+## Post-merge tiers
+
+- **Whole browser tier**, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rvbl1211/a`:
+  **55/56 suites, exit 1**, slot wait 0 s, `node_modules` armed. The runner
+  recorded its own ledger row for tree `706ed1ca`; it notes HEAD moved to
+  `186192d8`, which was my docs-only commit. The red suite is
+  `the map (the counts on both models, the one selection on four surfaces, the view)`
+  at 30/32. The previous review's whole tier, on this branch's base
+  `b8b84e67`, was 56/56
+  (`REVIEW_20261211_the_pitch_plate_is_worked_down_the_hit_list.md`). Both red
+  sub-checks name the node this handoff retired, so they belong to this diff.
+  See the blocker.
+- **Witness gate**, `node scripts/run_mutation_witness_tests.mjs --repo …/rvbl1211/a --changed-since b8b84e67 --budget-min 10`:
+  **30/30 witnessed, 0 left to the sweep**, 2m10s, exit 0.
+
 ## Findings
+
+### Blocker
+
+1. **Two `[real]` map checks go red, because the map no longer draws a joint
+   between the hub and the blade.**
+   - *Location:* `scripts/run_viewer_browser_tests.mjs:4239-4316` and `:4373-4378`.
+   - *What fails:*
+     - "the hub to blade joint is the model's rotary joint: the map draws its
+       rotary symbol, its hover says so, and the tree's joint row reads rotary"
+       measured `{"symbol":null,"title":null,"tree":null}`.
+     - "a part's row hovered in the tree lights … the interfaces to its
+       neighbours as touching" expects `interface:hub_blade1_root_bearing_bore`
+       to be hot.
+   - *What's wrong:* both checks read `hub_blade1_root_bearing_bore`, which v2
+     no longer has.
+     - Since this merge, v2's map and tree show no rotary joint between the hub
+       and the blade at all. The hinge exists only as `joint_lines` in the
+       sensitivities projection.
+     - The tactical fixed the fast-tier pin that named the node (the resolver
+       check in `apps/viewer/tests.js`). It did not grep the browser runner:
+       `git grep -n hub_blade1_root_bearing_bore -- scripts` finds both checks.
+     - It ran no browser suite. Its record says "No browser suite was added or
+       changed", but a suite reading the model it changed was broken.
+   - *Why it is not an inline fix:* what replaces these checks is a decision
+     about designed behaviour. One option is to assert the two bearing fits
+     stand for the joint. The other is that the map should draw the hinge as
+     the line through them, which is page work the handoff fenced to the page
+     handoffs. A renamed guard also moves `DECLARED_GUARDS` and its witness
+     specs.
+   - *Fix:*
+     - Re-point both checks at what v2 now draws for the hub-to-blade joint,
+       for example the two fits
+       `blade_root_outboard_seat_in_bearing_bore` and
+       `blade_root_inboard_race_on_outer_raceway`. Move their specs and the
+       browser pin with them.
+     - If the map should draw the hinge itself, file that as an issue for the
+       page handoffs.
+     - Run `--only "the map (the counts on both models"` against a root built
+       from the branch.
+   - *Also check:* the other hits of that grep read v1, where the node still
+     exists, and their suites were green: the sweep-tree Pick at `:10121` and
+     annotate's `run_tests.cjs:7430`. The `tests/debug_*.mjs` hits are hand
+     tools.
 
 ### Should-fix (filed, not fixed)
 
@@ -165,3 +223,28 @@ zero because the freedom its callout bounds is no freedom of its zone.
 ## Found on arrival
 
 Nothing. The review worktree was clean.
+
+## Verdict
+
+**REQUEST CHANGES.** There is one blocker: the merged tree reddens the map's
+browser suite. Everything else holds up:
+
+- provenance is honest and nothing was invented;
+- every figure in the lesson re-derives to 6 dp;
+- the default tier, both armed fast tiers, the re-pointed `[real]` propagation
+  tests and the witness gate are green.
+
+`integration` was **not** moved. The review branch carries the fast-forwarded
+handoff plus this report, the issue and the overlay entry. The should-fix is
+filed. Rework is the blocker alone. The re-review needs only
+`--only "the map (the counts on both models"` on a rebuilt root, plus the
+witness `--only` for any moved spec.
+
+## Note for the next reviewer
+
+- **Before trusting "no browser suite was added or changed"**, run
+  `git grep` over `scripts/run_viewer_browser_tests.mjs` for every id the diff
+  removes. A retired node is read by the `[real]` browser checks too.
+- **My scratch root** is `C:/workspace/tolstack/data/scratch/rvbl1211/a`. It
+  was built from `a269ebd7`, has every stamp clean, and the contacts were
+  rebuilt. It is reusable with `--allow-older-tree`.
