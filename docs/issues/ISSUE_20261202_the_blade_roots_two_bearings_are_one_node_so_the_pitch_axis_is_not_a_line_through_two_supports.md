@@ -114,3 +114,17 @@ Picture: `docs/sessions/reviews/shots_20261210_the_whole_model_read_fresh/f03_ro
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 Option (a) adopted (Jeff's two-support rule of 2026-12-02): staged in batch 2 as `the_blade_root_is_a_line_through_its_two_bearings`, with the three issues that hang on it.
+
+## Addendum 2026-12-11 (four_open_rows_close_on_what_is_already_in_hand)
+
+The outboard bearing's own row now joins the hub rows above.
+`blade_outboard_bearing_od_to_bore` was re-derived from MIL-B-7949E 4.5.2: each
+eccentricity is an indicator's variation, twice the offset, so the band is
+±0.05461 (it was ±0.09017). `zone_rules`' `ruled_band` reads it as a disk of
+that radius on the bore's two shifts.
+
+The composed row went from `no_ruled_rule` to `locates_no_joint` at both stops,
+beside `vpa_end_stop_v2_blade_bores_to_tan_link_mount_face`. The bore it moves
+is the outboard support of the hinge, and nothing in the base body carries a
+support's shift to the hinge yet. The line through the two bearings would.
+Nine rows now wait on that, not eight.

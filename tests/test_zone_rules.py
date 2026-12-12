@@ -1095,6 +1095,31 @@ def test_real_every_study_edge_returns_a_zone_or_a_gap(model):
             json.dumps(r.as_dict())
 
 
+def test_real_the_three_rules_of_2026_12_11_reach_their_rows(model):
+    """The outboard bearing's band is a ``ruled_band`` disk of its re-derived
+    half-width (MIL-B-7949E 4.5.2: each eccentricity is twice the offset); the
+    tangential lug seat's squareness tilts the seat over its rectangle at its
+    smallest reach; the clocking bolts' straightness pairs the two shanks in
+    pieces and reads one shank's span, never both bolts end to end."""
+    records = zr.index_frames(real_frames())
+    (bearing,) = zr.edge_zones(model, "vpa_end_stop_v2", "blade_outboard_bearing_od_to_bore",
+                               records)
+    assert (bearing.status, bearing.rule, bearing.zone.kind) == ("zone", "ruled_band", "disk")
+    assert bearing.zone.radius == pytest.approx((0.0012 / 2 + 0.0016 / 2 + 0.0015 / 2) * 25.4)
+    seat = only(zr.edge_zones(model, "vpa_end_stop_v2",
+                              "pitch_plate_tan_link_flanged_bushing_bore_to_seat", records))
+    assert (seat.rule, seat.zone.kind) == ("square_to_bore", "orientation")
+    assert seat.zone.footprint.shape == "rectangle" and "smallest reach" in seat.needed
+    size = records[model.token("vpa_end_stop_v2", "pitch_plate_215735_001",
+                               "tan_link_flanged_bushing_plate_seat")]["size"]
+    assert 0.95 < size["reach_scale"] < 1.0
+    (shank,) = zr.edge_zones(model, "vpa_end_stop_v2", "pitch_arm_clocking_bolt_shank_root_to_arm",
+                             records)
+    assert (shank.status, shank.rule) == ("zone", "straightness_per_length")
+    assert "paired with the nearest" in shank.needed
+    assert shank.zone.radius < 0.003 * 20.0 / 2.0   # one shank of ~12, not ~70 end to end
+
+
 def test_real_every_ruled_zero_the_study_reaches_is_held(model):
     """The study's structural edges Jeff ruled zero (a 0 / 0 / 0 band, no
     callout) are each a held zone with its ruling's confidence: nine of the
@@ -1105,7 +1130,7 @@ def test_real_every_ruled_zero_the_study_reaches_is_held(model):
         edge = model.topologies[topology_id].edge(edge_id)
         ref = zr._raw_dimension(model, topology_id, edge_id).get("source_ref") or {}
         # a ruled band with width (MS27642-52's, 2026-12-09) is a derivation
-        # with no callout, not a zero: its gap is no_ruled_rule
+        # with no callout, not a zero: a ruled_band disk since 2026-12-11
         zero = edge.dimension is not None and edge.dimension.min == edge.dimension.max == 0.0
         if edge.kind == "structural" and ref.get("confidence") == RULED and zero:
             ruled.append(edge_id)
