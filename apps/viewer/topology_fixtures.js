@@ -578,7 +578,6 @@
               "mmc": null,
               "plus_minus": 0.02,
               "hardware_ref": null,
-            "fit_role": null,
               "source_ref": {
                 "kind": "drawing",
                 "document": "215197",
@@ -687,7 +686,6 @@
               "mmc": null,
               "plus_minus": 0.02,
               "hardware_ref": null,
-            "fit_role": null,
               "source_ref": {
                 "kind": "drawing",
                 "document": "215197",
@@ -756,7 +754,6 @@
               "mmc": null,
               "plus_minus": null,
               "hardware_ref": null,
-            "fit_role": null,
               "source_ref": {
                 "kind": "parts_list",
                 "document": "217755",
@@ -822,7 +819,6 @@
               "mmc": null,
               "plus_minus": null,
               "hardware_ref": null,
-            "fit_role": null,
               "source_ref": {
                 "kind": "workbook",
                 "document": "demo.xlsx",
@@ -878,7 +874,6 @@
               "mmc": null,
               "plus_minus": null,
               "hardware_ref": null,
-            "fit_role": null,
               "source_ref": null,
               "note": null,
               "form": null
@@ -923,7 +918,6 @@
               "mmc": null,
               "plus_minus": null,
               "hardware_ref": null,
-            "fit_role": null,
               "source_ref": {
                 "kind": "spec",
                 "document": "STRUT-DATASHEET.pdf",
