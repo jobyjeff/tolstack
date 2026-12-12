@@ -45,3 +45,26 @@ procedure.
 
 **Recommendation:** (a) for 1 and 2, before the blade's session, since they
 recur on every body. (b) can wait.
+
+## 2026-12-12 — four more cases, from the third body (added at review)
+
+The review of `the_last_three_bodies_are_worked_down_the_hit_list` files these
+here so they keep an owner once that handoff completes. Its lesson,
+"What the questions left unclear or missing", has the detail:
+
+1. **A zone-less citation passes `crop_shows_the_callout` unless someone looks.**
+   Three v2 citations cropped the whole sheet. `crops.json` already marks them
+   `located_by: sheet_full`, so the answer could be derived from that field.
+2. **A note saying a source is missing is never re-checked.**
+   `pitch_arm_bolt_head_to_shank` said the NAS8703 sheet was absent for ten days
+   after it arrived. A check of v2's notes for "not in data/inbox" against the
+   inbox would catch this class.
+3. **A two-part mating node is one line, and only one side can be bound.**
+   For `pitch_arm_bolt_head_seat`, `surface_is_this_feature` is
+   `does_not_apply` because the bolt has no mesh. The arm's countersink (faces
+   70/71) is unbound and could be bound.
+4. **"Bound: no" hides a v1 binding of the same node on another part.** The four
+   link sphere centres are bound on v1's link-assembly meshes. v2 shows them
+   unbound because it puts the node on the race part.
+
+Cases 1 and 2 fit option (b): derived checks, not new questions.

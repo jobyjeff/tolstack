@@ -6954,6 +6954,16 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       before and after. Then check that every new stop has an owning issue or
       a staged handoff (a `handoff:` back-link). "The zone exists" is not
       "the row closes".
+- [ ] **A hit-list handoff's sign-offs are fingerprinted against its own
+      corrections.** New 2026-12-12
+      (`the_last_three_bodies_are_worked_down_the_hit_list`). Before the merge,
+      `review_model.py --data-root C:\workspace\tolstack\data list --topology
+      vpa_end_stop_v2 --state not_checked` shows every `corrected` line as
+      `not_checked`, because the base tree does not have the correction yet.
+      Run the DoD's `list` after the merge. Recompute zones in sign-off
+      evidence and new `zone`s with `build_viewer_crops.page_native_grid` and
+      `zone_cell`. Recount verdicts over the event range, counting the
+      superseding re-signs separately.
 
 ## Architectural errors to check
 
