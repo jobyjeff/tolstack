@@ -1429,10 +1429,25 @@ V2_LEFT_OPEN_DECEMBER_2: set = set()
 V2_THE_BLADE_ROOT_ON_TWO_BEARINGS = {
     "blade_root_boss_to_outboard_bearing_seat", "blade_root_shoulder_to_pitch_arm_boss",
 }
+#: Read on the blade's hit list (2026-12-12, handoff
+#: the_last_three_bodies_are_worked_down_the_hit_list): NAS8703DU8's head to its
+#: shank, NAS8702-8716 sheet 3 note /5/, which the edge's note had said was not
+#: in the inbox. Pinned by value below.
+V2_READ_OFF_THE_HIT_LIST = {"pitch_arm_bolt_head_to_shank"}
 V2_GONE_WITH_THE_JOINT_NODE = {
     "hub_blade_axis_offset", "blade_root_bearing_to_pitch_arm_boss",
     "blade_root_bearing_to_pitch_arm_shoulder",
 }
+
+
+def test_v2_the_arm_bolts_head_to_shank_is_half_its_concentricity_fim():
+    """.003 FIM over a turn is twice the offset between the head's axis and the
+    shank's: +/-.0015 in, 0.0381 mm, read off the spec's note and so inferred."""
+    d = load_topology(MODEL_V2).edge("pitch_arm_bolt_head_to_shank").dimension
+    assert (d.nominal, d.min, d.max, d.plus_minus) == pytest.approx((0.0, -0.0381, 0.0381, 0.0381))
+    assert (d.source_ref.kind, d.source_ref.document, d.source_ref.sheet, d.source_ref.cell,
+            d.source_ref.confidence) == ("spec", "NAS8702-8716.pdf", 3, "note /5/", "inferred")
+    assert ".003 FIM" in d.source_ref.callout
 
 #: The shank edges whose sheets print straightness per inch of length
 #: (2026-12-09, handoff four_rules_derive_the_rows_that_wait_on_no_one): no
@@ -1496,7 +1511,8 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
                        | V2_READ_OFF_THE_SHEETS_IN_HAND | V2_RULED_ZERO
                        | V2_READ_OFF_DECEMBER_2 | V2_READ_OFF_THE_HUB_SHEET
                        | V2_THE_PISTON_BODY_FROM_ITS_TOP | V2_READ_OFF_THE_ARRIVED_SHEETS
-                           | V2_READ_OFF_THE_FRESH_READ | V2_THE_BLADE_ROOT_ON_TWO_BEARINGS):
+                           | V2_READ_OFF_THE_FRESH_READ | V2_THE_BLADE_ROOT_ON_TWO_BEARINGS
+                           | V2_READ_OFF_THE_HIT_LIST):
             assert edge.dimension is not None, edge.id
             continue
         assert edge.dimension is None, edge.id

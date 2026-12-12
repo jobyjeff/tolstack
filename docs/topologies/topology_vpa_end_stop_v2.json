@@ -1295,6 +1295,7 @@
           "document": "215071-C",
           "revision": "C",
           "sheet": 2,
+          "zone": "F8",
           "view": "front view (-002 SHOWN/-001 OPPOSITE)",
           "callout": "Ø 64.030 +0.030/0.000 with ⊥ Ø0.05 A, datum B",
           "export": {
@@ -1756,6 +1757,7 @@
           "document": "213861-002",
           "revision": "A.1",
           "sheet": 1,
+          "zone": "E7",
           "view": "front view",
           "callout": "Ø 14.288 ±0.006 (each of the two race bores)",
           "export": {
@@ -1771,7 +1773,7 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 213861-002's own (DRAWING NO 213861-002), exported 2026-11-30."
           },
           "confidence": "traced",
-          "note": "213861-002 sheet 1 of 1 (PART DEFINITION), page 1190.56 x 841.89 pt: both race bores print Ø 14.288 ±0.006, at bbox [241.7, 179.5, 283.7, 190.7] (⌖ Ø0.15 B) and [266.2, 451.7, 308.2, 462.8] (datum B), the callouts pitch_link_race_bores cites. One size, so which bbox is which end does not change the band."
+          "note": "213861-002 sheet 1 of 1 (PART DEFINITION), page 1190.56 x 841.89 pt: both race bores print Ø 14.288 ±0.006, at bbox [241.7, 179.5, 283.7, 190.7] in zone E7 (⌖ Ø0.15 B) and [266.2, 451.7, 308.2, 462.8] in zone C7 (datum B), the callouts pitch_link_race_bores cites. The sheet does not say which bore is which end of the link; one size, so the band is the same either way, and the zone is E7's, the instance the length edges cite."
         }
       }
     },
@@ -1797,6 +1799,7 @@
           "document": "213861-002",
           "revision": "A.1",
           "sheet": 1,
+          "zone": "E7",
           "view": "front view",
           "callout": "Ø 14.288 ±0.006 (each of the two race bores)",
           "export": {
@@ -1812,7 +1815,7 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 213861-002's own (DRAWING NO 213861-002), exported 2026-11-30."
           },
           "confidence": "traced",
-          "note": "213861-002 sheet 1 of 1 (PART DEFINITION), page 1190.56 x 841.89 pt: both race bores print Ø 14.288 ±0.006, at bbox [241.7, 179.5, 283.7, 190.7] (⌖ Ø0.15 B) and [266.2, 451.7, 308.2, 462.8] (datum B), the callouts pitch_link_race_bores cites. One size, so which bbox is which end does not change the band."
+          "note": "213861-002 sheet 1 of 1 (PART DEFINITION), page 1190.56 x 841.89 pt: both race bores print Ø 14.288 ±0.006, at bbox [241.7, 179.5, 283.7, 190.7] in zone E7 (⌖ Ø0.15 B) and [266.2, 451.7, 308.2, 462.8] in zone C7 (datum B), the callouts pitch_link_race_bores cites. The sheet does not say which bore is which end of the link; one size, so the band is the same either way, and the zone is E7's, the instance the length edges cite."
         }
       }
     },
@@ -5778,7 +5781,32 @@
       "part": "bolt_nas8703du8",
       "from": "pitch_arm_bolt_head_seat",
       "to": "pitch_arm_bolt_shank_at_link_bore",
-      "note": "The bolt's 100 degree head to its shank, which centres the shank in the countersink. Value to come from NAS8703DU8's sheet; no NAS8703 sheet is in data/inbox/specs/."
+      "note": "The bolt's 100 degree head to its shank, which centres the shank in the countersink: NAS8702-8716's note /5/, conical surface of head to ØD within .003 FIM, as +/-0.0381 across the axis.",
+      "dimension": {
+        "id": "pitch_arm_bolt_head_to_shank",
+        "name": "head cone's axis from the shank's, radial",
+        "nominal": 0.0,
+        "min": -0.0381,
+        "max": 0.0381,
+        "plus_minus": 0.0381,
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS8702-8716.pdf",
+          "sheet": 3,
+          "view": "notes",
+          "cell": "note /5/",
+          "callout": "CONCENTRICITY: CONICAL SURFACE OF HEAD TO \"ØD\" WITHIN .003 FIM.",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS8702-8716.pdf",
+            "sha256": "947b97bf30e43468c870d000763b84a6e9de5e33dbef05155e309120dcbd4865",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "inferred",
+          "note": "NAS8702-8716 sheet 3, note /5/ at bbox [117.0, 637.2, 522.9, 648.0]: 'CONCENTRICITY: CONICAL SURFACE OF HEAD TO \"ØD\" WITHIN .003 FIM. \"ØD\" TO THREAD PITCH DIAMETER WITHIN \"Y\" FIM.' (spec library family NAS8702 thru NAS8716, concentricity_rule, event 20261202-nas8702-nas8716-rev2-agentmanual-v0). FIM is an indicator's full movement over a turn, twice the offset between the head's axis and the shank's, so the offset is at most .0015 in = 0.0381 mm either way: a derivation from a traced note, hence inferred, read the way blade_outboard_bearing_od_to_bore reads MIL-B-7949E's eccentricities."
+        }
+      }
     },
     {
       "id": "pitch_arm_link_bore_to_countersink",
