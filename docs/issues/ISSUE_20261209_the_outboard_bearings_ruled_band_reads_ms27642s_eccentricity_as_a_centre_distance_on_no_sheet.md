@@ -1,13 +1,13 @@
 ---
 type: chore
 priority: low
-status: triaged
+status: resolved
 area: topology/v2 hub chain
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps.md
 class: ruled_band_reading
-resolution: burndown 2026-12-11 (strategy): batch 2's `four_open_rows_close_on_what_is_already_in_hand`, deliverable 1, re-reads MIL-B-7949E 4.5.2 and re-derives the band. No ask to Jeff.
+resolution: burndown 2026-12-11 (strategy): batch 2's `four_open_rows_close_on_what_is_already_in_hand`, deliverable 1, re-reads MIL-B-7949E 4.5.2 and re-derives the band. No ask to Jeff. -- handoff completed 2026-12-11 -- closed automatically by dispatch when handoff `four_open_rows_close_on_what_is_already_in_hand` moved to completed/; not independently verified.
 handoff: docs/sessions/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md
 ---
 

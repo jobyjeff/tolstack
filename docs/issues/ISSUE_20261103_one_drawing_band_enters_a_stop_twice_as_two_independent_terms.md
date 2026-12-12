@@ -1,13 +1,13 @@
 ---
 type: bug
 priority: low
-status: triaged
+status: resolved
 area: kinematic study / correlated terms
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261103_each_stop_is_its_own_stack.md
 class: stack_term_double_count
-resolution: burndown 2026-12-11 (strategy): its own condition is met (v2 traces the bore's own position band), so batch 2's `four_open_rows_close_on_what_is_already_in_hand` was amended to drop the borrowed band and re-measure both stops.
+resolution: burndown 2026-12-11 (strategy): its own condition is met (v2 traces the bore's own position band), so batch 2's `four_open_rows_close_on_what_is_already_in_hand` was amended to drop the borrowed band and re-measure both stops. -- handoff completed 2026-12-11 -- closed automatically by dispatch when handoff `four_open_rows_close_on_what_is_already_in_hand` moved to completed/; not independently verified.
 handoff: docs/sessions/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md
 ---
 

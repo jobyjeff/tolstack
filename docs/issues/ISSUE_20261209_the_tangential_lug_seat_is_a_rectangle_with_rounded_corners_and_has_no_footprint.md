@@ -1,13 +1,13 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: tolerance_stack/feature_geometry
 reporter: agent
 audience: strategy
 class: footprint
 found_by: docs/sessions/HANDOFF_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md
-resolution: burndown 2026-12-11 (strategy): batch 2's `four_open_rows_close_on_what_is_already_in_hand`, deliverable 3, is this issue's option 2.
+resolution: burndown 2026-12-11 (strategy): batch 2's `four_open_rows_close_on_what_is_already_in_hand`, deliverable 3, is this issue's option 2. -- handoff completed 2026-12-11 -- closed automatically by dispatch when handoff `four_open_rows_close_on_what_is_already_in_hand` moved to completed/; not independently verified.
 handoff: docs/sessions/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md
 ---
 
