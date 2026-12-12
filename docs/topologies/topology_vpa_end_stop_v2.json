@@ -2120,7 +2120,9 @@
             "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
           },
           "confidence": "traced",
-          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 7.950 +0.015/0.000 at bbox [370.39, 970.11, 485.50, 999.86], the callout pitch_plate_link_flanged_bushing_radius cites for its frame. The size band only."
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 7.950 +0.015/0.000 at bbox [370.39, 970.11, 485.50, 999.86], the callout pitch_plate_link_flanged_bushing_radius cites for its frame. The size band only.",
+          "element_id": "co_11f05c448944",
+          "run_id": "20260819_153213_215735-A"
         }
       }
     },
@@ -2167,7 +2169,9 @@
             "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
           },
           "confidence": "traced",
-          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 8.520 ±0.008 at bbox [478.2, 900.3, 511.3, 916.5], the callout pitch_plate_link_bushing_bores_position cites for its frame. The size band only."
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 8.520 ±0.008 at bbox [478.2, 900.3, 511.3, 916.5], the callout pitch_plate_link_bushing_bores_position cites for its frame. The size band only.",
+          "element_id": "co_a0c2aaf7aba8",
+          "run_id": "20260819_153213_215735-A"
         }
       }
     },
@@ -2535,7 +2539,9 @@
             "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
           },
           "confidence": "traced",
-          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X Ø 7.950 +0.015/0.000 at bbox [1182.66, 740.04, 1289.72, 769.80], the callout pitch_plate_tan_link_flanged_bushing_radius cites for its frame. The size band only."
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X Ø 7.950 +0.015/0.000 at bbox [1182.66, 740.04, 1289.72, 769.80], the callout pitch_plate_tan_link_flanged_bushing_radius cites for its frame. The size band only.",
+          "element_id": "co_837113e3bba6",
+          "run_id": "20260819_153213_215735-A"
         }
       }
     },
@@ -2582,7 +2588,9 @@
             "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
           },
           "confidence": "traced",
-          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X Ø 8.520 ±0.008 at bbox [1234.1, 591.0, 1267.2, 607.2], the callout pitch_plate_tan_link_bushing_bores_position cites for its frame. The size band only."
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X Ø 8.520 ±0.008 at bbox [1234.1, 591.0, 1267.2, 607.2], the callout pitch_plate_tan_link_bushing_bores_position cites for its frame. The size band only.",
+          "element_id": "co_e76c3587ec4c",
+          "run_id": "20260819_153213_215735-A"
         }
       }
     },
@@ -2946,7 +2954,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
           },
           "confidence": "traced",
-          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 41.072 ±0.025 at bbox [103.9, 334.8, 189.7, 350.9] over the M to N length (re-read 2026-12-09 off the text layer). The size band only; the ⌖ Ø0.2 A B is piston_body_id_datum_to_od's and piston_body_id_datum_to_flange's."
+          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 41.072 ±0.025 at bbox [103.9, 334.8, 189.7, 350.9] over the M to N length (re-read 2026-12-09 off the text layer). The size band only; the ⌖ Ø0.2 A B is piston_body_id_datum_to_od's and piston_body_id_datum_to_flange's.",
+          "element_id": "co_ad0f1724d531",
+          "run_id": "20260904_181232_214700-002-A"
         }
       }
     },
@@ -3070,7 +3080,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
           },
           "confidence": "traced",
-          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 40.000 0.000/-0.016 at bbox [510.2, 55.8, 596.9, 78.8], the callout piston_body_id_datum_to_head_boss cites for its frame. The size band only."
+          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 40.000 0.000/-0.016 at bbox [510.2, 55.8, 596.9, 78.8], the callout piston_body_id_datum_to_head_boss cites for its frame. The size band only.",
+          "element_id": "co_45306ff9d6b7",
+          "run_id": "20260904_181232_214700-002-A"
         }
       }
     },
@@ -3932,7 +3944,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. 215198 is the machined mount inside the 215175-001 assembly (215175-A's find 1, 215198-001); 215175-A itself carries no dimension but the (79.00) reference. Sheet 1 note 5 names 215198-001 and its mirror -002, and sheet 1 shows '-001 SHOWN/-002 OPPOSITE'."
           },
           "confidence": "traced",
-          "note": "215198-A sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 12.290 ±0.010 at bbox [180.4, 861.2, 222.4, 872.4], its frame ⌖ Ø0.2 A B at [205.9, 892.4, 254.2, 903.5], datum C, INDIVIDUALLY. Datum A is the base face on the hub (⏥ 0.1, sheet 1 zone B6: the face away from the lugs' bores in the side view), datum B the Ø 215.95 pilot bore (sheet 1 zone F5). The bore's axis lies in a Ø0.2 zone at its basic place from A and B, which the sheet leaves to the model: the zone's component along the mount's axis from A, a radius of 0.1 about zero. The same zone's radial component is tan_link_mount_pilot_to_bore."
+          "note": "215198-A sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 12.290 ±0.010 at bbox [180.4, 861.2, 222.4, 872.4], its frame ⌖ Ø0.2 A B at [205.9, 892.4, 254.2, 903.5], datum C, INDIVIDUALLY. Datum A is the base face on the hub (⏥ 0.1, sheet 1 zone B6: the face away from the lugs' bores in the side view), datum B the Ø 215.95 pilot bore (sheet 1 zone F5). The bore's axis lies in a Ø0.2 zone at its basic place from A and B, which the sheet leaves to the model: the zone's component along the mount's axis from A, a radius of 0.1 about zero. The same zone's radial component is tan_link_mount_pilot_to_bore.",
+          "element_id": "co_0c1197a014b7",
+          "run_id": "20260910_154303_215198-A"
         }
       },
       "note": "The attachment bore's height above the base face: 215198-A's ⌖ Ø0.2 A B on the Ø 12.290 bore, as +/-0.1."
@@ -3972,7 +3986,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. 215198 is the machined mount inside the 215175-001 assembly (215175-A's find 1, 215198-001); 215175-A itself carries no dimension but the (79.00) reference. Sheet 1 note 5 names 215198-001 and its mirror -002, and sheet 1 shows '-001 SHOWN/-002 OPPOSITE'."
           },
           "confidence": "traced",
-          "note": "215198-A sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 12.290 ±0.010 at bbox [180.4, 861.2, 222.4, 872.4], its frame ⌖ Ø0.2 A B at [205.9, 892.4, 254.2, 903.5]. Datum B is the Ø 215.95 +0.03/0.00 pilot bore with ⊥ Ø0.2 A (sheet 1 zone F5). The zone's component across the mount's axis from B, a radius of 0.1 about zero; its component along the axis is tan_link_mount_height."
+          "note": "215198-A sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 12.290 ±0.010 at bbox [180.4, 861.2, 222.4, 872.4], its frame ⌖ Ø0.2 A B at [205.9, 892.4, 254.2, 903.5]. Datum B is the Ø 215.95 +0.03/0.00 pilot bore with ⊥ Ø0.2 A (sheet 1 zone F5). The zone's component across the mount's axis from B, a radius of 0.1 about zero; its component along the axis is tan_link_mount_height.",
+          "element_id": "co_0c1197a014b7",
+          "run_id": "20260910_154303_215198-A"
         }
       },
       "note": "The attachment bore's place from the pilot bore on the hub's boss: 215198-A's ⌖ Ø0.2 A B on the Ø 12.290 bore, as +/-0.1."
@@ -4060,7 +4076,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. 215198 is the machined mount inside the 215175-001 assembly (215175-A's find 1, 215198-001); 215175-A itself carries no dimension but the (79.00) reference. Sheet 1 note 5 names 215198-001 and its mirror -002, and sheet 1 shows '-001 SHOWN/-002 OPPOSITE'."
           },
           "confidence": "traced",
-          "note": "215198-A sheet 1 (PART LAYOUT AND DRAWING NOTES), SECTION C-C, page 1683.78 x 1190.56 pt: 2X Ø 220.42 +0.08/0.00 at bbox [970.5, 159.7, 1012.4, 170.9], its frame ⌖ Ø0.2 A B at [970.3, 187.8, 1018.7, 199.0]. 2X: the bore's two lands. Datum B is the Ø 215.95 +0.03/0.00 pilot bore (zone F5). The upper bore's axis lies in a Ø0.2 cylinder about B's: a radius of 0.1 about zero."
+          "note": "215198-A sheet 1 (PART LAYOUT AND DRAWING NOTES), SECTION C-C, page 1683.78 x 1190.56 pt: 2X Ø 220.42 +0.08/0.00 at bbox [970.5, 159.7, 1012.4, 170.9], its frame ⌖ Ø0.2 A B at [970.3, 187.8, 1018.7, 199.0]. 2X: the bore's two lands. Datum B is the Ø 215.95 +0.03/0.00 pilot bore (zone F5). The upper bore's axis lies in a Ø0.2 cylinder about B's: a radius of 0.1 about zero.",
+          "element_id": "co_caeb09e81ff7",
+          "run_id": "20260910_154303_215198-A"
         }
       },
       "note": "The upper bore the gas-spring mount's boss sits in, about the pilot bore on the hub's boss: 215198-A's ⌖ Ø0.2 A B, as +/-0.1."
@@ -5201,7 +5219,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
           },
           "confidence": "traced",
-          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 41.072 ±0.025 at bbox [103.9, 334.8, 189.7, 350.9] over the M to N length, its frame ⌖ Ø0.2 A B at [90.4, 351.8, 139.7, 367.9]. Datum A is the flange face (⏥ 0.1, zone A8), datum B the outer cylinder, Ø 47.574 0.000/-0.051 with ⊥ Ø0.1 A (zone C5). So the bore's axis lies in a Ø0.2 cylinder about B's: a radius of 0.1 about zero. The outer cylinder's own size is not in this band."
+          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 41.072 ±0.025 at bbox [103.9, 334.8, 189.7, 350.9] over the M to N length, its frame ⌖ Ø0.2 A B at [90.4, 351.8, 139.7, 367.9]. Datum A is the flange face (⏥ 0.1, zone A8), datum B the outer cylinder, Ø 47.574 0.000/-0.051 with ⊥ Ø0.1 A (zone C5). So the bore's axis lies in a Ø0.2 cylinder about B's: a radius of 0.1 about zero. The outer cylinder's own size is not in this band.",
+          "element_id": "co_22be38a75226",
+          "run_id": "20260904_181232_214700-002-A"
         }
       },
       "note": "The bore the plate pilots into, about the outer cylinder the guide rings ride on: 214700-002's ⌖ Ø0.2 A B on the Ø 41.072 bore, as +/-0.1. On this sheet datum B is the outer cylinder, not the bore; the body's other edges start at B or at A, the flange face, as the sheet places them."
@@ -5241,7 +5261,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
           },
           "confidence": "inferred",
-          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 41.072 ±0.025 at bbox [103.9, 334.8, 189.7, 350.9], its frame ⌖ Ø0.2 A B at [90.4, 351.8, 139.7, 367.9]. A is the flange face (⏥ 0.1 at [70.3, 707.8, 108.6, 724.0]) and the frame's primary datum, so the zone stands square to A and the bore's axis tilts from square to A by no more than the Ø0.2. Read as +/-0.1 about zero: an orientation read off a position zone, as an offset, hence inferred. An axis has no distance from a face along itself."
+          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 41.072 ±0.025 at bbox [103.9, 334.8, 189.7, 350.9], its frame ⌖ Ø0.2 A B at [90.4, 351.8, 139.7, 367.9]. A is the flange face (⏥ 0.1 at [70.3, 707.8, 108.6, 724.0]) and the frame's primary datum, so the zone stands square to A and the bore's axis tilts from square to A by no more than the Ø0.2. Read as +/-0.1 about zero: an orientation read off a position zone, as an offset, hence inferred. An axis has no distance from a face along itself.",
+          "element_id": "co_22be38a75226",
+          "run_id": "20260904_181232_214700-002-A"
         }
       },
       "note": "From datum A, the flange face that seats on the pitch plate: the bore's squareness to it, 214700-002's ⌖ Ø0.2 A B on the Ø 41.072 bore, A primary, as +/-0.1."
@@ -5402,7 +5424,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
           },
           "confidence": "traced",
-          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 40.000 0.000/-0.016 at bbox [510.2, 55.8, 596.9, 78.8], its frame ⌖ Ø0.025Ⓜ A B at [504.3, 90.8, 617.4, 107.0] and the datum C box below it (re-read 2026-12-11 off the text layer). Datum A is the flange face (⏥ 0.1, zone A8), datum B the outer cylinder (zone C5). Read as the zone as printed, Ø0.025, a radius of 0.0125 about zero. Not in the band: the zone grows by the boss's departure from maximum material, up to 0.016 at its least (docs/issues/ISSUE_20261123_a_position_band_read_from_a_frame_with_a_material_modifier_leaves_out_its_bonus.md, still undecided)."
+          "note": "214700-002 sheet 2 (DETAILS), SECTION A-A, page 1190.56 x 841.89 pt: Ø 40.000 0.000/-0.016 at bbox [510.2, 55.8, 596.9, 78.8], its frame ⌖ Ø0.025Ⓜ A B at [504.3, 90.8, 617.4, 107.0] and the datum C box below it (re-read 2026-12-11 off the text layer). Datum A is the flange face (⏥ 0.1, zone A8), datum B the outer cylinder (zone C5). Read as the zone as printed, Ø0.025, a radius of 0.0125 about zero. Not in the band: the zone grows by the boss's departure from maximum material, up to 0.016 at its least (docs/issues/ISSUE_20261123_a_position_band_read_from_a_frame_with_a_material_modifier_leaves_out_its_bonus.md, still undecided).",
+          "element_id": "co_fdc28b9508d1",
+          "run_id": "20260904_181232_214700-002-A"
         }
       }
     },
@@ -5441,7 +5465,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. The sheet is 214700-002's own (DRAWING NO 214700-002)."
           },
           "confidence": "traced",
-          "note": "214700-002 sheet 2 (DETAILS), VIEW C-C, page 1190.56 x 841.89 pt: 3X Ø 5.300 ±0.100 at bbox [1005.0, 199.4, 1119.2, 215.6], its frame ⌖ Ø0.1Ⓜ CⓂ at [1017.2, 218.5, 1113.2, 234.7] and the datum D box below it. Datum C is the Ø 40.000 0.000/-0.016 boss (zone F5). Read as the zone as printed, the zone at maximum material: Ø0.1, a radius of 0.05 about zero. Not in the band: the zone grows by the feature's departure from maximum material (docs/issues/ISSUE_20261123_a_position_band_read_from_a_frame_with_a_material_modifier_leaves_out_its_bonus.md, still undecided). At Ø 5.400 the zone is Ø0.3, and C at its least material adds a datum shift of up to 0.016."
+          "note": "214700-002 sheet 2 (DETAILS), VIEW C-C, page 1190.56 x 841.89 pt: 3X Ø 5.300 ±0.100 at bbox [1005.0, 199.4, 1119.2, 215.6], its frame ⌖ Ø0.1Ⓜ CⓂ at [1017.2, 218.5, 1113.2, 234.7] and the datum D box below it. Datum C is the Ø 40.000 0.000/-0.016 boss (zone F5). Read as the zone as printed, the zone at maximum material: Ø0.1, a radius of 0.05 about zero. Not in the band: the zone grows by the feature's departure from maximum material (docs/issues/ISSUE_20261123_a_position_band_read_from_a_frame_with_a_material_modifier_leaves_out_its_bonus.md, still undecided). At Ø 5.400 the zone is Ø0.3, and C at its least material adds a datum shift of up to 0.016.",
+          "element_id": "co_fb3815f6f992",
+          "run_id": "20260904_181232_214700-002-A"
         }
       },
       "note": "The three holes the upper head's fasteners enter, about the spigot both heads sit on: 214700-002's ⌖ Ø0.1Ⓜ CⓂ, as +/-0.05."
@@ -5538,8 +5564,8 @@
             ],
             "note": "The run's own run_meta.json records this sha256 as its input, and the file in drawing-checker's drawings inbox re-hashes to it (2026-10-20). Read-only: nothing was written into drawing-checker."
           },
-          "element_id": null,
-          "run_id": null,
+          "element_id": "co_69dab70bb958",
+          "run_id": "20261020_134300_214699-002-A",
           "confidence": "traced",
           "note": "drawing-checker run 20261020_134300_214699-002-A, `214699-002_A_p01.json`, view_id `214699-002-A.pdf::p1`, bbox [156.68, 545.02, 234.84, 561.17], raw `2.491 ±0.050`: the one linear callout of the part, the section's overall thickness, explicit symmetric band. The mesh fit this edge carried (2.4910, faces 7 and 0 of `asm217755_214699_002`) agrees to the digit."
         }
@@ -6283,7 +6309,9 @@
             "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. 215198 is the machined mount inside the 215175-001 assembly (215175-A's find 1, 215198-001); 215175-A itself carries no dimension but the (79.00) reference. Sheet 1 note 5 names 215198-001 and its mirror -002, and sheet 1 shows '-001 SHOWN/-002 OPPOSITE'."
           },
           "confidence": "traced",
-          "note": "215198-A sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 9.000 +0.015/0.000 at bbox [574, 815, 656, 839] under flag 10, its frame ⌖ Ø0.03 C at [594, 850, 636, 861], INDIVIDUALLY. Datum C is the Ø 12.290 ±0.010 bore the sealed bushing is pressed into (C's flag on its ⌖ Ø0.2 A B frame, [133, 892, 139, 903]). The bore's axis lies in a Ø0.03 cylinder about C's: a radius of 0.015 about zero."
+          "note": "215198-A sheet 2 (PART DETAIL), DETAIL B, page 1683.78 x 1190.56 pt: Ø 9.000 +0.015/0.000 at bbox [574, 815, 656, 839] under flag 10, its frame ⌖ Ø0.03 C at [594, 850, 636, 861], INDIVIDUALLY. Datum C is the Ø 12.290 ±0.010 bore the sealed bushing is pressed into (C's flag on its ⌖ Ø0.2 A B frame, [133, 892, 139, 903]). The bore's axis lies in a Ø0.03 cylinder about C's: a radius of 0.015 about zero.",
+          "element_id": "co_9d052eb0550f",
+          "run_id": "20260910_154303_215198-A"
         }
       },
       "note": "The other cheek's bore about the sealed bushing's: 215198-A's ⌖ Ø0.03 C on the Ø 9.000 bore, as +/-0.015."
@@ -6724,7 +6752,9 @@
             "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
           },
           "confidence": "traced",
-          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 8.520 ±0.008 at bbox [441.23, 900.32, 557.19, 916.47], its frame at [445.49, 921.58, 551.75, 937.73]: ⌖ Ø0.03Ⓜ GⓂ, '5X INDIVIDUALLY' at [558.84, 922.01, 647.19, 938.16]. Datum G is the flanged bushing's Ø 7.950 bore of the same lug (box 'G 5X INDIVIDUALLY' at [255.84, 750.09, 361.20, 766.66]). Read as the zone at maximum material: Ø0.03, a radius of 0.015 about zero. Not in the band: the zone grows by the bore's departure from Ø 8.512, to Ø0.046 at Ø 8.528, and the datum's departure from Ø 7.950 (up to 0.015) lets the bore shift as well."
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 8.520 ±0.008 at bbox [441.23, 900.32, 557.19, 916.47], its frame at [445.49, 921.58, 551.75, 937.73]: ⌖ Ø0.03Ⓜ GⓂ, '5X INDIVIDUALLY' at [558.84, 922.01, 647.19, 938.16]. Datum G is the flanged bushing's Ø 7.950 bore of the same lug (box 'G 5X INDIVIDUALLY' at [255.84, 750.09, 361.20, 766.66]). Read as the zone at maximum material: Ø0.03, a radius of 0.015 about zero. Not in the band: the zone grows by the bore's departure from Ø 8.512, to Ø0.046 at Ø 8.528, and the datum's departure from Ø 7.950 (up to 0.015) lets the bore shift as well.",
+          "element_id": "co_99709bb6bbba",
+          "run_id": "20260819_153213_215735-A"
         }
       },
       "note": "How far the straight bushing's bore is off the flanged one's axis, the lug pair's coaxiality: 215735-A's ⌖ Ø0.03Ⓜ GⓂ on the 5X Ø 8.520 bores, as +/-0.015."
@@ -6840,7 +6870,9 @@
             "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
           },
           "confidence": "traced",
-          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 7.950 +0.015/0.000 at bbox [370.39, 970.11, 485.50, 999.86], its composite frame at [374.64, 1004.97, 469.85, 1038.13]: ⌖ Ø0.2 A B C over Ø0.1 A. The same 5X bore is datum G (box at [255.84, 750.09, 262.64, 766.24], 5X INDIVIDUALLY, on its extension lines). The upper segment holds each bore's axis in a Ø0.2 cylinder about its true position from A B C, read as v1 reads this frame: a radius of 0.1 about zero. The basic location is the 3D model's (sheet 1, note 5). The zone bounds the axis across the bore; along the bore's own axis it bounds nothing. The lower segment, Ø0.1 A, orients the five bores to A and places nothing. B is the pilot boss (sheet 1, Ø 41.040), so this is the bore's place on the plate from the boss."
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 7.950 +0.015/0.000 at bbox [370.39, 970.11, 485.50, 999.86], its composite frame at [374.64, 1004.97, 469.85, 1038.13]: ⌖ Ø0.2 A B C over Ø0.1 A. The same 5X bore is datum G (box at [255.84, 750.09, 262.64, 766.24], 5X INDIVIDUALLY, on its extension lines). The upper segment holds each bore's axis in a Ø0.2 cylinder about its true position from A B C, read as v1 reads this frame: a radius of 0.1 about zero. The basic location is the 3D model's (sheet 1, note 5). The zone bounds the axis across the bore; along the bore's own axis it bounds nothing. The lower segment, Ø0.1 A, orients the five bores to A and places nothing. B is the pilot boss (sheet 1, Ø 41.040), so this is the bore's place on the plate from the boss.",
+          "element_id": "co_bebc3348bb82",
+          "run_id": "20260819_153213_215735-A"
         }
       },
       "note": "Where the lug sits on the plate from the pilot boss: 215735-A's ⌖ Ø0.2 A B C on the 5X Ø 7.950 bores, as +/-0.1 about the model's location. Stands where v1's attachment radius does."
@@ -6884,7 +6916,9 @@
             "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
           },
           "confidence": "traced",
-          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 7.950 +0.015/0.000 at bbox [370.39, 970.11, 485.50, 999.86], its composite frame at [374.64, 1004.97, 469.85, 1038.13]: ⌖ Ø0.2 A B C over Ø0.1 A. The same 5X bore is datum G (box at [255.84, 750.09, 262.64, 766.24], 5X INDIVIDUALLY, on its extension lines). The upper segment holds each bore's axis in a Ø0.2 cylinder about its true position from A B C, read as v1 reads this frame: a radius of 0.1 about zero. The basic location is the 3D model's (sheet 1, note 5). The zone bounds the axis across the bore; along the bore's own axis it bounds nothing. The lower segment, Ø0.1 A, orients the five bores to A and places nothing. A is the face the pilot boss rises from (sheet 1, ⏥ 0.1, zone G10), the plate's face on the piston body's flange; with the bore radial, the zone's component along the plate's axis is the bore's height from it, as v1's pitch_plate_flange_to_link_hole reads the same frame. This edge and the radius edge are two directions of one zone."
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 5X Ø 7.950 +0.015/0.000 at bbox [370.39, 970.11, 485.50, 999.86], its composite frame at [374.64, 1004.97, 469.85, 1038.13]: ⌖ Ø0.2 A B C over Ø0.1 A. The same 5X bore is datum G (box at [255.84, 750.09, 262.64, 766.24], 5X INDIVIDUALLY, on its extension lines). The upper segment holds each bore's axis in a Ø0.2 cylinder about its true position from A B C, read as v1 reads this frame: a radius of 0.1 about zero. The basic location is the 3D model's (sheet 1, note 5). The zone bounds the axis across the bore; along the bore's own axis it bounds nothing. The lower segment, Ø0.1 A, orients the five bores to A and places nothing. A is the face the pilot boss rises from (sheet 1, ⏥ 0.1, zone G10), the plate's face on the piston body's flange; with the bore radial, the zone's component along the plate's axis is the bore's height from it, as v1's pitch_plate_flange_to_link_hole reads the same frame. This edge and the radius edge are two directions of one zone.",
+          "element_id": "co_bebc3348bb82",
+          "run_id": "20260819_153213_215735-A"
         }
       },
       "note": "The lug's height along the plate's axis (CAD Z): where the bore's axis sits from the plate's face on the piston body flange, datum A of 215735-A's ⌖ Ø0.2 A B C on the 5X Ø 7.950 bores, as +/-0.1. The link's bolt is radial, so this height is the bore's position along Z. Stands where v1's pitch_plate_attach_height does."
@@ -7203,7 +7237,9 @@
             "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
           },
           "confidence": "traced",
-          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X Ø 8.520 ±0.008 at bbox [1197.16, 591.01, 1313.12, 607.16], its frame at [1201.42, 612.27, 1306.82, 628.42]: ⌖ Ø0.03Ⓜ FⓂ, '3X INDIVIDUALLY' at [1313.73, 611.61, 1402.08, 627.76]. Datum F is the flanged bushing's Ø 7.950 bore of the same lug (box 'F 3X INDIVIDUALLY' at [1171.27, 667.37, 1276.19, 683.94]). Read as the zone at maximum material: Ø0.03, a radius of 0.015 about zero. Not in the band: the zone grows by the bore's departure from Ø 8.512, to Ø0.046 at Ø 8.528, and the datum's departure from Ø 7.950 (up to 0.015) lets the bore shift as well."
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X Ø 8.520 ±0.008 at bbox [1197.16, 591.01, 1313.12, 607.16], its frame at [1201.42, 612.27, 1306.82, 628.42]: ⌖ Ø0.03Ⓜ FⓂ, '3X INDIVIDUALLY' at [1313.73, 611.61, 1402.08, 627.76]. Datum F is the flanged bushing's Ø 7.950 bore of the same lug (box 'F 3X INDIVIDUALLY' at [1171.27, 667.37, 1276.19, 683.94]). Read as the zone at maximum material: Ø0.03, a radius of 0.015 about zero. Not in the band: the zone grows by the bore's departure from Ø 8.512, to Ø0.046 at Ø 8.528, and the datum's departure from Ø 7.950 (up to 0.015) lets the bore shift as well.",
+          "element_id": "co_0dc31c5708f1",
+          "run_id": "20260819_153213_215735-A"
         }
       },
       "note": "How far the straight bushing's bore is off the flanged one's axis, the lug pair's coaxiality: 215735-A's ⌖ Ø0.03Ⓜ FⓂ on the 3X Ø 8.520 bores, as +/-0.015."
@@ -7319,7 +7355,9 @@
             "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
           },
           "confidence": "traced",
-          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X Ø 7.950 +0.015/0.000 at bbox [1182.66, 740.04, 1289.72, 769.80], its frame at [1186.91, 774.91, 1267.66, 791.06]: ⌖ Ø0.2 A B. The frame carries the datum C box ([1210.99, 812.06, 1216.93, 828.21]), and the same bore is datum F (box 'F 3X INDIVIDUALLY' at [1171.27, 667.37, 1276.19, 683.94]). Datum B is the pilot boss (sheet 1, Ø 41.040). The zone holds the bore's axis in a Ø0.2 cylinder about its true position from A and B, read as v1 reads this frame: a radius of 0.1 about zero, which the study takes as a ball. The basic location is the 3D model's (sheet 1, note 5)."
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X Ø 7.950 +0.015/0.000 at bbox [1182.66, 740.04, 1289.72, 769.80], its frame at [1186.91, 774.91, 1267.66, 791.06]: ⌖ Ø0.2 A B. The frame carries the datum C box ([1210.99, 812.06, 1216.93, 828.21]), and the same bore is datum F (box 'F 3X INDIVIDUALLY' at [1171.27, 667.37, 1276.19, 683.94]). Datum B is the pilot boss (sheet 1, Ø 41.040). The zone holds the bore's axis in a Ø0.2 cylinder about its true position from A and B, read as v1 reads this frame: a radius of 0.1 about zero, which the study takes as a ball. The basic location is the 3D model's (sheet 1, note 5).",
+          "element_id": "co_df3ac5dd7e8c",
+          "run_id": "20260819_153213_215735-A"
         }
       },
       "note": "Where the lug sits on the plate from the pilot boss: 215735-A's ⌖ Ø0.2 A B on the 3X Ø 7.950 bores, as +/-0.1 about the model's location. Stands where v1's attachment radius does."
@@ -7363,7 +7401,9 @@
             "note": "Read 2026-11-23 off the PDF's text layer and renders of both sheets; neither run recorded dimensions. The sheets show -001, with -002 its mirror (sheet 1: '-001 SHOWN (CW ROTATION)/ -002 OPPOSITE (CCW ROTATION)', and note 5 names both models)."
           },
           "confidence": "inferred",
-          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X 4.06 ±0.08 at bbox [1074.82, 894.65, 1161.49, 910.80], its two frames at [1079.07, 915.91, 1164.93, 949.07]: ⌖ 0.2 A B C over ⊥ 0.05 F, '3X INDIVIDUALLY' at [1146.48, 934.76, 1234.83, 950.91]. The 4.06 is the thickness of the lug ear that carries the flanged bushing's bore: the ⊥ names that bore (datum F), and the bore is 3.26 long on the 215735-001 mesh, 0.80 short of 4.06 by the two edge breaks (identity only, never the value). The bushing's flange seats on a face of that ear. ⊥ 0.05 F holds the ear's centre plane square to the bore within a zone 0.05 wide, read as +/-0.025 about zero, half the zone: a reading of an orientation zone as an offset, hence inferred. The face's own departure from that plane within the 4.06 ±0.08 is not in the band. The ⌖ 0.2 A B C places the ear from the plate's datums, not from the bore."
+          "note": "215735-A sheet 2 (PART DETAILS), SECTION A-A, page 1683.78 x 1190.56 pt: 3X 4.06 ±0.08 at bbox [1074.82, 894.65, 1161.49, 910.80], its two frames at [1079.07, 915.91, 1164.93, 949.07]: ⌖ 0.2 A B C over ⊥ 0.05 F, '3X INDIVIDUALLY' at [1146.48, 934.76, 1234.83, 950.91]. The 4.06 is the thickness of the lug ear that carries the flanged bushing's bore: the ⊥ names that bore (datum F), and the bore is 3.26 long on the 215735-001 mesh, 0.80 short of 4.06 by the two edge breaks (identity only, never the value). The bushing's flange seats on a face of that ear. ⊥ 0.05 F holds the ear's centre plane square to the bore within a zone 0.05 wide, read as +/-0.025 about zero, half the zone: a reading of an orientation zone as an offset, hence inferred. The face's own departure from that plane within the 4.06 ±0.08 is not in the band. The ⌖ 0.2 A B C places the ear from the plate's datums, not from the bore.",
+          "element_id": "co_9bf1a5ad8df7",
+          "run_id": "20260819_153213_215735-A"
         }
       },
       "note": "The lug face's squareness to its bore: 215735-A's ⊥ 0.05 F on the 3X 4.06 ear, as +/-0.025."
