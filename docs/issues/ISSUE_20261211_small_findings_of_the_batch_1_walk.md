@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: viewer / annotate pane
 reporter: agent
 class: walk_findings
 found_by: docs/sessions/HANDOFF_20261210_batch_1_is_walked_counted_and_the_next_is_staged.md
 handoff: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md
+resolution: handoff completed 2026-12-12 -- closed automatically by dispatch when handoff `the_small_findings_of_the_batch_1_walk_are_fixed` moved to completed/; not independently verified.
 ---
 
 # Small findings of the batch 1 walk (2026-12-11)
