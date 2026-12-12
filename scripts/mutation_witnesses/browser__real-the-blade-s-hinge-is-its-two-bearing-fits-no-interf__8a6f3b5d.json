@@ -1,0 +1,23 @@
+{
+  "tier": "browser",
+  "suite": "the map (the counts on both models, the one selection on four surfaces, the view)",
+  "expect_red": "[real] the blade's hinge is its two bearing fits: no interface joins the hub to the blade root, and each fit joins the blade to the base, wears the boss-in-bore symbol, says so on hover and reads pin in bore in the tree's joint row",
+  "mutations": [
+    {
+      "contract": "A fit stated on an edge is drawn with its kind's symbol, as a shared node's is: the blade's two bearing fits wear the boss-in-bore symbol.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md",
+      "note": "An edge's stated word is ignored and its connector drawn bare -- the hinge's fits lose the symbol that says they are its bearings.",
+      "file": "apps/viewer/map.js",
+      "find": "    return VA.MAP_SYMBOLS[iface.kind] ? iface.kind : null;",
+      "replace": "    return VA.MAP_SYMBOLS[iface.kind] && iface.source !== \"edge\" ? iface.kind : null; /* mutated: an edge's stated kind is drawn bare */"
+    },
+    {
+      "contract": "The tree's joint row prints a reader's word for the kind: pin in bore, not the stored word.",
+      "issue": "docs/sessions/lessons/LESSONS_20261117_a_joint_says_what_kind_it_is.md",
+      "note": "Prints the stored word as stored, as the row did before the word table: 'pin_in_bore'.",
+      "file": "apps/viewer/views/nav.js",
+      "find": "    row.appendChild(count(VA.interfaceKindWord(iface.kind)));",
+      "replace": "    row.appendChild(count(String(iface.kind || \"\")));"
+    }
+  ]
+}
