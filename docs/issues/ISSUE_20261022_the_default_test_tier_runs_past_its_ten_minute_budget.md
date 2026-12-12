@@ -709,3 +709,11 @@ branch's own, fixed and re-run in the next commit), 3275 passed, 2 skipped,
 Re-run at `cd99afa2`, the same spelling: 1 failed (the worktree-only JS-suite
 wrapper), 3279 passed, 2 skipped, 4 deselected in 638.25 s (over by 38 s).
 Ledger row recorded.
+
+## Measurement 2026-12-12 (`the_small_findings_of_the_batch_1_walk_are_fixed`, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider tests/`,
+review worktree at the merge `6ce73469`: 661 s (11m01), 3276 passed / 24 skipped / 4 deselected /
+2 failed (the two worktree-only JS-suite wrappers). Over the 600 s budget by 61 s. Its first ~2 min
+overlapped a scratch projection build; no `--durations` taken. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md)
