@@ -1,12 +1,13 @@
 ---
 type: feature
 priority: low
-status: triaged
+status: resolved
 area: cross-repo/drawing-checker
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md
 handoff: docs/sessions/HANDOFF_20261211_four_more_drawings_are_linked_to_their_parsed_callouts.md
+resolution: handoff completed 2026-12-12 -- closed automatically by dispatch when handoff `four_more_drawings_are_linked_to_their_parsed_callouts` moved to completed/; not independently verified.
 ---
 
 # What drawing-checker's callout index lacks for linking (work for drawing-checker)

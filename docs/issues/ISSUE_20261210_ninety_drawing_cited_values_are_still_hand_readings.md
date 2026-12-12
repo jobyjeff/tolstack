@@ -1,12 +1,13 @@
 ---
 type: feature
 priority: med
-status: triaged
+status: resolved
 area: callout-links
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md
 handoff: docs/sessions/HANDOFF_20261211_four_more_drawings_are_linked_to_their_parsed_callouts.md
+resolution: handoff completed 2026-12-12 -- closed automatically by dispatch when handoff `four_more_drawings_are_linked_to_their_parsed_callouts` moved to completed/; not independently verified.
 ---
 
 # Ninety drawing-cited values are still hand readings
