@@ -6898,6 +6898,16 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       the scratch root it names (`checklist.json` `counts`, the composed
       study's `gap` rows, `topologies.json`'s `element_id` fields) rather than
       from the lesson.
+- [ ] **A handoff's definition of done names a feature for a proposal number,
+      and the two disagree.** New 2026-12-11
+      (`an_accepted_twin_stays_on_the_design_mesh`). The DoD said "accept 0196
+      on `pitch_link_lower_race_bore`"; 0196 is
+      `pitch_link_upper_sphere_centre`. The tactical measured the feature the
+      proposal names and said so, which was right, but a reviewer checking
+      the DoD as written would have found "no change" on the wrong feature.
+      Read the proposal's own `feature_key` in
+      `data/inbox/feature-identity/<nnnn>_*_proposed.json` (the file name
+      carries it) before reproducing a DoD that names both.
 
 ## Architectural errors to check
 

@@ -86,3 +86,9 @@ b221f534 104/105, with 1, 8, 12 and 195 accepted.
   input from another tree. So `tests/test_annotate_js_suite.py` is red in a
   worktree as well as the viewer's: its two `[real]` checks refuse the stale
   projection. That red is expected and is not a regression.
+
+> **Correction (review, 2026-12-11):** "each proposed side must be on another
+> mesh" overstates `_check_twins`. It refuses a proposed token that is one of
+> the event's own faces (`tolerance_stack/feature_identity.py`, "a twin is on
+> another mesh"); a proposed face on the same mesh with another face id passes
+> the shape check and is left to `face_matches` in `_twinned`.
