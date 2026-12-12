@@ -166,7 +166,7 @@
       "name": "blade bonded assembly",
       "drawing": "216332-001",
       "occurrence": "217755-001/prd-e-03478612.1/prd-e-03372837.1/211587-001.3",
-      "note": "Drawn once, at blade 1: the occurrence the sweep's `hub_blade1_root_bearing_bore` names, recorded on the instrumented blade's mesh (the design mesh's own one occurrence is another blade, under prd-e-03372837.2; the alias row records that the two share a local frame). placement_world (row-major 3x4, read off `asm217755_551438_001`'s provenance.json): [1, 0, 0, 0, 0, 0.309017, -0.951057, 0, 0, 0.951057, 0.309017, 0]."
+      "note": "Drawn once, at blade 1: the occurrence the sweep's blade hinge names, recorded on the instrumented blade's mesh (the design mesh's own one occurrence is another blade, under prd-e-03372837.2; the alias row records that the two share a local frame). placement_world (row-major 3x4, read off `asm217755_551438_001`'s provenance.json): [1, 0, 0, 0, 0, 0.309017, -0.951057, 0, 0, 0.951057, 0.309017, 0]."
     },
     {
       "id": "pitch_arm",
@@ -405,6 +405,7 @@
         "hub"
       ],
       "kind": "datum_feature",
+      "fit_role": "pin",
       "note": "Concentric by design with the main bearings the whole propeller turns on; those bearings and the shaft are not in this model.",
       "size": {
         "id": "hub_spindle_bore_axis_diameter",
@@ -446,17 +447,6 @@
           "run_id": "20261001_181931_212966-006-A"
         }
       }
-    },
-    {
-      "id": "hub_blade1_root_bearing_bore",
-      "name": "blade 1 root bearing bore",
-      "parts": [
-        "hub",
-        "blade_root"
-      ],
-      "kind": "mating_surface",
-      "interface": "revolute",
-      "note": "The blade turns in this bore about its pitch axis: the base's rotary joint with the blade, the joint the P2 sweep names. The joint has two supports (Jeff: 'model the pin/shaft/blade root axis as a line passing through two points'): the outboard, the fitting's Ø 82.515 seat in the KP52BFS428's inner ring (`blade_root_outboard_seat_in_bearing_bore`), and the inboard, the integral race on the 212475-003 outer race (`blade_root_inboard_race_on_outer_raceway`), 70.6 apart along the axis on the meshes. Both sides' bindings are on the outboard support: the hub's is the bearing's inner ring bore (solid 47 of the hub assembly's mesh), the blade root's the outboard land."
     },
     {
       "id": "tan_link_mount_hub_face",
@@ -1374,6 +1364,7 @@
         "blade_root"
       ],
       "kind": "datum_feature",
+      "fit_role": "pin",
       "note": "The inboard root fitting's integral race (211395-007, the metal fitting inside 216332): the slot-loaded balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance' (Jeff). The surface is DETAIL B's fillet (R 5.31 reference). The race's own Ø 64.984 ±0.010 (CC, FRONT view, zone E11) 'doesn't enter into the stack, because the individual rolling element balls are slot loaded in, and roll up onto the large fillet radius' (Jeff), so it is not a term here: the race's centre is located by the fillet's profile to B, `blade_root_boss_to_inboard_bearing_race`. The hub's side of this bearing is the 212475-003 outer race (`blade_root_inboard_race_on_outer_raceway`). On blade 1's mesh (`asm217755_551438_001`) the race is solid 2's faces 1072/1073 (r 32.492, x 104.50 to 108.50), the land the fillet (faces 1074/1075) blends from; the mesh carries the fitting twice (solid 29, faces 8716/8718)."
     },
     {
@@ -1383,11 +1374,12 @@
         "blade_root"
       ],
       "kind": "datum_feature",
+      "fit_role": "pin",
       "face": {
         "part": "blade_root",
         "surface": "cylindrical"
       },
-      "note": "The outboard fitting's bearing seat, 213399-016's datum B (OUTBOARD FITTING, BLADE, PROPELLER; one of the metal fittings bonded into 216332). Jeff: 'Outboard fitting 213399-016: 82.515 ±0.01, the outer bearing seat', which is the sheet's number. It turns in the KP52BFS428's inner ring (`blade_root_outboard_seat_in_bearing_bore`). It is the land Jeff's binding of `hub_blade1_root_bearing_bore` fits (r 41.26, identity only), and 216332's ⌖ Ø0.08 A B on 'the land 88.70 ±0.15 from A' stays on that joint's edge, `blade_root_bearing_to_pitch_arm_boss`, so it is counted once. On blade 1's mesh (`asm217755_551438_001`): faces 4156/4157 of solid 9, x 169.475 to 183.160; on the design mesh, faces 4033/4034 of solid 7.",
+      "note": "The outboard fitting's bearing seat, 213399-016's datum B (OUTBOARD FITTING, BLADE, PROPELLER; one of the metal fittings bonded into 216332). Jeff: 'Outboard fitting 213399-016: 82.515 ±0.01, the outer bearing seat', which is the sheet's number. It turns in the KP52BFS428's inner ring (`blade_root_outboard_seat_in_bearing_bore`). It is the land Jeff's binding of v1's `hub_blade1_root_bearing_bore` fits (r 41.26, identity only), and 216332's ⌖ Ø0.08 A B on 'the land 88.70 ±0.15 from A' is its place from the boss, `blade_root_boss_to_outboard_bearing_seat`, counted once. With the inboard race it is one of the blade's two supports of the pitch axis: the hinge is the line through the two bearings (since 2026-12-11). On blade 1's mesh (`asm217755_551438_001`): faces 4156/4157 of solid 9, x 169.475 to 183.160; on the design mesh, faces 4033/4034 of solid 7.",
       "size": {
         "id": "blade_root_outboard_bearing_seat_diameter",
         "name": "outboard bearing seat diameter",
@@ -2041,6 +2033,7 @@
         "pitch_plate_215735_001"
       ],
       "kind": "datum_feature",
+      "fit_role": "pin",
       "face": {
         "part": "pitch_plate_215735_001",
         "surface": "cylindrical"
@@ -2918,6 +2911,7 @@
         "gas_spring_piston_214700_002"
       ],
       "kind": "datum_feature",
+      "fit_role": "hole",
       "face": {
         "part": "gas_spring_piston_214700_002",
         "surface": "cylindrical"
@@ -3800,6 +3794,7 @@
         "blade_inboard_bearing_outer_race_212475_003"
       ],
       "kind": "datum_feature",
+      "fit_role": "hole",
       "note": "The race the slot-loaded balls run on: an angular contact groove, 212475-003-B DETAIL B's R 5.417 ±0.025 with ⌓ 0.050 B A, ⌓ 0.040 B and ⌓ 0.024 J↔K (`blade_inboard_bearing_outer_race_od_to_raceway`). On the hub assembly's mesh: faces 2426 and 2428 of solid 49, a torus (r 38.79 to 42.82, x 101.61 to 109.60) the fitter reads as neither a cylinder nor a sphere, so it has no proposal; its axis is the outer cylinder's on the mesh. A measurement of a mesh, never a value."
     },
     {
@@ -3896,16 +3891,7 @@
       "part": "hub",
       "from": "hub_spindle_bore_axis",
       "to": "tan_link_mount_fastener_clocking",
-      "note": "Open. 212966-006 places the mount's 10X Ø 5.50 holes ⌖ Ø0.10Ⓜ A B C (sheet 6, DETAIL M) from the main bearing bore, datum B: that is `hub_main_bearing_bore_to_tan_link_mount_fasteners`. The boss, Ø 215.900, is squared to its seat face only and is no datum."
-    },
-    {
-      "id": "hub_blade_axis_offset",
-      "name": "locating boss to blade 1 root bearing bore",
-      "kind": "structural",
-      "part": "hub",
-      "from": "hub_spindle_bore_axis",
-      "to": "hub_blade1_root_bearing_bore",
-      "note": "Open. 212966-006 squares the boss, Ø 215.900, to its seat face F (⊥ Ø0.05 F, sheet 3, DETAIL D) and ties it to none of A, B or C, so no callout runs from it to the blade bores, nor to the main bearing bore, datum B. The mount's radial place on the hub rides this boss. The hub's chain runs from the sheet's datums instead: A and B to each blade bore (`hub_main_bearing_seat_face_to_blade1_*`, `hub_main_bearing_bore_to_blade1_*`). Sheet 3's only frames near the boss are ↗ 0.025 A B on the Ø 132.073 bore (DETAIL D) and ↗ 0.050 A B on the Ø 190.500 diameter, and the boss carries ⊥ Ø0.05 F alone. ISSUE_20261203_212966_006_places_the_mounts_seat_and_pilot_from_none_of_its_datums.md. 212966-007 A.1 (the dash the 214373-003 assembly names; drawing-checker's newest export, the PRELIM of 2 November 2026, REV A, 7 sheets) reads the same, off a render of sheet 3: DETAIL D, zone H9-H10, 'Ø 215.900 0.000/-0.050' over '⊥ Ø0.05 F' and nothing else. Its blade bores are placed from A B C (sheet 4, DETAIL F: Ø 106.310 and Ø 92.030, each ⌖ Ø0.10Ⓛ A B C, 5X INDIVIDUALLY), A the main bearing seat face and B the Ø 202.123 bearing bore (sheet 3, DETAIL E). The only path from the boss to A on -007 is F's new ∥ 0.1 A (DETAIL Y): two orientations, which place no axis. No value is inferred.",
+      "note": "Open. 212966-006 places the mount's 10X Ø 5.50 holes ⌖ Ø0.10Ⓜ A B C (sheet 6, DETAIL M) from the main bearing bore, datum B: that is `hub_main_bearing_bore_to_tan_link_mount_fasteners`. The boss, Ø 215.900, is squared to its seat face only and is no datum. Since 2026-12-11 this edge is the one that says the boss is placed from no datum: the blade bores' side of it, `hub_blade_axis_offset`, went with the joint node it ran to (the hinge is the line through the two bearings, placed from A and B).",
       "open": "Neither 212966-006 A nor 212966-007 A.1 places the Ø 215.900 boss the mount pilots on from the datums the blade bores are placed from: on both it carries ⊥ Ø0.05 F alone (sheet 3, DETAIL D, zone H9), and the blade bores are placed from A B C"
     },
     {
@@ -4560,46 +4546,6 @@
       "note": "Open. 214958-002 sheet 2 places the 5X Ø 5.00 holes ⌖ Ø0.3Ⓜ A B / Ø0.1Ⓜ A (zone D2) from the flange face and the Ø 56.972 bore; the shoulder is 82.154 ±0.020 from A (sheet 3) with no frame. The two meet only through A."
     },
     {
-      "id": "blade_root_bearing_to_pitch_arm_shoulder",
-      "name": "blade 1 root bearing bore to pitch arm shoulder",
-      "kind": "structural",
-      "part": "blade_root",
-      "from": "hub_blade1_root_bearing_bore",
-      "to": "blade_root_pitch_arm_shoulder",
-      "dimension": {
-        "id": "blade_root_bearing_to_pitch_arm_shoulder",
-        "name": "bearing land's squareness to the pitch arm shoulder, as an offset",
-        "nominal": 0.0,
-        "min": -0.04,
-        "max": 0.04,
-        "plus_minus": 0.04,
-        "source_ref": {
-          "kind": "drawing",
-          "document": "216332",
-          "revision": "C.1",
-          "sheet": 4,
-          "zone": null,
-          "view": "DETAIL A (ROOT DETAILS)",
-          "callout": "⌖ Ø0.08 A B with ⌭ 0.03 on the bearing land (CC)",
-          "export": {
-            "status": "established",
-            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/216332 C.1 BLADE BONDED ASSEMBLY, PROPELLER, CW, M1.pdf",
-            "sha256": "e17fb14128542389bdf1c69f1da755c9bfc9d10f68f014dd890dbdb22b3bbd9a",
-            "runs": [
-              {
-                "run_id": "20261130_161409_216332_C.1_BLADE_BONDED_ASSEMBLY,_PROPELLER,_CW,_M1",
-                "ts": "2026-12-01T00:15:38.795139+00:00"
-              }
-            ],
-            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. A base-number drawing, exported 2026-11-30: sheet 2 note 1 names models 216332-001 (CW) and 216332-002 (CCW), and the sheets show '-001 SHOWN / -002 OPPOSITE'; this model's part is 216332-001."
-          },
-          "confidence": "inferred",
-          "note": "216332 sheet 4 (ROOT DETAILS), DETAIL A, zone B6, page 1190.56 x 841.89 pt: the frame ⌖ Ø0.08 A B at bbox [350.5, 621.6, 407.5, 637.8] with ⌭ 0.03 below it ([341.2, 638.6, 366.6, 654.8]), flagged CC, on the land 88.70 ±0.15 from A. That land is the root's bearing seat: Jeff's binding of this node on the 216332-001 mesh fits a cylinder of radius 41.26 there (identity only). Datum A is the shoulder face the pitch arm's face A sits on (the face 11.0 basic from SECTION B-B on sheet 3), the frame's primary datum, so the land's axis tilts from square to A by no more than the Ø0.08. Read as +/-0.04 about zero: an orientation read off a position zone, as an offset, hence inferred."
-        }
-      },
-      "note": "The bearing land's squareness to the shoulder the arm sits on: 216332's ⌖ Ø0.08 A B on the root's bearing land, A primary, as +/-0.04."
-    },
-    {
       "id": "pitch_arm_on_blade_root_shoulder",
       "name": "face A on the shoulder",
       "kind": "gap",
@@ -4791,44 +4737,44 @@
       "note": "The arm's two clocking holes on the blade root's, the two NAS6304U10D bolts through both: the clocking joint, which with the shoulder (`pitch_arm_on_blade_root_shoulder`) and the boss (`blade_root_boss_in_pitch_arm_bore`) is how the arm is held on the root -- a seat, a pilot and a fastener pattern on one part -- so the clocking holes' position turns the arm. No value recorded, and none of its own to record: the joint's play is the bolts' two clearances, `pitch_arm_clocking_fastener_clearance` (in the arm's holes) and `blade_root_clocking_fastener_clearance` (in the root's), and the kinematic study folds those two; this edge is no row of the study, so nothing is counted twice. Value to come from those two fits."
     },
     {
-      "id": "blade_root_bearing_to_pitch_arm_boss",
-      "name": "blade 1 root bearing bore to pitch arm locating boss",
+      "id": "blade_root_shoulder_to_pitch_arm_boss",
+      "name": "pitch arm shoulder to pitch arm locating boss",
       "kind": "structural",
       "part": "blade_root",
-      "from": "hub_blade1_root_bearing_bore",
+      "from": "blade_root_pitch_arm_shoulder",
       "to": "blade_root_pitch_arm_locating_boss",
       "dimension": {
-        "id": "blade_root_bearing_to_pitch_arm_boss",
-        "name": "bearing land's position from the pitch arm locating boss",
+        "id": "blade_root_shoulder_to_pitch_arm_boss",
+        "name": "pitch arm locating boss's squareness to the shoulder",
         "nominal": 0.0,
-        "min": -0.04,
-        "max": 0.04,
-        "plus_minus": 0.04,
+        "min": -0.005,
+        "max": 0.005,
+        "plus_minus": 0.005,
         "source_ref": {
           "kind": "drawing",
-          "document": "216332",
-          "revision": "C.1",
-          "sheet": 4,
-          "zone": null,
-          "view": "DETAIL A (ROOT DETAILS)",
-          "callout": "⌖ Ø0.08 A B with ⌭ 0.03 on the bearing land (CC)",
+          "document": "211395-007",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "H8",
+          "view": "FRONT",
+          "callout": "Ø 64.000 -0.025/-0.051 with ⊥ Ø0.01 A, datum B",
           "export": {
             "status": "established",
-            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/216332 C.1 BLADE BONDED ASSEMBLY, PROPELLER, CW, M1.pdf",
-            "sha256": "e17fb14128542389bdf1c69f1da755c9bfc9d10f68f014dd890dbdb22b3bbd9a",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/211395-007-A.pdf",
+            "sha256": "073a4f0dfb328c1eed4a145ce699924cf1051e5378e817a4c6aa9f2be42dfbde",
             "runs": [
               {
-                "run_id": "20261130_161409_216332_C.1_BLADE_BONDED_ASSEMBLY,_PROPELLER,_CW,_M1",
-                "ts": "2026-12-01T00:15:38.795139+00:00"
+                "run_id": "20261202_164248_211395-007-A",
+                "ts": "2026-12-03T00:43:08.320103+00:00"
               }
             ],
-            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. A base-number drawing, exported 2026-11-30: sheet 2 note 1 names models 216332-001 (CW) and 216332-002 (CCW), and the sheets show '-001 SHOWN / -002 OPPOSITE'; this model's part is 216332-001."
+            "note": "Read 2026-12-02 off the PDF's text layer and renders of the sheet, not from the run's extraction. One sheet, ROOT FITTING, INBOARD, BLADE, PROPELLER, released 28/MAY/2025; Jeff dropped it into drawing-checker's inbox on 2026-12-02 and the run is that day's eager run (its run_meta.json and runs.jsonl both record this sha256). Read-only: nothing was written into drawing-checker."
           },
           "confidence": "traced",
-          "note": "216332 sheet 4 (ROOT DETAILS), DETAIL A, zone B6, page 1190.56 x 841.89 pt: the frame ⌖ Ø0.08 A B at bbox [350.5, 621.6, 407.5, 637.8], cylindricity ⌭ 0.03 below it, flagged CC, on the root's bearing land (Jeff's binding of this node fits radius 41.26 there; identity only). Datum B is the cylinder at the root's end the pitch arm's bore sits on (B's flag on its upper edge, between the end and A). The land's axis lies in a Ø0.08 cylinder about B's: a radius of 0.04 about zero."
+          "note": "211395-007-A sheet 1, FRONT view, zone H8: the Ø 64.000 -0.025/-0.051 journal's frame ⊥ Ø0.01 A, datum B below it. Datum A is the flange face the pitch arm's face A sits on (the shoulder; flatness 0.025), so the frame squares the boss to the shoulder. The ⊥ is the edge's; the diameter is the boss's own size and bounds nothing here."
         }
       },
-      "note": "The bearing land about the boss the pitch arm's bore sits on: 216332's ⌖ Ø0.08 A B, as +/-0.04."
+      "note": "The boss the pitch arm's bore sits on, square to the shoulder its face A sits on: 211395-007's ⊥ Ø0.01 A on datum B (the Ø 64 journal) from datum A (the flange face), as +/-0.005. The fitting's own sheet relates the two directly (added 2026-12-11, in place of 216332's ⌖ Ø0.08 A B cited a second time off the joint node)."
     },
     {
       "id": "blade_root_boss_to_clocking",
@@ -4917,7 +4863,38 @@
       "part": "blade_root",
       "from": "blade_root_pitch_arm_locating_boss",
       "to": "blade_root_outboard_bearing_seat",
-      "note": "Open. On purpose: the seat is on 213399-016 and the boss on 211395-007: neither fitting's sheet relates the two. 216332's ⌖ Ø0.08 A B on the outboard land is the relation, and it is cited once, on `blade_root_bearing_to_pitch_arm_boss`, from the joint node whose blade-side feature is this same land."
+      "note": "The outboard bearing land about the boss the pitch arm's bore sits on (216332's datum B): 216332's ⌖ Ø0.08 A B on the root's bearing land, as +/-0.04. Cited once, here: until 2026-12-11 it hung off the joint node `hub_blade1_root_bearing_bore`, twice (to the boss and, inferred, to the shoulder), and this edge was open. The seat is on 213399-016 and the boss on 211395-007; neither fitting's own sheet relates the two, the bonded assembly's does.",
+      "dimension": {
+        "id": "blade_root_boss_to_outboard_bearing_seat",
+        "name": "outboard bearing land's position from the pitch arm locating boss",
+        "nominal": 0.0,
+        "min": -0.04,
+        "max": 0.04,
+        "plus_minus": 0.04,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "216332",
+          "revision": "C.1",
+          "sheet": 4,
+          "zone": null,
+          "view": "DETAIL A (ROOT DETAILS)",
+          "callout": "⌖ Ø0.08 A B with ⌭ 0.03 on the bearing land (CC)",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/216332 C.1 BLADE BONDED ASSEMBLY, PROPELLER, CW, M1.pdf",
+            "sha256": "e17fb14128542389bdf1c69f1da755c9bfc9d10f68f014dd890dbdb22b3bbd9a",
+            "runs": [
+              {
+                "run_id": "20261130_161409_216332_C.1_BLADE_BONDED_ASSEMBLY,_PROPELLER,_CW,_M1",
+                "ts": "2026-12-01T00:15:38.795139+00:00"
+              }
+            ],
+            "note": "Read 2026-12-01 off the PDF's text layer and renders of the sheet, not from the run's extraction. A base-number drawing, exported 2026-11-30: sheet 2 note 1 names models 216332-001 (CW) and 216332-002 (CCW), and the sheets show '-001 SHOWN / -002 OPPOSITE'; this model's part is 216332-001."
+          },
+          "confidence": "traced",
+          "note": "216332 sheet 4 (ROOT DETAILS), DETAIL A, zone B6, page 1190.56 x 841.89 pt: the frame ⌖ Ø0.08 A B at bbox [350.5, 621.6, 407.5, 637.8], cylindricity ⌭ 0.03 below it, flagged CC, on the root's bearing land (Jeff's binding of this node fits radius 41.26 there; identity only). Datum B is the cylinder at the root's end the pitch arm's bore sits on (B's flag on its upper edge, between the end and A). The land's axis lies in a Ø0.08 cylinder about B's: a radius of 0.04 about zero."
+        }
+      }
     },
     {
       "id": "blade_root_boss_in_pitch_arm_bore",

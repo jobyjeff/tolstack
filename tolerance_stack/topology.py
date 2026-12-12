@@ -160,6 +160,14 @@ NODE_KINDS = ("mating_surface", "datum_feature")
 #: Optional; where it is declared, it -- not the name -- answers both
 #: questions (``docs/DAG_TOPOLOGY.md``, "Which face an end is").
 NODE_FACE_FIELDS = ("part", "surface")
+#: Which end of a fit a one-part node is, where its id cannot say (added
+#: 2026-12-11, handoff ``the_blade_root_is_a_line_through_its_two_bearings``):
+#: the fit rule reads a declared ``fit_role`` before any mark in the id
+#: (``zone_rules.PIN_MARKS``, ``HOLE_MARKS``). A shared id cannot be renamed --
+#: the pitch plate's pilot boss keeps v1's ``pitch_plate_spindle_bore_axis``,
+#: which names a bore -- and an inboard race or a seat carries no mark at all.
+#: ``docs/DAG_TOPOLOGY.md``, "What a fit says".
+FIT_ROLES = ("pin", "hole")
 #: The two keys a node's ``size.library`` carries: the spec-library row the size is.
 NODE_SIZE_LIBRARY_FIELDS = ("subject", "field")
 
@@ -482,8 +490,21 @@ class Node:
     size_library: Optional[Dict[str, str]] = None
     #: The reason no size is cited. Refused together with ``size``.
     size_gap: Optional[str] = None
+    #: Which end of a fit this feature is (one of :data:`FIT_ROLES`), where the
+    #: id's marks would misread it; ``None`` = the id decides. Refused on a
+    #: node two parts share, which is no end of a fit.
+    fit_role: Optional[str] = None
 
     def __post_init__(self) -> None:
+        if self.fit_role is not None:
+            if self.fit_role not in FIT_ROLES:
+                raise TopologyError(
+                    f"node {self.id!r}: fit_role must be one of {FIT_ROLES}, got "
+                    f"{self.fit_role!r}")
+            if len(tuple(self.parts)) != 1:
+                raise TopologyError(
+                    f"node {self.id!r}: fit_role on a node two parts share. A fit's "
+                    f"end is a feature of one part")
         if self.size is not None and self.size_gap is not None:
             raise TopologyError(
                 f"node {self.id!r}: carries both size and size_gap. A size is "

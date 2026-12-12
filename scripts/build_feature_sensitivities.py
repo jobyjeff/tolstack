@@ -92,7 +92,7 @@ KINEMATIC_STUDY_FILE = "kinematic_study_{study_id}.json"
 #: root is its sweep joint's ``point_a`` centre, so it has no row here.
 BODY_ROOTS: Dict[str, str] = {
     "base": "hub_spindle_bore_axis",
-    "blade": "hub_blade1_root_bearing_bore",
+    "blade": "blade_root_pitch_arm_locating_boss",
     "pitch_plate": "pitch_plate_spindle_bore_axis",
 }
 
@@ -264,6 +264,10 @@ def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_D
                              "checked": list(m.checked)}
                       for body, m in sweep.to_model.items()},
         "rigid_motion": rigid,
+        "joint_lines": {joint: (line.as_dict() if isinstance(line, bp.JointLine)
+                                else {"reason": line})
+                        for joint, line in ctx.joint_lines(
+                            model.topologies[study["topology"]]).items()},
         "summary": {
             "edges": len(edges),
             "by_status": {s: counts.get(s, 0) for s in EDGE_STATUSES},

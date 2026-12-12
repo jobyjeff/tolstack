@@ -307,8 +307,8 @@ RULES: Tuple[Rule, ...] = (
          "the two supports", "disk",
          "half the callout's diameter, or half the largest diametral clearance",
          "nothing: the support's own tilt is not used"),
-    Rule("ruled_zero", "a structural edge Jeff ruled zero where no sheet prints one (a 0 / 0 / 0 "
-         "dimension, confidence ruled, no callout)",
+    Rule("ruled_zero", "a structural edge, or a fit, Jeff ruled zero where no sheet prints one "
+         "(a 0 / 0 / 0 dimension, confidence ruled, no callout)",
          "nothing: it holds every freedom of the far feature", "none", "-", "-"),
     Rule("ruled_band", "a structural edge from an axis to an axis carrying a band Jeff ruled "
          "where no sheet prints one as a callout (a derivation over a sheet's cells, confidence "
@@ -1388,6 +1388,16 @@ def _per_length(spec: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]
                                            if capped else "")
             + f"; the far place's centre within {said_share}, {radius:.4g}")
     where = "; ".join(f"{token.split('@')[-1]} where {said} span is" for token, _, said in spans)
+    far_measured = spans[1][1]
+    if paired and two_support_points(far_measured) is not None:
+        # One shank per piece, each bowing on its own (2026-12-11): the far
+        # place is the line through its pieces, each within the radius across
+        # it -- read as a shaft held at two places, as the pieces' clearance is.
+        return _two_pieces(radius, size, far_measured, dict(
+            out, rule="two_supports",
+            notes=("a rate per inch of length is a band over the length it spans; each shank "
+                   "of the pattern bows on its own, so the far place is the line through its "
+                   "pieces, each within the band's share (2026-12-11)",)))
     return EdgeZone(**out, status="zone", zone=fd.Disk(radius), frame=frame, size=size,
                     needed=f"the length end to end, {length:.4g} ({where}){paired}",
                     notes=("a rate per inch of length is a band over the length it spans: the "
@@ -1722,6 +1732,19 @@ def _flatness(s: Statement, record: Mapping[str, Any], cls: Optional[str],
 # --- fits --------------------------------------------------------------------
 
 
+def fit_role(topology: Optional[Topology], node_id: str) -> Optional[str]:
+    """Which end of a fit ``node_id`` is: its declared ``fit_role``
+    (``topology.FIT_ROLES``) first, else the marks in its id (:func:`_role`)."""
+    if topology is not None:
+        try:
+            declared = topology.node(node_id).fit_role
+        except KeyError:
+            declared = None
+        if declared is not None:
+            return declared
+    return _role(node_id)
+
+
 def _role(node_id: str) -> Optional[str]:
     if any(mark in node_id for mark in PIN_MARKS):
         return "pin"
@@ -1781,9 +1804,10 @@ def _fit(model: Model, topology: Topology, edge: Edge,
                         zone=fd.Held(("shift_n", "tilt_1", "tilt_2")), size="-", needed="-")
     if row_id == "spherical":
         return _spherical(model, topology, edge, records, near, far, out)
-    roles = {_role(edge.from_node): near, _role(edge.to_node): far}
+    ends_role = (fit_role(topology, edge.from_node), fit_role(topology, edge.to_node))
+    roles = {ends_role[0]: near, ends_role[1]: far}
     if set(roles) != {"pin", "hole"}:
-        what = [r or "neither" for r in (_role(edge.from_node), _role(edge.to_node))]
+        what = [r or "neither" for r in ends_role]
         reason_detail = (f"the ends read as {what[0]} and {what[1]}: "
                          + ("the part through the two holes (a fastener, a screw) is not in "
                             "the model"
@@ -1801,6 +1825,18 @@ def _fit(model: Model, topology: Topology, edge: Edge,
         return _press_fit(pin_size, hole_size, records, pin, out)
     missing = [f"{node}: {s.gap}" for node, s in ((hole_node, hole_size), (pin_node, pin_size))
                if s.dimension is None]
+    ruled = _ruled_zero_fit(model, topology, edge)
+    if missing and ruled is not None:
+        # Jeff ruled the fit itself (an angular-contact bearing's balls on its
+        # races: zero clearance); its ends' diameters are not what holds it.
+        frame = _frame(records.get(hole)) or _frame(records.get(pin))
+        out.update(rule="ruled_zero", citation=(ruled,), confidence=RULED, size="zero, by ruling",
+                   needed="nothing")
+        if frame is None:
+            return EdgeZone(**out, status="gap", reason="no_frame",
+                            detail=_why_no_frame(records.get(pin)))
+        return EdgeZone(**out, status="zone", frame=frame,
+                        zone=fd.Held(fd.FREEDOMS_BY_CLASS["cylinder"]))
     if missing:
         return EdgeZone(**out, status="gap", reason="no_diameter", detail="; ".join(missing))
     clearance = largest_clearance(hole_size.dimension, pin_size.dimension)
@@ -1840,6 +1876,18 @@ def _fit(model: Model, topology: Topology, edge: Edge,
         return _two_pieces(clearance / 2.0, f"half the clearance {clearance:.4g}",
                            records.get(hole) or {}, dict(out, rule="two_supports"))
     return _engaged_tube(clearance, records.get(pin) or {}, records.get(hole) or {}, frame, out)
+
+
+def _ruled_zero_fit(model: Model, topology: Topology, edge: Edge) -> Optional[Dict[str, Any]]:
+    """The citation of a fit Jeff ruled zero (a 0 / 0 / 0 dimension on the
+    gap edge itself, confidence ruled, no callout), else ``None``."""
+    dimension = edge.dimension
+    ref = dict(_raw_dimension(model, topology.id, edge.id).get("source_ref") or {})
+    if dimension is None or ref.get("confidence") != RULED or ref.get("callout") is not None:
+        return None
+    if dimension.min != 0.0 or dimension.max != 0.0 or dimension.nominal != 0.0:
+        return None
+    return ref
 
 
 def _press_fit(pin_size: _Size, hole_size: _Size, records: Mapping[str, Mapping[str, Any]],

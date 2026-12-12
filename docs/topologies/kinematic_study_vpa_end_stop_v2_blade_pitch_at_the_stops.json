@@ -61,7 +61,7 @@
             "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
             "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
             "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
-            "hub_blade_axis_offset",
+            "hub_boss_to_tan_link_mount_fasteners",
             "hub_spindle_to_tan_link_mount_face",
             "hub_boss_in_tan_link_mount_pilot",
             "hub_main_bearing_bore_to_tan_link_mount_fasteners"
@@ -108,7 +108,7 @@
             "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
             "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
             "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
-            "hub_blade_axis_offset",
+            "hub_boss_to_tan_link_mount_fasteners",
             "hub_spindle_to_tan_link_mount_face",
             "hub_boss_in_tan_link_mount_pilot",
             "hub_main_bearing_bore_to_tan_link_mount_fasteners"
