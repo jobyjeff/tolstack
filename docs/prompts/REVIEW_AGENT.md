@@ -6772,6 +6772,13 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       (`ISSUE_20261212_the_mounts_fastener_pattern_row_derives_zero_…`). For
       every row a diff closes to zero, ask which freedom of the joint that
       member holds and whether the zone carries it.
+- [ ] **A model change that retires a node or edge id, checked only in the
+      fast tier.** 2026-12-12 (`the_blade_root_is_a_line_through_its_two_bearings`):
+      the tactical re-pinned `apps/viewer/tests.js` for the retired
+      `hub_blade1_root_bearing_bore` and wrote "no browser suite was added or
+      changed". Two `[real]` checks in `scripts/run_viewer_browser_tests.mjs`
+      named it, and the map suite went 30/32. For each id the diff removes,
+      run `git grep -n <id> -- scripts apps tests` before trusting that claim.
 - [ ] **A walk's "agrees to every digit" beside a number it printed differently.**
       New 2026-12-02 (`the_walk_works_one_joint_by_hand_and_prints_the_scope`).
       The page printed its own worst tilt 0.666 rad and the code's note 0.579
