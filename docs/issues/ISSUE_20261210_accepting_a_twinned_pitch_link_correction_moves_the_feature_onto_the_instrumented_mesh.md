@@ -1,13 +1,14 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: annotate/form
 reporter: agent
 audience: strategy
 class: form_arms_one_mesh
 found_by: docs/sessions/HANDOFF_20261210_a_proposal_on_another_mesh_of_the_part_is_shown_in_the_form.md
 handoff: docs/sessions/HANDOFF_20261211_an_accepted_twin_stays_on_the_design_mesh.md
+resolution: handoff completed 2026-12-11 -- closed automatically by dispatch when handoff `an_accepted_twin_stays_on_the_design_mesh` moved to completed/; not independently verified.
 ---
 
 # Accepting a twinned pitch-link correction moves the feature onto the instrumented mesh
