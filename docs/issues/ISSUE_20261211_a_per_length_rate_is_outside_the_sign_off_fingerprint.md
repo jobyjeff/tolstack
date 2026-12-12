@@ -44,3 +44,28 @@ it enters the fingerprint. Let the value and citation questions apply to it.
 Add a test that edits a signed span's rate and asserts that the line reads
 `not_checked`. The change lives in `tolerance_stack/` and `scripts/`. The
 hit-list handoffs fence both, which is why neither session fixed it.
+
+## Addendum 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings): two more facts outside the snapshot
+
+The same gap, met twice more on v2:
+
+- **A node's `fit_role`.** It decides which end of a fit is the pin, so it
+  decides whether the fit has a zone at all. Since this handoff six v2 nodes
+  declare one. Four of them carry a sign-off that stays signed:
+  `hub_spindle_bore_axis`, `pitch_plate_spindle_bore_axis`,
+  `pitch_plate_pilot_in_piston_id` and `blade_inboard_bearing_outer_raceway`.
+- **An open edge's `open` statement.** `hub_boss_to_tan_link_mount_fasteners`
+  (signed, seq 15) now carries the statement the retired
+  `hub_blade_axis_offset` carried (signed, seq 16): neither 212966 sheet places
+  the boss from A B C. Its fingerprint did not move.
+
+Not fixed here. A new snapshot field is a new word in the viewer's generated
+vocabulary (`REVIEW_SNAPSHOT_FIELDS`) and in whatever renders `changed`, and
+`apps/viewer/` was fenced to two page handoffs this batch. The hit list's count
+moved only by what the snapshot sees:
+
+- 264 lines became 261, and 192 signed became 190;
+- the four lines that went with the joint node are gone, two of them signed;
+- one line is new, `blade_root_shoulder_to_pitch_arm_boss`;
+- one line's value and citation moved, `blade_root_boss_to_outboard_bearing_seat`,
+  which was unsigned.

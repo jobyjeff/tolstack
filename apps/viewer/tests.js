@@ -16549,8 +16549,8 @@
         // opaque, 2026-11-12): one body, one part, one shared-node feature,
         // one gap interface, one joint. Value-level, off the live projection.
         await test("[real] on the end-stop model the resolver's own and touching sets are these ids: " +
-          "the hub's ten features and eleven dimensions own, its four interfaces to the blade root " +
-          "and the mount and its two bearings' shrink fits touching; the base body touches seven joints to other bodies; a shared-node " +
+          "the hub's nine features and ten dimensions own, its three interfaces to the mount " +
+          "and its two bearings' shrink fits touching; the base body touches six joints to other bodies; a shared-node " +
           "feature touches its interface, its joint, its twin and its dimensions; the pilot gap owns " +
           "its two ends; the hub-mount joint owns three interfaces and touches two parts", function () {
             var v2 = VA.findTopology(realTopologies, "vpa_end_stop_v2");
@@ -16571,13 +16571,16 @@
             var KP52 = "blade_outboard_bearing_kp52bfs428";
             var RACE = "blade_inboard_bearing_outer_race_212475_003";
             eq(light(F.part, "hub"), {
-              own: ["part:hub", "feature:hub@hub_spindle_bore_axis", "feature:hub@hub_blade1_root_bearing_bore",
+              // Since 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings)
+              // the blade's hinge is its two bearings' fits: no joint node, so
+              // no hub-blade-root interface, joint or feature, and no
+              // hub_blade_axis_offset.
+              own: ["part:hub", "feature:hub@hub_spindle_bore_axis",
                     "feature:hub@tan_link_mount_hub_face", "feature:hub@tan_link_mount_fastener_clocking",
                     "feature:hub@hub_main_bearing_seat_face", "feature:hub@hub_main_bearing_bore",
                     "feature:hub@hub_blade1_inboard_bearing_bore", "feature:hub@hub_blade1_outboard_bearing_bore",
                     "feature:hub@hub_top_bearing_flange", "feature:hub@hub_top_deck",
                     "dimension:hub_spindle_to_tan_link_mount_face", "dimension:hub_boss_to_tan_link_mount_fasteners",
-                    "dimension:hub_blade_axis_offset",
                     "dimension:hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
                     "dimension:hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
                     "dimension:hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore",
@@ -16585,9 +16588,7 @@
                     "dimension:hub_main_bearing_bore_to_tan_link_mount_fasteners",
                     "dimension:hub_main_bearing_seat_face_to_top_bearing_flange",
                     "dimension:hub_top_flange_to_top_deck", "dimension:hub_tan_link_mount_seat_to_top_deck"],
-              touching: ["interface:hub_blade1_root_bearing_bore", "joint:blade_root+hub",
-                         "feature:blade_root@hub_blade1_root_bearing_bore",
-                         "interface:tan_link_mount_hub_face", "joint:hub+" + MOUNT,
+              touching: ["interface:tan_link_mount_hub_face", "joint:hub+" + MOUNT,
                          "feature:" + MOUNT + "@tan_link_mount_hub_face",
                          "interface:tan_link_mount_fastener_clocking",
                          "feature:" + MOUNT + "@tan_link_mount_fastener_clocking",
@@ -16630,12 +16631,12 @@
                 // 2026-12-03: each blade bearing shrunk into the hub
                 "joint:" + KP52 + "+hub", "joint:" + RACE + "+hub"], "the joints inside the base");
             eq(base.touching.filter(function (k) { return k.indexOf("joint:") === 0; }),
-               ["joint:blade_root+hub", "joint:gas_spring_mount_213668_002+piston_head_lower_214699_002",
+               ["joint:gas_spring_mount_213668_002+piston_head_lower_214699_002",
                 "joint:tan_link_lower_inner_race+tan_link_lower_outer_race", "joint:gas_spring_mount_213668_002+gas_spring_piston_214700_002",
                 "joint:piston_cover_214958_002+piston_head_upper_214698_002",
                 // 2026-12-03: the blade root's two bearing supports, ground to the blade
                 "joint:" + KP52 + "+blade_root", "joint:" + RACE + "+blade_root"],
-               "the seven joints to other bodies");
+               "the six joints to other bodies");
             eq(light(F.feature, "hub@tan_link_mount_hub_face"), {
               own: ["feature:hub@tan_link_mount_hub_face"],
               touching: ["interface:tan_link_mount_hub_face", "joint:hub+" + MOUNT,
@@ -16647,7 +16648,7 @@
               own: ["interface:hub_boss_in_tan_link_mount_pilot", "feature:hub@hub_spindle_bore_axis",
                     "feature:" + MOUNT + "@tan_link_mount_pilot_bore"],
               touching: ["joint:hub+" + MOUNT, "dimension:hub_spindle_to_tan_link_mount_face",
-                         "dimension:hub_boss_to_tan_link_mount_fasteners", "dimension:hub_blade_axis_offset",
+                         "dimension:hub_boss_to_tan_link_mount_fasteners",
                          "dimension:tan_link_mount_pilot_to_bore",
                          // the mount's upper pilot bore is located from this one (2026-11-17)
                          "dimension:tan_link_mount_gas_spring_pilot_to_pilot"],

@@ -456,7 +456,11 @@ export const DECLARED_GUARDS = {
   // Each carries a spec.
   // Same handoff, 0 -- one renamed: the pitch-link stack's [real] row check now
   // reads two untraced bands and the bushing traced. It had no spec and has none.
-  fast: { declared: 645, enrollable: 645, names: "6eeabae3a3df" },
+  // 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings): 0 -- one
+  // renamed: the end-stop resolver's [real] check counts the hub's nine
+  // features and ten dimensions and six joints to other bodies, the blade's
+  // hinge node gone. Its spec moved with its name.
+  fast: { declared: 645, enrollable: 645, names: "9a9d28099c90" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
