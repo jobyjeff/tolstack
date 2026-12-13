@@ -149,3 +149,14 @@ worktree>`, every stamp `7429b731`, none dirty); `venv-win` and
   master-built frames by fixed path, 1 mesh re-extraction not installed. The
   run before it was red on one test only -- the specs cite this lesson, which
   did not exist yet.
+
+> **Review note, 2026-12-12 (review of `the_grid_is_the_checklist`).** Two
+> things the handoff asked the lesson to say, said here. *The one-page
+> summary*: `apps/viewer/views/sheet.js` never printed the old table (it has
+> no hit-list reference before or after this branch), so it is unchanged.
+> *The walk's shots*: several of them (e.g. `02_v2_feature_row_open_1900x1150.png`)
+> show an evidence line with a run id and a file path, which `9f2d776f` took
+> off the page after the shots were taken; the reviewer's probe on a root
+> built from the merge (`63627a17`) re-measured every count above and found
+> them unchanged (261 / 261 / 0 / 5 and 178 / 0 / 0 / 0; 149 of 149 standing
+> lines in the kinematic grid, 16 beside the hub chain).

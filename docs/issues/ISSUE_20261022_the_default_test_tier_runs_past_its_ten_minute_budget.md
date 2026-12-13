@@ -827,3 +827,15 @@ master-built frames, 1 mesh not installed). An identical run just before it took
 | 9.60 | test_browser_runner.py::test_a_runner_that_ends_leaves_no_chrome[exit-False] |
 | 9.43 | test_browser_runner.py::test_a_runner_that_ends_leaves_no_chrome[signal-False] |
 | 6.99 | test_browser_runner.py::test_a_runner_that_ends_leaves_no_chrome[throw-True] |
+
+## Measurement 2026-12-12 (the_grid_is_the_checklist, review)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`
+in the review worktree after the merge (`63627a17`): **773 s** (12m52s; pytest
+reported 771.95 s), OVER BUDGET by 2m53s. 2 failed (the two worktree-only
+JS-suite wrappers; both suites green when armed against a scratch root built
+from this tree, 652/652 and 346/346), 3296 passed, 26 skipped, 5 deselected --
+the same 3324 tests as the tactical's 3307 + 17, the extra skips being `[real]`
+checks refusing the main checkout's projections built from an older tree. Ran
+alone, after the browser tier and witness gate. No `--durations` taken. Ledger
+row recorded (`--role review`).
