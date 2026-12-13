@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: tests/mutation-witness
 reporter: agent
 class: decayed_witness
 found_by: docs/sessions/active/HANDOFF_20261210_a_slice_of_the_model_reads_its_values_from_the_parsed_drawing.md
 handoff: docs/sessions/HANDOFF_20261211_the_contributor_row_preview_witness_is_witnessed_again.md
+resolution: handoff completed 2026-12-13 -- closed automatically by dispatch when handoff `the_contributor_row_preview_witness_is_witnessed_again` moved to completed/; not independently verified.
 ---
 
 # The contributor-row Preview witness has decayed on integration
