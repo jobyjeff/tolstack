@@ -16935,10 +16935,13 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
           .map((n) => n.getAttribute("data-nav-id") || n.getAttribute("data-nav-fold")),
         treeOn: ids(q("#navtree .navtree__row--on"), "data-nav-id"),
         treeOnTouching: ids(q("#navtree .navtree__row--on-touching"), "data-nav-id"),
-        rowsOwn: ids(q("#topogrid tr.tvrow--lead"), "data-id"),
-        rowsTouching: ids(q("#topogrid tr.tvrow--hot:not(.tvrow--lead)"), "data-id"),
-        rowsSelected: ids(q("#topogrid tr.tvrow--selected"), "data-id"),
-        rowsTouched: ids(q("#topogrid tr.tvrow--touched"), "data-id"),
+        // The dimension rows (and folded assemblies'): a feature's own row,
+        // which the grid has listed since the_grid_is_the_checklist, lights
+        // with its feature and is not what these checks count.
+        rowsOwn: ids(q('#topogrid tr.tvrow--lead:not([data-row-kind="node"])'), "data-id"),
+        rowsTouching: ids(q('#topogrid tr.tvrow--hot:not(.tvrow--lead):not([data-row-kind="node"])'), "data-id"),
+        rowsSelected: ids(q('#topogrid tr.tvrow--selected:not([data-row-kind="node"])'), "data-id"),
+        rowsTouched: ids(q('#topogrid tr.tvrow--touched:not([data-row-kind="node"])'), "data-id"),
         dotsOwn: mapIds(M + "g.map__pin--lead").map(nodeOf),
         dotsSelected: mapIds(M + "g.map__pin--selected").map(nodeOf),
         jumpersOwn: mapIds(M + "g.map__jumper--lead").sort(),
