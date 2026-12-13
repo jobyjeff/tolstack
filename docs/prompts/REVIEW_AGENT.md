@@ -7022,6 +7022,18 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       writer and any new page writer for the same shape. A browser witness
       for it must hold the write where the record is built (the inbox
       listing), not at the file's close.
+- [ ] **A v1 hit-list correction "copied from v2": diff it against v2, and
+      close the issue it finishes.** New 2026-12-13
+      (`v1_is_worked_down_the_hit_list`). Load both topologies, strip each
+      `size`'s `id`, `source_ref.note`, `element_id`, `run_id`, and require
+      equality with v2's node of the same id (or the same `library` row):
+      11 of 11 were exact. A v1 edge whose callout now equals v2's leaves
+      `TEN_COPIED_THEN_RECITED`; grep `docs/issues/` for the edge id, since
+      the issue holding "v1's half remains" is usually `deferred` and nobody
+      else resolves it. `sensitivities.json` is v2's study only, so a v1
+      callout symbol cannot move `zone_rules`. A "before" root built from a
+      `git archive` export stamps the main checkout's branch and sha, not
+      the export's: read the export path in its build script, not the stamp.
 
 ## Architectural errors to check
 
