@@ -839,3 +839,11 @@ the same 3324 tests as the tactical's 3307 + 17, the extra skips being `[real]`
 checks refusing the main checkout's projections built from an older tree. Ran
 alone, after the browser tier and witness gate. No `--durations` taken. Ledger
 row recorded (`--role review`).
+
+## Measurement 2026-12-12 (batch_2_is_walked_counted_and_the_next_is_staged, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`
+in the worktree at `bf96371a` plus docs: 2 failed (the worktree JS-suite
+wrappers), 3296 passed, 26 skipped, 5 deselected in **710 s**, single process,
+run alone after the walk's build and browser driver had ended. Over budget by
+1m50s. No `--durations` taken. Ledger row recorded (`--role tactical`).
