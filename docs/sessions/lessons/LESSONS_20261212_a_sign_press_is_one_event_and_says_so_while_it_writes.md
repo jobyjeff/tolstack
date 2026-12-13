@@ -140,3 +140,55 @@ sign-offs through `scripts/review_model.py`, a concurrent session. None is a
   grep only for specs whose `file` was the writer missed them, and
   `tests/test_mutation_witnesses.py`'s anchor check caught them. Grep the
   anchors' text, not just the `file` field.
+- **A hold on the file's close cannot see a late-built event.** The new
+  writer builds its event right after the inbox listing, long before any
+  close, so a gate in `createWritable().close()` let the mutation that
+  builds from the live answers pass ("the witness cannot see the
+  difference"). The hold belongs where the event is numbered, on the inbox
+  listing (`window.__listGate`). The fake grant then needs the inbox folder
+  to exist, empty: on a bare `data/` the writer skips the listing, numbers
+  past an empty inbox and is never held. With both changes the spec
+  witnessed.
+- **A witness run with `--repo <scratch>` needs `docs/` there too.** The
+  node-fs tier reads the worksheets from `<repo>/docs/tolerance_stacks/`, so
+  without it every fast entry is "red before the mutation" (650/655). A
+  `docs` junction in the scratch root, pointing at the worktree's own
+  `docs`, fixed it, alongside the `venv-win` junction the python entries
+  need.
+
+## Verification record
+
+- Default tier, worktree:
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` gave
+  3297 passed, 26 skipped, 2 failed (`tests/test_viewer_js_suite.py` and
+  `tests/test_annotate_js_suite.py`, the deliberate worktree reds: their
+  `[real]` tiers have no projection here) in 701 s. That is over budget;
+  the measurement is appended to `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`
+  and the ledger row is recorded.
+- Fast tiers on the scratch root built from this branch:
+  `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/signpress`
+  655/655 with no tier skipped;
+  `node apps/annotate/run_tests.cjs --repo …/signpress` 344/344. In the bare
+  worktree: 552/552 plus the node-fs tier skipped, and 344/344.
+- Browser:
+  `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/signpress --only "the grid is the checklist"`
+  20/20 (ledger row `partial`). Against `--repo C:/workspace/tolstack` the
+  same suite is 18/20, the two reds being master's 263-line topology (see
+  Gotchas).
+- Witness: one batch of the nine browser and fast specs added or re-pointed,
+  `--repo …/signpress`, 9/9 witnessed in 6m26s, after a first batch that
+  was 5/9 for the two reasons above. Then the python spec alone, 1/1.
+- `pytest -q tests/test_model_review.py`: 20 passed, which includes the
+  served log now holding `files` and the twin-seq note.
+- Jeff's inbox: see "Jeff's log, untouched". At the end of the session the
+  first 268 files still digest to `837415c32ec1…`.
+
+## Scratch left behind
+
+`C:\workspace\tolstack\data\scratch\signpress\` (gitignored): the root built
+from this branch, `tools/build.sh`, `tools/press.mjs` (the DoD driver;
+`--hold <ms>` holds an event write) and the logs. It holds junctions to
+`b2walk/data/meshes`, the main checkout's `venv-win` and this worktree's
+`docs`. Remove those three junctions from PowerShell (`cmd /c rmdir`) before
+deleting the folder, so the targets survive. `before/` is `integration`
+1aee06c8's `apps/`. All of it is safe to delete once this lands.
