@@ -1962,6 +1962,7 @@ TEN_COPIED = (
     "gas_spring_mount_datum_a_to_end_stop", "gas_spring_mount_flange_to_end_stop",
     "piston_cover_flange_to_end_stop", "piston_head_lower_thickness",
     "piston_head_upper_thickness", "tan_link_length", "tan_link_mount_overall_height",
+    "piston_head_lower_face_flatness",
 )
 # The tenth, pitch_arm_link_hole_to_clocking_hole, left v2 on 2026-12-01: its
 # band is the clocking holes' zone, now read off 215071-C onto
@@ -1969,8 +1970,10 @@ TEN_COPIED = (
 # 2026-12-11 (handoff the_fresh_reads_sure_findings_are_entered_in_the_model):
 # pitch_link_length reads 213861-002 (V2_DIFFERS_FROM_V1), and
 # piston_head_lower_face_flatness cites the lower face's own ∥ 0.05 A, the same
-# width as the ⏥ 0.05 v1 keeps (TEN_COPIED_THEN_RECITED).
-TEN_COPIED_THEN_RECITED = ("piston_head_lower_face_flatness",)
+# width as the ⏥ 0.05 v1 kept (TEN_COPIED_THEN_RECITED). v1 took the same
+# ∥ 0.05 A on 2026-12-13 (handoff v1_is_worked_down_the_hit_list: the ⏥ 0.05
+# is datum A's, the upper face), so the edge is a copy again.
+TEN_COPIED_THEN_RECITED = ()
 
 #: Each of v2's six contributors, where its band comes from on v2 and why it
 #: still equals v1's. Every band is v2's own edge's since 2026-11-23 (handoff
