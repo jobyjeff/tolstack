@@ -6,6 +6,7 @@ area: viewer/checklist (the Sign block's writer)
 reporter: agent
 class: silent_write_in_flight
 found_by: docs/sessions/HANDOFF_20261211_batch_2_is_walked_counted_and_the_next_is_staged.md
+handoff: docs/sessions/HANDOFF_20261212_a_sign_press_is_one_event_and_says_so_while_it_writes.md
 ---
 
 # A Sign press says nothing while it writes, every press in that window writes a twin with the same seq, and an unanswered press writes the answers given later

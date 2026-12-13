@@ -84,3 +84,15 @@ still loading) took 17.8 s at the same step with only 23 folder calls. That
 time is the fold and a busy thread, not file reads. It is the pane's loading
 window (`ISSUE_20261212_a_hover_in_the_panes_first_seconds_waits_for_its_boot_and_its_first_part.md`),
 not this issue.
+
+## Addendum 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes)
+
+Option 1 is now built for the model-review log: its served copy carries
+`files` beside `events` (index for index, written by both
+`tolerance_stack.model_review.write_served_log` and the page's
+`ReviewWriter`), and a press opens only the inbox names the copy does not
+carry. On a 269-file log through the walk's HTTP-backed grant a press opened
+269 event files before and 0 after. The shape, and the two differences for
+this log (seq is not file order; only the first write gains), are in
+`docs/sessions/lessons/LESSONS_20261212_a_sign_press_is_one_event_and_says_so_while_it_writes.md`,
+"What the identity log's writer could take from this".

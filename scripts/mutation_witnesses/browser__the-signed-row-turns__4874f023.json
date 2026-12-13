@@ -8,7 +8,7 @@
       "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
       "note": "the page keeps its old log until a reload",
       "file": "apps/viewer/topology_app.js",
-      "find": "log: { schema: VA.REVIEW_LOG_SCHEMA, events: written.events } };",
+      "find": "log: { schema: VA.REVIEW_LOG_SCHEMA, files: written.files, events: written.events } };",
       "replace": "log: state.review.log };"
     }
   ]

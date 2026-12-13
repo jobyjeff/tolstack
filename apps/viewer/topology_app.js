@@ -1086,22 +1086,36 @@
     return { features: reviewIdx.features(featureKeep), keep: keep };
   }
 
+  // The event is built at the press, from what was pressed, and refused there
+  // (an unanswered question, a verdict its answers contradict) before the
+  // folder is asked for or read; the writer only numbers it.
   function signLine(line, form) {
     if (!reviewWriter) reviewWriter = new VA.ReviewWriter();
     var evidence = [line.crop ? { crop: line.crop } : { note: "the grid row as shown" }];
-    return reviewWriter.write(line.id, function (seq) {
-      return VA.buildReviewEvent({
+    var pressed;
+    try {
+      pressed = VA.buildReviewEvent({
         eventId: "review-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
-        seq: seq, createdAt: new Date().toISOString().slice(0, 19) + "+00:00",
+        seq: 1, createdAt: new Date().toISOString().slice(0, 19) + "+00:00",
         recordedBy: VA.reviewHumanActor(VA.CONFIG.reviewer),
         topologyId: state.topologyId, line: line, answers: form.answers, verdict: form.verdict,
         what: form.what, question: form.question, evidence: evidence, supersedes: form.supersedes,
       });
+    } catch (err) {
+      return Promise.reject(err);
+    }
+    var draft = reviewDraft;
+    return reviewWriter.write(line.id, function (seq) {
+      return Object.assign({}, pressed, { seq: seq });
     }).then(function (written) {
       state.review = { checklist: state.review.checklist,
-                       log: { schema: VA.REVIEW_LOG_SCHEMA, events: written.events } };
-      reviewSigning = null;
-      reviewDraft = null;
+                       log: { schema: VA.REVIEW_LOG_SCHEMA, files: written.files, events: written.events } };
+      // The Sign this press came from closes; one the reader has moved on
+      // to since is left as it is.
+      if (reviewDraft === draft) {
+        reviewSigning = null;
+        reviewDraft = null;
+      }
       render();
     });
   }

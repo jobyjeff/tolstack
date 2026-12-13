@@ -70,6 +70,11 @@
 
   VA.REVIEW_SCHEMA = "joby.tolerance_stack/model-review/v0";
   VA.REVIEW_LOG_SCHEMA = "joby.tolerance_stack/model-review-log/v0";
+  // What Sign says while its press is being written, and what the writer
+  // says to a second write asked for meanwhile (the button is off, so only
+  // a caller that skipped it ever sees that one).
+  VA.REVIEW_SIGNING_WORDS = "Signing…";
+  VA.REVIEW_WRITE_IN_FLIGHT = "a sign-off is already being written";
   var HUMAN = VOCAB.list("REVIEW_ACTOR_KINDS")[1];
   // "viewer:<reviewer>": who a sign-off made on this page says signed it.
   VA.reviewHumanActor = function (reviewer) { return HUMAN + ":" + reviewer; };
@@ -528,16 +533,34 @@
     var go = VA.el("button", "ck__go", "Sign");
     go.setAttribute("type", "button");
     var said = VA.el("span", "ck__said muted", "");
+    // A press is one write: while it is in flight the button is off and the
+    // line says so, and the draft keeps that across a repaint (`draft.show`
+    // is the form drawn last, so the outcome lands on the one on screen).
+    draft.show = function () {
+      go.disabled = !!draft.writing;
+      go.setAttribute("aria-busy", draft.writing ? "true" : "false");
+      said.textContent = draft.writing ? VA.REVIEW_SIGNING_WORDS : draft.said || "";
+    };
+    draft.show();
     go.onclick = function (ev) {
       ev.stopPropagation();
       var v = verdict.value;
-      said.textContent = "";
-      ctx.onSign(line, {
+      // ctx.onSign builds the event now, so answers clicked after the press
+      // are not in it.
+      var pressed = {
         answers: answers, verdict: v,
         what: v === V[1] || v === V[2] ? text.value : null,
         question: v === V[3] ? text.value : null,
         supersedes: state.event || state.stale,
-      }).catch(function (err) { said.textContent = VA.folderAskWords(err, true); });
+      };
+      draft.writing = true;
+      draft.said = "";
+      draft.show();
+      ctx.onSign(line, pressed).catch(function (err) {
+        draft.writing = false;
+        draft.said = VA.folderAskWords(err, true);
+        draft.show();
+      });
     };
     [verdict, text, go, said].forEach(function (n) { row.appendChild(n); });
     form.appendChild(row);

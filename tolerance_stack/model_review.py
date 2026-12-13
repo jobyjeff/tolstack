@@ -441,12 +441,29 @@ def counts(lines: Sequence[Dict[str, Any]], folded: Dict[str, Dict[str, Any]],
 # the inbox and its served copy                                               #
 # --------------------------------------------------------------------------- #
 
-def load_events(data_root: Path) -> List[Dict[str, Any]]:
-    """Every event file in the inbox, in file-name order (the served copy's)."""
+def load_named_events(data_root: Path) -> List[Tuple[str, Dict[str, Any]]]:
+    """``(file name, event)`` for every event file in the inbox, in file-name order."""
     folder = Path(data_root) / EVENTS_SUBDIR
     if not folder.is_dir():
         return []
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))]
+    return [(p.name, json.loads(p.read_text(encoding="utf-8"))) for p in sorted(folder.glob("*.json"))]
+
+
+def load_events(data_root: Path) -> List[Dict[str, Any]]:
+    """Every event file in the inbox, in file-name order (the served copy's)."""
+    return [e for _, e in load_named_events(data_root)]
+
+
+def twin_seqs(named: Iterable[Tuple[str, Dict[str, Any]]]) -> List[Tuple[int, List[str]]]:
+    """``(seq, [file names])`` for every seq more than one event carries, in
+    seq order. The fold orders twins by log position without a word; the
+    builder says so instead (a repair is Jeff's, never code's)."""
+    by_seq: Dict[int, List[str]] = {}
+    for name, event in named:
+        seq = event.get("seq") if isinstance(event, dict) else None
+        if isinstance(seq, int) and not isinstance(seq, bool):
+            by_seq.setdefault(seq, []).append(name)
+    return [(seq, names) for seq, names in sorted(by_seq.items()) if len(names) > 1]
 
 
 def next_numbers(data_root: Path, planned: int = 0) -> Tuple[int, int]:
@@ -479,10 +496,14 @@ def write_events(data_root: Path, named: Iterable[Tuple[str, Dict[str, Any]]]) -
 
 def write_served_log(data_root: Path) -> Path:
     """Rewrite the served copy from the inbox, whole. A copy of data, built
-    from no tree, so it carries no provenance stamp (as the identity log's)."""
+    from no tree, so it carries no provenance stamp (as the identity log's).
+    ``files`` names each event's file, index for index, so the page's writer
+    opens only the files the copy does not name (2026-12-12)."""
     out = Path(data_root) / SERVED_SUBDIR / SERVED_LOG_NAME
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"schema": SCHEMA_LOG, "events": load_events(data_root)}, indent=2,
+    named = load_named_events(data_root)
+    out.write_text(json.dumps({"schema": SCHEMA_LOG, "files": [n for n, _ in named],
+                               "events": [e for _, e in named]}, indent=2,
                               ensure_ascii=False) + "\n", encoding="utf-8")
     return out
 

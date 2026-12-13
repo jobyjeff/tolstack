@@ -132,7 +132,8 @@ def test_the_pilot_bore_signed_wrong_through_the_script_is_wrong_on_the_list(tmp
     assert e["evidence"] == [{"document": "214958-002", "note": "the Preview"}]
     assert (tmp_path / "inbox" / "model-review" / "0001_feature_piston_cover_pilot_bore_review.json").is_file()
     served = json.loads((tmp_path / mr.SERVED_SUBDIR / mr.SERVED_LOG_NAME).read_text(encoding="utf-8"))
-    assert served == {"schema": mr.SCHEMA_LOG, "events": events}
+    assert served == {"schema": mr.SCHEMA_LOG, "files": ["0001_feature_piston_cover_pilot_bore_review.json"],
+                      "events": events}
     lines = _lists(data_root=tmp_path)[V2]["lines"]
     folded = mr.fold(lines, events, V2)
     assert folded[PILOT]["state"] == "wrong" and folded[PILOT]["by"] == ACTOR
@@ -316,3 +317,26 @@ def test_the_builder_writes_the_checklist_and_the_served_log(tmp_path):
     assert v2["counts"] == {"lines": len(v2["lines"]), "signed": 1, "wrong": 1, "needs_jeff": 0}
     served = json.loads((tmp_path / mr.SERVED_SUBDIR / mr.SERVED_LOG_NAME).read_text(encoding="utf-8"))
     assert [e["line"] for e in served["events"]] == [PILOT]
+
+
+def test_the_builder_notes_two_signoffs_that_carry_one_seq_and_folds_on(tmp_path, capsys):
+    # The batch 2 walk's presses, made while a write was in flight, each
+    # wrote an event with the same seq; the fold orders them by log position
+    # without a word. The builder says so -- a warning, exit 0, no repair.
+    named = _sign(tmp_path, [PILOT_WRONG])
+    twin = dict(named[0][1], event_id="twin")
+    mr.write_events(tmp_path, [("0002_feature_piston_cover_pilot_bore_review.json", twin)])
+    capsys.readouterr()
+    assert builder.main(["--data-root", str(tmp_path)]) == 0
+    notes = [line for line in capsys.readouterr().err.splitlines() if "is carried by" in line]
+    assert notes == ["note: seq 1 is carried by 2 sign-offs: 0001_feature_piston_cover_pilot_bore_review.json, "
+                     "0002_feature_piston_cover_pilot_bore_review.json"]
+    served = json.loads((tmp_path / mr.SERVED_SUBDIR / mr.SERVED_LOG_NAME).read_text(encoding="utf-8"))
+    assert [e["event_id"] for e in served["events"]] == [named[0][1]["event_id"], "twin"]
+    assert len(list((tmp_path / "inbox" / "model-review").glob("*.json"))) == 2
+    # A log with no twin says nothing.
+    clean = tmp_path / "clean"
+    _sign(clean, [PILOT_WRONG])
+    capsys.readouterr()
+    assert builder.main(["--data-root", str(clean)]) == 0
+    assert "is carried by" not in capsys.readouterr().err

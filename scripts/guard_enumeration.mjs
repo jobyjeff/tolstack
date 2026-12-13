@@ -469,7 +469,12 @@ export const DECLARED_GUARDS = {
   // 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered),
   // 0 -- one renamed: the end-stop resolver check now counts the hub's two bearing
   // shoulders and the inboard race's seat; its spec is renamed with it.
-  fast: { declared: 652, enrollable: 652, names: "27d976fea5e3" },
+  // 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes): +3 --
+  // the review writer opens only the files the served log does not name,
+  // refuses a second write while one is in flight, and re-numbers past a twin
+  // seq that arrived meanwhile. Each carries a spec.
+  // Review merge of the two (2026-12-13): 652 + 3 = 655; names digest re-measured on the merge.
+  fast: { declared: 655, enrollable: 655, names: "63ac86f724e3" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -990,7 +995,12 @@ export const DECLARED_GUARDS = {
   // a count filters the grid and keeps its address, the kinematic grid's rows
   // beside the hub chain and their facts). Each new one carries a spec; the
   // removed ones' specs are deleted; the suite's `[real]` skip line is renamed.
-  browser: { declared: 862, enrollable: 835, names: "f561bcbcc46f" },
+  // 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes): +3 --
+  // an unanswered press is refused at once with no folder asked, a press
+  // turns Sign off and says it is signing, and one press with a second press
+  // inside it lands one event carrying the answers given at the press. Each
+  // carries a spec.
+  browser: { declared: 865, enrollable: 838, names: "0a2b7dd0c604" },
 };
 
 
