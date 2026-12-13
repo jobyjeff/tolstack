@@ -2719,8 +2719,6 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
                     f"({root}): the part it is on is held by nothing that model draws", body,
                     source)
     clocking = unread_clocking(ctx.model, topology, graph, root, feature_node, z)
-    if clocking is not None:
-        return _gap(z, topology, edge, "no_rule", clocking, body, source)
     twists = freedom_twists(z.feature_class, z.frame) if z.feature_class in fd.FREEDOMS_BY_CLASS \
         else None
     if twists is None:
@@ -2781,6 +2779,10 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
                 contacted.append(contact)
             continue
         stops[stop] = _stop_result(z.zone, g, index, value, levers)
+    if clocking is not None and all(r.worst_case == 0.0 for r in stops.values()):
+        # The one freedom the callout bounds in this joint is the clocking, and
+        # the zone reached nothing else: a quiet zero would hide it.
+        return _gap(z, topology, edge, "no_rule", clocking, body, source, held=motion.held)
     notes = _first_order_notes(stops.values())
     for contact in contacted:
         notes += (f"at the {contact.stop} stop the plate sits on its contact ({contact.interface}, "
@@ -2818,10 +2820,12 @@ def unread_clocking(model: zr.Model, topology: Topology, graph: BodyGraph, root:
     Where the pattern's only holding role in its joint is the clocking -- a
     seat holds the part's tilts and a pilot its shifts, so the pattern member
     keeps nothing but the turn about its axis -- a zone with no turn among its
-    freedoms (one hole's tube) reaches nothing the joint lets through, and
-    would derive a quiet zero. What the callout bounds there is the clocking,
-    from its third datum, and no rule reads a pattern's clocking from a
-    position: the row is a gap naming that datum, never a zero."""
+    freedoms (one hole's tube) may reach nothing the joint lets through. What
+    the callout bounds there is the clocking, from its third datum, and no rule
+    reads a pattern's clocking from a position. Where the row then derives
+    zero at every stop the caller makes it a gap with these words, never a
+    zero; a hole that holds its own part (it turns that part by the inverse)
+    derives as it did."""
     if feature_node is None or z.zone is None or "turn_n" in z.zone.freedoms:
         return None
     try:

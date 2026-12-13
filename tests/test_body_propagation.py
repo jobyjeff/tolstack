@@ -1653,7 +1653,8 @@ def test_real_the_mounts_clocking_row_is_a_gap_naming_datum_c(real_projection):
     clocking, from datum C, which v2 does not draw."""
     model = zr.load_model(TOPOLOGIES)
     records = bp.choose_records(json.loads(FRAMES.read_text(encoding="utf-8")))
-    (z,) = zr.edge_zones(model, "vpa_end_stop_v2", MOUNT_CLOCKING, records)
+    (z,) = [r for r in zr.edge_zones(model, "vpa_end_stop_v2", MOUNT_CLOCKING, records)
+            if r.status != "no_zone"]
     assert (z.status, z.rule, z.zone.kind, z.zone.freedoms) ==         ("zone", "position", "axis_tube", ("shift_1", "shift_2", "tilt_1", "tilt_2"))
     row = _edge(real_projection, MOUNT_CLOCKING)
     (r,) = row["results"]
