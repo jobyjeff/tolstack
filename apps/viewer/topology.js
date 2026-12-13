@@ -98,10 +98,11 @@
   VA.TRANSFORM_KINDS = VOCAB.list("TRANSFORM_KINDS");
 
   // Where an edge's value comes from. A total function with a loud fallback: the
-  // three states read differently and collapsing any two is a lie. In
-  // particular a `derived` gap has NO value on purpose — it is the quantity a
-  // study computes — and rendering it like a dimension nobody filled in would
-  // invert the meaning.
+  // states read differently and collapsing any two is a lie. In particular a
+  // `derived` gap has NO value on purpose — it is the quantity a study
+  // computes — and rendering it like a dimension nobody filled in would invert
+  // the meaning; an `open` edge is that dimension nobody filled in, and
+  // reading it as `derived` inverted it the other way (until 2026-12-13).
   VA.VALUE_SOURCES = VOCAB.table("VALUE_SOURCES", {
     // `title` is the chip's hover and `crop` the Preview's line where the
     // edge has no crop -- both reader-facing, so both in plain words: no code
@@ -118,6 +119,15 @@
       title: "Its dimension is an element of a committed stack, read with its " +
         "value, citation and role.",
       crop: "The stack's element cites no drawing.",
+    },
+    // A dimension of a named part with no number: a gap the model page's
+    // list carries (`no_value_recorded`). Where the edge says what it waits
+    // on (its `open` statement), the chip's hover is those words instead.
+    open: {
+      label: "open — no value on record yet",
+      title: "A dimension of the part that no document in hand gives a number " +
+        "for. A study can sum it once one does.",
+      crop: "No document in hand gives this dimension a number yet.",
     },
     derived: {
       label: "DERIVED — the quantity a study computes",
@@ -1054,6 +1064,15 @@
       closes: "Find a document that gives this dimension, add it to the chain, " +
         "and the verdict above stops being a budget and becomes an answer " +
         "about the joint.",
+    },
+    // Above a number with nothing behind it: a missing number is the
+    // stronger gap (2026-12-13). Its line is what the edge waits on, in the
+    // edge's own words, where it says.
+    no_value_recorded: {
+      heading: "Dimensions with no value",
+      says: "no value on record yet",
+      closes: "Find the drawing or sheet that gives the dimension and its " +
+        "plus/minus, and enter it on the edge.",
     },
     unverified_value: {
       heading: "Numbers with nothing behind them",
@@ -3231,13 +3250,17 @@
   // number, and the Preview says the rest. The four confidences' words are
   // viewer.js's (VA.CONFIDENCE_WORDS); a value with no confidence at all and
   // a band nobody wrote down are the two states the chips said besides.
+  // `no_value` is an open dimension's (VA.VALUE_SOURCES.open) and `derived` a
+  // gap row's, the residual a study computes: a mark of its own, so neither
+  // wears the other's words (2026-12-13).
   VA.SOURCING_MARKS = Object.freeze(["untraced", "no_source_ref", "no_value", "inferred",
-                                     "no_tolerance"]);
+                                     "no_tolerance", "derived"]);
   // The state a row with no mark is in, for the legend.
   VA.SOURCING_UNMARKED = "traced";
 
   VA.sourcingMarkWords = function (key) {
-    if (key === "no_value") return "no value on record yet";
+    if (key === "no_value") return VA.VALUE_SOURCES.open.label;
+    if (key === "derived") return VA.VALUE_SOURCES.derived.label;
     if (key === "no_tolerance") return VA.ATTENTION.no_tolerance.text;
     return VA.CONFIDENCE_WORDS[key] || key;
   };
@@ -3252,7 +3275,9 @@
     if (noBand) key = "no_value";
     // A confidence that has a mark of its own wears it (`traced` has none).
     else if (VA.SOURCING_MARKS.indexOf(confidence) !== -1) key = confidence;
-    else if (confidence === null || confidence === undefined) key = "no_value";
+    else if (confidence === null || confidence === undefined) {
+      key = edge && edge.value_source === "derived" ? "derived" : "no_value";
+    }
     else if (edge && edge.zero_width) key = "no_tolerance";
     if (!key) return null;
     var words = VA.sourcingMarkWords(key);

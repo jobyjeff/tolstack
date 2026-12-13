@@ -163,12 +163,13 @@
     MESH_FACT_FIELDS: ["installed", "part_id"],
 
     // scripts/build_topology_projection.py: VALUE_SOURCES
-    VALUE_SOURCES: ["inline", "stack_ref", "derived"],
+    VALUE_SOURCES: ["inline", "stack_ref", "open", "derived"],
 
     // scripts/build_topology_projection.py: TOPOLOGY_GAP_KINDS
     GAP_KINDS: [
-      "excluded_from_model", "hardware_entry", "unverified_value",
-      "no_tolerance_recorded", "contact_kind_not_stated", "form_not_folded"
+      "excluded_from_model", "hardware_entry", "no_value_recorded",
+      "unverified_value", "no_tolerance_recorded", "contact_kind_not_stated",
+      "form_not_folded"
     ],
 
     // scripts/build_topology_projection.py: DRAWING_STATUSES

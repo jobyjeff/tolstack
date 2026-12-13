@@ -7370,16 +7370,123 @@
         eq(all(pane, "p.detail__crop-reason").length, 0);
       });
 
+    // The demo mechanism with one OPEN edge: a dimension of the post that no
+    // document gives a number for, saying what it waits on, and its gap row --
+    // the shape scripts/build_topology_projection.py writes (`open`,
+    // `no_value_recorded`). A copy, since the shared fixture's gap list and
+    // edge count are pinned by name elsewhere.
+    var OPEN_SAYS = "the post's sheet places the seat from no datum";
+    function topoWithOpenEdge() {
+      var topo = JSON.parse(JSON.stringify(TOPO));
+      var like = topo.edges.filter(function (e) { return e.id === "post_height"; })[0];
+      var open = JSON.parse(JSON.stringify(like));
+      open.id = "post_seat_open";
+      open.name = "post seat to datum";
+      open.value_source = "open";
+      open.open = OPEN_SAYS;
+      open.dimension = null;
+      open.dimension_ref = null;
+      open.confidence = null;
+      open.zero_width = false;
+      open.crop_key = null;
+      topo.edges.push(open);
+      topo.gaps.unshift({ kind: "no_value_recorded", text: OPEN_SAYS, hardware_id: null,
+                          edge: open.id, edge_name: open.name });
+      return topo;
+    }
+
+    await test("an open dimension is on the gap list under its own heading, " +
+      "counted, linked to its edge and saying what it waits on; a derived " +
+      "gap is not", function () {
+        var topo = topoWithOpenEdge();
+        var root = render(function (r) {
+          VA.renderTopoTotals(r, topo, null, VA.topologyIndex(topo));
+        });
+        var groups = all(root, "div.tvgaps__group");
+        var heads = groups.map(function (g) { return all(g, "h4")[0].textContent; });
+        var at = heads.indexOf(VA.GAP_KINDS.no_value_recorded.heading + " (1)");
+        ok(at !== -1, "no heading for the open dimension: " + heads.join(" | "));
+        // Worst first: above the numbers with nothing behind them.
+        ok(at < heads.indexOf(VA.GAP_KINDS.unverified_value.heading + " (2)"),
+           "the open group sorts above the unverified one: " + heads.join(" | "));
+        var items = all(groups[at], "li.tvgaps__item");
+        eq(items.map(function (li) { return li.getAttribute("data-edge"); }), ["post_seat_open"]);
+        var link = all(items[0], "a.tvgaps__where")[0];
+        ok(link, "the row names its edge as a link");
+        eq(link.textContent, "post seat to datum");
+        eq(link.getAttribute("href"),
+           VA.viewerLink({ topology: topo.id, edge: "post_seat_open" }));
+        has(items[0].textContent, OPEN_SAYS);
+        // Every edge row links, whatever its kind; a study keeps itself in it.
+        all(root, "li.tvgaps__item").forEach(function (li) {
+          if (li.getAttribute("data-edge")) ok(all(li, "a.tvgaps__where").length === 1);
+        });
+        var study = topoStudy("demo_base_to_tip");
+        var inStudy = render(function (r) {
+          VA.renderTopoTotals(r, topo, study, VA.topologyIndex(topo));
+        });
+        eq(all(inStudy, "a.tvgaps__where")[0].getAttribute("href"),
+           VA.viewerLink({ topology: topo.id, study: study.id, edge: "post_seat_open" }));
+        // The derived gap edge is on no value list: only its contact-kind row.
+        all(root, "li.tvgaps__item").forEach(function (li) {
+          if (li.getAttribute("data-edge") !== "tip_to_strut_end") return;
+          ok(li.parentNode.parentNode !== groups[at], "a derived gap listed as open");
+        });
+        // An empty list shows nothing at all -- no sentence saying so.
+        var bare = JSON.parse(JSON.stringify(topo));
+        bare.gaps = [];
+        var empty = render(function (r) {
+          VA.renderTopoTotals(r, bare, null, VA.topologyIndex(bare));
+        });
+        eq(all(empty, "details.tvgaps__box").length, 0);
+        eq(empty.textContent.indexOf("missing"), -1);
+      });
+
+    await test("an open dimension's Preview chip and row mark read open, with " +
+      "what it waits on, and never DERIVED", function () {
+        var topo = topoWithOpenEdge();
+        var pane = render(function (r) {
+          VA.renderTopoDetail(r, topoCtx({ topoProj: topo,
+            selection: { kind: "edge", id: "post_seat_open" } }));
+        });
+        var chip = all(pane, "span.chip--source")[0];
+        ok(chip, "the Preview has a value-source chip");
+        eq(chip.textContent, VA.VALUE_SOURCES.open.label);
+        eq(chip.getAttribute("title"), OPEN_SAYS);
+        eq(pane.textContent.indexOf("DERIVED"), -1);
+        eq(pane.textContent.indexOf(VA.VALUE_SOURCES.derived.crop), -1);
+        // With no statement, the chip's hover is the everyday gloss.
+        var quiet = JSON.parse(JSON.stringify(topo));
+        quiet.edges.filter(function (e) { return e.id === "post_seat_open"; })[0].open = null;
+        var quietPane = render(function (r) {
+          VA.renderTopoDetail(r, topoCtx({ topoProj: quiet,
+            selection: { kind: "edge", id: "post_seat_open" } }));
+        });
+        eq(all(quietPane, "span.chip--source")[0].getAttribute("title"),
+           VA.VALUE_SOURCES.open.title);
+        // The row's mark: the open words; a derived gap's: its own.
+        var edges = VA.topologyIndex(topo).edges;
+        eq(VA.rowSourcingMark(null, edges.post_seat_open, false),
+           { key: "no_value", words: VA.VALUE_SOURCES.open.label });
+        eq(VA.rowSourcingMark(null, edges.tip_to_strut_end, false),
+           { key: "derived", words: VA.VALUE_SOURCES.derived.label });
+        // ...and it still asks for a binding (VA.needsAnnotation, with the edge).
+        ok(VA.needsAnnotation(null, edges.post_seat_open));
+        ok(!VA.needsAnnotation(null, edges.tip_to_strut_end));
+      });
+
     await test("a derived gap says it carries no value, rather than showing an " +
       "empty one", function () {
         var root = render(function (r) { VA.renderTopoPane(r, topoCtx()); });
         var derived = all(root, "tr.tvrow--derived");
         eq(derived.length, 1);
-        // On the row: its mark says it has no value, its description that it
-        // is a clearance; DERIVED is said in its Preview, with the rest.
+        // On the row: its mark says a study computes it -- never an open
+        // dimension's "no value on record yet", which is a gap to close and
+        // this is not (2026-12-13) -- and its description that it is a
+        // clearance; DERIVED is said in its Preview, with the rest.
         var mark = derived[0].querySelector("span.tvmark");
-        ok(mark && hasClass(mark, "tvmark--no_value"), "the row's mark is no-value");
-        has(mark.getAttribute("title"), "no value");
+        ok(mark && hasClass(mark, "tvmark--derived"), "the row's mark is derived");
+        eq(mark.getAttribute("title"), VA.VALUE_SOURCES.derived.label);
         has(derived[0].textContent, "across a clearance");
         var pane = render(function (r) {
           VA.renderTopoDetail(r, topoCtx({

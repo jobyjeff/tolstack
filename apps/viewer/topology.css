@@ -918,6 +918,7 @@ body { display: flex; flex-direction: column; }
 .tvmark--no_value { color: var(--muted); }
 .tvmark--inferred { color: var(--inferred); }
 .tvmark--no_tolerance { color: var(--zero); }
+.tvmark--derived { color: var(--muted); }
 .tvmark__head { color: var(--muted); vertical-align: middle; }
 /* A criterion's scope word, ahead of it in the same cell. */
 .tvtotal__criterion .chip--budget { margin-right: 6px; }

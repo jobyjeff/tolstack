@@ -169,6 +169,8 @@
       confidence: edge.confidence,
       confidenceLabel: confidenceLabel(edge.confidence),
       valueSource: edge.value_source,
+      // What an open edge waits on, in its author's words, or null.
+      open: edge.open || null,
       zeroWidth: !!edge.zero_width,
       part: part,
       from: { id: edge.from, label: VA.nodeLabel(topoProj, edge.from) },
