@@ -225,6 +225,66 @@ def test_a_pilot_bores_deviation_moves_the_arm_only_across_its_axis_at_the_seat(
         {"seat": False, "pilot": True, "pattern": False}
 
 
+def clocked_lever(tmp_path, pilot=True, datum_c=False):
+    """The compound lever with a position on one of the arm's clocking holes,
+    ⌖ Ø0.2 A B C from the ground's datum (the mount's 10X holes on the hub);
+    ``pilot`` False drops the pilot, so the pattern also holds the two shifts;
+    ``datum_c`` names the ground's pilot bore datum C on the same sheet."""
+    model = lever_model(True)
+    model["edges"].append(structural("clocking_position", "ground", "ground_datum",
+                                     "arm_clocking",
+                                     band("clocking_position", 0.05, "Ø 5.50 ±0.10 with ⌖ Ø0.10Ⓜ A B C")))
+    if not pilot:
+        model["edges"] = [e for e in model["edges"] if e["id"] != "arm_pilot"]
+    if datum_c:
+        model["edges"].append(structural("pilot_flat", "ground", "ground_datum",
+                                         "ground_pilot_bore",
+                                         band("pilot_flat", 0.025, "⏥ 0.05, datum C")))
+    (tmp_path / "topology_lev.json").write_text(json.dumps(model, ensure_ascii=False),
+                                                encoding="utf-8")
+    return zr.load_model(tmp_path)
+
+
+CLOCKED_RECORDS = dict(RECORDS, **{"lev:ground@arm_clocking": {
+    "class": "cylinder", "origin": [40.0, 0.0, -3.0], "direction": list(Z),
+    "in_plane": [list(X), list(Y)], "source": "bound", "occurrence": {"which": "only"},
+    "size": {"radius": 2.75, "length": 6.0, "ends": [[40.0, 0.0, -6.0], [40.0, 0.0, 0.0]],
+             "piece_lengths": [6.0]}}})
+
+
+def clocked_results(model, edge_id="clocking_position"):
+    ctx = bp.Context(model=model, records=CLOCKED_RECORDS, sweep=one_joint_sweep((1.0, 1.0, 0.0)),
+                     measure="m", stops={"low": 0}, roots={"frame": "ground_datum"})
+    return bp.edge_results(ctx, "lev", edge_id)
+
+
+def test_a_pattern_held_only_in_its_clocking_is_a_gap_naming_its_datum_never_a_zero(tmp_path):
+    """2026-12-12: the arm sits on a seat, a pilot and a fastener pattern, so the
+    pattern holds nothing but its turn. A position on one hole is a tube with no
+    turn: it would derive zero. It is ``no_rule``, naming the clocking datum and
+    that the model does not draw it."""
+    (r,) = clocked_results(clocked_lever(tmp_path))
+    assert (r.status, r.reason) == ("gap", "no_rule")
+    assert r.zone.rule == "position" and r.zone.zone.kind == "axis_tube"
+    assert "holds the arm on the ground only in its clocking (a seat and a pilot hold the rest)"         in r.detail
+    assert "⌖ Ø0.10Ⓜ A B C bounds that clocking from datum C, which the model does not draw"         in r.detail
+    assert r.detail.endswith("no rule reads a pattern's clocking from a position yet")
+
+
+def test_a_clocking_datum_the_model_draws_is_named_where_it_is(tmp_path):
+    (r,) = clocked_results(clocked_lever(tmp_path, datum_c=True))
+    assert r.reason == "no_rule"
+    assert "from datum C (ground pilot bore)" in r.detail
+
+
+def test_a_pattern_that_also_holds_the_shifts_is_not_held_by_its_clocking_alone(tmp_path):
+    """No pilot: the pattern holds the arm's two shifts and its turn, so the
+    hole's tube reaches the arm and the row derives."""
+    (r,) = clocked_results(clocked_lever(tmp_path, pilot=False))
+    assert r.status == "derived", (r.reason, r.detail)
+    assert r.moves == ("j.point_a",)
+
+
 def test_a_held_twist_keeps_only_the_named_freedoms_at_the_joints_origin():
     frame = fd.Frame((0.0, 0.0, 0.0), Z, X, Y)
     twist = bp.Twist((30.0, 0.0, 0.0), (0.5, 0.25, 1.0), (0.1, 0.2, 0.3))
@@ -1546,7 +1606,7 @@ THE_HINGES_ROWS = (
     "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
     "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
     "hub_main_bearing_seat_face_to_top_bearing_flange", "hub_top_flange_to_top_deck",
-    "hub_tan_link_mount_seat_to_top_deck", "hub_main_bearing_bore_to_tan_link_mount_fasteners",
+    "hub_tan_link_mount_seat_to_top_deck",
     "blade_root_outboard_seat_in_bearing_bore", "blade_root_inboard_race_on_outer_raceway",
     "hub_boss_in_tan_link_mount_pilot", "blade_root_boss_in_pitch_arm_bore",
     "blade_root_clocking_fastener_clearance", "blade_outboard_bearing_od_to_bore",
@@ -1576,6 +1636,34 @@ def test_real_the_blade_hinge_is_the_line_through_its_two_bearings(real_projecti
     (result,) = chain["results"]
     assert result["qualifier"] == "first_order"
     assert any(l["parameter"].startswith("blade_hinge.") for l in result["stops"]["minus7"]["levers"])
+
+
+#: The mount's fastener pattern on the hub: derived as a quiet 0.000 from
+#: 2026-12-11 until 2026-12-12, when a pattern held only in its clocking became
+#: a gap naming its datum.
+MOUNT_CLOCKING = "hub_main_bearing_bore_to_tan_link_mount_fasteners"
+
+
+@needs_real
+def test_real_the_mounts_clocking_row_is_a_gap_naming_datum_c(real_projection):
+    """[real] Hand case 3 of ``two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap``:
+    the rule table reads 212966-006's ⌖ Ø0.10Ⓜ A B C as a tube on one hole, and
+    the propagation says why that tube reaches nothing: the mount is held on
+    the hub by a seat, a pilot and the pattern, so the pattern holds only its
+    clocking, from datum C, which v2 does not draw."""
+    model = zr.load_model(TOPOLOGIES)
+    records = bp.choose_records(json.loads(FRAMES.read_text(encoding="utf-8")))
+    (z,) = [r for r in zr.edge_zones(model, "vpa_end_stop_v2", MOUNT_CLOCKING, records)
+            if r.status != "no_zone"]
+    assert (z.status, z.rule, z.zone.kind, z.zone.freedoms) ==         ("zone", "position", "axis_tube", ("shift_1", "shift_2", "tilt_1", "tilt_2"))
+    row = _edge(real_projection, MOUNT_CLOCKING)
+    (r,) = row["results"]
+    assert (row["status"], r["status"], r["reason"]) == ("gap", "gap", "no_rule")
+    assert (r["rule"], r["zone"]["kind"], r["zone"]["diameter"]) ==         ("position", "axis_tube", pytest.approx(0.10))
+    assert ("holds the 215175-001 tangential link mount on the propeller hub only in its "
+            "clocking (a seat and a pilot hold the rest)") in r["detail"]
+    assert ("⌖ Ø0.10Ⓜ A B C bounds that clocking from datum C, which the model does not "
+            "draw") in r["detail"]
 
 
 @needs_real

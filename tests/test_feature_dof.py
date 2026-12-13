@@ -665,9 +665,100 @@ def test_the_lugs_two_zones_at_once_are_the_strategy_sessions_hand_value():
 
 def test_an_intersection_with_no_pinned_closed_form_is_refused():
     with pytest.raises(ValueError, match="no closed form intersects"):
-        fd.intersect(Slab(0.1, Footprint.round(5.0)), Orientation(0.05, Footprint.round(5.0)))
+        fd.intersect(Slab(0.1, Footprint.round(5.0)), AxisOrientation(0.05, 5.0))
     with pytest.raises(ValueError, match="over lengths"):
         fd.intersect(AxisTube(0.2, 3.0), AxisOrientation(0.1, 4.0))
+    with pytest.raises(ValueError, match="over footprints"):
+        fd.intersect(Slab(0.1, Footprint.round(5.0)), Orientation(0.05, Footprint.round(6.0)))
+
+
+# --------------------------------------------------------------------------- #
+# A face's slab and its orientation at once (2026-12-12)                       #
+# --------------------------------------------------------------------------- #
+
+def slab_and_orientation_member(z, frame, x):
+    return slab_member(z, frame, x) and orientation_member(z, frame, x)
+
+
+def brute_rectangle_slab_and_orientation(z, frame, g):
+    """Vertex enumeration over both definitions at the face's corners: every
+    corner within ``± tolerance``, every pair of corners ``width`` apart at most."""
+    freedoms = z.freedoms
+    per_point = normal_rows(frame, footprint_points(frame, z.footprint), freedoms)
+    rows, bounds = [], []
+    for r in per_point:
+        rows += [r, tuple(-c for c in r)]
+        bounds += [z.tolerance, z.tolerance]
+    for p, q in itertools.permutations(per_point, 2):
+        rows.append(tuple(a - b for a, b in zip(p, q)))
+        bounds.append(z.width)
+    return max(dot([g.get(f, 0.0) for f in freedoms], v)
+               for v in polytope_vertices(rows, bounds, len(freedoms)))
+
+
+def brute_round_slab_and_orientation(z, frame, gs):
+    """Ray lengths from both definitions: along ``u`` the slab's rim reaches
+    ``tolerance`` and the orientation's spread reaches ``width``, whichever first."""
+    rows = normal_rows(frame, footprint_points(frame, z.footprint), z.freedoms)
+    boundary = []
+    # The zone is ``tolerance`` deep along the shift and ``width / (2 R)`` wide
+    # in tilt: the rays are spread evenly in those units, or they would all but
+    # miss the ridge where the shift meets the orientation's tilt.
+    k = z.width / (2.0 * z.footprint.half_1)
+    rays = [(1.0, 0.0, 0.0), (-1.0, 0.0, 0.0)]
+    rays += [(e / 20.0, c, s) for e in range(-20, 21) for c, s in circle(180)]
+    for v in rays:
+        u = (v[0] * z.tolerance, v[1] * k, v[2] * k)
+        heights = [dot(r, u) for r in rows]
+        s = z.tolerance / max(abs(h) for h in heights)
+        spread = max(heights) - min(heights)
+        if spread > 1e-12:
+            s = min(s, z.width / spread)
+        boundary.append(tuple(s * c for c in u))
+    return [max(dot([g.get(f, 0.0) for f in z.freedoms], b) for b in boundary) for g in gs]
+
+
+@pytest.mark.parametrize("half_1, half_2, width", [(10.0, 5.0, 0.05), (3.0, 40.0, 0.12),
+                                                   (7.0, 7.0, 0.3)])
+def test_a_rectangular_slab_and_orientation_is_its_vertex_enumeration(half_1, half_2, width):
+    """``width`` 0.3 is wider than the slab's own 2 x 0.1: the slab alone."""
+    rng = random.Random(f"slab-orient-rect-{half_1}-{half_2}-{width}")
+    frame = random_frame(rng)
+    z = fd.SlabAndOrientation(0.1, width, Footprint.rectangle(half_1, half_2))
+    gs = functionals(rng, ("shift_n",), ("tilt_1", "tilt_2"), max(half_1, half_2))
+    gs += near_ties(rng, z.footprint)
+    worst = pin(z, gs, lambda g: brute_rectangle_slab_and_orientation(z, frame, g),
+                lambda x: slab_and_orientation_member(z, frame, x), EXACT)
+    assert any(x["shift_n"] != 0.0 and x["tilt_1"] == x["tilt_2"] == 0.0 for x in worst)
+    assert any(x["tilt_1"] != 0.0 or x["tilt_2"] != 0.0 for x in worst)
+    if width / 2.0 >= 0.1:
+        slab = Slab(0.1, z.footprint)
+        assert all(z.worst_case(g) == pytest.approx(slab.worst_case(g)) for g in gs)
+
+
+def test_a_round_slab_and_orientation_is_its_sampled_boundary():
+    rng = random.Random("slab-orient-round")
+    frame = random_frame(rng)
+    z = fd.SlabAndOrientation(0.25, 0.1, Footprint.round(12.0))
+    gs = functionals(rng, ("shift_n",), ("tilt_1", "tilt_2"), 12.0) + near_ties(rng, z.footprint)
+    brute = dict(zip(map(id, gs), brute_round_slab_and_orientation(z, frame, gs)))
+    worst = pin(z, gs, lambda g: brute[id(g)],
+                lambda x: slab_and_orientation_member(z, frame, x), SAMPLED)
+    # A tilt at the orientation's reach keeps the rest of the slab as shift.
+    tilted = [x for x in worst if x["tilt_1"] != 0.0 or x["tilt_2"] != 0.0]
+    assert tilted and all(abs(x["shift_n"]) == pytest.approx(0.25 - 0.05) for x in tilted)
+
+
+def test_a_slab_and_its_orientation_intersect_into_one_zone_between_the_two():
+    footprint = Footprint.round(19.0)
+    both = fd.intersect(Slab(0.1, footprint), Orientation(0.05, footprint))
+    assert both == fd.intersect(Orientation(0.05, footprint), Slab(0.1, footprint))
+    assert (both.kind, both.tolerance, both.width, both.reach) == \
+        ("slab_and_orientation", 0.1, 0.05, 0.025)
+    g = {"shift_n": 1.0, "tilt_1": 30.0}
+    assert Orientation(0.05, footprint).worst_case(g) < both.worst_case(g) \
+        < Slab(0.1, footprint).worst_case(g)
+    assert both.worst_case(g) == pytest.approx(0.075 * 1.0 + 0.025 / 19.0 * 30.0)
 
 
 # --------------------------------------------------------------------------- #
@@ -1038,21 +1129,32 @@ def _contact_brute(z, h, closure, theta_of, k, radius, samples):
 
 
 def _plane_boundary(z, rim=90):
-    """A slab's or an orientation's extreme points, the rim sampled."""
-    half = z.tolerance if isinstance(z, Slab) else z.width / 2.0
+    """A slab's, an orientation's or both's extreme points, the rim sampled:
+    the tilts at the zone's reach, beside the rest of the slab as shift
+    either way where there is one."""
+    both = isinstance(z, fd.SlabAndOrientation)
+    half = z.reach if both else z.tolerance if isinstance(z, Slab) else z.width / 2.0
+    shifts = (z.tolerance - half, -(z.tolerance - half)) if both else (0.0,)
     fp = z.footprint
     out = []
     base = {f: 0.0 for f in z.freedoms}
-    if isinstance(z, Slab):
-        out += [dict(base, shift_n=s * half) for s in (1, -1)]
+    if isinstance(z, (Slab, fd.SlabAndOrientation)):
+        out += [dict(base, shift_n=s * z.tolerance) for s in (1, -1)]
+    tilts = []
     if fp.shape == "rectangle":
-        out += [dict(base, tilt_1=s * half / fp.half_2) for s in (1, -1)]
-        out += [dict(base, tilt_2=s * half / fp.half_1) for s in (1, -1)]
+        tilts += [{"tilt_1": s * half / fp.half_2} for s in (1, -1)]
+        tilts += [{"tilt_2": s * half / fp.half_1} for s in (1, -1)]
     else:
         for i in range(rim):
             a = 2 * math.pi * i / rim
-            out.append(dict(base, tilt_1=half / fp.half_1 * math.cos(a),
-                            tilt_2=half / fp.half_1 * math.sin(a)))
+            tilts.append({"tilt_1": half / fp.half_1 * math.cos(a),
+                          "tilt_2": half / fp.half_1 * math.sin(a)})
+    for tilt in tilts:
+        for shift in shifts:
+            point = dict(base, **tilt)
+            if both:
+                point["shift_n"] = shift
+            out.append(point)
     return out
 
 
@@ -1073,12 +1175,16 @@ CONTACT_CASES = [
     (Slab(0.05, Footprint.rectangle(30.0, 12.0)), 25.0),
     (Orientation(0.04, Footprint.round(20.0)), 26.0),
     (Orientation(0.04, Footprint.rectangle(20.0, 8.0)), 26.0),
+    (fd.SlabAndOrientation(0.1, 0.05, Footprint.round(19.0)), 27.39),
+    (fd.SlabAndOrientation(0.1, 0.05, Footprint.round(28.48)), 27.44),
+    (fd.SlabAndOrientation(0.05, 0.04, Footprint.rectangle(30.0, 12.0)), 25.0),
 ]
 
 
 @pytest.mark.parametrize("z, radius", CONTACT_CASES,
                          ids=["slab-ring-inside", "slab-ring-wider", "slab-rectangle",
-                              "orientation-round", "orientation-rectangle"])
+                              "orientation-round", "orientation-rectangle",
+                              "both-ring-wider", "both-ring-inside", "both-rectangle"])
 def test_a_contacts_closed_form_is_its_brute_force_over_the_ring(z, radius):
     """The face's tilts turn the contact about ``first`` and ``second``; its
     shift closes the centre. The joints' own gradient ``h`` is random."""
@@ -1115,6 +1221,42 @@ def test_a_slab_on_its_own_ring_meets_by_its_shift_and_a_wider_ring_by_its_tilt(
     # A face whose own rim is the ring: the shift and the tilt tie, read as the shift.
     same = Slab(0.1, Footprint.round(27.44))
     assert fd.contact_worst_deviation(same, g, tilt, 1.2488 * 27.44)["shift_n"] == 0.1
+
+
+#: The piston body's flange-to-top row at the -7 stop, as the 2026-12-12
+#: scratch build of the base printed it: the 113.67 ±0.10's top face (round,
+#: reach 19.000000155819386), the lower head's ring (27.392000199241757) and
+#: the driver's 1.727892301191172 deg per mm; the contact's tilt columns are a
+#: turn in the face's plane (rounded here: a turn changes no length).
+PISTON_TOP = {"radius": 19.000000155819386, "ring": 27.392000199241757,
+              "g": {"shift_n": 1.727892301191172},
+              "tilt": {"shift_n": (0.0, 0.0), "tilt_1": (0.9925426787690842, 0.12189762434883973),
+                       "tilt_2": (-0.12189762434884018, 0.9925426787690842)}}
+
+
+def test_the_piston_bodys_top_face_with_its_parallelism_is_the_hand_value():
+    """Hand case 1 of the handoff, to every digit. The slab alone: 0.1 / 19.000
+    x 27.392 x 1.727892 = 0.249108 (the 2026-12-10 hand case), all tilt. With
+    214700-002's ∥ 0.05 A on the same face the tilt may move the rim only
+    0.05 / 2 = 0.025, and the rest of the slab, 0.1 - 0.025 = 0.075, is shift:
+    0.075 x 1.727892 = 0.129592, plus 0.025 / 19.000 x 27.392 x 1.727892 =
+    0.062277, is 0.191869 -- 0.057239 below the slab's."""
+    p = PISTON_TOP
+    footprint = Footprint.round(p["radius"])
+    reach = p["g"]["shift_n"] * p["ring"]
+    slab = fd.contact_worst_case(Slab(0.1, footprint), p["g"], p["tilt"], reach)
+    assert slab == pytest.approx(0.1 / p["radius"] * p["ring"] * 1.727892301191172, rel=1e-12)
+    assert round(slab, 6) == 0.249108
+    both = fd.intersect(Slab(0.1, footprint), Orientation(0.05, footprint))
+    x = fd.contact_worst_deviation(both, p["g"], p["tilt"], reach)
+    worst = fd.contact_value(p["g"], p["tilt"], reach, x)
+    shift = 0.075 * 1.727892301191172
+    tilt = 0.025 / p["radius"] * p["ring"] * 1.727892301191172
+    assert (round(shift, 6), round(tilt, 6), round(worst, 6)) == (0.129592, 0.062277, 0.191869)
+    assert worst == pytest.approx(shift + tilt, rel=1e-12)
+    assert x["shift_n"] == pytest.approx(0.075)
+    assert math.hypot(x["tilt_1"], x["tilt_2"]) == pytest.approx(0.025 / p["radius"])
+    assert round(slab - worst, 6) == 0.057239
 
 
 def test_a_contact_that_does_not_tilt_is_the_zones_own_closed_form():

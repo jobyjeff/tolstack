@@ -1900,6 +1900,7 @@ table against it, row for row:
 | `support_shift` | a position on a bore, or a fit, at one support of a shaft held at two places by two parts | the support's point across the shaft's axis; the propagation draws the line through the two supports | `disk` | half the callout's diameter, or half the largest diametral clearance | nothing: the support's own tilt is not used |
 | `ruled_zero` | a structural edge, or a fit, Jeff ruled zero where no sheet prints one: a 0 / 0 / 0 dimension, confidence `ruled`, no callout | nothing: it holds every freedom of the far feature | `none` | — | — |
 | `ruled_band` | a structural edge from an axis to an axis carrying a band Jeff ruled where no sheet prints one as a callout: a derivation over a sheet's cells, confidence `ruled`, no callout | the far axis's centre across the near one: no tilt | `disk` | the band's half-width | nothing |
+| `profile_radial` | a profile of a surface of revolution to the axis it turns about, which Jeff ruled a radial band (a race its balls make radial contact on) | the far feature's centre across the near axis: no tilt | `disk` | half the profile's width | the far feature's axis on the near one |
 | `square_to_bore` | an edge from a bore to a face square to it, carrying the face's perpendicularity to that bore | the face's tilts, from the bore: no shift (the edge places nothing along the bore) | `orientation` | the callout's width | the face's footprint |
 | `straightness_per_length` | a straightness a fastener's sheet prints per inch of length, between two places on its shank | the far place's axis across it, from the near place's | `disk` | the rate times the shank length the two places span (capped at a printed overall), half of it for an indicator reading, all of it for a line element | the two places' measured spans, on one occurrence |
 
@@ -1918,8 +1919,29 @@ deviation and are never added. Where the pair has a pinned intersection
 axis, since 2026-12-02) the position's row is the one zone both are at once,
 `axis_tube_and_orientation`, and the lower segment's statement is `no_zone`
 naming it. Its worst case is a weighted Fermat point, solved exactly and pinned
-against a brute force (`tests/test_feature_dof.py`). Any other pair (a ± and an
-orientation of one face) is returned as two rows, each flagged with the other.
+against a brute force (`tests/test_feature_dof.py`). A face's ± and its
+orientation (∥ or ⊥ to a datum) are such a pair too, since 2026-12-12
+(`slab_and_orientation`): the face's tilt is bounded by the tighter of the two
+and its shift by what the slab leaves, one zone pinned the same way. They pair
+on one callout, or on two edges that both run from the same face to it -- the
+orientation's datum is then the face the ± is measured from, so both bound one
+relative tilt; the ±'s row takes the intersection and the orientation's row is
+`no_zone` naming it. An orientation from another face bounds the tilt against
+that face, not this one: the slab stands, and its row says so. Any other pair is
+returned as two rows, each flagged with the other.
+
+**A profile Jeff ruled radial is a disk** (2026-12-12). The blade's inboard
+bearing has slot-loaded balls that roll up the root fitting's fillet and run in
+the outer race's groove; Jeff ruled the fillet's profile to its axis a radial
+band, "a pure radial contact" (2026-12-02), and the outer race's raceway is read
+the same way by extension, as the fillet's mate. A profile on an edge from an axis to
+a cylinder-framed surface about it, whose sheet, width and datums
+`zone_rules.RADIAL_PROFILE_RULINGS` names, is `profile_radial`: the far surface's
+centre within half the profile's width across the axis, no tilt -- the reading
+`ruled_band` gives an axis from an axis. The other profile frames stacked on the
+same callout are `no_zone`: one to more datums is wider across the axis, one to
+none bounds form. A far frame that is not about the near axis (`zone_rules.COAXIAL_TOLERANCES`)
+is a `no_frame` gap with the miss in its detail, never a disk in the wrong place.
 
 **A shaft held at two places takes its axis from both** (2026-12-02, Jeff's
 note on the double-shear joints: "model the pin/shaft/blade root axis as a line
@@ -2076,7 +2098,8 @@ datum letters are carried on the zone and nothing more is read from them,
 beyond the seat, pilot and pattern order above. Bonus tolerance from Ⓜ or Ⓛ:
 the zone is the stated size and the modifier is printed on the row. Profile of
 a surface that is not a plane, a cylinder or a sphere, and any profile frame
-that is not a general note standing in for a ±: a gap (`no_rule`).
+that is not a general note standing in for a ± and not one Jeff ruled radial
+(`profile_radial`, above): a gap (`no_rule`).
 
 ## A deviation reaches every joint on its body
 
@@ -2208,6 +2231,16 @@ bolt bowing on its own, so the far place is the line through its pieces.
 
 **A fit that holds another part on the root's part** moves that part on the
 root, never the root (2026-12-11): the pitch arm's bore on the boss.
+
+**A pattern held only in its clocking is a gap, never a quiet zero**
+(2026-12-12). Where a part is held by a seat, a pilot and a fastener pattern,
+the pattern member keeps nothing but the turn about its axis. A position on
+one of its holes is a tube with no turn among its freedoms, so it reaches
+nothing that joint lets through and would derive zero, though what the callout
+bounds there is the clocking, from its third datum (the mount's ⌖ Ø0.10Ⓜ A B C
+on the hub, sheet 6). No rule reads a pattern's clocking from a position, so the
+row is `no_rule`, its detail naming the datum and whether the model draws it
+(`body_propagation.unread_clocking`).
 
 **A link is its length.** A feature on a link moves one of its ball centres;
 only the motion along the line between the centres counts, through the sweep's

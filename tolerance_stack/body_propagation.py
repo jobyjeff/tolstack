@@ -2718,6 +2718,7 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
                     f"no path in {topology.id} reaches {', '.join(lost)} from {body}'s root "
                     f"({root}): the part it is on is held by nothing that model draws", body,
                     source)
+    clocking = unread_clocking(ctx.model, topology, graph, root, feature_node, z)
     twists = freedom_twists(z.feature_class, z.frame) if z.feature_class in fd.FREEDOMS_BY_CLASS \
         else None
     if twists is None:
@@ -2778,6 +2779,10 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
                 contacted.append(contact)
             continue
         stops[stop] = _stop_result(z.zone, g, index, value, levers)
+    if clocking is not None and all(r.worst_case == 0.0 for r in stops.values()):
+        # The one freedom the callout bounds in this joint is the clocking, and
+        # the zone reached nothing else: a quiet zero would hide it.
+        return _gap(z, topology, edge, "no_rule", clocking, body, source, held=motion.held)
     notes = _first_order_notes(stops.values())
     for contact in contacted:
         notes += (f"at the {contact.stop} stop the plate sits on its contact ({contact.interface}, "
@@ -2805,6 +2810,71 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
     return EdgeResult(topology_id=own_id, edge=edge.id, zone=z, status="derived",
                       body=body, frame_source=source, moves=moves, stops=stops,
                       notes=notes, held=motion.held, sign=motion.sign, moving=motion.moving)
+
+
+def unread_clocking(model: zr.Model, topology: Topology, graph: BodyGraph, root: str,
+                    feature_node: Optional[str], z: zr.EdgeZone) -> Optional[str]:
+    """Why a fastener pattern's position is a gap, in words, or ``None``
+    (2026-12-12, ``ISSUE_20261212_the_mounts_fastener_pattern_row_derives_zero_with_its_clocking_unread_and_says_nothing.md``).
+
+    Where the pattern's only holding role in its joint is the clocking -- a
+    seat holds the part's tilts and a pilot its shifts, so the pattern member
+    keeps nothing but the turn about its axis -- a zone with no turn among its
+    freedoms (one hole's tube) may reach nothing the joint lets through. What
+    the callout bounds there is the clocking, from its third datum, and no rule
+    reads a pattern's clocking from a position. Where the row then derives
+    zero at every stop the caller makes it a gap with these words, never a
+    zero; a hole that holds its own part (it turns that part by the inverse)
+    derives as it did."""
+    if feature_node is None or z.zone is None or "turn_n" in z.zone.freedoms:
+        return None
+    try:
+        node = topology.node(feature_node)
+    except KeyError:
+        return None
+    if zr.ROLE_OF_INTERFACE.get(node.interface) != "pattern":
+        return None
+    held = [(h, member) for h in holdings(topology, graph, root).values()
+            for member in h.members if member[1] == "pattern" and member[2] == feature_node]
+    if not held or any(tuple(member[3]) != ("turn_n",) for _, member in held):
+        return None
+    h, (partner, _, _, _) = held[0]
+    s = z.statement
+    text = s.text if s is not None else "the position"
+    third = s.datums[2] if s is not None and len(s.datums) >= 3 else None
+    if third is None:
+        datum = "but names no third datum to bound it from"
+    else:
+        drawn = _datum_drawn(model, topology, z.citation, third)
+        datum = (f"from datum {third}, which the model does not draw" if drawn is None
+                 else f"from datum {third} ({topology.node(drawn).name})")
+    others = " and ".join(f"a {role}" for _, role, member, _ in h.members if member != feature_node)
+    return (f"the pattern holds the {_part_name(topology, h.part)} on the "
+            f"{_part_name(topology, partner)} only in its clocking ({others} hold the rest); {text} bounds "
+            f"that clocking {datum}, and this zone on one hole has no turn: no rule reads a "
+            f"pattern's clocking from a position yet")
+
+
+def _part_name(topology: Topology, part_id: str) -> str:
+    try:
+        return topology.part(part_id).name or part_id
+    except KeyError:
+        return part_id
+
+
+def _datum_drawn(model: zr.Model, topology: Topology, citation: Sequence[Mapping[str, Any]],
+                 letter: str) -> Optional[str]:
+    """The node an edge of ``topology`` names datum ``letter`` of the cited
+    sheet (a ``datum <letter>`` statement in its callout), or ``None``."""
+    documents = {ref.get("document") for ref in citation if ref}
+    for edge in topology.edges:
+        ref = (zr._raw_dimension(model, topology.id, edge.id).get("source_ref") or {})
+        if ref.get("document") not in documents or not ref.get("callout"):
+            continue
+        for s in zr.read_callout(ref["callout"], ref.get("note_number")).statements:
+            if s.kind == "datum" and s.datums == (letter,):
+                return edge.to_node
+    return None
 
 
 def _centre_record(ctx: Context, topology: Topology, node: str) -> Optional[Mapping[str, Any]]:

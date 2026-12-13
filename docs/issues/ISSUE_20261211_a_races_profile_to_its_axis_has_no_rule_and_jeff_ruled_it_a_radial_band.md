@@ -1,7 +1,7 @@
 ---
 type: feature
 priority: low
-status: open
+status: resolved
 area: tolerance_stack/zone_rules
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
@@ -38,3 +38,21 @@ axis.
 
 **Expected size.** Each carrier of the hinge's inboard support then moves the
 line by up to 0.02 at its point.
+
+## Resolved 2026-12-12
+
+By `two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap`.
+The rule is `profile_radial`. It reads a profile only where
+`zone_rules.RADIAL_PROFILE_RULINGS` names the sheet, the width and the datums.
+That table is Jeff's 2026-12-02 ruling, declared in code because neither edge
+carries it as a field. The profile must also run from an axis to a cylinder
+framed about it.
+
+Each row's ⌓ 0.04 B is then a disk of 0.02, and the other two frames on its
+callout are `no_zone`. Both rows now stop as `no_frame`, because the race is
+bound 73.4 deg off the boss's axis and 168.9 mm from it (on another blade's
+outboard seat). That half waits on Jeff's click:
+`ISSUE_20261211_blade_1s_inboard_race_is_bound_on_the_outboard_seats_faces.md`.
+
+The two axial rows (`⌓ 0.05 B A` to datum A) stay `no_rule`, scope row O3:
+no ruling reads them.

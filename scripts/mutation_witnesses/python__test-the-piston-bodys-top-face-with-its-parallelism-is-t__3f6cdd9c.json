@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_dof.py",
+  "expect_red": "test_the_piston_bodys_top_face_with_its_parallelism_is_the_hand_value",
+  "mutations": [
+    {
+      "contract": "The orientation bounds the face's tilt to half its width; the slab keeps the rest as shift.",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap.md",
+      "note": "Declared with the guard by handoff two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap (2026-12-12). Reads the intersection's reach as the slab's whole tolerance: the slab alone, 0.249108.",
+      "file": "tolerance_stack/feature_dof.py",
+      "find": "        return min(self.tolerance, self.width / 2.0)",
+      "replace": "        return self.tolerance"
+    }
+  ]
+}

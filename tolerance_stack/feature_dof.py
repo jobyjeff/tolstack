@@ -83,7 +83,8 @@ freedoms (a mapping label -> coefficient, unnamed labels reading ``0``):
 
 The closed forms, each derived in its class's docstring and each pinned against
 a brute-force maximum in ``tests/test_feature_dof.py``, are the kinds in
-:data:`ZONE_KINDS`: ``slab``, ``orientation``, ``axis_tube``,
+:data:`ZONE_KINDS`: ``slab``, ``orientation``, ``slab_and_orientation``
+(2026-12-12), ``axis_tube``,
 ``axis_orientation``, ``axis_tube_and_orientation``, ``axis_two_points``
 (a shaft held at two places, 2026-12-02), ``ball``, ``disk``, ``band``,
 ``turn`` and ``none``. A shape this module has no pinned closed form
@@ -98,8 +99,8 @@ deviation does not tilt the contact.
 Two zones on one feature bound one deviation: :func:`intersect` returns the one
 zone that is both, for the pairs in :data:`INTERSECTIONS` (2026-12-02, handoff
 ``a_part_held_by_several_resolves_and_two_zones_intersect``: a composite
-position's tube and its lower segment's orientation), and refuses any other
-pair.
+position's tube and its lower segment's orientation; 2026-12-12: a face's ``±``
+slab and its orientation), and refuses any other pair.
 
 The norms and maxima here are **coefficients, not combinations of element
 values**: a zone maps one tolerance to one number for one functional, and
@@ -151,7 +152,7 @@ FREEDOMS_BY_CLASS: Dict[str, Tuple[str, ...]] = {
 FOOTPRINT_SHAPES = ("rectangle", "round")
 
 #: The zones that have a pinned closed form.
-ZONE_KINDS = ("slab", "orientation", "axis_tube", "axis_orientation",
+ZONE_KINDS = ("slab", "orientation", "slab_and_orientation", "axis_tube", "axis_orientation",
               "axis_tube_and_orientation", "axis_two_points", "ball", "disk", "band",
               "turn", "none")
 
@@ -514,6 +515,59 @@ class Orientation(Zone):
                                with_shift=False)[1:]
 
 
+@dataclass(frozen=True)
+class SlabAndOrientation(Zone):
+    """Both zones of one face at once: a ``± t`` slab and an orientation of total
+    width ``w`` (2026-12-12, handoff
+    ``two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap``).
+
+    The piston body's top face is 113.67 ±0.10 from datum A and ∥ 0.05 A: the
+    slab lets it tilt by its whole ``t`` over its footprint, the orientation by
+    half its width. The two bound one deviation, so its worst case is over
+    their **intersection** -- never their sum, and never the smaller of the two
+    (an orientation counts no shift, so it is no bound on the pair).
+
+    Derivation. With :class:`Slab`'s notation write ``q`` for how far the tilt
+    alone moves the face's furthest point along the normal (``half_2 |tilt_1| +
+    half_1 |tilt_2|`` on a rectangle, ``R ||tilt||`` on a round face). The slab
+    is ``|shift_n| + q <= t``, the orientation ``q <= w / 2``; with ``m =
+    min(t, w / 2)`` the set is ``|shift_n| + q <= t``, ``q <= m``. Its extreme
+    points are the slab's tips (``shift_n = ± t``, ``q = 0``) and the tilts at
+    ``q = m`` -- the slab's own tilt vertices, or its rim, scaled to ``m`` --
+    with ``shift_n = ± (t - m)``. With ``rho`` the slab's tilt reach
+    (``max(|g_tilt_1| / half_2, |g_tilt_2| / half_1)``, or ``||g_tilt|| / R``)
+    the support is therefore ``t |g_n| + m max(0, rho - |g_n|)``: the slab's
+    ``t max(|g_n|, rho)`` where ``m = t``, and a shift of ``t - m`` beside the
+    orientation's whole tilt where the orientation is the tighter.
+    """
+
+    kind: ClassVar[str] = "slab_and_orientation"
+    tolerance: float
+    width: float
+    footprint: Footprint
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "tolerance", _positive(self.tolerance, "a slab's tolerance"))
+        object.__setattr__(self, "width", _positive(self.width, "an orientation width"))
+
+    @property
+    def freedoms(self) -> Tuple[str, ...]:
+        return FREEDOMS_BY_CLASS["plane"]
+
+    @property
+    def reach(self) -> float:
+        """``m``: how far the tilt alone may move the face's furthest point."""
+        return min(self.tolerance, self.width / 2.0)
+
+    def _deviation(self, g: Tuple[float, ...]) -> Tuple[float, ...]:
+        m = self.reach
+        tilt = _face_deviation(m, self.footprint, (0.0,) + tuple(g[1:]), with_shift=False)
+        rho = _dot(g[1:], tilt[1:]) / m
+        if abs(g[0]) >= rho:
+            return (_sign(g[0]) * self.tolerance, 0.0, 0.0)
+        return (_sign(g[0]) * (self.tolerance - m), tilt[1], tilt[2])
+
+
 def _face_deviation(half_width: float, footprint: Footprint, g: Tuple[float, ...],
                     with_shift: bool) -> Tuple[float, float, float]:
     """The worst ``(shift_n, tilt_1, tilt_2)`` of a face bounded to ``± half_width``."""
@@ -816,15 +870,17 @@ class AxisTwoPoints(Zone):
 #: the other (:func:`intersect` refuses it).
 INTERSECTIONS: Dict[Tuple[str, str], str] = {
     ("axis_tube", "axis_orientation"): "axis_tube_and_orientation",
+    ("slab", "orientation"): "slab_and_orientation",
 }
 
 
 def intersect(a: Zone, b: Zone) -> Zone:
     """The one zone two zones on the same feature and frame are, at once.
 
-    Refused, naming the pair, where :data:`INTERSECTIONS` has no row, or where
-    the two are written over different lengths (their tilts would then be
-    bounded about different spans, which no closed form here pairs)."""
+    Refused, naming the pair, where :data:`INTERSECTIONS` has no row, where two
+    axis zones are written over different lengths (their tilts would then be
+    bounded about different spans, which no closed form here pairs), or where
+    two face zones are over different footprints."""
     pair = (a.kind, b.kind)
     if pair not in INTERSECTIONS:
         a, b = b, a
@@ -832,6 +888,10 @@ def intersect(a: Zone, b: Zone) -> Zone:
     if pair not in INTERSECTIONS:
         raise ValueError(f"no closed form intersects a {a.kind} zone with a {b.kind} zone; "
                          f"pinned pairs are {tuple(INTERSECTIONS)}")
+    if isinstance(a, Slab):
+        if a.footprint != b.footprint:
+            raise ValueError(f"the two zones are over footprints {a.footprint} and {b.footprint}")
+        return SlabAndOrientation(a.tolerance, b.width, a.footprint)
     if abs(a.length - b.length) > FRAME_TOLERANCE * max(a.length, b.length):
         raise ValueError(f"the two zones are over lengths {a.length} and {b.length}")
     return AxisTubeAndOrientation(a.diameter, b.diameter, a.length)
@@ -954,6 +1014,7 @@ class Held(Zone):
 ZONE_CLASSES: Dict[str, type] = {
     "slab": Slab,
     "orientation": Orientation,
+    "slab_and_orientation": SlabAndOrientation,
     "axis_tube": AxisTube,
     "axis_orientation": AxisOrientation,
     "axis_tube_and_orientation": AxisTubeAndOrientation,
@@ -982,7 +1043,7 @@ def zone(kind: str, **params) -> Zone:
 #: The zones whose worst case under a contact has a closed form here when the
 #: deviation tilts the contact (:func:`contact_worst_deviation`). Any zone
 #: whose deviation does not tilt the contact is the zone's own closed form.
-CONTACT_ZONE_KINDS = ("slab", "orientation", "band", "turn", "none")
+CONTACT_ZONE_KINDS = ("slab", "orientation", "slab_and_orientation", "band", "turn", "none")
 
 #: How far a contact's tilt columns may be from one length in every
 #: direction across the contact's normal (relative) and still read as round.
@@ -1048,6 +1109,10 @@ def contact_worst_deviation(zone: Zone, g: Mapping[str, float],
       ``(t / R) (||g_tilt|| + reach s)`` where the contact's tilt columns for
       ``tilt_1`` and ``tilt_2`` are square and of one length ``s`` (a face
       square to the contact's normal: ``s = 1``); any other rim is refused.
+    * ``slab_and_orientation`` -- the slab's two tips, and the orientation's
+      tilts at its reach ``m`` (the rectangle's vertices, or the round face's
+      rim as above) each beside a shift of ``± (t - m)``. On a round face the
+      rim is refused where the shift itself tilts the contact.
     * ``none`` -- nothing moves.
 
     A zone whose deviation does not tilt the contact (every ``tilt[f]`` zero)
@@ -1078,6 +1143,22 @@ def contact_worst_deviation(zone: Zone, g: Mapping[str, float],
         candidates = [point(**{zone.freedom: s * size}) for s in (1.0, -1.0)]
     elif isinstance(zone, Held):
         candidates = [point()]
+    elif isinstance(zone, SlabAndOrientation):
+        # The slab's tips, and the orientation's tilts (at its reach m) beside
+        # a shift of t - m either way: the intersection's extreme points.
+        m, fp = zone.reach, zone.footprint
+        rest = zone.tolerance - m
+        candidates += [point(shift_n=s * zone.tolerance) for s in (1.0, -1.0)]
+        if fp.shape == "rectangle":
+            for tilted in ({"tilt_1": m / fp.half_2}, {"tilt_2": m / fp.half_1}):
+                candidates += [point(shift_n=s * rest, **{f: k * v for f, v in tilted.items()})
+                               for s in (1.0, -1.0) for k in (1.0, -1.0)]
+        else:
+            if live.get("shift_n", (0.0, 0.0)) != (0.0, 0.0):
+                raise ValueError("a round slab_and_orientation zone whose shift tilts the "
+                                 "contact has no closed form here")
+            rim = _round_rim(zone, g, tilt, reach, m / fp.half_1)
+            candidates += [dict(rim, shift_n=s * rest) for s in (1.0, -1.0)]
     else:
         half = zone.tolerance if isinstance(zone, Slab) else zone.width / 2.0
         fp = zone.footprint

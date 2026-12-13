@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_pattern_held_only_in_its_clocking_is_a_gap_naming_its_datum_never_a_zero",
+  "mutations": [
+    {
+      "contract": "A pattern held only in its clocking, whose row would derive zero, is a gap.",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap.md",
+      "note": "Declared with the guard by handoff two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap (2026-12-12). Never turns the quiet zero into a gap.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    if clocking is not None and all(r.worst_case == 0.0 for r in stops.values()):",
+      "replace": "    if False:"
+    }
+  ]
+}

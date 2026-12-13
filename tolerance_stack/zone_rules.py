@@ -58,10 +58,20 @@ Decisions this module takes, each printed on the result it affects
   <tolerance_stack.feature_dof.INTERSECTIONS>`: a position and the lower
   segment of a composite frame on one axis) the two are returned as **one**
   zone, both at once, and the lower segment's statement as ``no_zone`` naming
-  it (2026-12-02). Any other pair (a ``±`` and an orientation on one face) is
-  returned as two, each flagged with the other
+  it (2026-12-02). A face's ``±`` and its orientation are such a pair too
+  (2026-12-12), on one callout or on two edges from the same face to it
+  (:func:`_pair_face_zones`): the ``±``'s row takes the intersection and the
+  orientation's is ``no_zone`` naming it; an orientation from another face
+  leaves the slab as it was, and the slab says so. Any other pair is returned
+  as two, each flagged with the other
   (``ISSUE_20261201_feature_zones_leave_three_rules_to_the_next_link.md``,
   row 1).
+* **A profile is read only where Jeff ruled it** (2026-12-12): a profile on
+  an edge from an axis to a surface of revolution about it, whose sheet,
+  width and datums :data:`RADIAL_PROFILE_RULINGS` names, is the far
+  surface's centre within half the width across the axis (``profile_radial``);
+  the other profile frames stacked on that callout are ``no_zone``. Every
+  other profile is ``no_rule`` (scope row O3).
 * **A composite position's lower segment orients and places nothing**: it is
   read as an ``axis_orientation`` to its datum (the reading the end-stop
   model's own notes give it).
@@ -159,6 +169,14 @@ MODIFIERS: Dict[str, str] = {"Ⓜ": "mmc", "Ⓛ": "lmc"}
 #: The two characteristics that orient a face or an axis to a datum.
 ORIENTATION_KINDS = ("perpendicularity", "parallelism")
 
+#: The statements that place a face by a band across it: a ``±`` and a
+#: general profile note standing in for one (each a ``slab``).
+FACE_BAND_KINDS = ("plus_minus", "general_profile")
+
+#: A face's two zones a second edge may complete (2026-12-12): a slab, and the
+#: orientation that bounds its tilt (:class:`feature_dof.SlabAndOrientation`).
+FACE_PAIR_ZONES = ("slab", "orientation")
+
 #: What a result is. ``no_zone``: the statement bounds nothing on this edge (a
 #: diameter the fit reads, a basic, a datum label) -- neither a zone nor a gap.
 RESULT_STATUSES = ("zone", "gap", "no_zone")
@@ -233,6 +251,42 @@ FIT_RULES: Dict[str, str] = {
     "fastener_pattern": "fastener_pattern",
     "cylindrical_slide": "cylindrical_slide",
 }
+
+
+@dataclass(frozen=True)
+class RadialProfileRuling:
+    """One profile callout Jeff ruled a radial band: on ``document``, the
+    profile of ``width`` to ``datums`` is the surface's centre across its
+    datum axis, within half the width -- a race whose balls make radial
+    contact on it. ``ruling`` is the citation, as the edges' notes quote it."""
+
+    document: str
+    width: float
+    datums: Tuple[str, ...]
+    ruling: str
+
+
+#: The one place a profile is read as a radial band (2026-12-12, the
+#: ``profile_radial`` row): Jeff's ruling of 2026-12-02 on the blade's inboard
+#: bearing, whose slot-loaded balls roll up onto the root fitting's fillet and
+#: run in the outer race's groove. Neither edge carries the ruling as a field,
+#: and an unruled profile stays ``no_rule`` (scope row O3), so the ruling is
+#: declared here, by the sheet and the frame it reads.
+RADIAL_PROFILE_RULINGS: Tuple[RadialProfileRuling, ...] = (
+    RadialProfileRuling("211395-007", 0.04, ("B",),
+                        "Jeff, 2026-12-02 (forge note 20261202T173820_lb9fv7): the fillet's "
+                        "profile 0.04 to B is a radial band, 'a pure radial contact'"),
+    RadialProfileRuling("212475-003", 0.04, ("B",),
+                        "the mating raceway's profile 0.040 to B, read the same way by "
+                        "extension of Jeff's 2026-12-02 ruling on 211395-007's fillet "
+                        "(forge note 20261202T173820_lb9fv7), which names this race only "
+                        "as the fillet's mate"),
+)
+
+#: How far the far feature's axis may sit from the near one's and still be a
+#: surface of revolution about it: its direction within ``angle_deg``, its
+#: origin within ``offset_mm`` of the near axis.
+COAXIAL_TOLERANCES: Dict[str, float] = {"angle_deg": 0.1, "offset_mm": 0.05}
 
 # ---------------------------------------------------------------------------
 # The rule table
@@ -315,6 +369,10 @@ RULES: Tuple[Rule, ...] = (
          "ruled, no callout)",
          "the far axis's centre across the near one: no tilt", "disk",
          "the band's half-width", "nothing"),
+    Rule("profile_radial", "a profile of a surface of revolution to the axis it turns about, "
+         "which Jeff ruled a radial band (a race its balls make radial contact on)",
+         "the far feature's centre across the near axis: no tilt", "disk",
+         "half the profile's width", "the far feature's axis on the near one"),
     Rule("square_to_bore", "an edge from a bore to a face square to it, carrying the face's "
          "perpendicularity to that bore",
          "the face's tilts, from the bore: no shift (the edge places nothing along the bore)",
@@ -1238,7 +1296,94 @@ def _structural(model: Model, topology: Topology, edge: Edge,
     if reading.unread:
         results.append(EdgeZone(**common, status="gap", reason="unread_callout", feature=far,
                                 detail=f"the reader could not read {reading.unread!r}"))
+    results = _settle_ruled_profiles(results)
+    results = _pair_face_zones(model, topology, edge, records, results)
     return _flag_shared_features(results)
+
+
+# --- a face's ± and its orientation, on two edges ------------------------------
+
+
+def _face_statements(model: Model, topology: Topology, edge: Edge, kinds: Sequence[str]
+                     ) -> List[Tuple[Edge, Statement]]:
+    """Every statement of a kind in ``kinds`` on another structural edge of the
+    same part that ends on ``edge``'s far node: what else bounds the face."""
+    out = []
+    for other in topology.edges:
+        if other.id == edge.id or other.kind != "structural" or other.part != edge.part \
+                or other.to_node != edge.to_node or other.dimension is None:
+            continue
+        ref = _raw_dimension(model, topology.id, other.id).get("source_ref") or {}
+        if ref.get("callout") is None:
+            continue
+        for s in read_callout(ref.get("callout"), ref.get("note_number")).statements:
+            if s.kind in kinds:
+                out.append((other, s))
+    return out
+
+
+def _other_zone(model: Model, topology: Topology, other: Edge, s: Statement,
+                records: Mapping[str, Mapping[str, Any]]) -> EdgeZone:
+    ref = dict(_raw_dimension(model, topology.id, other.id).get("source_ref") or {})
+    citation = (ref,) if ref else ()
+    near, far = _ends(model, topology, other)
+    common = {"topology_id": topology.id, "edge": other.id, "citation": citation,
+              "confidence": _confidence(citation)}
+    return _statement_zone(model, s, other.dimension, records, near, far, common)
+
+
+def _pair_face_zones(model: Model, topology: Topology, edge: Edge,
+                     records: Mapping[str, Mapping[str, Any]],
+                     results: List[EdgeZone]) -> List[EdgeZone]:
+    """A face's ``±`` and its orientation written as two edges (2026-12-12):
+    one zone, on the ``±``'s row (:class:`feature_dof.SlabAndOrientation`).
+
+    The pair intersects only where both edges run from the same face to it --
+    the orientation's datum is the face the ``±`` is measured from, so both
+    bound the one relative tilt. An orientation to another face bounds the
+    tilt against that face, not this one: the slab stands, and says so. The
+    orientation's own row, where it intersected, is ``no_zone`` naming the
+    ``±``'s edge, so the two are never folded twice."""
+    out = list(results)
+    for i, r in enumerate(out):
+        if r.status != "zone" or r.zone.kind not in FACE_PAIR_ZONES:
+            continue
+        wanted = ORIENTATION_KINDS if r.zone.kind == "slab" else FACE_BAND_KINDS
+        pairs = [(other, s, _other_zone(model, topology, other, s, records))
+                 for other, s in _face_statements(model, topology, edge, wanted)]
+        pairs = [(o, s, z) for o, s, z in pairs
+                 if z.status == "zone" and z.feature == r.feature and z.frame == r.frame
+                 and {z.zone.kind, r.zone.kind} == set(FACE_PAIR_ZONES)]
+        same = [(o, s, z) for o, s, z in pairs if o.from_node == edge.from_node]
+        elsewhere = [(o, s, z) for o, s, z in pairs if o.from_node != edge.from_node]
+        if r.zone.kind == "orientation":
+            if same:
+                o, s, _ = same[0]
+                out[i] = replace(r, status="no_zone", zone=None, frame=None,
+                                 detail=f"intersected with {s.text} ({o.name}): the one zone "
+                                        f"of this face is that edge's row")
+            continue
+        notes = tuple(f"{s.text} ({o.name}) holds this face to the "
+                      f"{topology.node(o.from_node).name}, not to the "
+                      f"{topology.node(edge.from_node).name} this ± is measured from: it bounds the tilt "
+                      f"against another face, so the slab stands" for o, s, _ in elsewhere)
+        if not same:
+            if notes:
+                out[i] = replace(r, notes=r.notes + notes, detail=" ".join(notes))
+            continue
+        o, s, z = min(same, key=lambda p: p[2].zone.width)
+        both = fd.intersect(r.zone, z.zone)
+        out[i] = replace(r, zone=both,
+                         size=f"{r.size}; and {s.text} ({o.name}), the callout's width "
+                              f"{z.zone.width:.4g}: the tilt within {both.reach:.4g} of the "
+                              f"{r.zone.tolerance:.4g}",
+                         citation=r.citation + z.citation,
+                         confidence=_confidence(r.citation + z.citation),
+                         notes=r.notes + notes + (
+                             f"the intersection of {r.statement.text} and {s.text} ({o.id}): "
+                             f"both zones at once, one deviation (neither their sum nor the "
+                             f"smaller)",))
+    return out
 
 
 def _square_to_bore(reading: Reading, near: Optional[Mapping[str, Any]],
@@ -1574,8 +1719,97 @@ def _statement_zone(model: Model, s: Statement, dimension: Dimension,
         return _face_orientation(s, record, cls, held)
     if s.kind == "flatness":
         return _flatness(s, record, cls, dict(out, held_from={"node": near}))
+    if s.kind == "profile":
+        # Reached only from an axis to a surface of revolution about it, and
+        # only where Jeff ruled the profile radial; any other profile is O3's.
+        ruling = radial_ruling(s, common.get("citation") or ())
+        near_cls = (records.get(near) or {}).get("class")
+        if ruling is not None and (near_cls, cls) == ("cylinder", "cylinder"):
+            return _profile_radial(s, ruling, records.get(near), record,
+                                   dict(out, held_from={"node": near}))
     return EdgeZone(**out, status="gap", reason="no_rule",
                     detail=f"the table has no row for a {s.kind} callout")
+
+
+def radial_ruling(s: Statement, citation: Sequence[Mapping[str, Any]]
+                  ) -> Optional[RadialProfileRuling]:
+    """The ruling (:data:`RADIAL_PROFILE_RULINGS`) that reads ``s`` as a radial
+    band, or ``None``: a profile of the ruled width to the ruled datums, on the
+    ruled sheet."""
+    if s.kind != "profile" or s.value is None:
+        return None
+    documents = {ref.get("document") for ref in citation if ref}
+    for ruling in RADIAL_PROFILE_RULINGS:
+        if ruling.document in documents and s.datums == ruling.datums \
+                and abs(s.value - ruling.width) <= BAND_AGREEMENT:
+            return ruling
+    return None
+
+
+def coaxial_miss(near: Mapping[str, Any], far: Mapping[str, Any]) -> Optional[str]:
+    """Why the far cylinder is not about the near one's axis
+    (:data:`COAXIAL_TOLERANCES`), in words with the numbers; ``None`` when it is."""
+    a = _unit_of(near["direction"])
+    b = _unit_of(far["direction"])
+    angle = math.degrees(math.acos(min(1.0, abs(math.fsum(x * y for x, y in zip(a, b))))))
+    arm = [far["origin"][i] - near["origin"][i] for i in range(3)]
+    along = math.fsum(arm[i] * a[i] for i in range(3))
+    off = math.sqrt(math.fsum((arm[i] - along * a[i]) ** 2 for i in range(3)))
+    if angle <= COAXIAL_TOLERANCES["angle_deg"] and off <= COAXIAL_TOLERANCES["offset_mm"]:
+        return None
+    return f"its axis is {angle:.3g} deg off it and its centre {off:.4g} mm from it"
+
+
+def _unit_of(v: Sequence[float]) -> Tuple[float, float, float]:
+    n = math.sqrt(math.fsum(c * c for c in v))
+    return (v[0] / n, v[1] / n, v[2] / n)
+
+
+def _profile_radial(s: Statement, ruling: RadialProfileRuling,
+                    near: Optional[Mapping[str, Any]], far: Mapping[str, Any],
+                    out: Dict[str, Any]) -> EdgeZone:
+    """A ruled radial profile (``profile_radial``, 2026-12-12): the far
+    surface's centre within half the profile's width across the near axis, a
+    ``disk`` with no tilt -- the reading ``ruled_band`` gives an axis from an
+    axis. Reached only for a ruled profile from an axis to a cylinder-framed
+    surface; a frame that is not about the near axis is the gap it is, never a
+    disk in the wrong place."""
+    half = s.value / 2.0
+    out = dict(out, rule="profile_radial",
+               size=f"half the profile's width {s.value:.4g}: {half:.4g}, read across the axis",
+               notes=(f"a profile ruled radial: {ruling.ruling}",))
+    for which, record in (("near", near), ("far", far)):
+        if _frame(record) is None:
+            return EdgeZone(**out, status="gap", reason="no_frame",
+                            detail=f"the {which} end: {_why_no_frame(record)}")
+    miss = coaxial_miss(near, far)
+    if miss is not None:
+        return EdgeZone(**out, status="gap", reason="no_frame",
+                        detail=f"the {far.get('name') or 'far surface'}'s frame is not about "
+                               f"the {near.get('name') or 'near feature'}'s axis: {miss}")
+    return EdgeZone(**out, status="zone", zone=fd.Disk(half), frame=_frame(far),
+                    needed="nothing: the far surface turns about the near axis")
+
+
+def _settle_ruled_profiles(results: List[EdgeZone]) -> List[EdgeZone]:
+    """Where one statement of a callout is a ruled radial profile, the other
+    profile frames stacked with it say nothing this edge reads: one to more
+    datums is wider across the axis and places the surface along another
+    datum, one to none bounds its form. They are ``no_zone``, naming it."""
+    ruled = next((r for r in results if r.rule == "profile_radial"), None)
+    if ruled is None:
+        return results
+    out = []
+    for r in results:
+        if r is not ruled and r.statement is not None and r.statement.kind == "profile" \
+                and r.reason == "no_rule":
+            why = ("bounds the surface's form, placing nothing" if not r.statement.datums
+                   else f"its band across the axis is wider than {ruled.statement.text}'s, and "
+                        f"what it places beyond it is not this edge's")
+            r = replace(r, status="no_zone", reason=None, rule=None,
+                        detail=f"beside {ruled.statement.text}, ruled radial: {why}")
+        out.append(r)
+    return out
 
 
 def _slab(row: str, half: float, size: str, record: Mapping[str, Any], cls: Optional[str],
