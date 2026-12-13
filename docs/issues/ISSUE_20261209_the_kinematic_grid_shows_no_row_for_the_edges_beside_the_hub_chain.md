@@ -1,13 +1,13 @@
 ---
 type: feature
 priority: low
-status: triaged
+status: resolved
 area: viewer/kinematic
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_hub_chain_enters_the_total_with_its_two_sheets_as_named_gaps.md
 class: kinematic_grid_coverage
-resolution: burndown 2026-12-11 (strategy): in batch 2's `the_grid_is_the_checklist`: the grid lists every row the study counts.
+resolution: burndown 2026-12-11 (strategy): in batch 2's `the_grid_is_the_checklist`: the grid lists every row the study counts. -- handoff completed 2026-12-12 -- closed automatically by dispatch when handoff `the_grid_is_the_checklist` moved to completed/; not independently verified.
 handoff: docs/sessions/HANDOFF_20261211_the_grid_is_the_checklist.md
 ---
 
