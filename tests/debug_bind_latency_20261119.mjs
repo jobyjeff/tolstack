@@ -246,7 +246,11 @@ async function paneSettled(page) {
     f.contentWindow.postMessage({ type: "annotate:exec", id, command: ["scene-view"] }, location.origin);
     setTimeout(() => res(false), 180000);
   }));
-  log("pane settled", { ok, ms: Date.now() - t0 });
+  // Since 2026-12-12 `isolate parts` answers before its faint context has
+  // loaded (window.__sceneContext): settled is that done too.
+  const context = await frameOf(page).waitForFunction(() => window.__sceneContext && !window.__sceneContext.loading,
+    null, { timeout: 300000, polling: 250 }).then(() => true, () => false);
+  log("pane settled", { ok, context, ms: Date.now() - t0 });
 }
 
 // Watch the bore's body for a change of its lines or kind (not of a button's
