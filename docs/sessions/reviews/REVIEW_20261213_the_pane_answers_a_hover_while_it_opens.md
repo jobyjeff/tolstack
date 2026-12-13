@@ -218,3 +218,20 @@ are the sweep's under the review cap.
 Fast-forward `integration` to the review branch with
 `git fetch . review/the_pane_answers_a_hover_while_it_opens:integration`,
 then `git push origin integration`. Trunk (`master`) is not touched.
+
+### Integration moved before the landing (2026-12-13)
+
+Integration had moved to `655fde18`, which added the reviewed
+`two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap`:
+`zone_rules`, `body_propagation`, `feature_dof`, their tests, docs, six
+witness specs and an overlay entry. Merged as `174199f9`. The only conflict
+was ISSUE_20261022, where both sides appended measurement sections; all were
+kept. `docs/prompts/REVIEW_AGENT.md` auto-merged.
+
+That change and this branch share no code file, so the merged tree was
+re-checked with a pytest subset rather than every tier: the three changed
+test modules plus the claims, architecture, identity-fold, JS-vocabulary,
+SOP, viewer-README and mutation-witness pairings gave 454 passed and 18
+skipped in 215 s. The browser tier and witness gate above stand for this
+branch's code, which the merge did not change. The other side's review ran
+its own tiers.
