@@ -121,3 +121,31 @@ sign-off on the page went into a folder faked in memory.
   view, zone and note only (`VA.REVIEW_EVIDENCE_SHOWN`).
 - No transition was added (a filter is a plain repaint back to the top), so
   there is no filmstrip.
+
+## The record
+
+All in this worktree, against a data root copied from the main checkout and
+rebuilt from this branch (`scripts/rebuild_projections.ps1 -RepoRoot <this
+worktree>`, every stamp `7429b731`, none dirty); `venv-win` and
+`node_modules` junctioned in for the runs.
+
+- `node apps/viewer/run_tests.cjs`: 652/652, the `[real]` tier armed and
+  paired with the tree.
+- `node apps/annotate/run_tests.cjs`: 346/346.
+- Browser, `--only`, each green: the grid is the checklist 17/17; topology
+  http 158/158; real render path 12/12; served mode 15/15; kinematic study
+  page 22/22; the model drawn alone 25/25 (after the probe fix above); the map
+  32/32; a study's route 10/10; topology height budget 11/11; the DAG zoom
+  35/35; deep links http 6/6; the grid's handle 3/3; 3D pane follows the
+  selection 32/32; the Preview from the scene 8/8; app http 41/41; no nav
+  click wedges 16/16; annotate flyout 37/37. Not the whole tier: the review's.
+- Witness runner `--only`, every spec added or changed (28): 27 witnessed in
+  two invocations; the totals guard was NOT WITNESSED on its old mutation and
+  witnessed (4m27s) on its re-aimed one.
+- Default pytest tier: 3307 passed, 17 skipped, 0 failed, 780 s (over the
+  10-min budget; measurement appended to
+  `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`).
+  The skips: 16 `[real]` frames tests that read the main checkout's
+  master-built frames by fixed path, 1 mesh re-extraction not installed. The
+  run before it was red on one test only -- the specs cite this lesson, which
+  did not exist yet.
