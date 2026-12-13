@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: open
+status: resolved
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
@@ -41,3 +41,22 @@ holding role is clocking) be a gap naming datum C, or carry a qualifier /
 note that says "clocking not read", until the model has C? Recommendation: a
 gap (`no_rule` or a new reason) naming what it waits on -- the repo's rule is
 that an unread contribution is listed, never a quiet zero.
+
+## Resolved 2026-12-12
+
+By `two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap`,
+taking the recommendation.
+
+`body_propagation.unread_clocking` applies to any fastener-pattern position
+whose pattern member, in the joint that holds its part, keeps only the turn,
+when the zone has no turn of its own. Such a row is now a `no_rule` gap. Its
+detail names the third datum and whether the model draws it.
+
+In the study this reaches only this row, which now reads "the pattern holds
+the 215175-001 tangential link mount on the propeller hub only in its clocking
+(a seat and a pilot hold the rest); ⌖ Ø0.10Ⓜ A B C bounds that clocking from
+datum C, which the model does not draw". The open count rose from 9 to 10 at
+each stop.
+
+The rule that would read the clocking, and datum C in v2, are filed as
+`ISSUE_20261212_no_rule_reads_a_fastener_patterns_clocking_from_its_position_and_v2_draws_no_datum_c.md`.
