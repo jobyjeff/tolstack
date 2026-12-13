@@ -261,6 +261,10 @@
     var segs = AA.CONFIG.featureIdentityEventsDir;
     var dir = await this._dir(segs, false);
     if (!dir) return [];
+    if (!this._primed) {
+      this._primed = true;
+      await this._primeFromServedLog();
+    }
     var names = [];
     for await (var entry of dir.entries()) {
       if (entry[1].kind === "file" && /\.json$/i.test(entry[0])) names.push(entry[0]);
@@ -271,7 +275,31 @@
       return self._readJson(segs.concat([name]));
     });
     fresh.forEach(function (name, i) { self._events[name] = read[i]; });
+    this._listed = names;
     return names.map(function (name) { return self._events[name]; });
+  };
+
+  // The cold read's shortcut (handoff the_pane_answers_a_hover_while_it_
+  // opens, option 1 of ISSUE_20261119_the_first_write_of_a_page_still_opens_
+  // every_event_file_to_find_the_next_seq): the served log names the file
+  // each of its events came from (AA.SERVED_LOG_FILES_FIELD), so the first
+  // read after the grant opens that one file and takes those events as read
+  // -- an event file is never rewritten, so its name is its event -- and
+  // opens only the names the served log does not have. A served log that is
+  // missing, unreadable or names no files leaves every file to be opened, as
+  // before.
+  FsaAdapter.prototype._primeFromServedLog = async function () {
+    var doc = null;
+    try { doc = await this._readJson(AA.CONFIG.servedIdentityLog); } catch (_) { doc = null; }
+    var files = doc && doc[AA.SERVED_LOG_FILES_FIELD];
+    if (!files || typeof files !== "object" || !Array.isArray(doc.events)) return;
+    var byId = {};
+    doc.events.forEach(function (event) { if (event && typeof event.event_id === "string") byId[event.event_id] = event; });
+    var self = this;
+    Object.keys(files).forEach(function (name) {
+      var event = byId[files[name]];
+      if (event && !Object.prototype.hasOwnProperty.call(self._events, name)) self._events[name] = event;
+    });
   };
 
   // Append-only: never overwrites. A target that already exists is bumped to
@@ -283,7 +311,16 @@
     var events = (await this._readEventFiles()).filter(function (event) {
       return event && typeof event.event_id === "string";
     });
-    return { schema: AA.SERVED_LOG_SCHEMA, events: events, installed_meshes: await this._meshShas() };
+    // ...and the file each came from, which the served log carries on.
+    var self = this;
+    var files = {};
+    (this._listed || []).forEach(function (name) {
+      var event = self._events[name];
+      if (event && typeof event.event_id === "string") files[name] = event.event_id;
+    });
+    var log = { schema: AA.SERVED_LOG_SCHEMA, events: events, installed_meshes: await this._meshShas() };
+    log[AA.SERVED_LOG_FILES_FIELD] = files;
+    return log;
   };
 
   // Rewrite the served log (AA.CONFIG.servedIdentityLog). A copy of the

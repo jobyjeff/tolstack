@@ -51,3 +51,32 @@ the map at half the window is a 117 px strip
 | 9 | **Left.** The part and body rows' menu needs the loaded pane. Saying so needs a new menu word, or the menu needs items that do not depend on the pane. Still open here. |
 
 Rows 6, 7 and 9 keep this issue open.
+
+## Row 9, 2026-12-12 -- the_pane_answers_a_hover_while_it_opens
+
+Not reproduced, on this branch or on its base. The right-clicks were scripted
+(`data/scratch/pane1212/tools/menu_probe.mjs`), with the click → menu time
+read off the page's own `contextmenu` event and the menu node:
+
+- End-stop model: right-clicks at 2 s and 10 s after the pane's iframe
+  appeared.
+- v1's kinematic page: right-clicks at 6, 10, 14, 18 and 22 s, while the
+  pane was loading.
+
+A part row's menu (Isolate, Hide) opened every time, 17-632 ms after the
+click, in both trees. `flyoutLoaded` is the iframe's own `load` event, true
+about a second after the pane appears, so it was not what held the walk's
+menu. The walk's driver waited 1.2 s after its click, on a thread the pane's
+loading kept busy, so the likeliest explanation is a menu that opened after
+the screenshot.
+
+Built anyway, as the handoff's fallback for the window before the iframe has
+loaded:
+
+- A part or body row offers its show and hide items as soon as the pane is
+  open (they are the page's own state, posted when the pane answers).
+- A feature row, whose form needs the loaded pane, shows one unavailable line
+  ("3D pane still loading").
+- A menu opened before the iframe loaded is opened again in place once it has.
+
+Shots: `docs/sessions/lessons/shots/the_pane_answers_a_hover_while_it_opens/*_menu_*`.

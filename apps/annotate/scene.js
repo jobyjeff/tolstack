@@ -564,11 +564,11 @@ export class AnnotateScene {
   // suggestion display (app.js's cmdSuggest, started from `select-edge` and
   // deliberately not awaited by a click handler) opens the same one -- so the
   // in-flight promise is shared rather than the work repeated.
-  loadPart(sha256) {
+  loadPart(sha256, opts) {
     if (this.parts.has(sha256)) return Promise.resolve(this.parts.get(sha256));
     const inFlight = this._loading.get(sha256);
     if (inFlight) return inFlight;
-    const promise = this._loadPart(sha256);
+    const promise = this._loadPart(sha256, opts);
     this._loading.set(sha256, promise);
     // A FAILED load must not be cached as in-flight forever: the next caller
     // should be able to try again (a transport can be re-granted).
@@ -577,7 +577,7 @@ export class AnnotateScene {
       (err) => { this._loading.delete(sha256); throw err; });
   }
 
-  async _loadPart(sha256) {
+  async _loadPart(sha256, opts) {
     const manifest = await this.storage.readMeshManifest(sha256);
     if (!manifest) throw new Error("no mesh manifest for " + sha256);
     const [posBuf, idxBuf, fidBuf] = await Promise.all([
@@ -656,7 +656,13 @@ export class AnnotateScene {
     this.scene.add(mesh);
     this.parts.set(sha256, mesh);
     this._drawAt(sha256);
+    // A light or a hover set while this part was still loading names it
+    // already: drawn now (a part with repeats was synced by _setRepeats).
+    if (!(this._repeats.get(sha256) || []).length) this._syncHover(sha256);
     this.requestRender();
+    // A context part (`quiet`) never frames: it arrives behind the scope's
+    // own framing, whatever else is loading beside it.
+    if (opts && opts.quiet) return mesh;
     // ...but NOT while a sweep is running. Sweep mode frames the whole swept
     // path and the bodies round it (frameSweepScene) and then opens each
     // body's part, so this call

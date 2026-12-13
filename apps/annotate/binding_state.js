@@ -642,19 +642,30 @@
   // VA.SCENE_IDENTITY_MESSAGE).
   AA.SERVED_LOG_SCHEMA = "joby.tolerance_stack/feature-identity-log/v0";
   AA.IDENTITY_MESSAGE = "annotate:identity";
+  // The served log's field naming the inbox file each event came from
+  // ({file name: event id}; feature_identity.py's SERVED_LOG_FILES_FIELD,
+  // paired by the same test): the first write of a page opens only the files
+  // it does not name (storage/fsa.js's _primeFromServedLog). No fold reads it.
+  AA.SERVED_LOG_FILES_FIELD = "files";
 
   // The served log's document, as tolerance_stack/feature_identity.py's
   // served_log writes it: the events in log order, and the meshes, sorted.
   // `sameSurface` is the served log's `same_surface` (face pairs read through
   // to one feature that are one surface): a fact about old events, computed
   // where the meshes are, and carried over unchanged by every rewrite.
-  AA.servedLogDoc = function (events, installedMeshes, sameSurface) {
+  // `files`, the inbox file each event came from, by name, in name order.
+  AA.servedLogDoc = function (events, installedMeshes, sameSurface, files) {
     var doc = {
       schema: AA.SERVED_LOG_SCHEMA,
       events: (events || []).slice().sort(viewerFold().identityLogOrder),
       installed_meshes: (installedMeshes || []).slice().sort(),
     };
     if (sameSurface) doc.same_surface = sameSurface;
+    if (files) {
+      var named = {};
+      Object.keys(files).sort().forEach(function (name) { named[name] = files[name]; });
+      doc[AA.SERVED_LOG_FILES_FIELD] = named;
+    }
     return doc;
   };
 

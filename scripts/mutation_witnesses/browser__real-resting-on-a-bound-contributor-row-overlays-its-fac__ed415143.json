@@ -8,8 +8,8 @@
       "issue": "docs/sessions/lessons/LESSONS_20261112_hover_and_select_light_the_same_things_on_all_four_surfaces_and_nothing_goes_opaque.md",
       "note": "Re-anchored by handoff hover_and_select_light_the_same_things_on_all_four_surfaces_and_nothing_goes_opaque: the hovered edge's bound face is an overlay of the page's light, not a `highlight` into the colour buffer. The pane draws no layer.",
       "file": "apps/annotate/app.js",
-      "find": "  const layers = AA.planLightLayers(state.light, resolve);",
-      "replace": "  const layers = [];"
+      "find": "function applyLight() {\n  const layers = litLayers();",
+      "replace": "function applyLight() {\n  const layers = [];"
     },
     {
       "contract": "Nothing goes opaque: a part an action is about keeps its resting look (Jeff, 2026-11-12: \"we always want to have some opacity\").",

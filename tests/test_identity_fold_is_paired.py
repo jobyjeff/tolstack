@@ -170,6 +170,7 @@ def test_the_served_log_is_where_and_what_every_reader_says_it_is():
     assert f"identityLog: {quoted(under_viewer)}" in viewer
     assert f"servedIdentityLog: {quoted(['data', *sub, fi.SERVED_LOG_NAME])}" in annotate
     assert f'AA.SERVED_LOG_SCHEMA = "{fi.SCHEMA_SERVED_LOG}"' in binding_state
+    assert f'AA.SERVED_LOG_FILES_FIELD = "{fi.SERVED_LOG_FILES_FIELD}"' in binding_state
     message = 'AA.IDENTITY_MESSAGE = "annotate:identity"'
     assert message in binding_state and 'VA.SCENE_IDENTITY_MESSAGE = "annotate:identity"' in topology
 
@@ -192,6 +193,11 @@ def test_the_builder_writes_the_served_log_beside_the_projection(tmp_path):
     assert log["schema"] == SCHEMA_SERVED_LOG
     assert [e["event_id"] for e in log["events"]] == ["o1", "c1", "c2", "f1"], "in log order"
     assert log["installed_meshes"] == ["ab" * 32]
+    # ...and which inbox file each event came from, by name, for a page's
+    # first write to open only the files it does not name.
+    assert log["files"] == {f"{e.seq:04d}_{e.event_id}.json": e.event_id
+                            for e in sorted(_log()[-4:], key=lambda e: f"{e.seq:04d}_{e.event_id}.json")}
+    assert list(log["files"]) == sorted(log["files"])
 
 
 # ---------------------------------------------------------------------------

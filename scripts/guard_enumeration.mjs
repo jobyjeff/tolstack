@@ -606,7 +606,7 @@ export const DECLARED_GUARDS = {
   // keeping each part's look. Each carries a spec.
   // 2026-12-11 (an_accepted_twin_stays_on_the_design_mesh): +1 -- an accepted
   // twin stays on the mesh the feature is bound on. It carries a spec.
-  annotate: { declared: 346, enrollable: 346, names: "c7bbefffc599" },
+  annotate: { declared: 348, enrollable: 348, names: "a5e27f404b5d" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the

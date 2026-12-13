@@ -1549,7 +1549,7 @@
     add: "add", remove: "remove", bind: "bind",
     edit: "edit", accept: "accept", unbind: "unbind",
     isolate: "isolate", hide: "hide", show: "show", showAll: "show-all",
-    goTo: "go-to", viewSet: "view-set",
+    goTo: "go-to", viewSet: "view-set", loading: "loading",
   });
 
   VA.MENU_WORDS = Object.freeze({
@@ -1567,6 +1567,8 @@
     goTo: "Go to {part}",
     // Other parts' three looks, each an item: "Other parts: only this part".
     viewChoice: "{label}: {words}",
+    // The one line a tree row's menu shows while the pane it needs loads.
+    loading: "3D pane still loading",
   });
 
   function menuItem(act, text, extra) {
@@ -1674,7 +1676,12 @@
   };
 
   // The menu over a tree row. `ctx`: {canEdit (a form can open here),
-  // canView (the scene is up), hidden}.
+  // canView (the scene is up), loading (the pane is open and its page still
+  // loading), hidden}. Showing, hiding and isolating are the page's own
+  // state, posted when the pane answers, so they are offered while it loads;
+  // a form needs the loaded pane, so a feature's items are one unavailable
+  // line until then -- never no menu at all (handoff the_pane_answers_a_
+  // hover_while_it_opens).
   VA.rowMenuPlan = function (model, kind, id, ctx) {
     var W = VA.MENU_WORDS;
     var A = VA.MENU_ACTS;
@@ -1682,6 +1689,7 @@
     if (!model) return [];
     if (kind === "feature") {
       if (!c.canEdit || !VA.featureEditable(model, id)) return [];
+      if (c.loading) return [menuItem(A.loading, W.loading, { disabled: true })];
       var items = [menuItem(A.edit, W.edit, { fid: id })];
       if (VA.featureAcceptable(model, id)) items.push(menuItem(A.accept, W.accept, { fid: id, title: W.acceptTitle }));
       if (model.bindingsOf(id).length) items.push(menuItem(A.unbind, W.unbind, { fid: id }));
@@ -1728,9 +1736,12 @@
         b.setAttribute("role", item.radio ? "menuitemradio" : "menuitemcheckbox");
         b.setAttribute("aria-checked", item.checked ? "true" : "false");
       }
+      // A line that does nothing yet stays focusable (the menu closes on
+      // focus leaving it) and is read as unavailable.
+      if (item.disabled) b.setAttribute("aria-disabled", "true");
       b.onclick = function (event) {
         if (event && event.stopPropagation) event.stopPropagation();
-        onPick(item);
+        if (!item.disabled) onPick(item);
       };
       root.appendChild(b);
     });

@@ -2187,6 +2187,7 @@
         flyoutLoaded = true;
         // A pane that (re)loaded answers nothing it was asked before.
         formWrite = null;
+        reopenRowMenu();
       });
       flyoutFrame.src = embedHref;
       nodes.flyout.appendChild(flyoutFrame);
@@ -2701,7 +2702,8 @@
     var model = currentModel();
     var paneUp = !!(nodes.flyout && nodes.flyout.open);
     var items = VA.rowMenuPlan(model, kind, id, {
-      canEdit: paneUp && !!state.annotateMount, canView: paneUp && flyoutLoaded, hidden: state.hiddenParts,
+      canEdit: paneUp && !!state.annotateMount, canView: paneUp, loading: paneUp && !flyoutLoaded,
+      hidden: state.hiddenParts,
     });
     if (!items.length) return false;
     var entity = kind === "feature" ? { kind: VA.FOCUS_KINDS.feature, id: id } : { kind: kind, id: id };
@@ -2709,7 +2711,19 @@
     var nav = nodes.navtree.getBoundingClientRect();
     var bounds = { left: nav.left, top: nav.top, right: Math.max(nav.right, nav.left + 240),
       bottom: Math.min(nav.bottom, window.innerHeight) };
-    return openMenu(items, { x: event.clientX, y: event.clientY }, bounds, document.body, null);
+    var at = { x: event.clientX, y: event.clientY };
+    var opened = openMenu(items, at, bounds, document.body, null);
+    // Opened while the pane loads: offered again, in place, once it has.
+    if (opened && !flyoutLoaded) menu.row = { kind: kind, id: id, at: at };
+    return opened;
+  }
+
+  // The pane has loaded: a row menu opened meanwhile gets the items that
+  // needed it, where it is.
+  function reopenRowMenu() {
+    var row = menu && menu.row;
+    if (!row) return;
+    openRowMenu(row.kind, row.id, { clientX: row.at.x, clientY: row.at.y });
   }
 
   // The scene's still right-click ({type: "annotate:context"}): its point is

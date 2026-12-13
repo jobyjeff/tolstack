@@ -10,6 +10,14 @@
       "file": "apps/viewer/views/nav.js",
       "find": "    if (x + size.w > bounds.right) x = at.x - g - size.w;\n",
       "replace": ""
+    },
+    {
+      "contract": "A feature row right-clicked while the 3D pane loads opens one unavailable line saying so, never no menu at all.",
+      "issue": "docs/issues/ISSUE_20261211_small_findings_of_the_batch_1_walk.md",
+      "note": "Added by handoff the_pane_answers_a_hover_while_it_opens (2026-12-12): the walk's row 9, where three right-clicks while the pane loaded opened nothing.",
+      "file": "apps/viewer/views/nav.js",
+      "find": "      if (c.loading) return [menuItem(A.loading, W.loading, { disabled: true })];\n",
+      "replace": "      if (c.loading) return [];\n"
     }
   ]
 }

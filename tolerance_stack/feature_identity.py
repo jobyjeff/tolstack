@@ -1600,6 +1600,11 @@ BUILT_BY = "tolerance_stack/feature_identity.py"
 SCHEMA_SERVED_LOG = "joby.tolerance_stack/feature-identity-log/v0"
 SERVED_LOG_SUBDIR = Path("projections") / "viewer" / "feature-identity"
 SERVED_LOG_NAME = "log.json"
+#: The served log's ``{file name: event id}`` map: which inbox file each event
+#: came from, so a page's first write after the folder grant opens only the
+#: files the log does not name (the annotator's ``storage/fsa.js``; handoff
+#: the_pane_answers_a_hover_while_it_opens). No fold reads it.
+SERVED_LOG_FILES_FIELD = "files"
 MESHES_SUBDIR = Path("meshes")
 MESH_PROVENANCE_NAME = "provenance.json"
 
@@ -1613,7 +1618,8 @@ def installed_mesh_shas(data_root: Path) -> List[str]:
 
 
 def served_log(events: Iterable[FeatureIdentityEvent], installed: List[str],
-               projection: Optional[FeatureIdentityProjection] = None) -> Dict[str, Any]:
+               projection: Optional[FeatureIdentityProjection] = None,
+               files: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     """The served log's document: the events in log order, and the meshes.
 
     With the folded ``projection`` (built with the models) it also carries
@@ -1632,15 +1638,21 @@ def served_log(events: Iterable[FeatureIdentityEvent], installed: List[str],
     }
     if projection is not None:
         doc["same_surface"] = [list(pair) for pair in projection.same_surface]
+    if files is not None:
+        doc[SERVED_LOG_FILES_FIELD] = dict(sorted(files.items()))
     return doc
 
 
 def write_served_log(events_dir: Path, data_root: Path,
                      projection: Optional[FeatureIdentityProjection] = None) -> Path:
-    """Write ``<data-root>/projections/viewer/feature-identity/log.json``."""
+    """Write ``<data-root>/projections/viewer/feature-identity/log.json``,
+    naming the inbox file each event came from (:data:`SERVED_LOG_FILES_FIELD`)."""
     out = Path(data_root) / SERVED_LOG_SUBDIR / SERVED_LOG_NAME
     out.parent.mkdir(parents=True, exist_ok=True)
-    doc = served_log(load_events(events_dir), installed_mesh_shas(data_root), projection)
+    loaded = [(p.name, load_event(p)) for p in sorted(Path(events_dir).glob("*.json"))]
+    events = sorted((event for _, event in loaded), key=log_order)
+    doc = served_log(events, installed_mesh_shas(data_root), projection,
+                     files={name: event.event_id for name, event in loaded})
     out.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return out
 

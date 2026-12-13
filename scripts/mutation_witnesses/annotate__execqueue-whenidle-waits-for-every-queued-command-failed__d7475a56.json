@@ -1,0 +1,15 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "ExecQueue: whenIdle waits for every queued command, failed ones too, and is at once when nothing is queued (the context parts give way to the page's posts)",
+  "mutations": [
+    {
+      "contract": "The faint context parts `isolate parts` loads after it has answered give way to what the page posts: before each part, every command queued runs first, so a light posted while the context loads is drawn before the next part starts.",
+      "issue": "docs/issues/ISSUE_20261119_a_hover_waits_behind_the_pane_opening_its_model_before_the_scene_lights_it.md",
+      "note": "whenIdle resolves at once whatever is queued: the context loader would start its next part with the page's light still waiting.",
+      "file": "apps/annotate/exec_queue.js",
+      "find": "    if (!this._pending) return Promise.resolve();\n    var idle = this._idle;",
+      "replace": "    return Promise.resolve();\n    var idle = this._idle;"
+    }
+  ]
+}

@@ -1008,6 +1008,34 @@ check("ExecQueue: commands still run in arrival order behind a successful gate",
   assertEqual(seen, ["first", "second"]);
   assertEqual(outcomes, [{ ok: true, result: 1 }, { ok: true, result: 2 }]);
 });
+check("the opening loads take a part the page's light names first, a face's part as much as a " +
+  "part's, and keep their order otherwise; the light is a verb the queue does not hold", () => {
+  const layers = [{ role: "hover", tier: "own", occurrences: [], faces: [{ sha256: "c", faceId: 4 }] },
+    { role: "select", tier: "own", occurrences: [{ sha256: "d", key: null }], faces: [] }];
+  assertEqual(AA.nextToLoad(["a", "b", "c", "d"], layers), 2, "the hovered face's part first");
+  assertEqual(AA.nextToLoad(["a", "b", "d"], layers), 2, "then the selected part");
+  assertEqual(AA.nextToLoad(["a", "b"], layers), 0, "nothing lit: in order");
+  assertEqual(AA.nextToLoad(["a"], []), 0);
+  assertEqual(Object.keys(AA.litShas(layers)).sort(), ["c", "d"]);
+  assertEqual([AA.UNQUEUED_VERBS.indexOf("light") !== -1, AA.UNQUEUED_VERBS.indexOf("isolate") === -1], [true, true]);
+});
+check("ExecQueue: whenIdle waits for every queued command, failed ones too, and is at once " +
+  "when nothing is queued (the context parts give way to the page's posts)", async () => {
+  const queue = new AA.ExecQueue();
+  assertEqual(queue.busy(), false);
+  await withTimeout(queue.whenIdle(), 500, "an empty queue is idle at once");
+  const seen = [];
+  let release;
+  queue.enqueue(() => new Promise((r) => { release = r; }));
+  queue.enqueue(() => { throw new Error("no"); });
+  const idle = queue.whenIdle().then(() => seen.push("idle"));
+  queue.markLoaded();
+  await new Promise((r) => setTimeout(r, 20));
+  assertEqual([queue.busy(), seen], [true, []], "a command still running keeps it busy");
+  release("done");
+  await withTimeout(idle, 500, "whenIdle hung after the queue drained");
+  assertEqual([queue.busy(), seen], [false, ["idle"]]);
+});
 
 // --- the transport decision: which pages may ask for a folder grant -------
 //
@@ -5911,6 +5939,25 @@ check("a write reads the identity inbox once per page: the next seq, the log and
   assertEqual((await fsa.listFeatureIdentityEventSeqs()).sort(), [1, 2, 3, 4, 5, 6]);
   assertEqual(opened, 6, "an event written since is read, and only it");
   assertEqual((await fsa.readFeatureIdentityLog()).events.map((e) => e.seq), [1, 2, 3, 4, 5, 6]);
+
+  // The served log names the files its events came from: the first read
+  // opens it and the one file it does not name, and the log read back names
+  // every file, for the page to carry on into the log it rewrites.
+  opened = 0;
+  const served = AA.servedLogDoc([1, 2, 3, 4, 5].map((seq) => ({ event_id: "e" + seq, seq })), [], null,
+    Object.fromEntries([1, 2, 3, 4, 5].map((seq) => [String(seq).padStart(4, "0") + "_e.json", "e" + seq])));
+  const primed = new AA.FsaAdapter();
+  primed._state = AA.STATE.READY;
+  primed._rootHandle = counting({ data: { inbox: { "feature-identity": inbox },
+    projections: { viewer: { "feature-identity": { "log.json": { __file: true, text: JSON.stringify(served) } } } },
+    meshes: {} } });
+  assertEqual((await primed.listFeatureIdentityEventSeqs()).sort(), [1, 2, 3, 4, 5, 6]);
+  assertEqual(opened, 2, "the served log, and the one event it does not name");
+  const back = await primed.readFeatureIdentityLog();
+  assertEqual([Object.keys(back[AA.SERVED_LOG_FILES_FIELD]).length, back[AA.SERVED_LOG_FILES_FIELD]["0006_e.json"]],
+    [6, "e6"]);
+  assertEqual(Object.keys(AA.servedLogDoc(back.events, [], null, back[AA.SERVED_LOG_FILES_FIELD])
+    [AA.SERVED_LOG_FILES_FIELD]), ["0001_e.json", "0002_e.json", "0003_e.json", "0004_e.json", "0005_e.json", "0006_e.json"]);
 });
 
 check("a saved folder the browser never answers about: both apps' grant checks end as 'ask " +

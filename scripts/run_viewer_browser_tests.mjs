@@ -7620,6 +7620,13 @@ async function testAnnotateModelInTheScene(browser, fileBase, label, topologies)
       sameTwo(facts.drawnLines.tan_link_length, facts.stick.tan_link));
 
     // --- 2. the anchors message, in the shell's own window ------------------
+    // Waited for, not read at once: the page asks for anchors each time the
+    // pane says what it shows, and in a loaded whole tier the first answer
+    // came after this read (ISSUE_20261212_the_scene_suite_gets_no_anchors_
+    // message_in_the_whole_tier_again). Not thrown on: the check names it.
+    await page.waitForFunction(() => (window.__anchorMessages || []).length > 0, null, { timeout: 60000 })
+      .catch(() => {});
+    await until((w) => !!(w.__lastAnchors && w.__lastAnchors.nodes), null, 30000);
     const shellSide = await page.evaluate(() => {
       const list = window.__anchorMessages || [];
       const last = list[list.length - 1] || null;
@@ -8497,8 +8504,21 @@ async function testThreeDPane(browser, fileBase, label, topologies) {
     // --- 2. a chain study in the nav -> bind mode on that study -------------
     // Not thrown on: a rail that is not there must fail the rail's own check
     // below, by name, rather than take the suite down here.
-    await page.locator(navRow("study", CHAIN)).click({ timeout: 5000 }).catch(() => {});
-    const bindMode = await until((w) => !w.__sweep &&
+    // The row is waited for, and the PAGE's selection is seen to move, before
+    // the pane is waited on: a click that never landed read as a pane that
+    // stayed in sweep mode (ISSUE_20261212_selecting_the_chain_study_in_the_
+    // nav_stays_in_sweep_mode_twice_then_passes). A miss says which step.
+    const chainRow = navRow("study", CHAIN);
+    const chainThere = await page.waitForSelector(chainRow, { state: "visible", timeout: 30000 })
+      .then(() => true, () => false);
+    await page.locator(chainRow).first().click({ timeout: 10000, noWaitAfter: true }).catch(() => {});
+    const chainOn = chainThere && await page.waitForSelector(chainRow + ".navtree__row--on", { timeout: 15000 })
+      .then(() => true, () => false);
+    if (!chainOn) {
+      console.log(`      [${label}] DIAG chain study: row ${chainThere ? "there" : "never visible"}; ` +
+        `page selection ${chainOn ? "moved" : "never moved"}`);
+    }
+    const bindMode = chainOn && await until((w) => !w.__sweep &&
       w.document.querySelectorAll(".an__rail .el-row").length > 0 &&
       !w.document.querySelector(".an__sweep-summary"));
     const railStudy = bindMode

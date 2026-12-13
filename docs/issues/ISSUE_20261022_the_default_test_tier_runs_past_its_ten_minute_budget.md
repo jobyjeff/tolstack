@@ -856,3 +856,16 @@ run alone after the walk's build and browser driver had ended. Over budget by
 handoff then moved), 3326 passed, 26 skipped. Ledger row recorded, OVER BUDGET
 by 1m16s. No `--durations` run was taken; the pareto from the earlier
 measurements here stands.
+
+## Measurement 2026-12-12 (the_pane_answers_a_hover_while_it_opens, tactical)
+
+The run:
+
+- Command: `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs`,
+  in the worktree at `a124b7e8`.
+- The scratch root's `projections/viewer` and `projections/feature-identity`
+  were junctioned in, so both JS-suite wrappers ran in full.
+- Result: 3298 passed, 26 skipped, 5 deselected, **0 failed**, in **761 s**,
+  single process. Over budget by 2m41s.
+- It ran alone, after the witness run had ended.
+- No `--durations` taken. Ledger row recorded (`--role tactical`).
