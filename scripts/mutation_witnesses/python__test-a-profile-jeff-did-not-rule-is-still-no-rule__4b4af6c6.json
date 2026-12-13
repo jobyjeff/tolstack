@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_a_profile_jeff_did_not_rule_is_still_no_rule",
+  "mutations": [
+    {
+      "contract": "The radial profile rule is reached only from an axis to a cylinder-framed surface.",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap.md",
+      "note": "Declared with the guard by handoff two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap (2026-12-12). Reaches the rule on any ruled profile, whatever its ends.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "        if ruling is not None and (near_cls, cls) == (\"cylinder\", \"cylinder\"):",
+      "replace": "        if ruling is not None:"
+    }
+  ]
+}

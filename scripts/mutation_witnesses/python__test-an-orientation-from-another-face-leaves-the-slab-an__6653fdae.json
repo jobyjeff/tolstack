@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_an_orientation_from_another_face_leaves_the_slab_and_says_so",
+  "mutations": [
+    {
+      "contract": "An orientation from another face does not bound the tilt this ± measures.",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap.md",
+      "note": "Declared with the guard by handoff two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap (2026-12-12). Pairs every orientation on the face, whichever face it is measured from.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "        same = [(o, s, z) for o, s, z in pairs if o.from_node == edge.from_node]",
+      "replace": "        same = list(pairs)"
+    }
+  ]
+}
