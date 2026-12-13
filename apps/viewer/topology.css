@@ -425,6 +425,9 @@ body.tv-resizing .flyout__frame { pointer-events: none; }
 /* A view control in the menu: checked or not, its tick in a column of its own. */
 .ctxmenu__item[aria-checked]::before { content: ""; display: inline-block; width: 1.2em; }
 .ctxmenu__item[aria-checked="true"]::before { content: "✓"; }
+/* A line that does nothing yet (the 3D pane still loading): muted, no hover. */
+.ctxmenu__item[aria-disabled="true"] { color: var(--muted); cursor: default; }
+.ctxmenu__item[aria-disabled="true"]:hover { background: none; }
 .navform__foot { display: flex; }
 .navform__history { color: var(--muted); font-size: var(--t-meta); }
 .navform__summary { cursor: pointer; }

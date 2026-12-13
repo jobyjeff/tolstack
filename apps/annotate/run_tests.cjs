@@ -1008,6 +1008,23 @@ check("ExecQueue: commands still run in arrival order behind a successful gate",
   assertEqual(seen, ["first", "second"]);
   assertEqual(outcomes, [{ ok: true, result: 1 }, { ok: true, result: 2 }]);
 });
+check("ExecQueue: whenIdle waits for every queued command, failed ones too, and is at once " +
+  "when nothing is queued (the context parts give way to the page's posts)", async () => {
+  const queue = new AA.ExecQueue();
+  assertEqual(queue.busy(), false);
+  await withTimeout(queue.whenIdle(), 500, "an empty queue is idle at once");
+  const seen = [];
+  let release;
+  queue.enqueue(() => new Promise((r) => { release = r; }));
+  queue.enqueue(() => { throw new Error("no"); });
+  const idle = queue.whenIdle().then(() => seen.push("idle"));
+  queue.markLoaded();
+  await new Promise((r) => setTimeout(r, 20));
+  assertEqual([queue.busy(), seen], [true, []], "a command still running keeps it busy");
+  release("done");
+  await withTimeout(idle, 500, "whenIdle hung after the queue drained");
+  assertEqual([queue.busy(), seen], [false, ["idle"]]);
+});
 
 // --- the transport decision: which pages may ask for a folder grant -------
 //

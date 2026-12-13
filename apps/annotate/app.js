@@ -427,20 +427,12 @@ async function scopeToParts(identifiers) {
   applyPartScope();
   if (state.sweep) await AA.exec(["camera", "frame", ...targets]);
   else fitScope();
-  // The rest is loaded as faint context: the rest of the store, or -- under a
-  // model drawn alone, whose context is listed and not drawn -- the rest of
-  // its own parts (a bearing no lit edge names is still the model's).
-  const alone = aloneShas();
-  const rest = (alone || state.meshList.map((m) => m.sha256))
-    .filter((sha) => targets.indexOf(sha) === -1);
-  const loaded = state.scene.listOpenParts();
-  await state.scene.withoutFraming(() => Promise.all(rest.filter((sha) => loaded.indexOf(sha) === -1)
-    .map((sha) => state.scene.loadPart(sha).catch(() => null))));
-  applyPartScope();
-  // ...and framed again once all of it is drawn, unless the reader has moved
-  // the camera since (the refit rule, scene.js).
-  if (!state.sweep && state.scene.isFitted()) fitScope();
   postEmbedState();
+  // The rest is loaded as faint context after this answers: the rest of the
+  // store, or -- under a model drawn alone, whose context is listed and not
+  // drawn -- the rest of its own parts (a bearing no lit edge names is still
+  // the model's). loadScopeContext.
+  loadScopeContext(state.partScope);
   return { opened: targets, missing };
 }
 
@@ -472,18 +464,73 @@ function cmdSceneView() {
 // by the page's unlit word; how each looks is lookOf's. Re-run when that word
 // changes. An armed pick owns the scene while armed (disarming restores what
 // it found, this scope included).
-function applyPartScope() {
+// `only` (a sha): that one part, just opened as context -- every other part
+// keeps what it has (a page's `hide` included), and the panel waits for the
+// context's end.
+function applyPartScope(only) {
   const scope = state.partScope;
   if (!scope || !scope.targets.length) return;
   if (state.armed) return;
-  const plan = AA.planPartScope(state.scene.listOpenParts(), scope.targets, scopeHidesRest());
+  const open = only ? [only] : state.scene.listOpenParts();
+  const plan = AA.planPartScope(open, scope.targets, scopeHidesRest());
   // A model drawn alone keeps only its own parts; the rest is not context.
   const off = AA.modelAloneHides(plan.ghost.concat(plan.faint), aloneShas());
   plan.ghost.concat(plan.faint).filter((sha) => off.indexOf(sha) === -1)
     .forEach((sha) => state.scene.setVisible(sha, true));
   plan.hide.concat(off).forEach((sha) => state.scene.setVisible(sha, false));
   applyLooks();
-  renderPartsPanel();
+  if (!only) renderPartsPanel();
+}
+
+// THE SCOPE'S CONTEXT -- the rest of the store (or, under a model drawn
+// alone, the rest of its own parts), drawn faint -- loaded AFTER `isolate
+// parts` has answered, outside the exec queue (handoff the_pane_answers_a_
+// hover_while_it_opens). Until 2026-12-12 it loaded inside the one queue
+// entry, so every light, hover and scene-view the page posted in the first
+// 5-30 s waited for all of it. One part at a time: before each, whatever the
+// page has queued runs (ExecQueue.whenIdle) and the page's own thread gets a
+// turn (the pane is a same-origin frame on it), so a light posted meanwhile
+// is drawn before the next part starts. Stops when the scope it was started
+// for is no longer the page's (a new scope, a reader's isolate, leaving the
+// study); a restored scope starts it again (restoreIsolation).
+// window.__sceneContext says where it is, for a harness: {loading, left}.
+function loadScopeContext(scope) {
+  if (!scope || !scope.targets.length || scope.context) return;
+  const alone = aloneShas();
+  const rest = (alone || state.meshList.map((m) => m.sha256))
+    .filter((sha) => scope.targets.indexOf(sha) === -1);
+  const report = (left) => { window.__sceneContext = { loading: left > 0, left }; };
+  scope.context = (async () => {
+    let loaded = 0;
+    for (let i = 0; i < rest.length; i++) {
+      report(rest.length - i);
+      await givePageATurn();
+      if (state.partScope !== scope) { scope.context = null; report(0); return; }
+      const sha = rest[i];
+      if (state.scene.listOpenParts().indexOf(sha) !== -1) continue;
+      try { await state.scene.loadPart(sha, { quiet: true }); } catch (_) { continue; }
+      loaded++;
+      if (state.partScope === scope) applyPartScope(sha);
+    }
+    report(0);
+    if (state.partScope !== scope || !loaded) return;
+    renderPartsPanel();
+    // ...and framed again once all of it is drawn, unless the reader has
+    // moved the camera since (the refit rule, scene.js).
+    if (!state.sweep && state.scene.isFitted()) fitScope();
+    postEmbedState();
+  })();
+}
+
+// Wait for the exec queue to empty and the frame's thread to be idle --
+// and again if the page posted something during that wait.
+async function givePageATurn() {
+  do {
+    await execQueue.whenIdle();
+    await new Promise((resolve) => (typeof window.requestIdleCallback === "function"
+      ? window.requestIdleCallback(() => resolve(), { timeout: AA.CONTEXT_IDLE_TIMEOUT_MS })
+      : setTimeout(resolve, 0)));
+  } while (execQueue.busy());
 }
 
 // The meshes of the current topology's parts when it is a model drawn alone
@@ -674,6 +721,8 @@ function restoreIsolation() {
     });
   }
   if (scope) applyPartScope();
+  // A context the reader's isolate interrupted carries on (loadScopeContext).
+  loadScopeContext(scope);
   renderPartsPanel();
   setSceneEmptyState(null);
   return { restored: !!isolation };
