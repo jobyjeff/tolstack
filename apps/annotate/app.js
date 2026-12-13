@@ -422,14 +422,29 @@ async function scopeToParts(identifiers) {
   // side_by_side_framing_so_the_model_sits_in_a_corner).
   // A part the page's light names opens first: a hover arriving meanwhile is
   // drawn as soon as its own part is (AA.nextToLoad).
+  // On a cold open (none of them drawn yet) the scope is framed once on the
+  // first part to arrive, so the scene shows it -- and a hover on it -- while
+  // the rest load, and once more over all of them below; an empty canvas
+  // stood there for the half-minute the end-stop model's parts take.
+  const pending = targets.filter((sha) => open.indexOf(sha) === -1);
+  const cold = !state.sweep && pending.length === targets.length;
+  let framedEarly = false;
   await state.scene.withoutFraming(async () => {
-    const pending = targets.filter((sha) => open.indexOf(sha) === -1);
-    while (pending.length) await state.scene.loadPart(pending.splice(AA.nextToLoad(pending, litLayers()), 1)[0]);
+    while (pending.length) {
+      await state.scene.loadPart(pending.splice(AA.nextToLoad(pending, litLayers()), 1)[0]);
+      if (cold && !framedEarly && pending.length && state.partScope && state.partScope.targets === targets) {
+        framedEarly = true;
+        applyPartScope();
+        fitScope();
+      }
+    }
   });
   setSceneEmptyState(null);
   applyPartScope();
   if (state.sweep) await AA.exec(["camera", "frame", ...targets]);
-  else fitScope();
+  // ...the second framing unless the reader has moved the camera since the
+  // first (the refit rule, scene.js).
+  else if (!framedEarly || state.scene.isFitted()) fitScope();
   postEmbedState();
   // The rest is loaded as faint context after this answers: the rest of the
   // store, or -- under a model drawn alone, whose context is listed and not
