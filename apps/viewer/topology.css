@@ -1790,6 +1790,8 @@ a.chip--drawing:hover, a.chip--drawing:focus-visible { color: var(--ink); border
   background: none; border: 1px solid var(--line); border-radius: 3px; padding: 0 6px; cursor: pointer; }
 .ck__choice[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
 .ck__choice:hover, .ck__go:hover { color: var(--ink); }
+/* Off while its press is written. */
+.ck__go:disabled, .ck__go:disabled:hover { color: var(--muted); opacity: 0.5; cursor: default; }
 .ck__sign > summary { cursor: pointer; color: var(--muted); font-size: var(--t-meta); }
 .ck__signrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; max-width: var(--measure); }
 .ck__verdict, .ck__text { font: inherit; font-size: var(--t-meta); color: var(--ink);

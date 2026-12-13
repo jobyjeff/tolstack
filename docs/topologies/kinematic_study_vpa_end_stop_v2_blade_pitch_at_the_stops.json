@@ -66,7 +66,10 @@
             "hub_boss_to_tan_link_mount_fasteners",
             "hub_spindle_to_tan_link_mount_face",
             "hub_boss_in_tan_link_mount_pilot",
-            "hub_main_bearing_bore_to_tan_link_mount_fasteners"
+            "hub_main_bearing_bore_to_tan_link_mount_fasteners",
+            "hub_blade1_outboard_to_inboard_bearing_shoulder",
+            "blade_inboard_bearing_outer_raceway_to_face",
+            "blade_root_inboard_bearing_race_to_shoulder"
           ],
           "note": "Where the hub's blade 1 outboard bore (Ø 106.310, datum E) sits along the hub's axis from the mount's seat face F: the bore placed ⌖ Ø0.10Ⓛ A B C from datum A, then A to F: 103.35 ±0.10, 18.00 ±0.05, 12.05 ±0.05 subtracted, all off 212966-006. Both stops move with it. `beside` names what places the blade's axis off that line: the outboard land's place from the boss the arm sits on (216332's ⌖ Ø0.08 A B) and the boss's squareness to the arm's shoulder (211395-007's ⊥ Ø0.01 A), the fitting's seat in the outboard bearing, the bearing across itself and its shrink fit (MS27642-52, on Jeff's ruling of 2026-12-09), the inboard support (the integral race on the 212475-003-B outer race, shrunk into the Ø 92.030 bore, placed from A), both bores across the hub's axis from datum B, the boss the mount pilots on (open: 212966-006 ties it to no datum) and the mount on its boss. Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.'"
         }
@@ -115,7 +118,10 @@
             "hub_boss_to_tan_link_mount_fasteners",
             "hub_spindle_to_tan_link_mount_face",
             "hub_boss_in_tan_link_mount_pilot",
-            "hub_main_bearing_bore_to_tan_link_mount_fasteners"
+            "hub_main_bearing_bore_to_tan_link_mount_fasteners",
+            "hub_blade1_outboard_to_inboard_bearing_shoulder",
+            "blade_inboard_bearing_outer_raceway_to_face",
+            "blade_root_inboard_bearing_race_to_shoulder"
           ],
           "note": "Where the hub's blade 1 outboard bore (Ø 106.310, datum E) sits along the hub's axis from the mount's seat face F: the bore placed ⌖ Ø0.10Ⓛ A B C from datum A, then A to F: 103.35 ±0.10, 18.00 ±0.05, 12.05 ±0.05 subtracted, all off 212966-006. Both stops move with it. `beside` names what places the blade's axis off that line: the outboard land's place from the boss the arm sits on (216332's ⌖ Ø0.08 A B) and the boss's squareness to the arm's shoulder (211395-007's ⊥ Ø0.01 A), the fitting's seat in the outboard bearing, the bearing across itself and its shrink fit (MS27642-52, on Jeff's ruling of 2026-12-09), the inboard support (the integral race on the 212475-003-B outer race, shrunk into the Ø 92.030 bore, placed from A), both bores across the hub's axis from datum B, the boss the mount pilots on (open: 212966-006 ties it to no datum) and the mount on its boss. Jeff, 2026-10-29: 'the nominal location of both end stops is really indexed relative to the blade root bores, since shifting those features relative to each other along the z-axis actually shifts the blade angle.'"
         }
@@ -361,7 +367,7 @@
       "note": "The bolt's shank in the arm's link bore, through both tabs."
     },
     {
-      "edge": "pitch_arm_bolt_shank_link_bore_to_race",
+      "edge": "pitch_arm_bolt_shank_near_tab_to_race",
       "parameters": [
         "pitch_link.point_b[0]",
         "pitch_link.point_b[1]",
@@ -379,7 +385,28 @@
       "zone": "sphere",
       "route_of": "pitch_arm_bore_to_link_bore",
       "gap": "NAS8703DU8's sheet gives a straightness per inch of length, a rate and not a band",
-      "note": "The bolt's shank from the tabs to the race between them."
+      "note": "The bolt's shank from the countersunk tab to the race between the tabs."
+    },
+    {
+      "edge": "pitch_arm_bolt_shank_race_to_far_tab",
+      "parameters": [
+        "pitch_link.point_b[0]",
+        "pitch_link.point_b[1]",
+        "pitch_link.point_b[2]"
+      ],
+      "geometry": [
+        "pitch_link.point_b[0]",
+        "pitch_link.point_b[1]",
+        "pitch_link.point_b[2]"
+      ],
+      "feature": {
+        "node": "pitch_link_lower_sphere_centre",
+        "body": "blade"
+      },
+      "zone": "sphere",
+      "route_of": "pitch_arm_bore_to_link_bore",
+      "gap": "NAS8703DU8's sheet gives a straightness per inch of length, a rate and not a band",
+      "note": "The bolt's shank from the race to the far tab."
     },
     {
       "edge": "pitch_link_lower_inner_race_on_bolt",

@@ -839,3 +839,36 @@ the same 3324 tests as the tactical's 3307 + 17, the extra skips being `[real]`
 checks refusing the main checkout's projections built from an older tree. Ran
 alone, after the browser tier and witness gate. No `--durations` taken. Ledger
 row recorded (`--role review`).
+
+## Measurement 2026-12-12 (batch_2_is_walked_counted_and_the_next_is_staged, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`
+in the worktree at `bf96371a` plus docs: 2 failed (the worktree JS-suite
+wrappers), 3296 passed, 26 skipped, 5 deselected in **710 s**, single process,
+run alone after the walk's build and browser driver had ended. Over budget by
+1m50s. No `--durations` taken. Ledger row recorded (`--role tactical`).
+
+## Measurement 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered)
+
+676 s (11m16s) against 600 s, serial, in the worktree at `91a256b0`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`.
+5 failed (the two documented worktree JS-suite reds and three pins this
+handoff then moved), 3326 passed, 26 skipped. Ledger row recorded, OVER BUDGET
+by 1m16s. No `--durations` run was taken; the pareto from the earlier
+measurements here stands.
+
+## Measurement 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the
+worktree: 2 failed (the worktree JS-suite wrappers), 3297 passed, 26 skipped,
+5 deselected in **701 s** (699.6 s by pytest), single process, run alone.
+Over budget by 1m41s. No `--durations` taken. Ledger row recorded
+(`--role tactical`).
+
+## Measurement 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the
+review worktree on the merged tree: 2 failed (the worktree JS-suite
+wrappers), 3302 passed, 26 skipped, 5 deselected in **694 s**, single
+process, run alone. Over budget by 1m34s. No `--durations` taken. Ledger row
+recorded (`--role review`).

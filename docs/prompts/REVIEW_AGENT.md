@@ -6923,7 +6923,24 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       not the plan's older column; and re-derive the page's own counts from
       the scratch root it names (`checklist.json` `counts`, the composed
       study's `gap` rows, `topologies.json`'s `element_id` fields) rather than
-      from the lesson.
+      from the lesson. (Walking `topologies.json` for dicts with `element_id`
+      and no `kind` also catches each model's `callout_links.waiting` list, so
+      it over-counts by the waiting values -- 102 for v2 on 2026-12-12 where
+      the page's 100 is right; group by path and drop that list.)
+- [ ] **A walk's cited picture that shows nothing, or the same bytes as
+      another line's picture.** New 2026-12-12
+      (`batch_2_is_walked_counted_and_the_next_is_staged`). Of 127 shots, 28
+      were byte-identical to another; one 2.5 KB PNG (an empty PREVIEW pane)
+      was cited for A4's "the two waiting values are listed" and, under
+      another name, for "The joint opens to no joint block"; A6's "stop
+      pressed" picture was the same bytes as the header at rest and as
+      "Export points" pressed. The walk's scripts crop a fixed region, so a
+      change outside it, a tooltip, or a click that landed on nothing all
+      produce a picture that looks like evidence. Before trusting the page's
+      table: `git ls-tree -r -l <branch> -- <shots dir>` sorted by blob sha
+      (duplicates) and by size (anything under ~5 KB), then open each cited
+      duplicate and ask whether it shows what the cell says; a line whose
+      only picture is blank is "not looked at", not a pass.
 - [ ] **A data change that retires the "live example" a CODE comment names.**
       New 2026-12-12 (`the_small_findings_of_the_batch_1_walk_are_fixed`):
       `bushing_214820` went `untraced`/`unestablished` → `traced`/`established`,
@@ -6977,6 +6994,17 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       `propose` undid every look), and a cross-model equality check
       (`test_real_the_ten_copied_edges_…`) that compared `source_ref`
       whole, so linking a copied edge in one model reddened it.
+- [ ] **A page write that builds its record after an `await`.** New
+      2026-12-12 (`a_sign_press_is_one_event_and_says_so_while_it_writes`).
+      A writer callback (`build(seq)`) that reads the live form object runs
+      after the folder read, so the event records what was clicked during
+      the write, and a refusal fires late. Build the record at the press
+      (deep-copied: `buildReviewEvent` copies `answers`, a shallow
+      `Object.assign` of a shared object would not), let the writer set only
+      the number, and hold one write in flight. Check the identity log's FSA
+      writer and any new page writer for the same shape. A browser witness
+      for it must hold the write where the record is built (the inbox
+      listing), not at the file's close.
 
 ## Architectural errors to check
 

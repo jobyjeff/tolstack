@@ -372,7 +372,14 @@ scripts/
                                silently is the failure this script exists to
                                prevent. Prints the rebuilt projections'
                                provenance stamps side by side so a caller can
-                               see whether they agree. Added 2026-09-08.
+                               see whether they agree. Added 2026-09-08. Since
+                               2026-12-12 parameters build a scratch root
+                               from any tree: -DataRoot <dir> sends the writes
+                               and reports there, -Tree <worktree> runs that
+                               tree's scripts with the main checkout's
+                               interpreters, -AllowOlderTree is forwarded to the
+                               builders that take it; -Skip <step> leaves a
+                               projection as copied and prints SKIPPED.
 apps/
   viewer/           the static stack/check review surface (see its README);
                     since 2026-10-20 also a kinematic study's own page

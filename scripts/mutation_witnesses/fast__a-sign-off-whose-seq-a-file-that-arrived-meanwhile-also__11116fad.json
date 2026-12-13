@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a sign-off whose seq a file that arrived meanwhile also carries is re-numbered past it, once",
+  "mutations": [
+    {
+      "contract": "a seq taken by a file that landed during the write is re-numbered past, not kept twinned",
+      "issue": "docs/issues/ISSUE_20261212_a_sign_press_says_nothing_while_it_writes_and_every_press_in_that_window_writes_a_twin.md",
+      "note": "no re-list check: the twin stays, as the builder would then note",
+      "file": "apps/viewer/storage/review_writer.js",
+      "find": "if (all.some(function (f) { return f.event && f.event.seq === event.seq; })) {",
+      "replace": "if (false) {"
+    }
+  ]
+}

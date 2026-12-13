@@ -15061,6 +15061,142 @@
         var folded = kinematicGrid(study, { choices: { demo_travel: false } });
         eq(rowIds(folded.rows).indexOf("tip_to_strut_end"), -1);
       });
+
+    // --- a Sign press is one event (a_sign_press_is_one_event_and_says_so_
+    // while_it_writes, 2026-12-12) ------------------------------------------
+    //
+    // The writer over a repo root held in memory: `opened` counts the event
+    // files read, and `onWrite(name)` runs when a file is closed (a second
+    // writer's file arriving mid-write, in the twin-seq check).
+    function reviewFolder(onWrite) {
+      var opened = { count: 0 };
+      function dir() {
+        var kids = new Map();
+        var d = {
+          kind: "directory", kids: kids,
+          queryPermission: async function () { return "granted"; },
+          requestPermission: async function () { return "granted"; },
+          getDirectoryHandle: async function (n, o) {
+            if (!kids.has(n)) {
+              if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+              kids.set(n, dir());
+            }
+            return kids.get(n);
+          },
+          getFileHandle: async function (n, o) {
+            if (!kids.has(n)) {
+              if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+              d.put(n, "");
+            }
+            return kids.get(n);
+          },
+          put: function (n, text) {
+            var f = { kind: "file", text: text,
+              createWritable: async function () {
+                var buf = "";
+                return { write: async function (t) { buf += t; },
+                         close: async function () { f.text = buf; if (onWrite) await onWrite(n); } };
+              },
+              getFile: async function () {
+                if (/_review\.json$/.test(n)) opened.count += 1;
+                return { text: async function () { return f.text; } };
+              } };
+            kids.set(n, f);
+          },
+          entries: async function* () { for (var e of kids) yield e; },
+        };
+        return d;
+      }
+      var root = dir();
+      root.kids.set("data", dir());
+      var at = async function (segments) {
+        var d = root;
+        for (var i = 0; i < segments.length; i++) d = await d.getDirectoryHandle(segments[i], { create: true });
+        return d;
+      };
+      return { root: root, opened: opened, at: at };
+    }
+    async function seedReviewInbox(folder, n, served) {
+      var inbox = await folder.at(VA.CONFIG.modelReviewInbox);
+      var files = [], events = [];
+      for (var i = 1; i <= n; i++) {
+        var name = VA.reviewFilename(i, "feature:f" + i);
+        var event = { schema: VA.REVIEW_SCHEMA, event_id: "e" + i, seq: i, line: "feature:f" + i };
+        inbox.put(name, JSON.stringify(event));
+        files.push(name);
+        events.push(event);
+      }
+      if (served) {
+        var where = VA.CONFIG.projectionDir.concat(VA.CONFIG.modelReviewLog);
+        (await folder.at(where.slice(0, -1))).put(where[where.length - 1],
+          JSON.stringify({ schema: VA.REVIEW_LOG_SCHEMA, files: files.slice(0, served), events: events.slice(0, served) }));
+      }
+      return inbox;
+    }
+    function reviewWriterOn(folder) {
+      return new VA.ReviewWriter({ indexedDB: null, showDirectoryPicker: async function () { return folder.root; } });
+    }
+    var signed = function (seq) { return { schema: VA.REVIEW_SCHEMA, event_id: "new", seq: seq, line: "feature:x" }; };
+
+    await test("a sign-off opens only the inbox files the served log does not name, and numbers past them all",
+      async function () {
+        var folder = reviewFolder();
+        await seedReviewInbox(folder, 40, 38);
+        var w = reviewWriterOn(folder);
+        var written = await w.write("feature:x", signed);
+        eq([w.opened, folder.opened.count], [2, 2]);
+        eq([written.event.seq, written.filename], [41, VA.reviewFilename(41, "feature:x")]);
+        eq(written.files.length, 41);
+        eq(written.events.map(function (e) { return e.seq; }).slice(-3), [39, 40, 41]);
+        // The served copy it rewrote names every file, so the next write opens none.
+        var w2 = reviewWriterOn(folder);
+        var next = await w2.write("feature:y", signed);
+        eq([w2.opened, next.event.seq], [0, 42]);
+        // A served copy that names no files (one written before 2026-12-12) is read past, whole.
+        var old = reviewFolder();
+        await seedReviewInbox(old, 5, 0);
+        var w3 = reviewWriterOn(old);
+        eq((await w3.write("feature:x", signed)).event.seq, 6);
+        eq(w3.opened, 5);
+      });
+
+    await test("a second sign-off asked for while one is being written is refused and writes nothing",
+      async function () {
+        var folder = reviewFolder();
+        var inbox = await seedReviewInbox(folder, 3, 3);
+        var w = reviewWriterOn(folder);
+        var first = w.write("feature:x", signed);
+        var second = await w.write("feature:x", signed).then(function () { return "written"; },
+          function (err) { return err.message; });
+        eq(second, VA.REVIEW_WRITE_IN_FLIGHT);
+        eq((await first).event.seq, 4);
+        var names = [];
+        for (var e of inbox.kids) names.push(e[0]);
+        eq(names.length, 4);
+        // ...and once it has landed, the next is written.
+        eq((await w.write("feature:y", signed)).event.seq, 5);
+      });
+
+    await test("a sign-off whose seq a file that arrived meanwhile also carries is re-numbered past it, once",
+      async function () {
+        var inbox = null;
+        var arrived = false;
+        var folder = reviewFolder(async function (name) {
+          // Another writer's event, landing as this one's file closes.
+          if (arrived || !/feature_x_review/.test(name)) return;
+          arrived = true;
+          inbox.put(VA.reviewFilename(9, "feature:other"),
+            JSON.stringify({ schema: VA.REVIEW_SCHEMA, event_id: "other", seq: 4, line: "feature:other" }));
+        });
+        inbox = await seedReviewInbox(folder, 3, 3);
+        var written = await reviewWriterOn(folder).write("feature:x", signed);
+        eq([written.renumbered, written.event.seq], [true, 5]);
+        eq(JSON.parse(inbox.kids.get(written.filename).text).seq, 5);
+        eq(written.files, [1, 2, 3].map(function (i) { return VA.reviewFilename(i, "feature:f" + i); })
+          .concat([written.filename, VA.reviewFilename(9, "feature:other")]));
+        eq(written.events.map(function (e) { return e.seq; }), [1, 2, 3, 5, 4]);
+      });
+
     await test("point export: a bound feature's per-point world coordinates ride along as extras", function () {
       var extras = [{ id: "node|n", label: "gas spring, upper", part: "p",
         world: [[1, 1, 1], null, [3, 3, 3]] }];
@@ -16784,8 +16920,8 @@
         // opaque, 2026-11-12): one body, one part, one shared-node feature,
         // one gap interface, one joint. Value-level, off the live projection.
         await test("[real] on the end-stop model the resolver's own and touching sets are these ids: " +
-          "the hub's nine features and ten dimensions own, its three interfaces to the mount " +
-          "and its two bearings' shrink fits touching; the base body touches six joints to other bodies; a shared-node " +
+          "the hub's eleven features and thirteen dimensions own, its three interfaces to the " +
+          "mount, its inboard race's seat and its two bearings' shrink fits touching; the base body touches six joints to other bodies; a shared-node " +
           "feature touches its interface, its joint, its twin and its dimensions; the pilot gap owns " +
           "its two ends; the hub-mount joint owns three interfaces and touches two parts", function () {
             var v2 = VA.findTopology(realTopologies, "vpa_end_stop_v2");
@@ -16813,7 +16949,13 @@
               own: ["part:hub", "feature:hub@hub_spindle_bore_axis",
                     "feature:hub@tan_link_mount_hub_face", "feature:hub@tan_link_mount_fastener_clocking",
                     "feature:hub@hub_main_bearing_seat_face", "feature:hub@hub_main_bearing_bore",
-                    "feature:hub@hub_blade1_inboard_bearing_bore", "feature:hub@hub_blade1_outboard_bearing_bore",
+                    // Since 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered)
+                    // its two bearing shoulders, one of them the inboard race's seat,
+                    // and the three dimensions to them.
+                    "feature:hub@hub_blade1_inboard_bearing_bore",
+                    "feature:hub@hub_blade1_outboard_bearing_shoulder",
+                    "feature:hub@hub_blade1_outboard_bearing_bore",
+                    "feature:hub@hub_blade1_inboard_bearing_shoulder",
                     "feature:hub@hub_top_bearing_flange", "feature:hub@hub_top_deck",
                     "dimension:hub_spindle_to_tan_link_mount_face", "dimension:hub_boss_to_tan_link_mount_fasteners",
                     "dimension:hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
@@ -16822,16 +16964,21 @@
                     "dimension:hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
                     "dimension:hub_main_bearing_bore_to_tan_link_mount_fasteners",
                     "dimension:hub_main_bearing_seat_face_to_top_bearing_flange",
-                    "dimension:hub_top_flange_to_top_deck", "dimension:hub_tan_link_mount_seat_to_top_deck"],
+                    "dimension:hub_top_flange_to_top_deck", "dimension:hub_tan_link_mount_seat_to_top_deck",
+                    "dimension:hub_blade1_outboard_to_inboard_bearing_shoulder",
+                    "dimension:hub_blade1_outboard_bearing_bore_to_shoulder",
+                    "dimension:hub_blade1_inboard_bearing_bore_to_shoulder"],
               touching: ["interface:tan_link_mount_hub_face", "joint:hub+" + MOUNT,
                          "feature:" + MOUNT + "@tan_link_mount_hub_face",
                          "interface:tan_link_mount_fastener_clocking",
                          "feature:" + MOUNT + "@tan_link_mount_fastener_clocking",
+                         "interface:hub_blade1_inboard_bearing_shoulder", "joint:" + RACE + "+hub",
+                         "feature:" + RACE + "@hub_blade1_inboard_bearing_shoulder",
                          "interface:hub_boss_in_tan_link_mount_pilot",
                          "feature:" + MOUNT + "@tan_link_mount_pilot_bore",
                          "interface:blade_outboard_bearing_shrink_fit", "joint:" + KP52 + "+hub",
                          "feature:" + KP52 + "@blade_outboard_bearing_od",
-                         "interface:blade_inboard_bearing_outer_race_shrink_fit", "joint:" + RACE + "+hub",
+                         "interface:blade_inboard_bearing_outer_race_shrink_fit",
                          "feature:" + RACE + "@blade_inboard_bearing_outer_race_od"],
             });
             // The grid rows a hub hover lights: its dimensions as own, and as
@@ -16847,8 +16994,10 @@
             var base = light(F.body, "base");
             eq(base.own.slice(0, 2), ["body:base", "part:hub"]);
             eq(base.own.filter(function (k) { return k.indexOf("part:") === 0; }),
-               ["part:hub", "part:" + MOUNT, "part:" + KP52, "part:gas_spring_mount_213668_002",
-                "part:piston_cover_214958_002", "part:" + RACE,
+               // 2026-12-12: the inboard race ahead of the outboard bearing, where
+               // the walk now reaches it (through its seat on the hub's shoulder)
+               ["part:hub", "part:" + MOUNT, "part:" + RACE, "part:" + KP52,
+                "part:gas_spring_mount_213668_002", "part:piston_cover_214958_002",
                 "part:countersunk_bushing_214936_002", "part:screw_nas1153e14d",
                 "part:sealed_bushing_214723_002", "part:tan_link_lower_inner_race"],
                "the base's parts, the mount's sealed bushing (2026-11-30), the tangential link's mount-end inner race (2026-11-19), its screw and countersunk bushing (2026-12-02), and the blade's two bearings where the walk reaches them (2026-12-03)");
@@ -16859,12 +17008,15 @@
                 "joint:sealed_bushing_214723_002+tan_link_lower_inner_race",
                 // 2026-12-02: the mount end's screw and countersunk bushing
                 "joint:countersunk_bushing_214936_002+tan_link_lower_inner_race",
+                // 2026-12-12: the inboard race's joint, first met at its seat on
+                // the hub's shoulder (its node's place among the race's own)
+                "joint:" + RACE + "+hub",
                 "joint:screw_nas1153e14d+tan_link_lower_inner_race",
                 "joint:screw_nas1153e14d+sealed_bushing_214723_002",
                 "joint:countersunk_bushing_214936_002+screw_nas1153e14d",
                 "joint:countersunk_bushing_214936_002+" + MOUNT,
                 // 2026-12-03: each blade bearing shrunk into the hub
-                "joint:" + KP52 + "+hub", "joint:" + RACE + "+hub"], "the joints inside the base");
+                "joint:" + KP52 + "+hub"], "the joints inside the base");
             eq(base.touching.filter(function (k) { return k.indexOf("joint:") === 0; }),
                ["joint:gas_spring_mount_213668_002+piston_head_lower_214699_002",
                 "joint:tan_link_lower_inner_race+tan_link_lower_outer_race", "joint:gas_spring_mount_213668_002+gas_spring_piston_214700_002",

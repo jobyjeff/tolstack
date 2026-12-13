@@ -59,6 +59,13 @@ def build(topologies_dir: Path, data_root: Path, provenance: Dict[str, Any]) -> 
     }
 
 
+def twin_seq_notes(data_root: Path) -> List[str]:
+    """One line per seq two or more sign-offs carry -- a warning, never a
+    refusal and never a repair (the walk of 2026-12-12 wrote some)."""
+    return [f"seq {seq} is carried by {len(names)} sign-offs: {', '.join(names)}"
+            for seq, names in mr.twin_seqs(mr.load_named_events(data_root))]
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data-root", default=str(REPO_ROOT / "data"),
@@ -80,7 +87,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     except prov.RebuildRefused as refusal:
         print(str(refusal), file=sys.stderr)
         return 3
-    for line in notes + prov.note_lines(provenance):
+    for line in notes + prov.note_lines(provenance) + twin_seq_notes(data_root):
         print(f"note: {line}", file=sys.stderr)
 
     projection = build(topologies_dir, data_root, provenance)

@@ -241,6 +241,9 @@ Know these before you write code; each has a test standing on it.
   fixture pairing on trunk. Since then the tier refuses a projection whose
   inputs have moved on here rather than quietly passing, so the wrong order is
   now loud instead of green — but it is still a rerun.
+  From a worktree, build a scratch root with `scripts/rebuild_projections.ps1
+  -RepoRoot C:\workspace\tolstack -DataRoot <scratch>\data -Tree <worktree>
+  -AllowOlderTree` (2026-12-12; `-Skip <step>` leaves one as copied, loudly).
 - **A batch-merge candidate declares its own read-only gitignored test inputs in
   `.dispatch.toml`'s `[tests] candidate_inputs`, and tolstack is the first repo
   in the workspace to do it (2026-10-01).** It names `data/inbox/specs`,
@@ -337,6 +340,8 @@ Know these before you write code; each has a test standing on it.
   resolve a repo-relative `data/` path at `C:\workspace\tolstack\data\`. Anything
   that writes there takes `--data-root`; point it at the main checkout or the
   output is deleted with your worktree.
+  The whole rail takes one: `scripts/rebuild_projections.ps1 -DataRoot <dir>
+  -Tree <worktree>` builds every projection into a scratch root.
 - **The projection builders refuse to overwrite** a projection built from a tree
   they do not contain: the `scripts/build_*_projection.py` / `build_viewer_crops.py`
   CLIs exit 3, and `--allow-older-tree` overrides that, loudly. Every writer of a
