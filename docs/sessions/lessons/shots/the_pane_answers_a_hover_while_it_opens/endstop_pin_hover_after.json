@@ -1,0 +1,62 @@
+[
+ {
+  "t": 0,
+  "sincePane": 7.15,
+  "sceneHover": ""
+ },
+ {
+  "t": 4141,
+  "sincePane": 14.34,
+  "sceneHover": "own:1,touching:0"
+ },
+ {
+  "t": 11330,
+  "sincePane": 17.77,
+  "sceneHover": "own:1,touching:9"
+ },
+ {
+  "t": 14753,
+  "sincePane": 22.52,
+  "sceneHover": "own:1,touching:9"
+ },
+ {
+  "t": 19512,
+  "sincePane": 24.38,
+  "sceneHover": "own:1,touching:9"
+ },
+ {
+  "t": 21370,
+  "sincePane": 27.86,
+  "sceneHover": "own:1,touching:9"
+ },
+ {
+  "t": 24852,
+  "sincePane": 33.94,
+  "sceneHover": "own:1,touching:9"
+ },
+ {
+  "t": 30932,
+  "sincePane": 40.92,
+  "sceneHover": "own:1,touching:9"
+ },
+ {
+  "t": 37909,
+  "sincePane": 43.29,
+  "sceneHover": "own:1,touching:9"
+ },
+ {
+  "t": 40277,
+  "sincePane": 48.09,
+  "sceneHover": "own:1,touching:9"
+ },
+ {
+  "t": 45082,
+  "sincePane": 51.63,
+  "sceneHover": "own:1,touching:9"
+ },
+ {
+  "t": 48621,
+  "sincePane": 59.32,
+  "sceneHover": "own:1,touching:9"
+ }
+]

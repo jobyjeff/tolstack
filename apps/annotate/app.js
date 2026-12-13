@@ -7523,7 +7523,8 @@ async function publishIdentity(rewrite, clock) {
       const log = await step("read the log", () => state.storage.readFeatureIdentityLog());
       if (log && Array.isArray(log.events)) {
         await step("write the served log", () => state.storage.writeServedIdentityLog(AA.servedLogDoc(log.events,
-          log.installed_meshes, Array.isArray(log.same_surface) ? log.same_surface : state.sameSurface)));
+          log.installed_meshes, Array.isArray(log.same_surface) ? log.same_surface : state.sameSurface,
+          log[AA.SERVED_LOG_FILES_FIELD] || null)));
         state.installedMeshes = Array.isArray(log.installed_meshes) ? log.installed_meshes : state.installedMeshes;
         // The log as just read is what the feature fold folds from now.
         state.identityEvents = log.events;

@@ -8,7 +8,7 @@
 // Jeff's feature-identity log -- never the real one, whose file count it
 // prints before and after. Each press starts from a fresh copy.
 //
-//   node tests/debug_bind_latency_20261119.mjs [--only keep|unbind|take|armed] [--settle] [--shots <dir>] [--annotate <dir>]
+//   node tests/debug_bind_latency_20261119.mjs [--only keep|unbind|take|armed|accept] [--settle] [--shots <dir>] [--annotate <dir>]
 //
 // Each press on the pitch plate's link bore prints: the pane's own step
 // clock (window.__writeSteps: every step of the write and its ms, and how
@@ -54,8 +54,10 @@ function freshScratch() {
   const py = spawnSync(join(MAIN, "venv-win", "Scripts", "python.exe"), ["-c", [
     "import sys, json; sys.path.insert(0, sys.argv[1])",
     "from pathlib import Path",
-    "from tolerance_stack.feature_identity import served_log, load_events, installed_mesh_shas",
-    "doc = served_log(load_events(sys.argv[2]), installed_mesh_shas(Path(sys.argv[3])))",
+    "from tolerance_stack.feature_identity import served_log, load_events, load_event, installed_mesh_shas",
+    // Each event's file named, as write_served_log names it since 2026-12-12.
+    "files = {p.name: load_event(p).event_id for p in sorted(Path(sys.argv[2]).glob('*.json'))}",
+    "doc = served_log(load_events(sys.argv[2]), installed_mesh_shas(Path(sys.argv[3])), files=files)",
     "out = Path(sys.argv[4]); out.parent.mkdir(parents=True, exist_ok=True)",
     "out.write_text(json.dumps(doc, indent=2) + '\\n', encoding='utf-8'); print(len(doc['events']))",
   ].join("\n"), HERE, join(SCRATCH, "inbox", "feature-identity"), join(MAIN, "data"),
@@ -350,6 +352,42 @@ async function fresh() {
   if (settle) await paneSettled(page);
   log("body before", await bodyOf(page, BORE));
   return page;
+}
+
+// The page's first write as it is made since the form replaced Keep
+// (2026-11-23): the row's menu, "Bind the suggested faces", which ticks the
+// form for the one suggested set (handoff the_pane_answers_a_hover_while_it_
+// opens re-measured the cold read this way, 2026-12-12).
+if (only === "accept") {
+  const page = await fresh();
+  const before = scratchFiles();
+  const ops0 = fsOps;
+  await watchBody(page, true);
+  const row = `#navtree [data-nav-kind="feature"][data-nav-id="${BORE}"]`;
+  await page.locator(row).first().click({ button: "right", timeout: 30000, noWaitAfter: true }).catch((e) => log("right-click", e.message));
+  const item = page.locator('#ctxmenu [data-menu-act="accept"]').first();
+  const offered = await item.count();
+  log("accept: the menu offers it", { offered: offered === 1, items: await page.evaluate(() =>
+    Array.from(document.querySelectorAll("#ctxmenu .ctxmenu__item")).map((b) => b.textContent)) });
+  if (offered) {
+    const t0 = Date.now();
+    await item.click({ timeout: 10000, noWaitAfter: true });
+    await page.evaluate(() => { window.__pressT0 = performance.now(); });
+    await timeWrite(page, "accept", before, ops0, t0);
+  } else {
+    // More than one suggested set: the form, its first suggestion taken, ticked.
+    await page.locator('#ctxmenu [data-menu-act="edit"]').first().click({ timeout: 10000, noWaitAfter: true });
+    const line = page.locator("#navform [data-form-suggestion]").first();
+    await line.waitFor({ timeout: 180000 }).catch((e) => log("form", e.message));
+    await line.click({ timeout: 10000, noWaitAfter: true }).catch((e) => log("take", e.message));
+    await page.waitForFunction(() => { const b = document.querySelector('#navform [data-form-act="ok"]'); return b && !b.disabled; },
+      null, { timeout: 60000 }).catch((e) => log("tick", e.message));
+    const t0 = Date.now();
+    await page.locator('#navform [data-form-act="ok"]').first().click({ timeout: 10000, noWaitAfter: true });
+    await page.evaluate(() => { window.__pressT0 = performance.now(); });
+    await timeWrite(page, "form tick", before, ops0, t0);
+  }
+  await page.close();
 }
 
 if (!only || only === "keep") {
