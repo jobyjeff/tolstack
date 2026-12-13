@@ -188,3 +188,43 @@ A "before" root built from a `git archive` export stamps the **main
 checkout's** branch and sha (`v1hl/before.build.log` says `master @ d79c9cb5`
 for a `655fde18` export). Read the export path in the build script, not the
 stamp.
+
+## Post-merge tiers
+
+- **Whole browser tier**, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_v1hl`
+  at `f0fb38f2` (tree `c705d654`). Result: **54/56** in 3944 s. The runner
+  wrote its own ledger row, and the run was over budget. The measurement is
+  appended to
+  `ISSUE_20261106_the_viewer_browser_tier_ran_51_minutes_against_the_merge_budget.md`.
+  The two reds are not this branch's:
+  - "the study's one sheet" (`[real] the sheet prints on one landscape letter
+    page`) and "the map" (`interfaces pitch_link_bolt_in_straight_bushing and
+    pitch_link_straight_bushing_transition_fit cross`).
+  - Both are v2 surfaces, and this diff does not touch v2's topology.
+  - They are integration's, already filed as
+    `ISSUE_20261213_two_real_browser_checks_red_on_integration_since_the_blades_axial_chain_landed.md`.
+  - "the grid is the checklist" passed 20/20.
+- **Witness gate**, `node scripts/run_mutation_witness_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_v1hl --changed-since 655fde18 --budget-min 10`.
+  Result: `0 of 1216 entries can be reached by this diff`, exit 0. Two entries
+  in the v1 topology anchor more than 30 lines from every hunk, so they are
+  left to the sweep.
+
+## Landing
+
+`integration` moved while the review ran, from `655fde18` to `330e2752`. That
+is the review of `the_pane_answers_a_hover_while_it_opens`: `apps/annotate/`,
+`apps/viewer/` and issues. Merging it into this branch was clean, with no
+conflict markers. Re-checked on the merged tree:
+
+- the risky subset plus `tests/test_mutation_witnesses.py`: **2008 passed**;
+- the annotate fast tier: **346/346**;
+- the viewer fast tier through `--repo`: 552/553 fixture checks, with the
+  `[real]` node-fs tier refused. This was expected: integration changed viewer
+  projection inputs, so the scratch root no longer pairs.
+
+The two sides touch disjoint files, and the other side's own review ran its
+viewer tiers.
+
+Landed as a fast-forward, `git fetch . review/v1_is_worked_down_the_hit_list:integration`.
+`git push origin integration` was refused by the session's permission
+classifier and is left to the operator.
