@@ -154,7 +154,7 @@
     build whose copied projections were built by trunk. Printed once.
 
 .PARAMETER Skip
-    Step names (the Name column of $Steps) not to rebuild. The projection stays
+    Step keys (the Key column of $Steps: vocabulary, topology, viewer, part names, crops, identity, fits, frames, contacts, model review, sensitivities, kinematic) not to rebuild. The projection stays
     as it is in the data root and prints as SKIPPED beside the stamps.
 #>
 param(
@@ -184,33 +184,33 @@ $ErrorActionPreference = "Stop"
 # the data root, which a -Skip leaves as copied (the vocabulary writes a tracked
 # file, so it has none).
 $Steps = @(
-    @{ Name = "js vocabulary"; Exe = "tol"; Script = "generate_js_vocabulary.py"
+    @{ Name = "js vocabulary"; Key = "vocabulary"; Exe = "tol"; Script = "generate_js_vocabulary.py"
        DcRoot = $false; Root = $false; Older = $false; Out = $null },
-    @{ Name = "topology projection"; Exe = "tol"; Script = "build_topology_projection.py"
+    @{ Name = "topology projection"; Key = "topology"; Exe = "tol"; Script = "build_topology_projection.py"
        DcRoot = $true; Root = $false; Older = $true; Out = "projections\viewer\topologies.json" },
-    @{ Name = "viewer results projection"; Exe = "tol"; Script = "build_viewer_projection.py"
+    @{ Name = "viewer results projection"; Key = "viewer"; Exe = "tol"; Script = "build_viewer_projection.py"
        DcRoot = $false; Root = $false; Older = $true; Out = "projections\viewer\results.json" },
-    @{ Name = "part names projection"; Exe = "tol"; Script = "build_part_names_projection.py"
+    @{ Name = "part names projection"; Key = "part names"; Exe = "tol"; Script = "build_part_names_projection.py"
        DcRoot = $true; Root = $false; Older = $true; Out = "projections\parts\names.json" },
-    @{ Name = "viewer crops"; Exe = "dc"; Script = "build_viewer_crops.py"
+    @{ Name = "viewer crops"; Key = "crops"; Exe = "dc"; Script = "build_viewer_crops.py"
        DcRoot = $true; Root = $false; Older = $true; Out = "projections\viewer\crops.json" },
-    @{ Name = "feature identity bindings"; Exe = "tol"; Script = "build_feature_identity_projection.py"
+    @{ Name = "feature identity bindings"; Key = "identity"; Exe = "tol"; Script = "build_feature_identity_projection.py"
        DcRoot = $false; Root = $false; Older = $false; Out = "projections\feature-identity\bindings.json" },
-    @{ Name = "feature fits"; Exe = "tol"; Script = "fit_bound_features.py"
+    @{ Name = "feature fits"; Key = "fits"; Exe = "tol"; Script = "fit_bound_features.py"
        DcRoot = $false; Root = $true; Older = $true; Out = "projections\feature-geometry\fits.json" },
-    @{ Name = "feature frames"; Exe = "tol"; Script = "build_feature_frames.py"
+    @{ Name = "feature frames"; Key = "frames"; Exe = "tol"; Script = "build_feature_frames.py"
        DcRoot = $false; Root = $true; Older = $true; Out = "projections\feature-geometry\frames.json" },
-    @{ Name = "contact suggestions"; Exe = "tol"; Script = "build_contact_suggestions.py"
+    @{ Name = "contact suggestions"; Key = "contacts"; Exe = "tol"; Script = "build_contact_suggestions.py"
        DcRoot = $false; Root = $false; Older = $true; Out = "projections\feature-identity\contact_suggestions.json" },
-    @{ Name = "model review"; Exe = "tol"; Script = "build_model_review_projection.py"
+    @{ Name = "model review"; Key = "model review"; Exe = "tol"; Script = "build_model_review_projection.py"
        DcRoot = $false; Root = $true; Older = $true; Out = "projections\viewer\model-review\checklist.json" },
-    @{ Name = "feature sensitivities"; Exe = "tol"; Script = "build_feature_sensitivities.py"
+    @{ Name = "feature sensitivities"; Key = "sensitivities"; Exe = "tol"; Script = "build_feature_sensitivities.py"
        DcRoot = $false; Root = $true; Older = $true; Out = "projections\feature-geometry\sensitivities.json" },
-    @{ Name = "kinematic projection"; Exe = "tol"; Script = "build_kinematic_projection.py"
+    @{ Name = "kinematic projection"; Key = "kinematic"; Exe = "tol"; Script = "build_kinematic_projection.py"
        DcRoot = $false; Root = $false; Older = $true; Out = "projections\viewer\kinematic\kinematic_studies.json" }
 )
 
-$StepNames = @($Steps | ForEach-Object { $_.Name })
+$StepNames = @($Steps | ForEach-Object { $_.Key })
 $unknown = @($Skip | Where-Object { $StepNames -notcontains $_ })
 if ($unknown.Count -gt 0) {
     Write-Error -ErrorAction Continue (
@@ -278,7 +278,7 @@ function Invoke-Step {
 }
 
 foreach ($step in $Steps) {
-    if ($Skip -contains $step.Name) { continue }
+    if ($Skip -contains $step.Key) { continue }
     $stepArgs = @((Join-Path $ScriptsDir $step.Script))
     if ($step.DcRoot) { $stepArgs += @("--drawing-checker-root", $DrawingCheckerRoot) }
     if ($step.Root -or ($DataRoot -and $step.Script -ne "generate_js_vocabulary.py")) {
@@ -320,7 +320,7 @@ foreach ($name in $Projections) {
 # --- a skipped step is as copied, and says so ---------------------------------
 
 foreach ($step in $Steps) {
-    if ($Skip -contains $step.Name) {
+    if ($Skip -contains $step.Key) {
         Write-Host ""
         Write-Host ("SKIPPED {0}: {1} is as copied" -f $step.Name, (Join-Path $DataDir $step.Out)) -ForegroundColor Yellow
     }

@@ -39,7 +39,7 @@ pytestmark = pytest.mark.skipif(
 
 def rail_steps(text: str) -> list[tuple[str, str, str]]:
     """The rail's one step list ``$Steps``, as (name, exe, script) in order."""
-    steps = re.findall(r'@\{ Name = "([^"]+)"; Exe = "(\w+)"; Script = "([^"]+)"', text)
+    steps = re.findall(r'@\{ Name = "([^"]+)"; Key = "[^"]+"; Exe = "(\w+)"; Script = "([^"]+)"', text)
     assert steps, "no $Steps entries found -- this reader has drifted"
     return steps
 
@@ -298,7 +298,7 @@ def test_skip_refuses_a_name_not_on_the_list_before_building():
     proc = run_script("-Skip", "not a step")
     combined = proc.stdout + proc.stderr
     assert proc.returncode != 0
-    assert "not a step" in combined and "contact suggestions" in combined
+    assert "not a step" in combined and "contacts" in combined
     assert "==>" not in combined
 
 
