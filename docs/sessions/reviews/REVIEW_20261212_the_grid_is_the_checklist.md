@@ -112,8 +112,8 @@ The grid now carries every line of the model's hit-list, with its sourcing, surf
 
 ## Landing
 
-To be completed after the commit: `integration` fast-forwarded locally with `git fetch . review/the_grid_is_the_checklist:integration`.
+`integration` was fast-forwarded locally with `git fetch . review/the_grid_is_the_checklist:integration`: first `00342327..abf12772` (the review commit, holding this report, the two issues, the lesson note and the budget measurement), then again to the commit that records this section. It contains `handoff/the_grid_is_the_checklist`, checked with `git merge-base --is-ancestor`. `git push origin integration` succeeded (`b211f301..abf12772`).
 
 ### Blocked actions
 
-To be completed.
+- `git branch -d handoff/the_grid_is_the_checklist` was refused because the branch is checked out by the tactical worktree at `C:/workspace/tolstack-worktrees/the_grid_is_the_checklist`. It is left for dispatch to clean up at Complete.
