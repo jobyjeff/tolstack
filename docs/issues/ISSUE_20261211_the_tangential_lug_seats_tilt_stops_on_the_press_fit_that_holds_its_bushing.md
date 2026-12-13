@@ -45,3 +45,18 @@ the part does not justify.
 
 Either way, the seat's place along the bolt stays a separate named gap
 (`ISSUE_20261209_nothing_places_the_tangential_lug_seat_along_the_bolt.md`).
+
+## Addendum 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered): a second sighting, on the blade's axial chain
+
+The same stop on another part. `hub_blade1_outboard_to_inboard_bearing_shoulder`
+(212966-006's 57.750 ±0.050 between the hub's two bearing shoulders) moves
+`hub_blade1_inboard_bearing_shoulder`, the seat the 212475-003 inboard race's
+datum A sits on. The race is held by its shrink fit
+(`blade_inboard_bearing_outer_race_shrink_fit`) in every freedom, so the row
+reads `unresolved_loop` at both stops: "held (press) by members it does not
+move". Physically the shrink fit holds the race across the axis and the seat
+places it along it (214373-003 note 6, fully seated). Even once the race
+moves, the inboard joint (`blade_root_inboard_race_on_outer_raceway`,
+`pin_in_bore`) carries no axial freedom to the blade, so a press-and-seat rule
+here is half the route; the other half is an angular contact bearing's axial
+place, which no joint reads yet (the model's notes say so on the joint).
