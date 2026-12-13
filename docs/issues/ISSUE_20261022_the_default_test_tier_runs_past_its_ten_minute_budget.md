@@ -885,3 +885,12 @@ review worktree on the merged tree: 2 failed (the worktree JS-suite
 wrappers), 3302 passed, 26 skipped, 5 deselected in **694 s**, single
 process, run alone. Over budget by 1m34s. No `--durations` taken. Ledger row
 recorded (`--role review`).
+
+## Measurement 2026-12-13 (the_pane_answers_a_hover_while_it_opens, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs`
+in the review worktree on the merged tree `5bd94ff6`, with a scratch root's
+`projections/viewer` and `projections/feature-identity` junctioned in: 3337
+passed, 0 failed, 26 skipped, 5 deselected in **716 s**, single process, run
+alone. Over budget by 1m56s. No `--durations` taken. Ledger row recorded
+(`--role review`).
