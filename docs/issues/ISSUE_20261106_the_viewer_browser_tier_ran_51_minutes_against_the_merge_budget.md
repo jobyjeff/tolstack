@@ -879,3 +879,13 @@ selection" flake, 32/32 alone right after). About 34 minutes over the
 30-minute budget. Slot wait 1 s. The runner wrote its own ledger row. Slowest:
 the annotate pane's browser check 365 s, the right-click menus 259 s, the model
 drawn alone 233 s, 3D pane follows the selection 210 s, the binding form 194 s.
+
+## 2026-12-13 — v1_is_worked_down_the_hit_list (review)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_v1hl`
+at `f0fb38f2` (tree `c705d654`): 3944 s, 54/56 (the two reds are integration's,
+`ISSUE_20261213_two_real_browser_checks_red_on_integration_since_the_blades_axial_chain_landed.md`).
+About 36 minutes over the 30-minute budget. Slot wait 0 s. The runner wrote its own
+ledger row. Slowest: the annotate pane's browser check 349 s, the right-click menus
+281 s, the model drawn alone 253 s, the binding form 206 s, a feature opens on its own
+view 191 s.

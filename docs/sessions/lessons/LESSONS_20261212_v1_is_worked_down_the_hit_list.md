@@ -72,6 +72,16 @@ decision 2 and A2. The procedure was the three v2 bodies' lessons'.
   for 24 objects and one test pin. Its cost was the file's hand formatting
   (below), not the edits themselves.
 
+> **Correction, 2026-12-13 (review).** Two counts here, re-derived from the
+> topology diff and events 0283–0460. **111** lines, not 100, answer all three
+> value questions `does_not_apply`. The 100 carry no value. The other 11 carry
+> an `assumed`, `untraced` placeholder band (for example
+> `hub_ring_gear_seat_position`, `pitch_arm_link_joint`), so "a placeholder"
+> in the list above belongs to those 11, not to the 100. The script changed
+> **25** objects (12 nodes, 13 edges), not 24. The 25th is the note on
+> `hub_spindle_to_gas_spring_mount_face`, the line signed `wrong`. Neither count
+> changes a verdict or the rate table.
+
 ## Corrections, each with its sheet and zone
 
 Every zone below comes from the crop builder's `page_native_grid` and
