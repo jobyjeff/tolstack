@@ -1270,6 +1270,33 @@
   // pairs the two).
   AA.IDENTITY_WRITE_VERBS = Object.freeze(["accept", "take", "unbind", "keep", "drop-face", "edit", "flip"]);
 
+  // The verbs the pane runs once it has loaded, not behind what was queued
+  // before them, besides the writes: the page's light -- its hover and its
+  // selection -- which sets state and draws on whatever is open, and is drawn
+  // on a part the moment that part opens (scene._loadPart). It waited behind
+  // `isolate parts` opening the model, 5-45 s (handoff the_pane_answers_a_
+  // hover_while_it_opens).
+  AA.UNQUEUED_VERBS = Object.freeze(["light"]);
+
+  // Pure: which of `pending` (shas still to open) to open next -- the first
+  // one the page's light names (`layers`, AA.planLightLayers), else the
+  // first. An index into `pending`; 0 when nothing is lit.
+  AA.nextToLoad = function (pending, layers) {
+    var lit = AA.litShas(layers);
+    var at = pending.findIndex(function (sha) { return !!lit[sha]; });
+    return at === -1 ? 0 : at;
+  };
+
+  // Pure: every sha the light's layers name, a part or a face of it, as a set.
+  AA.litShas = function (layers) {
+    var lit = {};
+    (layers || []).forEach(function (l) {
+      (l.occurrences || []).forEach(function (o) { lit[o.sha256] = true; });
+      (l.faces || []).forEach(function (f) { lit[f.sha256] = true; });
+    });
+    return lit;
+  };
+
   // The word a failed write of each verb leads its banner with
   // (AA.bindFailureWords): "Bind failed · binding is not available here" for
   // the form's tick, the storage layer's own sentence on hover. The bar's

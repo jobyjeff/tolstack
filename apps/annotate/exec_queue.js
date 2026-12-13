@@ -107,4 +107,6 @@
   // before it loads anyway (requestIdleCallback's timeout): a page that is
   // never idle still gets its context, a part every quarter second at most.
   AA.CONTEXT_IDLE_TIMEOUT_MS = 250;
+  // How many context parts load together between two turns of the page.
+  AA.CONTEXT_BATCH = 4;
 })(window.AnnotateApp = window.AnnotateApp || {});

@@ -420,8 +420,11 @@ async function scopeToParts(identifiers) {
   // camera hopped once per part to a box over all of them and only then to
   // the scope's (the "two framings" of ISSUE_20261130_the_3d_view_keeps_the_
   // side_by_side_framing_so_the_model_sits_in_a_corner).
+  // A part the page's light names opens first: a hover arriving meanwhile is
+  // drawn as soon as its own part is (AA.nextToLoad).
   await state.scene.withoutFraming(async () => {
-    for (const sha of targets) if (open.indexOf(sha) === -1) await state.scene.loadPart(sha);
+    const pending = targets.filter((sha) => open.indexOf(sha) === -1);
+    while (pending.length) await state.scene.loadPart(pending.splice(AA.nextToLoad(pending, litLayers()), 1)[0]);
   });
   setSceneEmptyState(null);
   applyPartScope();
@@ -487,10 +490,11 @@ function applyPartScope(only) {
 // parts` has answered, outside the exec queue (handoff the_pane_answers_a_
 // hover_while_it_opens). Until 2026-12-12 it loaded inside the one queue
 // entry, so every light, hover and scene-view the page posted in the first
-// 5-30 s waited for all of it. One part at a time: before each, whatever the
-// page has queued runs (ExecQueue.whenIdle) and the page's own thread gets a
-// turn (the pane is a same-origin frame on it), so a light posted meanwhile
-// is drawn before the next part starts. Stops when the scope it was started
+// 5-30 s waited for all of it. A few parts at a time (AA.CONTEXT_BATCH), a
+// part the light names first: before each batch, whatever the page has
+// queued runs (ExecQueue.whenIdle) and the page's own thread gets a turn (the
+// pane is a same-origin frame on it), so a command posted meanwhile runs
+// before the next batch starts. Stops when the scope it was started
 // for is no longer the page's (a new scope, a reader's isolate, leaving the
 // study); a restored scope starts it again (restoreIsolation).
 // window.__sceneContext says where it is, for a harness: {loading, left}.
@@ -502,15 +506,22 @@ function loadScopeContext(scope) {
   const report = (left) => { window.__sceneContext = { loading: left > 0, left }; };
   scope.context = (async () => {
     let loaded = 0;
-    for (let i = 0; i < rest.length; i++) {
-      report(rest.length - i);
+    while (rest.length) {
+      report(rest.length);
       await givePageATurn();
       if (state.partScope !== scope) { scope.context = null; report(0); return; }
-      const sha = rest[i];
-      if (state.scene.listOpenParts().indexOf(sha) !== -1) continue;
-      try { await state.scene.loadPart(sha, { quiet: true }); } catch (_) { continue; }
-      loaded++;
-      if (state.partScope === scope) applyPartScope(sha);
+      // A few at a time, so their reads overlap: one by one, the whole store
+      // as v1's context took two minutes where all at once took forty seconds.
+      const open = state.scene.listOpenParts();
+      const batch = [];
+      while (rest.length && batch.length < AA.CONTEXT_BATCH) {
+        const sha = rest.splice(AA.nextToLoad(rest, litLayers()), 1)[0];
+        if (open.indexOf(sha) === -1) batch.push(sha);
+      }
+      await Promise.all(batch.map((sha) => state.scene.loadPart(sha, { quiet: true }).then(() => {
+        loaded++;
+        if (state.partScope === scope) applyPartScope(sha);
+      }, () => null)));
     }
     report(0);
     if (state.partScope !== scope || !loaded) return;
@@ -4982,12 +4993,18 @@ function cmdLight(text) {
   return window.__lastLight;
 }
 
-function applyLight() {
+// The page's light as layers of shas (AA.planLightLayers) -- what applyLight
+// draws, and what the opening loads take first.
+function litLayers() {
   const resolve = (id) => {
     const mesh = AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases);
     return mesh ? mesh.sha256 : null;
   };
-  const layers = AA.planLightLayers(state.light, resolve);
+  return AA.planLightLayers(state.light, resolve);
+}
+
+function applyLight() {
+  const layers = litLayers();
   const drawn = state.scene ? state.scene.setLightLayers(layers) : [];
   applyLooks();
   applyModelStyle();
@@ -8218,9 +8235,11 @@ window.addEventListener("message", (ev) => {
     return AA.exec(msg.command);
   };
   // A write runs once the page has loaded, never behind the commands posted
-  // before it (ExecQueue.runAfterLoad).
+  // before it (ExecQueue.runAfterLoad); so does the page's light
+  // (AA.UNQUEUED_VERBS).
   const writes = AA.IDENTITY_WRITE_VERBS.indexOf(String(msg.command[0])) !== -1;
-  (writes ? execQueue.runAfterLoad(run) : execQueue.enqueue(run)).then((outcome) => {
+  const early = writes || AA.UNQUEUED_VERBS.indexOf(String(msg.command[0])) !== -1;
+  (early ? execQueue.runAfterLoad(run) : execQueue.enqueue(run)).then((outcome) => {
     let reply;
     if (outcome.ok) {
       reply = { type: "annotate:result", id: msg.id == null ? null : msg.id,
@@ -8412,7 +8431,13 @@ async function main() {
   // 2026-11-12): until then a mesh joined the scene solid and stayed so until
   // the next sweep frame or action re-ran the looks -- in a paused sweep, for
   // as long as the pause.
-  state.scene.onPartLoaded = (sha256) => { scheduleBoundMarks(sha256); applyLooks(); };
+  // A part the page's light names, opened after the light arrived: the light
+  // is drawn again, so what it reports (__lastLight) counts this part too.
+  state.scene.onPartLoaded = (sha256) => {
+    scheduleBoundMarks(sha256);
+    if (state.light && AA.litShas(litLayers())[sha256]) applyLight();
+    else applyLooks();
+  };
   state.scene.onPreselect = onPreselect;
   // ...and in bind mode, the proposal under a resting pointer: who proposed
   // it, how sure, and why, in the one tooltip node the joint hover uses.

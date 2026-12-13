@@ -1008,6 +1008,17 @@ check("ExecQueue: commands still run in arrival order behind a successful gate",
   assertEqual(seen, ["first", "second"]);
   assertEqual(outcomes, [{ ok: true, result: 1 }, { ok: true, result: 2 }]);
 });
+check("the opening loads take a part the page's light names first, a face's part as much as a " +
+  "part's, and keep their order otherwise; the light is a verb the queue does not hold", () => {
+  const layers = [{ role: "hover", tier: "own", occurrences: [], faces: [{ sha256: "c", faceId: 4 }] },
+    { role: "select", tier: "own", occurrences: [{ sha256: "d", key: null }], faces: [] }];
+  assertEqual(AA.nextToLoad(["a", "b", "c", "d"], layers), 2, "the hovered face's part first");
+  assertEqual(AA.nextToLoad(["a", "b", "d"], layers), 2, "then the selected part");
+  assertEqual(AA.nextToLoad(["a", "b"], layers), 0, "nothing lit: in order");
+  assertEqual(AA.nextToLoad(["a"], []), 0);
+  assertEqual(Object.keys(AA.litShas(layers)).sort(), ["c", "d"]);
+  assertEqual([AA.UNQUEUED_VERBS.indexOf("light") !== -1, AA.UNQUEUED_VERBS.indexOf("isolate") === -1], [true, true]);
+});
 check("ExecQueue: whenIdle waits for every queued command, failed ones too, and is at once " +
   "when nothing is queued (the context parts give way to the page's posts)", async () => {
   const queue = new AA.ExecQueue();
