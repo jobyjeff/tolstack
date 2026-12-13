@@ -277,8 +277,10 @@ RADIAL_PROFILE_RULINGS: Tuple[RadialProfileRuling, ...] = (
                         "Jeff, 2026-12-02 (forge note 20261202T173820_lb9fv7): the fillet's "
                         "profile 0.04 to B is a radial band, 'a pure radial contact'"),
     RadialProfileRuling("212475-003", 0.04, ("B",),
-                        "Jeff, 2026-12-02 (forge note 20261202T173820_lb9fv7): the mating "
-                        "raceway's profile 0.040 to B, the same pure radial contact"),
+                        "the mating raceway's profile 0.040 to B, read the same way by "
+                        "extension of Jeff's 2026-12-02 ruling on 211395-007's fillet "
+                        "(forge note 20261202T173820_lb9fv7), which names this race only "
+                        "as the fillet's mate"),
 )
 
 #: How far the far feature's axis may sit from the near one's and still be a

@@ -1932,8 +1932,9 @@ returned as two rows, each flagged with the other.
 
 **A profile Jeff ruled radial is a disk** (2026-12-12). The blade's inboard
 bearing has slot-loaded balls that roll up the root fitting's fillet and run in
-the outer race's groove; Jeff ruled each surface's profile to its axis a radial
-band, "a pure radial contact" (2026-12-02). A profile on an edge from an axis to
+the outer race's groove; Jeff ruled the fillet's profile to its axis a radial
+band, "a pure radial contact" (2026-12-02), and the outer race's raceway is read
+the same way by extension, as the fillet's mate. A profile on an edge from an axis to
 a cylinder-framed surface about it, whose sheet, width and datums
 `zone_rules.RADIAL_PROFILE_RULINGS` names, is `profile_radial`: the far surface's
 centre within half the profile's width across the axis, no tilt -- the reading
