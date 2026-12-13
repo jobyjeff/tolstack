@@ -37,6 +37,13 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+def rail_steps(text: str) -> list[tuple[str, str, str]]:
+    """The rail's one step list ``$Steps``, as (name, exe, script) in order."""
+    steps = re.findall(r'@\{ Name = "([^"]+)"; Exe = "(\w+)"; Script = "([^"]+)"', text)
+    assert steps, "no $Steps entries found -- this reader has drifted"
+    return steps
+
+
 def run_script(*extra_args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         [
@@ -110,8 +117,7 @@ def test_the_js_vocabulary_is_regenerated_on_this_rail_and_first():
     rebuild the main checkout's projections as a side effect of a test.
     """
     text = SCRIPT.read_text(encoding="utf-8")
-    steps = re.findall(r'Invoke-Step -Name "([^"]+)" -Exe (\$\w+) -Arguments @\(\s*'
-                       r'\(Join-Path \$ScriptsDir "([^"]+)"\)', text)
+    steps = rail_steps(text)
     assert steps, "no Invoke-Step calls found -- this reader has drifted"
     names = [name for name, _, _ in steps]
     scripts = {name: script for name, _, script in steps}
@@ -124,7 +130,7 @@ def test_the_js_vocabulary_is_regenerated_on_this_rail_and_first():
     # tolstack's own interpreter, not drawing-checker's: the generator is
     # stdlib-only and must not acquire a dependency on the venv that exists for
     # PyMuPDF.
-    assert interpreters["js vocabulary"] == "$TolstackPython"
+    assert interpreters["js vocabulary"] == "tol"
 
 
 def test_the_kinematic_projection_is_built_on_this_rail_and_last():
@@ -142,11 +148,10 @@ def test_the_kinematic_projection_is_built_on_this_rail_and_last():
     Read as step invocations, for the reason the vocabulary test above gives.
     """
     text = SCRIPT.read_text(encoding="utf-8")
-    steps = re.findall(r'Invoke-Step -Name "([^"]+)" -Exe (\$\w+) -Arguments @\(\s*'
-                       r'\(Join-Path \$ScriptsDir "([^"]+)"\)', text)
-    assert steps[-1] == ("kinematic projection", "$TolstackPython",
+    steps = rail_steps(text)
+    assert steps[-1] == ("kinematic projection", "tol",
                          "build_kinematic_projection.py"), steps
-    assert steps[-2] == ("feature sensitivities", "$TolstackPython",
+    assert steps[-2] == ("feature sensitivities", "tol",
                          "build_feature_sensitivities.py"), steps
     stamps = re.search(r"\$Projections = @\(([^)]*)\)", text)
     assert stamps and r"kinematic\kinematic_studies.json" in stamps.group(1)
@@ -160,8 +165,9 @@ def test_the_rails_last_output_is_the_kinematic_report():
     run would rebuild the main checkout's projections."""
     text = SCRIPT.read_text(encoding="utf-8")
     stamps = text.index('Write-Host "==> provenance stamps"')
-    report = re.search(r'& \$TolstackPython \(Join-Path \$ScriptsDir '
-                       r'"build_kinematic_projection\.py"\) --report\s*\n\s*exit 0\s*$',
+    report = re.search(r'\$reportArgs = @\(\(Join-Path \$ScriptsDir '
+                       r'"build_kinematic_projection\.py"\), "--report"\)\s*\n'
+                       r'if \(\$DataRoot\)[^\n]*\n& \$TolstackPython @reportArgs\s*\n\s*exit 0\s*$',
                        text)
     assert report, "the kinematic --report is not the rail's last command"
     assert report.start() > stamps
@@ -179,11 +185,10 @@ def test_the_feature_identity_bindings_are_built_on_this_rail():
     Read as step invocations, for the reason the vocabulary test above gives.
     """
     text = SCRIPT.read_text(encoding="utf-8")
-    steps = re.findall(r'Invoke-Step -Name "([^"]+)" -Exe (\$\w+) -Arguments @\(\s*'
-                       r'\(Join-Path \$ScriptsDir "([^"]+)"\)', text)
+    steps = rail_steps(text)
     built = [(name, exe) for name, exe, script in steps
              if script == "build_feature_identity_projection.py"]
-    assert built == [("feature identity bindings", "$TolstackPython")], steps
+    assert built == [("feature identity bindings", "tol")], steps
     names = [name for name, _, _ in steps]
     assert names.index("feature identity bindings") < names.index("kinematic projection")
     stamps = re.search(r"\$Projections = @\(([^)]*)\)", text)
@@ -202,10 +207,9 @@ def test_the_feature_fits_are_built_on_this_rail_after_the_bindings():
     Read as step invocations, for the reason the vocabulary test above gives.
     """
     text = SCRIPT.read_text(encoding="utf-8")
-    steps = re.findall(r'Invoke-Step -Name "([^"]+)" -Exe (\$\w+) -Arguments @\(\s*'
-                       r'\(Join-Path \$ScriptsDir "([^"]+)"\)', text)
+    steps = rail_steps(text)
     built = [(name, exe) for name, exe, script in steps if script == "fit_bound_features.py"]
-    assert built == [("feature fits", "$TolstackPython")], steps
+    assert built == [("feature fits", "tol")], steps
     names = [name for name, _, _ in steps]
     assert names.index("feature identity bindings") < names.index("feature fits")
     assert names.index("feature fits") < names.index("kinematic projection")
@@ -221,11 +225,10 @@ def test_the_feature_sensitivities_are_built_on_this_rail_before_the_kinematic_l
     first cut itself, and the kinematic projection composes the study from it,
     so it runs BEFORE the kinematic leg (2026-12-04)."""
     text = SCRIPT.read_text(encoding="utf-8")
-    steps = re.findall(r'Invoke-Step -Name "([^"]+)" -Exe (\$\w+) -Arguments @\(\s*'
-                       r'\(Join-Path \$ScriptsDir "([^"]+)"\)', text)
+    steps = rail_steps(text)
     built = [(name, exe) for name, exe, script in steps
              if script == "build_feature_sensitivities.py"]
-    assert built == [("feature sensitivities", "$TolstackPython")], steps
+    assert built == [("feature sensitivities", "tol")], steps
     names = [name for name, _, _ in steps]
     assert names.index("feature frames") < names.index("feature sensitivities")
     assert names.index("feature sensitivities") < names.index("kinematic projection")
@@ -239,12 +242,68 @@ def test_the_feature_frames_are_built_on_this_rail_after_the_fits():
     its file is among the stamps (handoff
     ``a_bound_feature_has_a_frame_a_footprint_and_a_length``)."""
     text = SCRIPT.read_text(encoding="utf-8")
-    steps = re.findall(r'Invoke-Step -Name "([^"]+)" -Exe (\$\w+) -Arguments @\(\s*'
-                       r'\(Join-Path \$ScriptsDir "([^"]+)"\)', text)
+    steps = rail_steps(text)
     built = [(name, exe) for name, exe, script in steps if script == "build_feature_frames.py"]
-    assert built == [("feature frames", "$TolstackPython")], steps
+    assert built == [("feature frames", "tol")], steps
     names = [name for name, _, _ in steps]
     assert names.index("feature fits") < names.index("feature frames")
     assert names.index("feature frames") < names.index("kinematic projection")
     stamps = re.search(r"\$Projections = @\(([^)]*)\)", text)
     assert stamps and r"feature-geometry\frames.json" in stamps.group(1)
+
+
+def test_the_rail_is_one_list_of_twelve_steps_run_by_one_loop():
+    """The order lives once (2026-12-12): a step is a row of ``$Steps`` and one
+    ``foreach`` runs them, so there is no second place a step can be missed."""
+    text = SCRIPT.read_text(encoding="utf-8")
+    names = [name for name, _, _ in rail_steps(text)]
+    assert names == [
+        "js vocabulary", "topology projection", "viewer results projection",
+        "part names projection", "viewer crops", "feature identity bindings",
+        "feature fits", "feature frames", "contact suggestions", "model review",
+        "feature sensitivities", "kinematic projection",
+    ]
+    assert len(set(names)) == len(names)
+    assert text.count("Invoke-Step -Name") == 1, "a step is invoked outside the loop"
+    assert "foreach ($step in $Steps)" in text
+
+
+def test_every_builder_step_takes_the_data_root_when_one_is_given():
+    """Under ``-DataRoot`` every step but the vocabulary (a tracked file) is handed
+    ``--data-root``: one condition in the loop, plus the closing kinematic
+    ``--report``. The four that always took it keep doing so."""
+    text = SCRIPT.read_text(encoding="utf-8")
+    assert re.search(r'\$DataRoot -and \$step\.Script -ne "generate_js_vocabulary\.py"', text)
+    assert '$stepArgs += @("--data-root", $DataDir)' in text
+    assert re.search(r'if \(\$DataRoot\) \{ \$reportArgs \+= @\("--data-root", \$DataDir\) \}', text)
+    # every builder the rail runs is one that accepts the flag
+    for _, _, script in rail_steps(text):
+        if script != "generate_js_vocabulary.py":
+            assert "--data-root" in (REPO_ROOT / "scripts" / script).read_text(encoding="utf-8"), script
+
+
+def test_allow_older_tree_goes_only_to_builders_that_take_it():
+    text = SCRIPT.read_text(encoding="utf-8")
+    for name, _, script in rail_steps(text):
+        row = re.search(r'Script = "%s"\s+DcRoot.*?Older = \$(true|false)' % re.escape(script), text)
+        takes = "--allow-older-tree" in (REPO_ROOT / "scripts" / script).read_text(encoding="utf-8")
+        assert (row.group(1) == "true") == takes, (name, script)
+
+
+@pytest.mark.skipif(
+    not (MAIN_CHECKOUT / "venv-win" / "Scripts" / "python.exe").exists(),
+    reason="the main checkout's venv-win is not present on this machine",
+)
+def test_skip_refuses_a_name_not_on_the_list_before_building():
+    proc = run_script("-Skip", "not a step")
+    combined = proc.stdout + proc.stderr
+    assert proc.returncode != 0
+    assert "not a step" in combined and "contact suggestions" in combined
+    assert "==>" not in combined
+
+
+def test_a_tree_needs_a_data_root():
+    proc = run_script("-Tree", str(REPO_ROOT))
+    assert proc.returncode != 0
+    assert "-DataRoot" in proc.stdout + proc.stderr
+    assert "==>" not in proc.stdout
