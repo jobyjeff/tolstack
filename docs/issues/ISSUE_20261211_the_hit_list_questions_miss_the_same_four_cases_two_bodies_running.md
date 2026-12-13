@@ -68,3 +68,39 @@ here so they keep an owner once that handoff completes. Its lesson,
    unbound because it puts the node on the race part.
 
 Cases 1 and 2 fit option (b): derived checks, not new questions.
+
+## 2026-12-13 — v1's 178 lines (`v1_is_worked_down_the_hit_list`)
+
+The same cases came up again, in bulk:
+
+- **A size the sheet prints and the node lacks.** It was found eleven times,
+  all by reading around the feature. No question asks for it.
+- **Notes that say a source is missing, when it is in an inbox.** There were
+  eight lines: five said "unacquired" or "not in the inbox", and three pointed at
+  214373-002, which is in neither inbox, while the machined hub's 212966-006-A is
+  in hand. A grep of the notes for "unacquired", "has not acquired", "not in" and
+  "own drawing", checked against the two inboxes, found all of them in a
+  minute. That is a derived check, as case 2 above.
+- **"Open" and placeholder lines have nothing to answer.** After the
+  corrections, 100 of the 178 lines carry no value. On every one of them all
+  three value questions are `does_not_apply`, with the absence stated in the
+  evidence.
+
+New:
+
+1. **An axis bound by two coaxial diameters.** `pitch_plate_link_attach_bore` is
+   bound to the plate's Ø 8.520 bore and a Ø 4.826 bushing bore on one axis.
+   The fit projection refuses the set ("2 faces disagree"), so the line has no
+   fit to read. The axis was checked face by face with `fit_face`.
+   `surface_is_this_feature` has no word for "right axis, mixed diameters".
+2. **A node whose bore is two diameters on the sheet** (215735's 5X and 3X lug
+   bores: Ø 7.950 for the flanged bushing, Ø 8.520 for the straight one) cannot
+   take one size. v2 split each into two nodes. v1 cannot, so "does the sheet
+   print a size it lacks" has no single answer there.
+3. **A line with no crop because its edge is a `dimension_ref`** (31 on v1). Filed
+   as `ISSUE_20261213_a_hit_list_line_on_a_dimension_ref_edge_shows_no_crop.md`.
+4. **A workbook band the sheet now refutes.** `value_is_the_callout` is `yes`
+   against the cited workbook cell, while the drawing in hand prints a different
+   band (`pitch_link_length`). No question compares the cited source with a
+   better one in hand. Filed as
+   `ISSUE_20261213_v1_keeps_values_the_sheets_now_in_hand_print_differently.md`.
