@@ -474,7 +474,7 @@ export const DECLARED_GUARDS = {
   // refuses a second write while one is in flight, and re-numbers past a twin
   // seq that arrived meanwhile. Each carries a spec.
   // Review merge of the two (2026-12-13): 652 + 3 = 655; names digest re-measured on the merge.
-  fast: { declared: 655, enrollable: 655, names: "63ac86f724e3" },
+  fast: { declared: 658, enrollable: 658, names: "d90bc6c6c730" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
