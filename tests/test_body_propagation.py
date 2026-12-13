@@ -266,15 +266,15 @@ def test_a_pattern_held_only_in_its_clocking_is_a_gap_naming_its_datum_never_a_z
     (r,) = clocked_results(clocked_lever(tmp_path))
     assert (r.status, r.reason) == ("gap", "no_rule")
     assert r.zone.rule == "position" and r.zone.zone.kind == "axis_tube"
-    assert "holds arm on ground only in its clocking (seat_pilot_pattern" in r.detail
-    assert "⌖ Ø0.10Ⓜ A B C bounds that clocking from datum C, which lev does not draw" in r.detail
+    assert "holds the arm on the ground only in its clocking (a seat and a pilot hold the rest)"         in r.detail
+    assert "⌖ Ø0.10Ⓜ A B C bounds that clocking from datum C, which the model does not draw"         in r.detail
     assert r.detail.endswith("no rule reads a pattern's clocking from a position yet")
 
 
 def test_a_clocking_datum_the_model_draws_is_named_where_it_is(tmp_path):
     (r,) = clocked_results(clocked_lever(tmp_path, datum_c=True))
     assert r.reason == "no_rule"
-    assert "from datum C (ground_pilot_bore)" in r.detail
+    assert "from datum C (ground pilot bore)" in r.detail
 
 
 def test_a_pattern_that_also_holds_the_shifts_is_not_held_by_its_clocking_alone(tmp_path):
@@ -1659,10 +1659,10 @@ def test_real_the_mounts_clocking_row_is_a_gap_naming_datum_c(real_projection):
     (r,) = row["results"]
     assert (row["status"], r["status"], r["reason"]) == ("gap", "gap", "no_rule")
     assert (r["rule"], r["zone"]["kind"], r["zone"]["diameter"]) ==         ("position", "axis_tube", pytest.approx(0.10))
-    assert ("holds tan_link_mount_215175_002 on hub only in its clocking "
-            "(seat_pilot_pattern") in r["detail"]
-    assert ("⌖ Ø0.10Ⓜ A B C bounds that clocking from datum C, which vpa_end_stop_v2 does "
-            "not draw") in r["detail"]
+    assert ("holds the 215175-001 tangential link mount on the propeller hub only in its "
+            "clocking (a seat and a pilot hold the rest)") in r["detail"]
+    assert ("⌖ Ø0.10Ⓜ A B C bounds that clocking from datum C, which the model does not "
+            "draw") in r["detail"]
 
 
 @needs_real

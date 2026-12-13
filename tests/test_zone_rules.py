@@ -591,11 +591,11 @@ def test_a_face_plus_minus_and_its_orientation_on_two_edges_from_the_same_face_a
     (both,) = [r for r in zones(model, "pm") if r.status == "zone"]
     assert (both.rule, both.zone.kind, both.zone.tolerance, both.zone.width) == \
         ("plus_minus", "slab_and_orientation", pytest.approx(0.1), pytest.approx(0.05))
-    assert "top_par's ∥ 0.05 A, the callout's width 0.05: the tilt within 0.025" in both.size
+    assert "and ∥ 0.05 A (top_par), the callout's width 0.05: the tilt within 0.025" in both.size
     assert [c["callout"] for c in both.citation] == ["10.00 ±0.10", "∥ 0.05 A"]
     (tilt,) = zones(model, "top_par")
     assert (tilt.status, tilt.detail) == (
-        "no_zone", "intersected with pm's 10.00 ±0.10: the one zone of this face is that edge's row")
+        "no_zone", "intersected with 10.00 ±0.10 (pm): the one zone of this face is that edge's row")
 
 
 def test_an_orientation_from_another_face_leaves_the_slab_and_says_so(tmp_path):
@@ -606,8 +606,8 @@ def test_an_orientation_from_another_face_leaves_the_slab_and_says_so(tmp_path):
                    band("top_par_step", 0.0, 0.025, cite("∥ 0.05 B")))])
     (slab,) = [r for r in zones(model, "pm") if r.status == "zone"]
     assert slab.zone.kind == "slab"
-    assert ("top_par_step holds this face ∥ 0.05 B from block_step, not from block_base, the "
-            "face this ± is measured from") in slab.detail
+    assert ("∥ 0.05 B (top_par_step) holds this face to the block step, not to the block base "
+            "this ± is measured from") in slab.detail
     (tilt,) = zones(model, "top_par_step")
     assert (tilt.status, tilt.zone.kind) == ("zone", "orientation")
 

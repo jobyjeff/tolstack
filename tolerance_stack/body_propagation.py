@@ -2839,14 +2839,23 @@ def unread_clocking(model: zr.Model, topology: Topology, graph: BodyGraph, root:
     text = s.text if s is not None else "the position"
     third = s.datums[2] if s is not None and len(s.datums) >= 3 else None
     if third is None:
-        datum = "it names no third datum, so the clocking is not bounded from one"
+        datum = "but names no third datum to bound it from"
     else:
         drawn = _datum_drawn(model, topology, z.citation, third)
-        datum = (f"from datum {third}, which {topology.id} does not draw" if drawn is None
-                 else f"from datum {third} ({drawn})")
-    return (f"the pattern holds {h.part} on {partner} only in its clocking ({h.shape.id if h.shape else h.flag}: "
-            f"{h.words()}); {text} bounds that clocking {datum}, and this zone on one hole has "
-            f"no turn: no rule reads a pattern's clocking from a position yet")
+        datum = (f"from datum {third}, which the model does not draw" if drawn is None
+                 else f"from datum {third} ({topology.node(drawn).name})")
+    others = " and ".join(f"a {role}" for _, role, member, _ in h.members if member != feature_node)
+    return (f"the pattern holds the {_part_name(topology, h.part)} on the "
+            f"{_part_name(topology, partner)} only in its clocking ({others} hold the rest); {text} bounds "
+            f"that clocking {datum}, and this zone on one hole has no turn: no rule reads a "
+            f"pattern's clocking from a position yet")
+
+
+def _part_name(topology: Topology, part_id: str) -> str:
+    try:
+        return topology.part(part_id).name or part_id
+    except KeyError:
+        return part_id
 
 
 def _datum_drawn(model: zr.Model, topology: Topology, citation: Sequence[Mapping[str, Any]],

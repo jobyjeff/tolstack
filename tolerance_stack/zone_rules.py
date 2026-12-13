@@ -1358,11 +1358,12 @@ def _pair_face_zones(model: Model, topology: Topology, edge: Edge,
             if same:
                 o, s, _ = same[0]
                 out[i] = replace(r, status="no_zone", zone=None, frame=None,
-                                 detail=f"intersected with {o.id}'s {s.text}: the one zone of "
-                                        f"this face is that edge's row")
+                                 detail=f"intersected with {s.text} ({o.name}): the one zone "
+                                        f"of this face is that edge's row")
             continue
-        notes = tuple(f"{o.id} holds this face {s.text} from {o.from_node}, not from "
-                      f"{edge.from_node}, the face this ± is measured from: it bounds the tilt "
+        notes = tuple(f"{s.text} ({o.name}) holds this face to the "
+                      f"{topology.node(o.from_node).name}, not to the "
+                      f"{topology.node(edge.from_node).name} this ± is measured from: it bounds the tilt "
                       f"against another face, so the slab stands" for o, s, _ in elsewhere)
         if not same:
             if notes:
@@ -1371,7 +1372,7 @@ def _pair_face_zones(model: Model, topology: Topology, edge: Edge,
         o, s, z = min(same, key=lambda p: p[2].zone.width)
         both = fd.intersect(r.zone, z.zone)
         out[i] = replace(r, zone=both,
-                         size=f"{r.size}; and {o.id}'s {s.text}, the callout's width "
+                         size=f"{r.size}; and {s.text} ({o.name}), the callout's width "
                               f"{z.zone.width:.4g}: the tilt within {both.reach:.4g} of the "
                               f"{r.zone.tolerance:.4g}",
                          citation=r.citation + z.citation,
