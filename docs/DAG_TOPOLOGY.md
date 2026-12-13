@@ -1082,7 +1082,7 @@ rule `provenance.structure`'s reading of element order already follows.
 
 ### Where an edge's value comes from
 
-Three cases, and the difference matters:
+Four cases, and the difference matters:
 
 1. **`dimension`, inline** — topology-first authoring, for a system with no
    stack behind it. This is what `topology_vpa_pitch_linkage.json` does.
@@ -1092,14 +1092,20 @@ Three cases, and the difference matters:
    (and what `topology_vpa_output_to_pitch_plate.json` did before they folded in),
    and it is what makes the L1 proof mean something: those edges contain **no numbers at
    all**, so it cannot drift away from the stack it re-expresses.
-3. **neither** — a **derived gap**: the quantity a study computes. It is a real
-   edge (two real interfaces) and it is refused inside a study's `selection`,
-   because a study cannot sum the answer it is being asked for. Name it in
-   `closes` instead.
+3. **neither**, on a `gap` edge — a **derived gap**: the quantity a study
+   computes. It is a real edge (two real interfaces) and it is refused inside a
+   study's `selection`, because a study cannot sum the answer it is being asked
+   for. Name it in `closes` instead.
+4. **neither**, on a `structural` edge — an **open** dimension: a dimension of
+   a named part nobody has a number for. Its value source is `open`, never
+   `derived` (until 2026-12-13 the page called it "the quantity a study
+   computes"), and the model's gap list carries it as `no_value_recorded`,
+   above the values with nothing behind them.
 
 A structural edge with no value because its sheet does not give one may say so
 in words in `open` (2026-12-09): the feature and the sheet that leaves it
-unplaced. The zone rules carry it as that edge's `no_value` reason, so the gap
+unplaced. The zone rules carry it as that edge's `no_value` reason, and the
+model's gap list and its Preview chip read it too (2026-12-13), so the gap
 row reads it (the end-stop model's `hub_boss_to_tan_link_mount_fasteners`:
 212966-006 ties the boss to none of its datums; until 2026-12-11 it was
 `hub_blade_axis_offset`, which went with the joint node it ran to).

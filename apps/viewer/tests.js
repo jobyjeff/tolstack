@@ -17442,6 +17442,46 @@
                "a kind listed as having no live row has one now -- drop it from the list");
           });
 
+        // ISSUE_20260930_a_valueless_structural_edge_is_invisible_to_the_gap_
+        // list: on both models every open dimension is on the gap list under
+        // its own counted heading, no derived gap is, and an open edge's
+        // Preview never says DERIVED (the walk's example, the outer race's
+        // offset, has a ruled zero since; the unplaced boss says what it waits on).
+        await test("[real] both models list every open dimension under its " +
+          "own heading, and its Preview reads open", function () {
+            ["vpa_end_stop_v2", "vpa_pitch_linkage"].forEach(function (id) {
+              var topo = VA.findTopology(realTopologies, id);
+              ok(topo, id + " must be in the projection");
+              var open = topo.edges.filter(function (e) { return e.value_source === "open"; });
+              ok(open.length > 0, id + " has no open edge, so this measures nothing");
+              var root = render(function (r) {
+                VA.renderTopoTotals(r, topo, null, VA.topologyIndex(topo));
+              });
+              var group = all(root, "div.tvgaps__group").filter(function (g) {
+                return all(g, "h4")[0].textContent.indexOf(
+                  VA.GAP_KINDS.no_value_recorded.heading + " (") === 0;
+              })[0];
+              ok(group, id + ": no open-dimension group");
+              eq(all(group, "h4")[0].textContent,
+                 VA.GAP_KINDS.no_value_recorded.heading + " (" + open.length + ")");
+              eq(all(group, "li.tvgaps__item").map(function (li) {
+                return li.getAttribute("data-edge");
+              }), open.map(function (e) { return e.id; }), id);
+              topo.edges.forEach(function (e) {
+                if (e.value_source === "derived") eq(e.kind, "gap", id + " " + e.id);
+              });
+            });
+            var v2 = VA.findTopology(realTopologies, "vpa_end_stop_v2");
+            var pane = render(function (r) {
+              VA.renderTopoDetail(r, topoCtx({ topoProj: v2,
+                selection: { kind: "edge", id: "hub_boss_to_tan_link_mount_fasteners" } }));
+            });
+            var chip = all(pane, "span.chip--source")[0];
+            eq(chip.textContent, VA.VALUE_SOURCES.open.label);
+            has(chip.getAttribute("title"), "Neither 212966-006 A nor 212966-007 A.1 places");
+            eq(pane.textContent.indexOf("DERIVED"), -1);
+          });
+
         // The rail, as a reader finds it at rest
         // (viewer_nav_verdict_into_alert_and_icon, 2026-09-22). Two things at
         // once, because they pull against each other: no row may carry more
