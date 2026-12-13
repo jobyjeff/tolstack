@@ -3969,18 +3969,19 @@ async function testTheChecklist(browser, label) {
             if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
             let text = "";
             kids.set(n, { kind: "file", name: n,
-              // A write lands when the gate opens (window.__writeGate, a
-              // promise; none: at once) -- the window a second press falls in.
-              async createWritable() {
-                let buf = "";
-                return { async write(t) { buf += t; },
-                  async close() { if (window.__writeGate) await window.__writeGate; text = buf; } };
-              },
-              async getFile() { window.__opened = (window.__opened || 0) + 1; return { async text() { return text; } }; } });
+              async createWritable() { let buf = ""; return { async write(t) { buf += t; }, async close() { text = buf; } }; },
+              async getFile() { return { async text() { return text; } }; } });
           }
           return kids.get(n);
         },
-        async *entries() { for (const [k, v] of kids) yield [k, v]; },
+        // A listing answers when the gate opens (window.__listGate, a
+        // promise; none: at once). A write lists the inbox before it numbers
+        // its event, so the gate holds a press in flight -- the window a
+        // second press, or an answer changed after the press, falls in.
+        async *entries() {
+          if (window.__listGate) await window.__listGate;
+          for (const [k, v] of kids) yield [k, v];
+        },
       };
     }
     const root = dir("tolstack");
@@ -4105,9 +4106,7 @@ async function testTheChecklist(browser, label) {
       try {
         const inbox = await (await (await window.__fakeRoot.getDirectoryHandle("data")).getDirectoryHandle("inbox"))
           .getDirectoryHandle("model-review");
-        let n = 0;
-        for await (const _ of inbox.entries()) n += 1;
-        return n;
+        return inbox.kids.size;
       } catch (_) { return 0; }
     });
     const tPress = Date.now();
@@ -4142,7 +4141,7 @@ async function testTheChecklist(browser, label) {
     // The press that writes, held open: the button is off and says it is
     // signing, a second press writes nothing, and an answer changed after
     // the press is not in the event.
-    await page.evaluate(() => { window.__writeGate = new Promise((r) => { window.__openWriteGate = r; }); });
+    await page.evaluate(() => { window.__listGate = new Promise((r) => { window.__openListGate = r; }); });
     await page.click(`${form} button.ck__go`);
     await page.waitForFunction((f) => {
       const s = document.querySelector(`${f} .ck__said`);
@@ -4161,7 +4160,7 @@ async function testTheChecklist(browser, label) {
     push("a press of Sign turns its button off and says it is signing while the event is written",
       inFlight.disabled === true && inFlight.said === "Signing…");
     const tLand = Date.now();
-    await page.evaluate(() => { window.__opened = 0; window.__openWriteGate(); window.__writeGate = null; });
+    await page.evaluate(() => { window.__openListGate(); window.__listGate = null; });
     const turned = `#topogrid td.tvcell--verified[data-review-line="${boss}"]`;
     await page.waitForFunction((sel) => {
       const m = document.querySelector(sel);
