@@ -46,3 +46,22 @@ The 11-23 issue's fix named what is missing instead of throwing. It did not
 make the message arrive. In the whole tier the pane may still be loading when
 the suite reads `window.__anchorMessages`. A wait on the message, not on a
 fixed settle, is the first thing to try.
+
+## 2026-12-12 -- the_pane_answers_a_hover_while_it_opens
+
+The suite now waits before it reads the anchors message, and does not throw
+on a miss: the named check reports it. It waits for:
+
+- an `annotate:anchors` in the shell's window (60 s);
+- the pane's `__lastAnchors.nodes` (30 s).
+
+Before, it read the shell's list once, right after the model was built.
+
+The pane also answers `isolate parts` earlier now, and says what it shows
+again once its faint context has loaded. So the page asks for anchors twice
+where it used to ask once.
+
+Ten `--only` runs were green (22/22), two of them beside the default tier,
+with one or more anchors message seen each time. The red was whole-tier only,
+and the whole tier is the review's run, so this stays open until a whole tier
+is green on a tree that holds the wait.
