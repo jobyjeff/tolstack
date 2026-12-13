@@ -118,6 +118,14 @@ So the chain stops at H, which is placed only by its runout to bore E.
   28/MAY/2025"; the stamp says otherwise; worth a look by whoever next cites
   it).
 
+> **Review correction, 2026-12-12.** The sheet's own title block does say: its
+> text layer reads `MATURITY STATE: Released` and `DRAWING RELEASE DATE:
+> 28/MAY/2025`, which is what the export notes quote. The red `PRELIMINARY
+> 05/28/2025` carries the same date and, with the blue 9.00, is one of the
+> only two non-black items on the page, so it reads as one overlay on a
+> released sheet rather than the sheet's state. Either way the 9.00 stays
+> unused: it is still not confirmable as part of the release.
+
 So it is not used. The edge's band is the black ⌓ 0.05 B A, and the nominal
 place stays the model's, as every other ±-about-zero edge here reads.
 
