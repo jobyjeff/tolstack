@@ -1264,7 +1264,7 @@
         "hub"
       ],
       "kind": "mating_surface",
-      "note": "The mount's base face, its datum A. It does not bolt to the hub: 213668-002 seats on the tangential link mount 215175 (Jeff, 2026-11-10, 'mount on mount'; 217755 sheet 5, SECTION G-G), where `tan_link_mount_gas_spring_seat` is the bound contact. The id is the legacy one, kept because ids are join keys (corrected 2026-12-13, handoff v1_is_worked_down_the_hit_list)."
+      "note": "The mount's base face, its datum A. It does not bolt to the hub: 213668-002 seats on the tangential link mount 215175 (Jeff: 'mount on mount'; 217755 sheet 5, SECTION G-G), where `tan_link_mount_gas_spring_seat` is the bound contact. The id is the legacy one, kept because ids are join keys."
     },
     {
       "id": "tan_link_mount_hub_face",
@@ -2052,7 +2052,7 @@
       "part": "hub",
       "from": "hub_spindle_bore_axis",
       "to": "tan_link_mount_hub_face",
-      "note": "No value recorded. Phase 2. Value to come from the machined hub's drawing, 212966-006-A, which is in drawing-checker's inbox (214373-002 is the hub assembly, whose drawing is not; the hub mesh `asm217755_214373_002` fits 212966-006's Ø 215.900 spindle boss). 2026-12-13: 212966-006 sheet 3 zone H9 prints the boss's ⊥ Ø0.05 F to the mount's seat face F; vpa_end_stop_v2's same edge reads it as ±0.025."
+      "note": "No value recorded. Phase 2. Value to come from the machined hub's drawing, 212966-006-A, which is in drawing-checker's inbox (214373-002 is the hub assembly, whose drawing is not; the hub mesh `asm217755_214373_002` fits 212966-006's Ø 215.900 spindle boss). 212966-006 sheet 3 zone H9 prints the boss's ⊥ Ø0.05 F to the mount's seat face F; vpa_end_stop_v2's same edge reads it as ±0.025."
     },
     {
       "id": "pitch_link_lower_centre_is_this_bearing",
