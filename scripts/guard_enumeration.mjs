@@ -466,7 +466,10 @@ export const DECLARED_GUARDS = {
   // and a kinematic study's rows beside its hub chain. Each carries a spec.
   // Same handoff, 0 -- one renamed: DEEP_LINK_PARAMS is the documented eight
   // (`review`); its spec is renamed with it.
-  fast: { declared: 652, enrollable: 652, names: "57f1e6b89596" },
+  // 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered),
+  // 0 -- one renamed: the end-stop resolver check now counts the hub's two bearing
+  // shoulders and the inboard race's seat; its spec is renamed with it.
+  fast: { declared: 652, enrollable: 652, names: "27d976fea5e3" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
