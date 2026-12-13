@@ -3949,7 +3949,8 @@ async function testTheChecklist(browser, label) {
       await route.fulfill({ response: res, json: served });
     });
   }
-  // A folder grant in memory: the repo root with an empty data/ tree.
+  // A folder grant in memory: the repo root with an empty data/ tree, its
+  // sign-off inbox there and empty (a press lists it before it numbers).
   await page.addInitScript(() => {
     function dir(name) {
       const kids = new Map();
@@ -3985,7 +3986,11 @@ async function testTheChecklist(browser, label) {
       };
     }
     const root = dir("tolstack");
-    root.kids.set("data", dir("data"));
+    const data = dir("data");
+    const inbox = dir("inbox");
+    inbox.kids.set("model-review", dir("model-review"));
+    data.kids.set("inbox", inbox);
+    root.kids.set("data", data);
     window.__fakeRoot = root;
     // The first pick is cancelled, as a reader closing the picker does; the
     // writer keeps the one picker it was made with, so the switch lives here.
