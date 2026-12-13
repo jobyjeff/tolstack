@@ -6994,6 +6994,17 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       `propose` undid every look), and a cross-model equality check
       (`test_real_the_ten_copied_edges_…`) that compared `source_ref`
       whole, so linking a copied edge in one model reddened it.
+- [ ] **A page write that builds its record after an `await`.** New
+      2026-12-12 (`a_sign_press_is_one_event_and_says_so_while_it_writes`).
+      A writer callback (`build(seq)`) that reads the live form object runs
+      after the folder read, so the event records what was clicked during
+      the write, and a refusal fires late. Build the record at the press
+      (deep-copied: `buildReviewEvent` copies `answers`, a shallow
+      `Object.assign` of a shared object would not), let the writer set only
+      the number, and hold one write in flight. Check the identity log's FSA
+      writer and any new page writer for the same shape. A browser witness
+      for it must hold the write where the record is built (the inbox
+      listing), not at the file's close.
 
 ## Architectural errors to check
 

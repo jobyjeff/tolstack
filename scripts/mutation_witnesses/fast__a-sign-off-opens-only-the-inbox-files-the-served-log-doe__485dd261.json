@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a sign-off opens only the inbox files the served log does not name, and numbers past them all",
+  "mutations": [
+    {
+      "contract": "a press opens only the event files the served log does not already carry",
+      "issue": "docs/issues/ISSUE_20261212_a_sign_press_says_nothing_while_it_writes_and_every_press_in_that_window_writes_a_twin.md",
+      "note": "every file opened again, as before 2026-12-12: the press grows with the log",
+      "file": "apps/viewer/storage/review_writer.js",
+      "find": "if (known && name in known) {",
+      "replace": "if (false) {"
+    }
+  ]
+}

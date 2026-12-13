@@ -857,6 +857,22 @@ handoff then moved), 3326 passed, 26 skipped. Ledger row recorded, OVER BUDGET
 by 1m16s. No `--durations` run was taken; the pareto from the earlier
 measurements here stands.
 
+## Measurement 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the
+worktree: 2 failed (the worktree JS-suite wrappers), 3297 passed, 26 skipped,
+5 deselected in **701 s** (699.6 s by pytest), single process, run alone.
+Over budget by 1m41s. No `--durations` taken. Ledger row recorded
+(`--role tactical`).
+
+## Measurement 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the
+review worktree on the merged tree: 2 failed (the worktree JS-suite
+wrappers), 3302 passed, 26 skipped, 5 deselected in **694 s**, single
+process, run alone. Over budget by 1m34s. No `--durations` taken. Ledger row
+recorded (`--role review`).
+
 ## Measurement 2026-12-12 (two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap)
 
 723 s (12m03s) against 600 s, serial, in the worktree at `e3b2c04f`:

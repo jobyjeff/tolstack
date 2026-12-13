@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
+  "expect_red": "one press during which Sign was pressed again lands one event, numbered past the inbox, with the answers given at the press",
+  "mutations": [
+    {
+      "contract": "a sign-off records what was pressed, not what was clicked while it was written",
+      "issue": "docs/issues/ISSUE_20261212_a_sign_press_says_nothing_while_it_writes_and_every_press_in_that_window_writes_a_twin.md",
+      "note": "the walk's late read: the event built after the folder read, from the live answers",
+      "file": "apps/viewer/topology_app.js",
+      "find": "      return Object.assign({}, pressed, { seq: seq });",
+      "replace": "      return VA.buildReviewEvent({ eventId: pressed.event_id, seq: seq, createdAt: pressed.created_at, recordedBy: pressed.recorded_by, topologyId: pressed.topology_id, line: line, answers: form.answers, verdict: form.verdict, what: form.what, question: form.question, evidence: evidence, supersedes: form.supersedes });"
+    }
+  ]
+}

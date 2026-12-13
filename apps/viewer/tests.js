@@ -15061,6 +15061,142 @@
         var folded = kinematicGrid(study, { choices: { demo_travel: false } });
         eq(rowIds(folded.rows).indexOf("tip_to_strut_end"), -1);
       });
+
+    // --- a Sign press is one event (a_sign_press_is_one_event_and_says_so_
+    // while_it_writes, 2026-12-12) ------------------------------------------
+    //
+    // The writer over a repo root held in memory: `opened` counts the event
+    // files read, and `onWrite(name)` runs when a file is closed (a second
+    // writer's file arriving mid-write, in the twin-seq check).
+    function reviewFolder(onWrite) {
+      var opened = { count: 0 };
+      function dir() {
+        var kids = new Map();
+        var d = {
+          kind: "directory", kids: kids,
+          queryPermission: async function () { return "granted"; },
+          requestPermission: async function () { return "granted"; },
+          getDirectoryHandle: async function (n, o) {
+            if (!kids.has(n)) {
+              if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+              kids.set(n, dir());
+            }
+            return kids.get(n);
+          },
+          getFileHandle: async function (n, o) {
+            if (!kids.has(n)) {
+              if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+              d.put(n, "");
+            }
+            return kids.get(n);
+          },
+          put: function (n, text) {
+            var f = { kind: "file", text: text,
+              createWritable: async function () {
+                var buf = "";
+                return { write: async function (t) { buf += t; },
+                         close: async function () { f.text = buf; if (onWrite) await onWrite(n); } };
+              },
+              getFile: async function () {
+                if (/_review\.json$/.test(n)) opened.count += 1;
+                return { text: async function () { return f.text; } };
+              } };
+            kids.set(n, f);
+          },
+          entries: async function* () { for (var e of kids) yield e; },
+        };
+        return d;
+      }
+      var root = dir();
+      root.kids.set("data", dir());
+      var at = async function (segments) {
+        var d = root;
+        for (var i = 0; i < segments.length; i++) d = await d.getDirectoryHandle(segments[i], { create: true });
+        return d;
+      };
+      return { root: root, opened: opened, at: at };
+    }
+    async function seedReviewInbox(folder, n, served) {
+      var inbox = await folder.at(VA.CONFIG.modelReviewInbox);
+      var files = [], events = [];
+      for (var i = 1; i <= n; i++) {
+        var name = VA.reviewFilename(i, "feature:f" + i);
+        var event = { schema: VA.REVIEW_SCHEMA, event_id: "e" + i, seq: i, line: "feature:f" + i };
+        inbox.put(name, JSON.stringify(event));
+        files.push(name);
+        events.push(event);
+      }
+      if (served) {
+        var where = VA.CONFIG.projectionDir.concat(VA.CONFIG.modelReviewLog);
+        (await folder.at(where.slice(0, -1))).put(where[where.length - 1],
+          JSON.stringify({ schema: VA.REVIEW_LOG_SCHEMA, files: files.slice(0, served), events: events.slice(0, served) }));
+      }
+      return inbox;
+    }
+    function reviewWriterOn(folder) {
+      return new VA.ReviewWriter({ indexedDB: null, showDirectoryPicker: async function () { return folder.root; } });
+    }
+    var signed = function (seq) { return { schema: VA.REVIEW_SCHEMA, event_id: "new", seq: seq, line: "feature:x" }; };
+
+    await test("a sign-off opens only the inbox files the served log does not name, and numbers past them all",
+      async function () {
+        var folder = reviewFolder();
+        await seedReviewInbox(folder, 40, 38);
+        var w = reviewWriterOn(folder);
+        var written = await w.write("feature:x", signed);
+        eq([w.opened, folder.opened.count], [2, 2]);
+        eq([written.event.seq, written.filename], [41, VA.reviewFilename(41, "feature:x")]);
+        eq(written.files.length, 41);
+        eq(written.events.map(function (e) { return e.seq; }).slice(-3), [39, 40, 41]);
+        // The served copy it rewrote names every file, so the next write opens none.
+        var w2 = reviewWriterOn(folder);
+        var next = await w2.write("feature:y", signed);
+        eq([w2.opened, next.event.seq], [0, 42]);
+        // A served copy that names no files (one written before 2026-12-12) is read past, whole.
+        var old = reviewFolder();
+        await seedReviewInbox(old, 5, 0);
+        var w3 = reviewWriterOn(old);
+        eq((await w3.write("feature:x", signed)).event.seq, 6);
+        eq(w3.opened, 5);
+      });
+
+    await test("a second sign-off asked for while one is being written is refused and writes nothing",
+      async function () {
+        var folder = reviewFolder();
+        var inbox = await seedReviewInbox(folder, 3, 3);
+        var w = reviewWriterOn(folder);
+        var first = w.write("feature:x", signed);
+        var second = await w.write("feature:x", signed).then(function () { return "written"; },
+          function (err) { return err.message; });
+        eq(second, VA.REVIEW_WRITE_IN_FLIGHT);
+        eq((await first).event.seq, 4);
+        var names = [];
+        for (var e of inbox.kids) names.push(e[0]);
+        eq(names.length, 4);
+        // ...and once it has landed, the next is written.
+        eq((await w.write("feature:y", signed)).event.seq, 5);
+      });
+
+    await test("a sign-off whose seq a file that arrived meanwhile also carries is re-numbered past it, once",
+      async function () {
+        var inbox = null;
+        var arrived = false;
+        var folder = reviewFolder(async function (name) {
+          // Another writer's event, landing as this one's file closes.
+          if (arrived || !/feature_x_review/.test(name)) return;
+          arrived = true;
+          inbox.put(VA.reviewFilename(9, "feature:other"),
+            JSON.stringify({ schema: VA.REVIEW_SCHEMA, event_id: "other", seq: 4, line: "feature:other" }));
+        });
+        inbox = await seedReviewInbox(folder, 3, 3);
+        var written = await reviewWriterOn(folder).write("feature:x", signed);
+        eq([written.renumbered, written.event.seq], [true, 5]);
+        eq(JSON.parse(inbox.kids.get(written.filename).text).seq, 5);
+        eq(written.files, [1, 2, 3].map(function (i) { return VA.reviewFilename(i, "feature:f" + i); })
+          .concat([written.filename, VA.reviewFilename(9, "feature:other")]));
+        eq(written.events.map(function (e) { return e.seq; }), [1, 2, 3, 5, 4]);
+      });
+
     await test("point export: a bound feature's per-point world coordinates ride along as extras", function () {
       var extras = [{ id: "node|n", label: "gas spring, upper", part: "p",
         world: [[1, 1, 1], null, [3, 3, 3]] }];
