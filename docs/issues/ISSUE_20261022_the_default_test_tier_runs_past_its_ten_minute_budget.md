@@ -847,3 +847,11 @@ in the worktree at `bf96371a` plus docs: 2 failed (the worktree JS-suite
 wrappers), 3296 passed, 26 skipped, 5 deselected in **710 s**, single process,
 run alone after the walk's build and browser driver had ended. Over budget by
 1m50s. No `--durations` taken. Ledger row recorded (`--role tactical`).
+
+## Measurement 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the
+worktree: 2 failed (the worktree JS-suite wrappers), 3297 passed, 26 skipped,
+5 deselected in **701 s** (699.6 s by pytest), single process, run alone.
+Over budget by 1m41s. No `--durations` taken. Ledger row recorded
+(`--role tactical`).

@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
+  "expect_red": "a press of Sign turns its button off and says it is signing while the event is written",
+  "mutations": [
+    {
+      "contract": "while a press is written Sign cannot be pressed again, and the block says it is signing",
+      "issue": "docs/issues/ISSUE_20261212_a_sign_press_says_nothing_while_it_writes_and_every_press_in_that_window_writes_a_twin.md",
+      "note": "the button live through the write, as the walk saw it",
+      "file": "apps/viewer/views/checklist.js",
+      "find": "go.disabled = !!draft.writing;",
+      "replace": "go.disabled = false;"
+    }
+  ]
+}

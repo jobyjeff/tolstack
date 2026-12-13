@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a second sign-off asked for while one is being written is refused and writes nothing",
+  "mutations": [
+    {
+      "contract": "one write at a time: a second press in the window is never a twin",
+      "issue": "docs/issues/ISSUE_20261212_a_sign_press_says_nothing_while_it_writes_and_every_press_in_that_window_writes_a_twin.md",
+      "note": "the walk's defect: two writes read the same inbox and take the same seq",
+      "file": "apps/viewer/storage/review_writer.js",
+      "find": "if (this._writing) throw new Error(VA.REVIEW_WRITE_IN_FLIGHT);",
+      "replace": "if (false) throw new Error(VA.REVIEW_WRITE_IN_FLIGHT);"
+    }
+  ]
+}
