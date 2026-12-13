@@ -10,7 +10,7 @@ Walked on `integration` `bf96371a`, every batch 2 handoff merged, served from a 
 | `data/inbox/feature-identity/` after the walk | 212 | `90253ff52b1bb606f89a77923f0614013ee30d72342d0ae905717e7a7433dabf` |
 | `data/inbox/model-review/` before and after | 268 | unchanged |
 
-Every Sign pressed on the page landed in the scratch copy (seven events there, none in your log).
+Every Sign pressed on the page landed in the scratch copy (eight events there, `0269` to `0276`; none in your log).
 
 ## The acceptance list, today
 

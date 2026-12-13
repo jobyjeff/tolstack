@@ -135,7 +135,7 @@ the third rule fires for it unless Jeff has answered something by then.
   frozen values.
 - **The sign-off writer's defect got its own handoff at the head of lane
   B**, before the page-words handoff, because it writes Jeff's log.
-- **One sign-off attempt per row**, seven events in the scratch copy, none
+- **One sign-off attempt per row**, eight events in the scratch copy, none
   in Jeff's log; the scratch copy's log now holds twin seqs on purpose, as
   the evidence (`0269`..`0276`).
 
