@@ -11412,6 +11412,17 @@
            [A.isolate, A.hide, A.showAll]);
         eq(VA.rowMenuPlan(one, "part", "p2", edit), [], "nothing to show for a part with no 3D model");
         eq(VA.rowMenuPlan(one, "part", "p1", { canView: false }), [], "no scene, nothing to show or hide");
+        // The pane open and still loading: the page's own show/hide at once, a
+        // form's items one unavailable line -- never no menu at all.
+        var loading = { canEdit: true, canView: true, loading: true, hidden: {} };
+        eq(acts(VA.rowMenuPlan(one, "part", "p1", loading)), [A.isolate, A.hide],
+           "showing and hiding need no loaded pane");
+        var wait = VA.rowMenuPlan(one, "feature", "p1@n2", loading);
+        eq(wait.map(function (i) { return [i.act, i.text, i.disabled]; }), [[A.loading, W.loading, true]],
+           "a feature's menu says the pane is loading");
+        eq(VA.rowMenuPlan(one, "feature", "p2@n3", loading), [],
+           "a feature no form will ever edit has no loading line either");
+        eq(acts(VA.rowMenuPlan(one, "joint", "p1+p2", loading)), [A.goTo, A.goTo]);
         eq(VA.menuPartsOf(one, "body", "b1"), ["p1"], "a body's items act on its parts with a 3D model");
         var joint = VA.rowMenuPlan(one, "joint", "p1+p2", edit);
         eq(joint.map(function (i) { return [i.act, i.text, i.id]; }),

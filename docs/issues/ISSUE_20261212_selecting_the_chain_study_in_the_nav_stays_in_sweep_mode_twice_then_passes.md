@@ -1,7 +1,8 @@
 ---
 type: bug
 priority: low
-status: open
+status: resolved
+resolution: resolved 2026-12-12 by the_pane_answers_a_hover_while_it_opens -- the fix shape built (the row waited for, the page selection seen to move, a miss says which); ten runs green
 area: tests/browser
 reporter: agent
 class: timing_assertion_under_load
@@ -61,3 +62,16 @@ Same three sub-checks red in the whole browser tier (29/32, 55/56 suites,
 `--repo C:/workspace/tolstack/data/scratch/lt1212/after`, at `cc52fb9c`). The
 same suite run alone on the same root right after: 32/32. That diff changes
 no viewer or annotate code, only the Checklist suite's choice of line to sign.
+
+## Resolved 2026-12-12 -- the_pane_answers_a_hover_while_it_opens
+
+The fix shape is built. Before the 60 s wait on the pane, the step:
+
+- waits for the chain study's row to be visible (30 s);
+- clicks it with `noWaitAfter`;
+- waits for the row to read `.navtree__row--on`, the page's own selection
+  (15 s).
+
+A miss prints `DIAG chain study: row … ; page selection …`. Ten runs of the
+suite were green on the scratch root, two of them with the default tier
+beside them. A future red now names the step that missed.

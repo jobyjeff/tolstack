@@ -413,6 +413,10 @@ model/study) and the view filter which controls what's actually rendered").
   a study is a scope, not an action, so nothing in it is solid ("How a part
   looks", under the gesture table); a page with no lit set sends `isolate off`. A study none of whose parts has a mesh
   says so in the pane's head line. An armed pick still wins while armed.
+  Since 2026-12-12 the verb answers once the study's own parts are open; the
+  faint rest loads after it, one part at a time, each part waiting for
+  whatever the page has posted meanwhile — so a hover in the pane's first
+  seconds lights the scene at once (`loadScopeContext` in `app.js`).
 - **A view verb never changes the context**, and nothing about the context
   draws a part: a part added to the model is listed, not drawn.
 

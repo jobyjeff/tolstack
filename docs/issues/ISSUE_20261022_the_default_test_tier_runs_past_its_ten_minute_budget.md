@@ -857,6 +857,19 @@ handoff then moved), 3326 passed, 26 skipped. Ledger row recorded, OVER BUDGET
 by 1m16s. No `--durations` run was taken; the pareto from the earlier
 measurements here stands.
 
+## Measurement 2026-12-12 (the_pane_answers_a_hover_while_it_opens, tactical)
+
+The run:
+
+- Command: `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs`,
+  in the worktree at `a124b7e8`.
+- The scratch root's `projections/viewer` and `projections/feature-identity`
+  were junctioned in, so both JS-suite wrappers ran in full.
+- Result: 3298 passed, 26 skipped, 5 deselected, **0 failed**, in **761 s**,
+  single process. Over budget by 2m41s.
+- It ran alone, after the witness run had ended.
+- No `--durations` taken. Ledger row recorded (`--role tactical`).
+
 ## Measurement 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes, tactical)
 
 `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the
@@ -872,6 +885,15 @@ review worktree on the merged tree: 2 failed (the worktree JS-suite
 wrappers), 3302 passed, 26 skipped, 5 deselected in **694 s**, single
 process, run alone. Over budget by 1m34s. No `--durations` taken. Ledger row
 recorded (`--role review`).
+
+## Measurement 2026-12-13 (the_pane_answers_a_hover_while_it_opens, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs`
+in the review worktree on the merged tree `5bd94ff6`, with a scratch root's
+`projections/viewer` and `projections/feature-identity` junctioned in: 3337
+passed, 0 failed, 26 skipped, 5 deselected in **716 s**, single process, run
+alone. Over budget by 1m56s. No `--durations` taken. Ledger row recorded
+(`--role review`).
 
 ## Measurement 2026-12-12 (two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap)
 

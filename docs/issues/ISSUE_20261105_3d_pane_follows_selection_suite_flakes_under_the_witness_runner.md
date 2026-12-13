@@ -1,14 +1,14 @@
 ---
 type: bug
 priority: low
-status: deferred
+status: resolved
 area: viewer/browser-tier
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261105_a_tween_is_seen_and_zooms_out_before_it_zooms_in.md
 class: flaky_check
 defer_until: 2027-01-07
-resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days
+resolution: deferred 2026-11-06 (triage) -- low defers by default; 30 days | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): low, no new evidence; 30 days | resolved 2026-12-12 by the_pane_answers_a_hover_while_it_opens -- the 3D pane suite waits on state, not on a settle; ten runs green on the final tree and branch, two of them beside the default tier
 ---
 
 # "3D pane follows the selection" fails a different sub-check on some witness-runner runs
@@ -104,3 +104,18 @@ that out either.
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 Kept: likely the pane's opening queue; re-measure with that fix (batch 3).
+
+## Resolved 2026-12-12 -- the_pane_answers_a_hover_while_it_opens
+
+The window the flake lived in is shorter now: `isolate parts` answers once its
+own parts are open, the faint rest loads outside the queue, and the page's
+light no longer queues. The suite also waits on state rather than reading once.
+Step 2 waits for the chain row, sees the page's own selection move, and only
+then waits on the pane; a miss prints which step missed.
+
+On a scratch root built from the branch (`data/scratch/pane1212`),
+`--only "3D pane follows the selection"` was 32/32 ten times in a row:
+
+- five runs across code commits `3e7535c8` to `ed0e0ea2`;
+- five on the final code, root rebuilt from `376fe785`;
+- each set had the default tier running beside its second run.
