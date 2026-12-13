@@ -3969,8 +3969,14 @@ async function testTheChecklist(browser, label) {
             if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
             let text = "";
             kids.set(n, { kind: "file", name: n,
-              async createWritable() { let buf = ""; return { async write(t) { buf += t; }, async close() { text = buf; } }; },
-              async getFile() { return { async text() { return text; } }; } });
+              // A write lands when the gate opens (window.__writeGate, a
+              // promise; none: at once) -- the window a second press falls in.
+              async createWritable() {
+                let buf = "";
+                return { async write(t) { buf += t; },
+                  async close() { if (window.__writeGate) await window.__writeGate; text = buf; } };
+              },
+              async getFile() { window.__opened = (window.__opened || 0) + 1; return { async text() { return text; } }; } });
           }
           return kids.get(n);
         },
@@ -4093,6 +4099,31 @@ async function testTheChecklist(browser, label) {
     console.log(`  the Preview with Sign open and the pointer on another row: ${held}`);
     push("while Sign is open the Preview stays on its row", held === `node|${bossId}` &&
       (await page.$$(`${form}[open]`)).length === 1);
+    // Nothing answered: refused at the press, in the block's words, before
+    // any folder is asked for (the picker's one refusal is still unspent).
+    const inboxCount = () => page.evaluate(async () => {
+      try {
+        const inbox = await (await (await window.__fakeRoot.getDirectoryHandle("data")).getDirectoryHandle("inbox"))
+          .getDirectoryHandle("model-review");
+        let n = 0;
+        for await (const _ of inbox.entries()) n += 1;
+        return n;
+      } catch (_) { return 0; }
+    });
+    const tPress = Date.now();
+    await page.click(`${form} button.ck__go`);
+    await page.waitForFunction((f) => {
+      const s = document.querySelector(`${f} .ck__said`);
+      return s && s.textContent.length > 0;
+    }, form, { timeout: 5000 }).catch(() => {});
+    const unansweredMs = Date.now() - tPress;
+    const unanswered = await page.$eval(`${form} .ck__said`, (n) => n.textContent).catch(() => "");
+    const unasked = await page.evaluate(() => window.__pickerRefuses === true);
+    console.log(`  a press with nothing answered: "${unanswered}" after ${unansweredMs} ms; ` +
+      `folder asked: ${!unasked}; inbox files: ${await inboxCount()}`);
+    push("a press with a question unanswered says so at once, asks for no folder and writes nothing",
+      unanswered === "answer every question" && unansweredMs < 1500 && unasked && (await inboxCount()) === 0 &&
+      !(await page.$eval(`${form} button.ck__go`, (n) => n.disabled)));
     for (const q of ["value_is_the_callout", "callout_is_this_feature", "crop_shows_the_callout",
       "surface_is_this_feature"]) {
       await page.click(`${form} button[data-question="${q}"][data-answer="yes"]`);
@@ -4108,7 +4139,29 @@ async function testTheChecklist(browser, label) {
     console.log(`  the picker cancelled: "${refused}"`);
     push("a cancelled folder pick says no folder was granted and nothing was written",
       refused === "No folder was granted, so nothing was written.");
+    // The press that writes, held open: the button is off and says it is
+    // signing, a second press writes nothing, and an answer changed after
+    // the press is not in the event.
+    await page.evaluate(() => { window.__writeGate = new Promise((r) => { window.__openWriteGate = r; }); });
     await page.click(`${form} button.ck__go`);
+    await page.waitForFunction((f) => {
+      const s = document.querySelector(`${f} .ck__said`);
+      return s && s.textContent === "Signing…";
+    }, form, { timeout: 10000 }).catch(() => {});
+    const inFlight = await page.$eval(`${form}`, (d) => {
+      const go = d.querySelector("button.ck__go");
+      return { disabled: go.disabled, said: d.querySelector(".ck__said").textContent };
+    }).catch(() => ({}));
+    await page.click(`${form} button.ck__go`, { force: true, noWaitAfter: true, timeout: 3000 }).catch(() => {});
+    await page.$eval(`${form} button.ck__go`, (b) => b.click()).catch(() => {});
+    await page.click(`${form} button[data-question="value_is_the_callout"][data-answer="no"]`);
+    await page.waitForTimeout(300);
+    const pendingFiles = await inboxCount();
+    console.log(`  while the press is written: ${JSON.stringify(inFlight)}, inbox files ${pendingFiles}`);
+    push("a press of Sign turns its button off and says it is signing while the event is written",
+      inFlight.disabled === true && inFlight.said === "Signing…");
+    const tLand = Date.now();
+    await page.evaluate(() => { window.__opened = 0; window.__openWriteGate(); window.__writeGate = null; });
     const turned = `#topogrid td.tvcell--verified[data-review-line="${boss}"]`;
     await page.waitForFunction((sel) => {
       const m = document.querySelector(sel);
@@ -4133,6 +4186,13 @@ async function testTheChecklist(browser, label) {
       ev.verdict === "checked" && ev.fingerprint === line.fingerprint && ev.answers.edge_joins_its_features === "does_not_apply");
     push("the served copy is rewritten from the inbox",
       written.served && written.served.events && written.served.events.length === 1);
+    console.log(`  the press landed ${Date.now() - tLand} ms after the gate opened; ` +
+      `${written.out ? written.out.length : 0} event(s), seq ${ev && ev.seq}, ` +
+      `answers ${ev && JSON.stringify(ev.answers)}`);
+    push("one press during which Sign was pressed again lands one event, numbered past the inbox, " +
+      "with the answers given at the press",
+      ev && written.out.length === 1 && ev.seq === 1 && ev.answers.value_is_the_callout === "yes" &&
+      written.served.files && written.served.files.join() === written.out[0][0]);
     const bossState = await page.$eval(turned, (n) => n.getAttribute("data-review-state"));
     push("the signed row turns", bossState === "checked");
 
