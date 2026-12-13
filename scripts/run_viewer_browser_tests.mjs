@@ -15348,11 +15348,25 @@ async function testKinematicStudyPage(browser, fileBase, label, realProjection,
       .getAttribute("data-id");
     await page.locator("#topogrid tr.tvrow--edge[data-id]").first()
       .locator("td.tvcell--name").hover();
+    const pointed = await page.waitForFunction((key) => {
+      const p = document.querySelector(".detail__preview");
+      return p && p.getAttribute("data-preview-key") === key &&
+        p.getAttribute("data-preview-state") === "hover";
+    }, "edge|" + contributor, { timeout: 5000 }).then(() => true, () => false);
+    // The page's delegated mouseover (wirePageHover) also previews any row, so
+    // the pointer alone cannot tell the row's own hover wiring from it (the
+    // witness decayed on that, 2026-12-11). Focus is the row's alone: the
+    // pointer leaves, the Preview empties, and focusing the row brings it back.
+    await page.mouse.move(4, 4);
+    const previewEmptied = await page.waitForFunction(() => {
+      const p = document.querySelector(".detail__preview");
+      return !p || !p.getAttribute("data-preview-key");
+    }, null, { timeout: 5000 }).then(() => true, () => false);
+    await page.locator("#topogrid tr.tvrow--edge[data-id]").first().focus();
     push("pointing at a contributor row previews its edge's record",
-      await page.waitForFunction((key) => {
+      pointed && previewEmptied && await page.waitForFunction((key) => {
         const p = document.querySelector(".detail__preview");
-        return p && p.getAttribute("data-preview-key") === key &&
-          p.getAttribute("data-preview-state") === "hover";
+        return p && p.getAttribute("data-preview-key") === key;
       }, "edge|" + contributor, { timeout: 5000 }).then(() => true, () => false));
     await page.mouse.move(4, 4);
     await pickModel(page, "demo_mechanism");
