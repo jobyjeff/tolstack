@@ -110,6 +110,7 @@ SYNTHETIC = {
         node("block_top", "block"),
         node("block_bore", "block"),
         node("block_side", "block"),
+        node("block_step", "block"),
         node("block_holes", "block", size=diameter("block_holes", 6.2, 6.2, 6.3)),
         node("block_guide_bore", "block", size=diameter("block_guide_bore", 20.0, 20.0, 20.04)),
         node("block_fit_bore", "block", size=diameter("block_fit_bore", 8.0, 8.0, 8.02)),
@@ -159,7 +160,7 @@ SYNTHETIC = {
                    {"id": "lopsided", "name": "lopsided", "nominal": 1.575, "min": 1.445,
                     "max": 1.575, "source_ref": cite(
                         ".062 in / 1.575 mm, +.000/-.005 in (+.00/-.13 mm)")}),
-        structural("two_bands", "block", "block_base", "block_top",
+        structural("two_bands", "block", "block_base", "block_step",
                    band("two_bands", 0.0, 0.025, cite("10.00 ±0.10 with ⊥ 0.05 A"))),
         structural("pm_from_bore", "block", "block_bore", "block_top",
                    band("pm_from_bore", 4.06, 0.08, cite("3X 4.06 ±0.08"))),
@@ -228,6 +229,7 @@ RECORDS = {
     "syn:block@block_base": plane((0.0, 0.0, 0.0)),
     "syn:block@block_top": plane((0.0, 0.0, 10.0)),
     "syn:block@block_side": plane((0.0, 0.0, 5.0), round_radius=6.0, direction=X, first=Y),
+    "syn:block@block_step": plane((0.0, 0.0, 8.0)),
     "syn:block@block_bore": cylinder((30.0, 0.0), 0.0, 12.0),
     "syn:block@block_fit_bore": cylinder((0.0, 0.0), 0.0, 10.0),
     "syn:block@block_tight_bore": cylinder((0.0, 0.0), 0.0, 10.0),
@@ -514,6 +516,102 @@ def test_rule_ruled_band_from_an_axis_to_an_axis_is_a_disk_of_its_half_width(syn
     assert r.confidence == RULED and r.held_from == {"node": "syn:block@block_fit_bore"}
 
 
+#: The fillet's three profile frames, as 211395-007 DETAIL B stacks them.
+RACE_FRAMES = "⌓ 0.05 B A, ⌓ 0.04 B, ⌓ 0.03 J↔K (CC)"
+
+
+def race_model(tmp_path, document="211395-007", far="block_race"):
+    """An edge from an axis to a race about it, citing the race's profile frames
+    on ``document``: the blade root's boss to its inboard bearing race."""
+    return _with(tmp_path, nodes=[node("block_race", "block")], edges=[
+        structural("race_profile", "block", "block_fit_bore", far,
+                   band("race_profile", 0.0, 0.02, {**cite(RACE_FRAMES), "document": document,
+                                                    "confidence": "inferred"}))])
+
+
+def race(x=0.0, direction=Z):
+    """The race: a cylinder of radius 30 over z 2..6, about (x, 0) along ``direction``."""
+    record = cylinder((x, 0.0), 2.0, 6.0, radius=30.0)
+    record["direction"] = list(direction)
+    return {**RECORDS, "syn:block@block_race": record}
+
+
+def test_rule_profile_radial_a_ruled_profile_of_a_race_to_its_axis_is_a_disk_of_half_its_width(
+        tmp_path):
+    """2026-12-12: Jeff ruled the inboard race's ⌓ 0.04 B a radial band (a pure
+    radial contact): the race's centre within 0.02 across the boss's axis, a
+    disk with no tilt. The frames stacked with it on the callout say nothing
+    this edge reads."""
+    wide, ruled_one, form = zr.edge_zones(race_model(tmp_path), "syn", "race_profile", race())
+    assert (ruled_one.rule, ruled_one.zone.kind, ruled_one.feature) == \
+        ("profile_radial", "disk", "syn:block@block_race")
+    assert ruled_one.zone.radius == pytest.approx(0.02)
+    assert ruled_one.zone.freedoms == ("shift_1", "shift_2")
+    assert ruled_one.held_from == {"node": "syn:block@block_fit_bore"}
+    assert any("forge note 20261202T173820_lb9fv7" in n for n in ruled_one.notes)
+    assert (wide.status, wide.statement.text) == ("no_zone", "⌓ 0.05 B A")
+    assert "wider than ⌓ 0.04 B's" in wide.detail
+    assert (form.status, form.statement.datums) == ("no_zone", ())
+    assert "bounds the surface's form, placing nothing" in form.detail
+
+
+def test_a_ruled_profile_whose_frame_is_not_about_the_axis_stops_on_its_frame(tmp_path):
+    """The race bound on another blade's faces: a disk there would be a band in
+    the wrong place, so the row is a frame gap that says how far off it is."""
+    model = race_model(tmp_path)
+    for records, says in ((race(x=12.0), "0 deg off it and its centre 12 mm from it"),
+                          (race(direction=(0.0, 1.0, 1.0)), "45 deg off it")):
+        results = zr.edge_zones(model, "syn", "race_profile", records)
+        g = only(results, "gap")
+        assert (g.rule, g.reason) == ("profile_radial", "no_frame")
+        assert says in g.detail and "is not about the near feature's axis" in g.detail
+
+
+def test_a_profile_jeff_did_not_rule_is_still_no_rule(tmp_path):
+    """Scope row O3 stays out: the same frames on a sheet no ruling names, or
+    the ruled sheet's frames on an edge to a face, read nothing."""
+    for sub in ("a", "b"):
+        (tmp_path / sub).mkdir()
+    unruled = zr.edge_zones(race_model(tmp_path / "a", document="SYN-001"), "syn",
+                            "race_profile", race())
+    to_a_face = zr.edge_zones(race_model(tmp_path / "b", far="block_top"), "syn",
+                              "race_profile", race())
+    for results in (unruled, to_a_face):
+        assert [(r.status, r.reason) for r in results] == [("gap", "no_rule")] * 3
+
+
+def test_a_face_plus_minus_and_its_orientation_on_two_edges_from_the_same_face_are_one_zone(
+        tmp_path):
+    """2026-12-12: the piston body's 113.67 from datum A and its ∥ 0.05 A, as two
+    edges from A to the top face: the ±'s row takes the intersection, and the
+    orientation's row is ``no_zone`` naming it."""
+    model = _with(tmp_path, edges=[
+        structural("top_par", "block", "block_base", "block_top",
+                   band("top_par", 0.0, 0.025, cite("∥ 0.05 A")))])
+    (both,) = [r for r in zones(model, "pm") if r.status == "zone"]
+    assert (both.rule, both.zone.kind, both.zone.tolerance, both.zone.width) == \
+        ("plus_minus", "slab_and_orientation", pytest.approx(0.1), pytest.approx(0.05))
+    assert "top_par's ∥ 0.05 A, the callout's width 0.05: the tilt within 0.025" in both.size
+    assert [c["callout"] for c in both.citation] == ["10.00 ±0.10", "∥ 0.05 A"]
+    (tilt,) = zones(model, "top_par")
+    assert (tilt.status, tilt.detail) == (
+        "no_zone", "intersected with pm's 10.00 ±0.10: the one zone of this face is that edge's row")
+
+
+def test_an_orientation_from_another_face_leaves_the_slab_and_says_so(tmp_path):
+    """∥ to a face the ± is not measured from bounds the tilt against that face:
+    the slab stands, its row names why, and the orientation keeps its own row."""
+    model = _with(tmp_path, edges=[
+        structural("top_par_step", "block", "block_step", "block_top",
+                   band("top_par_step", 0.0, 0.025, cite("∥ 0.05 B")))])
+    (slab,) = [r for r in zones(model, "pm") if r.status == "zone"]
+    assert slab.zone.kind == "slab"
+    assert ("top_par_step holds this face ∥ 0.05 B from block_step, not from block_base, the "
+            "face this ± is measured from") in slab.detail
+    (tilt,) = zones(model, "top_par_step")
+    assert (tilt.status, tilt.zone.kind) == ("zone", "orientation")
+
+
 def holes_in_two_pieces(pieces=(3.0, 3.0)):
     """The block's holes as the pitch arm's clocking holes: one cylinder in two
     pieces either side of the axis they clock about, 0..60 along Z."""
@@ -680,8 +778,8 @@ def test_rule_square_to_bore_takes_the_squareness_as_two_tilts_and_moves_nothing
     assert r.zone.width == pytest.approx(0.05)
     assert (r.zone.footprint.half_1, r.zone.footprint.half_2) == (20.0, 10.0)
     assert r.held_from == {"node": "syn:block@block_bore", "datums": ["F"]}
-    # A ± and a ⊥ on an edge from one face to another are read as before.
-    assert [r.rule for r in zones(syn, "two_bands")] == ["plus_minus", "face_orientation"]
+    # A ± and a ⊥ on an edge from one face to another are one zone, on the ±'s row.
+    assert [(r.status, r.rule) for r in zones(syn, "two_bands")] ==         [("zone", "plus_minus"), ("no_zone", "face_orientation")]
 
 
 def test_rule_square_to_bore_brute_forced_over_the_faces_corners(syn):
@@ -850,11 +948,14 @@ def test_a_plus_minus_reads_its_own_band_and_says_when_it_is_lopsided(syn):
 
 
 def test_a_plus_minus_beside_another_statement_reads_its_own_band_not_the_edges(syn):
-    slab, tilt = [r for r in zones(syn, "two_bands") if r.status == "zone"]
-    assert (slab.zone.kind, slab.zone.tolerance) == ("slab", pytest.approx(0.1))
-    assert any("the edge's own band is +/-0.025" in n for n in slab.notes)
-    assert any("intersects orientation" in n for n in slab.notes)
-    assert (tilt.zone.kind, tilt.zone.width) == ("orientation", pytest.approx(0.05))
+    """``10.00 ±0.10 with ⊥ 0.05 A`` on one face: the ± reads its own band, and
+    since 2026-12-12 the two are one zone on its row, the ⊥'s ``no_zone``."""
+    both, tilt = zones(syn, "two_bands")
+    assert (both.zone.kind, both.zone.tolerance, both.zone.width) ==         ("slab_and_orientation", pytest.approx(0.1), pytest.approx(0.05))
+    assert any("the edge's own band is +/-0.025" in n for n in both.notes)
+    assert any("the intersection of 10.00 ±0.10 and ⊥ 0.05 A" in n for n in both.notes)
+    assert (tilt.status, tilt.statement.text) == ("no_zone", "⊥ 0.05 A")
+    assert tilt.detail.startswith("intersected with 10.00 ±0.10")
 
 
 def test_a_plus_minus_on_an_edge_from_an_axis_is_not_the_slab_row(syn):
@@ -1214,6 +1315,34 @@ def test_real_the_three_rules_of_2026_12_11_reach_their_rows(model):
     assert "paired with the nearest" in shank.size
     assert shank.zone.radius_a == shank.zone.radius_b
     assert shank.zone.radius_a < 0.003 * 20.0 / 2.0   # one shank of ~12, not ~70 end to end
+
+
+#: The two rows Jeff's 2026-12-02 ruling reaches: the inboard race's fillet
+#: from the boss (211395-007) and the outer race's groove from its outside
+#: (212475-003-B), each ⌓ 0.04 B.
+RULED_RACE_ROWS = ("blade_root_boss_to_inboard_bearing_race",
+                   "blade_inboard_bearing_outer_race_od_to_raceway")
+
+
+def test_real_the_two_race_profiles_are_read_radial_and_stop_on_their_frame(model):
+    """Hand case 2 of ``two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap``:
+    each row's ⌓ 0.04 B is a disk of radius 0.04 / 2 = 0.02 across the axis --
+    once its race is bound about it. Until Jeff's click on blade 1's inboard race
+    (``ISSUE_20261211_blade_1s_inboard_race_is_bound_on_the_outboard_seats_faces.md``)
+    the race's frame is another blade's, so both stop on their frame and say
+    how far off it is; never a disk in the wrong place."""
+    records = zr.index_frames(real_frames())
+    for edge_id in RULED_RACE_ROWS:
+        wide, ruled_one, form = zr.edge_zones(model, "vpa_end_stop_v2", edge_id, records)
+        assert (wide.status, form.status) == ("no_zone", "no_zone"), edge_id
+        assert ruled_one.rule == "profile_radial", edge_id
+        assert ruled_one.statement.value == pytest.approx(0.04)
+        assert any("20261202T173820_lb9fv7" in n for n in ruled_one.notes)
+        if ruled_one.status == "zone":
+            assert (ruled_one.zone.kind, ruled_one.zone.radius) == ("disk", pytest.approx(0.02))
+        else:
+            assert ruled_one.reason == "no_frame", edge_id
+            assert "deg off it and its centre" in ruled_one.detail, edge_id
 
 
 def test_real_every_ruled_zero_the_study_reaches_is_held(model):
