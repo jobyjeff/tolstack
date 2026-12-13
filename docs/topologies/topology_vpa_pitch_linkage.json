@@ -1264,7 +1264,7 @@
         "hub"
       ],
       "kind": "mating_surface",
-      "note": "Where 213668-002 bolts to the hub, and therefore the mount's own datum."
+      "note": "The mount's base face, its datum A. It does not bolt to the hub: 213668-002 seats on the tangential link mount 215175 (Jeff, 2026-11-10, 'mount on mount'; 217755 sheet 5, SECTION G-G), where `tan_link_mount_gas_spring_seat` is the bound contact. The id is the legacy one, kept because ids are join keys (corrected 2026-12-13, handoff v1_is_worked_down_the_hit_list)."
     },
     {
       "id": "tan_link_mount_hub_face",
