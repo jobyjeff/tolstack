@@ -115,3 +115,34 @@ junctions inside. I removed it.
 
 The handoff's suite name "the model's Checklist" no longer exists. It is
 "the grid is the checklist" since 2026-12-11.
+
+## Landing (2026-12-13)
+
+`integration` moved under the review: `the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered`
+landed as `9cb57a52`. Merging it into `review/…` conflicted in two files:
+
+- `scripts/guard_enumeration.mjs`, the fast-tier pin. Integration renamed
+  one guard and kept 652 (`27d976fea5e3`). This branch added three, giving
+  655 (`d3f2a4fa590c`). Resolution: both comments kept, 655/655, and the
+  names digest re-measured on the merged tree with `enumerateGuards()` +
+  `guardNameDigest()`, which gave `63ac86f724e3`. The annotate and browser
+  pins were unchanged.
+- The over-budget issue: both sides appended measurements. Integration's
+  was kept first, then this handoff's two.
+
+After the merge, `tests/test_mutation_witnesses.py tests/test_model_review.py tests/test_architecture_inventory.py
+tests/test_tolerance_stack.py tests/test_claims_registry.py` gave 280 passed,
+and `node apps/viewer/run_tests.cjs` gave 552/552. Integration fast-forwarded
+to `2125ad19`, tree `4acd2c15`.
+
+**Not run on the landed tree:** the whole browser tier and the default tier.
+Their greens above are on tree `7e818fac`, before integration's v2 topology
+change came in. That change does not touch the Sign block, the writer or the
+checklist, but it does move v2's rows. So the batch merge's "trees differ"
+rule applies, and it should run the browser tier rather than cite my row.
+
+**Blocked actions:** `git push origin integration` and
+`git branch -d handoff/a_sign_press_is_one_event_and_says_so_while_it_writes`
+were refused by the auto-mode classifier (`[Destructive or Unwanted Actions]`).
+Local `integration` holds the work. The push is left for the operator, and
+dispatch's Complete removes the branches.
