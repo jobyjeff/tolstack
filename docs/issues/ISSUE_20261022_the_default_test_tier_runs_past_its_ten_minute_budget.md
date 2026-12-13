@@ -856,3 +856,12 @@ run alone after the walk's build and browser driver had ended. Over budget by
 handoff then moved), 3326 passed, 26 skipped. Ledger row recorded, OVER BUDGET
 by 1m16s. No `--durations` run was taken; the pareto from the earlier
 measurements here stands.
+
+## Measurement 2026-12-12 (two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap)
+
+723 s (12m03s) against 600 s, serial, in the worktree at `e3b2c04f`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`.
+2 failed (the two documented worktree JS-suite reds), 3351 passed, 28 skipped.
+Ledger row recorded, OVER BUDGET by 2m03s. No `--durations` run was taken. This
+branch added about 1.5 s of tests: the round slab-and-orientation brute force
+was cut from 19.7 s to 1.3 s before it landed.
