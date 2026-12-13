@@ -69,6 +69,15 @@ Kinematic page (v1, sweep), first body row hovered:
 | `locator.hover` → `pointerenter` | 658; 37 ms | 2367; 531; 506 ms |
 | longest task | 4.3; 3.8 s | 4.3; 4.2; 4.1 s |
 
+> **Review correction, 2026-12-13.** The two "after" columns mix code states.
+> Every number re-derives from `data/scratch/pane1212/runs/<tag>.json`, but
+> `after_k1` (written 21:39) and `after_e3` (21:43) predate the commits that
+> batch the context (`1d62e2d7`, 21:40) and frame a cold scope early
+> (`cf3e1c4d`, 21:48). `after_k1`'s last load at 128.2 s is the
+> one-part-at-a-time loader the next section says was replaced. The final
+> code's rows are `final_after_e` (8.8 s) and `final_after_k`, `after_k2`
+> (13.9 s, 9.4 s).
+
 **Under 1 s was the target. It is not met.** On both models the remainder is
 the pane's own boot, before any part, plus the hovered part's load:
 

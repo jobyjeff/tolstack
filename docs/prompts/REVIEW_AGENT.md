@@ -6487,6 +6487,14 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       runs is *dropped* as `busy`, not run after it. A new sender that posts
       two writes back to back loses the second. Ask how it waits for the
       first `annotate:result`, the way the shell's `bodyWrite` does.
+      **Since 2026-12-12 the settle has moved twice more**
+      (`the_pane_answers_a_hover_while_it_opens`). `isolate parts` answers once
+      its own targets are open, and the faint rest loads outside the queue
+      (`loadScopeContext`). So a `scene-view` answer no longer means the
+      context is drawn: wait on `window.__sceneContext.loading === false`. And
+      `light` (`AA.UNQUEUED_VERBS`) now jumps the queue like a write. A new
+      verb added to that list runs ahead of any `isolate`, `goto` or `model`
+      posted before it, so ask whether it reads state those set.
 - [ ] **"v2's map has zero notes" only proves the notes are quiet on v2.** A
       map routing rule is tuned against one model, and the notes count only
       what that model showed. Load `apps/viewer/vocab.gen.js` and `map.js`
