@@ -891,3 +891,10 @@ in the review worktree on the merged tree `ff0c460a` (branch + integration
 MAX_PATH), 3351 passed, 28 skipped, 5 deselected in **697 s** (696.07 s by
 pytest), single process, run alone. Over budget by 1m37s. No `--durations`
 taken. Ledger row recorded (`--role review`).
+
+## 2026-12-13 measurement (`v1_is_worked_down_the_hit_list`)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rfs -p no:cacheprovider`
+in the worktree: 681 s (2 failed, 3352 passed, 28 skipped, 5 deselected; the two
+fails are the documented worktree JS-suite reds). Over budget by 1m21s. The
+earlier run on the same branch took 693 s.

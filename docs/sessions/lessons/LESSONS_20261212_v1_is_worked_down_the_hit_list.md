@@ -245,8 +245,33 @@ rather than filed again:
 
 ## Verified
 
-See the hand-back report: the default tier, the two fast node tiers and the
-Checklist browser suite on the scratch root, with counts.
+- **Default tier, in this worktree, on the final tree (`f0ba9925`):**
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rfs -p no:cacheprovider`.
+  - The result was 2 failed, 3352 passed, 28 skipped, 5 deselected, in 681 s.
+  - The two failures are the documented worktree reds,
+    `test_viewer_js_suite_is_green` and `test_annotate_js_suite_is_green`.
+  - The 28 skips are `[real]` checks that refuse the main checkout's older
+    projections: body_propagation, zone_rules, contact suggestions, the
+    callout-link log, and one fixture that is not installed.
+  - The run was over budget by 1m21s. Its ledger row is recorded, and the
+    measurement is appended to the budget issue.
+- **The first full run (693 s) had two more reds, and both were mine.** Two
+  notes I wrote carried ISO dates, which
+  `tests/test_topology_prose_for_a_reader.py::test_a_rendered_string_carries_no_history`
+  bans: a Preview note says what the feature is. Both were fixed, and the file
+  then gave 1612 passed together with `test_kinematic` and `test_topology`.
+- **The two fast node tiers:**
+  - `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/v1hl/after`
+    gave **655/655**, with the `[real]` tier armed.
+  - `node apps/annotate/run_tests.cjs` gave **344/344**.
+- **The Checklist browser suite,** `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/v1hl/after --only "the grid is the checklist"`,
+  gave **20/20** in 35 s.
+  - The handoff's suite name, "the model's Checklist", matches no suite now.
+    The runner lists the suites and runs nothing.
+  - The suite reads v2. It signed `feature:hub_spindle_bore_axis` from a
+    filtered copy of the served log.
+- **Not run (the review's):** the whole browser tier and the witness gate. No
+  guard or spec changed.
 
 ## Found on arrival
 
