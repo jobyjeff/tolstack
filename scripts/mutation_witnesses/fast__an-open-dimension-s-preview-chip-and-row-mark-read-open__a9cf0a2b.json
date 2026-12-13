@@ -1,0 +1,23 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "an open dimension's Preview chip and row mark read open, with what it waits on, and never DERIVED",
+  "mutations": [
+    {
+      "contract": "The chip's hover is what the open edge waits on, where it says.",
+      "note": "Declared with the guard by handoff a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived (2026-12-13). The chip's hover is the generic gloss on every edge.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "      ? VA.chip(\"chip--source\", source.label, record.open || source.title)",
+      "replace": "      ? VA.chip(\"chip--source\", source.label, source.title)",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived.md"
+    },
+    {
+      "contract": "The record carries the edge's open statement.",
+      "note": "Declared with the guard by handoff a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived (2026-12-13). The record drops the statement, so nothing downstream can show it.",
+      "file": "apps/viewer/element_record.js",
+      "find": "      open: edge.open || null,",
+      "replace": "      open: null,",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived.md"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "[real] both models list every open dimension under its own heading, and its Preview reads open",
+  "mutations": [
+    {
+      "contract": "Each gap row about an edge says which edge it is.",
+      "note": "Declared with the guard by handoff a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived (2026-12-13). The rows lose their edge, so the live list cannot be read back edge by edge.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "          item.setAttribute(\"data-edge\", gap.edge);\n",
+      "replace": "",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived.md"
+    }
+  ]
+}

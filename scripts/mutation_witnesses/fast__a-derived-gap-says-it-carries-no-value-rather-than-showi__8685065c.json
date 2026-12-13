@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a derived gap says it carries no value, rather than showing an empty one",
+  "mutations": [
+    {
+      "contract": "A derived gap row wears its own mark, never an open dimension's.",
+      "note": "Declared with the guard by handoff a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived (2026-12-13). Every row with no confidence wears the open mark again, the conflation the issue named.",
+      "file": "apps/viewer/topology.js",
+      "find": "      key = edge && edge.value_source === \"derived\" ? \"derived\" : \"no_value\";",
+      "replace": "      key = \"no_value\";",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived.md"
+    }
+  ]
+}
