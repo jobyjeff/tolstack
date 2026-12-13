@@ -48,3 +48,18 @@ slot edges (`pitch_arm_tab_slot_width`, `pitch_link_lower_inner_race_width`)
 and the shank's straightness span were each signed `checked` on their own
 values. The `handoff:` back-link is removed and the status is `open` again,
 so that handoff's Complete does not mark this resolved.
+
+## Addendum 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered): the station is split; the slot question remains
+
+The first half is done: `pitch_arm_bolt_shank_at_near_tab` and
+`pitch_arm_bolt_shank_at_far_tab`, with the race's station between, and two
+straightness spans through it (216231 sheet 4 SECTION H-H, zone B5). Both
+stations are signed `checked`. The fit stays one (a second would read
+`second_pilot`;
+`ISSUE_20261212_the_arm_bolts_far_tab_station_has_no_fit_and_its_spans_read_the_whole_bore.md`).
+
+**What remains is the second half, and only that:** `pitch_arm_tab_slot_width`
+(7.14 +0.05/0) and `pitch_link_lower_inner_race_width` (7.14 +0/−0.05) join
+the same two faces, and which of the two places the far tab is not stated.
+The question is written into `pitch_arm_tab_slot_width`'s note. Status stays
+`open`.

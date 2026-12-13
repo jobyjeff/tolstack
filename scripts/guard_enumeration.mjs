@@ -466,11 +466,15 @@ export const DECLARED_GUARDS = {
   // and a kinematic study's rows beside its hub chain. Each carries a spec.
   // Same handoff, 0 -- one renamed: DEEP_LINK_PARAMS is the documented eight
   // (`review`); its spec is renamed with it.
+  // 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered),
+  // 0 -- one renamed: the end-stop resolver check now counts the hub's two bearing
+  // shoulders and the inboard race's seat; its spec is renamed with it.
   // 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes): +3 --
   // the review writer opens only the files the served log does not name,
   // refuses a second write while one is in flight, and re-numbers past a twin
   // seq that arrived meanwhile. Each carries a spec.
-  fast: { declared: 655, enrollable: 655, names: "d3f2a4fa590c" },
+  // Review merge of the two (2026-12-13): 652 + 3 = 655; names digest re-measured on the merge.
+  fast: { declared: 655, enrollable: 655, names: "63ac86f724e3" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
