@@ -801,3 +801,29 @@ witness gate. No `--durations` taken. Ledger row recorded (`--role review`).
 (the plugin re-points one `[real]` log path; `pytest -n` is refused here).
 3 failed, 3295 passed, 25 skipped. No `--durations` run; the shape matches the
 earlier measurements in this file.
+
+## Measurement 2026-12-12 (the_grid_is_the_checklist, tactical)
+
+780 s (13m00s) single process, worktree, over by 3m00s:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs --durations=15`.
+3307 passed, 17 skipped (16 `[real]` frames tests reading the main checkout's
+master-built frames, 1 mesh not installed). An identical run just before it took
+744 s. Top of `--durations=15`:
+
+| s | test |
+|---:|---|
+| 129.89 | test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same |
+| 60.15 | test_mutation_witnesses.py::test_the_scan_and_the_run_agree_on_which_guards_exist (setup) |
+| 42.03 | test_annotate_js_suite.py::test_annotate_js_suite_is_green |
+| 26.65 | test_mutation_witnesses.py::test_closing_the_concatenation_seam_is_load_bearing |
+| 21.06 | test_viewer_js_suite.py::test_viewer_js_suite_is_green |
+| 20.19 | test_mutation_witnesses.py::test_passing_over_the_skip_arm_is_load_bearing |
+| 16.80 | test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree |
+| 15.26 | test_feature_frames.py::test_real_a_record_names_its_body_only_where_the_model_says_which_occurrence |
+| 14.77 | test_feature_frames.py::test_real_every_bound_end_of_the_study_has_a_bound_frame |
+| 13.96 | test_topology_projection.py::test_installing_a_mesh_flips_exactly_that_parts_fact |
+| 11.16 | test_callout_links.py::test_a_new_export_changes_the_model_and_lists_what_changed |
+| 10.26 | test_topology_projection.py::test_the_column_order_never_makes_a_topology_cross_itself_more |
+| 9.60 | test_browser_runner.py::test_a_runner_that_ends_leaves_no_chrome[exit-False] |
+| 9.43 | test_browser_runner.py::test_a_runner_that_ends_leaves_no_chrome[signal-False] |
+| 6.99 | test_browser_runner.py::test_a_runner_that_ends_leaves_no_chrome[throw-True] |
