@@ -474,6 +474,10 @@ export const DECLARED_GUARDS = {
   // refuses a second write while one is in flight, and re-numbers past a twin
   // seq that arrived meanwhile. Each carries a spec.
   // Review merge of the two (2026-12-13): 652 + 3 = 655; names digest re-measured on the merge.
+  // 2026-12-13 (a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived):
+  // +3 -- an open dimension on the gap list, its Preview chip and row mark, and
+  // the [real] list on both models. Each carries a spec, as does the derived
+  // gap's row-mark check it changed.
   fast: { declared: 658, enrollable: 658, names: "d90bc6c6c730" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
