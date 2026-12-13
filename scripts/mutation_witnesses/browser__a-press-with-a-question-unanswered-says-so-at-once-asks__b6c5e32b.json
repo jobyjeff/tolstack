@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
+  "expect_red": "a press with a question unanswered says so at once, asks for no folder and writes nothing",
+  "mutations": [
+    {
+      "contract": "a sign-off is refused at the press, before the folder is asked for or read",
+      "issue": "docs/issues/ISSUE_20261212_a_sign_press_says_nothing_while_it_writes_and_every_press_in_that_window_writes_a_twin.md",
+      "note": "the refusal deferred past the grant: the folder is asked for, and an event built from nothing goes on",
+      "file": "apps/viewer/topology_app.js",
+      "find": "      return Promise.reject(err);",
+      "replace": "      pressed = null;"
+    }
+  ]
+}
