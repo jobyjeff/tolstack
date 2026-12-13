@@ -1,7 +1,7 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: annotate
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261110_the_model_is_derived_once_and_the_left_column_is_its_tree.md

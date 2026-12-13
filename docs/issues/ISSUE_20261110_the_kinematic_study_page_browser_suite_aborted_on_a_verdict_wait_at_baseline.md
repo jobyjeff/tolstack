@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: deferred
+status: resolved
 area: tests/browser
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261110_the_browser_tier_says_where_its_half_hour_goes.md

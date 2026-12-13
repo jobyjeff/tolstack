@@ -1,7 +1,7 @@
 ---
 type: chore
 priority: med
-status: deferred
+status: resolved
 area: tests/browser
 reporter: agent
 audience: strategy

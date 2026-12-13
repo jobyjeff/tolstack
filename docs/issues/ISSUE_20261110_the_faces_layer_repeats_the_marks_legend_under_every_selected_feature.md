@@ -1,7 +1,7 @@
 ---
 type: feature
 priority: low
-status: deferred
+status: resolved
 area: viewer/nav
 reporter: agent
 audience: strategy

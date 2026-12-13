@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: med
-status: deferred
+status: resolved
 area: viewer/dag-layout
 reporter: agent
 audience: strategy

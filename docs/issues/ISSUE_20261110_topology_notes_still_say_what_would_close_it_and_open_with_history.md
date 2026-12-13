@@ -1,7 +1,7 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: resolved
 area: topologies/notes
 reporter: agent
 audience: strategy
