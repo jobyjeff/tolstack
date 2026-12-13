@@ -24,10 +24,10 @@
       "parts": [
         "hub",
         "tan_link_mount_215175_002",
+        "blade_inboard_bearing_outer_race_212475_003",
         "blade_outboard_bearing_kp52bfs428",
         "gas_spring_mount_213668_002",
         "piston_cover_214958_002",
-        "blade_inboard_bearing_outer_race_212475_003",
         "countersunk_bushing_214936_002",
         "screw_nas1153e14d",
         "sealed_bushing_214723_002",
@@ -1642,8 +1642,8 @@
       "note": "The bolt's 100 degree flat head in the countersink of the arm's near tab (Jeff: 'the bolt is a flat head and rides in a countersunk hole in the pitch arm'): 215071-C sheet 2, ∨ Ø 7.74 x 100° BACKSIDE on the link bore. On the 215071-001 mesh: faces 70/71, 1.00 to 2.22 along the bore's axis, opening onto the tab's outer face 61 at 2.22. One node on both parts; the bolt has no mesh. Measured along the bore's axis from face 78's axis point, with every part at its recorded blade 1 occurrence; a measurement of a mesh, never a value."
     },
     {
-      "id": "pitch_arm_bolt_shank_at_link_bore",
-      "name": "shank at pitch link bore",
+      "id": "pitch_arm_bolt_shank_at_near_tab",
+      "name": "shank at countersunk tab",
       "parts": [
         "bolt_nas8703du8"
       ],
@@ -1652,10 +1652,51 @@
         "part": "bolt_nas8703du8",
         "surface": "cylindrical"
       },
-      "note": "The lengths of the bolt's shank inside the arm's link bore, in both tabs. The bolt has no mesh, so nothing binds it.",
+      "note": "The length of the bolt's shank inside the link bore of the arm's countersunk tab, the head's side: 215071-001 mesh faces 78/79, -1.00 to 1.00 along the bore's axis (`pitch_arm_link_bore`'s note). 216231 B.1 sheet 4, SECTION H-H (zone B5) holds the bolt at the two tabs with the race clamped between them: a pin held at two places is a line through two points, and this is the first. The bolt has no mesh, so nothing binds it.",
       "size": {
-        "id": "pitch_arm_bolt_shank_at_link_bore_diameter",
-        "name": "shank at pitch link bore diameter",
+        "id": "pitch_arm_bolt_shank_at_near_tab_diameter",
+        "name": "shank at countersunk tab diameter",
+        "nominal": 4.8133,
+        "min": 4.8006,
+        "max": 4.8133,
+        "library": {
+          "subject": "NAS8703DU8",
+          "field": "shank_dia"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS8702-8716.pdf",
+          "sheet": 1,
+          "view": "TABLE I – DIMENSIONS",
+          "cell": "row NAS8703, column ØD / UNPLATED",
+          "callout": ".1895 / .1890",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS8702-8716.pdf",
+            "sha256": "947b97bf30e43468c870d000763b84a6e9de5e33dbef05155e309120dcbd4865",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS8703DU8 shank_dia, event 20261202-nas8702-nas8716-rev2-agentmanual-v0. The sheet prints inches, 0.1895 / 0.1890; stored in mm at exactly 25.4 mm/in. It prints a band and no nominal, so the nominal is the band's first printed number, its max; the fit rule reads min and max only. The unplated column, which the part number's U (passivated) selects; the STEP's description of the product says cadmium plated, whose column reads .1895 / .1885."
+        }
+      }
+    },
+    {
+      "id": "pitch_arm_bolt_shank_at_far_tab",
+      "name": "shank at far tab",
+      "parts": [
+        "bolt_nas8703du8"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "bolt_nas8703du8",
+        "surface": "cylindrical"
+      },
+      "note": "The length of the bolt's shank inside the link bore of the arm's far tab, the nut's side: 215071-001 mesh faces 275/276, -10.34 to -8.14 along the bore's axis (`pitch_arm_link_bore`'s note). 216231 B.1 sheet 4, SECTION H-H (zone B5) holds the bolt at the two tabs with the race clamped between them: the second of the line's two points. The bolt has no mesh, so nothing binds it.",
+      "size": {
+        "id": "pitch_arm_bolt_shank_at_far_tab_diameter",
+        "name": "shank at far tab diameter",
         "nominal": 4.8133,
         "min": 4.8006,
         "max": 4.8133,
@@ -3647,6 +3688,19 @@
       }
     },
     {
+      "id": "hub_blade1_outboard_bearing_shoulder",
+      "name": "outboard bearing shoulder",
+      "parts": [
+        "hub"
+      ],
+      "kind": "datum_feature",
+      "face": {
+        "part": "hub",
+        "surface": "planar"
+      },
+      "note": "The face the KP52BFS428's outer ring seats on at the inner end of the Ø 106.310 bore (datum E): 212966-006 sheet 4, DETAIL H (8:1), the step down to the Ø 102.20 bore, ↗ 0.05 D-E, 5X INDIVIDUALLY, with a 0.90 +0.10/-0.15 relief. 214373-003 A.1 note 6 seats the bearing on it ('ITEM 1 AND 2 SHOULD BE FULLY SEATED AGAINST THE RESPECTIVE FACES OF ITEM 8'); that seat is not drawn here. DETAIL F places it 18.25 from the blade bore's end face (datum C, which v2 does not draw) and the inboard bearing's shoulder 57.750 ±0.050 from it. On the hub assembly's mesh, at blade 1: face 202 of solid 0, at x 170.250 (`hub_blade1_outboard_bearing_bore`'s note). A measurement of a mesh, never a value."
+    },
+    {
       "id": "hub_blade1_outboard_bearing_bore",
       "name": "blade 1 outboard bearing bore (datum E)",
       "parts": [
@@ -3825,6 +3879,16 @@
       "kind": "datum_feature",
       "fit_role": "hole",
       "note": "The race the slot-loaded balls run on: an angular contact groove, 212475-003-B DETAIL B's R 5.417 ±0.025 with ⌓ 0.050 B A, ⌓ 0.040 B and ⌓ 0.024 J↔K (`blade_inboard_bearing_outer_race_od_to_raceway`). On the hub assembly's mesh: faces 2426 and 2428 of solid 49, a torus (r 38.79 to 42.82, x 101.61 to 109.60) the fitter reads as neither a cylinder nor a sphere, so it has no proposal; its axis is the outer cylinder's on the mesh. A measurement of a mesh, never a value."
+    },
+    {
+      "id": "hub_blade1_inboard_bearing_shoulder",
+      "name": "outer race end face (datum A)",
+      "parts": [
+        "blade_inboard_bearing_outer_race_212475_003",
+        "hub"
+      ],
+      "kind": "mating_surface",
+      "note": "The 212475-003 outer race's end face seated on the hub's shoulder at the outer end of the Ø 92.030 bore (datum D). One node on both parts: the race's datum A (212475-003 sheet 1, SECTION A-A, ▱ 0.04, zone E8; the face on the thick land the balls load, so the face the blade's axial load pushes outward) on the hub's DETAIL G (212966-006 sheet 4, 8:1: the step from the bore down to the Ø 79.985 0.000/-0.025 lip, ↗ 0.05 D-E, 5X INDIVIDUALLY; the 2.40 +0.05/-0.25 is the relief between the face and the bore, not the face's place). 214373-003 A.1 note 6: 'ITEM 1 AND 2 SHOULD BE FULLY SEATED AGAINST THE RESPECTIVE FACES OF ITEM 8. MEASURED GAP SHALL BE 50 MICRON MAX AT THE INDICATED AXIAL INTERFACES' (item 2 the race, item 8 the hub): an inspection limit on the seat, not a band, so the seat holds. On the hub assembly's mesh, at blade 1: face 118 of solid 0, at x 112.500 (`hub_blade1_inboard_bearing_bore`'s note), 57.750 from the outboard shoulder's face 202. A measurement of a mesh, never a value."
     },
     {
       "id": "hub_top_bearing_flange",
@@ -4892,6 +4956,46 @@
       "note": "The inboard race's centre about the boss: 211395-007's ⌓ 0.04 B on the race's fillet, as a radial ±0.02 (Jeff's ruling: a pure radial contact)."
     },
     {
+      "id": "blade_root_inboard_bearing_race_to_shoulder",
+      "name": "inboard bearing race to pitch arm shoulder",
+      "kind": "structural",
+      "part": "blade_root",
+      "from": "blade_root_inboard_bearing_race",
+      "to": "blade_root_pitch_arm_shoulder",
+      "dimension": {
+        "id": "blade_root_inboard_bearing_race_to_shoulder",
+        "name": "inboard race's place along the axis from datum A",
+        "nominal": 0.0,
+        "min": -0.025,
+        "max": 0.025,
+        "plus_minus": 0.025,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "211395-007",
+          "revision": "A",
+          "sheet": 1,
+          "zone": "E6",
+          "view": "DETAIL B",
+          "callout": "⌓ 0.05 B A, ⌓ 0.04 B, ⌓ 0.03 J↔K (CC)",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/211395-007-A.pdf",
+            "sha256": "073a4f0dfb328c1eed4a145ce699924cf1051e5378e817a4c6aa9f2be42dfbde",
+            "runs": [
+              {
+                "run_id": "20261202_164248_211395-007-A",
+                "ts": "2026-12-03T00:43:08.320103+00:00"
+              }
+            ],
+            "note": "Read 2026-12-02 off the PDF's text layer and renders of the sheet, not from the run's extraction. One sheet, ROOT FITTING, INBOARD, BLADE, PROPELLER, released 28/MAY/2025; Jeff dropped it into drawing-checker's inbox on 2026-12-02 and the run is that day's eager run (its run_meta.json and runs.jsonl both record this sha256). Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "inferred",
+          "note": "211395-007-A sheet 1, DETAIL B (SCALE 8:1), page 1683.78 x 1190.56 pt: the fillet's three profile frames, flagged CC, at bbox [826, 472, 927, 532], the top one ⌓ 0.05 B A. Datum A is the flange face the pitch arm's face A sits on (FRONT view, ▱ 0.025). The fillet's true place from A is a basic: DETAIL B's boxed 9.00 from A to the land/raceway boundary K, the one dimension on the sheet drawn in blue (its text layer spells it '9 . 0 0' at [1041, 251, 1068, 262], colour 0x0000ff; the page has no PDF annotation), so it is not used as a value; the model's place stands. The 0.05 zone to B and A holds the fillet within ±0.025 normal to itself, and where the balls load it the normal has a component along the axis: the race's place along the axis from A moves by no more than ±0.025. Derived from a traced callout, the way `blade_root_boss_to_inboard_bearing_race` reads the 0.04 to B across the axis, hence inferred."
+        }
+      },
+      "note": "The inboard race's place along the blade axis from the shoulder the pitch arm sits on (211395-007's datum A): its band 211395-007's ⌓ 0.05 B A, as ±0.025. Written from the race to the datum, as `pitch_arm_bore_to_datum_a` is: written from A, the race reads as placed by A and A's own tilt to the boss moves the blade's hinge line (filed against body_propagation)."
+    },
+    {
       "id": "blade_root_boss_to_outboard_bearing_seat",
       "name": "pitch arm locating boss to outboard bearing seat",
       "kind": "structural",
@@ -5774,9 +5878,9 @@
       "name": "shank in bore",
       "kind": "gap",
       "interface": "pin_in_bore",
-      "from": "pitch_arm_bolt_shank_at_link_bore",
+      "from": "pitch_arm_bolt_shank_at_near_tab",
       "to": "pitch_arm_link_bore",
-      "note": "The bolt in the arm's link bore, through both tabs. Value to come from the fit rule over its two ends' diameters, both cited: the bore's (215071-C, pitch_arm_link_bore's size) and NAS8703DU8's shank (NAS8702-8716.pdf, library NAS8703DU8 shank_dia; Jeff dropped the sheet in)."
+      "note": "The bolt in the arm's link bore, one callout through both tabs (215071-C's Ø 4.826 ±0.010): one fit, from the countersunk tab's station, where the head seats. The far tab is the same bore and the same clearance; a second fit from the far tab's station would hold the bolt by a seat and two pilots on one part, which no held shape reads (`zone_rules.HELD_SHAPES`), so the far station hangs on the shank's straightness alone. Value to come from the fit rule over its two ends' diameters, both cited: the bore's (215071-C, pitch_arm_link_bore's size) and NAS8703DU8's shank (NAS8702-8716.pdf, library NAS8703DU8 shank_dia; Jeff dropped the sheet in)."
     },
     {
       "id": "pitch_link_lower_inner_race_on_bolt",
@@ -5788,11 +5892,11 @@
       "note": "The inner race on the bolt. Value to come from the fit rule over its two ends' diameters, both cited: the race's bore (MS14101-3 B, 213862-002-A's parts list item 2) and NAS8703DU8's shank (NAS8702-8716.pdf, library NAS8703DU8 shank_dia)."
     },
     {
-      "id": "pitch_arm_bolt_shank_link_bore_to_race",
-      "name": "shank at pitch link bore to shank at inner race",
+      "id": "pitch_arm_bolt_shank_near_tab_to_race",
+      "name": "shank at countersunk tab to shank at inner race",
       "kind": "structural",
       "part": "bolt_nas8703du8",
-      "from": "pitch_arm_bolt_shank_at_link_bore",
+      "from": "pitch_arm_bolt_shank_at_near_tab",
       "to": "pitch_arm_bolt_shank_at_race",
       "note": "Straightness per inch: NAS8703DU8's shank is straight within .0040 FIM per inch of length; the row's band is that rate over the shank length the two places span.",
       "per_length": {
@@ -5823,12 +5927,47 @@
       }
     },
     {
+      "id": "pitch_arm_bolt_shank_race_to_far_tab",
+      "name": "shank at inner race to shank at far tab",
+      "kind": "structural",
+      "part": "bolt_nas8703du8",
+      "from": "pitch_arm_bolt_shank_at_race",
+      "to": "pitch_arm_bolt_shank_at_far_tab",
+      "note": "Straightness per inch: NAS8703DU8's shank is straight within .0040 FIM per inch of length; the row's band is that rate over the shank length the two places span.",
+      "per_length": {
+        "characteristic": "straightness",
+        "rate": 0.004,
+        "reading": "indicator",
+        "library": {
+          "subject": "NAS8703DU8",
+          "field": "shank_straightness_Z"
+        },
+        "source_ref": {
+          "kind": "spec",
+          "document": "NAS8702-8716.pdf",
+          "sheet": 2,
+          "view": "TABLE I – DIMENSIONS (CONTINUED)",
+          "cell": "row NAS8703, column Z /6/",
+          "callout": ".0040",
+          "export": {
+            "status": "established",
+            "pdf": "data/inbox/specs/NAS8702-8716.pdf",
+            "sha256": "947b97bf30e43468c870d000763b84a6e9de5e33dbef05155e309120dcbd4865",
+            "runs": [],
+            "note": "data/inbox/specs/ is append-only; sha256 recorded against a silent re-drop. No drawing-checker run consumes a spec."
+          },
+          "confidence": "traced",
+          "note": "Library NAS8703DU8 shank_straightness_Z, event 20261202-nas8702-nas8716-rev2-agentmanual-v0. Sheet 3 note /6/: 'SHANK STRAIGHTNESS: WITHIN \"Z\" FIM PER INCH OF LENGTH.' (the family's shank_straightness_rule). A rate: .0040 in per inch is 0.0040 mm per mm. The sheet prints no overall figure."
+        }
+      }
+    },
+    {
       "id": "pitch_arm_bolt_head_to_shank",
-      "name": "head to shank at pitch link bore",
+      "name": "head to shank at countersunk tab",
       "kind": "structural",
       "part": "bolt_nas8703du8",
       "from": "pitch_arm_bolt_head_seat",
-      "to": "pitch_arm_bolt_shank_at_link_bore",
+      "to": "pitch_arm_bolt_shank_at_near_tab",
       "note": "The bolt's 100 degree head to its shank, which centres the shank in the countersink: NAS8702-8716's note /5/, conical surface of head to ØD within .003 FIM, as +/-0.0381 across the axis.",
       "dimension": {
         "id": "pitch_arm_bolt_head_to_shank",
@@ -5902,7 +6041,7 @@
           "note": "215071-C sheet 2 (PART DETAILS), the view below the front view, page 1683.78 x 1190.56 pt: 7.14 +0.05/0.00 at bbox [395.8, 877.0, 463.0, 901.8] between the two tabs' inner faces, its frame ⌖ 0.2 A at [423.0, 907.6, 457.2, 918.8] and 'P <-> Q' under it, the slot's length from P to Q. The frame positions the slot's median plane from datum A and is not in this band; the tabs either side are 2.50 ±0.10 and 3.22 ±0.15, and 12.86 ±0.08 over both (SECTION B-B)."
         }
       },
-      "note": "The slot the inner race is clamped in: 215071-C's 7.14 +0.05/0.00 between the two tabs. The tabs are long and thin and flex to clamp the race (Jeff)."
+      "note": "The slot the inner race is clamped in: 215071-C's 7.14 +0.05/0.00 between the two tabs. The tabs are long and thin and flex to clamp the race (Jeff). Open question: this slot and the race's width (`pitch_link_lower_inner_race_width`) join the same two faces, and which of the two places the far tab is not stated."
     },
     {
       "id": "pitch_arm_datum_a_to_tab_slot",
@@ -8003,7 +8142,7 @@
       "interface": "pin_in_bore",
       "from": "blade_root_inboard_bearing_race",
       "to": "blade_inboard_bearing_outer_raceway",
-      "note": "The blade's inboard support: the balls between 211395-007's integral race and the 212475-003 outer race. Zero clearance by Jeff's ruling: the slot-loaded balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. The balls are 216231 B.1's find 3, WB13/32SN2-1G5, 13/32 in, and the outer raceway is 212475-003-B's; no sheet states the play, so the value is the ruling's, not a citation. pin_in_bore: a radial support of the blade's axis, the reading Jeff's 'line through two points' asks for.",
+      "note": "The blade's inboard support: an angular contact ball bearing, 21 slot-loaded balls between 211395-007's integral race and the 212475-003 outer race, carrying the blade's axial load as well as holding it across the axis. Zero clearance by Jeff's ruling: the slot-loaded balls 'roll up onto the large fillet radius, creating an angular contact bearing with zero clearance'. The balls are 216231 B.1's find 3, WB13/32SN2-1G5, 13/32 in (10.319 mm), 21X in sheet 3's SECTION C-C (zone F5); the outer raceway is 212475-003-B's. So the integral race's place along the axis is the outer raceway's, through the balls, by the same ruling; no sheet in hand states the play or the ball's size band. pin_in_bore: a radial support of the blade's axis, the reading Jeff's 'line through two points' asks for; the axial place it also sets runs through `blade_inboard_bearing_outer_raceway_to_face` and `blade_root_inboard_bearing_race_to_shoulder`.",
       "dimension": {
         "id": "blade_root_inboard_race_on_outer_raceway",
         "name": "the inboard bearing's radial play, zero by ruling",
@@ -8177,6 +8316,230 @@
         }
       },
       "note": "The top of the boss above the mount's seat face F: 212966-006's 12.05 ±0.05."
+    },
+    {
+      "id": "hub_blade1_outboard_to_inboard_bearing_shoulder",
+      "name": "outboard bearing shoulder to outer race end face",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_blade1_outboard_bearing_shoulder",
+      "to": "hub_blade1_inboard_bearing_shoulder",
+      "dimension": {
+        "id": "hub_blade1_outboard_to_inboard_bearing_shoulder",
+        "name": "outboard bearing shoulder to inboard bearing shoulder",
+        "nominal": 57.75,
+        "min": 57.7,
+        "max": 57.8,
+        "plus_minus": 0.05,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 4,
+          "zone": "H8",
+          "view": "DETAIL F (5 PLACES)",
+          "callout": "57.750 ±0.050",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "traced",
+          "note": "212966-006 sheet 4 (PART DEFINITION), page 1683.78 x 1190.56 pt: 57.750 at bbox [523.5, 101.9, 564.3, 118.0], ±0.050 at [569.4, 101.9, 610.2, 118.0], between DETAIL H's shoulder (the outboard bearing's) and DETAIL G's (the inboard race's), the two extension lines read off a render; 18.25 beside it runs from the bore's end face to DETAIL H's shoulder. The meshes put the two faces 57.750 apart (x 170.250 and 112.500), a measurement, never a value."
+        }
+      },
+      "note": "The inboard bearing's shoulder placed along the blade axis from the outboard bearing's: 212966-006's 57.750 ±0.050, the one axial dimension the sheet puts on the inboard race's seat."
+    },
+    {
+      "id": "hub_blade1_outboard_bearing_bore_to_shoulder",
+      "name": "outboard bearing bore to outboard bearing shoulder",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_blade1_outboard_bearing_bore",
+      "to": "hub_blade1_outboard_bearing_shoulder",
+      "dimension": {
+        "id": "hub_blade1_outboard_bearing_bore_to_shoulder",
+        "name": "outboard bearing shoulder's runout to the bores' axis, as an offset",
+        "nominal": 0.0,
+        "min": -0.025,
+        "max": 0.025,
+        "plus_minus": 0.025,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 4,
+          "zone": "C3",
+          "view": "DETAIL H",
+          "callout": "↗ 0.05 D-E, 5X INDIVIDUALLY",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "inferred",
+          "note": "212966-006 sheet 4 (PART DEFINITION), page 1683.78 x 1190.56 pt: the frame ↗0.05 D-E at bbox [1343.2, 855.8, 1414.6, 871.9], 5X INDIVIDUALLY under it, its leader on the shoulder face of DETAIL H (8:1). A circular runout of a face to the common axis D-E: an indicator on the face, turned about the axis, moves 0.05 at most, so the face departs along the axis by no more than half of it, ±0.025 about zero. Derived from a traced callout, hence inferred."
+        }
+      },
+      "note": "The outboard bearing's shoulder square to the bores' axis: 212966-006's ↗ 0.05 D-E on DETAIL H, as ±0.025."
+    },
+    {
+      "id": "hub_blade1_inboard_bearing_bore_to_shoulder",
+      "name": "inboard bearing bore to outer race end face",
+      "kind": "structural",
+      "part": "hub",
+      "from": "hub_blade1_inboard_bearing_bore",
+      "to": "hub_blade1_inboard_bearing_shoulder",
+      "dimension": {
+        "id": "hub_blade1_inboard_bearing_bore_to_shoulder",
+        "name": "inboard bearing shoulder's runout to the bores' axis, as an offset",
+        "nominal": 0.0,
+        "min": -0.025,
+        "max": 0.025,
+        "plus_minus": 0.025,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212966-006",
+          "revision": "A",
+          "sheet": 4,
+          "zone": "F2",
+          "view": "DETAIL G",
+          "callout": "↗ 0.05 D-E, 5X INDIVIDUALLY",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212966-006-A.pdf",
+            "sha256": "b0c19da5a8cf992bf3ae31c3b589edb14e1d68347617964f2f847b0c219d0d6b",
+            "runs": [
+              {
+                "run_id": "20261001_181931_212966-006-A",
+                "ts": "2026-10-02T01:21:20.842698+00:00"
+              },
+              {
+                "run_id": "20260813_180416_212966-006-A",
+                "ts": "2026-08-14T01:05:35.989237+00:00"
+              },
+              {
+                "run_id": "20260819_150150_212966-006-A",
+                "ts": "2026-08-19T22:03:13.880150+00:00"
+              }
+            ],
+            "note": "Read 2026-12-03 off the PDF's text layer and renders of the sheets, not from the run's extraction. 212966-006 is the hub detail, another dash of the hub machined part than the modelled 214373-002's (the 214373-003 assembly's parts list names 212966-007, and no released sheet of it is in hand: drawing-checker's inbox holds four PRELIM exports of 212966-007 A.1). Jeff, 2026-11-30: read the hub off the sheets that exist for this baseline; newer parts are swapped in later."
+          },
+          "confidence": "inferred",
+          "note": "212966-006 sheet 4 (PART DEFINITION), page 1683.78 x 1190.56 pt: the frame ↗0.05 D-E at bbox [1456.8, 400.2, 1528.2, 416.4], 5X INDIVIDUALLY under it, its leader on the shoulder face of DETAIL G (8:1). Read as DETAIL H's is: half the indicator's movement, ±0.025 along the axis about zero. Derived from a traced callout, hence inferred."
+        }
+      },
+      "note": "The inboard race's shoulder square to the bores' axis: 212966-006's ↗ 0.05 D-E on DETAIL G, as ±0.025."
+    },
+    {
+      "id": "blade_inboard_bearing_outer_race_od_to_face",
+      "name": "outer cylinder to outer race end face",
+      "kind": "structural",
+      "part": "blade_inboard_bearing_outer_race_212475_003",
+      "from": "blade_inboard_bearing_outer_race_od",
+      "to": "hub_blade1_inboard_bearing_shoulder",
+      "dimension": {
+        "id": "blade_inboard_bearing_outer_race_od_to_face",
+        "name": "outer cylinder perpendicularity to datum A, as an offset",
+        "nominal": 0.0,
+        "min": -0.025,
+        "max": 0.025,
+        "plus_minus": 0.025,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212475-003",
+          "revision": "B",
+          "sheet": 1,
+          "zone": "F7",
+          "view": "SECTION A-A",
+          "callout": "Ø 92.075 +0.020/-0.005 with ⊥ Ø0.05 A, datum B",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212475-003-B.pdf",
+            "sha256": "8d1e85728574487654382675d0ece96574c2abda709c22c7a311d0b6c76d8d55",
+            "runs": [
+              {
+                "run_id": "20261209_144251_212475-003-B",
+                "ts": "2026-12-09T22:43:14.086771+00:00"
+              }
+            ],
+            "note": "Read 2026-12-09 off the PDF's text layer and renders of the sheet, not from a run's extraction. Released 15/JAN/2026; Jeff exported it into drawing-checker's inbox on 2026-12-09 14:24. Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "inferred",
+          "note": "212475-003-B sheet 1 (OVERVIEW), SECTION A-A, page 1190.55 x 841.89 pt: the frame ⊥ Ø0.05 A under Ø 92.075, its A at bbox [314.8, 107.0, 320.4, 118.1] and the datum B box at [255.1, 138.1, 260.6, 149.3]; datum A is the end face with ▱ 0.04 at [85.6, 271.5, 91.2, 282.6]. The outside's axis is square to A within a Ø0.05 cylinder: read as ±0.025 about zero, half the zone, a reading of an orientation zone as an offset (as `pitch_arm_bore_to_datum_a` reads 215071-C's), hence inferred."
+        }
+      },
+      "note": "The race's outside square to its seated end face: 212475-003's ⊥ Ø0.05 A on datum B, as ±0.025."
+    },
+    {
+      "id": "blade_inboard_bearing_outer_raceway_to_face",
+      "name": "raceway to outer race end face",
+      "kind": "structural",
+      "part": "blade_inboard_bearing_outer_race_212475_003",
+      "from": "blade_inboard_bearing_outer_raceway",
+      "to": "hub_blade1_inboard_bearing_shoulder",
+      "dimension": {
+        "id": "blade_inboard_bearing_outer_raceway_to_face",
+        "name": "raceway's place along the axis from the end face",
+        "nominal": 0.0,
+        "min": -0.025,
+        "max": 0.025,
+        "plus_minus": 0.025,
+        "source_ref": {
+          "kind": "drawing",
+          "document": "212475-003",
+          "revision": "B",
+          "sheet": 2,
+          "zone": "C4",
+          "view": "DETAIL B",
+          "callout": "⌓ 0.050 B A, ⌓ 0.040 B, ⌓ 0.024 J↔K",
+          "export": {
+            "status": "established",
+            "pdf": "C:/workspace/drawing-checker/data/inbox/drawings/212475-003-B.pdf",
+            "sha256": "8d1e85728574487654382675d0ece96574c2abda709c22c7a311d0b6c76d8d55",
+            "runs": [
+              {
+                "run_id": "20261209_144251_212475-003-B",
+                "ts": "2026-12-09T22:43:14.086771+00:00"
+              }
+            ],
+            "note": "Read 2026-12-09 off the PDF's text layer and renders of the sheet, not from a run's extraction. Released 15/JAN/2026; Jeff exported it into drawing-checker's inbox on 2026-12-09 14:24. Read-only: nothing was written into drawing-checker."
+          },
+          "confidence": "inferred",
+          "note": "212475-003-B sheet 2 (DETAILS), DETAIL B (SCALE 8:1), page 1190.55 x 841.89 pt: the raceway R 5.417 ±0.025 and its three profile frames stacked under it, the top one ⌓ 0.050 B A at bbox [620.9, 502.5, 683.8, 513.7]. The sheet prints no axial place for the raceway (note 3: 'FOR COMPLETE DEFINITION THIS DRAWING SHALL BE USED WITH MODEL 212475-003'; DETAIL B's 7.50 and 3.95 are radial depths from the outside), so its true place from A is the model's. The 0.050 zone to B and A holds the groove within ±0.025 normal to itself about that place, and at its flanks the normal runs along the axis: the raceway's place along the axis from A moves by no more than ±0.025. Derived from a traced callout, the way `blade_inboard_bearing_outer_race_od_to_raceway` reads the 0.040 to B across the axis, hence inferred."
+        }
+      },
+      "note": "The raceway's place along the blade axis from the race's seated face: the place is the model's (212475-003 note 3), its band 212475-003's ⌓ 0.050 B A, as ±0.025. Written from the raceway to the datum, as the blade side's mate is."
     }
   ],
   "notes": [

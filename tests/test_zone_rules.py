@@ -895,7 +895,7 @@ def test_a_pin_framed_from_its_bore_across_the_fit_takes_the_bores_length(syn):
 
 def test_which_end_of_a_fit_is_the_pin_is_read_off_the_node_id():
     assert zr._role("tan_link_mount_sealed_bushing_bore") == "hole"
-    assert zr._role("pitch_arm_bolt_shank_at_link_bore") == "pin"
+    assert zr._role("pitch_arm_bolt_shank_at_near_tab") == "pin"
     assert zr._role("blade_root_pitch_arm_clocking_holes") == "hole"
     assert zr._role("pitch_link_lower_ball_centre") is None
 
@@ -1115,6 +1115,9 @@ REAL_CALLOUTS = [
     ("Ø 5.50 ±0.10 with ⌖ Ø0.10Ⓜ A B C", None, [
         ("size", 5.5, {"plus": 0.1, "minus": 0.1, "diametral": True}),
         ("position", 0.1, {"modifier": "mmc", "diametral": True, "datums": ["A", "B", "C"]})]),
+    # 2026-12-12, the blade's axial chain: the hub's two bearing shoulders apart
+    # (handoff the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered)
+    ("57.750 ±0.050", None, [("plus_minus", 57.75, {"plus": 0.05, "minus": 0.05})]),
 ]
 
 

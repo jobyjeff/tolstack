@@ -1134,10 +1134,11 @@ def test_the_pistons_heads_and_cover_ride_the_bodies_they_sit_on():
 MODEL_V2_BODIES = {
     # 2026-12-03: the blade's two bearings where the walk reaches them -- the
     # mount's seat face leads to the hub's datum A, A to the blade bores, each
-    # bore to its bearing
-    "base": ["hub", "tan_link_mount_215175_002", "blade_outboard_bearing_kp52bfs428",
+    # bore to its bearing; since 2026-12-12 the hub's two bearing shoulders reach
+    # the inboard race through its seat before the outboard bearing's fit
+    "base": ["hub", "tan_link_mount_215175_002", "blade_inboard_bearing_outer_race_212475_003",
+             "blade_outboard_bearing_kp52bfs428",
              "gas_spring_mount_213668_002", "piston_cover_214958_002",
-             "blade_inboard_bearing_outer_race_212475_003",
              # 2026-12-02: the mount end's other cheek and the screw, where the
              # walk reaches them
              "countersunk_bushing_214936_002", "screw_nas1153e14d",
@@ -1434,6 +1435,17 @@ V2_THE_BLADE_ROOT_ON_TWO_BEARINGS = {
 #: shank, NAS8702-8716 sheet 3 note /5/, which the edge's note had said was not
 #: in the inbox. Pinned by value below.
 V2_READ_OFF_THE_HIT_LIST = {"pitch_arm_bolt_head_to_shank"}
+#: The blade's axial chain through its inboard bearing (2026-12-12, handoff
+#: the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered): the hub's
+#: 57.750 between its two bearing shoulders, each shoulder's runout to its bore,
+#: the race's outside square to its seated face, and the raceway and the blade's
+#: integral race each placed along the axis from their datum A. Pinned by value
+#: below.
+V2_THE_AXIAL_CHAIN = {
+    "hub_blade1_outboard_to_inboard_bearing_shoulder", "hub_blade1_outboard_bearing_bore_to_shoulder",
+    "hub_blade1_inboard_bearing_bore_to_shoulder", "blade_inboard_bearing_outer_race_od_to_face",
+    "blade_inboard_bearing_outer_raceway_to_face", "blade_root_inboard_bearing_race_to_shoulder",
+}
 V2_GONE_WITH_THE_JOINT_NODE = {
     "hub_blade_axis_offset", "blade_root_bearing_to_pitch_arm_boss",
     "blade_root_bearing_to_pitch_arm_shoulder",
@@ -1449,15 +1461,73 @@ def test_v2_the_arm_bolts_head_to_shank_is_half_its_concentricity_fim():
             d.source_ref.confidence) == ("spec", "NAS8702-8716.pdf", 3, "note /5/", "inferred")
     assert ".003 FIM" in d.source_ref.callout
 
+
+def test_v2_the_blades_axial_chain_reads_its_sheets():
+    """The one traced axial dimension (212966-006's 57.750 ±0.050, DETAIL F) and
+    five halves of a frame, each inferred: a runout's or a perpendicularity's
+    zone, or a profile's to B and A along the axis."""
+    v2 = load_topology(MODEL_V2)
+    d = v2.edge("hub_blade1_outboard_to_inboard_bearing_shoulder").dimension
+    assert (d.nominal, d.min, d.max, d.plus_minus) == pytest.approx((57.75, 57.7, 57.8, 0.05))
+    assert (d.source_ref.document, d.source_ref.sheet, d.source_ref.zone, d.source_ref.callout,
+            d.source_ref.confidence) == ("212966-006", 4, "H8", "57.750 ±0.050", "traced")
+    halves = {
+        "hub_blade1_outboard_bearing_bore_to_shoulder": ("212966-006", 4, "C3", "↗ 0.05 D-E"),
+        "hub_blade1_inboard_bearing_bore_to_shoulder": ("212966-006", 4, "F2", "↗ 0.05 D-E"),
+        "blade_inboard_bearing_outer_race_od_to_face": ("212475-003", 1, "F7", "⊥ Ø0.05 A"),
+        "blade_inboard_bearing_outer_raceway_to_face": ("212475-003", 2, "C4", "⌓ 0.050 B A"),
+        "blade_root_inboard_bearing_race_to_shoulder": ("211395-007", 1, "E6", "⌓ 0.05 B A"),
+    }
+    for edge_id, (document, sheet, zone, frame) in halves.items():
+        d = v2.edge(edge_id).dimension
+        assert (d.nominal, d.min, d.max, d.plus_minus) == pytest.approx((0.0, -0.025, 0.025, 0.025)), edge_id
+        ref = d.source_ref
+        assert (ref.document, ref.sheet, ref.zone, ref.confidence) == (document, sheet, zone, "inferred"), edge_id
+        assert frame in ref.callout, edge_id
+    # Each profile edge runs from the feature to its datum A: written from A, a
+    # plane datum reads as placing the blade's hinge support and its tilt moves
+    # the hinge line (filed against body_propagation).
+    assert v2.edge("blade_root_inboard_bearing_race_to_shoulder").to_node == "blade_root_pitch_arm_shoulder"
+    assert v2.edge("blade_inboard_bearing_outer_raceway_to_face").to_node == "hub_blade1_inboard_bearing_shoulder"
+    # The seat is one node on both parts, as every seat of v2 is.
+    assert set(v2.node("hub_blade1_inboard_bearing_shoulder").parts) == {
+        "blade_inboard_bearing_outer_race_212475_003", "hub"}
+
+
+def test_v2_the_arm_bolt_has_a_station_at_each_tab_and_one_fit():
+    """F11: the bolt is held at both tabs with the race between them, so a
+    station at each, two straightness spans through the race's station, and one
+    fit in the link bore (a second, from the far tab into the same bore, would
+    hold the bolt by a seat and two pilots on one part, a shape the held-part
+    table does not read)."""
+    v2 = load_topology(MODEL_V2)
+    ids = {n.id for n in v2.nodes}
+    assert {"pitch_arm_bolt_shank_at_near_tab", "pitch_arm_bolt_shank_at_far_tab",
+            "pitch_arm_bolt_shank_at_race"} <= ids
+    assert "pitch_arm_bolt_shank_at_link_bore" not in ids
+    spans = {e.id: (e.from_node, e.to_node) for e in v2.edges if e.part == "bolt_nas8703du8"
+             and e.id.startswith("pitch_arm_bolt_shank_")}
+    assert spans == {
+        "pitch_arm_bolt_shank_near_tab_to_race": ("pitch_arm_bolt_shank_at_near_tab",
+                                                  "pitch_arm_bolt_shank_at_race"),
+        "pitch_arm_bolt_shank_race_to_far_tab": ("pitch_arm_bolt_shank_at_race",
+                                                 "pitch_arm_bolt_shank_at_far_tab")}
+    fits = [e.id for e in v2.edges if e.kind == "gap" and e.to_node == "pitch_arm_link_bore"]
+    assert fits == ["pitch_arm_bolt_in_link_bore"]
+    assert v2.edge("pitch_arm_bolt_in_link_bore").from_node == "pitch_arm_bolt_shank_at_near_tab"
+    assert v2.edge("pitch_arm_bolt_head_to_shank").to_node == "pitch_arm_bolt_shank_at_near_tab"
+
 #: The shank edges whose sheets print straightness per inch of length
 #: (2026-12-09, handoff four_rules_derive_the_rows_that_wait_on_no_one): no
 #: dimension, a cited ``per_length`` rate the zone rules read over the span.
 #: The mount screw's second span joined on 2026-12-10 (handoff
 #: the_first_body_is_worked_down_the_hit_list): one shank, one rate. The two
 #: NAS6403 bolts' four spans joined on 2026-12-11 (handoff
-#: the_pitch_plate_is_worked_down_the_hit_list): their BB, as NAS6304's.
+#: the_pitch_plate_is_worked_down_the_hit_list): their BB, as NAS6304's. The
+#: arm bolt's one span became two on 2026-12-12 (a station at each tab).
 V2_STRAIGHTNESS_PER_INCH = {
-    "pitch_arm_bolt_shank_link_bore_to_race", "pitch_arm_clocking_bolt_shank_root_to_arm",
+    "pitch_arm_bolt_shank_near_tab_to_race", "pitch_arm_bolt_shank_race_to_far_tab",
+    "pitch_arm_clocking_bolt_shank_root_to_arm",
     "tan_link_mount_screw_shank_sealed_to_race", "tan_link_mount_screw_shank_race_to_countersunk",
 } | {f"{k}_bolt_shank_{s}" for k in ("pitch_link", "tan_link")
      for s in ("straight_to_race", "race_to_flanged")}
@@ -1512,7 +1582,7 @@ def test_model_v2_locates_the_tan_link_mount_by_boss_seat_and_fasteners():
                        | V2_READ_OFF_DECEMBER_2 | V2_READ_OFF_THE_HUB_SHEET
                        | V2_THE_PISTON_BODY_FROM_ITS_TOP | V2_READ_OFF_THE_ARRIVED_SHEETS
                            | V2_READ_OFF_THE_FRESH_READ | V2_THE_BLADE_ROOT_ON_TWO_BEARINGS
-                           | V2_READ_OFF_THE_HIT_LIST):
+                           | V2_READ_OFF_THE_HIT_LIST | V2_THE_AXIAL_CHAIN):
             assert edge.dimension is not None, edge.id
             continue
         assert edge.dimension is None, edge.id
@@ -3688,7 +3758,7 @@ V2_FIT_END_SPEC_SIZES = {
     "tan_link_bolt_shank_at_flanged": ("NAS6403U14D", "shank_dia"),
     "tan_link_bolt_shank_at_race": ("NAS6403U14D", "shank_dia"),
     # 2026-12-02: the three fasteners Jeff named
-    "pitch_arm_bolt_shank_at_link_bore": ("NAS8703DU8", "shank_dia"),
+    "pitch_arm_bolt_shank_at_near_tab": ("NAS8703DU8", "shank_dia"),
     "pitch_arm_bolt_shank_at_race": ("NAS8703DU8", "shank_dia"),
     "pitch_arm_clocking_bolt_shanks_at_arm": ("NAS6304U10D", "shank_dia"),
     "pitch_arm_clocking_bolt_shanks_at_root": ("NAS6304U10D", "shank_dia"),
@@ -3805,7 +3875,7 @@ def test_v2_loads_every_cited_size_and_every_named_gap():
     # bore on each link, the two bolts' shank at the straight bushing, the
     # piston body's spigot and both heads' pilot bores
     # (the_pitch_plate_is_worked_down_the_hit_list)
-    assert sum(n.size is not None for n in v2.nodes) == 68
+    assert sum(n.size is not None for n in v2.nodes) == 69
     assert sum(n.size_gap is not None for n in v2.nodes) == 0
 
 
