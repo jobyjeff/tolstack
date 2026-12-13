@@ -213,7 +213,48 @@ of the two places the far tab is not stated."
 
 ## Test record
 
-<!-- filled in after the run: see the section below -->
+- **Default tier, whole, in this worktree, at `91a256b0`:**
+  `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`.
+  5 failed, 3326 passed, 26 skipped, 5 deselected, in 676 s. That is over the
+  budget by 1m16s; a ledger row is recorded and the measurement appended to
+  `ISSUE_20261022_the_default_test_tier_runs_past_its_ten_minute_budget.md`.
+  - Two failures are the documented worktree reds
+    (`test_viewer_js_suite_is_green`, `test_annotate_js_suite_is_green`).
+  - Three were pins this change moved, fixed after the run in `94129678`:
+    - `test_spec_library`'s per-length count, 8 → 9;
+    - two `test_callout_links` checks that counted 212966-006's values. Its
+      thirteen links stand, and the three new hub values are named hand
+      readings.
+
+    Those two files then gave **104 passed, 1 skipped** (the callout-link
+    log, absent in a worktree). The whole tier was not run again.
+  - **The 26 skips:**
+    - 12 `[real]` propagation and zone-rule checks, which refuse the main
+      checkout's projections;
+    - 8 contact-suggestion checks (stale for this tree);
+    - the callout-link log;
+    - one fixture that is not installed;
+    - and the rest of the same projection-freshness kind.
+- **The 12 propagation and zone-rule skips, re-pointed** at `ax1212/a/data`
+  with a scratchpad plugin (`-p repoint_data`):
+  `tests/test_body_propagation.py tests/test_zone_rules.py` gave **185 passed,
+  0 skipped**.
+- **Fast node tiers:**
+  - `node apps/viewer/run_tests.cjs --repo C:/workspace/tolstack/data/scratch/ax1212/a`
+    gave **652/652**, with the `[real]` tier armed (it was red on the pins
+    before they moved).
+  - `node apps/annotate/run_tests.cjs` gave **344/344**. Its `[real]` checks
+    read the main checkout's projection, since it takes no `--repo`.
+- **Witness**, run once with `--only` on the renamed resolver check and
+  `--repo` the scratch root: **1/1 witnessed**, 46 s.
+  `tests/test_mutation_witnesses.py` gave 49 passed.
+- **Not run here (the review's):** the whole browser tier and the witness gate
+  `--changed-since`. No browser suite was changed. Browser checks that read
+  v2's counts may move with this model; the blade root's review found one such
+  check in `scripts/run_viewer_browser_tests.mjs`. A grep there for the retired
+  ids found none.
+- **Projections:** the main checkout's are not rebuilt; they stay master's
+  until the batch merge.
 
 ## Pictures
 
