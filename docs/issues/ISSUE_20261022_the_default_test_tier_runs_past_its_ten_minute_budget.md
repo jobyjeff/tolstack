@@ -881,3 +881,13 @@ recorded (`--role review`).
 Ledger row recorded, OVER BUDGET by 2m03s. No `--durations` run was taken. This
 branch added about 1.5 s of tests: the round slab-and-orientation brute force
 was cut from 19.7 s to 1.3 s before it landed.
+
+## Measurement 2026-12-13 (two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rs`
+in the review worktree on the merged tree `ff0c460a` (branch + integration
+`59d43c76`): 3 failed (the two worktree JS-suite wrappers, and
+`test_the_issue_each_mutation_cites_is_in_the_tree` on a 264-character path,
+MAX_PATH), 3351 passed, 28 skipped, 5 deselected in **697 s** (696.07 s by
+pytest), single process, run alone. Over budget by 1m37s. No `--durations`
+taken. Ledger row recorded (`--role review`).

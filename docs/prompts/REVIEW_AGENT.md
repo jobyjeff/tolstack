@@ -772,6 +772,23 @@ deliberately absent here). Recipe and the resolution-ceiling trick are in
 
 Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
 
+- [ ] **An existing gap reason given a new meaning, under a page sentence
+      written for the old one; and a ruling carried to a sibling sheet in
+      Jeff's name.** 2026-12-12 (`two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap`):
+      `zone_rules._profile_radial` became the first writer of `no_frame` for a
+      frame that *is* bound but sits off the near axis, and the Preview's
+      fixed sentence for `no_frame` ("its surface is not bound") then
+      contradicted "bound by Jeff" in the same panel. Every suite stayed green,
+      because each checks the reason word and none reads the sentence against
+      the binding. When a diff writes an existing reason from a new place, find
+      the words the viewer prints for that reason (`vocab.gen.js`, the gap-state
+      tables) and ask whether they are still true for the new case. If not, the
+      fix is a new word, not a reused one. The same diff declared a ruling for
+      a second sheet (212475-003) with the forge note of a ruling Jeff wrote
+      about only the first (211395-007's fillet). Open the cited note, and make
+      sure every sheet a ruling is keyed to is one his words name. An extension
+      to a mate is fine, but it says it is one (fixed inline in that review).
+
 - [ ] **A control whose check asserts its own label, or a pure function of
       the state it sets, and never what the page then draws.** The Unused
       toggle changed only its word on the map for 23 days (`68050619` retired
