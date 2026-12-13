@@ -1440,7 +1440,7 @@ counts components rather than assuming one either way.
 Handoff `model_v2_is_the_end_stop_linkage_in_five_bodies_and_the_nav_switches_models`
 (2026-11-08): the first rung of the reset in
 `dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md`.
-The graph: 40 parts, 111 interfaces, 150 edges, 52 branch points, 40 grounded
+The graph: 40 parts, 114 interfaces, 157 edges, 58 branch points, 44 grounded
 loops, 42 gap edges. No edge carried a dimension at founding, and each said what
 would close it. Its one study is the blade-pitch kinematic study on borrowed bands
 (2026-11-22, "A kinematic study on a model that reuses another's ids", below);
@@ -1650,6 +1650,18 @@ and another under the inner race, which replaces the stand-in, and the race's
 two faces on the two tabs' inner faces (two nodes on both parts; the slot is
 215071-C's 7.14 +0.05/0.00). The washer and nut on the far tab and the plastic
 217970-001 washer outside the race are not authored.
+
+Since 2026-12-12 (handoff `the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered`;
+Jeff's rule: a pin held at two places is a line through two points) the bolt
+has a station at each tab with the race's between them, and two straightness
+spans through the race's, as the plate's bolts do. Its fit in the link bore
+stays one, from the countersunk tab's station: a second from the far tab would
+hold it by a seat and two pilots on one part, which no held shape reads. The
+same handoff entered the blade's axial chain through its inboard bearing, an
+angular contact ball bearing: the hub's two bearing shoulders (212966-006's
+57.750 ±0.050 apart), the 212475-003 race's datum A seated on the inner one
+(one node on both parts), and the raceway and the blade's integral race each
+placed along the axis from its datum A. The joint itself stays `pin_in_bore`.
 
 Since 2026-12-02 (handoff `the_december_2_rulings_are_entered`; Jeff: *"Yes
 NAS6304U10D are the clocking fasteners"*) the two clocking bolts are one part

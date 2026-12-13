@@ -847,3 +847,12 @@ in the worktree at `bf96371a` plus docs: 2 failed (the worktree JS-suite
 wrappers), 3296 passed, 26 skipped, 5 deselected in **710 s**, single process,
 run alone after the walk's build and browser driver had ended. Over budget by
 1m50s. No `--durations` taken. Ledger row recorded (`--role tactical`).
+
+## Measurement 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered)
+
+676 s (11m16s) against 600 s, serial, in the worktree at `91a256b0`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`.
+5 failed (the two documented worktree JS-suite reds and three pins this
+handoff then moved), 3326 passed, 26 skipped. Ledger row recorded, OVER BUDGET
+by 1m16s. No `--durations` run was taken; the pareto from the earlier
+measurements here stands.
