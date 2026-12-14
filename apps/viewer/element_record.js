@@ -171,6 +171,8 @@
       valueSource: edge.value_source,
       // What an open edge waits on, in its author's words, or null.
       open: edge.open || null,
+      // The rate per length an edge carries in place of a band, or null.
+      rate: edge.rate || null,
       zeroWidth: !!edge.zero_width,
       part: part,
       from: { id: edge.from, label: VA.nodeLabel(topoProj, edge.from) },

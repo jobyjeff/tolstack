@@ -197,7 +197,7 @@ def _citation_of(raw: Any) -> Optional[Dict[str, Any]]:
     return {f: raw.get(f) for f in CITATION_FIELDS}
 
 
-def _rate(raw_edge: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+def rate_of(raw_edge: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     """An edge's ``per_length`` block as a sign-off vouches for it, or ``None``."""
     spec = (raw_edge or {}).get("per_length")
     if not isinstance(spec, dict):
@@ -294,6 +294,26 @@ def fingerprint(snapshot: Dict[str, Any]) -> str:
 
 def _crop(crops: Optional[Dict[str, Any]], space: str, topology_id: str, key: str) -> Optional[Dict[str, Any]]:
     record = (((crops or {}).get(space) or {}).get(topology_id) or {}).get(key)
+    if isinstance(record, dict) and record.get("status") == "resolved" and record.get("png"):
+        return record
+    return None
+
+
+def _stack_crop(crops: Optional[Dict[str, Any]], ref: Optional[Dict[str, str]]) -> Optional[Dict[str, Any]]:
+    """The crop of the stack element a ``dimension_ref`` edge re-expresses.
+
+    ``scripts/build_viewer_crops.py`` files that crop under ``by_stack``, keyed by
+    the stack file's own ``id`` (not its filename) and the element id -- the key
+    ``scripts/build_topology_projection.py``'s ``crop_key`` reads it with."""
+    from tolerance_stack.topology import REPO_ROOT  # noqa: PLC0415
+
+    if not ref:
+        return None
+    path = REPO_ROOT / ref["stack"]
+    if not path.exists():
+        return None
+    stack_id = json.loads(path.read_text(encoding="utf-8")).get("id")
+    record = (((crops or {}).get("by_stack") or {}).get(stack_id) or {}).get(ref["element"])
     if isinstance(record, dict) and record.get("status") == "resolved" and record.get("png"):
         return record
     return None
@@ -422,7 +442,7 @@ def build_lines(topology: Any, topologies: Dict[str, Any], *, topologies_dir: Pa
         ends = {"from": edge.from_node, "to": edge.to_node, "kind": edge.kind, "interface": edge.interface}
         dim = edge.dimension
         raw_edge = raw_edges.get(edge.id) or {}
-        rate = _rate(raw_edge)
+        rate = rate_of(raw_edge)
         statement = raw_edge.get("open") or None
         snapshot = _snapshot(
             _value(dim), _citation(dim.source_ref if dim else None), None, ends,
@@ -438,7 +458,8 @@ def build_lines(topology: Any, topologies: Dict[str, Any], *, topologies_dir: Pa
             "parts": [part] if part else [], "part": part, "body": body_of(part),
             "value": snapshot["value"], "citation": snapshot["citation"],
             "rate": rate, "fit_role": None, "open": statement,
-            **marks(_crop(crops, "by_topology", topology.id, edge.id), raw_edge, rate),
+            **marks(_crop(crops, "by_topology", topology.id, edge.id) or _stack_crop(crops, edge.dimension_ref),
+                    raw_edge, rate),
             "binding": None, "ends": ends,
             "questions": list(questions_for(LINE_KINDS[1])),
             "rows": standing_on(LINE_KINDS[1], edge.id),

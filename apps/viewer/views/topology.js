@@ -3174,7 +3174,11 @@
     }
     chips.appendChild(VA.chip("chip--kind chip--word", VA.elementKindWord(record.elementKind)));
     if (record.jointKind) chips.appendChild(VA.chip("chip--kind chip--word", VA.interfaceKindWord(record.jointKind)));
-    chips.appendChild(source
+    // An edge that carries a rate says so, in the rate's own words, in place
+    // of the "no value" its band-less shape would read as.
+    if (record.rate) {
+      chips.appendChild(VA.chip("chip--source", VA.RATE_SOURCE_LABEL, VA.reviewRateText(record.rate)));
+    } else chips.appendChild(source
       ? VA.chip("chip--source", source.label, record.open || source.title)
       : VA.chip("chip--unlabelled", record.valueSource,
                 VA.valueSourceText(record.valueSource)));

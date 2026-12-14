@@ -79,6 +79,48 @@
       "shows": "The flanged bushing section with B, D, F-flange thickness, H and L, DETAIL I, the whole dimensions table with its tolerance row, the starred footnotes under it, the material options and the xxx length note.",
       "recorded": "2026-11-22",
       "recorded_by": "handoff_v2s_standard_parts_cite_their_spec_sheets"
+    },
+    {
+      "document": "NAS6303-NAS6320 Rev 4.pdf",
+      "page": 1,
+      "label": "Sheet 1, both dimension tables with their headers",
+      "rect": [
+        82.0,
+        250.0,
+        300.0,
+        598.0
+      ],
+      "shows": "Sheet 1 from the top of the first dimension table (BASIC NUMBER ... TD) through the second table (BASIC NUMBER, U Max, W Min, X (g), Y (h), AA, BB, CC (d)) down to NAS6320 and its closing rule, so each lettered column is read under its header. The bolt figure above is left out. Rect read off a 2x render on 2026-12-14.",
+      "recorded": "2026-12-14",
+      "recorded_by": "handoff_a_rate_and_a_stack_line_show_their_own_crop"
+    },
+    {
+      "document": "NAS8702-8716.pdf",
+      "page": 2,
+      "label": "Sheet 2, TABLE I (continued) with its headers",
+      "rect": [
+        60.0,
+        120.0,
+        556.0,
+        292.0
+      ],
+      "shows": "TABLE I - DIMENSIONS (CONTINUED) from its title and column headers (BASIC NUMBER, M, OP, R RADIUS, (T), OTD, U MAX, Y, Z /6/) down to NAS8716. Rect read off a 1.6x render on 2026-12-14.",
+      "recorded": "2026-12-14",
+      "recorded_by": "handoff_a_rate_and_a_stack_line_show_their_own_crop"
+    },
+    {
+      "document": "NAS1151- NAS1158.PDF",
+      "page": 2,
+      "label": "Sheet 2, TABLE II with its headers",
+      "rect": [
+        60.0,
+        62.0,
+        592.0,
+        340.0
+      ],
+      "shows": "TABLE II - DIMENSIONS from its title and column headers (BASIC PART NUMBER, U, OW, X, Y, Z, RECESS PEN, RECESS TORQUE, MINIMUM TENSILE STRENGTH) down to NAS1158. Rect read off a 1.6x render on 2026-12-14.",
+      "recorded": "2026-12-14",
+      "recorded_by": "handoff_a_rate_and_a_stack_line_show_their_own_crop"
     }
   ],
   "regions": [
@@ -353,6 +395,91 @@
       "shows": "The NAS77A3-xxx row of the DIMENSIONS - TOLERANCES table: B 0.1900 / 4.826, D *0.3136 / 7.965 (starred), F 0.062 / 1.575 and H 0.437 / 11.100. Bands are in the table header and the footnotes under it, outside this rect; the sheet context carries them. Read on a 2.5x render and a preview of this rect on 2026-11-22.",
       "recorded": "2026-11-22",
       "recorded_by": "handoff_v2s_standard_parts_cite_their_spec_sheets"
+    },
+    {
+      "document": "NAS6403-NAS6420 Rev 4.pdf",
+      "page": 1,
+      "label": "NAS6403 shank straightness (BB) cell of the sheet-1 second table",
+      "rect": [
+        267.5,
+        507.5,
+        291.0,
+        514.5
+      ],
+      "match": [
+        "row NAS6403, column BB"
+      ],
+      "shows": "The BB cell of row NAS6403 in the sheet-1 second table (U/W/X/Y/AA/BB/CC), the one printing .0040: the shank-straightness rate per inch of length. The table sits below the first (C to TD) dimension table; BB is its sixth column, between AA and CC. Rect read off an 8x preview on 2026-12-14.",
+      "recorded": "2026-12-14",
+      "recorded_by": "handoff_a_rate_and_a_stack_line_show_their_own_crop"
+    },
+    {
+      "document": "NAS6303-NAS6320 Rev 4.pdf",
+      "page": 1,
+      "label": "NAS6304/NAS6305 shank straightness (BB) merged cell of the sheet-1 second table",
+      "rect": [
+        234.0,
+        508.5,
+        258.0,
+        522.0
+      ],
+      "match": [
+        "rows NAS6304 and NAS6305 (one merged cell), column BB"
+      ],
+      "shows": "The BB cell shared by rows NAS6304 and NAS6305 in the sheet-1 second table (U/W/X/Y/AA/BB/CC), printing .0030: the shank-straightness rate per inch of length. One merged cell spanning the two rows. The sheet has no text layer, so this rect is the only locator. Rect read off an 8x preview on 2026-12-14.",
+      "recorded": "2026-12-14",
+      "recorded_by": "handoff_a_rate_and_a_stack_line_show_their_own_crop"
+    },
+    {
+      "document": "NAS6303-NAS6320 Rev 4.pdf",
+      "page": 1,
+      "label": "NAS6304 unplated D Dia cell of the sheet-1 first table",
+      "rect": [
+        176.5,
+        309.0,
+        200.5,
+        322.5
+      ],
+      "match": [
+        "row NAS6304, column D Dia / Unplated"
+      ],
+      "shows": "The Un-plated column of D Dia, row NAS6304, in the sheet-1 first dimension table: the two stacked values .2495 over .2490 (max over min). Recorded so that a citation of this cell is not taken for the BB straightness cell declared on the same sheet (a sheet's only region answers every citation on it). Rect read off a 5x render on 2026-12-14.",
+      "recorded": "2026-12-14",
+      "recorded_by": "handoff_a_rate_and_a_stack_line_show_their_own_crop"
+    },
+    {
+      "document": "NAS8702-8716.pdf",
+      "page": 2,
+      "label": "NAS8703 shank straightness (Z) cell of TABLE I (continued)",
+      "rect": [
+        517.0,
+        177.5,
+        546.0,
+        188.0
+      ],
+      "match": [
+        "row NAS8703, column Z"
+      ],
+      "shows": "The Z /6/ cell of row NAS8703 in TABLE I - DIMENSIONS (CONTINUED), printing .0040: the shank-straightness rate per inch of length. The Z column is the last; NAS8702 above it also prints .0040, so only the row picks the cell. Rect read off an 8x preview on 2026-12-14.",
+      "recorded": "2026-12-14",
+      "recorded_by": "handoff_a_rate_and_a_stack_line_show_their_own_crop"
+    },
+    {
+      "document": "NAS1151- NAS1158.PDF",
+      "page": 2,
+      "label": "NAS1153 shank straightness (Z) cell of TABLE II",
+      "rect": [
+        260.0,
+        188.0,
+        297.0,
+        209.5
+      ],
+      "match": [
+        "row NAS1153, column Z"
+      ],
+      "shows": "The Z cell of row NAS1153 in TABLE II - DIMENSIONS, printing .0040: the shank-straightness rate per inch of length. The NAS1151 and NAS1152 Z cells above it print .0040 too, so only the row picks the cell. Rect read off a 5x render on 2026-12-14; the sheet is a skewed photocopy, so the rect follows the cell's ruled edges.",
+      "recorded": "2026-12-14",
+      "recorded_by": "handoff_a_rate_and_a_stack_line_show_their_own_crop"
     }
   ]
 }

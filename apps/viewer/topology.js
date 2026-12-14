@@ -136,6 +136,10 @@
     },
   });
 
+  // What the Preview's source chip says of an edge that carries a rate per
+  // length in place of a band: its hover is the rate (VA.reviewRateText).
+  VA.RATE_SOURCE_LABEL = "a rate per length";
+
   VA.valueSourceText = function (source) {
     return "value source `" + String(source) + "`, which this viewer has no " +
       "branch for — scripts/build_topology_projection.py's VALUE_SOURCES and " +

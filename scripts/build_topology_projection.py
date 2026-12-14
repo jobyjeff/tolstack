@@ -102,7 +102,7 @@ from build_viewer_crops import croppable as _croppable  # noqa: E402
 from build_viewer_crops import DEFAULT_DC_ROOT, run_dirs  # noqa: E402
 from build_part_names_projection import drawing_number  # noqa: E402
 from tolerance_stack.stack import CONFIDENCES, SCHEMA_HARDWARE  # noqa: E402
-from tolerance_stack import callout_links  # noqa: E402
+from tolerance_stack import callout_links, model_review  # noqa: E402
 from tolerance_stack.model_view import model_view, part_label  # noqa: E402
 from tolerance_stack.topology import (  # noqa: E402
     Contribution,
@@ -1180,7 +1180,8 @@ def value_source(edge: Edge) -> str:
     return "stack_ref" if edge.dimension_ref else "inline"
 
 
-def crop_key(topology: Topology, edge: Edge) -> Optional[Dict[str, str]]:
+def crop_key(topology: Topology, edge: Edge,
+             rate_source_ref: Any = None) -> Optional[Dict[str, str]]:
     """This edge's crop-lookup key in ``crops.json`` -- two disjoint spaces.
 
     A ``dimension_ref`` edge re-expresses a committed stack element -- same id,
@@ -1217,7 +1218,15 @@ def crop_key(topology: Topology, edge: Edge) -> Optional[Dict[str, str]]:
         raw = json.loads(stack_path.read_text(encoding="utf-8"))
         return {"stack": raw["id"], "element": ref["element"]}
     dimension = edge.dimension
-    if dimension is None or not _croppable(dimension.source_ref):
+    if dimension is None:
+        # An edge with no value of its own but a rate per length
+        # (``per_length``) crops that rate's citation, into the same
+        # ``by_topology`` space (``scripts/build_viewer_crops.py`` reads it
+        # there).
+        if _croppable(rate_source_ref):
+            return {"topology": topology.id, "edge": edge.id}
+        return None
+    if not _croppable(dimension.source_ref):
         return None
     return {"topology": topology.id, "edge": edge.id}
 
@@ -1706,9 +1715,11 @@ def project_node(topology: Topology, node: Node, branch_nodes: Sequence[str],
 def project_edge(topology: Topology, edge: Edge,
                  drawing_status: Optional[Dict[str, Any]] = None,
                  links: Optional[Dict[str, Any]] = None,
-                 opens: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+                 opens: Optional[Dict[str, str]] = None,
+                 rates: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
     dimension = edge.dimension
     transform = topology.transform(edge.transform)
+    rate = (rates or {}).get(edge.id)
     return {
         "id": edge.id,
         "name": edge.name,
@@ -1723,6 +1734,9 @@ def project_edge(topology: Topology, edge: Edge,
         # `null` where the document says nothing.
         "open": (opens or {}).get(edge.id),
         "dimension_ref": edge.dimension_ref,
+        # The rate per length an edge carries in place of a band
+        # (`rate_statements`), as the hit list words it; `null` on any other.
+        "rate": rate["rate"] if rate else None,
         # Resolved, not verbatim: `topology_vpa_output_to_pitch_plate.json`
         # contains no numbers at all, so the verbatim document cannot carry the
         # values this page renders. `load_topology` resolved them out of the
@@ -1735,7 +1749,7 @@ def project_edge(topology: Topology, edge: Edge,
         # ruling's value, not a missing tolerance (the SOP's "A ruling").
         "zero_width": bool(dimension is not None and dimension.min == dimension.max
                            and confidence_of(dimension) != RULED_CONFIDENCE),
-        "crop_key": crop_key(topology, edge),
+        "crop_key": crop_key(topology, edge, rate["source_ref"] if rate else None),
         # The edge's DEFAULT transform, already unit-resolved. A study may
         # override it; the study's own chain rows carry what actually applied.
         "transform": {
@@ -2029,6 +2043,19 @@ def open_statements(raw: Dict[str, Any]) -> Dict[str, str]:
             if isinstance(e, dict) and e.get("id") and e.get("open")}
 
 
+def rate_statements(raw: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Each edge's ``per_length`` block by edge id: ``rate`` as the hit list
+    words it (:func:`tolerance_stack.model_review.rate_of`) and the block's own
+    ``source_ref``, which the crop builder reads whole. Read off the document,
+    since the loader's ``Edge`` does not carry it."""
+    out: Dict[str, Dict[str, Any]] = {}
+    for e in raw.get("edges") or []:
+        rate = model_review.rate_of(e) if isinstance(e, dict) else None
+        if rate and e.get("id"):
+            out[e["id"]] = {"rate": rate, "source_ref": e["per_length"].get("source_ref")}
+    return out
+
+
 def topology_gaps(topology: Topology, studies: Sequence[Dict[str, Any]],
                   hardware: Dict[str, Any],
                   opens: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
@@ -2164,7 +2191,8 @@ def project_topology(path: Path, raw: Dict[str, Any], topology: Topology,
         return dimension_drawing_status(edge, part, runs_known, spec)
 
     opens = open_statements(raw)
-    edge_rows = [project_edge(topology, e, drawing_status(e), link_rows, opens)
+    rates = rate_statements(raw)
+    edge_rows = [project_edge(topology, e, drawing_status(e), link_rows, opens, rates)
                  for e in topology.edges]
     return {
         "id": topology.id,
