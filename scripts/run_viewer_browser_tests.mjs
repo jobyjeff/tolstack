@@ -4134,10 +4134,13 @@ async function testTheChecklist(browser, label) {
     }
     await page.selectOption(`${form} select.ck__verdict`, "checked");
     // The picker cancelled: everyday words under Sign, never the exception.
+    // The line says it is signing while the press is in flight, so wait past
+    // that word: read at once, the check sampled the press, not its outcome
+    // (2026-12-13, a 20-100 ms write path lost the race every run).
     await page.click(`${form} button.ck__go`);
     await page.waitForFunction((f) => {
       const s = document.querySelector(`${f} .ck__said`);
-      return s && s.textContent.length > 0;
+      return s && s.textContent.length > 0 && s.textContent !== window.ViewerApp.REVIEW_SIGNING_WORDS;
     }, form, { timeout: 10000 }).catch(() => {});
     const refused = await page.$eval(`${form} .ck__said`, (n) => n.textContent).catch(() => "");
     console.log(`  the picker cancelled: "${refused}"`);
