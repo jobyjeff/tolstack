@@ -1,0 +1,23 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "an open dimension is on the gap list under its own heading, counted, linked to its edge and saying what it waits on; a derived gap is not",
+  "mutations": [
+    {
+      "contract": "A gap row about an edge names it as a link to the edge.",
+      "note": "Declared with the guard by handoff a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived (2026-12-13). The rows go back to a plain name, so nothing on the list leads to its edge.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "        if (gap.edge_name && gap.edge) {",
+      "replace": "        if (false) {",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived.md"
+    },
+    {
+      "contract": "A gap group's heading carries its count.",
+      "note": "Declared with the guard by handoff a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived (2026-12-13). The heading loses its count.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "        group.heading + \" (\" + group.gaps.length + \")\");",
+      "replace": "        group.heading);",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived.md"
+    }
+  ]
+}

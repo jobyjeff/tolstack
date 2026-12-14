@@ -132,12 +132,9 @@
   // confidence is null because there is no citation to grade. Annotating it
   // does not give it a value -- a binding is identity, never a value source --
   // but it pins down which feature a reader has to go and read a band for.
-  // (The projection writes `value_source: "derived"` on EVERY edge with no
-  // dimension, so that field cannot tell these apart and is not read.) A
-  // clearance has no part to annotate and is not one. The gap list and the
-  // row badges still read the
-  // confidence alone: ISSUE_20260930_a_valueless_structural_edge_is_invisible_
-  // to_the_gap_list.md owns widening those.
+  // (Its `value_source` is `open`, and the gap list carries it as
+  // `no_value_recorded`, since 2026-12-13.) A clearance has no part to
+  // annotate and is not one.
   VA.needsAnnotation = function (confidence, edge) {
     if (VA.UNVERIFIED_CONFIDENCES.indexOf(confidence) !== -1) return true;
     return !!(edge && !edge.dimension && edge.kind !== "gap");

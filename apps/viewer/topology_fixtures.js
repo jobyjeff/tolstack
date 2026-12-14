@@ -159,6 +159,12 @@
 // 2026-12-11), all shape and no number: every projected node's `fit_role`
 // (`null` -- no demo node declares which end of a fit it is; the builder writes
 // `null` for an undeclared one).
+//
+// The fourteenth (a_valueless_structural_edge_is_on_the_gap_list_and_never_
+// reads_derived, 2026-12-13), all shape and no number: every projected edge's
+// `open` (`null` -- no demo edge says what it waits on). No demo structural
+// edge lacks a value, so none reads `open`; the fast tier's open edge is a
+// copy built in its own test.
 
 (function (VA) {
   "use strict";
@@ -671,6 +677,7 @@
             "note": null,
             "properties": {},
             "value_source": "stack_ref",
+            "open": null,
             "dimension_ref": {
               "stack": "docs/tolerance_stacks/stack_demo_joint.json",
               "element": "plate"
@@ -739,6 +746,7 @@
             "note": null,
             "properties": {},
             "value_source": "stack_ref",
+            "open": null,
             "dimension_ref": {
               "stack": "docs/tolerance_stacks/stack_demo_joint.json",
               "element": "washer"
@@ -807,6 +815,7 @@
             "note": null,
             "properties": {},
             "value_source": "inline",
+            "open": null,
             "dimension_ref": null,
             "dimension": {
               "id": "arm_pin_to_tip",
@@ -862,6 +871,7 @@
             "note": null,
             "properties": {},
             "value_source": "inline",
+            "open": null,
             "dimension_ref": null,
             "dimension": {
               "id": "post_bushing_offset",
@@ -903,6 +913,7 @@
             "note": null,
             "properties": {},
             "value_source": "stack_ref",
+            "open": null,
             "dimension_ref": {
               "stack": "docs/tolerance_stacks/stack_demo_joint.json",
               "element": "eye"
@@ -964,6 +975,7 @@
             "note": null,
             "properties": {},
             "value_source": "derived",
+            "open": null,
             "dimension_ref": null,
             "dimension": null,
             "confidence": null,
@@ -2003,7 +2015,7 @@
     var edge = function (id, confidence, ref) {
       return { id: id, name: id.replace(/_/g, " "), kind: "structural", part: "bracket",
         from: "base_datum", to: "base_post_seat", note: null, properties: {},
-        value_source: "inline", dimension_ref: null,
+        value_source: "inline", open: null, dimension_ref: null,
         dimension: { id: id, name: id.replace(/_/g, " "), nominal: 5.0, min: 4.9, max: 5.1,
           role: null, lmc: null, mmc: null, plus_minus: null, hardware_ref: null,
           source_ref: ref, note: null, form: null },

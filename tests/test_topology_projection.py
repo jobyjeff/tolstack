@@ -992,7 +992,8 @@ def test_a_study_that_refuses_to_sum_is_carried_as_a_result(topologies):
 
 
 def test_a_derived_gap_is_a_state_of_its_own(before_projection):
-    """Three value sources, and the third is not "a dimension nobody filled in".
+    """A derived gap is a value source of its own, and it is not "a dimension
+    nobody filled in" (that one is `open`).
 
     A derived gap is the quantity a study computes. The projection words it as
     its own state so the page can too -- rendering it like a missing value would
@@ -1544,6 +1545,82 @@ def test_the_gap_list_names_an_unstated_contact_and_an_unfolded_form():
     topology.edges[1].interface = "clearance"
     assert all(r["kind"] != "contact_kind_not_stated"
                for r in B.topology_gaps(topology, [], {"entries": []}))
+
+
+def test_a_valueless_structural_edge_is_open_and_on_the_gap_list_a_gap_edge_is_not():
+    """Two edges with no dimension, two meanings
+    (ISSUE_20260930_a_valueless_structural_edge_is_invisible_to_the_gap_list).
+
+    A ``gap`` edge's missing value is the residual a study computes: value
+    source ``derived``, and never a gap row. A ``structural`` edge's is a
+    dimension of a named part nobody has a number for: value source ``open``,
+    and a ``no_value_recorded`` row whose line is its ``open`` statement where
+    it has one, else its name -- listed above the unverified values.
+    """
+    from tolerance_stack.stack import SourceRef
+    from tolerance_stack.topology import Dimension, Edge, Node, Part, Topology
+
+    topology = Topology(
+        id="t", title="t", units="mm",
+        parts=[Part(id="a", name="a"), Part(id="b", name="b")],
+        nodes=[Node(id="na", name="na", parts=("a",), kind="datum_feature"),
+               Node(id="na2", name="na2", parts=("a",), kind="datum_feature"),
+               Node(id="na3", name="na3", parts=("a",), kind="datum_feature"),
+               Node(id="nb", name="nb", parts=("b",), kind="datum_feature")],
+        edges=[
+            Edge(id="said", name="said open", from_node="na", to_node="na2", part="a"),
+            Edge(id="quiet", name="quiet open", from_node="na2", to_node="na3", part="a"),
+            Edge(id="v", name="valued", from_node="na", to_node="na3", part="a",
+                 dimension=Dimension(id="v", name="valued", nominal=1.0, min=0.9,
+                                     max=1.1, source_ref=SourceRef(kind="assumed"))),
+            Edge(id="g", name="the gap", from_node="na3", to_node="nb", kind="gap",
+                 interface="clearance"),
+        ])
+    assert [B.value_source(e) for e in topology.edges] == ["open", "open", "inline", "derived"]
+    opens = B.open_statements({"edges": [{"id": "said", "open": "sheet 3 leaves it unplaced"},
+                                         {"id": "g", "open": ""}]})
+    assert opens == {"said": "sheet 3 leaves it unplaced"}
+    rows = B.topology_gaps(topology, [], {"entries": []}, opens)
+    assert [(r["kind"], r["edge"], r["text"]) for r in rows] == [
+        ("no_value_recorded", "said", "sheet 3 leaves it unplaced"),
+        ("no_value_recorded", "quiet", "quiet open"),
+        ("unverified_value", "v", "valued"),
+    ]
+    # The kind sorts where the rows do: above `unverified_value`.
+    kinds = list(B.TOPOLOGY_GAP_KINDS)
+    assert kinds.index("no_value_recorded") < kinds.index("unverified_value")
+    # The projected edge carries the statement, and `null` where there is none.
+    assert B.project_edge(topology, topology.edges[0], opens=opens)["open"] == \
+        "sheet 3 leaves it unplaced"
+    assert B.project_edge(topology, topology.edges[1], opens=opens)["open"] is None
+
+
+@pytest.mark.parametrize("topology_id", ["vpa_end_stop_v2", "vpa_pitch_linkage"])
+def test_both_models_list_every_open_edge_and_no_derived_one(projection, topology_id):
+    """On the committed models: the ``no_value_recorded`` rows are exactly the
+    ``open`` edges, every one structural, and no ``derived`` edge is among them.
+    v2's 104 edges once carried no value and the panel said nothing was missing
+    (the issue's 2026-11-20 addendum)."""
+    row = projected(projection, topology_id)
+    edges = {e["id"]: e for e in row["edges"]}
+    listed = [g["edge"] for g in row["gaps"] if g["kind"] == "no_value_recorded"]
+    open_ids = [e["id"] for e in row["edges"] if e["value_source"] == "open"]
+    assert listed == open_ids and listed, topology_id
+    assert all(edges[i]["kind"] == "structural" and edges[i]["dimension"] is None
+               for i in listed)
+    assert all(e["kind"] == "gap" for e in row["edges"] if e["value_source"] == "derived")
+    # A row's line is the edge's `open` statement where it has one.
+    for gap in row["gaps"]:
+        if gap["kind"] == "no_value_recorded":
+            assert gap["text"] == (edges[gap["edge"]]["open"] or gap["edge_name"])
+
+
+def test_v2s_unplaced_boss_reads_its_open_statement_on_the_gap_list(projection):
+    row = projected(projection, "vpa_end_stop_v2")
+    (gap,) = [g for g in row["gaps"]
+              if g["edge"] == "hub_boss_to_tan_link_mount_fasteners"]
+    assert gap["kind"] == "no_value_recorded"
+    assert gap["text"].startswith("Neither 212966-006 A nor 212966-007 A.1 places")
 
 
 def test_a_node_row_carries_its_size_and_its_gap():

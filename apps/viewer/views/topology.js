@@ -2505,7 +2505,7 @@
       // study, so it is on screen before one is picked — which is also the
       // state a reader arrives in. So is the link panel.
       root.appendChild(linksPanel(topoProj, media));
-      root.appendChild(gapsPanel(topoProj));
+      root.appendChild(gapsPanel(topoProj, null));
       return root;
     }
 
@@ -2520,7 +2520,7 @@
     if (study.status !== "ok") {
       root.appendChild(errorBlock(study));
       root.appendChild(linksPanel(topoProj, media));
-      root.appendChild(gapsPanel(topoProj));
+      root.appendChild(gapsPanel(topoProj, study));
       return root;
     }
 
@@ -2548,7 +2548,7 @@
       root.appendChild(more);
     }
     root.appendChild(linksPanel(topoProj, media));
-    root.appendChild(gapsPanel(topoProj));
+    root.appendChild(gapsPanel(topoProj, study));
     return root;
   };
 
@@ -2796,8 +2796,10 @@
   // and counted in the summary line: pitch_system carries 38 gap rows, and 38
   // lines always-open is a wall nobody reads — but a count in a heading is a
   // number a reader can act on. Every row's words come from the projection; the
-  // heading and the way out come from VA.GAP_KINDS.
-  function gapsPanel(topoProj) {
+  // heading and the way out come from VA.GAP_KINDS. A row about an edge links
+  // to it, the shape of the open-terms fold (`study`, when one is selected,
+  // rides along so the link keeps it).
+  function gapsPanel(topoProj, study) {
     var panel = VA.el("section", "tvgaps");
     var groups = VA.topologyGapGroups(topoProj);
     // An empty list shows nothing: "nothing is missing" is a negation, and on
@@ -2819,7 +2821,13 @@
       var list = VA.el("ul", "tvgaps__list");
       group.gaps.forEach(function (gap) {
         var item = VA.el("li", "tvgaps__item");
-        if (gap.edge_name) {
+        if (gap.edge_name && gap.edge) {
+          var link = VA.el("a", "tvgaps__where", gap.edge_name);
+          link.setAttribute("href", VA.viewerLink({
+            topology: topoProj.id, study: study ? study.id : null, edge: gap.edge }));
+          item.setAttribute("data-edge", gap.edge);
+          item.appendChild(link);
+        } else if (gap.edge_name) {
           item.appendChild(VA.el("span", "tvgaps__where", gap.edge_name));
         } else if (gap.hardware_id) {
           item.appendChild(VA.el("span", "tvgaps__where", gap.hardware_id));
@@ -3157,12 +3165,17 @@
 
     var source = VA.VALUE_SOURCES[record.valueSource];
     var chips = VA.el("div", "detail__chips");
-    chips.appendChild(VA.markGeneralNote(VA.chip(VA.confidenceClass(record.confidence),
-      record.confidenceLabel), record.citation));
+    // An edge with no value has no citation to grade: its source chip says
+    // why (open, or derived), so a "no value" chip beside it is an echo.
+    var graded = !(source && (record.confidence === null || record.confidence === undefined));
+    if (graded) {
+      chips.appendChild(VA.markGeneralNote(VA.chip(VA.confidenceClass(record.confidence),
+        record.confidenceLabel), record.citation));
+    }
     chips.appendChild(VA.chip("chip--kind chip--word", VA.elementKindWord(record.elementKind)));
     if (record.jointKind) chips.appendChild(VA.chip("chip--kind chip--word", VA.interfaceKindWord(record.jointKind)));
     chips.appendChild(source
-      ? VA.chip("chip--source", source.label, source.title)
+      ? VA.chip("chip--source", source.label, record.open || source.title)
       : VA.chip("chip--unlabelled", record.valueSource,
                 VA.valueSourceText(record.valueSource)));
     if (record.zeroWidth) {

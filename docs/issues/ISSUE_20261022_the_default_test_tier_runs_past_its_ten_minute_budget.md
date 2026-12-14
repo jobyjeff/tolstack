@@ -928,3 +928,12 @@ in the review worktree on the merged tree (`f0fb38f2`), run alone: 697 s (2 fail
 3352 passed, 28 skipped, 5 deselected; the two fails are the documented worktree
 JS-suite reds). Over budget by 1m37s. No `--durations` taken. Ledger row recorded
 (`--role review`).
+
+## 2026-12-13 measurement (`a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived`)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the worktree,
+run alone: 719 s (4 failed, 3354 passed, 28 skipped, 5 deselected). Two fails are
+the documented worktree JS-suite reds; the other two were this branch's own (the
+race-rows literal, and specs citing a lesson not yet written), fixed and re-run
+green. Over budget by 1m59s. No `--durations` taken. Ledger row recorded
+(`--role tactical`).

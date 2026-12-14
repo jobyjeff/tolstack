@@ -918,6 +918,7 @@ body { display: flex; flex-direction: column; }
 .tvmark--no_value { color: var(--muted); }
 .tvmark--inferred { color: var(--inferred); }
 .tvmark--no_tolerance { color: var(--zero); }
+.tvmark--derived { color: var(--muted); }
 .tvmark__head { color: var(--muted); vertical-align: middle; }
 /* A criterion's scope word, ahead of it in the same cell. */
 .tvtotal__criterion .chip--budget { margin-right: 6px; }
@@ -1521,6 +1522,8 @@ dialog#legend-dialog::backdrop, dialog#worksheet-dialog::backdrop {
 .tvgaps__list { margin: 0; padding-left: 18px; }
 .tvgaps__item { font-size: var(--t-dense); margin-bottom: 3px; }
 .tvgaps__where { color: var(--accent); margin-right: 6px; }
+a.tvgaps__where { text-decoration: none; }
+a.tvgaps__where:hover, a.tvgaps__where:focus-visible { text-decoration: underline; }
 
 /* --- the kinematic study page (views/kinematic.js) ----------------------
    the_viewer_shows_a_kinematic_study, 2026-10-20. Since 2026-10-28 the page
