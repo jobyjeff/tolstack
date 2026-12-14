@@ -945,3 +945,7 @@ worktree on the merged tree (`d23e6ad3`), run alone: 742 s (3 failed, 3355 passe
 28 skipped, 5 deselected). The three fails are the two documented worktree JS-suite
 reds and the MAX_PATH red (`ISSUE_20261201_a_long_handoff_slug_...`). Over budget
 by 2m22s. No `--durations` taken. Ledger row recorded (`--role review`).
+
+## Measurement 2026-12-13 (tactical, the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider --durations=15` in the worktree, run alone, with the scratch root's projections junctioned under `data/projections/`: 776 s (1 failed, 3384 passed, 20 skipped, 5 deselected). Over budget by 2m56s. The one fail is filed as `ISSUE_20261213_v2s_contact_suggestions_rebuilt_from_todays_data_no_longer_match_the_pinned_empty_seats.md`. An earlier run of the same tier, without the junctions, took 782 s. Top of `--durations`: `test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same` 117.9 s; `test_mutation_witnesses.py::test_the_scan_and_the_run_agree_on_which_guards_exist` setup 59.2 s; `test_annotate_js_suite` 41.2 s; `test_mutation_witnesses.py::test_closing_the_concatenation_seam_is_load_bearing` 28.1 s; `test_viewer_js_suite` 24.6 s; `test_mutation_witnesses.py::test_passing_over_the_skip_arm_is_load_bearing` 20.7 s; `test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree` 17.4 s; the rest under 14 s. Ledger row recorded.
