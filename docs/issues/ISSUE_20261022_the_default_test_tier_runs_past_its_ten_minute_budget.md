@@ -981,3 +981,16 @@ of `--durations=15`:
 | 14.5 | `test_feature_frames.py::test_real_every_bound_end_of_the_study_has_a_bound_frame` |
 | 13.6 | `test_topology_projection.py::test_installing_a_mesh_flips_exactly_that_parts_fact` |
 | 10.5 | `test_callout_links.py::test_a_new_export_changes_the_model_and_lists_what_changed` |
+
+## 2026-12-14: the batch-merge candidate, 744 s and 786 s (over by 2m24s and 3m06s)
+
+Run in the batch-merge candidate worktree (integration `208560fc` with master `88ceea99`
+merged, `c19e16b9`), bridged and rebuilt first:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfE --durations=15`.
+Run 1: 2 failed, 3384 passed, 19 skipped, 5 deselected in 742 s (744 s wall). One red was the
+viewer JS wrapper refusing a projection made stale mid-run when drawing-checker's batch merge
+re-exported its callout index. Run 2, after a second rebuild: 1 failed (the known contact red),
+3385 passed, 19 skipped, 5 deselected in 786 s. Nothing else heavy ran beside either run. Slowest:
+`test_real_both_readers_classify_every_installed_face_the_same` 114 s, the mutation-witness scan
+setup 42 s, the annotate JS wrapper 39 s. Both ledger rows recorded.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261214_triage_sweep.md)
