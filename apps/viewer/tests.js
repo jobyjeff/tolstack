@@ -15153,6 +15153,39 @@
         eq(VA.reviewSurfaceState(null, "x"), null);
       });
 
+    await test("a line's Sign block says its rate and asks the rate's questions of it, and marks a " +
+      "whole-sheet picture and a sheet a note calls missing that is in hand", function () {
+        var rate = { characteristic: "straightness", rate: 0.004, reading: "indicator", overall: null,
+          library: { subject: "NAS6403U11D", field: "shank_straightness_BB" },
+          citation: { kind: "spec", document: "NAS6403-NAS6420 Rev 4.pdf", sheet: 1, cell: "row NAS6403, column BB",
+                      callout: ".0040" } };
+        var line = { id: "edge:span", kind: "edge", rate: rate, crop_whole_sheet: true,
+          in_hand: [{ document: "NAS8703", file: "NAS8702-8716.pdf" }],
+          required: ["value_is_the_callout", "crop_shows_the_callout"],
+          questions: ["value_is_the_callout", "callout_is_this_feature", "crop_shows_the_callout",
+                      "edge_joins_its_features"] };
+        var signed = { event_id: "e1", recorded_by: "agent:x", created_at: "2026-12-12T00:00:00+00:00",
+          answers: { value_is_the_callout: "yes", callout_is_this_feature: "yes", crop_shows_the_callout: "no",
+                     edge_joins_its_features: "yes" }, evidence: [{ note: "n" }] };
+        var state = { state: "checked", event: "e1", changed: [] };
+        var root = render(function (r) { r.appendChild(VA.renderReviewBlock(line, state, { events: [signed] })); });
+        has(root.textContent, "straightness 0.004 per unit length, read by indicator — NAS6403-NAS6420 Rev 4.pdf");
+        has(root.textContent, VA.REVIEW_WHOLE_SHEET_WORDS);
+        has(root.textContent, "NAS8703" + VA.REVIEW_IN_HAND_WORDS);
+        has(root.textContent, VA.REVIEW_QUESTIONS.value_is_the_callout.rate);
+        has(root.textContent, VA.REVIEW_QUESTIONS.crop_shows_the_callout.rate);
+        eq(root.textContent.indexOf(VA.REVIEW_QUESTIONS.value_is_the_callout.words), -1);
+        // A line with none of them says none of it, and asks the callout's questions.
+        var plain = render(function (r) {
+          r.appendChild(VA.renderReviewBlock({ id: "edge:p", kind: "edge", questions: line.questions },
+                                             state, { events: [signed] }));
+        });
+        eq(plain.textContent.indexOf(VA.REVIEW_WHOLE_SHEET_WORDS), -1);
+        eq(plain.textContent.indexOf(VA.REVIEW_IN_HAND_WORDS), -1);
+        eq(plain.textContent.indexOf("per unit length"), -1);
+        has(plain.textContent, VA.REVIEW_QUESTIONS.value_is_the_callout.words);
+      });
+
     await test("a kinematic study's rows set beside its hub chain are listed under the chain's own " +
       "row with the features' figure, and its header counts them", function () {
         var study = withAStudyRef();
