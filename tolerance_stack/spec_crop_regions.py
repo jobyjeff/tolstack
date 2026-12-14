@@ -62,6 +62,11 @@ A page with a context and no matching region crops the context and highlights
 nothing, which is honest; a page with a region and no context crops the region,
 exactly as before.
 
+A region that lies outside its page's context (a second table below the one the
+context frames: NAS6403 sheet 1's straightness table) is not boxed off the edge of
+the crop: ``scripts/build_viewer_crops.py`` widens the frame to the context plus
+the region and a margin under it.
+
 Stdlib only, like every other module in this package.
 """
 
