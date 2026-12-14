@@ -889,3 +889,9 @@ About 36 minutes over the 30-minute budget. Slot wait 0 s. The runner wrote its 
 ledger row. Slowest: the annotate pane's browser check 349 s, the right-click menus
 281 s, the model drawn alone 253 s, the binding form 206 s, a feature opens on its own
 view 191 s.
+
+## 2026-12-13 review measurement (`a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived`)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/gapv`,
+merged tree `d23e6ad3` (tree `1a503671`): 4132 s, 54/56 (the two known integration
+reds), slot wait 0. The runner wrote its own `merge` ledger row.

@@ -772,6 +772,15 @@ deliberately absent here). Recipe and the resolution-ceiling trick are in
 
 Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
 
+- [ ] **A word split in two (`value_source` `derived` → `open` + `derived`,
+      2026-12-13) moves every reader that keyed on the old word.** Grep
+      `value_source ===` and the generated list's name across `apps/`: one
+      reader styles the row (`tvrow--derived`, italic), one picks the grid
+      mark (`VA.rowSourcingMark`), one the Preview chip. Check each one still
+      means what it did. That review found all of them re-pointed. Its
+      `test_the_issue_each_mutation_cites_is_in_the_tree` red was MAX_PATH from
+      the long slug (264 characters), not the diff.
+
 - [ ] **An existing gap reason given a new meaning, under a page sentence
       written for the old one; and a ruling carried to a sibling sheet in
       Jeff's name.** 2026-12-12 (`two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap`):

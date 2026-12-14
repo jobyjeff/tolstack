@@ -937,3 +937,11 @@ the documented worktree JS-suite reds; the other two were this branch's own (the
 race-rows literal, and specs citing a lesson not yet written), fixed and re-run
 green. Over budget by 1m59s. No `--durations` taken. Ledger row recorded
 (`--role tactical`).
+
+## 2026-12-13 review measurement (`a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived`)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the review
+worktree on the merged tree (`d23e6ad3`), run alone: 742 s (3 failed, 3355 passed,
+28 skipped, 5 deselected). The three fails are the two documented worktree JS-suite
+reds and the MAX_PATH red (`ISSUE_20261201_a_long_handoff_slug_...`). Over budget
+by 2m22s. No `--durations` taken. Ledger row recorded (`--role review`).
