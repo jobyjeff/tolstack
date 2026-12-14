@@ -15,13 +15,16 @@ holds the root, the tools and the logs.
 
 ## What the ten minutes off the list found that no acceptance line would have
 
-- **A form that never arms.** The 3D pane's form on the hub's inboard bearing
-  shoulder (a `high` proposal standing unchecked since 12-12) opened with an
-  empty Faces box and a greyed tick, and stayed so two minutes after the pane
-  had every part. A2 reads the grid's VERIFIED column; A7 reads the form's view
-  controls; neither presses the tick. The outboard shoulder's form did arm,
-  later than my press. So the two proposals batch 3 wrote for Jeff cannot be
-  ticked from the page as it stands, and nothing on the page says why.
+- **A form that arms in silence, 25 s after the double-click.** The 3D pane's
+  form on either of the hub's proposed bearing shoulders (`high` proposals
+  standing unchecked since 12-12) opens with an empty Faces box and a greyed
+  tick, and nothing says it is waiting for the pane; two of my probes pressed
+  inside that window, saw nothing, and I wrote "the form never arms" before a
+  third probe watched the button and saw it arm at 24 and 26 s, after which the
+  tick wrote one `bound` event in a second. The lesson for the walk is in
+  Gotchas; the lesson for the page is that a control that is not ready looks
+  exactly like one that is broken. A2 reads the grid's VERIFIED column; A7 reads
+  the form's view controls; neither presses the tick.
 - **A "your tick" that no tick can close.** The far-tab span's bolt has no mesh;
   the row still says "waits on your tick · its surface is not bound", the header
   counts it among the three, and the sheet prints it under "wait on a surface
@@ -50,11 +53,11 @@ added 13 hand readings and no link (batch 1 and 2 said so too).
 ## One change I would make to the acceptance list (for the strategy session; not made)
 
 Add a line that presses a write and reads the log: "Every control that writes
-(Sign, a tick on a standing proposal, a view save) says it is writing, writes
-one event, and the page shows the write within a few seconds; the walk counts
-the inbox's files before and after each press." Batch 2 proposed its first
-half; this walk's worst finding (the form that never arms) is a write control
-that cannot be pressed at all, which only a line that presses it would catch.
+(Sign, a tick on a standing proposal, a view save) says when it is not ready,
+says it is writing, writes one event, and the page shows the write within a few
+seconds; the walk counts the inbox's files before and after each press." Batch 2
+proposed its middle; this walk's own misreading (a form that looked dead for 25 s) is exactly what a
+line that presses and waits would have settled on the first try.
 Second choice stays A4 re-worded to the share on a direct link, which fell from
 46 of 120 to 46 of 133 this batch while the line kept passing.
 
@@ -91,7 +94,7 @@ would sit third batch running behind the page fixes and the open rows.
   before any was cited; all 16 were deleted and the manifest trimmed.
 - **Walk scripts** `tools/a1.py` … `a8.py`, `a2n.py`, `a6b.py`, `a6c.py` (batch
   2's, re-pointed; `a3.py` with the batch's new nodes and edges added),
-  `offc1.py` … `offc8.py` (this walk's), `count.py`.
+  `offc1.py` … `offc9.py` (this walk's; `offc9.py` is the tick re-test), `count.py`.
 - **Rate** came from a subagent reading the nine lessons and reviews, the board
   commits on `master`, the main checkout's `data/inbox/model-review/` by
   `recorded_by`, and `C:\workspace\dispatch\data\suite_times.jsonl`; its sums
