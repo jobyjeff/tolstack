@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: low
-status: triaged
+status: resolved
 area: model-review/crops
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261212_v1_is_worked_down_the_hit_list.md
 handoff: docs/sessions/HANDOFF_20261214_a_rate_and_a_stack_line_show_their_own_crop.md
+resolution: fixed in 3170dd66 on handoff/a_rate_and_a_stack_line_show_their_own_crop -- model_review._crop follows dimension_ref to the stack crop
 ---
 
 # A hit-list line on a `dimension_ref` edge shows no crop, though the stack's crop exists
@@ -35,3 +36,7 @@ The fix: `_crop` follows `dimension_ref` to the stack's crop, the way
 ## 2026-12-14 triage sweep
 
 Triaged into a_rate_and_a_stack_line_show_their_own_crop (med, sonnet), staged this sweep (item 3).
+
+## 2026-12-14 a_rate_and_a_stack_line_show_their_own_crop
+
+Done, in 3170dd66. 26 of the 31 lines (not 25) now carry the stack's crop; all 26 were re-answered (0481-0506), 3 of them `wrong`: `ISSUE_20261214_three_jb_nas77_lines_light_the_wrong_row_or_no_note.md`.

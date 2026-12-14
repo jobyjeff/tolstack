@@ -478,7 +478,9 @@ export const DECLARED_GUARDS = {
   // +3 -- an open dimension on the gap list, its Preview chip and row mark, and
   // the [real] list on both models. Each carries a spec, as does the derived
   // gap's row-mark check it changed.
-  fast: { declared: 659, enrollable: 659, names: "02755694d8e3" },
+  // 2026-12-14 (a_rate_and_a_stack_line_show_their_own_crop): one added -- an edge
+  // that carries a rate shows its rate's crop and says so -- with its spec.
+  fast: { declared: 660, enrollable: 660, names: "96ffd3ab0f81" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.

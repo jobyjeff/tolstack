@@ -41,3 +41,5 @@ tick" with no mesh to tick is an addendum on
 ## 2026-12-14 triage sweep
 
 Med beyond budget, deferred to 2026-12-28: row 2 is in a_rate_and_a_stack_line_show_their_own_crop (staged this sweep); rows 1 and 3 to 5 are batch 4 page work, held by the stop rule.
+
+2026-12-14: row 2 is done in a_rate_and_a_stack_line_show_their_own_crop (3170dd66): the rate edge's Preview shows its rate's crop, and its source chip reads "a rate per length" instead of "open".

@@ -42,3 +42,7 @@ What would light the cell, for whoever takes it:
 Sites: 28 spec-cited edges and 25 spec-cited feature sizes across the two models
 (count from the 2026-12-10 projection), plus the spec rows of the committed
 stacks (`by_stack`).
+
+## 2026-12-14 a_rate_and_a_stack_line_show_their_own_crop
+
+The count this issue's column-span design needs, read off a crops build of that handoff's tree: of the 70 spec-cited crops on the two models (edges, `dimension_ref` edges through their stack, node sizes), **49 light a whole row band** (v1 25, v2 24), 11 light a cell (all v2, all recorded by that handoff: the nine shank-straightness rates on four cells, and the two NAS6303 first-table spans on the NAS6304 D Dia cell), 6 are a unique text hit, and 4 are still the whole sheet (all v2). Those cells were recorded one at a time with `scripts/record_spec_crop_region.py`, which is the cost the column-span design would remove for the other 49.

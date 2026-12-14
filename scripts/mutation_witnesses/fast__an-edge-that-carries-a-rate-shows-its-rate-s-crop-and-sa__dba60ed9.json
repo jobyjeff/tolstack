@@ -1,0 +1,23 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "an edge that carries a rate shows its rate's crop, and says it carries a rate rather than that it has no value",
+  "mutations": [
+    {
+      "contract": "The record carries the edge's rate, so the Preview can say the edge has one.",
+      "note": "Declared with the guard by handoff a_rate_and_a_stack_line_show_their_own_crop (2026-12-14). The record drops the rate, and the chip reads \"open\" again.",
+      "file": "apps/viewer/element_record.js",
+      "find": "      rate: edge.rate || null,",
+      "replace": "      rate: null,",
+      "issue": "docs/issues/ISSUE_20261213_a_rate_cell_crops_the_wrong_table_or_the_whole_sheet.md"
+    },
+    {
+      "contract": "An edge that carries a rate wears the rate's own chip, never the open one.",
+      "note": "Declared with the guard by handoff a_rate_and_a_stack_line_show_their_own_crop (2026-12-14). The Preview's chip branch never fires, so the rate edge reads \"open — no value on record yet\".",
+      "file": "apps/viewer/views/topology.js",
+      "find": "    if (record.rate) {",
+      "replace": "    if (false) {",
+      "issue": "docs/issues/ISSUE_20261213_a_rate_cell_crops_the_wrong_table_or_the_whole_sheet.md"
+    }
+  ]
+}
