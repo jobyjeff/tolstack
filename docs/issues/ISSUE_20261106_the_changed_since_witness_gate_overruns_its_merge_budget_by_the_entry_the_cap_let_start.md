@@ -219,3 +219,11 @@ same command died after 53 s while building its shadow tree (a board move
 landed mid-copy). That attempt wrote a 15 s `partial` row; see
 `ISSUE_20261211_the_witness_gate_dies_when_a_board_move_lands_while_it_copies_docs_sessions.md`.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261211_triage_sweep.md)
+
+## 2026-12-14: the batch merge, 1802 s (over by 2 s)
+
+`node scripts/run_mutation_witness_tests.mjs --changed-since 88ceea99 --budget-min 30`, main
+checkout at `80590bf5` after the batch merge and a clean actuator rebuild: 61/61 witnessed, 61/266
+reached in 29m49s, 205 left to the sweep (budget); exit 0. The runner's ledger row says 1802 s
+(1846 s shell wall). No board move killed it this time.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261214_triage_sweep.md)

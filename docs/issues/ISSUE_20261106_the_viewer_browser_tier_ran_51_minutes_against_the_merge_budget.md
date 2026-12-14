@@ -920,3 +920,15 @@ view 191 s.
 Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/gapv`,
 merged tree `d23e6ad3` (tree `1a503671`): 4132 s, 54/56 (the two known integration
 reds), slot wait 0. The runner wrote its own `merge` ledger row.
+
+## 2026-12-14: the batch merge, 4154 s, 54/56 (the two known blade-chain reds)
+
+Run in the main checkout after the batch merge (`88ceea99` -> `338cf1d3`, then `80590bf5`) and a
+clean actuator rebuild (every stamp `dirty=False behind_trunk=0`):
+`node scripts/run_viewer_browser_tests.mjs`, sha `80590bf5`. 4151 s for 56 suites / 1046 checks,
+against the 1800 s budget: over by about 39 minutes. Run alone after the witness gate. The two reds
+are `ISSUE_20261213_two_real_browser_checks_red_on_integration_since_the_blades_axial_chain_landed.md`'s
+(the map 31/32, the study's one sheet 10/11), now on trunk and staged for a fix as
+`the_blade_chains_new_v2_rows_turn_three_real_checks_red`. No load-timeout reds this time. The
+runner wrote its own ledger row.
+(found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261214_triage_sweep.md)

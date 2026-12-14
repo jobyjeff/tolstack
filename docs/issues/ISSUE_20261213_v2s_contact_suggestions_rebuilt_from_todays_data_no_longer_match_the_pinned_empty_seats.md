@@ -41,3 +41,5 @@ newly installed mesh? Then either repin `V2_NODES_WITH_NOTHING` with the reason
 (the test's comment has the shape), or fix the data. The scratch root
 `C:\workspace\tolstack\data\scratch\sfp` holds the rebuilt projection until it
 is cleaned up.
+
+**2026-12-14 (triage sweep):** reproduced on the batch-merge candidate and on trunk after the merge (`338cf1d3`), merged past as a known red. Fix staged: `docs/sessions/HANDOFF_20261214_the_blade_chains_new_v2_rows_turn_three_real_checks_red.md`.
