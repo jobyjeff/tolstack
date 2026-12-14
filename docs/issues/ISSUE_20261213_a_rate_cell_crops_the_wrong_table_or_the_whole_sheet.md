@@ -28,3 +28,9 @@ so a region matching `row NAS6403, column BB` beats the first table's
 `row NAS8703, column Z /6/` and `row NAS1153, column Z`. Then rebuild the crops,
 and re-sign the four `wrong` spans through `scripts/review_model.py`. A crop is
 not in a line's snapshot, so a new crop does not un-sign them on its own.
+
+**A sibling site:** a rate edge's own Preview still shows no picture and says
+"open — no value on record yet". The topology projection attaches only a
+`dimension` edge's crop, and the Preview reads the edge's value, not its rate.
+The Sign block's Rate line is the only place the page states the rate. The
+handoff fenced the Preview, so this was not changed there.
