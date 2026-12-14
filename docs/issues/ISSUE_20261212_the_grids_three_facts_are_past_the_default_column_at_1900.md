@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: viewer/grid
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261211_the_grid_is_the_checklist.md
+class: viewer_narrow_window
+defer_until: 2026-12-28
 ---
 
 # The grid's three hit-list facts are past the default side column at 1900 and 1366
@@ -35,3 +37,7 @@ Options for a strategy session:
 
 Recommendation: 2, then 1 if 2 is not enough at 1366. Both change a layout
 rule other pages share, which is why this is not decided in the handoff.
+
+## 2026-12-14 triage sweep
+
+Med beyond budget, deferred to 2026-12-28: its rows are owned by the_page_says_it_in_the_readers_words, force-completed unmerged on 12-13; its rework is batch 4's first item, for the strategy session after Jeff answers. Jeff's live test (batch 4 issue, item 5) asks him about these columns.

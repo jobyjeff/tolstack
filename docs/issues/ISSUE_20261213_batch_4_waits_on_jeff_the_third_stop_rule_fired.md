@@ -4,10 +4,9 @@ priority: high
 status: open
 area: docs/PLAN_many_streams (the loop's stop rules)
 reporter: agent
-needs: jeff
-ask: Open the end-stop study on port 8000 after the batch merge, press the five things listed here, and say what you saw
 class: loop_stop
 found_by: docs/sessions/HANDOFF_20261212_batch_3_is_walked_counted_and_the_next_is_staged.md
+audience: strategy
 ---
 
 # Batch 4 waits on Jeff: the loop's third stop rule fired
@@ -51,3 +50,7 @@ and, with your own folder grant:
 
 Whatever he writes back is an answer for the plan's purposes; a strategy session
 records it in the plan (a State cell or a decision line) and stages batch 4.
+
+## 2026-12-14 triage sweep
+
+Ask demoted to audience: strategy. 'Say what you saw' is an answer a strategy session must act on, so it fails the 'done when he has done it' half of the test. The clicks in it that only Jeff can make are each their own needs: jeff issue (blade 1's race, the base-body bindings, the arm's face A), which the escalation step puts on his list. Left open, not staged: the plan's stop rule reserves batch 4 for a strategy session after his answer. Items 3 and 4 of 'What batch 4 would hold' were staged by this sweep as a_no_frame_row_says_why_it_has_no_frame and a_rate_and_a_stack_line_show_their_own_crop, and item 5 as the_blade_chains_new_v2_rows_turn_three_real_checks_red; do not stage them twice.

@@ -1,10 +1,11 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: viewer/browser-tier
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261212_the_pane_answers_a_hover_while_it_opens.md
+handoff: docs/sessions/HANDOFF_20261214_the_blade_chains_new_v2_rows_turn_three_real_checks_red.md
 ---
 
 # Two [real] browser checks are red on integration since the blade's axial chain landed
@@ -41,3 +42,7 @@ the new rows are meant to be there. That is the blade-chain handoff's own
 follow-up.
 
 **2026-12-14 (triage sweep):** reproduced on the batch-merge candidate and on trunk after the merge (`338cf1d3`), merged past as a known red. Fix staged: `docs/sessions/HANDOFF_20261214_the_blade_chains_new_v2_rows_turn_three_real_checks_red.md`.
+
+## 2026-12-14 triage sweep
+
+Triaged into the_blade_chains_new_v2_rows_turn_three_real_checks_red (staged by this sweep's merge worker).

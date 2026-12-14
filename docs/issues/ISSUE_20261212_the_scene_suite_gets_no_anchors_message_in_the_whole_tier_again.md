@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: med
-status: open
+status: resolved
 area: tests/browser annotate scene
 reporter: agent
 class: flaky_browser_suite
 found_by: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md
+resolution: fixed by the_pane_answers_a_hover_while_it_opens (merged 12-14) -- checked: the whole browser tier on trunk 80590bf5 and on candidate d23e6ad3 was 54/56 both times, the two reds being the blade-chain map and sheet, this suite green
 ---
 
 # The scene suite gets no anchors message in the whole tier again
@@ -65,3 +66,7 @@ Ten `--only` runs were green (22/22), two of them beside the default tier,
 with one or more anchors message seen each time. The red was whole-tier only,
 and the whole tier is the review's run, so this stays open until a whole tier
 is green on a tree that holds the wait.
+
+## 2026-12-14 triage sweep
+
+Resolved: the whole tier this issue waited on ran twice today on trees holding the wait, and this suite was green both times.

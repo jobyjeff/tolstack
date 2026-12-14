@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 class: datum_placed
 found_by: docs/sessions/HANDOFF_20261212_the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered.md
+defer_until: 2026-12-28
 ---
 
 # A plane datum written into a hinge support moves the hinge line by its tilt
@@ -46,3 +47,7 @@ Then the edge can be written from its datum, and a test pins that
 
 Measured in scratch roots under `C:/workspace/tolstack/data/scratch/ax1212/`
 (`exp1`, A → race; `a`, as landed).
+
+## 2026-12-14 triage sweep
+
+Med beyond budget, deferred to 2026-12-28: the edge direction works around it today (no row moves), so nothing on the page is wrong while it waits.

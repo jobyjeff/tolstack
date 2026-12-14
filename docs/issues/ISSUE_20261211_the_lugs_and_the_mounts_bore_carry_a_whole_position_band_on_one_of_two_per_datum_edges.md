@@ -1,12 +1,13 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 class: one_callout_two_edges
 found_by: docs/sessions/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
+defer_until: 2027-01-13
 ---
 
 # The lugs and the mount's bore carry a whole position band on one of two per-datum edges
@@ -45,3 +46,7 @@ own axis)? Or should the one study row keep carrying the whole band?
 nothing, but it attributes the whole band to one datum. The one-per-callout
 reading is what the hub's bores now do, and two readings of one shape is the
 drift this repo keeps paying for.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13.

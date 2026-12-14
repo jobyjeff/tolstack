@@ -1,12 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: dispatch / board (review landing)
 reporter: agent
 audience: strategy
 class: review_record_missing
 found_by: docs/sessions/HANDOFF_20261211_batch_2_is_walked_counted_and_the_next_is_staged.md
+defer_until: 2027-01-13
 ---
 
 # A handoff reached `completed/` with no review page in the tree
@@ -66,3 +67,7 @@ committed on its review branch before the landing.
   review ran and left no page.
 
 Both are counted "no page" in `REVIEW_20261213_batch_3.md`'s rate table.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13.

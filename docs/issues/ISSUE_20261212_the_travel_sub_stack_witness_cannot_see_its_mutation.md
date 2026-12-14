@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: tests/mutation-witness
 reporter: agent
 class: decayed_witness
 found_by: docs/sessions/active/HANDOFF_20261211_the_contributor_row_preview_witness_is_witnessed_again.md
+defer_until: 2027-01-13
 ---
 
 # The travel sub-stack witness (#2) cannot see its mutation
@@ -22,3 +23,7 @@ were left unreached by the 30-min cap and are unchecked:
 `the-kinematic-page-draws-the-model-in-the-dag-s-region-a__37b4af83`,
 `the-nav-s-kinematic-row-brings-the-page-back-after-a-top__3f89b311`,
 `the-tour-opens-a-kinematic-study-from-its-deep-link-one__f7583e73`.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13.

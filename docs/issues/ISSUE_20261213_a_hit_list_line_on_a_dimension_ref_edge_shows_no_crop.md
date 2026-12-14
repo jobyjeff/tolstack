@@ -1,10 +1,11 @@
 ---
 type: bug
 priority: low
-status: open
+status: triaged
 area: model-review/crops
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261212_v1_is_worked_down_the_hit_list.md
+handoff: docs/sessions/HANDOFF_20261214_a_rate_and_a_stack_line_show_their_own_crop.md
 ---
 
 # A hit-list line on a `dimension_ref` edge shows no crop, though the stack's crop exists
@@ -30,3 +31,7 @@ evidence.
 
 The fix: `_crop` follows `dimension_ref` to the stack's crop, the way
 `scripts/build_topology_projection.py`'s `crop_key` already does.
+
+## 2026-12-14 triage sweep
+
+Triaged into a_rate_and_a_stack_line_show_their_own_crop (med, sonnet), staged this sweep (item 3).

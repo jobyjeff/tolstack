@@ -1,12 +1,13 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: tolerance_stack/body_propagation
 reporter: agent
 audience: strategy
 class: unresolved_loop
 found_by: docs/sessions/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md
+defer_until: 2027-01-13
 ---
 
 # The tangential lug seat's tilt stops on the press fit that holds its bushing
@@ -60,3 +61,7 @@ moves, the inboard joint (`blade_root_inboard_race_on_outer_raceway`,
 `pin_in_bore`) carries no axial freedom to the blade, so a press-and-seat rule
 here is half the route; the other half is an angular contact bearing's axial
 place, which no joint reads yet (the model's notes say so on the joint).
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13; class unresolved_loop's program landed 12-08, so a date.

@@ -1,12 +1,13 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: tolerance_stack/zone_rules
 reporter: agent
 audience: strategy
 class: held_shape
 found_by: docs/sessions/HANDOFF_20261212_the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered.md
+defer_until: 2027-01-13
 ---
 
 # The arm bolt's far-tab station has no fit, and its spans read the whole bore
@@ -38,3 +39,7 @@ points" Jeff's rule asks for:
 
 Neither moves a total today: the near span equals the old one, and the far
 span is a named gap.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13.

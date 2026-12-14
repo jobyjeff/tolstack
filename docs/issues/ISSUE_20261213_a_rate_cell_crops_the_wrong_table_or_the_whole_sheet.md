@@ -1,10 +1,12 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: spec-library/crop-regions
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261212_the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement.md
+class: spec_crop_cells
+handoff: docs/sessions/HANDOFF_20261214_a_rate_and_a_stack_line_show_their_own_crop.md
 ---
 
 # A shank-straightness rate's crop shows the wrong table, or the whole sheet
@@ -34,3 +36,7 @@ not in a line's snapshot, so a new crop does not un-sign them on its own.
 `dimension` edge's crop, and the Preview reads the edge's value, not its rate.
 The Sign block's Rate line is the only place the page states the rate. The
 handoff fenced the Preview, so this was not changed there.
+
+## 2026-12-14 triage sweep
+
+Triaged into a_rate_and_a_stack_line_show_their_own_crop (med, sonnet), staged this sweep (items 1, 2 and 4).

@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: viewer / annotate pane / kinematic preview
 reporter: agent
 class: walk_findings
 found_by: docs/sessions/HANDOFF_20261212_batch_3_is_walked_counted_and_the_next_is_staged.md
+defer_until: 2026-12-28
 ---
 
 # Small findings of the batch 3 walk (2026-12-13)
@@ -36,3 +37,7 @@ under load, not a finding.
 Rows 1 to 5 are confusing rather than wrong; none is a write that lies. The far-tab span counted as "your
 tick" with no mesh to tick is an addendum on
 `ISSUE_20261212_two_new_open_rows_say_on_the_page_what_they_do_not_wait_on.md`.
+
+## 2026-12-14 triage sweep
+
+Med beyond budget, deferred to 2026-12-28: row 2 is in a_rate_and_a_stack_line_show_their_own_crop (staged this sweep); rows 1 and 3 to 5 are batch 4 page work, held by the stop rule.

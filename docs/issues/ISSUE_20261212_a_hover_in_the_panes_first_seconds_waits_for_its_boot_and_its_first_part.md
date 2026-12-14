@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: annotate/boot
 reporter: agent
 audience: strategy
 class: serial_queue_head_of_line_blocking
 found_by: docs/sessions/HANDOFF_20261212_the_pane_answers_a_hover_while_it_opens.md
+defer_until: 2027-01-13
 ---
 
 # A hover in the pane's first seconds still waits 7-14 s: the pane's boot, then its part's load
@@ -59,3 +60,7 @@ while its context was still loading, spent 17.8 s in `read the log (grant)`
 with 23 folder calls. Pressed on a settled page the same step took 0.17 s
 (`ISSUE_20261119_the_first_write_of_a_page_still_opens_every_event_file_to_find_the_next_seq.md`,
 resolved addendum).
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13: the queue half landed with the_pane_answers_a_hover_while_it_opens; the boot half is a design call (options in the body).

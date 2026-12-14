@@ -1,10 +1,11 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: apps/viewer kinematic preview (gap state words)
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261212_two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap.md
+handoff: docs/sessions/HANDOFF_20261214_a_no_frame_row_says_why_it_has_no_frame.md
 ---
 
 # Two new open rows say on the page what they do not wait on
@@ -57,3 +58,7 @@ the `no_frame` word needs the row's own reason on the state line (no fit at the
 station; no mesh for the part; bound but off its axis), and the sheet's column
 follows. Pictures: `docs/sessions/reviews/shots_20261213_batch_3/offc_22_edge_rate_far_tab.png`,
 `A6b_sheet.png`; the page is `REVIEW_20261213_batch_3.md`, item 9.
+
+## 2026-12-14 triage sweep
+
+Triaged into a_no_frame_row_says_why_it_has_no_frame (med, sonnet), staged this sweep.

@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: callout-links
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261211_four_more_drawings_are_linked_to_their_parsed_callouts.md
+class: citation_authoring_gap
+defer_until: 2027-01-13
 ---
 
 # A size read as a deviation about zero has no link reading
@@ -40,3 +42,7 @@ hand reading.
 
 Found during `four_more_drawings_are_linked_to_their_parsed_callouts`, which was
 fenced off `tolerance_stack/`.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13.

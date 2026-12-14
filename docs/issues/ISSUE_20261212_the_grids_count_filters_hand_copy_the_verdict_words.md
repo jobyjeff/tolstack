@@ -1,10 +1,12 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: viewer/checklist
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261211_the_grid_is_the_checklist.md
+class: unpaired_hand_copy
+defer_until: class:unpaired_hand_copy
 ---
 
 # The grid's count filters hand-copy two verdict words, paired by nothing
@@ -35,3 +37,7 @@ spelling and pin it rather than rename it.
 
 Low: the verdict words are in every stored sign-off event, so a rename would
 break far more than this filter, and nothing renames them today.
+
+## 2026-12-14 triage sweep
+
+Low, deferred onto class:unpaired_hand_copy (program R2, built, not yet done).

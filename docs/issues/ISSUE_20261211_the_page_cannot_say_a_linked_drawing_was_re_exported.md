@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: viewer/banner
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261211_a_projection_reads_stale_when_a_linked_drawing_is_re_exported.md
+class: unsurfaced_or_buried_signal
+defer_until: 2026-12-28
 ---
 
 # The page cannot say a linked drawing was re-exported, and does not name the export a value was read at
@@ -32,3 +34,7 @@ need `apps/`, which it fenced out:
    `generated_at`.
 
 Neither changes a reading rule.
+
+## 2026-12-14 triage sweep
+
+Med beyond budget, deferred to 2026-12-28: this is the plan's A8, whose trigger waits in drawing-checker; batch 4 and the strategy session own it.

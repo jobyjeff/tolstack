@@ -1,12 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: docs/PLAN_many_streams (the acceptance walk's evidence rule)
 reporter: agent
 audience: strategy
 class: walk_evidence
 found_by: docs/sessions/HANDOFF_20261211_batch_2_is_walked_counted_and_the_next_is_staged.md
+defer_until: 2027-01-13
 ---
 
 # A walk's cited picture can be blank, or another line's bytes, and still read as evidence
@@ -50,3 +51,7 @@ and the plan's loop section, (1) is a dozen lines in `tools/drive.mjs` of the
 next walk's scratch root. The batch 2 review's overlay entry ("A walk's cited
 picture that shows nothing…") tells the next reviewer how to find them until
 then.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13.

@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: tolerance_stack/zone_rules
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261212_two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap.md
+class: domain_rule_awaiting_strategy
+defer_until: 2027-01-13
 ---
 
 # No rule reads a fastener pattern's clocking from its position, and v2 draws no datum C
@@ -41,3 +43,7 @@ gradient to pitch is computed nowhere today.
 
 **Recommendation: (a).** The turn zone and its propagation already exist
 (the `fastener_pattern` fit row), so most of the work is the datum.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13: the rule is a strategy call; the row's own words on the page are item 2 of a_no_frame_row_says_why_it_has_no_frame (staged this sweep).

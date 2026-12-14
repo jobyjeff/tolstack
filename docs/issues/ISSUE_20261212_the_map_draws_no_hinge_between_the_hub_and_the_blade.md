@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: low
-status: open
+status: deferred
 area: apps/viewer/map
 reporter: agent
 audience: strategy
 found_by: docs/sessions/reviews/REVIEW_20261212_the_blade_root_is_a_line_through_its_two_bearings.md
+class: topology_layout
+defer_until: 2027-01-13
 ---
 
 # The map draws no hinge between the hub and the blade
@@ -37,3 +39,7 @@ fits, a rotary joint between the blade and base districts, read from
 `joint_lines`. Or are the two fits the drawing? The tolstack handoff fenced
 `apps/viewer/` off, so neither choice was made there. If the hinge is drawn,
 that suite's check moves with it.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13.

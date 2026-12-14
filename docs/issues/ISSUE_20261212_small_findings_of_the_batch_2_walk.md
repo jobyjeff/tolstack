@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: viewer / kinematic page / stack page
 reporter: agent
 class: walk_findings
 found_by: docs/sessions/HANDOFF_20261211_batch_2_is_walked_counted_and_the_next_is_staged.md
+defer_until: 2026-12-28
 ---
 
 # Small findings of the batch 2 walk (2026-12-12)
@@ -46,3 +47,7 @@ untrue page before it now); Display defaults and the form's overrides; the
 hub sub-stack unfolding when its header is clicked in view; a tree right-click
 while the pane loads now opens a two-item menu (Isolate, Hide); the v1
 studies; no console error on any page.
+
+## 2026-12-14 triage sweep
+
+Med beyond budget, deferred to 2026-12-28: its rows are owned by the_page_says_it_in_the_readers_words, force-completed unmerged on 12-13; its rework is batch 4's first item, for the strategy session after Jeff answers.

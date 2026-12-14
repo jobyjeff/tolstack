@@ -1,11 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: topology/v2 pitch arm
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
+class: one_fact_written_twice
+defer_until: 2027-01-13
 ---
 
 # The pitch-arm bolt has one station for two tabs, and the slot is stated twice
@@ -63,3 +65,7 @@ stations are signed `checked`. The fit stays one (a second would read
 the same two faces, and which of the two places the far tab is not stated.
 The question is written into `pitch_arm_tab_slot_width`'s note. Status stays
 `open`.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13: the station split landed 12-12; only the slot-stated-twice question remains, a strategy call.

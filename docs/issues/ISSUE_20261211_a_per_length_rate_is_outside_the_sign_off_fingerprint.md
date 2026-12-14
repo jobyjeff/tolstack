@@ -1,10 +1,11 @@
 ---
 type: bug
 priority: med
-status: open
+status: resolved
 area: model-review
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261211_the_pitch_plate_is_worked_down_the_hit_list.md
+resolution: fixed by the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement (merged 12-14) -- checked: model_review.SNAPSHOT_FIELDS and vocab.gen.js REVIEW_SNAPSHOT_FIELDS carry rate, fit_role and open
 ---
 
 # A `per_length` rate is outside the sign-off fingerprint, so changing it un-signs nothing
@@ -69,3 +70,7 @@ moved only by what the snapshot sees:
 - one line is new, `blade_root_shoulder_to_pitch_arm_boss`;
 - one line's value and citation moved, `blade_root_boss_to_outboard_bearing_seat`,
   which was unsigned.
+
+## 2026-12-14 triage sweep
+
+Resolved: the fingerprint handoff's snapshot carries the rate, fit_role and open statement (checked on trunk).

@@ -1,11 +1,13 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: model-review
 reporter: agent
 audience: strategy
 found_by: docs/sessions/active/HANDOFF_20261211_the_pitch_plate_is_worked_down_the_hit_list.md
+class: check_semantics
+defer_until: 2026-12-28
 ---
 
 # The hit list's questions miss the same four cases, two bodies running
@@ -104,3 +106,7 @@ New:
    band (`pitch_link_length`). No question compares the cited source with a
    better one in hand. Filed as
    `ISSUE_20261213_v1_keeps_values_the_sheets_now_in_hand_print_differently.md`.
+
+## 2026-12-14 triage sweep
+
+Med beyond budget, deferred to 2026-12-28: the two derived checks landed with the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement; the question set itself is a strategy call, and A2 now passes on both models.

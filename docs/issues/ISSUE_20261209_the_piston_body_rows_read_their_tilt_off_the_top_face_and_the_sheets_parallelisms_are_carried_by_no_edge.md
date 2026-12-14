@@ -1,12 +1,13 @@
 ---
 type: feature
 priority: med
-status: open
+status: deferred
 area: docs/topologies v2 (the piston body)
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_piston_body_is_held_in_the_end_stop_model.md
 class: tilt_read_off_a_size_band
+defer_until: 2026-12-28
 ---
 
 # The piston body's two stop rows read their tilt off the top face, and the sheet's ∥ 0.05 A is carried by no edge
@@ -93,3 +94,7 @@ against the shoulder: the slab stands, and its row says so. The shoulder's own
 through the top face (113.67 up, then 5.00 down), so carrying that ∥ needs a
 modelling decision, not one edge. That decision is the strategy question left
 here.
+
+## 2026-12-14 triage sweep
+
+Med beyond budget, deferred to 2026-12-28: the one parallelism edge left is a v2 data change, and it is batch 4's model work (REVIEW_20261213_batch_3.md, 'What batch 4 would hold'), held by the plan's third stop rule until Jeff answers.

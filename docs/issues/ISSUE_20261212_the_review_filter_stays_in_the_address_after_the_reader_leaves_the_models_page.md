@@ -1,10 +1,12 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: viewer/deep-links
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261211_the_grid_is_the_checklist.md
+class: address_outlives_its_page
+defer_until: 2027-01-13
 ---
 
 # The `?review=` filter stays in the address after the reader leaves the model's page
@@ -30,3 +32,7 @@ Fix shape: call `writeReviewUrl()` wherever `state.reviewFilter` changes or
 stops applying (`selectTopology`, a study or kinematic study chosen), so the
 param leaves the address with the filter. `VA.reviewSearch(search, null, …)`
 already strips it. A fast test on the URL after a study is chosen would pin it.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13: still on trunk (writeReviewUrl is called only from onReviewFilter); its rows are owned by the_page_says_it_in_the_readers_words, force-completed unmerged on 12-13; its rework is batch 4's first item, for the strategy session after Jeff answers.

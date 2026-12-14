@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: viewer/browser-tier (the Checklist suite)
 reporter: agent
 class: check_waits_on_any_text
 found_by: docs/sessions/active/HANDOFF_20261212_the_pane_answers_a_hover_while_it_opens.md
+defer_until: 2027-01-13
 ---
 
 # The cancelled-folder-pick check reads "Signing…" under load
@@ -31,3 +32,7 @@ The product is right; the wait is too weak.
 **Fix shape.** Wait for text that is not `VA.REVIEW_SIGNING_WORDS`, or for
 the button to be enabled again, before reading `.ck__said`. Keep the
 asserted words unchanged.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13.

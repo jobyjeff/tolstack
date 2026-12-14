@@ -1,10 +1,11 @@
 ---
 type: bug
 priority: med
-status: open
+status: triaged
 area: contact-suggestions
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261212_the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement.md
+handoff: docs/sessions/HANDOFF_20261214_the_blade_chains_new_v2_rows_turn_three_real_checks_red.md
 ---
 
 # v2's contact suggestions, rebuilt from today's data, no longer match the pinned empty seats
@@ -43,3 +44,7 @@ newly installed mesh? Then either repin `V2_NODES_WITH_NOTHING` with the reason
 is cleaned up.
 
 **2026-12-14 (triage sweep):** reproduced on the batch-merge candidate and on trunk after the merge (`338cf1d3`), merged past as a known red. Fix staged: `docs/sessions/HANDOFF_20261214_the_blade_chains_new_v2_rows_turn_three_real_checks_red.md`.
+
+## 2026-12-14 triage sweep
+
+Triaged into the_blade_chains_new_v2_rows_turn_three_real_checks_red (staged by this sweep's merge worker).

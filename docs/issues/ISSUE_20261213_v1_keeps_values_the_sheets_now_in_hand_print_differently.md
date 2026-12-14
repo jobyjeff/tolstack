@@ -1,12 +1,13 @@
 ---
 type: chore
 priority: low
-status: open
+status: deferred
 area: topology/v1
 reporter: agent
 audience: strategy
 class: v1_model_gaps
 found_by: docs/sessions/HANDOFF_20261212_v1_is_worked_down_the_hit_list.md
+defer_until: 2027-01-13
 ---
 
 # v1 keeps values the sheets now in hand print differently, and one edge joins a face that does not touch the hub
@@ -42,3 +43,7 @@ v1-versus-v2 table.
 Option 2 (recommended): v1 stays a frozen baseline. These rows stay as named
 notes, and the `wrong` edge is retired or re-ended in one structural handoff.
 v2 already carries every reading here.
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13.

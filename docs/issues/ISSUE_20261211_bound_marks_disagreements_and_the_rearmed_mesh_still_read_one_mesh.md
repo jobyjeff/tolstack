@@ -1,12 +1,13 @@
 ---
 type: bug
 priority: low
-status: open
+status: deferred
 area: annotate/form
 reporter: agent
 audience: strategy
 class: form_arms_one_mesh
 found_by: docs/sessions/HANDOFF_20261211_an_accepted_twin_stays_on_the_design_mesh.md
+defer_until: 2027-01-13
 ---
 
 # Bound marks, disagreements and the re-armed mesh still read one mesh
@@ -29,3 +30,7 @@ it was bound nowhere (or there) when accepted.
 
 Recommendation: the bound marks first — it is the only one with a live case
 (a feature bound only on 546293-002 is invisible on the drawn blade).
+
+## 2026-12-14 triage sweep
+
+Low, deferred to 2027-01-13; class form_arms_one_mesh's program landed 12-10, so a date.

@@ -1,11 +1,13 @@
 ---
 type: bug
 priority: med
-status: open
+status: deferred
 area: topology/v2 blade root
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261210_the_whole_model_is_read_once_more_against_the_drawings.md
+class: unresolved_loop
+defer_until: 2026-12-28
 ---
 
 # The blade's axial place through its inboard bearing has no route in v2
@@ -90,3 +92,7 @@ holds it in every freedom; addendum on
 the two profile rows are `no_rule`, and the inboard joint stays `pin_in_bore`,
 so no axial freedom crosses to the blade. Status stays `open`: the gap this
 issue names is now a propagation gap, not a model gap.
+
+## 2026-12-14 triage sweep
+
+Med beyond budget, deferred to 2026-12-28: the chain is in the model (12-12 addendum); what is left is the 57.750 row's unresolved loop and the inboard joint's naming, batch 4's model work (REVIEW_20261213_batch_3.md, 'What batch 4 would hold'), held by the plan's third stop rule until Jeff answers. Class unresolved_loop (its program landed 12-08, so a date).
