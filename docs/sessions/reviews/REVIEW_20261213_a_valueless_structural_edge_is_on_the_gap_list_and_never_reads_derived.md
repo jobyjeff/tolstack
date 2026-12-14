@@ -143,3 +143,15 @@ Nits:
 A browser probe that imports `scripts/browser_runner.mjs`'s `launchBrowser`
 must pass `{ channel: "chrome" }`. Without it, Playwright looks for its own
 unbundled Chromium and throws.
+
+## Landing
+
+`integration` was fast-forwarded from `70ddc3d2` to `6bd12538`
+(`git fetch . review/<slug>:integration`); the handoff branch is contained in it.
+
+## Blocked actions
+
+- `git push origin integration`: refused by the auto-mode classifier
+  ("Sensitive Information Leakage"). Purpose: publish the landed `integration`
+  to its GitHub remote. Local `integration` carries the merge. The operator's
+  next push or batch merge publishes it.
