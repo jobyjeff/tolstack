@@ -165,6 +165,10 @@
 // `open` (`null` -- no demo edge says what it waits on). No demo structural
 // edge lacks a value, so none reads `open`; the fast tier's open edge is a
 // copy built in its own test.
+//
+// The fifteenth (a_rate_and_a_stack_line_show_their_own_crop, 2026-12-14), all shape
+// and no number: every projected edge's `rate` (`null` -- no demo edge carries a
+// rate per length); the fast tier's rate edge is a copy built in its own test.
 
 (function (VA) {
   "use strict";
@@ -678,6 +682,7 @@
             "properties": {},
             "value_source": "stack_ref",
             "open": null,
+            "rate": null,
             "dimension_ref": {
               "stack": "docs/tolerance_stacks/stack_demo_joint.json",
               "element": "plate"
@@ -747,6 +752,7 @@
             "properties": {},
             "value_source": "stack_ref",
             "open": null,
+            "rate": null,
             "dimension_ref": {
               "stack": "docs/tolerance_stacks/stack_demo_joint.json",
               "element": "washer"
@@ -816,6 +822,7 @@
             "properties": {},
             "value_source": "inline",
             "open": null,
+            "rate": null,
             "dimension_ref": null,
             "dimension": {
               "id": "arm_pin_to_tip",
@@ -872,6 +879,7 @@
             "properties": {},
             "value_source": "inline",
             "open": null,
+            "rate": null,
             "dimension_ref": null,
             "dimension": {
               "id": "post_bushing_offset",
@@ -914,6 +922,7 @@
             "properties": {},
             "value_source": "stack_ref",
             "open": null,
+            "rate": null,
             "dimension_ref": {
               "stack": "docs/tolerance_stacks/stack_demo_joint.json",
               "element": "eye"
@@ -976,6 +985,7 @@
             "properties": {},
             "value_source": "derived",
             "open": null,
+            "rate": null,
             "dimension_ref": null,
             "dimension": null,
             "confidence": null,
