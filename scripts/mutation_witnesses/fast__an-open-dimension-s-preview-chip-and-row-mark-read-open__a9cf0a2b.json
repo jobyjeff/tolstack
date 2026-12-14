@@ -18,6 +18,14 @@
       "find": "      open: edge.open || null,",
       "replace": "      open: null,",
       "issue": "docs/sessions/lessons/LESSONS_20261212_a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived.md"
+    },
+    {
+      "contract": "An edge with no value wears one chip saying so, its source's.",
+      "note": "Declared with the guard by handoff a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived (2026-12-13). The confidence chip's \"no value\" comes back beside the source chip.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "    var graded = !(source && (record.confidence === null || record.confidence === undefined));",
+      "replace": "    var graded = true;",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived.md"
     }
   ]
 }

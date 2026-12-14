@@ -7454,6 +7454,10 @@
         eq(chip.textContent, VA.VALUE_SOURCES.open.label);
         eq(chip.getAttribute("title"), OPEN_SAYS);
         eq(pane.textContent.indexOf("DERIVED"), -1);
+        // One chip says it has no value, not two.
+        eq(all(pane, "span.chip").filter(function (c) {
+          return c.textContent === "no value";
+        }).length, 0, "a no-value chip echoes the source chip");
         eq(pane.textContent.indexOf(VA.VALUE_SOURCES.derived.crop), -1);
         // With no statement, the chip's hover is the everyday gloss.
         var quiet = JSON.parse(JSON.stringify(topo));

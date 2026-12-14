@@ -3165,8 +3165,13 @@
 
     var source = VA.VALUE_SOURCES[record.valueSource];
     var chips = VA.el("div", "detail__chips");
-    chips.appendChild(VA.markGeneralNote(VA.chip(VA.confidenceClass(record.confidence),
-      record.confidenceLabel), record.citation));
+    // An edge with no value has no citation to grade: its source chip says
+    // why (open, or derived), so a "no value" chip beside it is an echo.
+    var graded = !(source && (record.confidence === null || record.confidence === undefined));
+    if (graded) {
+      chips.appendChild(VA.markGeneralNote(VA.chip(VA.confidenceClass(record.confidence),
+        record.confidenceLabel), record.citation));
+    }
     chips.appendChild(VA.chip("chip--kind chip--word", VA.elementKindWord(record.elementKind)));
     if (record.jointKind) chips.appendChild(VA.chip("chip--kind chip--word", VA.interfaceKindWord(record.jointKind)));
     chips.appendChild(source
