@@ -7,6 +7,7 @@ reporter: agent
 needs: jeff
 ask: In the annotator, take or reject the suggested faces for blade 1's inboard bearing race; your binding sits on the outboard seat
 found_by: docs/sessions/HANDOFF_20261211_the_blade_root_is_a_line_through_its_two_bearings.md
+todo: 20261214T044349_x4xdpf
 ---
 
 # Blade 1's inboard race is bound on the outboard seat's faces
