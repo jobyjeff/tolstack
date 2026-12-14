@@ -104,8 +104,8 @@ tolerance_stack/
                     its own crop, the bound surface and whose, the study rows
                     on it) and the snapshot a sign-off vouches for (since
                     2026-12-12 an edge's rate, a node's fit role and an
-                    edge's open statement too, where the line carries one;
-                    and two marks beside it, a whole-sheet crop and a note
+                    edge's open statement too, where the line carries them;
+                    and marks beside it: a whole-sheet crop, and a note
                     calling a held sheet missing); the
                     questions, answers and verdicts; the sign-off event, the
                     fold (a moved snapshot un-signs, a person's wins) and the
