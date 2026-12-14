@@ -487,6 +487,30 @@ def test_a_line_whose_crop_is_the_whole_sheet_says_so():
     assert "crop_whole_sheet" not in lines[PLAIN]["snapshot"]
 
 
+def test_a_dimension_ref_line_reads_its_stacks_crop():
+    """v1's fastener grips take their value from a stack element, and the crop
+    builder files that crop under ``by_stack``, not ``by_topology``."""
+    from tolerance_stack.topology import load_topology
+    v1 = TOPOLOGIES / "topology_vpa_pitch_linkage.json"
+    t = load_topology(v1)
+    edge = "fastener_grip_u2h"
+    ref = {e.id: e.dimension_ref for e in t.edges}[edge]
+    stack_id = json.loads((REPO / ref["stack"]).read_text(encoding="utf-8"))["id"]
+    resolved = {"status": "resolved", "png": "stack.png", "located_by": "declared_region"}
+
+    def line(crops):
+        lines = mr.build_lines(t, {t.id: t}, topologies_dir=TOPOLOGIES, crops=crops)
+        return {x["id"]: x for x in lines}[mr.line_id("edge", edge)]
+
+    assert line({"by_stack": {stack_id: {ref["element"]: resolved}}})["crop"] == "stack.png"
+    # An unresolved stack crop is no crop, and the topology's own wins where it has one.
+    assert line({"by_stack": {stack_id: {ref["element"]: {"status": "unresolvable", "png": None}}}})["crop"] is None
+    assert line(None)["crop"] is None
+    both = {"by_stack": {stack_id: {ref["element"]: resolved}},
+            "by_topology": {t.id: {edge: dict(resolved, png="own.png")}}}
+    assert line(both)["crop"] == "own.png"
+
+
 @pytest.mark.parametrize("note, held", [
     # The 2026-12-11 case: a note saying NAS8703's sheet was absent ten days after it arrived.
     ("Open. NAS8703's table is not in data/inbox/specs/.", [("NAS8703", "NAS8702-8716.pdf")]),

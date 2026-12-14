@@ -7442,6 +7442,35 @@
         eq(empty.textContent.indexOf("missing"), -1);
       });
 
+    await test("an edge that carries a rate shows its rate's crop, and says it " +
+      "carries a rate rather than that it has no value", function () {
+        var topo = topoWithOpenEdge();
+        var edge = topo.edges.filter(function (e) { return e.id === "post_seat_open"; })[0];
+        edge.rate = { characteristic: "straightness", rate: 0.004, reading: "indicator",
+          overall: null, citation: { kind: "spec", document: "NAS8702-8716.pdf", sheet: 2,
+            cell: "row NAS8703, column Z /6/", callout: ".0040" } };
+        edge.crop_key = { topology: "demo_mechanism", edge: "arm_pin_to_tip" };
+        var record = VA.elementRecord(topo, "edge|post_seat_open", { crops: TOPOCROPS });
+        eq(record.crop.entry.status, "resolved");
+        eq(record.noCropReason, null);
+        var pane = render(function (r) {
+          VA.renderTopoDetail(r, topoCtx({ topoProj: topo,
+            selection: { kind: "edge", id: "post_seat_open" } }));
+        });
+        var chip = all(pane, "span.chip--source")[0];
+        eq(chip.textContent, VA.RATE_SOURCE_LABEL);
+        ok(chip.getAttribute("title").indexOf("straightness 0.004 per unit length") === 0,
+           "the chip's hover is the rate: " + chip.getAttribute("title"));
+        eq(pane.textContent.indexOf(VA.VALUE_SOURCES.open.label), -1);
+        eq(all(pane, "div.detail__crop--resolved").length, 1, "the rate's picture is under the Preview");
+        // An edge with no rate keeps the words it had.
+        var bare = render(function (r) {
+          VA.renderTopoDetail(r, topoCtx({ topoProj: topoWithOpenEdge(),
+            selection: { kind: "edge", id: "post_seat_open" } }));
+        });
+        eq(all(bare, "span.chip--source")[0].textContent, VA.VALUE_SOURCES.open.label);
+      });
+
     await test("an open dimension's Preview chip and row mark read open, with " +
       "what it waits on, and never DERIVED", function () {
         var topo = topoWithOpenEdge();

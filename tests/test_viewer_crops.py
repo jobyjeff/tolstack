@@ -1363,9 +1363,30 @@ def test_the_shipped_registry_declares_a_context_for_both_cited_nas_sheets():
         context = registry.context_for("NAS6403-NAS6420 Rev 4.pdf", page)
         assert context is not None, f"sheet {page} declares no crop context"
         for region in registry.for_page("NAS6403-NAS6420 Rev 4.pdf", page):
-            assert bvc.rect_contains(context.rect, region.rect), (
-                f"{region.label!r} is outside the context {context.label!r}"
+            # Inside the context, or the frame is widened to take it in (the
+            # sheet-1 straightness table sits below the figure's context).
+            answer = scr.resolve(registry, "NAS6403-NAS6420 Rev 4.pdf", page, region.match[0])
+            placement = bvc.locate(FakePage(), {"zone": None}, "x", 1.0, 200.0, answer)
+            assert placement["region_label"] == region.label
+            assert bvc.rect_contains(placement["rect"], region.rect), (
+                f"{region.label!r} is outside its crop {placement['rect']}"
             )
+
+
+def test_a_region_below_its_context_widens_the_frame_to_take_it_in():
+    """The sheet-1 straightness table (BB) sits under the context that holds the
+    figure and the first table. The crop grows to the region and a margin under
+    it rather than boxing a cell that is not in the picture."""
+    below = scr.CropRegion(document="NAS6403-NAS6420 Rev 4.pdf", page=3,
+                           label="a cell under the context", rect=(260.0, 600.0, 290.0, 612.0),
+                           match=("cell under",), shows="x", recorded="2026-12-14",
+                           recorded_by="a test")
+    registry = scr.CropRegionRegistry(regions=(below,), contexts=(a_context(),))
+    answer = scr.resolve(registry, "NAS6403-NAS6420 Rev 4.pdf", 3, "cell under the context")
+    placement = bvc.locate(FakePage(), {"zone": None}, "x", 1.0, 200.0, answer)
+    assert placement["rect"] == (82.0, 76.0, 540.0, 642.0)
+    assert [h["rect_pt"] for h in placement["highlights"]] == [[260.0, 600.0, 290.0, 612.0]]
+    assert "widened" in placement["note"]
 
 
 def test_a_page_context_with_no_matching_region_is_the_crop_and_says_so():

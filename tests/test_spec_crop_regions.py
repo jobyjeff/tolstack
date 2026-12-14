@@ -321,3 +321,38 @@ def test_the_grip_rows_are_ordered_down_the_sheet(registry):
     assert len({(rect[0], rect[2]) for _, rect in rows}) == 1, (
         "the dash rows span one set of columns, so their x range is one value"
     )
+
+
+def test_every_shank_straightness_rate_of_v2_resolves_to_its_own_cell(registry):
+    """Handoff ``a_rate_and_a_stack_line_show_their_own_crop``: a rate edge's
+    ``per_length`` citation names a cell of a table, and the longest declared
+    match picks that cell -- not the first table's row band that also matches
+    ``row NAS6403``, and not a sheet's only region."""
+    raw = json.loads((REPO_ROOT / "docs" / "topologies" / "topology_vpa_end_stop_v2.json")
+                     .read_text(encoding="utf-8"))
+    expect = {
+        ("NAS6403-NAS6420 Rev 4.pdf", 1): "NAS6403 shank straightness (BB) cell of the sheet-1 second table",
+        ("NAS6303-NAS6320 Rev 4.pdf", 1): "NAS6304/NAS6305 shank straightness (BB) merged cell of the sheet-1 second table",
+        ("NAS8702-8716.pdf", 2): "NAS8703 shank straightness (Z) cell of TABLE I (continued)",
+        ("NAS1151- NAS1158.PDF", 2): "NAS1153 shank straightness (Z) cell of TABLE II",
+    }
+    seen = set()
+    for edge in raw["edges"]:
+        spec = edge.get("per_length")
+        if not spec:
+            continue
+        ref = spec["source_ref"]
+        answer = scr.resolve(registry, ref["document"], ref["sheet"], scr.where_ref_text(ref))
+        assert answer.how == "declared_match", (edge["id"], answer.why)
+        assert answer.region.label == expect[(ref["document"], ref["sheet"])], edge["id"]
+        seen.add((ref["document"], ref["sheet"]))
+    assert seen == set(expect)
+
+
+def test_a_first_table_citation_is_not_taken_for_the_straightness_cell_beside_it(registry):
+    """NAS6303 sheet 1 has no text layer, and a sheet's only region answers every
+    citation on it: the NAS6304 D Dia cell is declared so it never lands on BB."""
+    answer = scr.resolve(registry, "NAS6303-NAS6320 Rev 4.pdf", 1,
+                         "row NAS6304, column D Dia / Unplated")
+    assert answer.how == "declared_match"
+    assert answer.region.label == "NAS6304 unplated D Dia cell of the sheet-1 first table"

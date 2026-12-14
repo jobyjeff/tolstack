@@ -1104,6 +1104,40 @@ def test_crop_key_across_the_three_value_sources_a_fixture_topology():
         "stack": "vpa_output_to_pitch_plate", "element": "spherical_bearing"}
 
 
+def test_a_rate_edge_carries_its_rate_and_its_rates_crop_key():
+    """v2's shank-straightness spans have no dimension, only a ``per_length``
+    rate: their projection carries that rate and the ``{topology, edge}`` key
+    ``build_viewer_crops.py`` filed the rate citation's crop under, so the
+    edge's Preview can show the table cell instead of "no value on record"."""
+    path = REPO_ROOT / "docs" / "topologies" / "topology_vpa_end_stop_v2.json"
+    topology = load_topology(path)
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    rates = B.rate_statements(raw)
+    spans = {e["id"] for e in raw["edges"] if e.get("per_length")}
+    assert len(spans) == 9 and set(rates) == spans
+    for edge in topology.edges:
+        row = B.project_edge(topology, edge, rates=rates)
+        if edge.id in spans:
+            assert row["rate"]["characteristic"] == "straightness"
+            assert row["rate"]["citation"]["kind"] == "spec"
+            assert row["crop_key"] == {"topology": topology.id, "edge": edge.id}
+        else:
+            assert row["rate"] is None
+
+
+def test_a_rate_with_no_croppable_citation_has_no_crop_key():
+    topology = Topology(id="fixture", title="fixture", units="mm",
+                        parts=[Part(id="p", name="p")],
+                        nodes=[Node(id="n1", name="n1", parts=("p",), kind="datum_feature"),
+                               Node(id="n2", name="n2", parts=("p",), kind="datum_feature")],
+                        edges=[Edge(id="e", name="e", from_node="n1", to_node="n2", part="p")])
+    edge = topology.edges[0]
+    assert B.crop_key(topology, edge, {"kind": "spec", "document": "x.pdf"}) == {
+        "topology": "fixture", "edge": "e"}
+    assert B.crop_key(topology, edge, {"kind": "workbook", "document": "x.xlsx"}) is None
+    assert B.crop_key(topology, edge, None) is None
+
+
 @pytest.mark.parametrize("source_ref, expected", [
     (None, False),
     (SourceRef(kind="workbook", document="x", cell="B1"), False),
