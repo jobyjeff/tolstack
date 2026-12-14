@@ -994,3 +994,7 @@ re-exported its callout index. Run 2, after a second rebuild: 1 failed (the know
 `test_real_both_readers_classify_every_installed_face_the_same` 114 s, the mutation-witness scan
 setup 42 s, the annotate JS wrapper 39 s. Both ledger rows recorded.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261214_triage_sweep.md)
+
+## Addendum 2026-12-14 (a_rate_and_a_stack_line_show_their_own_crop)
+
+Default tier, worktree, bare `venv-win` pytest `-q -p no:cacheprovider` (no `-n`; this pytest.ini rejects it): 14m40s (880 s), over the 10 min budget by 4m40s; 3379 passed, 4 failed, 28 skipped, 5 deselected. Two of the four were the known worktree-only JS-suite reds (`test_viewer_js_suite_is_green`, `test_annotate_js_suite_is_green`: data/ projections built from master); the other two were this handoff's (a second fixture's `rate` field, a guard-census pin) and passed on rerun. The run was alone on the box except for this session's own idle shell. No `--durations` was collected, so the 2026-12-10 pareto stands. Ledger row recorded.
