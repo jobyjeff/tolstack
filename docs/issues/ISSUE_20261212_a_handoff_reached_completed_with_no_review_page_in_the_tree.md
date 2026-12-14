@@ -50,3 +50,19 @@ drawings in this loop, two reached `completed/` with no review record in the
 tree. The batch 2 walk's own review is
 `docs/sessions/reviews/REVIEW_20261212_batch_2_is_walked_counted_and_the_next_is_staged.md`,
 committed on its review branch before the landing.
+
+## 2026-12-13 -- two more sightings in batch 3 (batch 3's walk)
+
+- `the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered`: no
+  `REVIEW_*` file on any ref (`git log --all -- 'docs/sessions/reviews/*blades*'`
+  is empty). Integration's merge `9cb57a52` says "approved review the review
+  agent could not land"; the review branch's last commit is an inline lesson
+  fix. The board moved it to `completed/` at 12-12 22:42.
+- `the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement`: no
+  `REVIEW_*` file and no `review:` commit on any ref; its branch's commits sit
+  directly on `integration` and the board move at 12-13 21:01 says "(merged, by
+  the chain)". The ledger holds review-role rows for it (a witness gate of
+  357 s at 19:41 PST and a whole browser tier of 4206 s at 20:45 PST), so a
+  review ran and left no page.
+
+Both are counted "no page" in `REVIEW_20261213_batch_3.md`'s rate table.

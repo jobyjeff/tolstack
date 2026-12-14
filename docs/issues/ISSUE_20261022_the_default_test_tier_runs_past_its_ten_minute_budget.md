@@ -949,3 +949,25 @@ by 2m22s. No `--durations` taken. Ledger row recorded (`--role review`).
 ## Measurement 2026-12-13 (tactical, the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement)
 
 `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider --durations=15` in the worktree, run alone, with the scratch root's projections junctioned under `data/projections/`: 776 s (1 failed, 3384 passed, 20 skipped, 5 deselected). Over budget by 2m56s. The one fail is filed as `ISSUE_20261213_v2s_contact_suggestions_rebuilt_from_todays_data_no_longer_match_the_pinned_empty_seats.md`. An earlier run of the same tier, without the junctions, took 782 s. Top of `--durations`: `test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same` 117.9 s; `test_mutation_witnesses.py::test_the_scan_and_the_run_agree_on_which_guards_exist` setup 59.2 s; `test_annotate_js_suite` 41.2 s; `test_mutation_witnesses.py::test_closing_the_concatenation_seam_is_load_bearing` 28.1 s; `test_viewer_js_suite` 24.6 s; `test_mutation_witnesses.py::test_passing_over_the_skip_arm_is_load_bearing` 20.7 s; `test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree` 17.4 s; the rest under 14 s. Ledger row recorded.
+
+## Measurement 2026-12-13 (batch_3_is_walked_counted_and_the_next_is_staged, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs --durations=15`
+in the worktree, single process, run after the walk's build and driver had
+ended (the driver was quit; nothing else of this session running):
+**2 failed, 3375 passed, 28 skipped, 5 deselected in 764 s** (12 m 44 s), over
+budget by 2 m 44 s. The two failures are the worktree's JS-suite wrappers. Top
+of `--durations=15`:
+
+| s | test |
+|---:|---|
+| 119.7 | `test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same` |
+| 42.8 | `test_annotate_js_suite.py::test_annotate_js_suite_is_green` |
+| 40.8 | `test_mutation_witnesses.py::test_the_scan_and_the_run_agree_on_which_guards_exist` (setup) |
+| 28.4 | `test_mutation_witnesses.py::test_closing_the_concatenation_seam_is_load_bearing` |
+| 20.4 | `test_mutation_witnesses.py::test_passing_over_the_skip_arm_is_load_bearing` |
+| 17.0 | `test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree` |
+| 15.5 | `test_feature_frames.py::test_real_a_record_names_its_body_only_where_the_model_says_which_occurrence` |
+| 14.5 | `test_feature_frames.py::test_real_every_bound_end_of_the_study_has_a_bound_frame` |
+| 13.6 | `test_topology_projection.py::test_installing_a_mesh_flips_exactly_that_parts_fact` |
+| 10.5 | `test_callout_links.py::test_a_new_export_changes_the_model_and_lists_what_changed` |

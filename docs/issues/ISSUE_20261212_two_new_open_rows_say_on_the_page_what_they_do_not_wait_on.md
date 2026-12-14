@@ -42,3 +42,18 @@ example `frame_off_axis`) in `PROPAGATION_GAP_REASONS` /
 in the page's reason table with a sentence that is true: "bound, but not about
 its axis". For the clocking row, either a word of its own, or show the
 detail's first clause on the state line where a `no_rule` row carries one.
+
+## 2026-12-13 -- a third row carries the sentence: a bolt with no mesh (batch 3's walk)
+
+`pitch_arm_bolt_shank_race_to_far_tab` (the blade's axial chain, 12-12) is
+`no_frame` because the far-tab station has no fit
+(`ISSUE_20261212_the_arm_bolts_far_tab_station_has_no_fit_and_its_spans_read_the_whole_bore.md`).
+On the kinematic page it reads "waits on your tick · its surface is not bound",
+its hover prints `vpa_end_stop_v2:bolt_nas8703du8@pitch_arm_bolt_shank_at_far_tab:
+its part has no mesh of its own`, the header counts it among "3 your tick", and
+the one-page sheet lists it under "3 rows wait on a surface being bound". The
+bolt has no mesh, so no tick of Jeff's can close it. Same fix shape as item 1:
+the `no_frame` word needs the row's own reason on the state line (no fit at the
+station; no mesh for the part; bound but off its axis), and the sheet's column
+follows. Pictures: `docs/sessions/reviews/shots_20261213_batch_3/offc_22_edge_rate_far_tab.png`,
+`A6b_sheet.png`; the page is `REVIEW_20261213_batch_3.md`, item 9.
