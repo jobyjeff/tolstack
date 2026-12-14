@@ -115,3 +115,25 @@ the stack viewer's projection.
   no dimension, so they turned `open` and gained gap rows; the literal was
   regenerated from the builder (one line). Only the default pytest tier sees
   this pairing; the node tiers stay green over it.
+
+## Verification record
+
+Scratch root `C:\workspace\tolstack\data\scratch\gapv` (gitignored), built by
+`scripts\rebuild_projections.ps1 -DataRoot …\gapv\data -Tree <this worktree>
+-AllowOlderTree` from `6a34ca1b`, every stamp `dirty=False`; `docs/` copied in,
+`venv-win` and `node_modules` junctioned.
+
+- `node apps/viewer/run_tests.cjs --repo …\gapv`: 658/658 (final tree).
+- `node apps/annotate/run_tests.cjs` with the scratch projections junctioned
+  under the worktree's `data/projections/`: 348/348 (junctions since removed).
+- Browser `--only`, `--repo …\gapv`: `suite file://` 539/539, `suite http`
+  pass, `topology http` 158/158.
+- Witness `--only` on the four specs: 6/6 witnessed; the chip spec again
+  after its third mutation: 3/3. Census pin 655 → 658.
+- Default tier, `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q`
+  in the worktree: 719 s, 4 failed / 3354 passed / 28 skipped. The viewer and
+  annotate JS-suite wrappers are the documented worktree reds (stale main
+  projection). The race-rows literal and the lesson-citation test were this
+  branch's own; both were fixed, and those files plus the projection and
+  vocabulary tests re-ran 230 passed. Over budget by 1m59s (ledger row; issue
+  addendum).
