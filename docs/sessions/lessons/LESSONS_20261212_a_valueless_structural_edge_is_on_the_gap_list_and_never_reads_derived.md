@@ -137,3 +137,12 @@ Scratch root `C:\workspace\tolstack\data\scratch\gapv` (gitignored), built by
   branch's own; both were fixed, and those files plus the projection and
   vocabulary tests re-ran 230 passed. Over budget by 1m59s (ledger row; issue
   addendum).
+
+> **Review correction, 2026-12-13.** Shots `01_v2_gap_list.png` and
+> `04_v1_gap_list.png` show every gap-list link underlined. They were taken
+> before `199deb68` ("gap-list links quiet until hover") reached the page. On the
+> merged tree (`d23e6ad3`, served from the review worktree over this lesson's
+> scratch root), `getComputedStyle(a.tvgaps__where).textDecorationLine` is
+> `none` on both models, and the headings read "Dimensions with no value (28)"
+> on v2 and "(18)" on v1. Read the shots for their content, not their link
+> styling.

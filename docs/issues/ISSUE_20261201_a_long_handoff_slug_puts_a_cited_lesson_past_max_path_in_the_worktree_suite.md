@@ -41,3 +41,11 @@ Second sighting, from the review worktree (the same slug plus `-review`, a
 citing `docs/sessions/lessons/LESSONS_20261130_the_3d_pane_loads_its_models_whether_or_not_the_browser_answers_about_the_folder.md`
 (tracked; 143 + 1 + 122 = 266 characters). Which lesson trips depends on the root's length, so a fix that
 shortens one cited path only moves the failure.
+
+## Sighting 2026-12-13 (review of `a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived`)
+
+Review worktree root `C:\workspace\tolstack-worktrees\a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived-review`
+(the longest slug yet). `tests/test_mutation_witnesses.py::test_the_issue_each_mutation_cites_is_in_the_tree`
+failed on `browser__the-annotate-pane-s-mock-browser-check-passes-in-full-ev__43e290e5.json`,
+citing `docs/issues/ISSUE_20261130_the_annotate_run_browser_check_mock_passes_fail_on_text_the_app_has_moved_past_and_two_real_suites_still_read_live_log_state.md`
+— tracked and present; the full path is 264 characters. Environment, not the diff.
