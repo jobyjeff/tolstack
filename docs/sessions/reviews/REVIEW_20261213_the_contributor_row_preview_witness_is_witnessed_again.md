@@ -1,3 +1,6 @@
+---
+verdict: APPROVE
+---
 # Review — the_contributor_row_preview_witness_is_witnessed_again
 
 **APPROVE.** No inline fixes; merge was clean.
