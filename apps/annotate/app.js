@@ -420,27 +420,37 @@ async function scopeToParts(identifiers) {
   // camera hopped once per part to a box over all of them and only then to
   // the scope's (the "two framings" of ISSUE_20261130_the_3d_view_keeps_the_
   // side_by_side_framing_so_the_model_sits_in_a_corner).
+  // A part the page's light names opens first: a hover arriving meanwhile is
+  // drawn as soon as its own part is (AA.nextToLoad).
+  // On a cold open (none of them drawn yet) the scope is framed once on the
+  // first part to arrive, so the scene shows it -- and a hover on it -- while
+  // the rest load, and once more over all of them below; an empty canvas
+  // stood there for the half-minute the end-stop model's parts take.
+  const pending = targets.filter((sha) => open.indexOf(sha) === -1);
+  const cold = !state.sweep && pending.length === targets.length;
+  let framedEarly = false;
   await state.scene.withoutFraming(async () => {
-    for (const sha of targets) if (open.indexOf(sha) === -1) await state.scene.loadPart(sha);
+    while (pending.length) {
+      await state.scene.loadPart(pending.splice(AA.nextToLoad(pending, litLayers()), 1)[0]);
+      if (cold && !framedEarly && pending.length && state.partScope && state.partScope.targets === targets) {
+        framedEarly = true;
+        applyPartScope();
+        fitScope();
+      }
+    }
   });
   setSceneEmptyState(null);
   applyPartScope();
   if (state.sweep) await AA.exec(["camera", "frame", ...targets]);
-  else fitScope();
-  // The rest is loaded as faint context: the rest of the store, or -- under a
-  // model drawn alone, whose context is listed and not drawn -- the rest of
-  // its own parts (a bearing no lit edge names is still the model's).
-  const alone = aloneShas();
-  const rest = (alone || state.meshList.map((m) => m.sha256))
-    .filter((sha) => targets.indexOf(sha) === -1);
-  const loaded = state.scene.listOpenParts();
-  await state.scene.withoutFraming(() => Promise.all(rest.filter((sha) => loaded.indexOf(sha) === -1)
-    .map((sha) => state.scene.loadPart(sha).catch(() => null))));
-  applyPartScope();
-  // ...and framed again once all of it is drawn, unless the reader has moved
-  // the camera since (the refit rule, scene.js).
-  if (!state.sweep && state.scene.isFitted()) fitScope();
+  // ...the second framing unless the reader has moved the camera since the
+  // first (the refit rule, scene.js).
+  else if (!framedEarly || state.scene.isFitted()) fitScope();
   postEmbedState();
+  // The rest is loaded as faint context after this answers: the rest of the
+  // store, or -- under a model drawn alone, whose context is listed and not
+  // drawn -- the rest of its own parts (a bearing no lit edge names is still
+  // the model's). loadScopeContext.
+  loadScopeContext(state.partScope);
   return { opened: targets, missing };
 }
 
@@ -472,18 +482,81 @@ function cmdSceneView() {
 // by the page's unlit word; how each looks is lookOf's. Re-run when that word
 // changes. An armed pick owns the scene while armed (disarming restores what
 // it found, this scope included).
-function applyPartScope() {
+// `only` (a sha): that one part, just opened as context -- every other part
+// keeps what it has (a page's `hide` included), and the panel waits for the
+// context's end.
+function applyPartScope(only) {
   const scope = state.partScope;
   if (!scope || !scope.targets.length) return;
   if (state.armed) return;
-  const plan = AA.planPartScope(state.scene.listOpenParts(), scope.targets, scopeHidesRest());
+  const open = only ? [only] : state.scene.listOpenParts();
+  const plan = AA.planPartScope(open, scope.targets, scopeHidesRest());
   // A model drawn alone keeps only its own parts; the rest is not context.
   const off = AA.modelAloneHides(plan.ghost.concat(plan.faint), aloneShas());
   plan.ghost.concat(plan.faint).filter((sha) => off.indexOf(sha) === -1)
     .forEach((sha) => state.scene.setVisible(sha, true));
   plan.hide.concat(off).forEach((sha) => state.scene.setVisible(sha, false));
   applyLooks();
-  renderPartsPanel();
+  if (!only) renderPartsPanel();
+}
+
+// THE SCOPE'S CONTEXT -- the rest of the store (or, under a model drawn
+// alone, the rest of its own parts), drawn faint -- loaded AFTER `isolate
+// parts` has answered, outside the exec queue (handoff the_pane_answers_a_
+// hover_while_it_opens). Until 2026-12-12 it loaded inside the one queue
+// entry, so every light, hover and scene-view the page posted in the first
+// 5-30 s waited for all of it. A few parts at a time (AA.CONTEXT_BATCH), a
+// part the light names first: before each batch, whatever the page has
+// queued runs (ExecQueue.whenIdle) and the page's own thread gets a turn (the
+// pane is a same-origin frame on it), so a command posted meanwhile runs
+// before the next batch starts. Stops when the scope it was started
+// for is no longer the page's (a new scope, a reader's isolate, leaving the
+// study); a restored scope starts it again (restoreIsolation).
+// window.__sceneContext says where it is, for a harness: {loading, left}.
+function loadScopeContext(scope) {
+  if (!scope || !scope.targets.length || scope.context) return;
+  const alone = aloneShas();
+  const rest = (alone || state.meshList.map((m) => m.sha256))
+    .filter((sha) => scope.targets.indexOf(sha) === -1);
+  const report = (left) => { window.__sceneContext = { loading: left > 0, left }; };
+  scope.context = (async () => {
+    let loaded = 0;
+    while (rest.length) {
+      report(rest.length);
+      await givePageATurn();
+      if (state.partScope !== scope) { scope.context = null; report(0); return; }
+      // A few at a time, so their reads overlap: one by one, the whole store
+      // as v1's context took two minutes where all at once took forty seconds.
+      const open = state.scene.listOpenParts();
+      const batch = [];
+      while (rest.length && batch.length < AA.CONTEXT_BATCH) {
+        const sha = rest.splice(AA.nextToLoad(rest, litLayers()), 1)[0];
+        if (open.indexOf(sha) === -1) batch.push(sha);
+      }
+      await Promise.all(batch.map((sha) => state.scene.loadPart(sha, { quiet: true }).then(() => {
+        loaded++;
+        if (state.partScope === scope) applyPartScope(sha);
+      }, () => null)));
+    }
+    report(0);
+    if (state.partScope !== scope || !loaded) return;
+    renderPartsPanel();
+    // ...and framed again once all of it is drawn, unless the reader has
+    // moved the camera since (the refit rule, scene.js).
+    if (!state.sweep && state.scene.isFitted()) fitScope();
+    postEmbedState();
+  })();
+}
+
+// Wait for the exec queue to empty and the frame's thread to be idle --
+// and again if the page posted something during that wait.
+async function givePageATurn() {
+  do {
+    await execQueue.whenIdle();
+    await new Promise((resolve) => (typeof window.requestIdleCallback === "function"
+      ? window.requestIdleCallback(() => resolve(), { timeout: AA.CONTEXT_IDLE_TIMEOUT_MS })
+      : setTimeout(resolve, 0)));
+  } while (execQueue.busy());
 }
 
 // The meshes of the current topology's parts when it is a model drawn alone
@@ -674,6 +747,8 @@ function restoreIsolation() {
     });
   }
   if (scope) applyPartScope();
+  // A context the reader's isolate interrupted carries on (loadScopeContext).
+  loadScopeContext(scope);
   renderPartsPanel();
   setSceneEmptyState(null);
   return { restored: !!isolation };
@@ -4320,7 +4395,7 @@ function onPreselect(face) {
 // Faces standing on another mesh of the part (an agent's proposal on blade
 // 1's own mesh, where the page draws the design blade) are held as their
 // twins on the armed mesh (AA.twinFaces), and the tick writes them back as
-// the faces they twin (editPlanFaces). Where they do not all pair, the set
+// the faces they twin (editPlan). Where they do not all pair, the set
 // leaves them out, `unshown` names their mesh, a line of the form offers it
 // (editSuggestions), and the tick will not read the set as a let-go
 // (2026-12-10: two such features opened empty and a press rejected both).
@@ -4614,14 +4689,27 @@ function holesIn(text) {
   return m ? parseInt(m[1], 10) : 0;
 }
 
-// The set as the tick writes it: each face's geometry key -- or, a set every
-// face of which twins a face on another mesh of the part, the faces it twins,
-// so an accept names the very faces proposed (an event is on one mesh).
-function editPlanFaces(e) {
+// The set as the tick writes it (AA.twinPlan): each face's geometry key -- or,
+// a set every face of which twins a face on another mesh of the part, the
+// faces it twins (an event is on one mesh), unless the feature is bound on
+// the mesh the page draws, where it stays. {faces, twins}: `twins` are the
+// pairs an accept is matched through (AA.planEditCommit).
+function editPlan(a) {
+  const e = a.edit;
   const faces = AA.editFaces(e.lines);
-  const map = e.twins ? e.twins.map : null;
-  if (map && faces.length && faces.every((f) => map[f])) return faces.map((f) => heldFaceFields(map[f]));
-  return faces.map((f) => faceGeometryKey(e.sha256, f));
+  const plan = AA.twinPlan(e.sha256, faces, e.twins, editHome(a));
+  return { faces: plan.onTwins ? faces.map((f) => heldFaceFields(e.twins.map[f]))
+    : faces.map((f) => faceGeometryKey(e.sha256, f)), twins: plan.twins };
+}
+
+// The mesh the feature's human bindings stand on, or null (none, or more
+// than one).
+function editHome(a) {
+  const meshes = new Set();
+  AA.humanBindings(editRecord(a).standing).forEach((b) => AA.eventFaceDicts(b).forEach((d) => {
+    if (d) meshes.add(d.source_step_sha256);
+  }));
+  return meshes.size === 1 ? Array.from(meshes)[0] : null;
 }
 
 // The set is the one the form opened with.
@@ -4644,8 +4732,9 @@ function editSnapshot() {
   try {
     // What the tick would answer, as AA.planEditCommit decides it.
     const corrects = !!record && AA.humanBindings(record.bindings || []).length > 0;
-    answers = AA.tickAnswers(editRecord(a).proposals, editPlanFaces(e),
-      e.dismissed, same, corrects, same && record && record.restating ? [record.restating] : null).length;
+    const plan = editPlan(a);
+    answers = AA.tickAnswers(editRecord(a).proposals, plan.faces,
+      e.dismissed, same, corrects, same && record && record.restating ? [record.restating] : null, plan.twins).length;
   } catch (_) { answers = 0; }
   // A set that leaves out faces standing elsewhere changes nothing emptied
   // or untouched (AA.planEditCommit's `unshown`).
@@ -4778,9 +4867,10 @@ async function editCommit(a) {
   const e = a.edit;
   const VA = window.ViewerApp;
   const known = editRecord(a);
+  const set = editPlan(a);
   const plan = (seq) => AA.planEditCommit({
     featureKey: e.key, standing: known.standing, proposals: known.proposals,
-    dismissed: e.dismissed, faces: editPlanFaces(e), unshown: !!e.unshown, untouched: editUntouched(e),
+    dismissed: e.dismissed, faces: set.faces, twins: set.twins, unshown: !!e.unshown, untouched: editUntouched(e),
     fields: { eventId: "annotate-" + Date.now() + "-" + slugify(e.key ? e.key.node : a.edgeId) + "-edit", seq,
       createdAt: nowIso(), recordedBy: AA.humanActor(AA.CONFIG.reviewer) },
   });
@@ -4918,12 +5008,18 @@ function cmdLight(text) {
   return window.__lastLight;
 }
 
-function applyLight() {
+// The page's light as layers of shas (AA.planLightLayers) -- what applyLight
+// draws, and what the opening loads take first.
+function litLayers() {
   const resolve = (id) => {
     const mesh = AA.resolveMeshIdentifier(state.meshList, id, state.partMeshAliases);
     return mesh ? mesh.sha256 : null;
   };
-  const layers = AA.planLightLayers(state.light, resolve);
+  return AA.planLightLayers(state.light, resolve);
+}
+
+function applyLight() {
+  const layers = litLayers();
   const drawn = state.scene ? state.scene.setLightLayers(layers) : [];
   applyLooks();
   applyModelStyle();
@@ -7427,7 +7523,8 @@ async function publishIdentity(rewrite, clock) {
       const log = await step("read the log", () => state.storage.readFeatureIdentityLog());
       if (log && Array.isArray(log.events)) {
         await step("write the served log", () => state.storage.writeServedIdentityLog(AA.servedLogDoc(log.events,
-          log.installed_meshes, Array.isArray(log.same_surface) ? log.same_surface : state.sameSurface)));
+          log.installed_meshes, Array.isArray(log.same_surface) ? log.same_surface : state.sameSurface,
+          log[AA.SERVED_LOG_FILES_FIELD] || null)));
         state.installedMeshes = Array.isArray(log.installed_meshes) ? log.installed_meshes : state.installedMeshes;
         // The log as just read is what the feature fold folds from now.
         state.identityEvents = log.events;
@@ -8154,9 +8251,11 @@ window.addEventListener("message", (ev) => {
     return AA.exec(msg.command);
   };
   // A write runs once the page has loaded, never behind the commands posted
-  // before it (ExecQueue.runAfterLoad).
+  // before it (ExecQueue.runAfterLoad); so does the page's light
+  // (AA.UNQUEUED_VERBS).
   const writes = AA.IDENTITY_WRITE_VERBS.indexOf(String(msg.command[0])) !== -1;
-  (writes ? execQueue.runAfterLoad(run) : execQueue.enqueue(run)).then((outcome) => {
+  const early = writes || AA.UNQUEUED_VERBS.indexOf(String(msg.command[0])) !== -1;
+  (early ? execQueue.runAfterLoad(run) : execQueue.enqueue(run)).then((outcome) => {
     let reply;
     if (outcome.ok) {
       reply = { type: "annotate:result", id: msg.id == null ? null : msg.id,
@@ -8348,7 +8447,13 @@ async function main() {
   // 2026-11-12): until then a mesh joined the scene solid and stayed so until
   // the next sweep frame or action re-ran the looks -- in a paused sweep, for
   // as long as the pause.
-  state.scene.onPartLoaded = (sha256) => { scheduleBoundMarks(sha256); applyLooks(); };
+  // A part the page's light names, opened after the light arrived: the light
+  // is drawn again, so what it reports (__lastLight) counts this part too.
+  state.scene.onPartLoaded = (sha256) => {
+    scheduleBoundMarks(sha256);
+    if (state.light && AA.litShas(litLayers())[sha256]) applyLight();
+    else applyLooks();
+  };
   state.scene.onPreselect = onPreselect;
   // ...and in bind mode, the proposal under a resting pointer: who proposed
   // it, how sure, and why, in the one tooltip node the joint hover uses.

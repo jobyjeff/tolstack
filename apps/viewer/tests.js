@@ -649,10 +649,10 @@
     // analyses panel, `analyses_viewer_deep_link`), documented in
     // apps/viewer/README.md. A rename here is a breaking change over there.
 
-    await test("DEEP_LINK_PARAMS is the documented seven, and parseDeepLink reads " +
+    await test("DEEP_LINK_PARAMS is the documented eight, and parseDeepLink reads " +
       "exactly them", function () {
         eq(VA.DEEP_LINK_PARAMS,
-           ["topology", "study", "edge", "node", "stack", "element", "kinematic"]);
+           ["topology", "study", "edge", "node", "stack", "element", "kinematic", "review"]);
         eq(VA.parseDeepLink("?kinematic=k1"), { kinematic: "k1" });
         eq(VA.parseDeepLink("?topology=pitch_system&study=s1"),
            { topology: "pitch_system", study: "s1" });
@@ -3819,6 +3819,67 @@
       eq(all(root, ".banner__missing-where").length, 1);
       // ...and the <code> element that held the command is gone with it.
       eq(all(root, ".banner__cmd").length, 0);
+    });
+
+    // A read still under way is not a read that failed (the batch 1 walk,
+    // 2026-12-11: "No topology projection" and Connect folder for the two
+    // seconds a served fetch takes, before the sheet drew).
+    await test("with nothing read yet and a read under way, the banner and the " +
+      "topology region say nothing; a failed read still says what is missing", function () {
+      eq(VA.isWaiting({ loading: true, topologies: null }), true);
+      eq(VA.isWaiting({ loading: false, topologies: null }), false);
+      // A reload with data on the page never blanks it.
+      eq(VA.isWaiting({ loading: true, topologies: { topologies: [] } }), false);
+      [VA.STATE.DISCONNECTED, VA.STATE.READY].forEach(function (connection) {
+        var quiet = render(function (r) {
+          VA.renderBanner(r, { connection: connection, projection: "topologies",
+            results: null, crops: null, waiting: true }, {});
+        });
+        eq(quiet.textContent, "", connection + ": a waiting banner draws nothing");
+        eq(all(quiet, "button").length, 0, connection + ": and offers no Connect folder");
+      });
+      var region = render(function (r) {
+        VA.renderTopoPane(r, topoCtx({ topoProj: null, waiting: true }));
+      });
+      eq(region.textContent, "");
+      var failed = render(function (r) {
+        VA.renderTopoPane(r, topoCtx({ topoProj: null, waiting: false }));
+      });
+      has(failed.textContent, VA.projectionLabels("topologies").missing);
+      var told = render(function (r) {
+        VA.renderBanner(r, { connection: VA.STATE.READY, projection: "topologies",
+          results: null, crops: null, waiting: false }, {});
+      });
+      has(told.textContent, VA.projectionLabels("topologies").missing);
+    });
+
+    // A cancelled folder pick (the batch 1 walk, 2026-12-11: the browser's own
+    // "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a
+    // request." under Sign).
+    await test("a folder ask the reader turned down reads in everyday words, never " +
+      "the browser's exception", function () {
+      var aborted = { name: "AbortError",
+        message: "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request." };
+      eq(VA.folderAskWords(aborted, true), "No folder was granted, so nothing was written.");
+      eq(VA.folderAskWords(aborted, false), "No folder was granted.");
+      eq(VA.folderAskWords({ name: "NotAllowedError", message: "x" }, true),
+        VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN);
+      // The read adapter's own refusals are the same refusal.
+      eq(VA.folderAskWords(new Error("re-grant was declined"), false), "No folder was granted.");
+      eq(VA.folderAskWords(new Error("read permission was not granted"), false), "No folder was granted.");
+      // The writer's own sentences are already a reader's, and pass through.
+      eq(VA.folderAskWords(new Error("choose the tolstack folder"), true), "choose the tolstack folder");
+      // ...and the pane says the same when its own ask is turned down. The
+      // node tier loads the pane's adapter for this; the browser page does not.
+      var AA = (typeof window !== "undefined" && window.AnnotateApp) || null;
+      if (AA && AA.BIND_FAILURE_WORDS) {
+        eq(AA.BIND_FAILURE_WORDS.noGrant + ".",
+          VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN.charAt(0).toLowerCase() +
+          VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN.slice(1));
+      }
+      VA.FOLDER_REFUSAL_NAMES.forEach(function (name) {
+        ok(VA.folderAskWords({ name: name, message: "Failed to execute" }, true).indexOf("Failed") === -1, name);
+      });
     });
 
     await test("results without crops draws the not-built / unresolvable " +
@@ -7309,16 +7370,127 @@
         eq(all(pane, "p.detail__crop-reason").length, 0);
       });
 
+    // The demo mechanism with one OPEN edge: a dimension of the post that no
+    // document gives a number for, saying what it waits on, and its gap row --
+    // the shape scripts/build_topology_projection.py writes (`open`,
+    // `no_value_recorded`). A copy, since the shared fixture's gap list and
+    // edge count are pinned by name elsewhere.
+    var OPEN_SAYS = "the post's sheet places the seat from no datum";
+    function topoWithOpenEdge() {
+      var topo = JSON.parse(JSON.stringify(TOPO));
+      var like = topo.edges.filter(function (e) { return e.id === "post_height"; })[0];
+      var open = JSON.parse(JSON.stringify(like));
+      open.id = "post_seat_open";
+      open.name = "post seat to datum";
+      open.value_source = "open";
+      open.open = OPEN_SAYS;
+      open.dimension = null;
+      open.dimension_ref = null;
+      open.confidence = null;
+      open.zero_width = false;
+      open.crop_key = null;
+      topo.edges.push(open);
+      topo.gaps.unshift({ kind: "no_value_recorded", text: OPEN_SAYS, hardware_id: null,
+                          edge: open.id, edge_name: open.name });
+      return topo;
+    }
+
+    await test("an open dimension is on the gap list under its own heading, " +
+      "counted, linked to its edge and saying what it waits on; a derived " +
+      "gap is not", function () {
+        var topo = topoWithOpenEdge();
+        var root = render(function (r) {
+          VA.renderTopoTotals(r, topo, null, VA.topologyIndex(topo));
+        });
+        var groups = all(root, "div.tvgaps__group");
+        var heads = groups.map(function (g) { return all(g, "h4")[0].textContent; });
+        var at = heads.indexOf(VA.GAP_KINDS.no_value_recorded.heading + " (1)");
+        ok(at !== -1, "no heading for the open dimension: " + heads.join(" | "));
+        // Worst first: above the numbers with nothing behind them.
+        ok(at < heads.indexOf(VA.GAP_KINDS.unverified_value.heading + " (2)"),
+           "the open group sorts above the unverified one: " + heads.join(" | "));
+        var items = all(groups[at], "li.tvgaps__item");
+        eq(items.map(function (li) { return li.getAttribute("data-edge"); }), ["post_seat_open"]);
+        var link = all(items[0], "a.tvgaps__where")[0];
+        ok(link, "the row names its edge as a link");
+        eq(link.textContent, "post seat to datum");
+        eq(link.getAttribute("href"),
+           VA.viewerLink({ topology: topo.id, edge: "post_seat_open" }));
+        has(items[0].textContent, OPEN_SAYS);
+        // Every edge row links, whatever its kind; a study keeps itself in it.
+        all(root, "li.tvgaps__item").forEach(function (li) {
+          if (li.getAttribute("data-edge")) ok(all(li, "a.tvgaps__where").length === 1);
+        });
+        var study = topoStudy("demo_base_to_tip");
+        var inStudy = render(function (r) {
+          VA.renderTopoTotals(r, topo, study, VA.topologyIndex(topo));
+        });
+        eq(all(inStudy, "a.tvgaps__where")[0].getAttribute("href"),
+           VA.viewerLink({ topology: topo.id, study: study.id, edge: "post_seat_open" }));
+        // The derived gap edge is on no value list: only its contact-kind row.
+        all(root, "li.tvgaps__item").forEach(function (li) {
+          if (li.getAttribute("data-edge") !== "tip_to_strut_end") return;
+          ok(li.parentNode.parentNode !== groups[at], "a derived gap listed as open");
+        });
+        // An empty list shows nothing at all -- no sentence saying so.
+        var bare = JSON.parse(JSON.stringify(topo));
+        bare.gaps = [];
+        var empty = render(function (r) {
+          VA.renderTopoTotals(r, bare, null, VA.topologyIndex(bare));
+        });
+        eq(all(empty, "details.tvgaps__box").length, 0);
+        eq(empty.textContent.indexOf("missing"), -1);
+      });
+
+    await test("an open dimension's Preview chip and row mark read open, with " +
+      "what it waits on, and never DERIVED", function () {
+        var topo = topoWithOpenEdge();
+        var pane = render(function (r) {
+          VA.renderTopoDetail(r, topoCtx({ topoProj: topo,
+            selection: { kind: "edge", id: "post_seat_open" } }));
+        });
+        var chip = all(pane, "span.chip--source")[0];
+        ok(chip, "the Preview has a value-source chip");
+        eq(chip.textContent, VA.VALUE_SOURCES.open.label);
+        eq(chip.getAttribute("title"), OPEN_SAYS);
+        eq(pane.textContent.indexOf("DERIVED"), -1);
+        // One chip says it has no value, not two.
+        eq(all(pane, "span.chip").filter(function (c) {
+          return c.textContent === "no value";
+        }).length, 0, "a no-value chip echoes the source chip");
+        eq(pane.textContent.indexOf(VA.VALUE_SOURCES.derived.crop), -1);
+        // With no statement, the chip's hover is the everyday gloss.
+        var quiet = JSON.parse(JSON.stringify(topo));
+        quiet.edges.filter(function (e) { return e.id === "post_seat_open"; })[0].open = null;
+        var quietPane = render(function (r) {
+          VA.renderTopoDetail(r, topoCtx({ topoProj: quiet,
+            selection: { kind: "edge", id: "post_seat_open" } }));
+        });
+        eq(all(quietPane, "span.chip--source")[0].getAttribute("title"),
+           VA.VALUE_SOURCES.open.title);
+        // The row's mark: the open words; a derived gap's: its own.
+        var edges = VA.topologyIndex(topo).edges;
+        eq(VA.rowSourcingMark(null, edges.post_seat_open, false),
+           { key: "no_value", words: VA.VALUE_SOURCES.open.label });
+        eq(VA.rowSourcingMark(null, edges.tip_to_strut_end, false),
+           { key: "derived", words: VA.VALUE_SOURCES.derived.label });
+        // ...and it still asks for a binding (VA.needsAnnotation, with the edge).
+        ok(VA.needsAnnotation(null, edges.post_seat_open));
+        ok(!VA.needsAnnotation(null, edges.tip_to_strut_end));
+      });
+
     await test("a derived gap says it carries no value, rather than showing an " +
       "empty one", function () {
         var root = render(function (r) { VA.renderTopoPane(r, topoCtx()); });
         var derived = all(root, "tr.tvrow--derived");
         eq(derived.length, 1);
-        // On the row: its mark says it has no value, its description that it
-        // is a clearance; DERIVED is said in its Preview, with the rest.
+        // On the row: its mark says a study computes it -- never an open
+        // dimension's "no value on record yet", which is a gap to close and
+        // this is not (2026-12-13) -- and its description that it is a
+        // clearance; DERIVED is said in its Preview, with the rest.
         var mark = derived[0].querySelector("span.tvmark");
-        ok(mark && hasClass(mark, "tvmark--no_value"), "the row's mark is no-value");
-        has(mark.getAttribute("title"), "no value");
+        ok(mark && hasClass(mark, "tvmark--derived"), "the row's mark is derived");
+        eq(mark.getAttribute("title"), VA.VALUE_SOURCES.derived.label);
         has(derived[0].textContent, "across a clearance");
         var pane = render(function (r) {
           VA.renderTopoDetail(r, topoCtx({
@@ -10856,6 +11028,19 @@
           return c.getAttribute("data-nav-filter-count") === VA.NAV_FILTERS[2]; }).map(function (c) { return c.textContent; }), ["1"]);
         var only = draw(VA.NAV_FILTERS[2]);
         eq(all(only, "div.navtree__row--feature").map(function (r) { return r.getAttribute("data-nav-id"); }), ["p3@n4"]);
+        // With no fold of the reader's own, the filter opens the parts it
+        // leaves -- its line is on screen -- where All keeps a part folded;
+        // and a part the reader folded stays folded (the batch 1 walk, 2026-12-11).
+        var untouched = function (filter, navOpen) {
+          return render(function (r) {
+            VA.renderNavTree(r, tree, { mode: "topology", topologyId: "mini", models: { mini: model },
+              navFilter: filter, navOpen: navOpen || {}, focus: { selected: null, hovered: null }, selection: null },
+              { structure: true, onNavFilter: function () {} });
+          });
+        };
+        ok(!!rowOf(untouched(VA.NAV_FILTERS[2]), "p3@n4"), "Unchecked opens the part it leaves");
+        ok(!rowOf(untouched(VA.NAV_FILTERS[0]), "p3@n4"), "All keeps a part folded");
+        ok(!rowOf(untouched(VA.NAV_FILTERS[2], { "p:p3": false }), "p3@n4"), "the reader's fold wins");
         var form = function (fid) {
           return render(function (r) {
             VA.renderFeatureForm(r, VA.featureFormPlan(model, fid, null, null), {}, null);
@@ -11338,6 +11523,17 @@
            [A.isolate, A.hide, A.showAll]);
         eq(VA.rowMenuPlan(one, "part", "p2", edit), [], "nothing to show for a part with no 3D model");
         eq(VA.rowMenuPlan(one, "part", "p1", { canView: false }), [], "no scene, nothing to show or hide");
+        // The pane open and still loading: the page's own show/hide at once, a
+        // form's items one unavailable line -- never no menu at all.
+        var loading = { canEdit: true, canView: true, loading: true, hidden: {} };
+        eq(acts(VA.rowMenuPlan(one, "part", "p1", loading)), [A.isolate, A.hide],
+           "showing and hiding need no loaded pane");
+        var wait = VA.rowMenuPlan(one, "feature", "p1@n2", loading);
+        eq(wait.map(function (i) { return [i.act, i.text, i.disabled]; }), [[A.loading, W.loading, true]],
+           "a feature's menu says the pane is loading");
+        eq(VA.rowMenuPlan(one, "feature", "p2@n3", loading), [],
+           "a feature no form will ever edit has no loading line either");
+        eq(acts(VA.rowMenuPlan(one, "joint", "p1+p2", loading)), [A.goTo, A.goTo]);
         eq(VA.menuPartsOf(one, "body", "b1"), ["p1"], "a body's items act on its parts with a 3D model");
         var joint = VA.rowMenuPlan(one, "joint", "p1+p2", edit);
         eq(joint.map(function (i) { return [i.act, i.text, i.id]; }),
@@ -14008,7 +14204,7 @@
     // grid's checks read, with the link assembly's rows in all three bodies.
     // The same test holds it equal to the builder's; regenerate it the same way.
     // BEGIN raceRowsProjection
-    var RACE_ROWS_PROJECTION = {"id": "assembly_in_two_bodies_rows", "title": "A link assembly whose bearings sit in two bodies, each race dimensioned", "description": "Fixture for the_groups_switches_reach_the_map_and_the_grid_brackets_an_assembly_in_two_bodies (2026-11-19): topology_assembly_in_two_bodies.json with a dimension on each race, so the grid has rows of one assembly in three bodies. That file's own words follow. A link assembly of a link body and two spherical bearings, each bearing an outer race moving with the link and an inner race moving with the part it is bolted to; and a base assembly of a base and a spacer, both in ground. No value is cited; nothing here is a real part.", "ids_from": null, "units": "mm", "source_file": "tests/fixtures/topology_assembly_in_two_bodies_rows.json", "topology": {"schema": "joby.tolerance_stack/topology/v0", "id": "assembly_in_two_bodies_rows", "title": "A link assembly whose bearings sit in two bodies, each race dimensioned", "description": "Fixture for the_groups_switches_reach_the_map_and_the_grid_brackets_an_assembly_in_two_bodies (2026-11-19): topology_assembly_in_two_bodies.json with a dimension on each race, so the grid has rows of one assembly in three bodies. That file's own words follow. A link assembly of a link body and two spherical bearings, each bearing an outer race moving with the link and an inner race moving with the part it is bolted to; and a base assembly of a base and a spacer, both in ground. No value is cited; nothing here is a real part.", "units": "mm", "bodies": [{"id": "base", "name": "ground", "kind": "body", "parts": ["base_asm", "base", "spacer", "inner_a"]}, {"id": "link", "name": "the link", "kind": "link", "parts": ["link_body", "outer_a", "outer_b"]}, {"id": "arm", "name": "the arm", "kind": "body", "parts": ["arm", "inner_b"]}], "parts": [{"id": "base_asm", "name": "base assembly", "drawing": "100-000"}, {"id": "base", "name": "base", "drawing": "100-001", "parent": "base_asm"}, {"id": "spacer", "name": "spacer", "drawing": "100-003", "parent": "base_asm"}, {"id": "arm", "name": "arm", "drawing": "100-002"}, {"id": "link_asm", "name": "link assembly", "drawing": "200-001"}, {"id": "link_body", "name": "link body", "drawing": "200-002", "parent": "link_asm"}, {"id": "bearing_a", "name": "spherical bearing A", "parent": "link_asm"}, {"id": "outer_a", "name": "outer race A", "parent": "bearing_a"}, {"id": "inner_a", "name": "inner race A", "parent": "bearing_a"}, {"id": "bearing_b", "name": "spherical bearing B", "parent": "link_asm"}, {"id": "outer_b", "name": "outer race B", "parent": "bearing_b"}, {"id": "inner_b", "name": "inner race B", "parent": "bearing_b"}], "nodes": [{"id": "base_datum", "name": "base datum", "kind": "datum_feature", "parts": ["base"]}, {"id": "spacer_seat", "name": "spacer on the base", "kind": "mating_surface", "parts": ["base", "spacer"]}, {"id": "base_seat_a", "name": "inner race A on the base", "kind": "mating_surface", "parts": ["base", "inner_a"]}, {"id": "ball_a", "name": "ball A", "kind": "mating_surface", "parts": ["outer_a", "inner_a"], "interface": "spherical"}, {"id": "race_seat_a", "name": "outer race A in the link", "kind": "mating_surface", "parts": ["link_body", "outer_a"], "interface": "press_fit"}, {"id": "race_seat_b", "name": "outer race B in the link", "kind": "mating_surface", "parts": ["link_body", "outer_b"], "interface": "press_fit"}, {"id": "ball_b", "name": "ball B", "kind": "mating_surface", "parts": ["outer_b", "inner_b"], "interface": "spherical"}, {"id": "arm_seat_b", "name": "inner race B on the arm", "kind": "mating_surface", "parts": ["arm", "inner_b"]}, {"id": "arm_datum", "name": "arm datum", "kind": "datum_feature", "parts": ["arm"]}], "edges": [{"id": "base_datum_to_seat_a", "name": "base datum to bearing A seat", "kind": "structural", "part": "base", "from": "base_datum", "to": "base_seat_a"}, {"id": "inner_a_seat_to_ball", "name": "inner race A seat to ball", "kind": "structural", "part": "inner_a", "from": "base_seat_a", "to": "ball_a"}, {"id": "outer_a_ball_to_seat", "name": "outer race A ball to seat", "kind": "structural", "part": "outer_a", "from": "ball_a", "to": "race_seat_a"}, {"id": "link_centres", "name": "link centre to centre", "kind": "structural", "part": "link_asm", "from": "ball_a", "to": "ball_b"}, {"id": "outer_b_seat_to_ball", "name": "outer race B seat to ball", "kind": "structural", "part": "outer_b", "from": "race_seat_b", "to": "ball_b"}, {"id": "inner_b_ball_to_seat", "name": "inner race B ball to seat", "kind": "structural", "part": "inner_b", "from": "ball_b", "to": "arm_seat_b"}, {"id": "arm_seat_b_to_datum", "name": "arm bearing B seat to datum", "kind": "structural", "part": "arm", "from": "arm_seat_b", "to": "arm_datum"}]}, "joint": {}, "worksheet_file": null, "worksheet_source": null, "parts": [{"id": "base_asm", "name": "base assembly", "drawing": "100-000", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": null, "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "100-000 base assembly"}, {"id": "base", "name": "base", "drawing": "100-001", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "base_asm", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "100-001 base"}, {"id": "spacer", "name": "spacer", "drawing": "100-003", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "base_asm", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "100-003 spacer"}, {"id": "arm", "name": "arm", "drawing": "100-002", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": null, "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "100-002 arm"}, {"id": "link_asm", "name": "link assembly", "drawing": "200-001", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": null, "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "200-001 link assembly"}, {"id": "link_body", "name": "link body", "drawing": "200-002", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "link_asm", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "200-002 link body"}, {"id": "bearing_a", "name": "spherical bearing A", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "link_asm", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "spherical bearing A"}, {"id": "outer_a", "name": "outer race A", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "bearing_a", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "outer race A"}, {"id": "inner_a", "name": "inner race A", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "bearing_a", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "inner race A"}, {"id": "bearing_b", "name": "spherical bearing B", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "link_asm", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "spherical bearing B"}, {"id": "outer_b", "name": "outer race B", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "bearing_b", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "outer race B"}, {"id": "inner_b", "name": "inner race B", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "bearing_b", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "inner race B"}], "nodes": [{"id": "base_datum", "name": "base datum", "kind": "datum_feature", "parts": ["base"], "face": null, "hardware_ref": null, "interface": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 1, "branch": false}, {"id": "spacer_seat", "name": "spacer on the base", "kind": "mating_surface", "parts": ["base", "spacer"], "face": null, "hardware_ref": null, "interface": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 0, "branch": false}, {"id": "base_seat_a", "name": "inner race A on the base", "kind": "mating_surface", "parts": ["base", "inner_a"], "face": null, "hardware_ref": null, "interface": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 2, "branch": false}, {"id": "ball_a", "name": "ball A", "kind": "mating_surface", "parts": ["outer_a", "inner_a"], "face": null, "hardware_ref": null, "interface": "spherical", "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 3, "branch": true}, {"id": "race_seat_a", "name": "outer race A in the link", "kind": "mating_surface", "parts": ["link_body", "outer_a"], "face": null, "hardware_ref": null, "interface": "press_fit", "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 1, "branch": false}, {"id": "race_seat_b", "name": "outer race B in the link", "kind": "mating_surface", "parts": ["link_body", "outer_b"], "face": null, "hardware_ref": null, "interface": "press_fit", "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 1, "branch": false}, {"id": "ball_b", "name": "ball B", "kind": "mating_surface", "parts": ["outer_b", "inner_b"], "face": null, "hardware_ref": null, "interface": "spherical", "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 3, "branch": true}, {"id": "arm_seat_b", "name": "inner race B on the arm", "kind": "mating_surface", "parts": ["arm", "inner_b"], "face": null, "hardware_ref": null, "interface": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 2, "branch": false}, {"id": "arm_datum", "name": "arm datum", "kind": "datum_feature", "parts": ["arm"], "face": null, "hardware_ref": null, "interface": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 1, "branch": false}], "edges": [{"id": "base_datum_to_seat_a", "name": "base datum to bearing A seat", "kind": "structural", "part": "base", "from": "base_datum", "to": "base_seat_a", "note": null, "properties": {}, "value_source": "derived", "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": "100-001", "run": null, "spec": null}, "link": null}, {"id": "inner_a_seat_to_ball", "name": "inner race A seat to ball", "kind": "structural", "part": "inner_a", "from": "base_seat_a", "to": "ball_a", "note": null, "properties": {}, "value_source": "derived", "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": null, "run": null, "spec": null}, "link": null}, {"id": "outer_a_ball_to_seat", "name": "outer race A ball to seat", "kind": "structural", "part": "outer_a", "from": "ball_a", "to": "race_seat_a", "note": null, "properties": {}, "value_source": "derived", "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": null, "run": null, "spec": null}, "link": null}, {"id": "link_centres", "name": "link centre to centre", "kind": "structural", "part": "link_asm", "from": "ball_a", "to": "ball_b", "note": null, "properties": {}, "value_source": "derived", "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": "200-001", "run": null, "spec": null}, "link": null}, {"id": "outer_b_seat_to_ball", "name": "outer race B seat to ball", "kind": "structural", "part": "outer_b", "from": "race_seat_b", "to": "ball_b", "note": null, "properties": {}, "value_source": "derived", "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": null, "run": null, "spec": null}, "link": null}, {"id": "inner_b_ball_to_seat", "name": "inner race B ball to seat", "kind": "structural", "part": "inner_b", "from": "ball_b", "to": "arm_seat_b", "note": null, "properties": {}, "value_source": "derived", "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": null, "run": null, "spec": null}, "link": null}, {"id": "arm_seat_b_to_datum", "name": "arm bearing B seat to datum", "kind": "structural", "part": "arm", "from": "arm_seat_b", "to": "arm_datum", "note": null, "properties": {}, "value_source": "derived", "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": "100-002", "run": null, "spec": null}, "link": null}], "transforms": [], "bodies": [{"id": "base", "name": "ground", "kind": "body", "parts": ["base_asm", "base", "spacer", "inner_a"], "note": null, "tags": {}, "rides_with": null, "joint_nodes": ["ball_a"]}, {"id": "link", "name": "the link", "kind": "link", "parts": ["link_body", "outer_a", "outer_b"], "note": null, "tags": {}, "rides_with": null, "joint_nodes": ["ball_a", "ball_b"]}, {"id": "arm", "name": "the arm", "kind": "body", "parts": ["arm", "inner_b"], "note": null, "tags": {}, "rides_with": null, "joint_nodes": ["ball_b"]}], "model": {"id": "assembly_in_two_bodies_rows", "title": "A link assembly whose bearings sit in two bodies, each race dimensioned", "identity_ids": ["assembly_in_two_bodies_rows"], "bodies": [{"id": "base", "name": "ground", "kind": "body", "parts": ["base_asm", "inner_a"], "all_parts": ["base_asm", "base", "spacer", "inner_a"]}, {"id": "link", "name": "the link", "kind": "link", "parts": ["link_body", "outer_a", "outer_b"], "all_parts": ["link_body", "outer_a", "outer_b"]}, {"id": "arm", "name": "the arm", "kind": "body", "parts": ["arm", "inner_b"], "all_parts": ["arm", "inner_b"]}], "parts": [{"id": "base_asm", "label": "100-000 base assembly", "number": "100-000", "name": "base assembly", "body": "base", "features": [], "dimensions": [], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": null, "children": ["base", "spacer"], "depth": 0}, {"id": "base", "label": "100-001 base", "number": "100-001", "name": "base", "body": "base", "features": ["base@base_datum", "base@spacer_seat", "base@base_seat_a"], "dimensions": ["base_datum_to_seat_a"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "base_asm", "children": [], "depth": 1}, {"id": "spacer", "label": "100-003 spacer", "number": "100-003", "name": "spacer", "body": "base", "features": ["spacer@spacer_seat"], "dimensions": [], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "base_asm", "children": [], "depth": 1}, {"id": "arm", "label": "100-002 arm", "number": "100-002", "name": "arm", "body": "arm", "features": ["arm@arm_seat_b", "arm@arm_datum"], "dimensions": ["arm_seat_b_to_datum"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": null, "children": [], "depth": 0}, {"id": "link_asm", "label": "200-001 link assembly", "number": "200-001", "name": "link assembly", "body": null, "features": [], "dimensions": ["link_centres"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": null, "children": ["link_body", "bearing_a", "bearing_b"], "depth": 0}, {"id": "link_body", "label": "200-002 link body", "number": "200-002", "name": "link body", "body": "link", "features": ["link_body@race_seat_a", "link_body@race_seat_b"], "dimensions": [], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "link_asm", "children": [], "depth": 1}, {"id": "bearing_a", "label": "spherical bearing A", "number": null, "name": "spherical bearing A", "body": null, "features": [], "dimensions": [], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "link_asm", "children": ["outer_a", "inner_a"], "depth": 1}, {"id": "outer_a", "label": "outer race A", "number": null, "name": "outer race A", "body": "link", "features": ["outer_a@ball_a", "outer_a@race_seat_a"], "dimensions": ["outer_a_ball_to_seat"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "bearing_a", "children": [], "depth": 2}, {"id": "inner_a", "label": "inner race A", "number": null, "name": "inner race A", "body": "base", "features": ["inner_a@base_seat_a", "inner_a@ball_a"], "dimensions": ["inner_a_seat_to_ball"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "bearing_a", "children": [], "depth": 2}, {"id": "bearing_b", "label": "spherical bearing B", "number": null, "name": "spherical bearing B", "body": null, "features": [], "dimensions": [], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "link_asm", "children": ["outer_b", "inner_b"], "depth": 1}, {"id": "outer_b", "label": "outer race B", "number": null, "name": "outer race B", "body": "link", "features": ["outer_b@race_seat_b", "outer_b@ball_b"], "dimensions": ["outer_b_seat_to_ball"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "bearing_b", "children": [], "depth": 2}, {"id": "inner_b", "label": "inner race B", "number": null, "name": "inner race B", "body": "arm", "features": ["inner_b@ball_b", "inner_b@arm_seat_b"], "dimensions": ["inner_b_ball_to_seat"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "bearing_b", "children": [], "depth": 2}], "features": [{"id": "base@base_datum", "part": "base", "node": "base_datum", "name": "base datum", "kind": "datum_feature", "shared": false, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "base", "node": "base_datum"}}, {"id": "base@spacer_seat", "part": "base", "node": "spacer_seat", "name": "spacer on the base", "kind": "mating_surface", "shared": true, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "base", "node": "spacer_seat"}}, {"id": "spacer@spacer_seat", "part": "spacer", "node": "spacer_seat", "name": "spacer on the base", "kind": "mating_surface", "shared": true, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "spacer", "node": "spacer_seat"}}, {"id": "base@base_seat_a", "part": "base", "node": "base_seat_a", "name": "inner race A on the base", "kind": "mating_surface", "shared": true, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "base", "node": "base_seat_a"}}, {"id": "inner_a@base_seat_a", "part": "inner_a", "node": "base_seat_a", "name": "inner race A on the base", "kind": "mating_surface", "shared": true, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "inner_a", "node": "base_seat_a"}}, {"id": "outer_a@ball_a", "part": "outer_a", "node": "ball_a", "name": "ball A", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "outer_a", "node": "ball_a"}}, {"id": "inner_a@ball_a", "part": "inner_a", "node": "ball_a", "name": "ball A", "kind": "mating_surface", "shared": true, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "inner_a", "node": "ball_a"}}, {"id": "link_body@race_seat_a", "part": "link_body", "node": "race_seat_a", "name": "outer race A in the link", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "link_body", "node": "race_seat_a"}}, {"id": "outer_a@race_seat_a", "part": "outer_a", "node": "race_seat_a", "name": "outer race A in the link", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "outer_a", "node": "race_seat_a"}}, {"id": "link_body@race_seat_b", "part": "link_body", "node": "race_seat_b", "name": "outer race B in the link", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "link_body", "node": "race_seat_b"}}, {"id": "outer_b@race_seat_b", "part": "outer_b", "node": "race_seat_b", "name": "outer race B in the link", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "outer_b", "node": "race_seat_b"}}, {"id": "outer_b@ball_b", "part": "outer_b", "node": "ball_b", "name": "ball B", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "outer_b", "node": "ball_b"}}, {"id": "inner_b@ball_b", "part": "inner_b", "node": "ball_b", "name": "ball B", "kind": "mating_surface", "shared": true, "body": "arm", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "inner_b", "node": "ball_b"}}, {"id": "arm@arm_seat_b", "part": "arm", "node": "arm_seat_b", "name": "inner race B on the arm", "kind": "mating_surface", "shared": true, "body": "arm", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "arm", "node": "arm_seat_b"}}, {"id": "inner_b@arm_seat_b", "part": "inner_b", "node": "arm_seat_b", "name": "inner race B on the arm", "kind": "mating_surface", "shared": true, "body": "arm", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "inner_b", "node": "arm_seat_b"}}, {"id": "arm@arm_datum", "part": "arm", "node": "arm_datum", "name": "arm datum", "kind": "datum_feature", "shared": false, "body": "arm", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "arm", "node": "arm_datum"}}], "dimensions": [{"id": "base_datum_to_seat_a", "part": "base", "name": "base datum to bearing A seat", "from": "base@base_datum", "to": "base@base_seat_a", "body": "base"}, {"id": "inner_a_seat_to_ball", "part": "inner_a", "name": "inner race A seat to ball", "from": "inner_a@base_seat_a", "to": "inner_a@ball_a", "body": "base"}, {"id": "outer_a_ball_to_seat", "part": "outer_a", "name": "outer race A ball to seat", "from": "outer_a@ball_a", "to": "outer_a@race_seat_a", "body": "link"}, {"id": "link_centres", "part": "link_asm", "name": "link centre to centre", "from": "outer_a@ball_a", "to": "outer_b@ball_b", "body": "link"}, {"id": "outer_b_seat_to_ball", "part": "outer_b", "name": "outer race B seat to ball", "from": "outer_b@race_seat_b", "to": "outer_b@ball_b", "body": "link"}, {"id": "inner_b_ball_to_seat", "part": "inner_b", "name": "inner race B ball to seat", "from": "inner_b@ball_b", "to": "inner_b@arm_seat_b", "body": "arm"}, {"id": "arm_seat_b_to_datum", "part": "arm", "name": "arm bearing B seat to datum", "from": "arm@arm_seat_b", "to": "arm@arm_datum", "body": "arm"}], "interfaces": [{"id": "spacer_seat", "name": "spacer on the base", "kind": "contact", "source": "node", "ends": ["base@spacer_seat", "spacer@spacer_seat"], "parts": ["base", "spacer"], "bodies": ["base"], "within": "base", "joint": "base+spacer"}, {"id": "base_seat_a", "name": "inner race A on the base", "kind": "contact", "source": "node", "ends": ["base@base_seat_a", "inner_a@base_seat_a"], "parts": ["base", "inner_a"], "bodies": ["base"], "within": "base", "joint": "base+inner_a"}, {"id": "ball_a", "name": "ball A", "kind": "spherical", "source": "node", "ends": ["outer_a@ball_a", "inner_a@ball_a"], "parts": ["outer_a", "inner_a"], "bodies": ["link", "base"], "within": null, "joint": "inner_a+outer_a"}, {"id": "race_seat_a", "name": "outer race A in the link", "kind": "press_fit", "source": "node", "ends": ["link_body@race_seat_a", "outer_a@race_seat_a"], "parts": ["link_body", "outer_a"], "bodies": ["link"], "within": "link", "joint": "link_body+outer_a"}, {"id": "race_seat_b", "name": "outer race B in the link", "kind": "press_fit", "source": "node", "ends": ["link_body@race_seat_b", "outer_b@race_seat_b"], "parts": ["link_body", "outer_b"], "bodies": ["link"], "within": "link", "joint": "link_body+outer_b"}, {"id": "ball_b", "name": "ball B", "kind": "spherical", "source": "node", "ends": ["outer_b@ball_b", "inner_b@ball_b"], "parts": ["outer_b", "inner_b"], "bodies": ["link", "arm"], "within": null, "joint": "inner_b+outer_b"}, {"id": "arm_seat_b", "name": "inner race B on the arm", "kind": "contact", "source": "node", "ends": ["arm@arm_seat_b", "inner_b@arm_seat_b"], "parts": ["arm", "inner_b"], "bodies": ["arm"], "within": "arm", "joint": "arm+inner_b"}], "joints": [{"id": "base+spacer", "parts": ["base", "spacer"], "bodies": ["base"], "within": "base", "constraints": ["spacer_seat"]}, {"id": "base+inner_a", "parts": ["base", "inner_a"], "bodies": ["base"], "within": "base", "constraints": ["base_seat_a"]}, {"id": "inner_a+outer_a", "parts": ["inner_a", "outer_a"], "bodies": ["link", "base"], "within": null, "constraints": ["ball_a"]}, {"id": "link_body+outer_a", "parts": ["link_body", "outer_a"], "bodies": ["link"], "within": "link", "constraints": ["race_seat_a"]}, {"id": "link_body+outer_b", "parts": ["link_body", "outer_b"], "bodies": ["link"], "within": "link", "constraints": ["race_seat_b"]}, {"id": "inner_b+outer_b", "parts": ["inner_b", "outer_b"], "bodies": ["link", "arm"], "within": null, "constraints": ["ball_b"]}, {"id": "arm+inner_b", "parts": ["arm", "inner_b"], "bodies": ["arm"], "within": "arm", "constraints": ["arm_seat_b"]}], "counts": {"bodies": 3, "parts": 12, "features": 16, "dimensions": 7, "interfaces": 7, "contacts": 7, "gaps": 0, "between_bodies": 2, "within_bodies": 5, "joints": 7, "assemblies": 4}}, "map": {"schema": "joby.tolerance_stack/topology_map/v0", "topology": "assembly_in_two_bodies_rows", "computed": true, "places": {"base": [0, 0], "spacer": [0, 1], "inner_a": [0, 2], "link_body": [1, 0], "outer_a": [1, 1], "outer_b": [1, 2], "arm": [2, 0], "inner_b": [2, 1]}}, "branch_nodes": ["ball_a", "ball_b"], "layout": {"columns": 3, "column_order": "exact", "rows": [{"row": 0, "kind": "node", "id": "base_datum", "column": 0, "branch": false, "body": "base"}, {"row": 1, "kind": "edge", "id": "base_datum_to_seat_a", "column": 0, "entered_at": "base_datum", "left_at": "base_seat_a", "closes_row": null, "closes_column": null, "body": "base"}, {"row": 2, "kind": "node", "id": "base_seat_a", "column": 0, "branch": false, "body": "base"}, {"row": 3, "kind": "edge", "id": "inner_a_seat_to_ball", "column": 0, "entered_at": "base_seat_a", "left_at": "ball_a", "closes_row": null, "closes_column": null, "body": "base"}, {"row": 4, "kind": "node", "id": "ball_a", "column": 0, "branch": true, "body": "base"}, {"row": 5, "kind": "edge", "id": "link_centres", "column": 1, "entered_at": "ball_a", "left_at": "ball_b", "closes_row": null, "closes_column": null, "body": "link"}, {"row": 6, "kind": "node", "id": "ball_b", "column": 1, "branch": true, "body": "link"}, {"row": 7, "kind": "edge", "id": "outer_b_seat_to_ball", "column": 1, "entered_at": "ball_b", "left_at": "race_seat_b", "closes_row": null, "closes_column": null, "body": "link"}, {"row": 8, "kind": "node", "id": "race_seat_b", "column": 1, "branch": false, "body": "link"}, {"row": 9, "kind": "edge", "id": "outer_a_ball_to_seat", "column": 2, "entered_at": "ball_a", "left_at": "race_seat_a", "closes_row": null, "closes_column": null, "body": "link"}, {"row": 10, "kind": "node", "id": "race_seat_a", "column": 2, "branch": false, "body": "link"}, {"row": 11, "kind": "edge", "id": "inner_b_ball_to_seat", "column": 0, "entered_at": "ball_b", "left_at": "arm_seat_b", "closes_row": null, "closes_column": null, "body": "arm"}, {"row": 12, "kind": "node", "id": "arm_seat_b", "column": 0, "branch": false, "body": "arm"}, {"row": 13, "kind": "edge", "id": "arm_seat_b_to_datum", "column": 0, "entered_at": "arm_seat_b", "left_at": "arm_datum", "closes_row": null, "closes_column": null, "body": "arm"}, {"row": 14, "kind": "node", "id": "arm_datum", "column": 0, "branch": false, "body": "arm"}, {"row": 15, "kind": "node", "id": "spacer_seat", "column": 0, "branch": false, "body": "base"}], "rails": [{"column": 0, "start": 0, "end": 4}, {"column": 1, "start": 4, "end": 8}, {"column": 2, "start": 4, "end": 10}, {"column": 0, "start": 6, "end": 14}, {"column": 0, "start": 15, "end": 15}], "links": [{"kind": "branch", "row": 4, "from_column": 0, "to_row": 4, "to_column": 1}, {"kind": "branch", "row": 4, "from_column": 0, "to_row": 4, "to_column": 2}, {"kind": "branch", "row": 6, "from_column": 1, "to_row": 6, "to_column": 0}], "bodies": [{"body": "base", "start": 0, "end": 4, "lo": 0, "hi": 0}, {"body": "link", "start": 5, "end": 10, "lo": 1, "hi": 2}, {"body": "arm", "start": 11, "end": 14, "lo": 0, "hi": 0}, {"body": "base", "start": 15, "end": 15, "lo": 0, "hi": 0}]}, "confidence_counts": {}, "notes": [], "studies": [], "gaps": [], "drawing_status_counts": {"read": 0, "other_dash_read": 0, "not_read": 0, "no_drawing": 0, "unknown": 7}, "drawings_read_uncited": [], "callout_links": {"states": ["linked", "hand reading", "link waits on Jeff"], "counts": {"linked": 0, "hand reading": 0, "link waits on Jeff": 0}, "index": {"available": false, "directory": null}, "disagreements": [], "since_export": [], "waiting": []}};
+    var RACE_ROWS_PROJECTION = {"id": "assembly_in_two_bodies_rows", "title": "A link assembly whose bearings sit in two bodies, each race dimensioned", "description": "Fixture for the_groups_switches_reach_the_map_and_the_grid_brackets_an_assembly_in_two_bodies (2026-11-19): topology_assembly_in_two_bodies.json with a dimension on each race, so the grid has rows of one assembly in three bodies. That file's own words follow. A link assembly of a link body and two spherical bearings, each bearing an outer race moving with the link and an inner race moving with the part it is bolted to; and a base assembly of a base and a spacer, both in ground. No value is cited; nothing here is a real part.", "ids_from": null, "units": "mm", "source_file": "tests/fixtures/topology_assembly_in_two_bodies_rows.json", "topology": {"schema": "joby.tolerance_stack/topology/v0", "id": "assembly_in_two_bodies_rows", "title": "A link assembly whose bearings sit in two bodies, each race dimensioned", "description": "Fixture for the_groups_switches_reach_the_map_and_the_grid_brackets_an_assembly_in_two_bodies (2026-11-19): topology_assembly_in_two_bodies.json with a dimension on each race, so the grid has rows of one assembly in three bodies. That file's own words follow. A link assembly of a link body and two spherical bearings, each bearing an outer race moving with the link and an inner race moving with the part it is bolted to; and a base assembly of a base and a spacer, both in ground. No value is cited; nothing here is a real part.", "units": "mm", "bodies": [{"id": "base", "name": "ground", "kind": "body", "parts": ["base_asm", "base", "spacer", "inner_a"]}, {"id": "link", "name": "the link", "kind": "link", "parts": ["link_body", "outer_a", "outer_b"]}, {"id": "arm", "name": "the arm", "kind": "body", "parts": ["arm", "inner_b"]}], "parts": [{"id": "base_asm", "name": "base assembly", "drawing": "100-000"}, {"id": "base", "name": "base", "drawing": "100-001", "parent": "base_asm"}, {"id": "spacer", "name": "spacer", "drawing": "100-003", "parent": "base_asm"}, {"id": "arm", "name": "arm", "drawing": "100-002"}, {"id": "link_asm", "name": "link assembly", "drawing": "200-001"}, {"id": "link_body", "name": "link body", "drawing": "200-002", "parent": "link_asm"}, {"id": "bearing_a", "name": "spherical bearing A", "parent": "link_asm"}, {"id": "outer_a", "name": "outer race A", "parent": "bearing_a"}, {"id": "inner_a", "name": "inner race A", "parent": "bearing_a"}, {"id": "bearing_b", "name": "spherical bearing B", "parent": "link_asm"}, {"id": "outer_b", "name": "outer race B", "parent": "bearing_b"}, {"id": "inner_b", "name": "inner race B", "parent": "bearing_b"}], "nodes": [{"id": "base_datum", "name": "base datum", "kind": "datum_feature", "parts": ["base"]}, {"id": "spacer_seat", "name": "spacer on the base", "kind": "mating_surface", "parts": ["base", "spacer"]}, {"id": "base_seat_a", "name": "inner race A on the base", "kind": "mating_surface", "parts": ["base", "inner_a"]}, {"id": "ball_a", "name": "ball A", "kind": "mating_surface", "parts": ["outer_a", "inner_a"], "interface": "spherical"}, {"id": "race_seat_a", "name": "outer race A in the link", "kind": "mating_surface", "parts": ["link_body", "outer_a"], "interface": "press_fit"}, {"id": "race_seat_b", "name": "outer race B in the link", "kind": "mating_surface", "parts": ["link_body", "outer_b"], "interface": "press_fit"}, {"id": "ball_b", "name": "ball B", "kind": "mating_surface", "parts": ["outer_b", "inner_b"], "interface": "spherical"}, {"id": "arm_seat_b", "name": "inner race B on the arm", "kind": "mating_surface", "parts": ["arm", "inner_b"]}, {"id": "arm_datum", "name": "arm datum", "kind": "datum_feature", "parts": ["arm"]}], "edges": [{"id": "base_datum_to_seat_a", "name": "base datum to bearing A seat", "kind": "structural", "part": "base", "from": "base_datum", "to": "base_seat_a"}, {"id": "inner_a_seat_to_ball", "name": "inner race A seat to ball", "kind": "structural", "part": "inner_a", "from": "base_seat_a", "to": "ball_a"}, {"id": "outer_a_ball_to_seat", "name": "outer race A ball to seat", "kind": "structural", "part": "outer_a", "from": "ball_a", "to": "race_seat_a"}, {"id": "link_centres", "name": "link centre to centre", "kind": "structural", "part": "link_asm", "from": "ball_a", "to": "ball_b"}, {"id": "outer_b_seat_to_ball", "name": "outer race B seat to ball", "kind": "structural", "part": "outer_b", "from": "race_seat_b", "to": "ball_b"}, {"id": "inner_b_ball_to_seat", "name": "inner race B ball to seat", "kind": "structural", "part": "inner_b", "from": "ball_b", "to": "arm_seat_b"}, {"id": "arm_seat_b_to_datum", "name": "arm bearing B seat to datum", "kind": "structural", "part": "arm", "from": "arm_seat_b", "to": "arm_datum"}]}, "joint": {}, "worksheet_file": null, "worksheet_source": null, "parts": [{"id": "base_asm", "name": "base assembly", "drawing": "100-000", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": null, "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "100-000 base assembly"}, {"id": "base", "name": "base", "drawing": "100-001", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "base_asm", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "100-001 base"}, {"id": "spacer", "name": "spacer", "drawing": "100-003", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "base_asm", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "100-003 spacer"}, {"id": "arm", "name": "arm", "drawing": "100-002", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": null, "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "100-002 arm"}, {"id": "link_asm", "name": "link assembly", "drawing": "200-001", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": null, "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "200-001 link assembly"}, {"id": "link_body", "name": "link body", "drawing": "200-002", "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "link_asm", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "200-002 link body"}, {"id": "bearing_a", "name": "spherical bearing A", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "link_asm", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "spherical bearing A"}, {"id": "outer_a", "name": "outer race A", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "bearing_a", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "outer race A"}, {"id": "inner_a", "name": "inner race A", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "bearing_a", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "inner race A"}, {"id": "bearing_b", "name": "spherical bearing B", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "link_asm", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "spherical bearing B"}, {"id": "outer_b", "name": "outer race B", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "bearing_b", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "outer race B"}, {"id": "inner_b", "name": "inner race B", "drawing": null, "revision": null, "note": null, "display_name": null, "naming_note": null, "occurrence": null, "parent": "bearing_b", "mesh": {"installed": false, "part_id": null}, "drawing_runs": [], "other_dash_runs": [], "label": "inner race B"}], "nodes": [{"id": "base_datum", "name": "base datum", "kind": "datum_feature", "parts": ["base"], "face": null, "hardware_ref": null, "interface": null, "fit_role": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 1, "branch": false}, {"id": "spacer_seat", "name": "spacer on the base", "kind": "mating_surface", "parts": ["base", "spacer"], "face": null, "hardware_ref": null, "interface": null, "fit_role": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 0, "branch": false}, {"id": "base_seat_a", "name": "inner race A on the base", "kind": "mating_surface", "parts": ["base", "inner_a"], "face": null, "hardware_ref": null, "interface": null, "fit_role": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 2, "branch": false}, {"id": "ball_a", "name": "ball A", "kind": "mating_surface", "parts": ["outer_a", "inner_a"], "face": null, "hardware_ref": null, "interface": "spherical", "fit_role": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 3, "branch": true}, {"id": "race_seat_a", "name": "outer race A in the link", "kind": "mating_surface", "parts": ["link_body", "outer_a"], "face": null, "hardware_ref": null, "interface": "press_fit", "fit_role": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 1, "branch": false}, {"id": "race_seat_b", "name": "outer race B in the link", "kind": "mating_surface", "parts": ["link_body", "outer_b"], "face": null, "hardware_ref": null, "interface": "press_fit", "fit_role": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 1, "branch": false}, {"id": "ball_b", "name": "ball B", "kind": "mating_surface", "parts": ["outer_b", "inner_b"], "face": null, "hardware_ref": null, "interface": "spherical", "fit_role": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 3, "branch": true}, {"id": "arm_seat_b", "name": "inner race B on the arm", "kind": "mating_surface", "parts": ["arm", "inner_b"], "face": null, "hardware_ref": null, "interface": null, "fit_role": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 2, "branch": false}, {"id": "arm_datum", "name": "arm datum", "kind": "datum_feature", "parts": ["arm"], "face": null, "hardware_ref": null, "interface": null, "fit_role": null, "note": null, "source_ref": null, "confidence": null, "size": null, "size_gap": null, "size_link": null, "size_crop_key": null, "degree": 1, "branch": false}], "edges": [{"id": "base_datum_to_seat_a", "name": "base datum to bearing A seat", "kind": "structural", "part": "base", "from": "base_datum", "to": "base_seat_a", "note": null, "properties": {}, "value_source": "open", "open": null, "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": "100-001", "run": null, "spec": null}, "link": null}, {"id": "inner_a_seat_to_ball", "name": "inner race A seat to ball", "kind": "structural", "part": "inner_a", "from": "base_seat_a", "to": "ball_a", "note": null, "properties": {}, "value_source": "open", "open": null, "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": null, "run": null, "spec": null}, "link": null}, {"id": "outer_a_ball_to_seat", "name": "outer race A ball to seat", "kind": "structural", "part": "outer_a", "from": "ball_a", "to": "race_seat_a", "note": null, "properties": {}, "value_source": "open", "open": null, "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": null, "run": null, "spec": null}, "link": null}, {"id": "link_centres", "name": "link centre to centre", "kind": "structural", "part": "link_asm", "from": "ball_a", "to": "ball_b", "note": null, "properties": {}, "value_source": "open", "open": null, "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": "200-001", "run": null, "spec": null}, "link": null}, {"id": "outer_b_seat_to_ball", "name": "outer race B seat to ball", "kind": "structural", "part": "outer_b", "from": "race_seat_b", "to": "ball_b", "note": null, "properties": {}, "value_source": "open", "open": null, "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": null, "run": null, "spec": null}, "link": null}, {"id": "inner_b_ball_to_seat", "name": "inner race B ball to seat", "kind": "structural", "part": "inner_b", "from": "ball_b", "to": "arm_seat_b", "note": null, "properties": {}, "value_source": "open", "open": null, "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": null, "run": null, "spec": null}, "link": null}, {"id": "arm_seat_b_to_datum", "name": "arm bearing B seat to datum", "kind": "structural", "part": "arm", "from": "arm_seat_b", "to": "arm_datum", "note": null, "properties": {}, "value_source": "open", "open": null, "dimension_ref": null, "dimension": null, "confidence": null, "zero_width": false, "crop_key": null, "transform": {"id": "identity", "kind": "identity", "ratio": 1.0, "units_in": "mm", "units_out": "mm"}, "transform_declared": null, "interface": null, "drawing_status": {"status": "unknown", "drawing": "100-002", "run": null, "spec": null}, "link": null}], "transforms": [], "bodies": [{"id": "base", "name": "ground", "kind": "body", "parts": ["base_asm", "base", "spacer", "inner_a"], "note": null, "tags": {}, "rides_with": null, "joint_nodes": ["ball_a"]}, {"id": "link", "name": "the link", "kind": "link", "parts": ["link_body", "outer_a", "outer_b"], "note": null, "tags": {}, "rides_with": null, "joint_nodes": ["ball_a", "ball_b"]}, {"id": "arm", "name": "the arm", "kind": "body", "parts": ["arm", "inner_b"], "note": null, "tags": {}, "rides_with": null, "joint_nodes": ["ball_b"]}], "model": {"id": "assembly_in_two_bodies_rows", "title": "A link assembly whose bearings sit in two bodies, each race dimensioned", "identity_ids": ["assembly_in_two_bodies_rows"], "bodies": [{"id": "base", "name": "ground", "kind": "body", "parts": ["base_asm", "inner_a"], "all_parts": ["base_asm", "base", "spacer", "inner_a"]}, {"id": "link", "name": "the link", "kind": "link", "parts": ["link_body", "outer_a", "outer_b"], "all_parts": ["link_body", "outer_a", "outer_b"]}, {"id": "arm", "name": "the arm", "kind": "body", "parts": ["arm", "inner_b"], "all_parts": ["arm", "inner_b"]}], "parts": [{"id": "base_asm", "label": "100-000 base assembly", "number": "100-000", "name": "base assembly", "body": "base", "features": [], "dimensions": [], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": null, "children": ["base", "spacer"], "depth": 0}, {"id": "base", "label": "100-001 base", "number": "100-001", "name": "base", "body": "base", "features": ["base@base_datum", "base@spacer_seat", "base@base_seat_a"], "dimensions": ["base_datum_to_seat_a"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "base_asm", "children": [], "depth": 1}, {"id": "spacer", "label": "100-003 spacer", "number": "100-003", "name": "spacer", "body": "base", "features": ["spacer@spacer_seat"], "dimensions": [], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "base_asm", "children": [], "depth": 1}, {"id": "arm", "label": "100-002 arm", "number": "100-002", "name": "arm", "body": "arm", "features": ["arm@arm_seat_b", "arm@arm_datum"], "dimensions": ["arm_seat_b_to_datum"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": null, "children": [], "depth": 0}, {"id": "link_asm", "label": "200-001 link assembly", "number": "200-001", "name": "link assembly", "body": null, "features": [], "dimensions": ["link_centres"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": null, "children": ["link_body", "bearing_a", "bearing_b"], "depth": 0}, {"id": "link_body", "label": "200-002 link body", "number": "200-002", "name": "link body", "body": "link", "features": ["link_body@race_seat_a", "link_body@race_seat_b"], "dimensions": [], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "link_asm", "children": [], "depth": 1}, {"id": "bearing_a", "label": "spherical bearing A", "number": null, "name": "spherical bearing A", "body": null, "features": [], "dimensions": [], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "link_asm", "children": ["outer_a", "inner_a"], "depth": 1}, {"id": "outer_a", "label": "outer race A", "number": null, "name": "outer race A", "body": "link", "features": ["outer_a@ball_a", "outer_a@race_seat_a"], "dimensions": ["outer_a_ball_to_seat"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "bearing_a", "children": [], "depth": 2}, {"id": "inner_a", "label": "inner race A", "number": null, "name": "inner race A", "body": "base", "features": ["inner_a@base_seat_a", "inner_a@ball_a"], "dimensions": ["inner_a_seat_to_ball"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "bearing_a", "children": [], "depth": 2}, {"id": "bearing_b", "label": "spherical bearing B", "number": null, "name": "spherical bearing B", "body": null, "features": [], "dimensions": [], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "link_asm", "children": ["outer_b", "inner_b"], "depth": 1}, {"id": "outer_b", "label": "outer race B", "number": null, "name": "outer race B", "body": "link", "features": ["outer_b@race_seat_b", "outer_b@ball_b"], "dimensions": ["outer_b_seat_to_ball"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "bearing_b", "children": [], "depth": 2}, {"id": "inner_b", "label": "inner race B", "number": null, "name": "inner race B", "body": "arm", "features": ["inner_b@ball_b", "inner_b@arm_seat_b"], "dimensions": ["inner_b_ball_to_seat"], "occurrence": null, "mesh": {"installed": false, "part_id": null}, "parent": "bearing_b", "children": [], "depth": 2}], "features": [{"id": "base@base_datum", "part": "base", "node": "base_datum", "name": "base datum", "kind": "datum_feature", "shared": false, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "base", "node": "base_datum"}}, {"id": "base@spacer_seat", "part": "base", "node": "spacer_seat", "name": "spacer on the base", "kind": "mating_surface", "shared": true, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "base", "node": "spacer_seat"}}, {"id": "spacer@spacer_seat", "part": "spacer", "node": "spacer_seat", "name": "spacer on the base", "kind": "mating_surface", "shared": true, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "spacer", "node": "spacer_seat"}}, {"id": "base@base_seat_a", "part": "base", "node": "base_seat_a", "name": "inner race A on the base", "kind": "mating_surface", "shared": true, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "base", "node": "base_seat_a"}}, {"id": "inner_a@base_seat_a", "part": "inner_a", "node": "base_seat_a", "name": "inner race A on the base", "kind": "mating_surface", "shared": true, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "inner_a", "node": "base_seat_a"}}, {"id": "outer_a@ball_a", "part": "outer_a", "node": "ball_a", "name": "ball A", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "outer_a", "node": "ball_a"}}, {"id": "inner_a@ball_a", "part": "inner_a", "node": "ball_a", "name": "ball A", "kind": "mating_surface", "shared": true, "body": "base", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "inner_a", "node": "ball_a"}}, {"id": "link_body@race_seat_a", "part": "link_body", "node": "race_seat_a", "name": "outer race A in the link", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "link_body", "node": "race_seat_a"}}, {"id": "outer_a@race_seat_a", "part": "outer_a", "node": "race_seat_a", "name": "outer race A in the link", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "outer_a", "node": "race_seat_a"}}, {"id": "link_body@race_seat_b", "part": "link_body", "node": "race_seat_b", "name": "outer race B in the link", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "link_body", "node": "race_seat_b"}}, {"id": "outer_b@race_seat_b", "part": "outer_b", "node": "race_seat_b", "name": "outer race B in the link", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "outer_b", "node": "race_seat_b"}}, {"id": "outer_b@ball_b", "part": "outer_b", "node": "ball_b", "name": "ball B", "kind": "mating_surface", "shared": true, "body": "link", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "outer_b", "node": "ball_b"}}, {"id": "inner_b@ball_b", "part": "inner_b", "node": "ball_b", "name": "ball B", "kind": "mating_surface", "shared": true, "body": "arm", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "inner_b", "node": "ball_b"}}, {"id": "arm@arm_seat_b", "part": "arm", "node": "arm_seat_b", "name": "inner race B on the arm", "kind": "mating_surface", "shared": true, "body": "arm", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "arm", "node": "arm_seat_b"}}, {"id": "inner_b@arm_seat_b", "part": "inner_b", "node": "arm_seat_b", "name": "inner race B on the arm", "kind": "mating_surface", "shared": true, "body": "arm", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "inner_b", "node": "arm_seat_b"}}, {"id": "arm@arm_datum", "part": "arm", "node": "arm_datum", "name": "arm datum", "kind": "datum_feature", "shared": false, "body": "arm", "identity": {"topology_id": "assembly_in_two_bodies_rows", "part": "arm", "node": "arm_datum"}}], "dimensions": [{"id": "base_datum_to_seat_a", "part": "base", "name": "base datum to bearing A seat", "from": "base@base_datum", "to": "base@base_seat_a", "body": "base"}, {"id": "inner_a_seat_to_ball", "part": "inner_a", "name": "inner race A seat to ball", "from": "inner_a@base_seat_a", "to": "inner_a@ball_a", "body": "base"}, {"id": "outer_a_ball_to_seat", "part": "outer_a", "name": "outer race A ball to seat", "from": "outer_a@ball_a", "to": "outer_a@race_seat_a", "body": "link"}, {"id": "link_centres", "part": "link_asm", "name": "link centre to centre", "from": "outer_a@ball_a", "to": "outer_b@ball_b", "body": "link"}, {"id": "outer_b_seat_to_ball", "part": "outer_b", "name": "outer race B seat to ball", "from": "outer_b@race_seat_b", "to": "outer_b@ball_b", "body": "link"}, {"id": "inner_b_ball_to_seat", "part": "inner_b", "name": "inner race B ball to seat", "from": "inner_b@ball_b", "to": "inner_b@arm_seat_b", "body": "arm"}, {"id": "arm_seat_b_to_datum", "part": "arm", "name": "arm bearing B seat to datum", "from": "arm@arm_seat_b", "to": "arm@arm_datum", "body": "arm"}], "interfaces": [{"id": "spacer_seat", "name": "spacer on the base", "kind": "contact", "source": "node", "ends": ["base@spacer_seat", "spacer@spacer_seat"], "parts": ["base", "spacer"], "bodies": ["base"], "within": "base", "joint": "base+spacer"}, {"id": "base_seat_a", "name": "inner race A on the base", "kind": "contact", "source": "node", "ends": ["base@base_seat_a", "inner_a@base_seat_a"], "parts": ["base", "inner_a"], "bodies": ["base"], "within": "base", "joint": "base+inner_a"}, {"id": "ball_a", "name": "ball A", "kind": "spherical", "source": "node", "ends": ["outer_a@ball_a", "inner_a@ball_a"], "parts": ["outer_a", "inner_a"], "bodies": ["link", "base"], "within": null, "joint": "inner_a+outer_a"}, {"id": "race_seat_a", "name": "outer race A in the link", "kind": "press_fit", "source": "node", "ends": ["link_body@race_seat_a", "outer_a@race_seat_a"], "parts": ["link_body", "outer_a"], "bodies": ["link"], "within": "link", "joint": "link_body+outer_a"}, {"id": "race_seat_b", "name": "outer race B in the link", "kind": "press_fit", "source": "node", "ends": ["link_body@race_seat_b", "outer_b@race_seat_b"], "parts": ["link_body", "outer_b"], "bodies": ["link"], "within": "link", "joint": "link_body+outer_b"}, {"id": "ball_b", "name": "ball B", "kind": "spherical", "source": "node", "ends": ["outer_b@ball_b", "inner_b@ball_b"], "parts": ["outer_b", "inner_b"], "bodies": ["link", "arm"], "within": null, "joint": "inner_b+outer_b"}, {"id": "arm_seat_b", "name": "inner race B on the arm", "kind": "contact", "source": "node", "ends": ["arm@arm_seat_b", "inner_b@arm_seat_b"], "parts": ["arm", "inner_b"], "bodies": ["arm"], "within": "arm", "joint": "arm+inner_b"}], "joints": [{"id": "base+spacer", "parts": ["base", "spacer"], "bodies": ["base"], "within": "base", "constraints": ["spacer_seat"]}, {"id": "base+inner_a", "parts": ["base", "inner_a"], "bodies": ["base"], "within": "base", "constraints": ["base_seat_a"]}, {"id": "inner_a+outer_a", "parts": ["inner_a", "outer_a"], "bodies": ["link", "base"], "within": null, "constraints": ["ball_a"]}, {"id": "link_body+outer_a", "parts": ["link_body", "outer_a"], "bodies": ["link"], "within": "link", "constraints": ["race_seat_a"]}, {"id": "link_body+outer_b", "parts": ["link_body", "outer_b"], "bodies": ["link"], "within": "link", "constraints": ["race_seat_b"]}, {"id": "inner_b+outer_b", "parts": ["inner_b", "outer_b"], "bodies": ["link", "arm"], "within": null, "constraints": ["ball_b"]}, {"id": "arm+inner_b", "parts": ["arm", "inner_b"], "bodies": ["arm"], "within": "arm", "constraints": ["arm_seat_b"]}], "counts": {"bodies": 3, "parts": 12, "features": 16, "dimensions": 7, "interfaces": 7, "contacts": 7, "gaps": 0, "between_bodies": 2, "within_bodies": 5, "joints": 7, "assemblies": 4}}, "map": {"schema": "joby.tolerance_stack/topology_map/v0", "topology": "assembly_in_two_bodies_rows", "computed": true, "places": {"base": [0, 0], "spacer": [0, 1], "inner_a": [0, 2], "link_body": [1, 0], "outer_a": [1, 1], "outer_b": [1, 2], "arm": [2, 0], "inner_b": [2, 1]}}, "branch_nodes": ["ball_a", "ball_b"], "layout": {"columns": 3, "column_order": "exact", "rows": [{"row": 0, "kind": "node", "id": "base_datum", "column": 0, "branch": false, "body": "base"}, {"row": 1, "kind": "edge", "id": "base_datum_to_seat_a", "column": 0, "entered_at": "base_datum", "left_at": "base_seat_a", "closes_row": null, "closes_column": null, "body": "base"}, {"row": 2, "kind": "node", "id": "base_seat_a", "column": 0, "branch": false, "body": "base"}, {"row": 3, "kind": "edge", "id": "inner_a_seat_to_ball", "column": 0, "entered_at": "base_seat_a", "left_at": "ball_a", "closes_row": null, "closes_column": null, "body": "base"}, {"row": 4, "kind": "node", "id": "ball_a", "column": 0, "branch": true, "body": "base"}, {"row": 5, "kind": "edge", "id": "link_centres", "column": 1, "entered_at": "ball_a", "left_at": "ball_b", "closes_row": null, "closes_column": null, "body": "link"}, {"row": 6, "kind": "node", "id": "ball_b", "column": 1, "branch": true, "body": "link"}, {"row": 7, "kind": "edge", "id": "outer_b_seat_to_ball", "column": 1, "entered_at": "ball_b", "left_at": "race_seat_b", "closes_row": null, "closes_column": null, "body": "link"}, {"row": 8, "kind": "node", "id": "race_seat_b", "column": 1, "branch": false, "body": "link"}, {"row": 9, "kind": "edge", "id": "outer_a_ball_to_seat", "column": 2, "entered_at": "ball_a", "left_at": "race_seat_a", "closes_row": null, "closes_column": null, "body": "link"}, {"row": 10, "kind": "node", "id": "race_seat_a", "column": 2, "branch": false, "body": "link"}, {"row": 11, "kind": "edge", "id": "inner_b_ball_to_seat", "column": 0, "entered_at": "ball_b", "left_at": "arm_seat_b", "closes_row": null, "closes_column": null, "body": "arm"}, {"row": 12, "kind": "node", "id": "arm_seat_b", "column": 0, "branch": false, "body": "arm"}, {"row": 13, "kind": "edge", "id": "arm_seat_b_to_datum", "column": 0, "entered_at": "arm_seat_b", "left_at": "arm_datum", "closes_row": null, "closes_column": null, "body": "arm"}, {"row": 14, "kind": "node", "id": "arm_datum", "column": 0, "branch": false, "body": "arm"}, {"row": 15, "kind": "node", "id": "spacer_seat", "column": 0, "branch": false, "body": "base"}], "rails": [{"column": 0, "start": 0, "end": 4}, {"column": 1, "start": 4, "end": 8}, {"column": 2, "start": 4, "end": 10}, {"column": 0, "start": 6, "end": 14}, {"column": 0, "start": 15, "end": 15}], "links": [{"kind": "branch", "row": 4, "from_column": 0, "to_row": 4, "to_column": 1}, {"kind": "branch", "row": 4, "from_column": 0, "to_row": 4, "to_column": 2}, {"kind": "branch", "row": 6, "from_column": 1, "to_row": 6, "to_column": 0}], "bodies": [{"body": "base", "start": 0, "end": 4, "lo": 0, "hi": 0}, {"body": "link", "start": 5, "end": 10, "lo": 1, "hi": 2}, {"body": "arm", "start": 11, "end": 14, "lo": 0, "hi": 0}, {"body": "base", "start": 15, "end": 15, "lo": 0, "hi": 0}]}, "confidence_counts": {}, "notes": [], "studies": [], "gaps": [{"kind": "no_value_recorded", "text": "base datum to bearing A seat", "hardware_id": null, "edge": "base_datum_to_seat_a", "edge_name": "base datum to bearing A seat"}, {"kind": "no_value_recorded", "text": "inner race A seat to ball", "hardware_id": null, "edge": "inner_a_seat_to_ball", "edge_name": "inner race A seat to ball"}, {"kind": "no_value_recorded", "text": "outer race A ball to seat", "hardware_id": null, "edge": "outer_a_ball_to_seat", "edge_name": "outer race A ball to seat"}, {"kind": "no_value_recorded", "text": "link centre to centre", "hardware_id": null, "edge": "link_centres", "edge_name": "link centre to centre"}, {"kind": "no_value_recorded", "text": "outer race B seat to ball", "hardware_id": null, "edge": "outer_b_seat_to_ball", "edge_name": "outer race B seat to ball"}, {"kind": "no_value_recorded", "text": "inner race B ball to seat", "hardware_id": null, "edge": "inner_b_ball_to_seat", "edge_name": "inner race B ball to seat"}, {"kind": "no_value_recorded", "text": "arm bearing B seat to datum", "hardware_id": null, "edge": "arm_seat_b_to_datum", "edge_name": "arm bearing B seat to datum"}], "drawing_status_counts": {"read": 0, "other_dash_read": 0, "not_read": 0, "no_drawing": 0, "unknown": 7}, "drawings_read_uncited": [], "callout_links": {"states": ["linked", "hand reading", "link waits on Jeff"], "counts": {"linked": 0, "hand reading": 0, "link waits on Jeff": 0}, "index": {"available": false, "directory": null}, "disagreements": [], "since_export": [], "waiting": []}};
     // END raceRowsProjection
     function raceRowsProjection() { return JSON.parse(JSON.stringify(RACE_ROWS_PROJECTION)); }
     // A row: the base and its spacer under it, then each race and the link
@@ -14752,6 +14948,410 @@
       eq(VA.reviewValueText({ nominal: 0, min: -0.09017, max: 0.09017 }), "0 [-0.09017, 0.09017]");
       eq(VA.reviewValueText(null), "");
     });
+
+    // --- the grid is the checklist (the_grid_is_the_checklist, 2026-12-11) ----
+    //
+    // The model's hit-list over the demo mechanism: a line per node and per
+    // edge, as model_review.build_lines makes them, and a log that signs four.
+
+    function demoReview() {
+      var topo = TOPO;
+      var Q = VOCAB_LIST("REVIEW_QUESTIONS");
+      var line = function (kind, el, part, citation, value, ends) {
+        var snapshot = { value: value || null, citation: citation || null, binding: null, ends: ends || null };
+        return { id: kind + ":" + el.id, kind: kind, element: el.id, name: el.name, type: el.kind,
+                 interface: el.interface || null, parts: part ? [part] : [], part: part, body: null,
+                 value: snapshot.value, citation: snapshot.citation, crop: null, binding: null,
+                 ends: snapshot.ends, questions: kind === "feature" ? Q.slice(0, 4) : Q.slice(0, 3).concat([Q[4]]),
+                 rows: [], snapshot: snapshot, fingerprint: "fp-" + el.id };
+      };
+      var lines = topo.nodes.map(function (n) {
+        return line("feature", n, (n.parts || [])[0] || null,
+          n.id === "base_datum" ? { kind: "spec", document: "S-1", confidence: "traced" } : null,
+          n.id === "base_datum" ? { nominal: 10, min: 9.9, max: 10 } : null);
+      }).concat(topo.edges.map(function (e) {
+        return line("edge", e, e.part, null, null, { from: e.from, to: e.to, kind: e.kind, interface: null });
+      }));
+      var byId = {};
+      lines.forEach(function (l) { byId[l.id] = l; });
+      var ev = function (n, id, who, verdict, extra) {
+        var l = byId[id];
+        return Object.assign({ schema: VA.REVIEW_SCHEMA, event_id: "e" + n, seq: n,
+          created_at: "2026-12-10T12:00:00+00:00", recorded_by: who, topology_id: topo.id, line: id,
+          answers: {}, verdict: verdict, evidence: [{ note: "n" }], snapshot: l.snapshot,
+          fingerprint: l.fingerprint }, extra || {});
+      };
+      var events = [
+        ev(1, "edge:base_thickness", "agent:a", "checked"),
+        ev(2, "feature:arm_tip", "viewer:jeff", "wrong", { what: "not the tip" }),
+        ev(3, "edge:post_height", "agent:a", "needs_jeff", { question: "which post?" }),
+        ev(4, "edge:strut_length", "agent:a", "checked",
+           { snapshot: { value: { nominal: 1, min: 0, max: 2 }, citation: null, binding: null,
+                         ends: byId["edge:strut_length"].snapshot.ends }, fingerprint: "old" }),
+      ];
+      return { checklist: { checklists: [{ topology: topo.id, title: "demo", lines: lines }] },
+               log: { schema: VA.REVIEW_LOG_SCHEMA, events: events } };
+    }
+    function VOCAB_LIST(name) { return window.TolstackVocab.viewer.list(name); }
+    // The shim answers "tag.class" alone (run_tests.cjs), so attributes are
+    // matched here.
+    function withAttrs(root, sel, attrs) {
+      return all(root, sel).filter(function (n) {
+        return Object.keys(attrs).every(function (k) { return n.getAttribute(k) === attrs[k]; });
+      });
+    }
+
+    await test("the grid lists every line of the model's hit-list: a part's features lead its first " +
+      "run, every edge row is where it was, and a leader still binds to the edge after its seam", function () {
+        var idx = VA.reviewIndex(demoReview(), TOPO.id);
+        eq(idx.counts, { lines: 12, signed: 3, wrong: 1, needs_jeff: 1 });
+        var plan = VA.gridPlan(TOPO.layout, TOPO, null, null, { features: idx.features() });
+        eq(plan.rows.map(function (r) { return (r.feature ? "f:" : "") + r.id; }),
+          ["f:base_datum", "f:base_post_seat", "base_thickness",
+           "f:post_arm_pin", "f:post_strut_bushing", "post_height",
+           "f:arm_tip", "arm_pin_to_tip", "tip_to_strut_end",
+           "f:strut_end", "strut_length", "post_bushing_offset"]);
+        plan.rows.forEach(function (r, i) { eq(r.gridRow, i); });
+        eq(plan.groups.map(function (g) { return [g.part, g.count]; }),
+          [["base", 3], ["post", 3], ["arm", 2], [null, 1], ["strut", 2], ["post", 1]]);
+        // The edge rows alone are the walk, unchanged.
+        eq(plan.rows.filter(function (r) { return !r.feature; }).map(function (r) { return r.id; }),
+          VA.gridPlan(TOPO.layout, TOPO).rows.map(function (r) { return r.id; }));
+        plan.leaders.forEach(function (l) {
+          ok(l.beforeEdge === null || !!VA.topologyIndex(TOPO).edges[l.beforeEdge],
+             "a leader binds to an edge row, never a feature's: " + l.id);
+        });
+        eq(VA.reviewIndex(null, TOPO.id), null, "no hit-list built: nothing to index");
+      });
+
+    await test("a count's filter keeps only its rows, and a feature whose part has no edge row left " +
+      "gets a run of its own in its part's bracket", function () {
+        var idx = VA.reviewIndex(demoReview(), TOPO.id);
+        var planOf = function (filter) {
+          return VA.gridPlan(TOPO.layout, TOPO, null, null, { features: idx.features(), keep: function (kind, id) {
+            var line = idx.lineOf(kind, id);
+            return !!line && VA.reviewFilterKeeps(filter, idx.folded[line.id]);
+          } });
+        };
+        eq(planOf("wrong").rows.map(function (r) { return r.id; }), ["arm_tip"]);
+        eq(planOf("wrong").groups.map(function (g) { return [g.part, g.count]; }), [["arm", 1]]);
+        eq(planOf("needs_jeff").rows.map(function (r) { return r.id; }), ["post_height"]);
+        eq(planOf("signed").rows.map(function (r) { return r.id; }),
+          ["base_thickness", "post_height", "arm_tip"], "a stale sign-off is not signed");
+        eq(VA.reviewFilterKeeps(null, idx.folded["edge:strut_length"]), true);
+        eq(VA.reviewFilterKeeps("nonsense", idx.folded["edge:strut_length"]), true);
+      });
+
+    await test("a grid row carries the three facts: where its value comes from, a feature's bound " +
+      "surface, and who verified it and when -- or changed, or nothing", function () {
+        var review = demoReview();
+        var idx = VA.reviewIndex(review, TOPO.id);
+        var model = { featuresOfNode: function (id) { return id === "arm_tip" ? ["f1"] : id === "strut_end" ? ["f2"] : []; },
+                      checkOf: function (fid) { return fid === "f1" ? VA.BINDING_CHECKS.unchecked : VA.BINDING_CHECKS.checked; } };
+        var surfaced = [];
+        var grid = document.createElement("div");
+        var root = render(function (r) {
+          VA.renderTopoPane(r, topoCtx({ gridRoot: grid, review: idx, model: model,
+            gridRows: { features: idx.features(), keep: null },
+            onSurface: function (id) { surfaced.push(id); },
+            reviewCounts: { counts: idx.counts, active: null, onFilter: function () {} } }));
+        });
+        ok(root, "rendered");
+        var rows = all(grid, "tr.tvrow");
+        eq(rows.length, 12);
+        eq(withAttrs(grid, "tr.tvrow", { "data-row-kind": "node" }).length, 6);
+        var cell = function (kind, id, cls) {
+          var tr = withAttrs(grid, "tr.tvrow", { "data-row-kind": kind, "data-id": id })[0];
+          return tr.querySelector("td.tvcell--" + cls);
+        };
+        eq(cell("node", "base_datum", "sourcing").textContent, "spec");
+        eq(cell("edge", "base_thickness", "sourcing").textContent, "not cited");
+        eq(cell("node", "base_datum", "nominal").textContent, "", "a feature prints its projected size, which this one has none of");
+        eq(cell("node", "arm_tip", "surface").textContent, "unchecked");
+        eq(cell("node", "strut_end", "surface").textContent, "bound");
+        eq(cell("node", "base_datum", "surface").textContent, "none");
+        eq(cell("edge", "base_thickness", "surface").textContent, "", "an edge has no surface of its own");
+        cell("node", "arm_tip", "surface").querySelector("span.tvsurf").onclick({ stopPropagation: function () {} });
+        eq(surfaced, ["arm_tip"], "the 3D word opens the pane on its feature");
+        has(cell("edge", "base_thickness", "verified").textContent, "agent · ");
+        has(cell("node", "arm_tip", "verified").textContent, "wrong · ");
+        has(cell("edge", "post_height", "verified").textContent, "needs Jeff · ");
+        eq(cell("edge", "strut_length", "verified").textContent, "changed");
+        has(cell("edge", "strut_length", "verified").getAttribute("title"), "value changed since it was signed");
+        eq(cell("edge", "arm_pin_to_tip", "verified").textContent, "", "nobody signed it: nothing");
+        eq(cell("edge", "strut_length", "verified").getAttribute("data-review-state"), "not_checked");
+        // Every row has a cell under every column, in the columns' order: the
+        // three facts beside the name, ahead of the numbers.
+        var order = VA.TOPO_COLUMNS.map(function (c) { return c.cls; });
+        eq(order.slice(3, 7), ["name", "sourcing", "surface", "verified"]);
+        rows.forEach(function (tr) {
+          eq(all(tr, "td").map(function (td) {
+            var m = /tvcell--([a-z]+)/.exec(td.className);
+            return m ? m[1] : "";
+          }), order, tr.getAttribute("data-id"));
+        });
+        // The counts over the grid, each a filter.
+        eq(all(grid, "button.ck__stat").map(function (b) {
+          return b.getAttribute("data-review-count") + " " + b.textContent;
+        }), ["lines 12lines", "signed 3signed", "wrong 1wrong", "needs_jeff 1need Jeff"]);
+        // No hit-list: no feature rows, and the cells are empty.
+        var bare = document.createElement("div");
+        render(function (r) { VA.renderTopoPane(r, topoCtx({ gridRoot: bare })); });
+        eq(withAttrs(bare, "tr.tvrow", { "data-row-kind": "node" }).length, 0);
+        eq(all(bare, "div.tv__reviewcounts").length, 0);
+        eq(all(bare, "span.tvverified").length, 0);
+      });
+
+    await test("a count over the grid is its filter: a click chooses it, a click on the chosen one shows " +
+      "every row again, and the filter's address is ?review=<key> beside its model", function () {
+        var chosen = [];
+        var strip = VA.renderReviewCounts({ lines: 5, signed: 2, wrong: 1, needs_jeff: 0 }, "wrong",
+          function (k) { chosen.push(k); });
+        var stat = function (k) { return withAttrs(strip, "button.ck__stat", { "data-review-count": k })[0]; };
+        eq(stat("wrong").getAttribute("aria-pressed"), "true");
+        stat("signed").onclick();
+        stat("wrong").onclick();
+        stat("lines").onclick();
+        eq(chosen, ["signed", null, null]);
+        eq(VA.reviewSearch("?topology=t&study=s&mock=1", "wrong", "t"), "?topology=t&mock=1&review=wrong");
+        eq(VA.reviewSearch("?topology=t&review=wrong", null, "t"), "?topology=t");
+        eq(VA.reviewSearch("?mock=1", null, "t"), "?mock=1");
+        eq(VA.parseDeepLink("?topology=t&review=signed"), { topology: "t", review: "signed" });
+      });
+
+    await test("a deep link's review filter opens the model's grid on that count; an unknown count, " +
+      "a study beside it or no topology is said and shows every row", function () {
+        var topologies = VA.demoTopologyProjection();
+        var out = VA.resolveDeepLink({ topology: "demo_mechanism", review: "needs_jeff" }, topologies, FIXTURE.results);
+        eq([out.mode, out.reviewFilter, out.notices], ["topology", "needs_jeff", []]);
+        var bad = VA.resolveDeepLink({ topology: "demo_mechanism", review: "maybe" }, topologies, FIXTURE.results);
+        eq(bad.reviewFilter, null);
+        has(bad.notices[0], "none of the model's counts");
+        var both = VA.resolveDeepLink({ topology: "demo_mechanism", study: "demo_base_to_tip", review: "wrong" },
+          topologies, FIXTURE.results);
+        eq([both.studyId, both.reviewFilter], ["demo_base_to_tip", null]);
+        has(both.notices[0], "the study won");
+        var none = VA.resolveDeepLink({ review: "wrong" }, topologies, FIXTURE.results);
+        eq(none.mode, null);
+        has(none.notices[0], "without a `topology`");
+      });
+
+    await test("a line's 2D word is its link's where it has one, else its citation's kind, else not " +
+      "cited; its verified word is who and when", function () {
+        eq(VA.reviewSourceWord(null).word, "not cited");
+        eq(VA.reviewSourceWord({ kind: "spec", document: "NAS1149" }).word, "spec");
+        eq(VA.reviewSourceWord({ kind: "parts_list" }).word, "parts list");
+        eq(VA.reviewSourceWord({ kind: "drawing", document: "212966-006", revision: "A", sheet: 3,
+          view: "DETAIL D", zone: "H9", callout: "Ø 215.900" }).title,
+          "212966-006 · rev A · sheet 3 · DETAIL D · zone H9 — Ø 215.900");
+        eq(VA.reviewVerifiedCell(null), { state: "not_checked", word: "", title: "" });
+        var v = VA.reviewVerifiedCell({ state: "checked", by: "viewer:jeff", at: "2026-12-10T12:00:00+00:00",
+                                        changed: [] });
+        has(v.word, "jeff · ");
+        has(v.title, "checked by jeff, 2026-12-");
+        eq(VA.reviewVerifiedCell({ state: "not_checked", by: null, changed: ["binding", "ends"] }).word, "changed");
+        eq(VA.reviewSurfaceState(null, "x"), null);
+      });
+
+    await test("a line's Sign block says its rate and asks the rate's questions of it, and marks a " +
+      "whole-sheet picture and a sheet a note calls missing that is in hand", function () {
+        var rate = { characteristic: "straightness", rate: 0.004, reading: "indicator", overall: null,
+          library: { subject: "NAS6403U11D", field: "shank_straightness_BB" },
+          citation: { kind: "spec", document: "NAS6403-NAS6420 Rev 4.pdf", sheet: 1, cell: "row NAS6403, column BB",
+                      callout: ".0040" } };
+        var line = { id: "edge:span", kind: "edge", rate: rate, crop_whole_sheet: true,
+          in_hand: [{ document: "NAS8703", file: "NAS8702-8716.pdf" }],
+          required: ["value_is_the_callout", "crop_shows_the_callout"],
+          questions: ["value_is_the_callout", "callout_is_this_feature", "crop_shows_the_callout",
+                      "edge_joins_its_features"] };
+        var signed = { event_id: "e1", recorded_by: "agent:x", created_at: "2026-12-12T00:00:00+00:00",
+          answers: { value_is_the_callout: "yes", callout_is_this_feature: "yes", crop_shows_the_callout: "no",
+                     edge_joins_its_features: "yes" }, evidence: [{ note: "n" }] };
+        var state = { state: "checked", event: "e1", changed: [] };
+        var root = render(function (r) { r.appendChild(VA.renderReviewBlock(line, state, { events: [signed] })); });
+        has(root.textContent, "straightness 0.004 per unit length, read by indicator — NAS6403-NAS6420 Rev 4.pdf");
+        has(root.textContent, VA.REVIEW_WHOLE_SHEET_WORDS);
+        has(root.textContent, "NAS8703" + VA.REVIEW_IN_HAND_WORDS);
+        has(root.textContent, VA.REVIEW_QUESTIONS.value_is_the_callout.rate);
+        has(root.textContent, VA.REVIEW_QUESTIONS.crop_shows_the_callout.rate);
+        eq(root.textContent.indexOf(VA.REVIEW_QUESTIONS.value_is_the_callout.words), -1);
+        // A line with none of them says none of it, and asks the callout's questions.
+        var plain = render(function (r) {
+          r.appendChild(VA.renderReviewBlock({ id: "edge:p", kind: "edge", questions: line.questions },
+                                             state, { events: [signed] }));
+        });
+        eq(plain.textContent.indexOf(VA.REVIEW_WHOLE_SHEET_WORDS), -1);
+        eq(plain.textContent.indexOf(VA.REVIEW_IN_HAND_WORDS), -1);
+        eq(plain.textContent.indexOf("per unit length"), -1);
+        has(plain.textContent, VA.REVIEW_QUESTIONS.value_is_the_callout.words);
+      });
+
+    await test("a kinematic study's rows set beside its hub chain are listed under the chain's own " +
+      "row with the features' figure, and its header counts them", function () {
+        var study = withAStudyRef();
+        study.composed = {
+          status: "ok", reason: null, checks: [], edges: {},
+          stops: study.stops.map(function (s) {
+            return { id: s.id, label: s.label, index: s.index, nominal_measure: s.nominal_measure,
+              worst_case_half: 0.02, rss_half: 0.015, term_count: 0, zero_count: 0,
+              worst_case_min: -0.5, worst_case_max: 0.5, gap_count: 1, gap_first_cut_count: 0,
+              gap_first_cut: { worst_case_half: 0 }, declared_gaps: [], complete: false,
+              rows: [{ edge: "tip_to_strut_end", name: "tip to strut end", kind: "gap", reason: "no_rule",
+                       beside: "demo_travel", contribution: 0, first_cut: null, past_first_order: false,
+                       parts: [] }] };
+          }),
+        };
+        var g = kinematicGrid(study);
+        var ids = rowIds(g.rows);
+        var head = ids.indexOf("sub:demo_travel");
+        ok(head !== -1, "the chain's row");
+        eq(ids.slice(head + 1, head + 4), ["post_bushing_offset", "base_thickness", "tip_to_strut_end"]);
+        var beside = g.rows[head + 3];
+        has(beside.querySelector(".tvcell--contribution").textContent, "being built");
+        eq(beside.querySelector(".tvcell--sensitivity").textContent, "");
+        var entry = g.stack.entries.filter(function (e) { return e.beside; })[0];
+        eq([entry.edge, entry.parent, entry.depth], ["tip_to_strut_end", "demo_travel", 2]);
+        has(g.rows[head].querySelector(".tvcell--contribution").textContent, "1 open");
+        // Folded, the chain's row hides them with its terms.
+        var folded = kinematicGrid(study, { choices: { demo_travel: false } });
+        eq(rowIds(folded.rows).indexOf("tip_to_strut_end"), -1);
+      });
+
+    // --- a Sign press is one event (a_sign_press_is_one_event_and_says_so_
+    // while_it_writes, 2026-12-12) ------------------------------------------
+    //
+    // The writer over a repo root held in memory: `opened` counts the event
+    // files read, and `onWrite(name)` runs when a file is closed (a second
+    // writer's file arriving mid-write, in the twin-seq check).
+    function reviewFolder(onWrite) {
+      var opened = { count: 0 };
+      function dir() {
+        var kids = new Map();
+        var d = {
+          kind: "directory", kids: kids,
+          queryPermission: async function () { return "granted"; },
+          requestPermission: async function () { return "granted"; },
+          getDirectoryHandle: async function (n, o) {
+            if (!kids.has(n)) {
+              if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+              kids.set(n, dir());
+            }
+            return kids.get(n);
+          },
+          getFileHandle: async function (n, o) {
+            if (!kids.has(n)) {
+              if (!(o && o.create)) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+              d.put(n, "");
+            }
+            return kids.get(n);
+          },
+          put: function (n, text) {
+            var f = { kind: "file", text: text,
+              createWritable: async function () {
+                var buf = "";
+                return { write: async function (t) { buf += t; },
+                         close: async function () { f.text = buf; if (onWrite) await onWrite(n); } };
+              },
+              getFile: async function () {
+                if (/_review\.json$/.test(n)) opened.count += 1;
+                return { text: async function () { return f.text; } };
+              } };
+            kids.set(n, f);
+          },
+          entries: async function* () { for (var e of kids) yield e; },
+        };
+        return d;
+      }
+      var root = dir();
+      root.kids.set("data", dir());
+      var at = async function (segments) {
+        var d = root;
+        for (var i = 0; i < segments.length; i++) d = await d.getDirectoryHandle(segments[i], { create: true });
+        return d;
+      };
+      return { root: root, opened: opened, at: at };
+    }
+    async function seedReviewInbox(folder, n, served) {
+      var inbox = await folder.at(VA.CONFIG.modelReviewInbox);
+      var files = [], events = [];
+      for (var i = 1; i <= n; i++) {
+        var name = VA.reviewFilename(i, "feature:f" + i);
+        var event = { schema: VA.REVIEW_SCHEMA, event_id: "e" + i, seq: i, line: "feature:f" + i };
+        inbox.put(name, JSON.stringify(event));
+        files.push(name);
+        events.push(event);
+      }
+      if (served) {
+        var where = VA.CONFIG.projectionDir.concat(VA.CONFIG.modelReviewLog);
+        (await folder.at(where.slice(0, -1))).put(where[where.length - 1],
+          JSON.stringify({ schema: VA.REVIEW_LOG_SCHEMA, files: files.slice(0, served), events: events.slice(0, served) }));
+      }
+      return inbox;
+    }
+    function reviewWriterOn(folder) {
+      return new VA.ReviewWriter({ indexedDB: null, showDirectoryPicker: async function () { return folder.root; } });
+    }
+    var signed = function (seq) { return { schema: VA.REVIEW_SCHEMA, event_id: "new", seq: seq, line: "feature:x" }; };
+
+    await test("a sign-off opens only the inbox files the served log does not name, and numbers past them all",
+      async function () {
+        var folder = reviewFolder();
+        await seedReviewInbox(folder, 40, 38);
+        var w = reviewWriterOn(folder);
+        var written = await w.write("feature:x", signed);
+        eq([w.opened, folder.opened.count], [2, 2]);
+        eq([written.event.seq, written.filename], [41, VA.reviewFilename(41, "feature:x")]);
+        eq(written.files.length, 41);
+        eq(written.events.map(function (e) { return e.seq; }).slice(-3), [39, 40, 41]);
+        // The served copy it rewrote names every file, so the next write opens none.
+        var w2 = reviewWriterOn(folder);
+        var next = await w2.write("feature:y", signed);
+        eq([w2.opened, next.event.seq], [0, 42]);
+        // A served copy that names no files (one written before 2026-12-12) is read past, whole.
+        var old = reviewFolder();
+        await seedReviewInbox(old, 5, 0);
+        var w3 = reviewWriterOn(old);
+        eq((await w3.write("feature:x", signed)).event.seq, 6);
+        eq(w3.opened, 5);
+      });
+
+    await test("a second sign-off asked for while one is being written is refused and writes nothing",
+      async function () {
+        var folder = reviewFolder();
+        var inbox = await seedReviewInbox(folder, 3, 3);
+        var w = reviewWriterOn(folder);
+        var first = w.write("feature:x", signed);
+        var second = await w.write("feature:x", signed).then(function () { return "written"; },
+          function (err) { return err.message; });
+        eq(second, VA.REVIEW_WRITE_IN_FLIGHT);
+        eq((await first).event.seq, 4);
+        var names = [];
+        for (var e of inbox.kids) names.push(e[0]);
+        eq(names.length, 4);
+        // ...and once it has landed, the next is written.
+        eq((await w.write("feature:y", signed)).event.seq, 5);
+      });
+
+    await test("a sign-off whose seq a file that arrived meanwhile also carries is re-numbered past it, once",
+      async function () {
+        var inbox = null;
+        var arrived = false;
+        var folder = reviewFolder(async function (name) {
+          // Another writer's event, landing as this one's file closes.
+          if (arrived || !/feature_x_review/.test(name)) return;
+          arrived = true;
+          inbox.put(VA.reviewFilename(9, "feature:other"),
+            JSON.stringify({ schema: VA.REVIEW_SCHEMA, event_id: "other", seq: 4, line: "feature:other" }));
+        });
+        inbox = await seedReviewInbox(folder, 3, 3);
+        var written = await reviewWriterOn(folder).write("feature:x", signed);
+        eq([written.renumbered, written.event.seq], [true, 5]);
+        eq(JSON.parse(inbox.kids.get(written.filename).text).seq, 5);
+        eq(written.files, [1, 2, 3].map(function (i) { return VA.reviewFilename(i, "feature:f" + i); })
+          .concat([written.filename, VA.reviewFilename(9, "feature:other")]));
+        eq(written.events.map(function (e) { return e.seq; }), [1, 2, 3, 5, 4]);
+      });
+
     await test("point export: a bound feature's per-point world coordinates ride along as extras", function () {
       var extras = [{ id: "node|n", label: "gas spring, upper", part: "p",
         world: [[1, 1, 1], null, [3, 3, 3]] }];
@@ -14869,14 +15469,16 @@
         });
       });
 
-      await test("[real] the pitch-link stack's three unverified bands render untraced, not zero-width", function () {
+      await test("[real] the pitch-link stack's two unverified bands render untraced, not zero-width, " +
+        "and the bushing read on its drawing renders traced", function () {
         // The other half of the same change, and the half Jeff's 2026-09-15
         // ruling is actually about: a band nobody in this repo can re-check has
         // to LOOK different from one they can. `zero_width` used to carry that
         // signal on this stack and now carries nothing here, so the confidence
         // class carries it alone -- and a badge keyed on `zero_width` would show
         // the reader nothing at all. Three rows since `stack_fable_audit`
-        // added the eye placeholder (MS14101-3, bearing identity unconfirmed).
+        // added the eye placeholder (MS14101-3, bearing identity unconfirmed);
+        // two since 2026-12-11, when the bushing was cited to its own drawing.
         var root = render(function (r) { VA.renderStack(r, pitch, realCrops, {}); });
         eq(all(root, "tr.el-row--zero-width").length, 0);
         // One class per selector: the DOM shim's matcher handles "tag", ".class"
@@ -14885,10 +15487,13 @@
         var untraced = all(root, "tr.conf--untraced").filter(function (tr) {
           return hasClass(tr, "el-row");
         });
-        eq(untraced.length, 3);
-        has(untraced[0].textContent, "bushing_214820");     // 214820-002 drawing, read by an operator
-        has(untraced[1].textContent, "pitch_link_eye");     // RBC catalog band, bearing identity open
-        has(untraced[2].textContent, "washer_nas1149v0332"); // 260729 workbook E11/F11
+        eq(untraced.length, 2);
+        has(untraced[0].textContent, "pitch_link_eye");     // RBC catalog band, bearing identity open
+        has(untraced[1].textContent, "washer_nas1149v0332"); // 260729 workbook E11/F11
+        // 214820-002 rev A SECTION A-A, at an established export.
+        ok(all(root, "tr.conf--traced").some(function (tr) {
+          return hasClass(tr, "el-row") && tr.textContent.indexOf("bushing_214820") !== -1;
+        }), "the bushing renders traced");
       });
 
       await test("[real] the folded numbers reach the page verbatim", function () {
@@ -16470,8 +17075,8 @@
         // opaque, 2026-11-12): one body, one part, one shared-node feature,
         // one gap interface, one joint. Value-level, off the live projection.
         await test("[real] on the end-stop model the resolver's own and touching sets are these ids: " +
-          "the hub's ten features and eleven dimensions own, its four interfaces to the blade root " +
-          "and the mount and its two bearings' shrink fits touching; the base body touches seven joints to other bodies; a shared-node " +
+          "the hub's eleven features and thirteen dimensions own, its three interfaces to the " +
+          "mount, its inboard race's seat and its two bearings' shrink fits touching; the base body touches six joints to other bodies; a shared-node " +
           "feature touches its interface, its joint, its twin and its dimensions; the pilot gap owns " +
           "its two ends; the hub-mount joint owns three interfaces and touches two parts", function () {
             var v2 = VA.findTopology(realTopologies, "vpa_end_stop_v2");
@@ -16492,31 +17097,43 @@
             var KP52 = "blade_outboard_bearing_kp52bfs428";
             var RACE = "blade_inboard_bearing_outer_race_212475_003";
             eq(light(F.part, "hub"), {
-              own: ["part:hub", "feature:hub@hub_spindle_bore_axis", "feature:hub@hub_blade1_root_bearing_bore",
+              // Since 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings)
+              // the blade's hinge is its two bearings' fits: no joint node, so
+              // no hub-blade-root interface, joint or feature, and no
+              // hub_blade_axis_offset.
+              own: ["part:hub", "feature:hub@hub_spindle_bore_axis",
                     "feature:hub@tan_link_mount_hub_face", "feature:hub@tan_link_mount_fastener_clocking",
                     "feature:hub@hub_main_bearing_seat_face", "feature:hub@hub_main_bearing_bore",
-                    "feature:hub@hub_blade1_inboard_bearing_bore", "feature:hub@hub_blade1_outboard_bearing_bore",
+                    // Since 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered)
+                    // its two bearing shoulders, one of them the inboard race's seat,
+                    // and the three dimensions to them.
+                    "feature:hub@hub_blade1_inboard_bearing_bore",
+                    "feature:hub@hub_blade1_outboard_bearing_shoulder",
+                    "feature:hub@hub_blade1_outboard_bearing_bore",
+                    "feature:hub@hub_blade1_inboard_bearing_shoulder",
                     "feature:hub@hub_top_bearing_flange", "feature:hub@hub_top_deck",
                     "dimension:hub_spindle_to_tan_link_mount_face", "dimension:hub_boss_to_tan_link_mount_fasteners",
-                    "dimension:hub_blade_axis_offset",
                     "dimension:hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
                     "dimension:hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
                     "dimension:hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore",
                     "dimension:hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
                     "dimension:hub_main_bearing_bore_to_tan_link_mount_fasteners",
                     "dimension:hub_main_bearing_seat_face_to_top_bearing_flange",
-                    "dimension:hub_top_flange_to_top_deck", "dimension:hub_tan_link_mount_seat_to_top_deck"],
-              touching: ["interface:hub_blade1_root_bearing_bore", "joint:blade_root+hub",
-                         "feature:blade_root@hub_blade1_root_bearing_bore",
-                         "interface:tan_link_mount_hub_face", "joint:hub+" + MOUNT,
+                    "dimension:hub_top_flange_to_top_deck", "dimension:hub_tan_link_mount_seat_to_top_deck",
+                    "dimension:hub_blade1_outboard_to_inboard_bearing_shoulder",
+                    "dimension:hub_blade1_outboard_bearing_bore_to_shoulder",
+                    "dimension:hub_blade1_inboard_bearing_bore_to_shoulder"],
+              touching: ["interface:tan_link_mount_hub_face", "joint:hub+" + MOUNT,
                          "feature:" + MOUNT + "@tan_link_mount_hub_face",
                          "interface:tan_link_mount_fastener_clocking",
                          "feature:" + MOUNT + "@tan_link_mount_fastener_clocking",
+                         "interface:hub_blade1_inboard_bearing_shoulder", "joint:" + RACE + "+hub",
+                         "feature:" + RACE + "@hub_blade1_inboard_bearing_shoulder",
                          "interface:hub_boss_in_tan_link_mount_pilot",
                          "feature:" + MOUNT + "@tan_link_mount_pilot_bore",
                          "interface:blade_outboard_bearing_shrink_fit", "joint:" + KP52 + "+hub",
                          "feature:" + KP52 + "@blade_outboard_bearing_od",
-                         "interface:blade_inboard_bearing_outer_race_shrink_fit", "joint:" + RACE + "+hub",
+                         "interface:blade_inboard_bearing_outer_race_shrink_fit",
                          "feature:" + RACE + "@blade_inboard_bearing_outer_race_od"],
             });
             // The grid rows a hub hover lights: its dimensions as own, and as
@@ -16532,8 +17149,10 @@
             var base = light(F.body, "base");
             eq(base.own.slice(0, 2), ["body:base", "part:hub"]);
             eq(base.own.filter(function (k) { return k.indexOf("part:") === 0; }),
-               ["part:hub", "part:" + MOUNT, "part:" + KP52, "part:gas_spring_mount_213668_002",
-                "part:piston_cover_214958_002", "part:" + RACE,
+               // 2026-12-12: the inboard race ahead of the outboard bearing, where
+               // the walk now reaches it (through its seat on the hub's shoulder)
+               ["part:hub", "part:" + MOUNT, "part:" + RACE, "part:" + KP52,
+                "part:gas_spring_mount_213668_002", "part:piston_cover_214958_002",
                 "part:countersunk_bushing_214936_002", "part:screw_nas1153e14d",
                 "part:sealed_bushing_214723_002", "part:tan_link_lower_inner_race"],
                "the base's parts, the mount's sealed bushing (2026-11-30), the tangential link's mount-end inner race (2026-11-19), its screw and countersunk bushing (2026-12-02), and the blade's two bearings where the walk reaches them (2026-12-03)");
@@ -16544,19 +17163,22 @@
                 "joint:sealed_bushing_214723_002+tan_link_lower_inner_race",
                 // 2026-12-02: the mount end's screw and countersunk bushing
                 "joint:countersunk_bushing_214936_002+tan_link_lower_inner_race",
+                // 2026-12-12: the inboard race's joint, first met at its seat on
+                // the hub's shoulder (its node's place among the race's own)
+                "joint:" + RACE + "+hub",
                 "joint:screw_nas1153e14d+tan_link_lower_inner_race",
                 "joint:screw_nas1153e14d+sealed_bushing_214723_002",
                 "joint:countersunk_bushing_214936_002+screw_nas1153e14d",
                 "joint:countersunk_bushing_214936_002+" + MOUNT,
                 // 2026-12-03: each blade bearing shrunk into the hub
-                "joint:" + KP52 + "+hub", "joint:" + RACE + "+hub"], "the joints inside the base");
+                "joint:" + KP52 + "+hub"], "the joints inside the base");
             eq(base.touching.filter(function (k) { return k.indexOf("joint:") === 0; }),
-               ["joint:blade_root+hub", "joint:gas_spring_mount_213668_002+piston_head_lower_214699_002",
+               ["joint:gas_spring_mount_213668_002+piston_head_lower_214699_002",
                 "joint:tan_link_lower_inner_race+tan_link_lower_outer_race", "joint:gas_spring_mount_213668_002+gas_spring_piston_214700_002",
                 "joint:piston_cover_214958_002+piston_head_upper_214698_002",
                 // 2026-12-03: the blade root's two bearing supports, ground to the blade
                 "joint:" + KP52 + "+blade_root", "joint:" + RACE + "+blade_root"],
-               "the seven joints to other bodies");
+               "the six joints to other bodies");
             eq(light(F.feature, "hub@tan_link_mount_hub_face"), {
               own: ["feature:hub@tan_link_mount_hub_face"],
               touching: ["interface:tan_link_mount_hub_face", "joint:hub+" + MOUNT,
@@ -16568,7 +17190,7 @@
               own: ["interface:hub_boss_in_tan_link_mount_pilot", "feature:hub@hub_spindle_bore_axis",
                     "feature:" + MOUNT + "@tan_link_mount_pilot_bore"],
               touching: ["joint:hub+" + MOUNT, "dimension:hub_spindle_to_tan_link_mount_face",
-                         "dimension:hub_boss_to_tan_link_mount_fasteners", "dimension:hub_blade_axis_offset",
+                         "dimension:hub_boss_to_tan_link_mount_fasteners",
                          "dimension:tan_link_mount_pilot_to_bore",
                          // the mount's upper pilot bore is located from this one (2026-11-17)
                          "dimension:tan_link_mount_gas_spring_pilot_to_pilot"],
@@ -16855,6 +17477,46 @@
             }), [], "a kind with no live row -- the loop above stops checking it");
             eq(Object.keys(noLiveRowYet).filter(function (k) { return kinds[k]; }), [],
                "a kind listed as having no live row has one now -- drop it from the list");
+          });
+
+        // ISSUE_20260930_a_valueless_structural_edge_is_invisible_to_the_gap_
+        // list: on both models every open dimension is on the gap list under
+        // its own counted heading, no derived gap is, and an open edge's
+        // Preview never says DERIVED (the walk's example, the outer race's
+        // offset, has a ruled zero since; the unplaced boss says what it waits on).
+        await test("[real] both models list every open dimension under its " +
+          "own heading, and its Preview reads open", function () {
+            ["vpa_end_stop_v2", "vpa_pitch_linkage"].forEach(function (id) {
+              var topo = VA.findTopology(realTopologies, id);
+              ok(topo, id + " must be in the projection");
+              var open = topo.edges.filter(function (e) { return e.value_source === "open"; });
+              ok(open.length > 0, id + " has no open edge, so this measures nothing");
+              var root = render(function (r) {
+                VA.renderTopoTotals(r, topo, null, VA.topologyIndex(topo));
+              });
+              var group = all(root, "div.tvgaps__group").filter(function (g) {
+                return all(g, "h4")[0].textContent.indexOf(
+                  VA.GAP_KINDS.no_value_recorded.heading + " (") === 0;
+              })[0];
+              ok(group, id + ": no open-dimension group");
+              eq(all(group, "h4")[0].textContent,
+                 VA.GAP_KINDS.no_value_recorded.heading + " (" + open.length + ")");
+              eq(all(group, "li.tvgaps__item").map(function (li) {
+                return li.getAttribute("data-edge");
+              }), open.map(function (e) { return e.id; }), id);
+              topo.edges.forEach(function (e) {
+                if (e.value_source === "derived") eq(e.kind, "gap", id + " " + e.id);
+              });
+            });
+            var v2 = VA.findTopology(realTopologies, "vpa_end_stop_v2");
+            var pane = render(function (r) {
+              VA.renderTopoDetail(r, topoCtx({ topoProj: v2,
+                selection: { kind: "edge", id: "hub_boss_to_tan_link_mount_fasteners" } }));
+            });
+            var chip = all(pane, "span.chip--source")[0];
+            eq(chip.textContent, VA.VALUE_SOURCES.open.label);
+            has(chip.getAttribute("title"), "Neither 212966-006 A nor 212966-007 A.1 places");
+            eq(pane.textContent.indexOf("DERIVED"), -1);
           });
 
         // The rail, as a reader finds it at rest
@@ -18450,8 +19112,9 @@
               }));
             };
             eq(numbers(v2Study),
-               [["plus72", "pass", "0.828", "1.659"], ["minus7", "marginal", "-0.874", "0.928"],
-                ["minus7", "2.866", "1.064"], ["plus72", "1.173", "0.342"]],
+               // 2026-12-11: the pitch link's length reads 213861-002's +/-0.075
+               [["plus72", "pass", "0.758", "1.643"], ["minus7", "marginal", "-0.945", "0.923"],
+                ["minus7", "2.937", "1.069"], ["plus72", "1.242", "0.358"]],
                "v2's own numbers, measured");
             var wider = numbers(v2Study).slice(2).map(function (r) { return +r[1]; });
             var v1Wide = numbers(realKinStudy).slice(2).map(function (r) { return +r[1]; });

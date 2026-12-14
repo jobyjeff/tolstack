@@ -469,6 +469,12 @@ problem as an unrecorded full suite one step later.
   `confidence` or a `zero_width` is a viewer-test change: the "A STACK-DATA
   change is a viewer-test change" entry under "Recurring bugs to check" is why,
   and it names the greps to run before the tier.
+  **A v2 edge's `callout` text is a feature-layer input too**: `zone_rules`
+  reads its symbol, so re-citing ⏥ as ∥ turned a slab shift into a tilt and
+  moved a composed number with the band unchanged (2026-12-11). After the
+  scratch build, run `tests/test_body_propagation.py tests/test_zone_rules.py`
+  re-pointed at it (the pytest-plugin recipe in the "adds parts to a model"
+  entry below); in a worktree they skip, and the tactical run's skip hid a red.
 - **`apps/viewer/`** → `pytest -q tests/test_viewer_js_suite.py
   tests/test_js_python_vocabulary.py tests/test_viewer_readme_doc_facts.py
   tests/test_viewer_deep_link_contract.py`, plus the fast tier through the
@@ -765,6 +771,32 @@ deliberately absent here). Recipe and the resolution-ceiling trick are in
 ## Recurring bugs to check (any work here, stack or not)
 
 Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
+
+- [ ] **A word split in two (`value_source` `derived` → `open` + `derived`,
+      2026-12-13) moves every reader that keyed on the old word.** Grep
+      `value_source ===` and the generated list's name across `apps/`: one
+      reader styles the row (`tvrow--derived`, italic), one picks the grid
+      mark (`VA.rowSourcingMark`), one the Preview chip. Check each one still
+      means what it did. That review found all of them re-pointed. Its
+      `test_the_issue_each_mutation_cites_is_in_the_tree` red was MAX_PATH from
+      the long slug (264 characters), not the diff.
+
+- [ ] **An existing gap reason given a new meaning, under a page sentence
+      written for the old one; and a ruling carried to a sibling sheet in
+      Jeff's name.** 2026-12-12 (`two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap`):
+      `zone_rules._profile_radial` became the first writer of `no_frame` for a
+      frame that *is* bound but sits off the near axis, and the Preview's
+      fixed sentence for `no_frame` ("its surface is not bound") then
+      contradicted "bound by Jeff" in the same panel. Every suite stayed green,
+      because each checks the reason word and none reads the sentence against
+      the binding. When a diff writes an existing reason from a new place, find
+      the words the viewer prints for that reason (`vocab.gen.js`, the gap-state
+      tables) and ask whether they are still true for the new case. If not, the
+      fix is a new word, not a reused one. The same diff declared a ruling for
+      a second sheet (212475-003) with the forge note of a ruling Jeff wrote
+      about only the first (211395-007's fillet). Open the cited note, and make
+      sure every sheet a ruling is keyed to is one his words name. An extension
+      to a mate is fine, but it says it is one (fixed inline in that review).
 
 - [ ] **A control whose check asserts its own label, or a pure function of
       the state it sets, and never what the page then draws.** The Unused
@@ -6439,6 +6471,17 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       and the plan of record is to sign them all. When a suite picks its
       subject from live data, ask what it does once the pool is empty
       (`ISSUE_20261210_the_checklist_browser_suite_needs_an_unsigned_feature_…`).
+- [ ] **A hit-list handoff's corrections can un-sign other bodies' lines, or
+      fail to un-sign their own.** New 2026-12-11
+      (`the_pitch_plate_is_worked_down_the_hit_list`). Run
+      `review_model.py list --topology <id>` twice against the same event
+      log: once with `--topologies-dir` set to an export of `integration`'s
+      topologies, once with the merged ones. Diff the rows. Only the
+      handoff's body may differ. A corrected line whose state does *not*
+      move is outside the fingerprint: `per_length` spans are
+      (`ISSUE_20261211_a_per_length_rate_is_outside_the_sign_off_fingerprint.md`).
+      Export under `data/scratch/`; a temp-dir export hits MAX_PATH on study
+      file names.
 - [ ] **A twin edge's note copied from its sibling states a fact true of only
       one.** New 2026-11-18 (`the_pitch_plate_is_an_assembly_with_its_bushings`):
       the `tan_link_` edge note said Jeff's binding stands on
@@ -6470,6 +6513,14 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       runs is *dropped* as `busy`, not run after it. A new sender that posts
       two writes back to back loses the second. Ask how it waits for the
       first `annotate:result`, the way the shell's `bodyWrite` does.
+      **Since 2026-12-12 the settle has moved twice more**
+      (`the_pane_answers_a_hover_while_it_opens`). `isolate parts` answers once
+      its own targets are open, and the faint rest loads outside the queue
+      (`loadScopeContext`). So a `scene-view` answer no longer means the
+      context is drawn: wait on `window.__sceneContext.loading === false`. And
+      `light` (`AA.UNQUEUED_VERBS`) now jumps the queue like a write. A new
+      verb added to that list runs ahead of any `isolate`, `goto` or `model`
+      posted before it, so ask whether it reads state those set.
 - [ ] **"v2's map has zero notes" only proves the notes are quiet on v2.** A
       map routing rule is tuned against one model, and the notes count only
       what that model showed. Load `apps/viewer/vocab.gen.js` and `map.js`
@@ -6747,6 +6798,21 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       a projection's status vocabulary feeds a later fold, count the rows that
       are usable as a contribution and ask what machine field says which they are
       (`ISSUE_20261202_eight_of_the_eleven_derived_sensitivity_rows_are_zeros_or_past_first_order_and_the_status_does_not_say_so.md`).
+      **Second shape, 2026-12-12** (`the_blade_root_is_a_line_through_its_two_bearings`):
+      an open row that becomes a `first_order` **0.000** because the freedom
+      its callout bounds is no freedom of its zone. The mount's ⌖ A B C hole
+      pattern is read as one hole's tube, so its clocking never reaches the
+      mount; the lesson said so, the row did not, and the open count fell by one
+      (`ISSUE_20261212_the_mounts_fastener_pattern_row_derives_zero_…`). For
+      every row a diff closes to zero, ask which freedom of the joint that
+      member holds and whether the zone carries it.
+- [ ] **A model change that retires a node or edge id, checked only in the
+      fast tier.** 2026-12-12 (`the_blade_root_is_a_line_through_its_two_bearings`):
+      the tactical re-pinned `apps/viewer/tests.js` for the retired
+      `hub_blade1_root_bearing_bore` and wrote "no browser suite was added or
+      changed". Two `[real]` checks in `scripts/run_viewer_browser_tests.mjs`
+      named it, and the map suite went 30/32. For each id the diff removes,
+      run `git grep -n <id> -- scripts apps tests` before trusting that claim.
 - [ ] **A walk's "agrees to every digit" beside a number it printed differently.**
       New 2026-12-02 (`the_walk_works_one_joint_by_hand_and_prints_the_scope`).
       The page printed its own worst tilt 0.666 rad and the code's note 0.579
@@ -6891,7 +6957,113 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       not the plan's older column; and re-derive the page's own counts from
       the scratch root it names (`checklist.json` `counts`, the composed
       study's `gap` rows, `topologies.json`'s `element_id` fields) rather than
-      from the lesson.
+      from the lesson. (Walking `topologies.json` for dicts with `element_id`
+      and no `kind` also catches each model's `callout_links.waiting` list, so
+      it over-counts by the waiting values -- 102 for v2 on 2026-12-12 where
+      the page's 100 is right; group by path and drop that list.)
+- [ ] **A walk's cited picture that shows nothing, or the same bytes as
+      another line's picture.** New 2026-12-12
+      (`batch_2_is_walked_counted_and_the_next_is_staged`). Of 127 shots, 28
+      were byte-identical to another; one 2.5 KB PNG (an empty PREVIEW pane)
+      was cited for A4's "the two waiting values are listed" and, under
+      another name, for "The joint opens to no joint block"; A6's "stop
+      pressed" picture was the same bytes as the header at rest and as
+      "Export points" pressed. The walk's scripts crop a fixed region, so a
+      change outside it, a tooltip, or a click that landed on nothing all
+      produce a picture that looks like evidence. Before trusting the page's
+      table: `git ls-tree -r -l <branch> -- <shots dir>` sorted by blob sha
+      (duplicates) and by size (anything under ~5 KB), then open each cited
+      duplicate and ask whether it shows what the cell says; a line whose
+      only picture is blank is "not looked at", not a pass.
+      **The other face, 2026-12-13 (`batch_3_is_walked_counted_and_the_next_is_staged`):
+      a picture that shows *more* than its row.** The row "the page draws
+      nothing for 13 s" cited `offc_01_page_at_1_1s.png`, a fully drawn
+      page. The measurement was right (the walk's log sampled `t=1.1s rows 0
+      boxes 0` and `t=12.9s rows 200 boxes 33`); the driver's `shot` simply
+      ran after the sampled instant, so the picture named for the instant is
+      not of it. Batch 3's manifest (bytes + digest per shot) caught every
+      blank and every byte copy before citation, so run the two checks above
+      *and* this one: for any row about **when** something appears, the
+      evidence is the sampled log line or a filmstrip
+      (`scripts/filmstrip.mjs`), never one shot named for a time. Open the
+      cited shot of every timing row and ask whether it could have been taken
+      at that time.
+- [ ] **A data change that retires the "live example" a CODE comment names.**
+      New 2026-12-12 (`the_small_findings_of_the_batch_1_walk_are_fixed`):
+      `bushing_214820` went `untraced`/`unestablished` → `traced`/`established`,
+      and `apps/viewer/views/cards.js` still called it the one live loud
+      export, "whose drawing is not in this repo at all"; a fixture note in
+      `apps/viewer/tests.js` still says the same. The test-side pins all moved
+      in the same commit; the comments, which no test reads, did not. When a
+      diff changes an element's `confidence`, `export.status` or citation,
+      `git grep -n <element id>` and `<part number>` over `apps/`, `scripts/`
+      and `tolerance_stack/` and read each comment that cites it as an example.
+- [ ] **A handoff's definition of done names a feature for a proposal number,
+      and the two disagree.** New 2026-12-11
+      (`an_accepted_twin_stays_on_the_design_mesh`). The DoD said "accept 0196
+      on `pitch_link_lower_race_bore`"; 0196 is
+      `pitch_link_upper_sphere_centre`. The tactical measured the feature the
+      proposal names and said so, which was right, but a reviewer checking
+      the DoD as written would have found "no change" on the wrong feature.
+      Read the proposal's own `feature_key` in
+      `data/inbox/feature-identity/<nnnn>_*_proposed.json` (the file name
+      carries it) before reproducing a DoD that names both.
+- [ ] **A handoff scoped to `zone_rules` whose definition of done counts
+      composed-study rows.** New 2026-12-11
+      (`four_open_rows_close_on_what_is_already_in_hand`). All four rules
+      landed and no row moved: three of the four stopped one layer later, in
+      `body_propagation` (`locates_no_joint`, `unresolved_loop`), which the
+      handoff did not scope. For each row, read its reason off the scratch
+      root's `kinematic_studies.json` `composed.edges.<id>` at both stops,
+      before and after. Then check that every new stop has an owning issue or
+      a staged handoff (a `handoff:` back-link). "The zone exists" is not
+      "the row closes".
+- [ ] **A hit-list handoff's sign-offs are fingerprinted against its own
+      corrections.** New 2026-12-12
+      (`the_last_three_bodies_are_worked_down_the_hit_list`). Before the merge,
+      `review_model.py --data-root C:\workspace\tolstack\data list --topology
+      vpa_end_stop_v2 --state not_checked` shows every `corrected` line as
+      `not_checked`, because the base tree does not have the correction yet.
+      Run the DoD's `list` after the merge. Recompute zones in sign-off
+      evidence and new `zone`s with `build_viewer_crops.page_native_grid` and
+      `zone_cell`. Recount verdicts over the event range, counting the
+      superseding re-signs separately.
+- [ ] **A callout-link handoff: the topology diff is link fields only, and
+      the link is per model.** New 2026-12-12
+      (`four_more_drawings_are_linked_to_their_parsed_callouts`). Load the
+      topology before and after, drop `element_id`/`run_id`, and require
+      equality; then `propose --dry-run` per drawing (expect 0) and `table`
+      per model to re-derive the lesson's counts. Run
+      `test_real_the_topologys_links_are_the_fold_of_the_log` with
+      `REAL_LOG` re-pointed at the main checkout's log (it skips in a
+      worktree). Two shapes this pass found: `same_proposal` treating a
+      look's `high` as different from the evidence's `low` (a later
+      `propose` undid every look), and a cross-model equality check
+      (`test_real_the_ten_copied_edges_…`) that compared `source_ref`
+      whole, so linking a copied edge in one model reddened it.
+- [ ] **A page write that builds its record after an `await`.** New
+      2026-12-12 (`a_sign_press_is_one_event_and_says_so_while_it_writes`).
+      A writer callback (`build(seq)`) that reads the live form object runs
+      after the folder read, so the event records what was clicked during
+      the write, and a refusal fires late. Build the record at the press
+      (deep-copied: `buildReviewEvent` copies `answers`, a shallow
+      `Object.assign` of a shared object would not), let the writer set only
+      the number, and hold one write in flight. Check the identity log's FSA
+      writer and any new page writer for the same shape. A browser witness
+      for it must hold the write where the record is built (the inbox
+      listing), not at the file's close.
+- [ ] **A v1 hit-list correction "copied from v2": diff it against v2, and
+      close the issue it finishes.** New 2026-12-13
+      (`v1_is_worked_down_the_hit_list`). Load both topologies, strip each
+      `size`'s `id`, `source_ref.note`, `element_id`, `run_id`, and require
+      equality with v2's node of the same id (or the same `library` row):
+      11 of 11 were exact. A v1 edge whose callout now equals v2's leaves
+      `TEN_COPIED_THEN_RECITED`; grep `docs/issues/` for the edge id, since
+      the issue holding "v1's half remains" is usually `deferred` and nobody
+      else resolves it. `sensitivities.json` is v2's study only, so a v1
+      callout symbol cannot move `zone_rules`. A "before" root built from a
+      `git archive` export stamps the main checkout's branch and sha, not
+      the export's: read the export path in its build script, not the stamp.
 
 ## Architectural errors to check
 

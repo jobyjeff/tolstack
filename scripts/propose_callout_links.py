@@ -118,11 +118,12 @@ def evidence_fields(candidate: cl.Candidate, hand: cl.Band) -> Dict[str, Any]:
 
 
 def same_proposal(event: Optional[Dict[str, Any]], fields: Dict[str, Any], confidence: str) -> bool:
+    # A look settled this callout: the evidence grading it low again is not news.
     return bool(event) and event["action"] == "proposed" \
         and event["callout"]["id"] == fields["callout"]["id"] \
         and event.get("reading") == fields["reading"] \
         and event.get("segment") == fields["segment"] \
-        and event.get("confidence") == confidence
+        and (event.get("confidence") == confidence or bool(event.get("looked")))
 
 
 def cmd_propose(args, topology, index, events, events_dir) -> int:

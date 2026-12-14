@@ -1,13 +1,13 @@
 ---
 type: chore
 priority: low
-status: deferred
+status: resolved
 area: tolerance_stack/zone_rules
 reporter: agent
 class: feature_model_gap
 found_by: docs/sessions/HANDOFF_20261209_four_rules_derive_the_rows_that_wait_on_no_one.md
 defer_until: 2027-01-09
-resolution: deferred (triage 2026-12-10): low by default, 30 days
+resolution: "deferred (triage 2026-12-10): low by default, 30 days | resolved 2026-12-11 (four_open_rows_close_on_what_is_already_in_hand, deliverable 4): `_per_length` pairs two places in the same number of pieces, nearest piece along the axis, longest pair; the row reads 12.38 and a disk of 0.01858, and the composed row now stops on locates_no_joint (addendum on ISSUE_20261209_the_root_side_clocking_clearance_has_no_path_to_the_arm_in_the_propagation.md)"
 ---
 
 # The clocking bolts' straightness row cannot pair two shanks measured in pieces

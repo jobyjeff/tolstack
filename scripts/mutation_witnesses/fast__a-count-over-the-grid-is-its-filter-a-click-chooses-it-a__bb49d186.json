@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a count over the grid is its filter: a click chooses it, a click on the chosen one shows every row again, and the filter's address is ?review=<key> beside its model",
+  "mutations": [
+    {
+      "contract": "the chosen count, clicked again, shows every row",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). A click on the chosen count chooses it again, so the reader cannot get the whole grid back from the counts.",
+      "file": "apps/viewer/views/checklist.js",
+      "find": "cell.onclick = function () { if (onFilter) onFilter(on ? null : c[0]); };",
+      "replace": "cell.onclick = function () { if (onFilter) onFilter(c[0]); };"
+    }
+  ]
+}

@@ -43,7 +43,8 @@ def data_root_of(projection: Path) -> Path:
 
 
 @lru_cache(maxsize=None)
-def _ask(data_root: str, tree: str, files: tuple, extra: tuple) -> Optional[str]:
+def _ask(data_root: str, tree: str, files: tuple, extra: tuple,
+         callout_index: str = "") -> Optional[str]:
     node = shutil.which("node")
     if not node:
         return ("node is not on PATH, so which tree built the projection could not "
@@ -52,6 +53,8 @@ def _ask(data_root: str, tree: str, files: tuple, extra: tuple) -> Optional[str]
             "--files", ",".join(files), "--json"]
     if extra:
         argv += ["--extra", ",".join(extra)]
+    if callout_index:
+        argv += ["--callout-index", callout_index]
     proc = subprocess.run(argv, cwd=tree, capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=120)
     try:
@@ -66,12 +69,15 @@ def _ask(data_root: str, tree: str, files: tuple, extra: tuple) -> Optional[str]
 
 
 def stale_reason(*projections: Path, tree: Path = REPO_ROOT,
-                 extra: Iterable[str] = ()) -> Optional[str]:
+                 extra: Iterable[str] = (),
+                 callout_index: Optional[Path] = None) -> Optional[str]:
     """Why the projection(s) were not built from ``tree``, or ``None`` if they were.
 
     Every path is a projection file under one checkout's ``data/projections/``;
     a path that is not on disk is not stale (the caller's own absent-skip owns
-    that). The reason names each stamp's sha and the inputs that moved.
+    that). ``callout_index`` hashes the recorded index files in that directory
+    instead of the recorded one (a copy holding a simulated export). The
+    reason names each stamp's sha and the inputs that moved.
     """
     present = [Path(p) for p in projections if Path(p).is_file()]
     if not present:
@@ -83,4 +89,5 @@ def stale_reason(*projections: Path, tree: Path = REPO_ROOT,
     files = tuple(sorted(
         p.resolve().relative_to((root / "data" / "projections").resolve()).as_posix()
         for p in present))
-    return _ask(str(root), str(tree), files, tuple(extra))
+    return _ask(str(root), str(tree), files, tuple(extra),
+                str(callout_index) if callout_index else "")

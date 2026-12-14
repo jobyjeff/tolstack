@@ -25,7 +25,7 @@ Static and build-free — plain HTML + classic scripts, no framework, no npm
 build, no daemon of its own (the forge `apps/notes/` and `apps/dashboard/`
 pattern). **Read-only, with one exception**: neither transport below has a write
 path. The one write is a sign-off on the model's Checklist, which goes through
-a folder grant of its own (`storage/review_writer.js`; see "The Checklist").
+a folder grant of its own (`storage/review_writer.js`; see "The grid is the checklist").
 
 ## Two transports, and the banner says which one is live
 
@@ -157,7 +157,7 @@ here). The params live in one constant (`VA.DEEP_LINK_PARAMS`,
 `viewer.js`) and are pinned by tests in both repos: treat a rename or a
 semantics change as **breaking**, and change this section with it.
 
-`topology.html` answers seven selection params, over and above `?mock=1`:
+`topology.html` answers eight selection params, over and above `?mock=1`:
 
 | param | opens |
 |---|---|
@@ -168,6 +168,7 @@ semantics change as **breaking**, and change this section with it.
 | `stack=<id>` | stack mode — the elements table — on that stack. Resolves against the projection, not the nav, so it still reaches a stack a topology re-expresses (which has no row of its own). |
 | `element=<id>` | …with that element's row selected and its sourcing in the right pane. Requires `stack`. |
 | `kinematic=<id>` | a kinematic study's own page (see "Kinematic studies" below). Stands alone but for `edge`: given beside any other param, it wins and the banner says the rest was ignored. |
+| `review=<id>` | …with the model's grid filtered to one of its hit-list counts, the id being `signed`, `wrong` or `needs_jeff` (the grid is the checklist; see "The grid is the checklist" below). Requires `topology`; a `study` beside it wins and the banner says so. |
 
 The rules a consumer can rely on:
 
@@ -253,8 +254,8 @@ of the part cannot disagree about it. An adjacent edge with no part is a
 **clearance**, named (`VA.CLEARANCE_SIDE_LABEL`) rather than skipped, and there
 is never a crop *of the interface itself*: an interface is a location, not a
 value. The pane printed the authored `parts` list until handoff
-`surfaces_that_state_something_false`, which is 138 of the
-191 live nodes answering differently hovered and clicked (both models; 37 of 79 then) — one surface and one
+`surfaces_that_state_something_false`, which is 139 of the
+193 live nodes answering differently hovered and clicked (both models; 37 of 79 then) — one surface and one
 record now.
 
 A part with no drawing of its own is identified by the documents its own rows
@@ -717,30 +718,50 @@ clicked; on a read that works the banner a previous failure wrote is retired.
 Before that, a rejected read reached no paint at all — the rail's highlight
 never moved and the only way out was F5.
 
-## The Checklist — the model's hit-list
+## The grid is the checklist
 
 Handoff `every_feature_and_edge_is_on_a_hit_list` (2026-12-10;
-`docs/PLAN_many_streams.md`, decision 2). **Checklist** is the first row under
-Studies on a model that has one built. The page then shows one table in the
-results column, above the Preview:
-- one row per node (feature) and per edge of the model, grouped by body and
-  then part;
-- each row's mark is its state: not checked, checked, corrected, wrong, or
-  needs Jeff;
-- who signed it and on which day, on the reader's own calendar;
-- the counts at the top.
+`docs/PLAN_many_streams.md`, decision 2) built the model's hit-list: one line
+per node (feature) and per edge of a model, and who signed each.
+`the_grid_is_the_checklist` (2026-12-11) made the grid that list. Jeff: "The
+hit list should really be a table that tracks the status of each
+feature/tolerance: It's 2D source (manual citation or linked to PMI), 3d bound
+surface, and last date verified".
 
-The map and the grid stay on screen. A row opens to:
-- its part;
-- its ends, for an edge;
-- its value and limits, printed as transcribed through `VA.fmt` (the rule
-  above);
-- its citation, and its own crop or none (never its part's first);
-- its bound surface, and who bound it;
-- the study rows it stands under;
-- the answers, verdict and evidence of the sign-off that stands on it.
+On a model's page with a hit-list built, the grid lists every line:
+- each edge row, as it always has;
+- each feature, at the head of its part's first run of rows, with its own
+  size where it has one;
+- grouped as the grid groups (body, then part).
 
-Opening a row selects its feature or edge on the map and in the grid.
+Three columns on every row say Jeff's three things:
+- **where the value comes from in 2D** -- the sourcing column: a drawing's
+  value says linked, hand reading or link waits on Jeff (`VA.LINK_STATES`), and
+  any other citation says its kind (spec, workbook, assumed…) or "not cited".
+  The word opens the row's own crop;
+- **3d** -- a feature's bound surface: bound (and checked by Jeff), unchecked
+  (an agent's choice standing), or none, read live off the page's
+  feature-identity fold. The word opens the 3D pane on the feature;
+- **verified** -- who signed the row and on which day, the verdict where it is
+  not a plain check, or "changed" where what was signed has moved since.
+
+Over the model's grid, the four counts -- lines, signed, wrong, need Jeff --
+are each the filter that shows those rows (`?review=<key>`, the deep-link table
+above). A filtered grid keeps its folded assemblies open.
+
+A study's grid is the same rows: its edges and the features its chain (or a
+kinematic study's rows) stands on carry the same three columns. A kinematic
+study lists, under the hub chain's row, the rows it sets beside the chain, each
+with the features' figure.
+
+**Signing from the page.** The Preview of a row holds its line: the verdict,
+who and when, what moved, the answers and the evidence of the sign-off that
+stands, and a folded Sign -- one answer per question, a verdict, and a line
+saying what or asking the question. While Sign is open the Preview stays on
+that row. It writes one event through `storage/review_writer.js`, which asks
+for a read-write grant on the repo folder inside that click (the annotator's
+remembered folder on the same origin first). Agents sign through
+`scripts/review_model.py` and never through the page.
 
 The lines and the facts on them are Python's (`tolerance_stack/model_review.py`,
 built by `scripts/build_model_review_projection.py` into
@@ -751,15 +772,8 @@ without a rebuild. A line whose value, citation, bound faces or ends moved
 after it was signed reads not checked again, and names what moved. A person's
 sign-off outranks an agent's.
 
-**Signing from the page.** An open row folds a Sign control: one answer per
-question, a verdict, and a line saying what or asking the question. It writes
-one event through `storage/review_writer.js`. The writer asks for a read-write
-grant on the repo folder inside that click. It tries the annotator's remembered
-folder on the same origin first. Agents sign through `scripts/review_model.py`
-and never through the page.
-
 A kinematic study's header says how many of the lines its rows stand on are
-signed. The count opens the Checklist.
+signed.
 
 ## The topology mode
 
@@ -799,6 +813,27 @@ it leaves no hole while it is not shown. A control that can change nothing
 is not drawn (2026-12-10, `the_display_buttons_act_and_the_active_path_is_one_heavy_line`;
 its browser suite clicks each one on the real projection and reads what
 changed).
+
+The bar holds two groups (`VA.TOOLBAR_GROUPS`): the grid's rows (the two
+**Rows** and the assembly shortcuts) and what the middle draws (everything
+from **Side by side · 3D · DAG** on). Each group keeps its line, so a column
+too narrow for both gets a second row that starts with the second group at
+the bar's left edge, never one or two buttons stranded below (2026-12-11,
+`the_small_findings_of_the_batch_1_walk_are_fixed`; the browser suite reads
+the bar at 1900 and 1700 px with the pane open).
+
+Until a page's first read answers it shows nothing of its own -- no banner,
+no "No topology projection", no **Connect folder** -- since those words
+belong to a read that failed, not one in flight (`VA.isWaiting`; a reload
+with data on the page never blanks it). The shell keeps its place and is
+hidden (`html.page-waiting`), and a sheet address keeps it hidden the same
+way. On a short window a kinematic study's results box keeps room for its
+head -- the title, the counts and every stop's verdict -- and the Preview
+gives up that much below its usual share; the verdict figures wrap whole, at
+their " · ", before a stop's name does. A folder ask the reader turns down (the picker
+cancelled, the prompt refused) reads "No folder was granted, so nothing was
+written." under Sign, and the pane says the same of a bind
+(`VA.folderAskWords`).
 
 ### The map: the DAG region's drawing
 
@@ -2141,7 +2176,7 @@ apps/viewer/
   storage/http.js     served transport — no folder grant, probed at load time
   storage/memory.js   in-memory mock (?mock=1, tests)
   storage/node_fs.js  real-checkout adapter for the node test tier
-  storage/review_writer.js  the page's one write: a Checklist sign-off into
+  storage/review_writer.js  the page's one write: a hit-list sign-off into
                       data/inbox/model-review/ and its served copy, through
                       a read-write folder grant asked for in the click
   views/              dom, banner, nav, stack, crop, cards, lightbox,

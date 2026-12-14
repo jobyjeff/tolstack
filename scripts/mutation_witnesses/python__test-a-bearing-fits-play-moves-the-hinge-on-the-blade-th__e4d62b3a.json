@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_bearing_fits_play_moves_the_hinge_on_the_blade_through_the_line",
+  "mutations": [
+    {
+      "contract": "One support's shift moves the joint by its fraction along the span: the line turns by the difference over the span.",
+      "issue": "docs/issues/ISSUE_20261202_the_blade_roots_two_bearings_are_one_node_so_the_pitch_axis_is_not_a_line_through_two_supports.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Drops the line's turn, so the joint moves by the whole support's shift wherever it sits.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "                           _scale(1.0 / self.span, _cross(self.n, _sub(at[1], at[0]))))",
+      "replace": "                           _scale(0.0, _cross(self.n, _sub(at[1], at[0]))))"
+    }
+  ]
+}

@@ -14,7 +14,8 @@ writing the file -- the shape ``scripts/propose_bindings.py`` set.
 
 What it refuses, before anything is written: no such model or line; an actor
 that is not ``agent:<slug>`` (a person signs from the page); a question left
-unanswered or asked of the wrong kind of line; ``checked`` with a ``no``,
+unanswered or asked of the wrong kind of line; a rate's value or crop question
+answered ``does_not_apply`` (``mr.RATE_QUESTIONS``); ``checked`` with a ``no``,
 ``wrong`` with none; ``wrong`` or ``corrected`` without ``--what``;
 ``needs_jeff`` without ``--question``; no evidence. ``--from-report`` is
 all-or-nothing.
@@ -138,7 +139,22 @@ def _print_line(line: Dict[str, Any], state: Dict[str, Any]) -> None:
         print(f"  callout {c['callout']}")
     else:
         print("  citation: none")
-    print(f"  crop {line['crop'] or 'none'}")
+    r = line.get("rate")
+    if r:
+        print(f"  rate {r['characteristic']} {r['rate']} per unit length, read {r['reading']}"
+              + (f", capped at {r['overall']}" if r.get("overall") is not None else "")
+              + (f" (library {r['library'].get('subject')} {r['library'].get('field')})" if r.get("library") else ""))
+        rc = r.get("citation") or {}
+        print(f"  rate cited {rc.get('document')} sheet {rc.get('sheet')} view {rc.get('view')} "
+              f"cell {rc.get('cell')}, {rc.get('confidence')}")
+        print(f"  rate callout {rc.get('callout')}")
+    if line.get("fit_role"):
+        print(f"  fit role {line['fit_role']}")
+    if line.get("open"):
+        print(f"  open: {line['open']}")
+    print(f"  crop {line['crop'] or 'none'}" + (" -- the whole sheet, no zone placed it" if line.get("crop_whole_sheet") else ""))
+    for held in line.get("in_hand") or []:
+        print(f"  a note says {held['document']} is not in hand; the inbox holds {held['file']}")
     for part, b in (line.get("binding") or {}).items():
         print(f"  bound on {part}: {', '.join(b['faces'])} by {b['by']}" + ("" if b["checked"] else " (unchecked)"))
     if not line.get("binding") and line["kind"] == mr.LINE_KINDS[0]:
@@ -197,7 +213,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             _print_line(line, state)
             print("  questions:")
             for q in line["questions"]:
-                print(f"    {q}: {mr.QUESTION_PROMPTS[q]}")
+                prompt = mr.RATE_QUESTION_PROMPTS[q] if q in line.get("required", ()) else mr.QUESTION_PROMPTS[q]
+                print(f"    {q}: {prompt}" + (" (of the rate; yes or no)" if q in line.get("required", ()) else ""))
             return 0
         if args.from_report:
             rows = json.loads(Path(args.from_report).read_text(encoding="utf-8")).get("signoffs") or []

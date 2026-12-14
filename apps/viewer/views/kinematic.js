@@ -269,7 +269,7 @@
         marginText: "margin " + withUnit(
           VA.kinematicSigned(check.margin, decimals), check.units) +
           (typeof check.rss_margin === "number"
-            ? " · RSS " + VA.kinematicSigned(check.rss_margin, decimals) : ""),
+            ? VA.VERDICT_FIGURE_SEPARATOR + "RSS " + VA.kinematicSigned(check.rss_margin, decimals) : ""),
         limitText: check.limit ? limitWords(check, decimals) : null,
         limitCard: check.limit ? VA.citationCard(check.limit.source_ref || null) : null,
         contextCard: VA.citationCard(check.context_ref ||
@@ -1165,6 +1165,36 @@
     }));
     var refOf = {};
     (study.study_refs || []).forEach(function (ref) { refOf[ref.study] = ref; });
+    // The composed rows the study sets BESIDE a sub-study (the hub chain's
+    // bearings, bores and boss, 2026-12-09): rows of the study at this stop
+    // with no first-cut term, listed under their sub-study's header with the
+    // features' figure alone (the_grid_is_the_checklist, deliverable 5).
+    var besideOf = {};
+    if (hasComposed) {
+      (composedOf(study).stops || []).forEach(function (s) {
+        if (s.id !== stop.id) return;
+        (s.rows || []).forEach(function (r) {
+          if (r.beside) (besideOf[r.beside] = besideOf[r.beside] || []).push(r);
+        });
+      });
+    }
+    var besideTerm = function (c, parent) {
+      var cell = VA.kinematicFeatureCell(study, c, null, decimals, live);
+      var entry = {
+        kind: "term", edge: c.edge, depth: 2, parent: parent, beside: true,
+        values: null, refused: false, borrowed: null, sensitivity: "",
+        contribution: cell ? cell.contribution : "",
+        unitless: !!(cell && cell.unitless),
+        words: !!(cell && cell.kind !== "term"),
+        contributionTitle: cell ? cell.title : null,
+        open: cell ? cell.open : null,
+        openRow: cell && cell.kind === "gap" ? c : null,
+        fromFeatures: !!(cell && cell.kind !== "gap"),
+        muted: false, flag: null, confidence: null, curve: null,
+      };
+      if (!terms[c.edge]) terms[c.edge] = entry;
+      return entry;
+    };
     groups.forEach(function (g) {
       var ref = refOf[g.study] || {};
       var total = ref.total || null;
@@ -1174,9 +1204,10 @@
         return rank(a.edge) - rank(b.edge);
       });
       var at = "at the " + stopWords(study, stop);
-      var kidsOpen = openOf(kids);
+      var beside = besideOf[g.study] || [];
+      var kidsOpen = openOf(kids.concat(beside));
       entries.push(sub({
-        id: g.study, depth: 1, parent: SUB_POSITION, count: kids.length, gap: gap,
+        id: g.study, depth: 1, parent: SUB_POSITION, count: kids.length + beside.length, gap: gap,
         name: ref.title || g.title || g.study,
         detail: gap ? "not yet authored"
           : total && typeof total.worst_case_half === "number"
@@ -1195,6 +1226,7 @@
         (ref.children || []).forEach(function (c) { if (c.edge === child.edge) spec = c; });
         entries.push(term(child, 2, g.study, spec && spec.by_point));
       });
+      beside.forEach(function (c) { entries.push(besideTerm(c, g.study)); });
     });
     var check = null;
     (study.checks || []).forEach(function (c) { if (c.stop === stop.id) check = c; });
@@ -2194,19 +2226,16 @@
     }
     root.appendChild(verdictStrip(study, decimals, ctx));
     // How many of the hit-list's lines this study's rows stand on are signed
-    // (views/checklist.js); it opens the Checklist.
+    // (views/checklist.js). The rows are this page's grid, each with who
+    // verified it (the_grid_is_the_checklist).
     if (ctx.reviewCount) {
       var n = ctx.reviewCount;
-      var signed = VA.el(ctx.onChecklist ? "button" : "span", "kmhead__review",
+      var signed = VA.el("span", "kmhead__review",
         n.signed + " of " + n.lines + " lines signed" +
         (n.wrong ? " \u00b7 " + n.wrong + " wrong" : "") +
         (n.needs_jeff ? " \u00b7 " + n.needs_jeff + " need Jeff" : ""));
       signed.setAttribute("data-review-study-count", String(n.signed));
       signed.setAttribute("title", "The model's lines this study stands on, and how many are signed off");
-      if (ctx.onChecklist) {
-        signed.setAttribute("type", "button");
-        signed.onclick = ctx.onChecklist;
-      }
       root.appendChild(signed);
     }
     var totals = composedHead(study, decimals);
@@ -2435,6 +2464,10 @@
   // scope -- a kinematic study's per stop, a chain study's per check
   // (VA.chainVerdictItems). The class names are the kinematic page's, where
   // it was first drawn.
+  // Between a verdict's figures ("margin +0.701 deg · RSS +1.643"): written
+  // once, so the strip can break the line there and nowhere inside a figure.
+  VA.VERDICT_FIGURE_SEPARATOR = " · ";
+
   VA.verdictStrip = function (items, ctx) {
     var strip = VA.el("div", "kmhead__verdicts");
     items.forEach(function (v) {
@@ -2445,7 +2478,14 @@
       item.appendChild(chip);
       item.appendChild(citationTrigger(VA.el("span", "kmverdict__stop", v.subject || ""),
         v.subjectCard || null, ctx));
-      var margin = VA.el("span", "kmverdict__margin num", v.marginText || "");
+      // The figures wrap before the stop's name does (the batch 1 walk at
+      // 1366 x 768, 2026-12-11), and only between the margin and the RSS:
+      // each figure is one unbroken piece, the " · " the one place to break.
+      var margin = VA.el("span", "kmverdict__margin num");
+      String(v.marginText || "").split(VA.VERDICT_FIGURE_SEPARATOR).forEach(function (piece, i) {
+        if (i) margin.appendChild(document.createTextNode(VA.VERDICT_FIGURE_SEPARATOR));
+        margin.appendChild(VA.el("span", "kmverdict__figure", piece));
+      });
       if (v.marginTitle) margin.setAttribute("title", v.marginTitle);
       item.appendChild(margin);
       // Always five cells, empty where there is nothing to say: the strip is

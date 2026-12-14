@@ -871,3 +871,52 @@ every failed suite passed when re-run alone right afterwards with
 time. The whole-tier red is the load-sensitivity class this issue already
 records, not a defect in the merged code.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261211_triage_sweep.md)
+
+## Measurement 2026-12-11 (review of an_accepted_twin_stays_on_the_design_mesh)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo <scratch root>` on tree `138f1526`
+(`2e34bcf9`): 3528 s for 56 suites / 1022 checks, 55/56 (the right-click menus, a page error;
+13/13 alone). Over the 30-minute budget by about 29 minutes. Run alone; the runner's own ledger row.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_an_accepted_twin_stays_on_the_design_mesh.md)
+
+## Measurement 2026-12-12 (review of four_open_rows_close_on_what_is_already_in_hand)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo <scratch root>` on tree `dd87707a`
+(`92ce30df`): 3801 s for 56 suites / 1034 checks, 55/56. The red suite was "3D pane follows the
+selection", 29/32; it passed 32/32 `--only` later on the same tree (filed as
+`ISSUE_20261212_selecting_the_chain_study_in_the_nav_stays_in_sweep_mode_twice_then_passes.md`).
+Over the 30-minute budget by about 33 minutes. Slot wait 0 s; the runner's own ledger row.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_four_open_rows_close_on_what_is_already_in_hand.md)
+
+## Measurement 2026-12-11 (the_pitch_plate_is_worked_down_the_hit_list, review)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo <scratch root>` at `c1332141`
+(tree `06986205`): 3760 s for 56 suites / 1042 checks, 56/56. Over the 30-minute budget by about
+33 minutes. Slot wait 0 s; the runner's own ledger row. The slowest suites are in that row's
+`suites` field.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_pitch_plate_is_worked_down_the_hit_list.md)
+
+## 2026-12-12 — the_last_three_bodies_are_worked_down_the_hit_list (review)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/lt1212/after`
+at `cc52fb9c` (tree `ccb612cf`): 3837 s, 55/56 (the known "3D pane follows the
+selection" flake, 32/32 alone right after). About 34 minutes over the
+30-minute budget. Slot wait 1 s. The runner wrote its own ledger row. Slowest:
+the annotate pane's browser check 365 s, the right-click menus 259 s, the model
+drawn alone 233 s, 3D pane follows the selection 210 s, the binding form 194 s.
+
+## 2026-12-13 — v1_is_worked_down_the_hit_list (review)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/rv_v1hl`
+at `f0fb38f2` (tree `c705d654`): 3944 s, 54/56 (the two reds are integration's,
+`ISSUE_20261213_two_real_browser_checks_red_on_integration_since_the_blades_axial_chain_landed.md`).
+About 36 minutes over the 30-minute budget. Slot wait 0 s. The runner wrote its own
+ledger row. Slowest: the annotate pane's browser check 349 s, the right-click menus
+281 s, the model drawn alone 253 s, the binding form 206 s, a feature opens on its own
+view 191 s.
+
+## 2026-12-13 review measurement (`a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived`)
+
+Whole tier, `node scripts/run_viewer_browser_tests.mjs --repo C:/workspace/tolstack/data/scratch/gapv`,
+merged tree `d23e6ad3` (tree `1a503671`): 4132 s, 54/56 (the two known integration
+reds), slot wait 0. The runner wrote its own `merge` ledger row.

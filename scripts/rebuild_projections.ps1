@@ -90,10 +90,25 @@
     still leaves the vocabulary correct.
 
     Fails loud on any non-zero exit, including the provenance gate's exit 3 --
-    --allow-older-tree is never passed from this script, so a refused rebuild
-    stays refused and is reported, not silently worked around.
+    --allow-older-tree is passed only under -AllowOlderTree (off by default), so
+    a refused rebuild stays refused and is reported, not silently worked around.
 
-    Before building anything, checks that BOTH interpreters exist. If
+    A SCRATCH BUILD, from any tree (the one line a handoff writes):
+
+        powershell -ExecutionPolicy Bypass -File scripts\rebuild_projections.ps1 `
+            -RepoRoot C:\workspace\tolstack -DataRoot <scratch>\data `
+            -Tree <worktree> -AllowOlderTree
+
+    -DataRoot sends every write (and the closing stamps and reports) under
+    <scratch>\data instead of the main checkout's data\, so a branch can prove
+    a projection-input change without touching what port 8000 serves; copy
+    inbox, meshes and projections there first (robocopy, from PowerShell).
+    -Tree runs <worktree>\scripts\... with the main checkout's interpreters.
+    -Skip <step> leaves that projection as it is in -DataRoot and says so at the
+    end. A run with none of the three is what it always was.
+
+    Before building anything, checks that -Skip names only steps on the list and
+    that BOTH interpreters exist. If
     drawing-checker's is missing, says exactly what is missing and exits
     non-zero without having built a thing: a rebuild that quietly skips crops
     because the second venv wasn't there re-arms the different-trees alarm this
@@ -110,10 +125,11 @@
     line is the place the difference shows.
 
 .PARAMETER RepoRoot
-    tolstack's MAIN checkout. Defaults to this script's own parent directory.
-    A worktree copy of this script has no venv-win of its own, so running it
-    from a worktree fails the preflight check below -- correctly; venv-win and
-    data/ exist only in the main checkout.
+    tolstack's MAIN checkout (the interpreters, and by default the scripts and
+    data\). Defaults to this script's own parent directory. A worktree copy of
+    this script has no venv-win of its own, so running it from a worktree
+    without -RepoRoot C:\workspace\tolstack fails the preflight check below
+    -- correctly; venv-win and data/ exist only in the main checkout.
 
 .PARAMETER DrawingCheckerPython
     drawing-checker's venv interpreter. Overriding this is the kill-a-leg test
@@ -124,11 +140,31 @@
     drawing-checker's repo root, forwarded to build_viewer_crops.py's own
     --drawing-checker-root so an overridden -DrawingCheckerPython and the root
     it resolves runs against never disagree.
+
+.PARAMETER DataRoot
+    A data directory to build into instead of <RepoRoot>\data, forwarded to
+    every builder as --data-root. Required with -Tree.
+
+.PARAMETER Tree
+    A worktree whose scripts\ are run (the interpreters stay the main
+    checkout's). Needs -DataRoot: a worktree's own data\ is deleted with it.
+
+.PARAMETER AllowOlderTree
+    Forward --allow-older-tree to every builder that takes it, for a scratch
+    build whose copied projections were built by trunk. Printed once.
+
+.PARAMETER Skip
+    Step keys (the Key column of $Steps: vocabulary, topology, viewer, part names, crops, identity, fits, frames, contacts, model review, sensitivities, kinematic) not to rebuild. The projection stays
+    as it is in the data root and prints as SKIPPED beside the stamps.
 #>
 param(
     [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
     [string]$DrawingCheckerPython = "C:\workspace\drawing-checker\venv-win\Scripts\python.exe",
-    [string]$DrawingCheckerRoot = "C:\workspace\drawing-checker"
+    [string]$DrawingCheckerRoot = "C:\workspace\drawing-checker",
+    [string]$DataRoot = "",
+    [string]$Tree = "",
+    [switch]$AllowOlderTree,
+    [string[]]$Skip = @()
 )
 
 # NOTE: this script deliberately declares no [CmdletBinding()]. Adding one
@@ -139,14 +175,69 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# --- the rail: ONE list, in order -------------------------------------------
+#
+# Exe: tol = tolstack's interpreter, dc = drawing-checker's. DcRoot: the builder
+# takes --drawing-checker-root. Root: it always gets --data-root (the four that
+# did before -DataRoot existed); every step but the vocabulary gets it under
+# -DataRoot. Older: it takes --allow-older-tree. Out: the file it writes under
+# the data root, which a -Skip leaves as copied (the vocabulary writes a tracked
+# file, so it has none).
+$Steps = @(
+    @{ Name = "js vocabulary"; Key = "vocabulary"; Exe = "tol"; Script = "generate_js_vocabulary.py"
+       DcRoot = $false; Root = $false; Older = $false; Out = $null },
+    @{ Name = "topology projection"; Key = "topology"; Exe = "tol"; Script = "build_topology_projection.py"
+       DcRoot = $true; Root = $false; Older = $true; Out = "projections\viewer\topologies.json" },
+    @{ Name = "viewer results projection"; Key = "viewer"; Exe = "tol"; Script = "build_viewer_projection.py"
+       DcRoot = $false; Root = $false; Older = $true; Out = "projections\viewer\results.json" },
+    @{ Name = "part names projection"; Key = "part names"; Exe = "tol"; Script = "build_part_names_projection.py"
+       DcRoot = $true; Root = $false; Older = $true; Out = "projections\parts\names.json" },
+    @{ Name = "viewer crops"; Key = "crops"; Exe = "dc"; Script = "build_viewer_crops.py"
+       DcRoot = $true; Root = $false; Older = $true; Out = "projections\viewer\crops.json" },
+    @{ Name = "feature identity bindings"; Key = "identity"; Exe = "tol"; Script = "build_feature_identity_projection.py"
+       DcRoot = $false; Root = $false; Older = $false; Out = "projections\feature-identity\bindings.json" },
+    @{ Name = "feature fits"; Key = "fits"; Exe = "tol"; Script = "fit_bound_features.py"
+       DcRoot = $false; Root = $true; Older = $true; Out = "projections\feature-geometry\fits.json" },
+    @{ Name = "feature frames"; Key = "frames"; Exe = "tol"; Script = "build_feature_frames.py"
+       DcRoot = $false; Root = $true; Older = $true; Out = "projections\feature-geometry\frames.json" },
+    @{ Name = "contact suggestions"; Key = "contacts"; Exe = "tol"; Script = "build_contact_suggestions.py"
+       DcRoot = $false; Root = $false; Older = $true; Out = "projections\feature-identity\contact_suggestions.json" },
+    @{ Name = "model review"; Key = "model review"; Exe = "tol"; Script = "build_model_review_projection.py"
+       DcRoot = $false; Root = $true; Older = $true; Out = "projections\viewer\model-review\checklist.json" },
+    @{ Name = "feature sensitivities"; Key = "sensitivities"; Exe = "tol"; Script = "build_feature_sensitivities.py"
+       DcRoot = $false; Root = $true; Older = $true; Out = "projections\feature-geometry\sensitivities.json" },
+    @{ Name = "kinematic projection"; Key = "kinematic"; Exe = "tol"; Script = "build_kinematic_projection.py"
+       DcRoot = $false; Root = $false; Older = $true; Out = "projections\viewer\kinematic\kinematic_studies.json" }
+)
+
+$StepNames = @($Steps | ForEach-Object { $_.Key })
+$unknown = @($Skip | Where-Object { $StepNames -notcontains $_ })
+if ($unknown.Count -gt 0) {
+    Write-Error -ErrorAction Continue (
+        "-Skip names no step: $($unknown -join ', '). The steps are: " +
+        "$($StepNames -join ', '). Nothing has been built."
+    )
+    exit 1
+}
+
+if ($Tree -and -not $DataRoot) {
+    Write-Error -ErrorAction Continue (
+        "-Tree runs a worktree's scripts, whose own data\ is deleted with the " +
+        "worktree -- pass -DataRoot <dir> too. Nothing has been built."
+    )
+    exit 1
+}
+
 $TolstackPython = Join-Path $RepoRoot "venv-win\Scripts\python.exe"
-$ScriptsDir = Join-Path $RepoRoot "scripts"
+$ScriptsDir = Join-Path $(if ($Tree) { $Tree } else { $RepoRoot }) "scripts"
+$DataDir = if ($DataRoot) { $DataRoot } else { Join-Path $RepoRoot "data" }
 
 if (-not (Test-Path $TolstackPython)) {
     Write-Error -ErrorAction Continue (
-        "tolstack's own interpreter is missing at $TolstackPython -- run this " +
-        "script from the MAIN checkout (C:\workspace\tolstack), not a worktree: " +
-        "venv-win exists only there. Nothing has been built."
+        "tolstack's own interpreter is missing at $TolstackPython -- venv-win " +
+        "exists only in the main checkout (C:\workspace\tolstack). Pass " +
+        "-RepoRoot C:\workspace\tolstack, with -Tree <worktree> -DataRoot <dir> " +
+        "to build a worktree's scripts into a scratch root. Nothing has been built."
     )
     exit 1
 }
@@ -161,6 +252,10 @@ if (-not (Test-Path $DrawingCheckerPython)) {
         "-DrawingCheckerPython to point at the real one."
     )
     exit 1
+}
+
+if ($AllowOlderTree) {
+    Write-Host "-AllowOlderTree was passed: the provenance gate will not refuse an older tree."
 }
 
 function Invoke-Step {
@@ -182,64 +277,21 @@ function Invoke-Step {
     }
 }
 
-Invoke-Step -Name "js vocabulary" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "generate_js_vocabulary.py")
-)
-
-Invoke-Step -Name "topology projection" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "build_topology_projection.py"),
-    "--drawing-checker-root", $DrawingCheckerRoot
-)
-
-Invoke-Step -Name "viewer results projection" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "build_viewer_projection.py")
-)
-
-Invoke-Step -Name "part names projection" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "build_part_names_projection.py"),
-    "--drawing-checker-root", $DrawingCheckerRoot
-)
-
-Invoke-Step -Name "viewer crops" -Exe $DrawingCheckerPython -Arguments @(
-    (Join-Path $ScriptsDir "build_viewer_crops.py"),
-    "--drawing-checker-root", $DrawingCheckerRoot
-)
-
-Invoke-Step -Name "feature identity bindings" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "build_feature_identity_projection.py")
-)
-
-Invoke-Step -Name "feature fits" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "fit_bound_features.py"),
-    "--data-root", (Join-Path $RepoRoot "data")
-)
-
-Invoke-Step -Name "feature frames" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "build_feature_frames.py"),
-    "--data-root", (Join-Path $RepoRoot "data")
-)
-
-Invoke-Step -Name "contact suggestions" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "build_contact_suggestions.py")
-)
-
-Invoke-Step -Name "model review" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "build_model_review_projection.py"),
-    "--data-root", (Join-Path $RepoRoot "data")
-)
-
-Invoke-Step -Name "feature sensitivities" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "build_feature_sensitivities.py"),
-    "--data-root", (Join-Path $RepoRoot "data")
-)
-
-Invoke-Step -Name "kinematic projection" -Exe $TolstackPython -Arguments @(
-    (Join-Path $ScriptsDir "build_kinematic_projection.py")
-)
+foreach ($step in $Steps) {
+    if ($Skip -contains $step.Key) { continue }
+    $stepArgs = @((Join-Path $ScriptsDir $step.Script))
+    if ($step.DcRoot) { $stepArgs += @("--drawing-checker-root", $DrawingCheckerRoot) }
+    if ($step.Root -or ($DataRoot -and $step.Script -ne "generate_js_vocabulary.py")) {
+        $stepArgs += @("--data-root", $DataDir)
+    }
+    if ($AllowOlderTree -and $step.Older) { $stepArgs += "--allow-older-tree" }
+    $exe = if ($step.Exe -eq "dc") { $DrawingCheckerPython } else { $TolstackPython }
+    Invoke-Step -Name $step.Name -Exe $exe -Arguments $stepArgs
+}
 
 # --- provenance stamps, so a caller can see at a glance whether they agree --
 
-$ProjDir = Join-Path $RepoRoot "data\projections\viewer"
+$ProjDir = Join-Path $DataDir "projections\viewer"
 $Projections = @("topologies.json", "results.json", "crops.json",
     "kinematic\kinematic_studies.json", "..\feature-identity\bindings.json",
     "..\feature-geometry\fits.json", "..\feature-geometry\frames.json",
@@ -262,6 +314,15 @@ foreach ($name in $Projections) {
         Write-Host (" inputs absent: {0}" -f $absent.Count) -ForegroundColor Yellow
     } else {
         Write-Host ""
+    }
+}
+
+# --- a skipped step is as copied, and says so ---------------------------------
+
+foreach ($step in $Steps) {
+    if ($Skip -contains $step.Key) {
+        Write-Host ""
+        Write-Host ("SKIPPED {0}: {1} is as copied" -f $step.Name, (Join-Path $DataDir $step.Out)) -ForegroundColor Yellow
     }
 }
 
@@ -290,6 +351,8 @@ foreach ($t in $Topologies.topologies) {
 # main() for why.
 Write-Host ""
 Write-Host "==> kinematic studies"
-& $TolstackPython (Join-Path $ScriptsDir "build_kinematic_projection.py") --report
+$reportArgs = @((Join-Path $ScriptsDir "build_kinematic_projection.py"), "--report")
+if ($DataRoot) { $reportArgs += @("--data-root", $DataDir) }
+& $TolstackPython @reportArgs
 
 exit 0

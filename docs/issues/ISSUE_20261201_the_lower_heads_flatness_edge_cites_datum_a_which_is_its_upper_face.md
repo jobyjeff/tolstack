@@ -1,7 +1,7 @@
 ---
 type: bug
 priority: low
-status: deferred
+status: resolved
 area: topology/v2 citations
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261130_v2_cites_the_sheets_already_read.md
@@ -52,3 +52,14 @@ model:
   instead of the shift.
 
 The citation fix this issue names still stands, and no number moves.
+
+## Addendum 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`): v2 entered, v1 left frozen
+
+v2's `piston_head_lower_face_flatness` now cites `∥0.05 A` (214699-002 sheet 1, zone B6, bbox [347.0, 637.6, 409.1, 653.8]). The band, ±0.025 inferred, is unchanged; the dimension's name now says parallelism. The feature layer reads the new callout as an orientation to A, not a flatness shift. The composed −7 row moves 0.0432 → 0.0431, and the +72 row is unchanged.
+
+v1 keeps `⏥0.05`, because the handoff froze v1 apart from two edges. `tests/test_kinematic.py` now pins the edge under `TEN_COPIED_THEN_RECITED`: the same band and another callout. v1's half is what remains here.
+
+
+## Addendum 2026-12-13 (review of `v1_is_worked_down_the_hit_list`): v1's half entered — resolved
+
+v1's `piston_head_lower_face_flatness` now cites `∥0.05 A` as v2's does (214699-002 sheet 1, B6; the same ±0.025 band), and the edge is back in `TEN_COPIED` (`tests/test_kinematic.py`; `TEN_COPIED_THEN_RECITED` is empty). The reviewer re-computed B6 from the crop builder's grid at bbox [347.0, 637.6, 409.1, 653.8] and saw both frames on the crop: ⏥ 0.05 over datum A on the upper face, ∥ 0.05 A on the lower. No v1 number moved (the scratch roots' `kinematic_studies.json` and `sensitivities.json` compared by path). Nothing named here is left, so the status is `resolved`.

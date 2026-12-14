@@ -36,3 +36,24 @@ is one of ten copied from v1 and must equal v1's dimension exactly
 (`tests/test_kinematic.py::test_real_the_ten_copied_edges_carry_v1s_dimension_exactly`),
 note included, so the fix has to land in both files in one change. The value,
 band and citation fields are right.
+
+## 2026-12-12 — a third v1-copied note: `tan_link_length`'s citation
+
+Found by `the_last_three_bodies_are_worked_down_the_hit_list`. v2's
+`tan_link_length` citation note says the ball-centre offset "is the two
+`*_ball_centre_offset` edges, still uncited". That is true of v1. v2 has no
+such edges: it states the offset as the ruled `tan_link_*_outer_race_od_to_centre`
+and `*_inner_race_bore_to_ball` edges (zero, Jeff 2026-12-02). The value
+(61.40 ±0.05) is right, and the line is signed `checked`. The edge is in
+`TEN_COPIED` (`tests/test_kinematic.py`), so its note cannot change in v2
+alone. Fix it with v1's, or release the edge from the copy rule.
+
+## 2026-12-13 — the first finding is entered; v1 was worked line by line
+
+`v1_is_worked_down_the_hit_list` gave v1's `tan_link_mount_bore` 215198-A's
+Ø 12.290 ±0.010 (sheet 2, C11) as its size, with ten more node sizes the sheets
+print. The second finding was entered on 2026-12-11. The third
+(`tan_link_length`'s note naming `*_ball_centre_offset` edges) stays: on v1 it is
+true, because both edges are there and valueless. Edge values v1 still lacks,
+where the sheet in hand prints one, are filed as
+`ISSUE_20261213_v1_keeps_values_the_sheets_now_in_hand_print_differently.md`.

@@ -309,11 +309,23 @@ def test_view_and_form_agreement():
 # --------------------------------------------------------------------------- #
 
 
+#: The hub's values entered after its thirteen were linked (2026-12-12, handoff
+#: the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered): hand
+#: readings until scripts/propose_callout_links.py links them.
+HUB_HAND_READINGS = {
+    "hub_blade1_outboard_to_inboard_bearing_shoulder", "hub_blade1_outboard_bearing_bore_to_shoulder",
+    "hub_blade1_inboard_bearing_bore_to_shoulder",
+}
+
+
 def test_the_hubs_thirteen_values_are_linked_and_their_study_folds_the_same(tmp_path):
     projection = build(tmp_path, synth_index(tmp_path / "index"))
     links = v2(projection)["callout_links"]
     hub = [e["link"] for e in v2(projection)["edges"]
-           if e["link"] and cl.drawing_number(e["link"]["document"]) == HUB]
+           if e["link"] and cl.drawing_number(e["link"]["document"]) == HUB
+           and e["id"] not in HUB_HAND_READINGS]
+    assert {e["id"] for e in v2(projection)["edges"] if e["id"] in HUB_HAND_READINGS
+            and e["link"]["state"] == cl.HAND_READING} == HUB_HAND_READINGS
     hub += [n["size_link"] for n in v2(projection)["nodes"]
             if n["size_link"] and cl.drawing_number(n["size_link"]["document"]) == HUB]
     assert len(hub) == 13 and all(r["state"] == cl.LINKED for r in hub)
@@ -509,6 +521,13 @@ def test_an_agent_that_looked_links_at_high_but_never_a_disagreeing_value(worksp
     event = cl.load_events(workspace["events"])[-1]
     assert event["confidence"] == "high" and event["looked"] == "DETAIL AA on the sheet"
     assert event["evidence"] == {"value": True, "box": True, "view": False, "form": True}
+    # A later propose grades the same callout low again; the look settled it,
+    # so nothing is written and the link stands.
+    pcl.main(["propose", "--drawing", HUB] + workspace["args"])
+    assert [e for e in cl.load_events(workspace["events"])
+            if e["value"]["id"] == "hub_tan_link_mount_seat_to_top_deck"] == [event]
+    ref = _ref(workspace["topology"], "edge", "hub_tan_link_mount_seat_to_top_deck")
+    assert ref["element_id"] == callout_id
     other = hub_id("hub_top_flange_to_top_deck")
     with pytest.raises(SystemExit, match="cannot make a link that disagrees stand"):
         pcl.main(["look", "--value", "edge:hub_tan_link_mount_seat_to_top_deck",
@@ -557,7 +576,8 @@ def test_real_the_hubs_parsed_values_are_its_hand_readings():
     event the page lists as a state, and must not redden this tier."""
     index = _real_index()
     report = cl.resolve(load_topology(V2), index, [])
-    hub = {k: r for k, r in report["values"].items() if cl.drawing_number(r["document"]) == HUB}
+    hub = {k: r for k, r in report["values"].items() if cl.drawing_number(r["document"]) == HUB
+           and r["id"] not in HUB_HAND_READINGS}
     assert len(hub) == 13
     assert [k for k, r in hub.items() if r["state"] != cl.LINKED] == []
     assert [k for k, r in hub.items() if r["disagrees"]] == []

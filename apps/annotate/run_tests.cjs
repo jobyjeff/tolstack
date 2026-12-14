@@ -692,6 +692,43 @@ check("a proposal on another mesh of the part is found on the mesh the page draw
   assertEqual(AA.twinFaces([], records, VA.faceMatches).paired, false);
   assertEqual(AA.twinFaces(p.geometry_keys, null, VA.faceMatches).paired, false, "the part not open");
 });
+check("AN ACCEPTED TWIN STAYS ON THE BOUND MESH: a correction every face of which twins the mesh the feature " +
+  "is bound on is written there, the accept names its pairs, and the old proposals the set holds agree", () => {
+  const p = otherProposal("p1", 3, [[20, 1380], [21, 1381]]);
+  const map = { 1380: p.geometry_keys[0], 1381: p.geometry_keys[1] };
+  const twins = { sha256: OTHER_SHA, map };
+  const tok = (sha, f) => sha + ":" + f;
+  // Bound on the drawn mesh: the set stays there; the pairs read other -> drawn.
+  assertEqual(AA.twinPlan(BORE_SHA, [1380, 1381], twins, BORE_SHA),
+    { onTwins: false, twins: { [tok(OTHER_SHA, 20)]: tok(BORE_SHA, 1380), [tok(OTHER_SHA, 21)]: tok(BORE_SHA, 1381) } });
+  // Bound nowhere, or on the other mesh: as before, the faces they twin.
+  [null, OTHER_SHA].forEach((home) => assertEqual(AA.twinPlan(BORE_SHA, [1380, 1381], twins, home).onTwins, true, home));
+  // Some faces twin: the set is the drawn mesh's, the one pair kept for answering.
+  assertEqual(AA.twinPlan(BORE_SHA, [1380, 1509], twins, null),
+    { onTwins: false, twins: { [tok(OTHER_SHA, 20)]: tok(BORE_SHA, 1380) } });
+  assertEqual(AA.twinPlan(BORE_SHA, [1380], null, BORE_SHA), { onTwins: false, twins: null }, "no twins");
+  const log = [boreProposal("old", 1, [1380]), boreBind("b1", 2, [1380]), p];
+  const record = boreRecord(log);
+  const plan = AA.twinPlan(BORE_SHA, [1380, 1381], twins, BORE_SHA);
+  const events = AA.planEditCommit({ featureKey: BORE_KEY, standing: record.bindings, proposals: record.proposals,
+    dismissed: [], faces: boreFaces([1380, 1381]), twins: plan.twins,
+    fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
+  assertEqual(events.map((e) => [e.ratifies, e.twins || null]).sort(),
+    [["old", null], ["p1", plan.twins]], "one tick: the twinned correction by its pairs, the old one as it is");
+  const after = boreRecord(log.concat(events));
+  assertEqual([after.state, after.proposals.length, after.faces.map((f) => [f.source_step_sha256 === BORE_SHA, f.face_id])],
+    ["bound", 0, [[true, 1380], [true, 1381]]]);
+  // Half a pairing answers nothing through it.
+  const half = AA.planEditCommit({ featureKey: BORE_KEY, standing: record.bindings, proposals: record.proposals,
+    dismissed: [], faces: boreFaces([1380, 1381]), twins: { [tok(OTHER_SHA, 20)]: tok(BORE_SHA, 1380) },
+    fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
+  assertEqual(half.map((e) => e.ratifies), ["old"]);
+  // A twin the set does not hold holds nothing.
+  const without = AA.planEditCommit({ featureKey: BORE_KEY, standing: record.bindings, proposals: record.proposals,
+    dismissed: [], faces: boreFaces([1380, 1509]), twins: plan.twins,
+    fields: { eventId: "tick", seq: 200, createdAt: "t", recordedBy: AA.humanActor("jeff") } });
+  assertEqual(without.map((e) => e.ratifies), ["old"], "1381 is not in the set");
+});
 check("THE TICK NEVER LETS GO OF WHAT THE FORM DID NOT SHOW: a feature standing on an agent's proposal on " +
   "another mesh is accepted on that mesh's faces, and an empty or untouched set over faces the form could " +
   "not show writes nothing but what was dismissed", () => {
@@ -970,6 +1007,34 @@ check("ExecQueue: commands still run in arrival order behind a successful gate",
   const outcomes = await withTimeout(Promise.all([first, second]), 500, "queue hung");
   assertEqual(seen, ["first", "second"]);
   assertEqual(outcomes, [{ ok: true, result: 1 }, { ok: true, result: 2 }]);
+});
+check("the opening loads take a part the page's light names first, a face's part as much as a " +
+  "part's, and keep their order otherwise; the light is a verb the queue does not hold", () => {
+  const layers = [{ role: "hover", tier: "own", occurrences: [], faces: [{ sha256: "c", faceId: 4 }] },
+    { role: "select", tier: "own", occurrences: [{ sha256: "d", key: null }], faces: [] }];
+  assertEqual(AA.nextToLoad(["a", "b", "c", "d"], layers), 2, "the hovered face's part first");
+  assertEqual(AA.nextToLoad(["a", "b", "d"], layers), 2, "then the selected part");
+  assertEqual(AA.nextToLoad(["a", "b"], layers), 0, "nothing lit: in order");
+  assertEqual(AA.nextToLoad(["a"], []), 0);
+  assertEqual(Object.keys(AA.litShas(layers)).sort(), ["c", "d"]);
+  assertEqual([AA.UNQUEUED_VERBS.indexOf("light") !== -1, AA.UNQUEUED_VERBS.indexOf("isolate") === -1], [true, true]);
+});
+check("ExecQueue: whenIdle waits for every queued command, failed ones too, and is at once " +
+  "when nothing is queued (the context parts give way to the page's posts)", async () => {
+  const queue = new AA.ExecQueue();
+  assertEqual(queue.busy(), false);
+  await withTimeout(queue.whenIdle(), 500, "an empty queue is idle at once");
+  const seen = [];
+  let release;
+  queue.enqueue(() => new Promise((r) => { release = r; }));
+  queue.enqueue(() => { throw new Error("no"); });
+  const idle = queue.whenIdle().then(() => seen.push("idle"));
+  queue.markLoaded();
+  await new Promise((r) => setTimeout(r, 20));
+  assertEqual([queue.busy(), seen], [true, []], "a command still running keeps it busy");
+  release("done");
+  await withTimeout(idle, 500, "whenIdle hung after the queue drained");
+  assertEqual([queue.busy(), seen], [false, ["idle"]]);
 });
 
 // --- the transport decision: which pages may ask for a folder grant -------
@@ -1292,10 +1357,10 @@ check("http: with no folder to grant, a write says so in one plain line", async 
 check("a failed bind says its class in fixed words, and never the storage layer's own text", () => {
   const abort = new Error("The user aborted a request."); abort.name = "AbortError";
   const cases = [
-    [abort, "noGrant", "Bind failed · folder access was not granted"],
-    [new Error("read/write permission was not granted"), "noGrant", "Bind failed · folder access was not granted"],
-    [new Error("re-grant was declined"), "noGrant", "Bind failed · folder access was not granted"],
-    [AA.NotReadyError("needs-regrant"), "noGrant", "Bind failed · folder access was not granted"],
+    [abort, "noGrant", "Bind failed · no folder was granted, so nothing was written"],
+    [new Error("read/write permission was not granted"), "noGrant", "Bind failed · no folder was granted, so nothing was written"],
+    [new Error("re-grant was declined"), "noGrant", "Bind failed · no folder was granted, so nothing was written"],
+    [AA.NotReadyError("needs-regrant"), "noGrant", "Bind failed · no folder was granted, so nothing was written"],
     [new Error(AA.READ_ONLY_WRITE), "readOnly", "Bind failed · binding is not available here"],
     [new Error("storage cannot write (read-only transport, or not ready)"), "readOnly",
       "Bind failed · binding is not available here"],
@@ -1311,7 +1376,7 @@ check("a failed bind says its class in fixed words, and never the storage layer'
       throw new Error("a bind failure line carries internal text: " + AA.bindFailureWords(err));
     }
   }
-  assertEqual(AA.bindFailureWords(abort, "Accept"), "Accept failed · folder access was not granted");
+  assertEqual(AA.bindFailureWords(abort, "Accept"), "Accept failed · no folder was granted, so nothing was written");
   // Every write verb's failed banner leads with its own word (the pane's exec listener).
   assertEqual(Object.keys(AA.WRITE_FAILURE_VERBS).sort(), AA.IDENTITY_WRITE_VERBS.slice().sort());
   assertEqual(AA.bindFailureWords(new Error(AA.READ_ONLY_WRITE), AA.WRITE_FAILURE_VERBS.edit),
@@ -5874,6 +5939,25 @@ check("a write reads the identity inbox once per page: the next seq, the log and
   assertEqual((await fsa.listFeatureIdentityEventSeqs()).sort(), [1, 2, 3, 4, 5, 6]);
   assertEqual(opened, 6, "an event written since is read, and only it");
   assertEqual((await fsa.readFeatureIdentityLog()).events.map((e) => e.seq), [1, 2, 3, 4, 5, 6]);
+
+  // The served log names the files its events came from: the first read
+  // opens it and the one file it does not name, and the log read back names
+  // every file, for the page to carry on into the log it rewrites.
+  opened = 0;
+  const served = AA.servedLogDoc([1, 2, 3, 4, 5].map((seq) => ({ event_id: "e" + seq, seq })), [], null,
+    Object.fromEntries([1, 2, 3, 4, 5].map((seq) => [String(seq).padStart(4, "0") + "_e.json", "e" + seq])));
+  const primed = new AA.FsaAdapter();
+  primed._state = AA.STATE.READY;
+  primed._rootHandle = counting({ data: { inbox: { "feature-identity": inbox },
+    projections: { viewer: { "feature-identity": { "log.json": { __file: true, text: JSON.stringify(served) } } } },
+    meshes: {} } });
+  assertEqual((await primed.listFeatureIdentityEventSeqs()).sort(), [1, 2, 3, 4, 5, 6]);
+  assertEqual(opened, 2, "the served log, and the one event it does not name");
+  const back = await primed.readFeatureIdentityLog();
+  assertEqual([Object.keys(back[AA.SERVED_LOG_FILES_FIELD]).length, back[AA.SERVED_LOG_FILES_FIELD]["0006_e.json"]],
+    [6, "e6"]);
+  assertEqual(Object.keys(AA.servedLogDoc(back.events, [], null, back[AA.SERVED_LOG_FILES_FIELD])
+    [AA.SERVED_LOG_FILES_FIELD]), ["0001_e.json", "0002_e.json", "0003_e.json", "0004_e.json", "0005_e.json", "0006_e.json"]);
 });
 
 check("a saved folder the browser never answers about: both apps' grant checks end as 'ask " +

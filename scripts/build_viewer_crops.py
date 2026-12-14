@@ -1311,7 +1311,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     # The gate runs first -- before the rmtree below, and before a few minutes of
     # PDF rendering. Refusing after wiping crops/ would be a refusal that
     # destroyed the thing it was protecting.
-    provenance = prov.stamp(REPO_ROOT, stacks_dir, BUILT_BY, data_root=data_root)
+    index_dir = Path(args.callout_index) if args.callout_index \
+        else dc_root / callout_links.INDEX_SUBDIR
+    provenance = prov.stamp(
+        REPO_ROOT, stacks_dir, BUILT_BY, data_root=data_root,
+        callout_index=index_dir,
+        callout_events=data_root / callout_links.EVENTS_SUBDIR,
+        callout_sources=[stacks_dir, topologies_dir])
     rebuild_command = (
         r"C:\workspace\drawing-checker\venv-win\Scripts\python.exe "
         f"scripts\\build_viewer_crops.py --data-root {data_root}"
@@ -1351,8 +1357,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
 
     # A linked citation's crop is its callout's own box (`linked_callout`).
-    index_dir = Path(args.callout_index) if args.callout_index \
-        else dc_root / callout_links.INDEX_SUBDIR
     callout_index = callout_links.CalloutIndex.load(index_dir)
     if not callout_index.available:
         print(f"note: no callout identity index at {index_dir} -- a linked "
@@ -1411,7 +1415,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             # `dimension_ref` edge already resolves through `by_stack`
             # (`scripts/build_topology_projection.py`'s `crop_key`), and a
             # derived gap carries no dimension -- and so no citation -- at all.
-            dimension = edge.get("dimension")
+            # An edge whose band is a rate per length (`per_length`) crops
+            # the rate's own citation (2026-12-12, the hit list asks of it).
+            dimension = edge.get("dimension") or edge.get("per_length")
             if not dimension or edge.get("dimension_ref"):
                 continue
             entry = crop_topology_edge(

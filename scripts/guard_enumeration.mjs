@@ -451,7 +451,34 @@ export const DECLARED_GUARDS = {
   // the form's view controls for one feature, its own marked, and the scene menu's
   // same controls. It carries a spec. Review merge onto integration (2026-12-11):
   // 642 + 1 = 643; names digest re-measured on the merge.
-  fast: { declared: 643, enrollable: 643, names: "16b748b3cca0" },
+  // 2026-12-11 (the_small_findings_of_the_batch_1_walk_are_fixed): +2 -- a read
+  // in flight says nothing, and a turned-down folder ask in everyday words.
+  // Each carries a spec.
+  // Same handoff, 0 -- one renamed: the pitch-link stack's [real] row check now
+  // reads two untraced bands and the bushing traced. It had no spec and has none.
+  // 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings): 0 -- one
+  // renamed: the end-stop resolver's [real] check counts the hub's nine
+  // features and ten dimensions and six joints to other bodies, the blade's
+  // hinge node gone. Its spec moved with its name.
+  // 2026-12-11 (the_grid_is_the_checklist): +7 -- the grid lists every line of
+  // the hit-list, a count's filter, a row's three facts, a count as its filter
+  // and its address, the deep link's filter, a line's 2D and verified words,
+  // and a kinematic study's rows beside its hub chain. Each carries a spec.
+  // Same handoff, 0 -- one renamed: DEEP_LINK_PARAMS is the documented eight
+  // (`review`); its spec is renamed with it.
+  // 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered),
+  // 0 -- one renamed: the end-stop resolver check now counts the hub's two bearing
+  // shoulders and the inboard race's seat; its spec is renamed with it.
+  // 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes): +3 --
+  // the review writer opens only the files the served log does not name,
+  // refuses a second write while one is in flight, and re-numbers past a twin
+  // seq that arrived meanwhile. Each carries a spec.
+  // Review merge of the two (2026-12-13): 652 + 3 = 655; names digest re-measured on the merge.
+  // 2026-12-13 (a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived):
+  // +3 -- an open dimension on the gap list, its Preview chip and row mark, and
+  // the [real] list on both models. Each carries a spec, as does the derived
+  // gap's row-mark check it changed.
+  fast: { declared: 659, enrollable: 659, names: "02755694d8e3" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.
@@ -586,7 +613,9 @@ export const DECLARED_GUARDS = {
   // 2026-12-10 (view_defaults_sit_outside_the_binding_menu_and_overrides_inside): +2 --
   // a feature's view in two layers (the defaults, its own settings) and Save view
   // keeping each part's look. Each carries a spec.
-  annotate: { declared: 345, enrollable: 345, names: "eaf2d15710e8" },
+  // 2026-12-11 (an_accepted_twin_stays_on_the_design_mesh): +1 -- an accepted
+  // twin stays on the mesh the feature is bound on. It carries a spec.
+  annotate: { declared: 348, enrollable: 348, names: "a5e27f404b5d" },
   // 2026-10-28 (the_scene_pane_is_one_flyout_that_reads_over_http): +14 on
   // integration's 699/666 (re-measured at the review merge) --
   // 19 names in, 5 renamed out. Every new name carries a spec but two: the
@@ -953,7 +982,29 @@ export const DECLARED_GUARDS = {
   // a form's own Section and Other parts, Snap off and back, a default reaching an
   // open form and not an override, and an override read back after a reload. Each
   // carries a spec. Its review round: +1, Suggested view with Snap off. It carries a spec.
-  browser: { declared: 853, enrollable: 826, names: "c90c2f79ca4c" },
+  // 2026-12-11 (the_small_findings_of_the_batch_1_walk_are_fixed): +8 -- the
+  // one sheet's suite gains the held read (sheet, study and model pages quiet,
+  // the sheet drawn once it answers) and the verdict lines at 1366 x 768; the
+  // Checklist a cancelled pick; the toolbar suite the bar at 1900 and 1700 px
+  // with the pane open. Each carries a spec.
+  // 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings), review
+  // round 1: 0, one renamed -- the map suite's "the hub to blade joint is the
+  // model's rotary joint" read the node v2 no longer has, and now reads the
+  // blade's hinge as its two bearing fits. It carries a spec.
+  // 2026-12-11 (the_grid_is_the_checklist): +1 -- the Checklist suite became
+  // the grid's: -6 (the nav's Checklist row, the table's rows and grouping, an
+  // open row's facts, selecting in the grid from the table, the study's count
+  // opening the table) and +7 (the model's grid has a row per node and edge, a
+  // feature leads its part's run, a row's three facts, Sign holds the Preview,
+  // a count filters the grid and keeps its address, the kinematic grid's rows
+  // beside the hub chain and their facts). Each new one carries a spec; the
+  // removed ones' specs are deleted; the suite's `[real]` skip line is renamed.
+  // 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes): +3 --
+  // an unanswered press is refused at once with no folder asked, a press
+  // turns Sign off and says it is signing, and one press with a second press
+  // inside it lands one event carrying the answers given at the press. Each
+  // carries a spec.
+  browser: { declared: 865, enrollable: 838, names: "0a2b7dd0c604" },
 };
 
 

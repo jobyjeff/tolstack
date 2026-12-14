@@ -87,7 +87,11 @@ traced ratio" — never restate the rule elsewhere).
   checked (same section). Since 2026-12-10 a proposal on another mesh of the
   part is shown in the form on its twins, or as a line naming its mesh, and
   the tick never lets go of faces the form could not show (same section, "A
-  proposal on another mesh of the part is shown in the form"). Since 2026-10-29 a joint end's Pick in sweep mode arms a
+  proposal on another mesh of the part is shown in the form"); since
+  2026-12-11 accepting one whose faces all twin the mesh the feature is bound
+  on keeps the feature there, the accept naming its pairs (`twins`; same
+  section, "An accepted twin stays on the mesh the feature is bound on").
+  Since 2026-10-29 a joint end's Pick in sweep mode arms a
   CAD-style pick — isolate, filter, pre-select, click
   (`docs/ANNOTATION_SURFACE.md`, "Picking a face — how it began"). Since
   2026-11-03 every end with a proposal or contact faces opens to that list,
@@ -237,6 +241,9 @@ Know these before you write code; each has a test standing on it.
   fixture pairing on trunk. Since then the tier refuses a projection whose
   inputs have moved on here rather than quietly passing, so the wrong order is
   now loud instead of green — but it is still a rerun.
+  From a worktree, build a scratch root with `scripts/rebuild_projections.ps1
+  -RepoRoot C:\workspace\tolstack -DataRoot <scratch>\data -Tree <worktree>
+  -AllowOlderTree` (2026-12-12; `-Skip <step>` leaves one as copied, loudly).
 - **A batch-merge candidate declares its own read-only gitignored test inputs in
   `.dispatch.toml`'s `[tests] candidate_inputs`, and tolstack is the first repo
   in the workspace to do it (2026-10-01).** It names `data/inbox/specs`,
@@ -333,6 +340,8 @@ Know these before you write code; each has a test standing on it.
   resolve a repo-relative `data/` path at `C:\workspace\tolstack\data\`. Anything
   that writes there takes `--data-root`; point it at the main checkout or the
   output is deleted with your worktree.
+  The whole rail takes one: `scripts/rebuild_projections.ps1 -DataRoot <dir>
+  -Tree <worktree>` builds every projection into a scratch root.
 - **The projection builders refuse to overwrite** a projection built from a tree
   they do not contain: the `scripts/build_*_projection.py` / `build_viewer_crops.py`
   CLIs exit 3, and `--allow-older-tree` overrides that, loudly. Every writer of a

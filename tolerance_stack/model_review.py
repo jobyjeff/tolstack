@@ -27,8 +27,8 @@ The fold (:func:`fold`, and the page's ``VA.foldReview`` -- one log folds the
 same in both, ``tests/test_model_review.py``):
 
 * a sign-off counts only while its snapshot is the line's snapshot; a line whose
-  value, citation, binding or ends moved after it was signed reads
-  ``not_checked`` again and names what moved (``changed``);
+  value, citation, binding, ends, rate, fit role or open statement moved after
+  it was signed reads ``not_checked`` again and names what moved (``changed``);
 * among the sign-offs that count, a human's wins over an agent's, and the latest
   wins within each (by ``seq``, then log order); every event stays in
   ``history``;
@@ -83,6 +83,12 @@ QUESTION_PROMPTS = {
     "edge_joins_its_features": "the edge joins the two features it names, in the right kind (fit, dimension, contact, clocking)",
 }
 
+#: What an agent reads for :data:`RATE_QUESTIONS` on a line carrying a rate.
+RATE_QUESTION_PROMPTS = {
+    "value_is_the_callout": "the rate per length, its reading (indicator or surface element) and any overall cap are what the cited table cell prints for this part",
+    "crop_shows_the_callout": "the crop shows that table cell (a whole sheet is not the cell: find it on the sheet before answering yes)",
+}
+
 #: Each question's answer.
 ANSWERS = ("yes", "no", "does_not_apply")
 
@@ -95,8 +101,26 @@ VERDICTS = ("checked", "corrected", "wrong", "needs_jeff")
 LINE_STATES = ("not_checked",) + VERDICTS
 
 #: The facts a sign-off vouches for. A later change to any one of them un-signs
-#: the line and is named in ``changed``.
-SNAPSHOT_FIELDS = ("value", "citation", "binding", "ends")
+#: the line and is named in ``changed``. The last three (2026-12-12, handoff
+#: ``the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement``)
+#: are in a line's snapshot only where the line carries one -- an edge's rate
+#: per length (:data:`RATE_FIELDS`), a node's ``fit_role``, an edge's ``open``
+#: statement -- so a line with none of them kept the fingerprint it was signed
+#: with.
+SNAPSHOT_FIELDS = ("value", "citation", "binding", "ends", "rate", "fit_role", "open")
+_OPTIONAL_SNAPSHOT_FIELDS = SNAPSHOT_FIELDS[4:]
+
+#: What a line's ``rate`` carries out of its edge's ``per_length`` block
+#: (``zone_rules.PER_LENGTH_CHARACTERISTICS``), beside its citation's
+#: :data:`CITATION_FIELDS`: the band is the rate times a length, so every one
+#: of these moves the band a sign-off vouched for.
+RATE_FIELDS = ("characteristic", "rate", "reading", "overall", "library")
+
+#: The questions a line carrying a rate answers of the rate, never
+#: ``does_not_apply`` (its ``required``): the rate is the line's value and its
+#: citation's crop the picture. The words an agent reads for them are
+#: :data:`RATE_QUESTION_PROMPTS`.
+RATE_QUESTIONS = ("value_is_the_callout", "crop_shows_the_callout")
 
 #: Who wrote a sign-off, as the prefix of ``recorded_by`` (``<kind>:<who>``):
 #: an agent through the script, or a person from the page. A person's wins.
@@ -114,6 +138,32 @@ EVENTS_SUBDIR = Path("inbox") / "model-review"
 SERVED_SUBDIR = Path("projections") / "viewer" / "model-review"
 SERVED_LOG_NAME = "log.json"
 CHECKLIST_NAME = "checklist.json"
+
+#: A crop's ``located_by`` when it is the whole sheet -- no zone, no callout,
+#: no region placed it (``scripts/build_viewer_crops.py``'s last fallback;
+#: paired by ``tests/test_model_review.py``). A line whose crop is one says so
+#: (``crop_whole_sheet``), beside the questions.
+CROP_WHOLE_SHEET = "sheet_full"
+
+#: What a note says when it says a source is not in hand. A line whose note
+#: says one of these of a document an inbox holds is marked
+#: (``in_hand``), beside the questions -- a hint to re-read, never a verdict.
+MISSING_SOURCE_PHRASES = ("not in data/inbox", "in neither inbox", "not in the inbox")
+
+#: The keys of a node or edge (at any depth) whose text is a note a person
+#: wrote, which :data:`MISSING_SOURCE_PHRASES` are looked for in.
+NOTE_KEYS = ("note", "open")
+
+#: drawing-checker's checkout, whose drawings inbox is the second one a
+#: "not in hand" note is checked against.
+DEFAULT_DRAWING_CHECKER = Path(r"C:\workspace\drawing-checker")
+
+# A drawing number (``214373-002``, ``215735``) or a spec's (``NAS8703``,
+# ``ISO-2768``, ``JPS00078``), and in a file name a spec range
+# (``NAS8702-8716``, ``NAS1121 THRU 1128``, ``NAS6403-NAS6420``).
+_DRAWING_NO = re.compile(r"(?<![\d-])(\d{6})(?:-(\d{3}))?(?!\d)")
+_SPEC_NO = re.compile(r"\b([A-Z]{2,4})[ -]?(\d{3,5})(?:\s*(?:-|THRU)\s*(?:[A-Z]{2,4}[ -]?)?(\d{3,5}))?(?!\d)")
+_CLAUSE = re.compile(r"[.;]['\"’”)]*\s+")
 
 _NUMBERED = re.compile(r"^(\d{4})_")
 
@@ -140,6 +190,96 @@ def _citation(source_ref: Any) -> Optional[Dict[str, Any]]:
     return {f: getattr(source_ref, f, None) for f in CITATION_FIELDS}
 
 
+def _citation_of(raw: Any) -> Optional[Dict[str, Any]]:
+    """:func:`_citation` of a ``source_ref`` read from JSON."""
+    if not isinstance(raw, dict) or not raw:
+        return None
+    return {f: raw.get(f) for f in CITATION_FIELDS}
+
+
+def _rate(raw_edge: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """An edge's ``per_length`` block as a sign-off vouches for it, or ``None``."""
+    spec = (raw_edge or {}).get("per_length")
+    if not isinstance(spec, dict):
+        return None
+    out = {f: spec.get(f) for f in RATE_FIELDS}
+    out["citation"] = _citation_of(spec.get("source_ref"))
+    return out
+
+
+def _snapshot(value, citation, binding, ends, **optional) -> Dict[str, Any]:
+    """The facts a line's sign-off vouches for; an optional field the line
+    does not carry is left out, so it moves no fingerprint."""
+    out = {"value": value, "citation": citation, "binding": binding, "ends": ends}
+    for f in _OPTIONAL_SNAPSHOT_FIELDS:
+        if optional.get(f) is not None:
+            out[f] = optional[f]
+    return out
+
+
+def _notes(raw: Any, key: Optional[str] = None) -> Iterable[str]:
+    """Every string under one of :data:`NOTE_KEYS`, at any depth."""
+    if isinstance(raw, dict):
+        for k, v in raw.items():
+            yield from _notes(v, k)
+    elif isinstance(raw, list):
+        for v in raw:
+            yield from _notes(v, key)
+    elif isinstance(raw, str) and key in NOTE_KEYS:
+        yield raw
+
+
+def _documents(text: str) -> List[Tuple[str, str, Optional[str], Optional[str]]]:
+    """``(token, prefix or base, number or dash, range end)`` for every document
+    number in ``text``: a drawing's ``("214373-002", "214373", "002", None)``,
+    a spec's ``("NAS8703", "NAS", "8703", None)``."""
+    out = [(m.group(0), m.group(1), m.group(2), None) for m in _DRAWING_NO.finditer(text)]
+    out += [(m.group(0), m.group(1), m.group(2), m.group(3)) for m in _SPEC_NO.finditer(text)]
+    return out
+
+
+def inbox_names(dirs: Iterable[Path]) -> List[str]:
+    """The file names in each inbox folder (not recursive), as found."""
+    names: List[str] = []
+    for d in dirs:
+        if Path(d).is_dir():
+            names += sorted(p.name for p in Path(d).iterdir() if p.is_file())
+    return names
+
+
+def _held(token: Tuple[str, str, Optional[str], Optional[str]], names: Sequence[str]) -> Optional[str]:
+    """The first inbox file name that is the document ``token`` names, or ``None``.
+    A drawing matches on its number and, where both name one, its dash; a spec
+    on its prefix and a number inside the file's range."""
+    _, head, number, _ = token
+    for name in names:
+        if head.isdigit():
+            for _, base, dash, _ in (d for d in _documents(name) if d[1].isdigit()):
+                if base == head and (dash is None or number is None or dash == number):
+                    return name
+            continue
+        for _, prefix, lo, hi in (d for d in _documents(name.upper()) if not d[1].isdigit()):
+            if prefix == head and int(lo) <= int(number) <= int(hi or lo):
+                return name
+    return None
+
+
+def sheets_in_hand(raw_element: Any, names: Sequence[str]) -> List[Dict[str, str]]:
+    """``[{"document", "file"}]``: every document a note of this element says
+    is not in hand (a clause holding one of :data:`MISSING_SOURCE_PHRASES`)
+    that an inbox holds, in order, once each."""
+    out: List[Dict[str, str]] = []
+    for note in _notes(raw_element):
+        for clause in _CLAUSE.split(note):
+            if not any(p in clause for p in MISSING_SOURCE_PHRASES):
+                continue
+            for token in _documents(clause):
+                held = _held(token, names)
+                if held and all(o["document"] != token[0] for o in out):
+                    out.append({"document": token[0], "file": held})
+    return out
+
+
 def _value(dim: Any) -> Optional[Dict[str, Any]]:
     if dim is None:
         return None
@@ -152,10 +292,10 @@ def fingerprint(snapshot: Dict[str, Any]) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _crop(crops: Optional[Dict[str, Any]], space: str, topology_id: str, key: str) -> Optional[str]:
+def _crop(crops: Optional[Dict[str, Any]], space: str, topology_id: str, key: str) -> Optional[Dict[str, Any]]:
     record = (((crops or {}).get(space) or {}).get(topology_id) or {}).get(key)
     if isinstance(record, dict) and record.get("status") == "resolved" and record.get("png"):
-        return record["png"]
+        return record
     return None
 
 
@@ -225,10 +365,18 @@ def _study_rows(topology: Any, topologies_dir: Path) -> List[Dict[str, Any]]:
 
 
 def build_lines(topology: Any, topologies: Dict[str, Any], *, topologies_dir: Path,
-                identity: Any = None, crops: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
-    """Every line of ``topology``: its nodes in file order, then its edges."""
+                identity: Any = None, crops: Optional[Dict[str, Any]] = None,
+                raw: Optional[Dict[str, Any]] = None,
+                inbox: Sequence[str] = ()) -> List[Dict[str, Any]]:
+    """Every line of ``topology``: its nodes in file order, then its edges.
+
+    ``raw`` is the topology's own JSON, for what its dataclasses do not keep
+    (an edge's ``per_length`` and ``open``, every element's notes); ``inbox``
+    the file names :func:`sheets_in_hand` checks a "not in hand" note against."""
     rows = _study_rows(topology, topologies_dir)
     nodes = {n.id: n for n in topology.nodes}
+    raw_nodes = {n.get("id"): n for n in (raw or {}).get("nodes") or [] if isinstance(n, dict)}
+    raw_edges = {e.get("id"): e for e in (raw or {}).get("edges") or [] if isinstance(e, dict)}
 
     def body_of(part: Optional[str]) -> Optional[str]:
         body = topology.body_of(part) if part else None
@@ -238,23 +386,33 @@ def build_lines(topology: Any, topologies: Dict[str, Any], *, topologies_dir: Pa
         key = "nodes" if kind == LINE_KINDS[0] else "edges"
         return [{"study": r["study"], "row": r["row"], "label": r["label"]} for r in rows if eid in r[key]]
 
+    def marks(crop: Optional[Dict[str, Any]], raw_element: Any, rate: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        return {
+            "crop": crop["png"] if crop else None,
+            "crop_whole_sheet": bool(crop and crop.get("located_by") == CROP_WHOLE_SHEET),
+            "in_hand": sheets_in_hand(raw_element, inbox),
+            "required": list(RATE_QUESTIONS) if rate else [],
+        }
+
     lines: List[Dict[str, Any]] = []
     for node in topology.nodes:
         binding = _binding(topology, node, topologies, identity)
-        snapshot = {
-            "value": _value(node.size),
-            "citation": _citation(node.size.source_ref if node.size else node.source_ref),
+        snapshot = _snapshot(
+            _value(node.size),
+            _citation(node.size.source_ref if node.size else node.source_ref),
             # The surfaces, not who bound them or whether he ticked them.
-            "binding": {part: b["faces"] for part, b in binding.items()} if binding else None,
-            "ends": None,
-        }
+            {part: b["faces"] for part, b in binding.items()} if binding else None,
+            None,
+            fit_role=node.fit_role,
+        )
         part = node.parts[0] if node.parts else None
         lines.append({
             "id": line_id(LINE_KINDS[0], node.id), "kind": LINE_KINDS[0], "element": node.id,
             "name": node.name, "type": node.kind, "interface": node.interface,
             "parts": list(node.parts), "part": part, "body": body_of(part),
             "value": snapshot["value"], "citation": snapshot["citation"],
-            "crop": _crop(crops, "by_topology_node", topology.id, node.id),
+            "rate": None, "fit_role": node.fit_role, "open": None,
+            **marks(_crop(crops, "by_topology_node", topology.id, node.id), raw_nodes.get(node.id), None),
             "binding": binding, "ends": None,
             "questions": list(questions_for(LINE_KINDS[0])),
             "rows": standing_on(LINE_KINDS[0], node.id),
@@ -263,12 +421,13 @@ def build_lines(topology: Any, topologies: Dict[str, Any], *, topologies_dir: Pa
     for edge in topology.edges:
         ends = {"from": edge.from_node, "to": edge.to_node, "kind": edge.kind, "interface": edge.interface}
         dim = edge.dimension
-        snapshot = {
-            "value": _value(dim),
-            "citation": _citation(dim.source_ref if dim else None),
-            "binding": None,
-            "ends": ends,
-        }
+        raw_edge = raw_edges.get(edge.id) or {}
+        rate = _rate(raw_edge)
+        statement = raw_edge.get("open") or None
+        snapshot = _snapshot(
+            _value(dim), _citation(dim.source_ref if dim else None), None, ends,
+            rate=rate, open=statement,
+        )
         part = edge.part
         if part is None:
             first = nodes.get(edge.from_node)
@@ -278,7 +437,8 @@ def build_lines(topology: Any, topologies: Dict[str, Any], *, topologies_dir: Pa
             "name": edge.name, "type": edge.kind, "interface": edge.interface,
             "parts": [part] if part else [], "part": part, "body": body_of(part),
             "value": snapshot["value"], "citation": snapshot["citation"],
-            "crop": _crop(crops, "by_topology", topology.id, edge.id),
+            "rate": rate, "fit_role": None, "open": statement,
+            **marks(_crop(crops, "by_topology", topology.id, edge.id), raw_edge, rate),
             "binding": None, "ends": ends,
             "questions": list(questions_for(LINE_KINDS[1])),
             "rows": standing_on(LINE_KINDS[1], edge.id),
@@ -336,6 +496,8 @@ def check_signoff(line: Dict[str, Any], answers: Dict[str, str], verdict: str, *
             continue
         if a not in ANSWERS:
             raise ValueError(f"{q} needs an answer, one of {', '.join(ANSWERS)}; got {a!r}")
+        if a == ANSWERS[2] and q in (line.get("required") or ()):
+            raise ValueError(f"{q} is asked of this line's rate: answer yes or no")
         out[q] = a
     noes = [q for q, a in out.items() if a == ANSWERS[1]]
     if verdict == VERDICTS[0] and noes:
@@ -441,12 +603,29 @@ def counts(lines: Sequence[Dict[str, Any]], folded: Dict[str, Dict[str, Any]],
 # the inbox and its served copy                                               #
 # --------------------------------------------------------------------------- #
 
-def load_events(data_root: Path) -> List[Dict[str, Any]]:
-    """Every event file in the inbox, in file-name order (the served copy's)."""
+def load_named_events(data_root: Path) -> List[Tuple[str, Dict[str, Any]]]:
+    """``(file name, event)`` for every event file in the inbox, in file-name order."""
     folder = Path(data_root) / EVENTS_SUBDIR
     if not folder.is_dir():
         return []
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))]
+    return [(p.name, json.loads(p.read_text(encoding="utf-8"))) for p in sorted(folder.glob("*.json"))]
+
+
+def load_events(data_root: Path) -> List[Dict[str, Any]]:
+    """Every event file in the inbox, in file-name order (the served copy's)."""
+    return [e for _, e in load_named_events(data_root)]
+
+
+def twin_seqs(named: Iterable[Tuple[str, Dict[str, Any]]]) -> List[Tuple[int, List[str]]]:
+    """``(seq, [file names])`` for every seq more than one event carries, in
+    seq order. The fold orders twins by log position without a word; the
+    builder says so instead (a repair is Jeff's, never code's)."""
+    by_seq: Dict[int, List[str]] = {}
+    for name, event in named:
+        seq = event.get("seq") if isinstance(event, dict) else None
+        if isinstance(seq, int) and not isinstance(seq, bool):
+            by_seq.setdefault(seq, []).append(name)
+    return [(seq, names) for seq, names in sorted(by_seq.items()) if len(names) > 1]
 
 
 def next_numbers(data_root: Path, planned: int = 0) -> Tuple[int, int]:
@@ -479,10 +658,14 @@ def write_events(data_root: Path, named: Iterable[Tuple[str, Dict[str, Any]]]) -
 
 def write_served_log(data_root: Path) -> Path:
     """Rewrite the served copy from the inbox, whole. A copy of data, built
-    from no tree, so it carries no provenance stamp (as the identity log's)."""
+    from no tree, so it carries no provenance stamp (as the identity log's).
+    ``files`` names each event's file, index for index, so the page's writer
+    opens only the files the copy does not name (2026-12-12)."""
     out = Path(data_root) / SERVED_SUBDIR / SERVED_LOG_NAME
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"schema": SCHEMA_LOG, "events": load_events(data_root)}, indent=2,
+    named = load_named_events(data_root)
+    out.write_text(json.dumps({"schema": SCHEMA_LOG, "files": [n for n, _ in named],
+                               "events": [e for _, e in named]}, indent=2,
                               ensure_ascii=False) + "\n", encoding="utf-8")
     return out
 
@@ -491,18 +674,31 @@ def write_served_log(data_root: Path) -> Path:
 # the whole model, from a tree and a data root                                #
 # --------------------------------------------------------------------------- #
 
+def inbox_dirs(data_root: Path, drawing_checker: Optional[Path] = None) -> List[Path]:
+    """The folders a "not in hand" note is checked against: this repo's spec
+    and drawing inboxes, and drawing-checker's drawings inbox."""
+    dc = Path(drawing_checker) if drawing_checker is not None else DEFAULT_DRAWING_CHECKER
+    return [Path(data_root) / "inbox" / "specs", Path(data_root) / "inbox" / "drawings",
+            dc / "data" / "inbox" / "drawings"]
+
+
 def load_checklists(topologies_dir: Path, data_root: Path, *,
-                    meshes_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
+                    meshes_dir: Optional[Path] = None,
+                    inboxes: Optional[Sequence[Path]] = None) -> List[Dict[str, Any]]:
     """One checklist per model in ``topologies_dir``: ``{"topology", "title",
-    "lines"}``, read against the identity log and the crops under ``data_root``."""
+    "lines"}``, read against the identity log and the crops under ``data_root``,
+    and its notes against ``inboxes`` (default :func:`inbox_dirs`)."""
     from tolerance_stack import feature_identity as fi  # noqa: PLC0415
     from tolerance_stack.topology import load_topology  # noqa: PLC0415
 
     topologies = {}
+    raws = {}
     for path in sorted(Path(topologies_dir).glob("topology_*.json")):
         t = load_topology(path)
         topologies[t.id] = t
+        raws[t.id] = json.loads(path.read_text(encoding="utf-8"))
     data_root = Path(data_root)
+    names = inbox_names(inbox_dirs(data_root) if inboxes is None else inboxes)
     events_dir = data_root / "inbox" / "feature-identity"
     identity = None
     if events_dir.is_dir():
@@ -511,5 +707,5 @@ def load_checklists(topologies_dir: Path, data_root: Path, *,
     crops = json.loads(crops_path.read_text(encoding="utf-8")) if crops_path.is_file() else None
     return [{"topology": t.id, "title": t.title,
              "lines": build_lines(t, topologies, topologies_dir=Path(topologies_dir), identity=identity,
-                                  crops=crops)}
+                                  crops=crops, raw=raws[t.id], inbox=names)}
             for t in topologies.values()]

@@ -204,18 +204,19 @@ def test_thread_region_T_path_reproduces_the_standards_own_T_ref(pitch_link):
 
 
 def test_pitch_link_provenance_counts_match_its_worksheet(pitch_link):
-    """The worksheet claims 4 traced / 1 inferred / 3 untraced out of 8.
+    """The worksheet claims 5 traced / 1 inferred / 2 untraced out of 8.
 
     It claimed 4 / 2 / 0 out of 6 until 2026-09-15 (``pitch_link_known_bands``,
     which moved two to untraced), then 4 / 0 / 2 the same day until
     ``stack_fable_audit`` added the joint's two missing members -- the eye
-    (untraced placeholder) and the NAS77A3-015A flange (inferred).
+    (untraced placeholder) and the NAS77A3-015A flange (inferred). 4 / 1 / 3
+    until 2026-12-11, when the bushing was cited to its own drawing.
     """
     assert pitch_link["provenance_counts"] == {
-        "traced": 4,
+        "traced": 5,
         "inferred": 1,
         "ruled": 0,
-        "untraced": 3,
+        "untraced": 2,
         "no_source_ref": 0,
     }
 
@@ -238,8 +239,9 @@ def test_the_unverified_bands_reach_the_viewer_as_untraced_not_as_zero_width(pit
     unverified = {
         e["id"] for e in pitch_link["elements"] if e["confidence"] == "untraced"}
     # Three since 2026-09-15 (`stack_fable_audit`): the eye joined as the
-    # loudly-marked catalog placeholder.
-    assert unverified == {"bushing_214820", "washer_nas1149v0332", "pitch_link_eye"}
+    # loudly-marked catalog placeholder. Two since 2026-12-11: the bushing is
+    # read on its own drawing, at an established export, and is traced.
+    assert unverified == {"washer_nas1149v0332", "pitch_link_eye"}
     # And where each band came from survives the trip, because "untraced" alone
     # does not tell a reader which document to go and get.
     kinds = {e["id"]: e["kind"] for e in pitch_link["elements"]}
@@ -664,15 +666,16 @@ def test_worst_confidence_takes_the_weakest_input(projection):
     assert check["input_confidence"]["untraced"] >= 1
     # pitch_link's weakest was `inferred` until 2026-09-15 -- it had no untraced
     # element at all, because it refused every band it could not trace. It now
-    # folds three (`stack_fable_audit` added the eye placeholder to the two
-    # `pitch_link_known_bands` applied), so this check is only as sourced as an
-    # operator's screenshot and an unconfirmed catalog identity.
+    # folds two (`stack_fable_audit` added the eye placeholder to the two
+    # `pitch_link_known_bands` applied; the bushing was traced to its drawing
+    # 2026-12-11), so this check is only as sourced as a workbook cell and an
+    # unconfirmed catalog identity.
     pitch = check_by_id(
         by_id(projection, "pitch_link_to_pitch_plate"),
         "shank_out__11_sourced_only",
     )
     assert pitch["worst_confidence"] == "untraced"
-    assert pitch["input_confidence"]["untraced"] == 3
+    assert pitch["input_confidence"]["untraced"] == 2
 
 
 def test_worst_confidence_ranks_a_missing_citation_below_untraced():

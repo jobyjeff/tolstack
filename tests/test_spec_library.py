@@ -56,6 +56,8 @@ ALL_EVENT_FILES = [
     "0015_nas1151_nas1158_2012_agent_manual_v0_nas1153e14d.json",
     "0016_nas6303_nas6320_rev4_agent_manual_v0_nas6304_straightness.json",
     "0017_nas1151_nas1158_2012_agent_manual_v0_nas1153_straightness.json",
+    "0018_ms27642g_agent_manual_v0.json",
+    "0019_mil_b_7949e_agent_manual_v0.json",
 ]
 
 
@@ -93,6 +95,8 @@ def test_the_library_rebuilds_from_the_event_log(library):
         "20261202-nas1151-nas1158-2012-agentmanual-v0-nas1153e14d",
         "20261209-nas6303-nas6320-rev4-agentmanual-v0-nas6304-straightness",
         "20261209-nas1151-nas1158-2012-agentmanual-v0-nas1153-straightness",
+        "20261211-ms27642g-agentmanual-v0",
+        "20261211-mil-b-7949e-agentmanual-v0",
     ]
     assert set(library.subjects) == {
         "NAS6403 thru NAS6420",
@@ -123,6 +127,8 @@ def test_the_library_rebuilds_from_the_event_log(library):
         "NAS6304U10D",
         "NAS1153E14D",
         "AS4716-328",
+        "MS27642-52",
+        "MIL-B-7949E 4.5.2",
     }
 
 
@@ -1208,7 +1214,10 @@ def test_each_per_length_edge_cites_the_library_rate_it_carries(library):
             family = library.value("NAS1151 thru NAS1158", "shank_straightness_frame").value
             assert spec["overall"] == pytest.approx(family.max * 25.4, abs=1e-12), edge["id"]
         assert spec["source_ref"]["document"] == library.value(ref["subject"], ref["field"]).document
-    assert seen == 4  # the mount screw's second span joined 2026-12-10
+    # the mount screw's second span joined 2026-12-10, the two NAS6403 bolts'
+    # four spans 2026-12-11, the arm bolt's second span 2026-12-12 (a station at
+    # each tab)
+    assert seen == 9
 
 
 def test_nas8703du8s_grip_and_length_are_dash_8_and_length_is_grip_plus_t(library):

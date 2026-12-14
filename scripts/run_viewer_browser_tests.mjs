@@ -133,11 +133,15 @@ function startServer() {
 // (handoff the_scene_pane_is_one_flyout_that_reads_over_http).
 function startRepoRootServer(opts) {
   const serveData = !opts || opts.data !== false;
+  // `opts.hold(rel)`: a promise a request waits on before it is answered --
+  // a read held in flight, the way a slow served fetch is.
+  const hold = (opts && opts.hold) || null;
   return new Promise((resolve) => {
     const server = createServer(async (req, res) => {
       try {
         const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
         const rel = normalize(urlPath).replace(/^[/\\]+/, "");
+        if (hold) await hold(rel);
         if (!serveData && rel.split(sep)[0] === "data") throw new Error("unpublished");
         const root = rel.split(sep)[0] === "data" ? DATA_REPO : REPO;
         const full = join(root, rel);
@@ -3599,6 +3603,12 @@ async function twoBodyModel() {
 // hub's mesh, the pilot gap's from-end), so the scene has a face to pick.
 const MAP_BOUND_FEATURE = "hub@hub_spindle_bore_axis";
 const MAP_BOUND_EDGE = "hub_boss_in_tan_link_mount_pilot";
+// The blade's hinge on v2: the line through its two bearings' fits, between
+// the blade body and the base (since 2026-12-11, the_blade_root_is_a_line_
+// through_its_two_bearings -- no node joins the hub to the blade root), and
+// the hub's two shrink fits that hold those bearings.
+const MAP_HINGE_FITS = ["blade_root_outboard_seat_in_bearing_bore", "blade_root_inboard_race_on_outer_raceway"];
+const MAP_HUB_BEARING_FITS = ["blade_outboard_bearing_shrink_fit", "blade_inboard_bearing_outer_race_shrink_fit"];
 
 // A study's route on the map and the toolbar's buttons
 // (the_display_buttons_act_and_the_active_path_is_one_heavy_line,
@@ -3643,7 +3653,9 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
   const settle = (ms = 300) => page.waitForTimeout(ms);
   const open = async (search) => {
     await page.goto(`${url}/apps/viewer/topology.html${search}`, { waitUntil: "load" });
-    await page.waitForSelector("#topopane svg.tv__map g.map__connector", { timeout: 30000 });
+    // 60 s: a served v2 page took 17 to 30 s to draw its map on a loaded box
+    // (2026-12-11, the same on the branch's base), so 30 s aborted the suite.
+    await page.waitForSelector("#topopane svg.tv__map g.map__connector", { timeout: 60000 });
     await settle(600);
     await page.mouse.move(2, 2);
     await settle(150);
@@ -3834,6 +3846,49 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
     push("[real] the rest of the bar acts: Rows density changes the rows' height, Rows labels " +
       "empty their names, Groups switches a container off on the map and View's palette changes " +
       "the inks, each saying which is on", bar.density && bar.labels && bar.groups && bar.palette);
+
+    // With the pane open, at 1900 and at 1700 px, the bar is one line or two,
+    // and a second line is a whole group starting at the bar's left edge --
+    // never Groups and View stranded below (the batch 1 walk, 2026-12-11).
+    await page.mouse.click(2, 2);
+    const paneOpen = await openPaneReported(page, label);
+    const toolbarAt = async (width) => {
+      await page.setViewportSize({ width, height: 1150 });
+      await settle(600);
+      return page.evaluate(() => {
+        const bar = document.getElementById("toolbar");
+        const pad = parseFloat(getComputedStyle(bar).paddingLeft);
+        const left = bar.getBoundingClientRect().left + pad;
+        const groups = Array.from(bar.querySelectorAll(":scope > .tvbar__group")).map((g) => {
+          const kids = Array.from(g.children).filter((c) => c.getBoundingClientRect().width > 0)
+            .map((c) => c.getBoundingClientRect());
+          return { id: g.getAttribute("data-toolbar-group"), left: g.getBoundingClientRect().left,
+            // One line: every item overlaps the first one's height band (the
+            // items are centred and of different heights, so tops differ).
+            top: g.getBoundingClientRect().top,
+            oneLine: kids.every((r) => r.top < kids[0].bottom && r.bottom > kids[0].top) };
+        });
+        const tops = [...new Set(groups.map((g) => Math.round(g.top)))];
+        const row = Math.max(...Array.from(bar.querySelectorAll("button, summary"))
+          .map((b) => b.getBoundingClientRect().height));
+        return { height: bar.getBoundingClientRect().height, row, lines: tops.length,
+          views: bar.querySelectorAll("#pane-view button").length,
+          groups, leftOk: groups.every((g, i) => i === 0 || g.top === groups[0].top ||
+            Math.abs(g.left - left) < 2) };
+      });
+    };
+    const barHolds = async (width) => {
+      const tb = await toolbarAt(width);
+      console.log(`      the toolbar at ${width} px, pane open: ${Math.round(tb.height)} px, ` +
+        `${tb.lines} line(s): ${tb.groups.map((g) => `${g.id}${g.oneLine ? "" : " (wrapped)"}`).join(", ")}`);
+      return paneOpen && tb.views === 3 && tb.lines <= 2 && tb.groups.every((g) => g.oneLine) &&
+        tb.leftOk && tb.height <= tb.lines * tb.row + 30;
+    };
+    push("[real] at 1900 px with the pane open the toolbar is one line, or a second line " +
+      "that is a whole group at the bar's left edge", await barHolds(1900));
+    push("[real] at 1700 px with the pane open the toolbar is one line, or a second line " +
+      "that is a whole group at the bar's left edge", await barHolds(1700));
+    await page.setViewportSize({ width: 1900, height: 1150 });
   } catch (err) {
     return reportAbortedSuite(label, checks, errors, err);
   } finally {
@@ -3843,13 +3898,16 @@ async function testStudyRouteAndToolbar(browser, label, topologies) {
   return reportSuite(label, checks, errors);
 }
 
-// The model's hit-list (handoff every_feature_and_edge_is_on_a_hit_list): the
-// Checklist under the end-stop model lists every node and edge of its topology
-// file, each row's mark is what the served log says of it, a row opens to its
-// questions and evidence and selects its element on the map and in the grid,
-// the study header counts the lines its rows stand on, and a sign-off made on
-// the page (through a folder grant faked in memory) is written in the
-// script's shape and turns its row.
+// The grid is the checklist (handoff the_grid_is_the_checklist, 2026-12-11;
+// the hit-list itself is every_feature_and_edge_is_on_a_hit_list): the
+// end-stop model's grid lists every node and edge of its topology file, a
+// feature at the head of its own part's run; each row says where its value
+// comes from, its bound surface and who verified it, its mark being what the
+// served log says; the four counts over the grid filter it and keep their
+// address; a row's Preview holds its sign-off and a Sign that stays put while
+// the pointer crosses the grid, written (through a folder grant faked in
+// memory) in the script's shape; and the kinematic study's grid lists the rows
+// beside the hub chain under the chain's own row, each with the same facts.
 const CHECKLIST_TOPOLOGY = "vpa_end_stop_v2";
 const CHECKLIST_STUDY = "vpa_end_stop_v2_blade_pitch_at_the_stops";
 
@@ -3859,20 +3917,40 @@ async function testTheChecklist(browser, label) {
   const errors = [];
   const projection = await readProjection("model-review/checklist.json");
   const servedLog = await readProjection("model-review/log.json");
+  const kinematic = await readProjection("kinematic/kinematic_studies.json");
   const list = projection && (projection.checklists || []).find((c) => c.topology === CHECKLIST_TOPOLOGY);
   if (!list) {
-    push("[real] the Checklist on the end-stop model (skipped: no model-review/checklist.json -- " +
+    push("[real] the grid's hit-list on the end-stop model (skipped: no model-review/checklist.json -- " +
       "run scripts/build_model_review_projection.py, or pass --repo <a root built from this tree>)", true);
     return reportSuite(label, checks, errors);
   }
   const file = JSON.parse(await readFile(join(REPO, "docs", "topologies", "topology_vpa_end_stop_v2.json"), "utf8"));
   const events = ((servedLog && servedLog.events) || []).filter((e) => e && e.topology_id === CHECKLIST_TOPOLOGY);
   const signedLines = new Set(events.map((e) => e.line));
+  // The feature the page signs: one the served log does not name, or, once
+  // every feature is signed (2026-12-12), the first, with its events left out
+  // of the copy served to this page -- a sign-off on a signed line supersedes
+  // an event the fake folder does not hold.
+  const fourQuestions = list.lines.filter((l) => l.kind === "feature" && l.questions.length === 4 &&
+    l.id !== "feature:piston_cover_pilot_bore");
+  const boss = ((fourQuestions.find((l) => !signedLines.has(l.id)) || fourQuestions[0]) || {}).id;
+  const bossServedFiltered = signedLines.delete(boss);
+  const lineOf = new Map(list.lines.map((l) => [l.id, l]));
   const server = await startRepoRootServer();
   const url = `http://127.0.0.1:${server.address().port}`;
-  const page = await browser.newPage({ viewport: { width: 1700, height: 1200 } });
+  const page = await browser.newPage({ viewport: { width: 1900, height: 1150 } });
   page.on("pageerror", (e) => errors.push(String(e)));
-  // A folder grant in memory: the repo root with an empty data/ tree.
+  if (bossServedFiltered) {
+    await page.route("**/model-review/log.json", async (route) => {
+      const res = await route.fetch();
+      const served = await res.json();
+      served.events = (served.events || []).filter((e) =>
+        !(e && e.topology_id === CHECKLIST_TOPOLOGY && e.line === boss));
+      await route.fulfill({ response: res, json: served });
+    });
+  }
+  // A folder grant in memory: the repo root with an empty data/ tree, its
+  // sign-off inbox there and empty (a press lists it before it numbers).
   await page.addInitScript(() => {
     function dir(name) {
       const kids = new Map();
@@ -3897,50 +3975,90 @@ async function testTheChecklist(browser, label) {
           }
           return kids.get(n);
         },
-        async *entries() { for (const [k, v] of kids) yield [k, v]; },
+        // A listing answers when the gate opens (window.__listGate, a
+        // promise; none: at once). A write lists the inbox before it numbers
+        // its event, so the gate holds a press in flight -- the window a
+        // second press, or an answer changed after the press, falls in.
+        async *entries() {
+          if (window.__listGate) await window.__listGate;
+          for (const [k, v] of kids) yield [k, v];
+        },
       };
     }
     const root = dir("tolstack");
-    root.kids.set("data", dir("data"));
+    const data = dir("data");
+    const inbox = dir("inbox");
+    inbox.kids.set("model-review", dir("model-review"));
+    data.kids.set("inbox", inbox);
+    root.kids.set("data", data);
     window.__fakeRoot = root;
-    window.showDirectoryPicker = async () => root;
+    // The first pick is cancelled, as a reader closing the picker does; the
+    // writer keeps the one picker it was made with, so the switch lives here.
+    window.__pickerRefuses = true;
+    window.showDirectoryPicker = async () => {
+      if (window.__pickerRefuses) {
+        window.__pickerRefuses = false;
+        throw new DOMException(
+          "Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request.", "AbortError");
+      }
+      return root;
+    };
   });
+  // The grid's rows as the page drew them: [kind, id, part, group start,
+  // verified state, verified words, 2D words, 3D words].
+  const gridRows = () => page.$$eval("#topogrid tr.tvrow", (trs) => trs.map((tr) => {
+    const cell = (cls) => tr.querySelector(`td.tvcell--${cls}`);
+    const verified = cell("verified");
+    return [tr.getAttribute("data-row-kind"), tr.getAttribute("data-id"), tr.getAttribute("data-part"),
+      tr.classList.contains("tvrow--group-start"),
+      verified ? verified.getAttribute("data-review-state") : null, verified ? verified.textContent : null,
+      cell("sourcing") ? cell("sourcing").textContent : null, cell("surface") ? cell("surface").textContent : null];
+  }));
+  const lineIdOf = (r) => (r[0] === "node" ? "feature:" : "edge:") + r[1];
   try {
     await page.goto(`${url}/apps/viewer/topology.html?topology=${CHECKLIST_TOPOLOGY}`, { waitUntil: "load" });
-    const entry = `#navtree [data-nav-kind="checklist"][data-nav-id="${CHECKLIST_TOPOLOGY}"]`;
-    const offered = await page.waitForSelector(entry, { timeout: 30000 }).then(() => true, () => false);
-    push("the nav offers a Checklist under the end-stop model", offered);
-    if (!offered) throw new Error("no Checklist in the nav");
-    await page.click(entry);
-    await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 15000 });
-    const rows = await page.$$eval("#detail .ck tr.ck__row", (trs) =>
-      trs.map((tr) => [tr.getAttribute("data-review-line"),
-        tr.querySelector("[data-review-state]").getAttribute("data-review-state")]));
+    await page.waitForSelector('#topogrid tr.tvrow[data-row-kind="node"]', { timeout: 30000 });
+    const rows = await gridRows();
+    const lines = rows.filter((r) => r[0] === "node" || r[0] === "edge");
     const want = file.nodes.map((n) => `feature:${n.id}`).concat(file.edges.map((e) => `edge:${e.id}`));
-    console.log(`  the Checklist: ${rows.length} rows, ${want.length} nodes and edges in the file`);
-    push("the Checklist has one row per node and edge of the topology file", rows.length === want.length &&
-      [...new Set(rows.map((r) => r[0]))].sort().join() === [...want].sort().join());
-    const count = await page.$eval('#detail [data-review-count="lines"] .ck__num', (n) => n.textContent);
+    console.log(`  the grid: ${lines.length} rows, ${want.length} nodes and edges in the file`);
+    push("the model's grid has one row per node and edge of the topology file", lines.length === want.length &&
+      [...new Set(lines.map(lineIdOf))].sort().join() === [...want].sort().join());
+    const count = await page.$eval('#topogrid [data-review-count="lines"] .ck__num', (n) => n.textContent);
     push("the head counts the lines", Number(count) === want.length);
-    const unsignedOpen = rows.filter((r) => !signedLines.has(r[0])).every((r) => r[1] === "not_checked");
+    const unsignedOpen = lines.filter((r) => !signedLines.has(lineIdOf(r))).every((r) => r[4] === "not_checked");
     push("every line the served log does not name reads not checked", unsignedOpen);
-    push("the Checklist is grouped by body then part",
-      (await page.$$("#detail .ck tr.ck__group--body")).length >= 5 &&
-      (await page.$$("#detail .ck tr.ck__group--part")).length >= 10);
+    // A feature leads its own part's run: its row is in its line's part, and
+    // every row from the run's start down to it is a feature's.
+    let led = true;
+    let runStart = 0;
+    rows.forEach((r, i) => {
+      if (r[3]) runStart = i;
+      if (r[0] !== "node") return;
+      const line = lineOf.get(lineIdOf(r));
+      if (!line || r[2] !== line.part) led = false;
+      for (let k = runStart; k < i; k++) if (rows[k][0] !== "node") led = false;
+    });
+    push("a feature row leads its own part's run in the grid", led);
 
-    // The pilot bore: its mark is the log's, and its row opens to the evidence.
+    // The pilot bore: its three facts, its mark the log's.
     const pilot = "feature:piston_cover_pilot_bore";
     const pilotEvents = events.filter((e) => e.line === pilot);
-    const pilotRow = rows.find((r) => r[0] === pilot);
+    const pilotRow = rows.find((r) => lineIdOf(r) === pilot);
+    console.log(`  the pilot bore's row: ${JSON.stringify(pilotRow)}`);
     if (pilotEvents.length) {
       const last = pilotEvents[pilotEvents.length - 1];
-      push("the pilot bore's row reads the served log's verdict", pilotRow && pilotRow[1] === last.verdict);
+      push("the pilot bore's row reads the served log's verdict", pilotRow && pilotRow[4] === last.verdict);
     }
-    await page.click(`#detail tr.ck__row[data-review-line="${pilot}"]`);
-    await page.waitForSelector(`#detail [data-review-detail="${pilot}"]`, { timeout: 10000 });
-    const detailText = await page.$eval(`#detail [data-review-detail="${pilot}"]`, (n) => n.textContent);
-    push("an open row shows its citation, its crop and its bound surface",
-      /Citation/.test(detailText) && /Crop/.test(detailText) && /Bound/.test(detailText));
+    const pilotLine = lineOf.get(pilot);
+    push("a grid row carries its three facts: where its value comes from, its bound surface, who verified it",
+      pilotRow && /hand reading|linked|link waits on Jeff|spec|not cited/.test(pilotRow[6]) &&
+      /^(bound|unchecked|none)$/.test(pilotRow[7]) &&
+      (pilotEvents.length ? pilotRow[5].length > 0 : pilotRow[5] === "") && !!pilotLine);
+    await page.click(`#topogrid tr.tvrow[data-row-kind="node"][data-id="piston_cover_pilot_bore"] td.tvcell--name`);
+    await page.waitForSelector(`#detail [data-review-detail="${pilot}"]`, { timeout: 10000 }).catch(() => {});
+    const detailText = await page.$eval(`#detail [data-review-detail="${pilot}"]`, (n) => n.textContent)
+      .catch(() => "");
     if (pilotEvents.length) {
       const ev = pilotEvents[pilotEvents.length - 1].evidence[0];
       push("an open signed row shows its answers and evidence",
@@ -3952,38 +4070,110 @@ async function testTheChecklist(browser, label) {
       .map((n) => n.getAttribute("data-map-id")));
     push("opening a row selects its element on the map",
       selected.some((id) => String(id).includes("piston_cover_pilot_bore")));
-    // ...and an edge's row selects its row in the grid, too.
-    const endStop = "edge:piston_cover_flange_to_end_stop";
-    await page.click(`#detail tr.ck__row[data-review-line="${endStop}"]`);
-    await page.waitForSelector(`#detail [data-review-detail="${endStop}"]`, { timeout: 10000 });
-    const gridSelected = await page.$$eval("#topogrid tr.tvrow--selected", (trs) =>
-      trs.map((tr) => tr.getAttribute("data-id")));
-    console.log(`  the grid's selected rows: ${gridSelected.join(", ")}`);
-    push("opening a row selects its element in the grid",
-      gridSelected.some((id) => String(id).includes("piston_cover_flange_to_end_stop")));
 
-    // Jeff signs a line from the row: the event is the script's shape, the
-    // served copy is rewritten, and the row turns. On a feature the served
-    // log does not name (2026-12-10: the boss this used to sign is signed now,
-    // and a sign-off on a signed line supersedes an event the fake folder
-    // does not hold).
-    const boss = (list.lines.find((l) => l.kind === "feature" && !signedLines.has(l.id) &&
-      l.questions.length === 4) || {}).id;
-    console.log(`  signing from the page: ${boss}`);
-    await page.click(`#detail tr.ck__row[data-review-line="${boss}"]`);
+    // A count is its filter, and its address is in the URL.
+    // Before the sign-off below: after it the page holds the fake folder's
+    // one event, and no line would need Jeff.
+    const needJeff = (await gridRows()).filter((r) => r[4] === "needs_jeff").map(lineIdOf).sort();
+    await page.click('#topogrid [data-review-count="needs_jeff"]');
+    await page.waitForFunction(() => /[?&]review=needs_jeff/.test(window.location.search), null, { timeout: 10000 })
+      .catch(() => {});
+    const filtered = (await gridRows()).filter((r) => r[0] === "node" || r[0] === "edge");
+    const address = await page.evaluate(() => window.location.search);
+    console.log(`  need Jeff chosen: ${filtered.length} rows (${needJeff.length} lines need Jeff), address ${address}`);
+    push("a count chosen filters the grid to its rows, and the address keeps it",
+      filtered.map(lineIdOf).sort().join() === needJeff.join() && filtered.length === needJeff.length &&
+      /[?&]review=needs_jeff/.test(address) && /[?&]topology=vpa_end_stop_v2/.test(address));
+    await page.click('#topogrid [data-review-count="lines"]');
+    await page.waitForFunction(() => !/[?&]review=/.test(window.location.search), null, { timeout: 10000 })
+      .catch(() => {});
+
+    // Jeff signs a line from its row's Preview: Sign holds the Preview while
+    // the pointer crosses the grid, the event is the script's shape, the
+    // served copy is rewritten, and the row turns. On the feature picked
+    // above, which the log served to this page does not name.
+    const bossId = boss.slice("feature:".length);
+    console.log(`  signing from the Preview: ${boss}${bossServedFiltered ? " (its events left out of the served copy)" : ""}`);
+    await page.click(`#topogrid tr.tvrow[data-row-kind="node"][data-id="${bossId}"] td.tvcell--name`);
     const form = `#detail [data-review-detail="${boss}"] details.ck__sign`;
     await page.waitForSelector(form, { timeout: 10000 });
     await page.click(`${form} > summary`);
+    // ...the pointer crosses another row on its way back.
+    await page.hover(`#topogrid tr.tvrow[data-row-kind="edge"] td.tvcell--name`);
+    await page.waitForTimeout(400);
+    const held = await page.$eval("#detail .detail__preview", (n) => n.getAttribute("data-preview-key"));
+    console.log(`  the Preview with Sign open and the pointer on another row: ${held}`);
+    push("while Sign is open the Preview stays on its row", held === `node|${bossId}` &&
+      (await page.$$(`${form}[open]`)).length === 1);
+    // Nothing answered: refused at the press, in the block's words, before
+    // any folder is asked for (the picker's one refusal is still unspent).
+    const inboxCount = () => page.evaluate(async () => {
+      try {
+        const inbox = await (await (await window.__fakeRoot.getDirectoryHandle("data")).getDirectoryHandle("inbox"))
+          .getDirectoryHandle("model-review");
+        return inbox.kids.size;
+      } catch (_) { return 0; }
+    });
+    const tPress = Date.now();
+    await page.click(`${form} button.ck__go`);
+    await page.waitForFunction((f) => {
+      const s = document.querySelector(`${f} .ck__said`);
+      return s && s.textContent.length > 0;
+    }, form, { timeout: 5000 }).catch(() => {});
+    const unansweredMs = Date.now() - tPress;
+    const unanswered = await page.$eval(`${form} .ck__said`, (n) => n.textContent).catch(() => "");
+    const unasked = await page.evaluate(() => window.__pickerRefuses === true);
+    console.log(`  a press with nothing answered: "${unanswered}" after ${unansweredMs} ms; ` +
+      `folder asked: ${!unasked}; inbox files: ${await inboxCount()}`);
+    push("a press with a question unanswered says so at once, asks for no folder and writes nothing",
+      unanswered === "answer every question" && unansweredMs < 1500 && unasked && (await inboxCount()) === 0 &&
+      !(await page.$eval(`${form} button.ck__go`, (n) => n.disabled)));
     for (const q of ["value_is_the_callout", "callout_is_this_feature", "crop_shows_the_callout",
       "surface_is_this_feature"]) {
       await page.click(`${form} button[data-question="${q}"][data-answer="yes"]`);
     }
     await page.selectOption(`${form} select.ck__verdict`, "checked");
+    // The picker cancelled: everyday words under Sign, never the exception.
+    // The line says it is signing while the press is in flight, so wait past
+    // that word: read at once, the check sampled the press, not its outcome
+    // (2026-12-13, a 20-100 ms write path lost the race every run).
     await page.click(`${form} button.ck__go`);
-    await page.waitForFunction((l) => {
-      const m = document.querySelector(`#detail tr.ck__row[data-review-line="${l}"] [data-review-state]`);
+    await page.waitForFunction((f) => {
+      const s = document.querySelector(`${f} .ck__said`);
+      return s && s.textContent.length > 0 && s.textContent !== window.ViewerApp.REVIEW_SIGNING_WORDS;
+    }, form, { timeout: 10000 }).catch(() => {});
+    const refused = await page.$eval(`${form} .ck__said`, (n) => n.textContent).catch(() => "");
+    console.log(`  the picker cancelled: "${refused}"`);
+    push("a cancelled folder pick says no folder was granted and nothing was written",
+      refused === "No folder was granted, so nothing was written.");
+    // The press that writes, held open: the button is off and says it is
+    // signing, a second press writes nothing, and an answer changed after
+    // the press is not in the event.
+    await page.evaluate(() => { window.__listGate = new Promise((r) => { window.__openListGate = r; }); });
+    await page.click(`${form} button.ck__go`);
+    await page.waitForFunction((f) => {
+      const s = document.querySelector(`${f} .ck__said`);
+      return s && s.textContent === "Signing…";
+    }, form, { timeout: 10000 }).catch(() => {});
+    const inFlight = await page.$eval(`${form}`, (d) => {
+      const go = d.querySelector("button.ck__go");
+      return { disabled: go.disabled, said: d.querySelector(".ck__said").textContent };
+    }).catch(() => ({}));
+    await page.click(`${form} button.ck__go`, { force: true, noWaitAfter: true, timeout: 3000 }).catch(() => {});
+    await page.$eval(`${form} button.ck__go`, (b) => b.click()).catch(() => {});
+    await page.click(`${form} button[data-question="value_is_the_callout"][data-answer="no"]`);
+    await page.waitForTimeout(300);
+    const pendingFiles = await inboxCount();
+    console.log(`  while the press is written: ${JSON.stringify(inFlight)}, inbox files ${pendingFiles}`);
+    push("a press of Sign turns its button off and says it is signing while the event is written",
+      inFlight.disabled === true && inFlight.said === "Signing…");
+    const tLand = Date.now();
+    await page.evaluate(() => { window.__openListGate(); window.__listGate = null; });
+    const turned = `#topogrid td.tvcell--verified[data-review-line="${boss}"]`;
+    await page.waitForFunction((sel) => {
+      const m = document.querySelector(sel);
       return m && m.getAttribute("data-review-state") === "checked";
-    }, boss, { timeout: 10000 }).catch(() => {});
+    }, turned, { timeout: 10000 }).catch(() => {});
     const written = await page.evaluate(async () => {
       const inbox = await (await (await window.__fakeRoot.getDirectoryHandle("data")).getDirectoryHandle("inbox"))
         .getDirectoryHandle("model-review");
@@ -3995,7 +4185,7 @@ async function testTheChecklist(browser, label) {
       return { out, served: JSON.parse(await (await served.getFile()).text()) };
     }).catch((e) => ({ error: String(e) }));
     const ev = written.out && written.out[0] && written.out[0][1];
-    const line = list.lines.find((l) => l.id === boss);
+    const line = lineOf.get(boss);
     if (written.error) console.log(`  the fake folder: ${written.error}`);
     push("a sign-off on the page writes one event in the script's shape",
       ev && written.out.length === 1 && written.out[0][0] === `0001_${boss.replace(":", "_")}_review.json` &&
@@ -4003,11 +4193,20 @@ async function testTheChecklist(browser, label) {
       ev.verdict === "checked" && ev.fingerprint === line.fingerprint && ev.answers.edge_joins_its_features === "does_not_apply");
     push("the served copy is rewritten from the inbox",
       written.served && written.served.events && written.served.events.length === 1);
-    const bossState = await page.$eval(`#detail tr.ck__row[data-review-line="${boss}"] [data-review-state]`,
-      (n) => n.getAttribute("data-review-state"));
+    console.log(`  the press landed ${Date.now() - tLand} ms after the gate opened; ` +
+      `${written.out ? written.out.length : 0} event(s), seq ${ev && ev.seq}, ` +
+      `answers ${ev && JSON.stringify(ev.answers)}`);
+    push("one press during which Sign was pressed again lands one event, numbered past the inbox, " +
+      "with the answers given at the press",
+      ev && written.out.length === 1 && ev.seq === 1 && ev.answers.value_is_the_callout === "yes" &&
+      written.served.files && written.served.files.join() === written.out[0][0]);
+    const bossState = await page.$eval(turned, (n) => n.getAttribute("data-review-state"));
     push("the signed row turns", bossState === "checked");
 
-    // The study's header counts the lines its rows stand on.
+
+    // The study's header counts the lines its rows stand on; its grid lists
+    // the rows beside the hub chain under the chain's row, and every row
+    // carries the hit-list's facts.
     const study = `#navtree [data-nav-kind="kinematic"][data-nav-id="${CHECKLIST_STUDY}"]`;
     await page.click(study);
     await page.waitForSelector("#detail [data-review-study-count]", { timeout: 15000 });
@@ -4016,9 +4215,36 @@ async function testTheChecklist(browser, label) {
     console.log(`  the study's header: ${studyText}; ${standing} lines stand under it`);
     push("the study's header counts the lines its rows stand on",
       new RegExp(`^\\d+ of ${standing} lines signed`).test(studyText));
-    await page.click("#detail [data-review-study-count]");
-    push("the study's count opens the Checklist",
-      await page.waitForSelector("#detail .ck tr.ck__row", { timeout: 10000 }).then(() => true, () => false));
+    const kstudy = kinematic && (kinematic.studies || []).find((s) => s.id === CHECKLIST_STUDY);
+    const composedStops = (kstudy && kstudy.composed && kstudy.composed.stops) || [];
+    const besideRows = ((composedStops[0] && composedStops[0].rows) || []).filter((r) => r.beside);
+    const chain = besideRows.length ? besideRows[0].beside : null;
+    if (chain) {
+      const header = `#topogrid tr.tvrow[data-substack="${chain}"]`;
+      await page.waitForSelector(header, { timeout: 10000 });
+      if ((await page.$eval(header, (n) => n.getAttribute("aria-expanded"))) === "false") {
+        await page.click(header);
+        await page.waitForFunction((h) => {
+          const n = document.querySelector(h);
+          return n && n.getAttribute("aria-expanded") === "true";
+        }, header, { timeout: 10000 }).catch(() => {});
+      }
+      const kRows = await page.$$eval("#topogrid tr.tvrow", (trs) => trs.map((tr) => [
+        tr.getAttribute("data-row-kind"), tr.getAttribute("data-id"), tr.getAttribute("data-substack"),
+        tr.querySelector("td.tvcell--verified") ? tr.querySelector("td.tvcell--verified").getAttribute("data-review-line") : null]));
+      const at = kRows.findIndex((r) => r[2] === chain);
+      let next = kRows.slice(at + 1).findIndex((r) => r[0] === "substack");
+      next = next === -1 ? kRows.length : at + 1 + next;
+      const under = new Set(kRows.slice(at + 1, next).map((r) => r[1]));
+      const missing = besideRows.filter((r) => !under.has(r.edge)).map((r) => r.edge);
+      console.log(`  under the hub chain's row: ${under.size} rows; beside it in the study: ${besideRows.length}` +
+        (missing.length ? `; missing ${missing.join(", ")}` : ""));
+      push("the kinematic study's grid lists the rows beside the hub chain under the chain's row",
+        at !== -1 && !missing.length);
+      const edgeRows = kRows.filter((r) => r[0] === "edge");
+      push("a kinematic study's grid rows carry the hit-list's facts",
+        edgeRows.length > 0 && edgeRows.every((r) => r[3] === `edge:${r[1]}`));
+    }
   } catch (err) {
     errors.push(String(err && err.stack || err));
   } finally {
@@ -4155,7 +4381,7 @@ async function testTheMap(browser, label, topologies) {
       opened.map === 1 && opened.rails === 0 && opened.switches === 0 && opened.grid > 0);
 
     // --- 2. the counts -------------------------------------------------------
-    const counts = await page.evaluate(() => {
+    const counts = await page.evaluate((HINGE_FITS) => {
       const svg = document.querySelector("#topopane svg.tv__map");
       const ids = (sel) => Array.from(svg.querySelectorAll(sel)).map((n) => n.getAttribute("data-map-id"));
       const once = (list) => new Set(list).size === list.length;
@@ -4167,19 +4393,20 @@ async function testTheMap(browser, label, topologies) {
         dimensions: jumpers.length, interfaces: connectors.length },
         once: [districts, boxes, pins, jumpers, connectors].every(once),
         symbols: Array.from(svg.querySelectorAll("g.map__symbol")).map((s) => s.getAttribute("data-symbol")),
-        // The hub to blade joint: its symbol on the map, and its word in the
-        // tree's "Joints between bodies" row (a_joint_says_what_kind_it_is).
-        bearing: (() => {
-          const g = svg.querySelector('g.map__connector[data-map-id="hub_blade1_root_bearing_bore"]');
+        // The blade's hinge: each of its two bearing fits' symbols on the map
+        // (a_joint_says_what_kind_it_is; since 2026-12-11, the_blade_root_is_
+        // a_line_through_its_two_bearings, the hinge is the line through the
+        // two fits and no node joins the hub to the blade root). The tree's
+        // words are read below, with the tree on screen.
+        hinge: Object.fromEntries(HINGE_FITS.map((id) => {
+          const g = svg.querySelector(`g.map__connector[data-map-id="${id}"]`);
           const sym = g ? g.querySelector("g.map__symbol") : null;
-          const row = document.querySelector('.navtree__row--interface[data-nav-id="hub_blade1_root_bearing_bore"]');
-          const word = row ? row.querySelector(".navtree__count") : null;
-          return { symbol: sym ? sym.getAttribute("data-symbol") : null,
+          return [id, { symbol: sym ? sym.getAttribute("data-symbol") : null,
             title: sym && sym.querySelector("title") ? sym.querySelector("title").textContent : null,
-            tree: word ? word.textContent : null };
-        })(),
+            tree: null }];
+        })),
         notes: window.ViewerApp.lastMapLight.geometry.notes };
-    });
+    }, MAP_HINGE_FITS);
     const c = model.model.counts;
     const expected = { bodies: c.bodies, parts: c.parts, features: c.features, dimensions: c.dimensions, interfaces: c.interfaces };
     console.log(`      [${label}] drawn ${JSON.stringify(counts.drawn)} for ${JSON.stringify(expected)}; symbols ` +
@@ -4230,21 +4457,31 @@ async function testTheMap(browser, label, topologies) {
     push("[real] with the 3D pane open beside it the region still draws the map",
       sceneReady && stillMap);
     // The tree is on screen only with the pane (2026-11-22), and lists
-    // interfaces by joint: the hub to blade joint's word is read there.
+    // interfaces by joint: each hinge fit's word is read there.
     await page.locator('#navtree [data-nav-group-by="joint"]').first().click({ timeout: 5000, noWaitAfter: true }).catch(() => {});
     await settle(400);
-    counts.bearing.tree = await page.evaluate(() => {
-      const row = document.querySelector('.navtree__row--interface[data-nav-id="hub_blade1_root_bearing_bore"]');
+    const hingeWords = await page.evaluate((ids) => ids.map((id) => {
+      const row = document.querySelector(`.navtree__row--interface[data-nav-id="${id}"]`);
       const word = row ? row.querySelector(".navtree__count") : null;
       return word ? word.textContent : null;
-    });
+    }), MAP_HINGE_FITS);
+    MAP_HINGE_FITS.forEach((id, k) => { counts.hinge[id].tree = hingeWords[k]; });
     await page.locator('#navtree [data-nav-group-by="part"]').first().click({ timeout: 5000, noWaitAfter: true }).catch(() => {});
     await settle(400);
-    console.log(`      [${label}] the hub to blade joint: ${JSON.stringify(counts.bearing)}`);
-    push("[real] the hub to blade joint is the model's rotary joint: the map draws its rotary symbol, " +
-      "its hover says so, and the tree's joint row reads rotary",
-      counts.bearing.symbol === "revolute" && /a rotary joint$/.test(counts.bearing.title || "") &&
-      counts.bearing.tree === "rotary");
+    const hubToRoot = model.model.interfaces.filter((i) =>
+      (i.parts || []).indexOf("hub") !== -1 && (i.parts || []).indexOf("blade_root") !== -1).map((i) => i.id);
+    const hingeBodies = MAP_HINGE_FITS.map((id) => {
+      const i = model.model.interfaces.find((x) => x.id === id);
+      return i ? (i.bodies || []).slice().sort().join("+") : null;
+    });
+    console.log(`      [${label}] the blade's hinge: ${JSON.stringify(counts.hinge)}; bodies ${JSON.stringify(hingeBodies)}; ` +
+      `hub to blade root ${JSON.stringify(hubToRoot)}`);
+    push("[real] the blade's hinge is its two bearing fits: no interface joins the hub to the blade root, and " +
+      "each fit joins the blade to the base, wears the boss-in-bore symbol, says so on hover and reads " +
+      "pin in bore in the tree's joint row",
+      hubToRoot.length === 0 && hingeBodies.every((b) => b === "base+blade") &&
+      MAP_HINGE_FITS.every((id) => counts.hinge[id].symbol === "pin_in_bore" &&
+        /a boss in a bore$/.test(counts.hinge[id].title || "") && counts.hinge[id].tree === "pin in bore"));
 
     // --- 5. hover, map -> tree, grid, scene -----------------------------------
     // The pane runs the page's commands one at a time, in arrival order
@@ -4305,7 +4542,7 @@ async function testTheMap(browser, label, topologies) {
       "and the interfaces to its neighbours as touching",
       s.mapLead.indexOf("part:hub") !== -1 &&
       hubFeatures.every((f) => s.mapLead.indexOf("feature:" + f) !== -1) &&
-      s.mapHot.indexOf("interface:hub_blade1_root_bearing_bore") !== -1 &&
+      MAP_HUB_BEARING_FITS.every((f) => s.mapHot.indexOf("interface:" + f) !== -1) &&
       s.mapHot.indexOf("interface:" + MAP_BOUND_EDGE) !== -1 &&
       s.mapLead.indexOf("part:tan_link_mount_215175_002") === -1);
     await restHover();
@@ -7450,6 +7687,13 @@ async function testAnnotateModelInTheScene(browser, fileBase, label, topologies)
       sameTwo(facts.drawnLines.tan_link_length, facts.stick.tan_link));
 
     // --- 2. the anchors message, in the shell's own window ------------------
+    // Waited for, not read at once: the page asks for anchors each time the
+    // pane says what it shows, and in a loaded whole tier the first answer
+    // came after this read (ISSUE_20261212_the_scene_suite_gets_no_anchors_
+    // message_in_the_whole_tier_again). Not thrown on: the check names it.
+    await page.waitForFunction(() => (window.__anchorMessages || []).length > 0, null, { timeout: 60000 })
+      .catch(() => {});
+    await until((w) => !!(w.__lastAnchors && w.__lastAnchors.nodes), null, 30000);
     const shellSide = await page.evaluate(() => {
       const list = window.__anchorMessages || [];
       const last = list[list.length - 1] || null;
@@ -8327,8 +8571,21 @@ async function testThreeDPane(browser, fileBase, label, topologies) {
     // --- 2. a chain study in the nav -> bind mode on that study -------------
     // Not thrown on: a rail that is not there must fail the rail's own check
     // below, by name, rather than take the suite down here.
-    await page.locator(navRow("study", CHAIN)).click({ timeout: 5000 }).catch(() => {});
-    const bindMode = await until((w) => !w.__sweep &&
+    // The row is waited for, and the PAGE's selection is seen to move, before
+    // the pane is waited on: a click that never landed read as a pane that
+    // stayed in sweep mode (ISSUE_20261212_selecting_the_chain_study_in_the_
+    // nav_stays_in_sweep_mode_twice_then_passes). A miss says which step.
+    const chainRow = navRow("study", CHAIN);
+    const chainThere = await page.waitForSelector(chainRow, { state: "visible", timeout: 30000 })
+      .then(() => true, () => false);
+    await page.locator(chainRow).first().click({ timeout: 10000, noWaitAfter: true }).catch(() => {});
+    const chainOn = chainThere && await page.waitForSelector(chainRow + ".navtree__row--on", { timeout: 15000 })
+      .then(() => true, () => false);
+    if (!chainOn) {
+      console.log(`      [${label}] DIAG chain study: row ${chainThere ? "there" : "never visible"}; ` +
+        `page selection ${chainOn ? "moved" : "never moved"}`);
+    }
+    const bindMode = chainOn && await until((w) => !w.__sweep &&
       w.document.querySelectorAll(".an__rail .el-row").length > 0 &&
       !w.document.querySelector(".an__sweep-summary"));
     const railStudy = bindMode
@@ -15178,11 +15435,25 @@ async function testKinematicStudyPage(browser, fileBase, label, realProjection,
       .getAttribute("data-id");
     await page.locator("#topogrid tr.tvrow--edge[data-id]").first()
       .locator("td.tvcell--name").hover();
+    const pointed = await page.waitForFunction((key) => {
+      const p = document.querySelector(".detail__preview");
+      return p && p.getAttribute("data-preview-key") === key &&
+        p.getAttribute("data-preview-state") === "hover";
+    }, "edge|" + contributor, { timeout: 5000 }).then(() => true, () => false);
+    // The page's delegated mouseover (wirePageHover) also previews any row, so
+    // the pointer alone cannot tell the row's own hover wiring from it (the
+    // witness decayed on that, 2026-12-11). Focus is the row's alone: the
+    // pointer leaves, the Preview empties, and focusing the row brings it back.
+    await page.mouse.move(4, 4);
+    const previewEmptied = await page.waitForFunction(() => {
+      const p = document.querySelector(".detail__preview");
+      return !p || !p.getAttribute("data-preview-key");
+    }, null, { timeout: 5000 }).then(() => true, () => false);
+    await page.locator("#topogrid tr.tvrow--edge[data-id]").first().focus();
     push("pointing at a contributor row previews its edge's record",
-      await page.waitForFunction((key) => {
+      pointed && previewEmptied && await page.waitForFunction((key) => {
         const p = document.querySelector(".detail__preview");
-        return p && p.getAttribute("data-preview-key") === key &&
-          p.getAttribute("data-preview-state") === "hover";
+        return p && p.getAttribute("data-preview-key") === key;
       }, "edge|" + contributor, { timeout: 5000 }).then(() => true, () => false));
     await page.mouse.move(4, 4);
     await pickModel(page, "demo_mechanism");
@@ -15618,6 +15889,98 @@ async function testTheOneSheet(browser, fileBase, label, realProjection, realCro
       const text = v.toFixed(d);
       return /^-0\.?0*$/.test(text) ? text.slice(1) : text;
     };
+
+    // While the projections are still being read, the page says nothing: no
+    // "No topology projection", no Connect folder, no shell under the sheet
+    // (the batch 1 walk, 2026-12-11: two seconds of all three before the
+    // sheet drew). The reads are held open until the page has been looked at.
+    // Served over HTTP, with topologies.json held open until the page has
+    // been looked at -- the served posture the walk saw.
+    const heldLook = async (search) => {
+      let release;
+      const held = new Promise((r) => { release = r; });
+      const server = await startRepoRootServer({
+        hold: (rel) => (/topologies\.json$/.test(rel) ? held : null),
+      });
+      const look = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+      look.on("pageerror", (e) => errors.push(String(e)));
+      try {
+        await look.goto(`http://127.0.0.1:${server.address().port}/apps/viewer/topology.html${search}`,
+          { waitUntil: "load" });
+        // Long enough for every early paint (the pane's mount probe among them).
+        await look.waitForTimeout(1500);
+        const seen = await look.evaluate(() => ({
+          text: document.body.innerText,
+          connect: [...document.querySelectorAll("button")].filter((b) =>
+            /Connect folder/.test(b.textContent) && b.offsetParent !== null).length,
+          shell: getComputedStyle(document.querySelector("main.tv")).display,
+          shown: getComputedStyle(document.querySelector("main.tv")).visibility !== "hidden",
+        }));
+        release();
+        seen.drawn = await look.waitForSelector(
+          /sheet=1/.test(search) ? "article.sheet h1.sheet__title"
+            : /kinematic=/.test(search) ? "#detail div.kmverdict" : "#topopane svg.tv__map",
+          { timeout: 60000 }).then(() => true, () => false);
+        console.log(`  ${search} held: missing-projection words ${/No topology projection/.test(seen.text)}, ` +
+          `Connect folder ${seen.connect}, shell ${seen.shell}${seen.shown ? "" : " (hidden)"}; ` +
+          `drawn once answered ${seen.drawn}`);
+        if (!seen.drawn) {
+          console.log("    the page instead: " + JSON.stringify(await look.evaluate(() =>
+            document.body.innerText.slice(0, 300)).catch((e) => String(e))));
+        }
+        return seen;
+      } finally {
+        release();
+        await look.close();
+        server.close();
+      }
+    };
+    const sheetHeld = await heldLook("?kinematic=" + STUDY + "&sheet=1");
+    push("while the sheet's study is read, the page says nothing and shows no shell",
+      !/No topology projection/.test(sheetHeld.text) && sheetHeld.connect === 0 &&
+      sheetHeld.shell === "none");
+    push("...and the sheet draws once the read answers", sheetHeld.drawn);
+    // ...and the half-drawn shell (a squeezed title, the toolbar) is not shown either.
+    const quietWhileRead = (held) =>
+      !/No topology projection/.test(held.text) && held.connect === 0 && !held.shown && held.drawn;
+    push("while the study's page is read, it shows no missing-projection words and no Connect folder",
+      quietWhileRead(await heldLook("?kinematic=" + STUDY)));
+    push("while the model's page is read, it shows no missing-projection words and no Connect folder",
+      quietWhileRead(await heldLook("?topology=vpa_end_stop_v2")));
+
+    // On a laptop window both stops' verdict lines are in the results' box,
+    // each on one line: the figures wrap before the stop's name (the batch 1
+    // walk at 1366 x 768, 2026-12-11: "+72 deg / stop / (feather)" on three
+    // lines and the -7 line under the fold).
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await boot("?kinematic=" + STUDY);
+    await page.waitForSelector("div.kmverdict", { timeout: 15000 });
+    await page.waitForTimeout(300);
+    const laptop = await page.evaluate(() => {
+      const results = document.querySelector("#detail .kmresults") || document.querySelector("#detail");
+      const box = results.getBoundingClientRect();
+      return { scrolled: results.scrollTop, bottom: box.bottom, top: box.top,
+        lines: [...document.querySelectorAll("#detail div.kmverdict")].map((v) => {
+          const rects = [...v.children].map((c) => c.getBoundingClientRect());
+          const stop = v.querySelector(".kmverdict__stop").getBoundingClientRect();
+          const lineHeight = parseFloat(getComputedStyle(v.querySelector(".kmverdict__stop")).lineHeight) ||
+            stop.height;
+          const drawn = rects.filter((r) => r.width > 0);
+          return { stop: v.getAttribute("data-stop"),
+            top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)),
+            nameLines: Math.round(stop.height / lineHeight),
+            // Side by side, no cell running into the next.
+            apart: drawn.every((r, i) => i === 0 || r.left >= drawn[i - 1].right - 1) };
+        }) };
+    });
+    console.log(`  at 1366 x 768: results ${Math.round(laptop.top)}..${Math.round(laptop.bottom)}; ` +
+      laptop.lines.map((l) => `${l.stop} ${Math.round(l.top)}..${Math.round(l.bottom)} ` +
+        `(name on ${l.nameLines} line(s)${l.apart ? "" : ", cells overlap"})`).join("; "));
+    push("at 1366 x 768 both stops' verdict lines are inside the results' box, each name on one line",
+      laptop.lines.length >= 2 && laptop.scrolled === 0 &&
+      laptop.lines.every((l) => l.top >= laptop.top - 1 && l.bottom <= laptop.bottom + 1 &&
+        l.nameLines === 1 && l.apart));
+    await page.setViewportSize({ width: 1600, height: 1000 });
 
     // The study's page offers it by one control.
     await boot("?kinematic=" + STUDY);
@@ -16673,10 +17036,13 @@ async function testModelDrawnAloneAndLed(browser, label, topologies) {
           .map((n) => n.getAttribute("data-nav-id") || n.getAttribute("data-nav-fold")),
         treeOn: ids(q("#navtree .navtree__row--on"), "data-nav-id"),
         treeOnTouching: ids(q("#navtree .navtree__row--on-touching"), "data-nav-id"),
-        rowsOwn: ids(q("#topogrid tr.tvrow--lead"), "data-id"),
-        rowsTouching: ids(q("#topogrid tr.tvrow--hot:not(.tvrow--lead)"), "data-id"),
-        rowsSelected: ids(q("#topogrid tr.tvrow--selected"), "data-id"),
-        rowsTouched: ids(q("#topogrid tr.tvrow--touched"), "data-id"),
+        // The dimension rows (and folded assemblies'): a feature's own row,
+        // which the grid has listed since the_grid_is_the_checklist, lights
+        // with its feature and is not what these checks count.
+        rowsOwn: ids(q('#topogrid tr.tvrow--lead:not([data-row-kind="node"])'), "data-id"),
+        rowsTouching: ids(q('#topogrid tr.tvrow--hot:not(.tvrow--lead):not([data-row-kind="node"])'), "data-id"),
+        rowsSelected: ids(q('#topogrid tr.tvrow--selected:not([data-row-kind="node"])'), "data-id"),
+        rowsTouched: ids(q('#topogrid tr.tvrow--touched:not([data-row-kind="node"])'), "data-id"),
         dotsOwn: mapIds(M + "g.map__pin--lead").map(nodeOf),
         dotsSelected: mapIds(M + "g.map__pin--selected").map(nodeOf),
         jumpersOwn: mapIds(M + "g.map__jumper--lead").sort(),
@@ -17419,7 +17785,7 @@ note: no topologies.json under ${DATA_REPO} — the topology ` +
         (label) => testBindingFormWidthViewAndGlow(browser, label, topologies)],
       ["a feature opens on its own view (Snap, Save view and Suggested view, the eased move and a press stopping it, Next under Bound)",
         (label) => testFeatureOpensOnItsView(browser, label, topologies)],
-      ["the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+      ["the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
         (label) => testTheChecklist(browser, label)],
       ["the annotate pane's browser check (the mock passes of apps/annotate/run_browser_check.mjs)",
         (label) => testAnnotateBrowserCheck(label)],

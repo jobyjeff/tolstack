@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_model_review.py",
+  "expect_red": "test_the_builder_notes_two_signoffs_that_carry_one_seq_and_folds_on",
+  "mutations": [
+    {
+      "contract": "two sign-offs with one seq are named by the builder, a warning and never a repair",
+      "issue": "docs/issues/ISSUE_20261212_a_sign_press_says_nothing_while_it_writes_and_every_press_in_that_window_writes_a_twin.md",
+      "note": "a pair is not a twin: the fold orders the walk's twins by log position without a word again",
+      "file": "tolerance_stack/model_review.py",
+      "find": "return [(seq, names) for seq, names in sorted(by_seq.items()) if len(names) > 1]",
+      "replace": "return [(seq, names) for seq, names in sorted(by_seq.items()) if len(names) > 2]"
+    }
+  ]
+}

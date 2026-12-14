@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
+  "expect_red": "while Sign is open the Preview stays on its row",
+  "mutations": [
+    {
+      "contract": "Sign holds the Preview on its row while the pointer crosses the grid",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). The Preview follows the hover as ever, and the half-filled Sign goes with it.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "    return reviewSigning || hoveredElementKey() || selectionKey();",
+      "replace": "    return hoveredElementKey() || selectionKey();"
+    }
+  ]
+}

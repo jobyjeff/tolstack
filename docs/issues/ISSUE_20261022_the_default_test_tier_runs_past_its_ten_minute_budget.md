@@ -685,3 +685,299 @@ with `PYTHONIOENCODING=utf-8`. Result: 3267 passed, 15 skipped, 4 deselected
 in 719 s (721 s wall). The two fast node tiers ran alongside it for its first
 minute. Ledger row recorded at 720 s.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261211_triage_sweep.md)
+
+## 2026-12-11 measurement — a_projection_reads_stale_when_a_linked_drawing_is_re_exported
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, worktree:
+635.7 s (10m36), 3265 passed / 24 skipped / 2 failed (the two worktree-only JS-suite
+reds). Over the 600 s budget by 36 s; the box was shared. No `--durations` taken.
+
+## Measurement 2026-12-11 (handoff an_accepted_twin_stays_on_the_design_mesh)
+
+989 s (16m29s) against the 10-minute budget, OVER BUDGET by 6m29s, for
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`,
+single process, in a worktree. The run was inflated: for about 7.5 minutes it
+overlapped a mutation-witness `--only` run (three annotate mutations) on the
+same machine. No `--durations` was taken in this run.
+
+## Measurement 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`, tactical)
+
+The default tier took 1161 s (19m20s), against a 10-minute budget. The command was
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`, run
+single-process in the worktree, with no other heavy run on the box.
+
+An earlier run of the same tier that day took 1534 s; the witness runner and a projection build
+were running beside it. Neither run passed `--durations`, so there is no top-15 to give.
+
+## Measurement 2026-12-11 (`the_fresh_reads_sure_findings_are_entered_in_the_model`, review round 2, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`,
+review worktree at `a8744fb2`: 674 s (11m14), 3276 passed / 24 skipped / 2 failed (the two
+worktree-only JS-suite wrappers). Over the 600 s budget by 74 s. Run alone, after the scratch build
+and before the browser tier; no `--durations` taken. Ledger row recorded.
+
+## 2026-12-11 23:55 UTC: 683 s (over by 1m23s)
+
+`the_small_findings_of_the_batch_1_walk_are_fixed`, in its worktree at `12eb72b1`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
+Result: 5 failed (the worktree-only JS-suite wrapper, plus four reds of this
+branch's own, fixed and re-run in the next commit), 3275 passed, 2 skipped,
+4 deselected in 683.42 s. Nothing else ran alongside it. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md)
+Re-run at `cd99afa2`, the same spelling: 1 failed (the worktree-only JS-suite
+wrapper), 3279 passed, 2 skipped, 4 deselected in 638.25 s (over by 38 s).
+Ledger row recorded.
+
+## Measurement 2026-12-12 (`the_small_findings_of_the_batch_1_walk_are_fixed`, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider tests/`,
+review worktree at the merge `6ce73469`: 661 s (11m01), 3276 passed / 24 skipped / 4 deselected /
+2 failed (the two worktree-only JS-suite wrappers). Over the 600 s budget by 61 s. Its first ~2 min
+overlapped a scratch projection build; no `--durations` taken. Ledger row recorded.
+(found_by for this entry: docs/sessions/active/HANDOFF_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md)
+## Measurement 2026-12-11 (review of an_accepted_twin_stays_on_the_design_mesh, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, review
+worktree at `2e34bcf9`: 677 s (11m17s), 3274 passed / 24 skipped / 4 deselected / 2 failed (the two
+worktree-only JS-suite wrappers). OVER BUDGET by 1m17s. Run alone, after the scratch build and
+before the browser tier; no `--durations` taken. Ledger row recorded (`--role review`).
+
+## Measurement 2026-12-11 (`four_open_rows_close_on_what_is_already_in_hand`, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`, run in the
+worktree at `fd921153`: 674 s (11m14s), against the 600 s budget, over by 74 s. Result: 3279 passed,
+25 skipped, 3 failed (the two worktree-only JS-suite wrappers, plus one note fixed afterwards). It
+ran alone: no scratch build or witness run beside it. No `--durations` taken. Ledger row recorded.
+
+## Measurement 2026-12-12 (review of four_open_rows_close_on_what_is_already_in_hand, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs`, review
+worktree at `92ce30df`: 719 s (11m59s), 3289 passed / 25 skipped / 5 deselected / 2 failed (the two
+worktree-only JS-suite wrappers). OVER BUDGET by 1m59s. Run alone, after the scratch build and before
+the browser tier; no `--durations` taken. Ledger row recorded (`--role review`).
+
+## Measurement 2026-12-11 (the_pitch_plate_is_worked_down_the_hit_list, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, run in the
+worktree at `09952531`: 725 s (12m05s), 3285 passed / 25 skipped / 5 deselected / 6 failed (the two
+worktree-only JS-suite wrappers, and four pins this branch moved and then updated). OVER BUDGET by
+2m05s. Run alone, after the scratch build; no `--durations` taken. Ledger row recorded.
+
+## Measurement 2026-12-11 (the_pitch_plate_is_worked_down_the_hit_list, review)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider`, run in the
+review worktree at the merge `e85da33f`: 725 s (12m05s), 3289 passed / 25 skipped / 5 deselected /
+2 failed (the two worktree-only JS-suite wrappers). OVER BUDGET by 2m05s. Run alone; no
+`--durations` taken. Ledger row recorded (`--role review`).
+
+## Measurement 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`, run in the
+worktree at `81b1b380`: 700 s (11m40s), 3293 passed / 26 skipped / 5 deselected / 3 failed (the two
+worktree-only JS-suite wrappers, and `test_the_fast_tiers_two_body_projection_is_the_builders_own`,
+fixed after the run). OVER BUDGET by 1m40s. An earlier whole run on this branch, at `ff4c7d0d`,
+took 707 s. No `--durations` taken; the box was shared with other agents. Ledger row recorded
+(`--role tactical`).
+
+## Measurement 2026-12-12 (the_blade_root_is_a_line_through_its_two_bearings, review)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rs`, review
+worktree at the merge plus one issue commit (tree `423b2d54`): 736 s (12m16s), 3294 passed /
+26 skipped / 5 deselected / 2 failed (the two worktree-only JS-suite wrappers; both suites green
+when armed, 645/645 and 346/346). OVER BUDGET by 2m16s. Run alone, after the scratch build ended.
+No `--durations` taken. Ledger row recorded (`--role review`).
+
+## 2026-12-12 — the_last_three_bodies_are_worked_down_the_hit_list (tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`
+in the worktree at `e16208c1`: **704 s** (11m44s), over the 10-minute budget by
+1m44s. 2 failed (the documented worktree JS-suite wrappers), 3295 passed, 26
+skipped, 5 deselected. That is about level with the blade root's 700 s
+the day before. The diff added one test.
+
+## 2026-12-12 — the_last_three_bodies_are_worked_down_the_hit_list (review)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -rs -p no:cacheprovider`
+in the review worktree after the merge (`9bb3db57`): **720 s** (11m58s
+reported by pytest), OVER BUDGET by 2m00s. 2 failed (the two worktree-only
+JS-suite wrappers; both suites green when armed, 645/645 and 346/346),
+3295 passed, 26 skipped, 5 deselected. Ran alone, after the browser tier and
+witness gate. No `--durations` taken. Ledger row recorded (`--role review`).
+
+## Measurement 2026-12-12 (four_more_drawings_are_linked_to_their_parsed_callouts)
+
+706 s (11m46s) single process, worktree, over by 1m46s:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -p repoint_log -rfs`
+(the plugin re-points one `[real]` log path; `pytest -n` is refused here).
+3 failed, 3295 passed, 25 skipped. No `--durations` run; the shape matches the
+earlier measurements in this file.
+
+## Measurement 2026-12-12 (the_grid_is_the_checklist, tactical)
+
+780 s (13m00s) single process, worktree, over by 3m00s:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs --durations=15`.
+3307 passed, 17 skipped (16 `[real]` frames tests reading the main checkout's
+master-built frames, 1 mesh not installed). An identical run just before it took
+744 s. Top of `--durations=15`:
+
+| s | test |
+|---:|---|
+| 129.89 | test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same |
+| 60.15 | test_mutation_witnesses.py::test_the_scan_and_the_run_agree_on_which_guards_exist (setup) |
+| 42.03 | test_annotate_js_suite.py::test_annotate_js_suite_is_green |
+| 26.65 | test_mutation_witnesses.py::test_closing_the_concatenation_seam_is_load_bearing |
+| 21.06 | test_viewer_js_suite.py::test_viewer_js_suite_is_green |
+| 20.19 | test_mutation_witnesses.py::test_passing_over_the_skip_arm_is_load_bearing |
+| 16.80 | test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree |
+| 15.26 | test_feature_frames.py::test_real_a_record_names_its_body_only_where_the_model_says_which_occurrence |
+| 14.77 | test_feature_frames.py::test_real_every_bound_end_of_the_study_has_a_bound_frame |
+| 13.96 | test_topology_projection.py::test_installing_a_mesh_flips_exactly_that_parts_fact |
+| 11.16 | test_callout_links.py::test_a_new_export_changes_the_model_and_lists_what_changed |
+| 10.26 | test_topology_projection.py::test_the_column_order_never_makes_a_topology_cross_itself_more |
+| 9.60 | test_browser_runner.py::test_a_runner_that_ends_leaves_no_chrome[exit-False] |
+| 9.43 | test_browser_runner.py::test_a_runner_that_ends_leaves_no_chrome[signal-False] |
+| 6.99 | test_browser_runner.py::test_a_runner_that_ends_leaves_no_chrome[throw-True] |
+
+## Measurement 2026-12-12 (the_grid_is_the_checklist, review)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`
+in the review worktree after the merge (`63627a17`): **773 s** (12m52s; pytest
+reported 771.95 s), OVER BUDGET by 2m53s. 2 failed (the two worktree-only
+JS-suite wrappers; both suites green when armed against a scratch root built
+from this tree, 652/652 and 346/346), 3296 passed, 26 skipped, 5 deselected --
+the same 3324 tests as the tactical's 3307 + 17, the extra skips being `[real]`
+checks refusing the main checkout's projections built from an older tree. Ran
+alone, after the browser tier and witness gate. No `--durations` taken. Ledger
+row recorded (`--role review`).
+
+## Measurement 2026-12-12 (batch_2_is_walked_counted_and_the_next_is_staged, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs`
+in the worktree at `bf96371a` plus docs: 2 failed (the worktree JS-suite
+wrappers), 3296 passed, 26 skipped, 5 deselected in **710 s**, single process,
+run alone after the walk's build and browser driver had ended. Over budget by
+1m50s. No `--durations` taken. Ledger row recorded (`--role tactical`).
+
+## Measurement 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered)
+
+676 s (11m16s) against 600 s, serial, in the worktree at `91a256b0`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`.
+5 failed (the two documented worktree JS-suite reds and three pins this
+handoff then moved), 3326 passed, 26 skipped. Ledger row recorded, OVER BUDGET
+by 1m16s. No `--durations` run was taken; the pareto from the earlier
+measurements here stands.
+
+## Measurement 2026-12-12 (the_pane_answers_a_hover_while_it_opens, tactical)
+
+The run:
+
+- Command: `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs`,
+  in the worktree at `a124b7e8`.
+- The scratch root's `projections/viewer` and `projections/feature-identity`
+  were junctioned in, so both JS-suite wrappers ran in full.
+- Result: 3298 passed, 26 skipped, 5 deselected, **0 failed**, in **761 s**,
+  single process. Over budget by 2m41s.
+- It ran alone, after the witness run had ended.
+- No `--durations` taken. Ledger row recorded (`--role tactical`).
+
+## Measurement 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the
+worktree: 2 failed (the worktree JS-suite wrappers), 3297 passed, 26 skipped,
+5 deselected in **701 s** (699.6 s by pytest), single process, run alone.
+Over budget by 1m41s. No `--durations` taken. Ledger row recorded
+(`--role tactical`).
+
+## Measurement 2026-12-12 (a_sign_press_is_one_event_and_says_so_while_it_writes, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the
+review worktree on the merged tree: 2 failed (the worktree JS-suite
+wrappers), 3302 passed, 26 skipped, 5 deselected in **694 s**, single
+process, run alone. Over budget by 1m34s. No `--durations` taken. Ledger row
+recorded (`--role review`).
+
+## Measurement 2026-12-13 (the_pane_answers_a_hover_while_it_opens, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rfs`
+in the review worktree on the merged tree `5bd94ff6`, with a scratch root's
+`projections/viewer` and `projections/feature-identity` junctioned in: 3337
+passed, 0 failed, 26 skipped, 5 deselected in **716 s**, single process, run
+alone. Over budget by 1m56s. No `--durations` taken. Ledger row recorded
+(`--role review`).
+
+## Measurement 2026-12-12 (two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap)
+
+723 s (12m03s) against 600 s, serial, in the worktree at `e3b2c04f`:
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`.
+2 failed (the two documented worktree JS-suite reds), 3351 passed, 28 skipped.
+Ledger row recorded, OVER BUDGET by 2m03s. No `--durations` run was taken. This
+branch added about 1.5 s of tests: the round slab-and-orientation brute force
+was cut from 19.7 s to 1.3 s before it landed.
+
+## Measurement 2026-12-13 (two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap, review, post-merge)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider -rs`
+in the review worktree on the merged tree `ff0c460a` (branch + integration
+`59d43c76`): 3 failed (the two worktree JS-suite wrappers, and
+`test_the_issue_each_mutation_cites_is_in_the_tree` on a 264-character path,
+MAX_PATH), 3351 passed, 28 skipped, 5 deselected in **697 s** (696.07 s by
+pytest), single process, run alone. Over budget by 1m37s. No `--durations`
+taken. Ledger row recorded (`--role review`).
+
+## 2026-12-13 measurement (`v1_is_worked_down_the_hit_list`)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rfs -p no:cacheprovider`
+in the worktree: 681 s (2 failed, 3352 passed, 28 skipped, 5 deselected; the two
+fails are the documented worktree JS-suite reds). Over budget by 1m21s. The
+earlier run on the same branch took 693 s.
+
+## 2026-12-13 review measurement (`v1_is_worked_down_the_hit_list`)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -rfs -p no:cacheprovider`
+in the review worktree on the merged tree (`f0fb38f2`), run alone: 697 s (2 failed,
+3352 passed, 28 skipped, 5 deselected; the two fails are the documented worktree
+JS-suite reds). Over budget by 1m37s. No `--durations` taken. Ledger row recorded
+(`--role review`).
+
+## 2026-12-13 measurement (`a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived`)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the worktree,
+run alone: 719 s (4 failed, 3354 passed, 28 skipped, 5 deselected). Two fails are
+the documented worktree JS-suite reds; the other two were this branch's own (the
+race-rows literal, and specs citing a lesson not yet written), fixed and re-run
+green. Over budget by 1m59s. No `--durations` taken. Ledger row recorded
+(`--role tactical`).
+
+## 2026-12-13 review measurement (`a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived`)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q` in the review
+worktree on the merged tree (`d23e6ad3`), run alone: 742 s (3 failed, 3355 passed,
+28 skipped, 5 deselected). The three fails are the two documented worktree JS-suite
+reds and the MAX_PATH red (`ISSUE_20261201_a_long_handoff_slug_...`). Over budget
+by 2m22s. No `--durations` taken. Ledger row recorded (`--role review`).
+
+## Measurement 2026-12-13 (tactical, the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -p no:cacheprovider --durations=15` in the worktree, run alone, with the scratch root's projections junctioned under `data/projections/`: 776 s (1 failed, 3384 passed, 20 skipped, 5 deselected). Over budget by 2m56s. The one fail is filed as `ISSUE_20261213_v2s_contact_suggestions_rebuilt_from_todays_data_no_longer_match_the_pinned_empty_seats.md`. An earlier run of the same tier, without the junctions, took 782 s. Top of `--durations`: `test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same` 117.9 s; `test_mutation_witnesses.py::test_the_scan_and_the_run_agree_on_which_guards_exist` setup 59.2 s; `test_annotate_js_suite` 41.2 s; `test_mutation_witnesses.py::test_closing_the_concatenation_seam_is_load_bearing` 28.1 s; `test_viewer_js_suite` 24.6 s; `test_mutation_witnesses.py::test_passing_over_the_skip_arm_is_load_bearing` 20.7 s; `test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree` 17.4 s; the rest under 14 s. Ledger row recorded.
+
+## Measurement 2026-12-13 (batch_3_is_walked_counted_and_the_next_is_staged, tactical)
+
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rfs --durations=15`
+in the worktree, single process, run after the walk's build and driver had
+ended (the driver was quit; nothing else of this session running):
+**2 failed, 3375 passed, 28 skipped, 5 deselected in 764 s** (12 m 44 s), over
+budget by 2 m 44 s. The two failures are the worktree's JS-suite wrappers. Top
+of `--durations=15`:
+
+| s | test |
+|---:|---|
+| 119.7 | `test_feature_geometry.py::test_real_both_readers_classify_every_installed_face_the_same` |
+| 42.8 | `test_annotate_js_suite.py::test_annotate_js_suite_is_green` |
+| 40.8 | `test_mutation_witnesses.py::test_the_scan_and_the_run_agree_on_which_guards_exist` (setup) |
+| 28.4 | `test_mutation_witnesses.py::test_closing_the_concatenation_seam_is_load_bearing` |
+| 20.4 | `test_mutation_witnesses.py::test_passing_over_the_skip_arm_is_load_bearing` |
+| 17.0 | `test_hole_pattern.py::test_real_the_hub_fastener_hole_offers_ten_holes_and_both_readers_agree` |
+| 15.5 | `test_feature_frames.py::test_real_a_record_names_its_body_only_where_the_model_says_which_occurrence` |
+| 14.5 | `test_feature_frames.py::test_real_every_bound_end_of_the_study_has_a_bound_frame` |
+| 13.6 | `test_topology_projection.py::test_installing_a_mesh_flips_exactly_that_parts_fact` |
+| 10.5 | `test_callout_links.py::test_a_new_export_changes_the_model_and_lists_what_changed` |

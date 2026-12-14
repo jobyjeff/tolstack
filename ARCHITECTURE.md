@@ -102,7 +102,11 @@ tolerance_stack/
   model_review.py   the model's hit-list: a line per node and per edge of a
                     model with what a checker reads (value, band, citation,
                     its own crop, the bound surface and whose, the study rows
-                    on it) and the snapshot a sign-off vouches for; the
+                    on it) and the snapshot a sign-off vouches for (since
+                    2026-12-12 an edge's rate, a node's fit role and an
+                    edge's open statement too, where the line carries them;
+                    and marks beside it: a whole-sheet crop, and a note
+                    calling a held sheet missing); the
                     questions, answers and verdicts; the sign-off event, the
                     fold (a moved snapshot un-signs, a person's wins) and the
                     inbox data/inbox/model-review/ with its served copy.
@@ -372,7 +376,14 @@ scripts/
                                silently is the failure this script exists to
                                prevent. Prints the rebuilt projections'
                                provenance stamps side by side so a caller can
-                               see whether they agree. Added 2026-09-08.
+                               see whether they agree. Added 2026-09-08. Since
+                               2026-12-12 parameters build a scratch root
+                               from any tree: -DataRoot <dir> sends the writes
+                               and reports there, -Tree <worktree> runs that
+                               tree's scripts with the main checkout's
+                               interpreters, -AllowOlderTree is forwarded to the
+                               builders that take it; -Skip <step> leaves a
+                               projection as copied and prints SKIPPED.
 apps/
   viewer/           the static stack/check review surface (see its README);
                     since 2026-10-20 also a kinematic study's own page
@@ -435,6 +446,17 @@ tree under test. A projection that fails is a **failed check and a skipped tier*
 never a quiet pass; the argument for that posture, and for checking a *borrowed*
 projection (`--repo`) against the borrowing worktree rather than softening the
 verdict, is written where the check is.
+
+Since 2026-12-11 the stamp also carries the gitignored inputs a **linked value**
+is read from, as content hashes (`callout_inputs`, `projection_provenance.callout_inputs`):
+the drawing-checker callout-index files that hold a callout the topology files cite
+by `element_id` (one file per drawing, so a new export of that drawing moves only
+its file) and every file of `data/inbox/callout-links/` (a `READ_INPUTS` row). The
+topology, kinematic and crop builders write it; the check re-hashes the same files
+(its question 5), so a projection built before a new export or a link event reads
+stale by name. Reading cost is one pass over the index's files for the cited ids,
+and one hash per cited drawing and per link event. The viewer page itself cannot
+hash; its banner reads the stamp's own facts only.
 
 ### The thermal-fit archetype (`thermal.py`)
 

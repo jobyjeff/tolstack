@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a line's Sign block says its rate and asks the rate's questions of it, and marks a whole-sheet picture and a sheet a note calls missing that is in hand",
+  "mutations": [
+    {
+      "contract": "a line that carries a rate asks its value and crop questions in the rate's words",
+      "issue": "docs/issues/ISSUE_20261211_a_per_length_rate_is_outside_the_sign_off_fingerprint.md",
+      "note": "Declared with the guard by handoff the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement (2026-12-12). Without it a rate line is asked whether its value is the callout's, and a span has no value -- the question that was answered n/a by construction.",
+      "file": "apps/viewer/views/checklist.js",
+      "find": "    return (line.required || []).indexOf(q) !== -1 && words.rate ? words.rate : words.words;",
+      "replace": "    return words.words;"
+    }
+  ]
+}

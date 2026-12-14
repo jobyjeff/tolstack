@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_a_face_plus_minus_and_its_orientation_on_two_edges_from_the_same_face_are_one_zone",
+  "mutations": [
+    {
+      "contract": "A ± and an orientation on two edges from the same face to it are one zone.",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap.md",
+      "note": "Declared with the guard by handoff two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap (2026-12-12). Finds no orientation edge from the same face, so the two stay apart.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "        same = [(o, s, z) for o, s, z in pairs if o.from_node == edge.from_node]",
+      "replace": "        same = []"
+    }
+  ]
+}

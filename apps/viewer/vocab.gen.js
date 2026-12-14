@@ -163,12 +163,13 @@
     MESH_FACT_FIELDS: ["installed", "part_id"],
 
     // scripts/build_topology_projection.py: VALUE_SOURCES
-    VALUE_SOURCES: ["inline", "stack_ref", "derived"],
+    VALUE_SOURCES: ["inline", "stack_ref", "open", "derived"],
 
     // scripts/build_topology_projection.py: TOPOLOGY_GAP_KINDS
     GAP_KINDS: [
-      "excluded_from_model", "hardware_entry", "unverified_value",
-      "no_tolerance_recorded", "contact_kind_not_stated", "form_not_folded"
+      "excluded_from_model", "hardware_entry", "no_value_recorded",
+      "unverified_value", "no_tolerance_recorded", "contact_kind_not_stated",
+      "form_not_folded"
     ],
 
     // scripts/build_topology_projection.py: DRAWING_STATUSES
@@ -269,10 +270,18 @@
     ],
 
     // tolerance_stack/model_review.py: SNAPSHOT_FIELDS
-    REVIEW_SNAPSHOT_FIELDS: ["value", "citation", "binding", "ends"],
+    REVIEW_SNAPSHOT_FIELDS: [
+      "value", "citation", "binding", "ends", "rate", "fit_role", "open"
+    ],
 
     // tolerance_stack/model_review.py: ACTOR_KINDS
     REVIEW_ACTOR_KINDS: ["agent", "viewer"],
+
+    // tolerance_stack/stack.py: SOURCE_REF_KINDS
+    SOURCE_REF_KINDS: [
+      "drawing", "parts_list", "workbook", "spec", "pipeline_element",
+      "assumed", "requirement"
+    ],
   });
 
   root.annotate = namespace("annotate", {

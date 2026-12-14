@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the study's one sheet (one landscape letter page, the projection's numbers)",
+  "expect_red": "...and the sheet draws once the read answers",
+  "mutations": [
+    {
+      "contract": "Waiting ends once the projection is read.",
+      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). Every page reads as waiting for good, so the sheet never draws.",
+      "file": "apps/viewer/viewer.js",
+      "find": "    return !!(page && page.loading && !page.topologies);",
+      "replace": "    return !!page;",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md"
+    }
+  ]
+}

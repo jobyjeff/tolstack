@@ -23,3 +23,12 @@ changes it.
 
 When both are answered, the two lines read not checked (their binding moved)
 and the next session re-signs them.
+
+## 2026-12-13 — v1's line waits on the same click
+
+`v1_is_worked_down_the_hit_list` signed v1's `feature:tan_link_mount_bore`
+`needs_jeff` for the same reason: event 0179's faces 1569–1572 fit Ø 4.830, the
+bushing's bore. Proposal 0180 is keyed on v1's feature (`vpa_pitch_linkage`), so
+one Accept or Reject answers both models' lines. v1's node now carries 215198-A's
+Ø 12.290 ±0.010 (C11) as its size, entered that session. No second proposal was
+written.

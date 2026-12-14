@@ -10,6 +10,7 @@ class: shared_mutable_state_across_worktrees
 strategy: docs/strategy/BRIEF_20260914_real_tier_shared_projection_coupling.md
 resolution: re-triaged 2026-11-21: the real-tier brief was consumed 2026-11-19 and names this as the issue-sized remainder; med beyond tolstack's budget of 3, deferred to 2026-12-05 | triage 2026-11-11 -- same question as the open real-tier coupling brief (a worktree builds and reads its own projection); appended there as a dated addendum | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): med beyond tolstack's budget of 3 (spent: tree_holds_still, clocking bolts, fixture drift); deferred to 2026-12-22
 defer_until: 2026-12-22
+handoff: the_rebuild_rail_takes_a_data_root
 ---
 
 # `rebuild_projections.ps1` cannot run from a worktree, yet a handoff's DoD asks for it

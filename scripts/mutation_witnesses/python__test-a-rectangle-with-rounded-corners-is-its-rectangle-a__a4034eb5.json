@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_feature_frames.py",
+  "expect_red": "test_a_rectangle_with_rounded_corners_is_its_rectangle_at_its_smallest_reach",
+  "mutations": [
+    {
+      "contract": "A face that misses its rectangle's corners is that rectangle scaled about its centre until every corner is on the hull.",
+      "note": "Declared with the guard by handoff four_open_rows_close_on_what_is_already_in_hand (2026-12-11). The scale never shrinks, so the rounded rectangle keeps its whole bounding rectangle.",
+      "file": "tolerance_stack/feature_geometry.py",
+      "find": "                scale = min(scale, inside / -towards)",
+      "replace": "                scale = min(scale, 1.0)",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_four_open_rows_close_on_what_is_already_in_hand.md"
+    }
+  ]
+}

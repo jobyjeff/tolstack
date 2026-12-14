@@ -1,14 +1,12 @@
 ---
 type: feature
 priority: med
-status: deferred
-area: tolerance_stack/zone_rules
+status: open
+area: docs/topologies v2 (the piston body)
 reporter: agent
 audience: strategy
 found_by: docs/sessions/HANDOFF_20261209_the_piston_body_is_held_in_the_end_stop_model.md
 class: tilt_read_off_a_size_band
-defer_until: 2026-12-24
-resolution: deferred (triage 2026-12-10): med beyond the 3-handoff budget, 14 days
 ---
 
 # The piston body's two stop rows read their tilt off the top face, and the sheet's ∥ 0.05 A is carried by no edge
@@ -54,3 +52,44 @@ an orientation.
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 Routed to batch 3 (named in the batch 2 reviewer's handoff): a wrong number, the composed -7 worst case is overstated by about 0.115 deg. Option (b).
+
+## Addendum 2026-12-12: option (b) is built; the rows wait on the ∥ being carried
+
+Handoff `two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap`
+built the rule. `feature_dof.SlabAndOrientation` is one zone for a face's ± and
+its orientation, pinned against brute force and under a stop's contact.
+`zone_rules` pairs the two on one callout, or on two edges that both run **from
+the same face to it**. The status moved from `deferred` to `open` because what
+is left is a data change, not this rule.
+
+**Neither piston row moved.** v2 carries the sheet's ∥ 0.05 A nowhere: not on
+an edge, and not on the top-face node. It is only in that node's `note`. The
+handoff fenced the topology files, so the missing callout is filed here.
+
+**What would move them.** One edge from `piston_body_plate_flange_seat` (datum
+A) to `piston_body_top_face` citing 214700-002 SECTION A-A's ∥ 0.05 A (±0.025).
+It must run in the same direction as the 113.67, from A to the face. An
+orientation edge written from the face to its datum (as
+`piston_head_lower_face_flatness` is) does not pair.
+
+That edge was tried on a scratch copy of the topologies
+(`data/scratch/tr1212/exp_topologies`, not committed):
+
+| row | −7 | +72 |
+|---|---:|---:|
+| `piston_body_flange_seat_to_top`, slab alone | 0.249108 | 0.180367 |
+| the same, with the ∥ (shift 0.129592 + tilt 0.062277 at −7) | 0.191869 | 0.138752 |
+| composed worst case, today | ±3.661216 | ±2.135303 |
+| composed worst case, with the ∥ | ±3.603977 | ±2.093689 |
+
+**The −7 total falls by 0.057, not the 0.115 this issue estimated.** The
+estimate removed the tilt down to the shift alone. The intersection keeps the
+slab's leftover shift, 0.1 − 0.025 = 0.075, beside the ∥'s full tilt.
+
+**`piston_body_shoulder_to_top` does not move.** Its ± is measured from the
+shoulder. The top face's ∥ is to A, so it bounds the top's tilt against A, not
+against the shoulder: the slab stands, and its row says so. The shoulder's own
+∥ 0.05 A bounds the shoulder against A directly. The model reaches the shoulder
+through the top face (113.67 up, then 5.00 down), so carrying that ∥ needs a
+modelling decision, not one edge. That decision is the strategy question left
+here.

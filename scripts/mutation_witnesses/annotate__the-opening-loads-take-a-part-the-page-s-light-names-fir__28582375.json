@@ -1,0 +1,23 @@
+{
+  "tier": "annotate",
+  "suite": null,
+  "expect_red": "the opening loads take a part the page's light names first, a face's part as much as a part's, and keep their order otherwise; the light is a verb the queue does not hold",
+  "mutations": [
+    {
+      "contract": "While the pane opens its model, a part the page's light names opens before the rest, so a hover in the first seconds is drawn as soon as its own part is.",
+      "issue": "docs/issues/ISSUE_20261119_a_hover_waits_behind_the_pane_opening_its_model_before_the_scene_lights_it.md",
+      "note": "Declared by handoff the_pane_answers_a_hover_while_it_opens (2026-12-12). The loads in their listed order whatever is lit, as before.",
+      "file": "apps/annotate/commands.js",
+      "find": "    var at = pending.findIndex(function (sha) { return !!lit[sha]; });\n    return at === -1 ? 0 : at;",
+      "replace": "    var at = pending.findIndex(function (sha) { return !!lit[sha]; });\n    return 0;"
+    },
+    {
+      "contract": "The page's light runs once the pane has loaded, not behind `isolate parts` opening the model.",
+      "issue": "docs/issues/ISSUE_20261119_a_hover_waits_behind_the_pane_opening_its_model_before_the_scene_lights_it.md",
+      "note": "Declared by handoff the_pane_answers_a_hover_while_it_opens (2026-12-12). The light back in the queue.",
+      "file": "apps/annotate/commands.js",
+      "find": "  AA.UNQUEUED_VERBS = Object.freeze([\"light\"]);",
+      "replace": "  AA.UNQUEUED_VERBS = Object.freeze([]);"
+    }
+  ]
+}

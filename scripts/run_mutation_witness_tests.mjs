@@ -192,7 +192,15 @@ const LOCK = join(TMP_DIR, "mutation-witness.lock");
 // satisfies that without 2 MB of issue files -- whose long names also push a
 // copy under a test's tmp_path over MAX_PATH. Not in SHADOWED: it is not a copy,
 // so the freshness check's coverage of those two paths is still "not shadowed".
-const SHADOW_EMPTY_DIRS = [["docs", "issues"], ["docs", "reference"]];
+// `docs/sessions` is empty for the same reason and a second one: it is the one
+// tracked directory something else writes to while a run is alive (dispatch moves
+// a handoff between staged/active/completed at every session start and end), and
+// `cpSync` fails outright when its source changes under it -- the 2026-12-11 batch
+// merge gate died with ENOENT before reaching one of 201 entries. No witnessed
+// guard reads its contents: every walk that reaches it excludes it by prefix
+// (HISTORICAL_PREFIXES, _HISTORICAL_DIRS, _HISTORICAL).
+const SHADOW_EMPTY_DIRS = [["docs", "issues"], ["docs", "reference"],
+                           ["docs", "sessions"]];
 const SHADOWED = [["apps"], ["scripts"], ["docs", "topologies"],
                   ["docs", "tolerance_stacks"], ["docs", "spec_library"],
                   ["tests"], ["tolerance_stack"], [".gitignore"],
@@ -201,7 +209,7 @@ const SHADOWED = [["apps"], ["scripts"], ["docs", "topologies"],
                   // the scope of record: tests/test_sheet_exclusions_are_paired.py
                   // pairs the one sheet's exclusions against its O rows
                   ["docs", "SCOPE_end_stop_feature_solver.md"],
-                  ["docs", "prompts"], ["docs", "sessions"],
+                  ["docs", "prompts"],
                   ["data", "inbox", "specs", "README.md"]];
 
 const argFlag = (name) => {

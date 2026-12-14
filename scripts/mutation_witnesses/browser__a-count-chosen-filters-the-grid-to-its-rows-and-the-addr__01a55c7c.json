@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
+  "expect_red": "a count chosen filters the grid to its rows, and the address keeps it",
+  "mutations": [
+    {
+      "contract": "a count chosen shows exactly its rows",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). The count is marked chosen and written to the address, and the grid still shows every row.",
+      "file": "apps/viewer/topology_app.js",
+      "find": "    var filter = !study && !kinematicStudy ? state.reviewFilter : null;",
+      "replace": "    var filter = null;"
+    }
+  ]
+}

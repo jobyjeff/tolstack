@@ -98,10 +98,11 @@
   VA.TRANSFORM_KINDS = VOCAB.list("TRANSFORM_KINDS");
 
   // Where an edge's value comes from. A total function with a loud fallback: the
-  // three states read differently and collapsing any two is a lie. In
-  // particular a `derived` gap has NO value on purpose — it is the quantity a
-  // study computes — and rendering it like a dimension nobody filled in would
-  // invert the meaning.
+  // states read differently and collapsing any two is a lie. In particular a
+  // `derived` gap has NO value on purpose — it is the quantity a study
+  // computes — and rendering it like a dimension nobody filled in would invert
+  // the meaning; an `open` edge is that dimension nobody filled in, and
+  // reading it as `derived` inverted it the other way (until 2026-12-13).
   VA.VALUE_SOURCES = VOCAB.table("VALUE_SOURCES", {
     // `title` is the chip's hover and `crop` the Preview's line where the
     // edge has no crop -- both reader-facing, so both in plain words: no code
@@ -118,6 +119,15 @@
       title: "Its dimension is an element of a committed stack, read with its " +
         "value, citation and role.",
       crop: "The stack's element cites no drawing.",
+    },
+    // A dimension of a named part with no number: a gap the model page's
+    // list carries (`no_value_recorded`). Where the edge says what it waits
+    // on (its `open` statement), the chip's hover is those words instead.
+    open: {
+      label: "open — no value on record yet",
+      title: "A dimension of the part that no document in hand gives a number " +
+        "for. A study can sum it once one does.",
+      crop: "No document in hand gives this dimension a number yet.",
     },
     derived: {
       label: "DERIVED — the quantity a study computes",
@@ -1054,6 +1064,15 @@
       closes: "Find a document that gives this dimension, add it to the chain, " +
         "and the verdict above stops being a budget and becomes an answer " +
         "about the joint.",
+    },
+    // Above a number with nothing behind it: a missing number is the
+    // stronger gap (2026-12-13). Its line is what the edge waits on, in the
+    // edge's own words, where it says.
+    no_value_recorded: {
+      heading: "Dimensions with no value",
+      says: "no value on record yet",
+      closes: "Find the drawing or sheet that gives the dimension and its " +
+        "plus/minus, and enter it on the edge.",
     },
     unverified_value: {
       heading: "Numbers with nothing behind them",
@@ -2685,8 +2704,31 @@
   // first's bracket. A dropped row's
   // leaders bind to the next row the grid keeps, as a filtered one's do. A
   // kinematic page's stack is its own sub-stacks, and folds nothing here.
-  VA.gridPlan = function (layout, topoProj, focus, collapsed) {
+  //
+  // `rows` (the_grid_is_the_checklist, 2026-12-11) is what else the grid
+  // lists: `features`, node ids, each a row of its own -- the model's hit-list
+  // has a line per feature as well as per edge, and the grid is that list --
+  // and `keep(kind, id)`, the count filter's test, which drops an edge row or
+  // a feature row it says no to, as a study's focus drops an edge. A part's
+  // features lead its FIRST run of rows (`{feature: true}`), in the order
+  // given; a feature whose part has no run left (every edge of it filtered
+  // out) gets a run of its own after the walk, in its part's bracket. A
+  // feature of a folded assembly's part is one of the rows its one row
+  // stands for (`rollup.features`). A feature row is no edge row: a leader
+  // still binds to the edge that follows its seam.
+  VA.gridPlan = function (layout, topoProj, focus, collapsed, extra) {
     var index = VA.topologyIndex(topoProj);
+    var keep = (extra && extra.keep) || null;
+    var pendingFeatures = {};
+    var featureParts = [];
+    ((extra && extra.features) || []).forEach(function (nodeId) {
+      var node = index.nodes[nodeId];
+      if (!node || (keep && !keep("node", nodeId))) return;
+      var p = (node.parts || [])[0];
+      if (p === undefined || p === null) return;
+      if (!pendingFeatures[p]) { pendingFeatures[p] = []; featureParts.push(p); }
+      pendingFeatures[p].push(nodeId);
+    });
     var internal = VA.internalNodes(topoProj);
     var partsById = index.parts;
     var focusEdges = (focus && focus.edges) || null;
@@ -2728,7 +2770,7 @@
     var stackNext = 0;
     if (stack) {
       stack.entries.forEach(function (entry, i) {
-        if (entry.kind === "term" && stackAt[entry.edge] === undefined) stackAt[entry.edge] = i;
+        if (entry.kind === "term" && !entry.beside && stackAt[entry.edge] === undefined) stackAt[entry.edge] = i;
       });
       VA.visibleStackEntries(stack).forEach(function (entry) { stackShown[stackKey(entry)] = true; });
     }
@@ -2737,6 +2779,17 @@
         if (leaders[i].boundary !== rows.length || leaders[i].beforeEdge !== null) break;
         leaders[i].beforeEdge = id;
       }
+    };
+    // A part's features, at the head of its first run (above).
+    var pushFeatures = function (part, body) {
+      var list = pendingFeatures[part];
+      if (!list) return;
+      delete pendingFeatures[part];
+      list.forEach(function (nodeId) {
+        groups[groups.length - 1].count += 1;
+        rows.push({ id: nodeId, feature: true, layoutRow: null, gridRow: rows.length,
+                    closes: false, body: body === undefined ? null : body, term: null });
+      });
     };
     var pushHeader = function (entry) {
       var id = stackKey(entry);
@@ -2748,10 +2801,41 @@
       prevPart = undefined;
     };
     // Every header the stack puts before entry `until` (exclusive), in order.
+    // A row the stack sets BESIDE a sub-stack (VA.kinematicStack's `beside`
+    // term, the_grid_is_the_checklist): no term of the walk's band, so it is
+    // placed here, under its sub-stack's header, in the stack's order.
+    var layoutBody = null;
+    var pushBeside = function (entry) {
+      if (keep && !keep("edge", entry.edge)) return;
+      if (!layoutBody) {
+        layoutBody = {};
+        ((layout && layout.rows) || []).forEach(function (r) {
+          if (r.kind === "edge" && r.body !== undefined) layoutBody[r.id] = r.body;
+        });
+        var bodies = VA.bodyOfPart(topoProj);
+        Object.keys(bodies).forEach(function (p) { layoutBody["part:" + p] = bodies[p]; });
+      }
+      var edge = index.edges[entry.edge] || null;
+      var part = edge && edge.part !== undefined ? edge.part : null;
+      var body = layoutBody[entry.edge] !== undefined ? layoutBody[entry.edge]
+        : part !== null && layoutBody["part:" + part] !== undefined ? layoutBody["part:" + part] : null;
+      if (rows.length === 0 || part !== prevPart) {
+        var partRow = part === null ? null : partsById[part] || { id: part };
+        groups.push({ part: part, label: VA.componentLabel(partRow), title: VA.componentTitle(partRow),
+                      start: rows.length, count: 0 });
+        if (part !== null) pushFeatures(part, body);
+      }
+      groups[groups.length - 1].count += 1;
+      rows.push({ id: entry.edge, layoutRow: null, gridRow: rows.length, closes: false,
+                  body: body, term: entry });
+      prevPart = part;
+    };
     var flushHeaders = function (until) {
       for (; stackNext < until; stackNext++) {
         var entry = stack.entries[stackNext];
-        if (entry.kind === "sub" && stackShown[stackKey(entry)]) pushHeader(entry);
+        if (!stackShown[stackKey(entry)]) continue;
+        if (entry.kind === "sub") pushHeader(entry);
+        else if (entry.beside) pushBeside(entry);
       }
     };
 
@@ -2777,6 +2861,7 @@
       // keeps and a group break still lands where the part really changes.
       if (focusEdges && (!focusEdges[row.id] ||
           (focus.closed && focus.closed[row.id]))) return;
+      if (keep && !keep("edge", row.id)) return;
       var term = null;
       if (stack) {
         var at = stackAt[row.id];
@@ -2791,10 +2876,17 @@
       var edge = index.edges[row.id] || null;
       var part = edge && edge.part !== undefined ? edge.part : null;
       var into = foldedInto(part);
+      // A folded part's features are rows its assembly's one row stands for.
+      var foldedFeatures = function (rollup) {
+        if (!pendingFeatures[part]) return;
+        rollup.features = (rollup.features || []).concat(pendingFeatures[part]);
+        delete pendingFeatures[part];
+      };
       if (into && rollupRow[into]) {
         // Folded into a row already drawn: it stands for this one too.
         rollupRow[into].rollup.edges.push(row.id);
         addBody(rollupRow[into].rollup, row.body);
+        foldedFeatures(rollupRow[into].rollup);
         return;
       }
       if (into) part = into;
@@ -2808,6 +2900,10 @@
           start: rows.length,
           count: 0,
         });
+        if (!into && part !== null) {
+          bindLeaders(row.id);
+          pushFeatures(part, row.body);
+        }
       }
       groups[groups.length - 1].count += 1;
       bindLeaders(row.id);
@@ -2822,6 +2918,7 @@
       if (into) {
         planRow.rollup = { part: into, edges: [row.id], bodies: [] };
         addBody(planRow.rollup, row.body);
+        foldedFeatures(planRow.rollup);
         rollupRow[into] = planRow;
       }
       rows.push(planRow);
@@ -2829,6 +2926,16 @@
       pendingBoundaryNode = null;
     });
     if (stack) flushHeaders(stack.entries.length);
+    // A feature whose part has no run in the grid: a run of its own.
+    var bodyOf = featureParts.length ? VA.bodyOfPart(topoProj) : {};
+    featureParts.forEach(function (part) {
+      if (!pendingFeatures[part]) return;
+      var partRow = partsById[part] || { id: part };
+      groups.push({ part: part, label: VA.componentLabel(partRow), title: VA.componentTitle(partRow),
+                    start: rows.length, count: 0 });
+      pushFeatures(part, bodyOf[part]);
+      prevPart = part;
+    });
 
     return { rows: rows, groups: groups, leaders: leaders, internal: internal };
   };
@@ -3143,13 +3250,17 @@
   // number, and the Preview says the rest. The four confidences' words are
   // viewer.js's (VA.CONFIDENCE_WORDS); a value with no confidence at all and
   // a band nobody wrote down are the two states the chips said besides.
+  // `no_value` is an open dimension's (VA.VALUE_SOURCES.open) and `derived` a
+  // gap row's, the residual a study computes: a mark of its own, so neither
+  // wears the other's words (2026-12-13).
   VA.SOURCING_MARKS = Object.freeze(["untraced", "no_source_ref", "no_value", "inferred",
-                                     "no_tolerance"]);
+                                     "no_tolerance", "derived"]);
   // The state a row with no mark is in, for the legend.
   VA.SOURCING_UNMARKED = "traced";
 
   VA.sourcingMarkWords = function (key) {
-    if (key === "no_value") return "no value on record yet";
+    if (key === "no_value") return VA.VALUE_SOURCES.open.label;
+    if (key === "derived") return VA.VALUE_SOURCES.derived.label;
     if (key === "no_tolerance") return VA.ATTENTION.no_tolerance.text;
     return VA.CONFIDENCE_WORDS[key] || key;
   };
@@ -3164,7 +3275,9 @@
     if (noBand) key = "no_value";
     // A confidence that has a mark of its own wears it (`traced` has none).
     else if (VA.SOURCING_MARKS.indexOf(confidence) !== -1) key = confidence;
-    else if (confidence === null || confidence === undefined) key = "no_value";
+    else if (confidence === null || confidence === undefined) {
+      key = edge && edge.value_source === "derived" ? "derived" : "no_value";
+    }
     else if (edge && edge.zero_width) key = "no_tolerance";
     if (!key) return null;
     var words = VA.sourcingMarkWords(key);
@@ -3690,7 +3803,8 @@
   // other selection param beside it has nothing to select and is said so.
   VA.resolveDeepLink = function (link, topologies, results, kinematic) {
     var out = { mode: null, topologyId: null, studyId: null, selection: null,
-                stackId: null, elementId: null, kinematicId: null, notices: [] };
+                stackId: null, elementId: null, kinematicId: null, reviewFilter: null,
+                notices: [] };
     if (!link) return out;
     var say = function (text) { out.notices.push(text); };
 
@@ -3712,7 +3826,7 @@
               link.kinematic + "`'s model does not carry — nothing was selected.");
           }
         }
-        if (link.topology || link.study || link.node || link.stack || link.element) {
+        if (link.topology || link.study || link.node || link.stack || link.element || link.review) {
           say("This link names a kinematic study and something else beside it; " +
             "the kinematic study won and the rest was ignored.");
         }
@@ -3747,6 +3861,17 @@
         } else {
           say("This link asks for study `" + link.study + "`, which topology `" +
             topology.id + "` does not carry — showing the whole topology instead.");
+        }
+      }
+      // A count's filter is the model's page: a study beside it wins.
+      if (link.review) {
+        if (!VA.REVIEW_FILTERS || !VA.REVIEW_FILTERS[link.review]) {
+          say("This link asks for the rows `" + link.review + "`, which is none of the " +
+            "model's counts — showing every row instead.");
+        } else if (out.studyId) {
+          say("This link names a study and a count's filter; the study won and the filter was ignored.");
+        } else {
+          out.reviewFilter = link.review;
         }
       }
       var index = VA.topologyIndex(topology);
@@ -3787,8 +3912,8 @@
       }
     } else {
       // No topology and no stack resolved. Any child param is dangling.
-      if ((link.study || link.edge || link.node) && !link.topology) {
-        say("This link names a study/edge/node without a `topology` beside " +
+      if ((link.study || link.edge || link.node || link.review) && !link.topology) {
+        say("This link names a study/edge/node/filter without a `topology` beside " +
           "it, so those parts were ignored.");
       }
       if (link.element && !link.stack) {

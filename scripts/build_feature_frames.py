@@ -199,10 +199,12 @@ def plane_size(g: Dict[str, Any]) -> Dict[str, Any]:
     """A plane's footprint is the points the face reaches (2026-12-02): a disc
     or a ring is ``round`` with its outer radius -- a ring with cut-outs also
     with its ``reach_radius``, the footprint a zone reads (2026-12-09); a
-    rectangle is written only
+    rectangle is written as it is
     where the face reaches its four corners
-    (``feature_geometry.FOOTPRINT_TOLERANCES``, ``corner_fraction``); any other
-    face has no footprint, and ``size_absent`` says why -- the zone on it is a
+    (``feature_geometry.FOOTPRINT_TOLERANCES``, ``corner_fraction``), and
+    otherwise at its smallest reach, scaled about its centre by ``reach_scale``
+    until every corner is on the hull (2026-12-11); a face with neither has no
+    footprint, and ``size_absent`` says why -- the zone on it is a
     ``no_footprint`` gap, never a bounding box that understates its tilt.
     A face with no footprint keeps its rectangle as ``bounding_half_extents``,
     for a reader that draws it."""
@@ -215,6 +217,10 @@ def plane_size(g: Dict[str, Any]) -> Dict[str, Any]:
     if g.get("corners_reached"):
         return {"size": {"half_extents": g["half_extents"], "round": False}}
     h1, h2 = g["half_extents"]
+    if g.get("reach_scale"):
+        s = g["reach_scale"]
+        return {"size": {"half_extents": [s * h1, s * h2], "round": False, "reach_scale": s,
+                         "bounding_half_extents": g["half_extents"]}}
     if "corner_miss" not in g:
         why = "its fit predates the corner check, so it is not known whether the face fills its rectangle"
     else:

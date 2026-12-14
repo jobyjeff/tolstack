@@ -56,3 +56,36 @@ is now that row's only blocker.
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 In `the_blade_root_is_a_line_through_its_two_bearings` (option 1).
+
+## Addendum 2026-12-11 (four_open_rows_close_on_what_is_already_in_hand)
+
+The clocking bolts' straightness row has a zone now, and it stops in the
+propagation too. `pitch_arm_clocking_bolt_shank_root_to_arm` pairs the two
+bolts' pieces: each arm hole is paired with the nearest root hole along the
+axis, giving two shanks of 12.38. The zone is a disk of 0.01858 (.0030 TIR per
+inch, half of 0.0371).
+
+The composed row went from `no_length` to `locates_no_joint` at both stops: a
+bend of the bolt in the arm's holes moves no joint the sweep differentiates by.
+It is the same missing path as this issue's: from the bolts to the arm's turn
+about the root. When that path exists, re-read this row with it.
+
+## Addendum 2026-12-11 (the_blade_root_is_a_line_through_its_two_bearings): done, option 1
+
+The bolts carry the clocking joint they make (`carried_by_bolts`). Where the
+deviation moves the bolts' place in one part's holes, that part follows
+through the joint, in its pattern member's turn. Two cases move it:
+
+- the bolts' clearance in the root's holes, where the bolts ride the root's
+  side;
+- their bend between the two places.
+
+The bend is read at each bolt, each bowing on its own, so the far place is
+the line through its pieces (`two_supports`).
+
+- `blade_root_clocking_fastener_clearance`: 0.042421° at both stops.
+- `pitch_arm_clocking_bolt_shank_root_to_arm`: 0.031863°, which is
+  57.2958 x 2 x 0.01858 / 66.81.
+
+The synthetic pin that held the gap, `test_the_bolts_clearance_in_the_nearer_holes_is_a_gap_not_a_zero`,
+is replaced by one that pins the value. Lesson: `docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md`.

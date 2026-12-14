@@ -217,9 +217,10 @@
     // A LOUD state (VA.exportProvenance's own flag: an unestablished export, a
     // status or identity rule this viewer cannot explain) stays in the OPEN,
     // because that one is a finding about the value and folding a finding away
-    // is the one thing this disclosure must never do. It is not hypothetical —
-    // it is `pitch_link_to_pitch_plate/bushing_214820`, whose drawing is not in
-    // this repo at all.
+    // is the one thing this disclosure must never do. It was not hypothetical:
+    // `pitch_link_to_pitch_plate/bushing_214820` sat that way until its drawing
+    // was hashed on 2026-12-11, and the next citation to a drawing nobody can
+    // hash will sit that way again.
     if (card.provenance) {
       var block = VA.exportBlockNode(card.provenance, {
         config: config,

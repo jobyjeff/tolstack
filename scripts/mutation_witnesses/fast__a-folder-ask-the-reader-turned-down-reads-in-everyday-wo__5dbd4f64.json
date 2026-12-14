@@ -1,0 +1,23 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a folder ask the reader turned down reads in everyday words, never the browser's exception",
+  "mutations": [
+    {
+      "contract": "The browser's declined-grant exceptions are a refusal.",
+      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). Only the adapters' own sentences are read as a refusal, so a cancelled picker's AbortError prints the browser's text.",
+      "file": "apps/viewer/viewer.js",
+      "find": "    return VA.FOLDER_REFUSAL_NAMES.indexOf(name) !== -1 || /not granted|declined/.test(text);",
+      "replace": "    return /not granted|declined/.test(text);",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md"
+    },
+    {
+      "contract": "The pane says the same words as the viewer when its folder ask is turned down.",
+      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The pane's refusal drifts back to its old words, apart from the viewer's.",
+      "file": "apps/annotate/storage/adapter.js",
+      "find": "    noGrant: \"no folder was granted, so nothing was written\",",
+      "replace": "    noGrant: \"folder access was not granted\",",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md"
+    }
+  ]
+}

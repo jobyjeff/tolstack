@@ -132,7 +132,8 @@ def test_the_pilot_bore_signed_wrong_through_the_script_is_wrong_on_the_list(tmp
     assert e["evidence"] == [{"document": "214958-002", "note": "the Preview"}]
     assert (tmp_path / "inbox" / "model-review" / "0001_feature_piston_cover_pilot_bore_review.json").is_file()
     served = json.loads((tmp_path / mr.SERVED_SUBDIR / mr.SERVED_LOG_NAME).read_text(encoding="utf-8"))
-    assert served == {"schema": mr.SCHEMA_LOG, "events": events}
+    assert served == {"schema": mr.SCHEMA_LOG, "files": ["0001_feature_piston_cover_pilot_bore_review.json"],
+                      "events": events}
     lines = _lists(data_root=tmp_path)[V2]["lines"]
     folded = mr.fold(lines, events, V2)
     assert folded[PILOT]["state"] == "wrong" and folded[PILOT]["by"] == ACTOR
@@ -316,3 +317,197 @@ def test_the_builder_writes_the_checklist_and_the_served_log(tmp_path):
     assert v2["counts"] == {"lines": len(v2["lines"]), "signed": 1, "wrong": 1, "needs_jeff": 0}
     served = json.loads((tmp_path / mr.SERVED_SUBDIR / mr.SERVED_LOG_NAME).read_text(encoding="utf-8"))
     assert [e["line"] for e in served["events"]] == [PILOT]
+
+
+def test_the_builder_notes_two_signoffs_that_carry_one_seq_and_folds_on(tmp_path, capsys):
+    # The batch 2 walk's presses, made while a write was in flight, each
+    # wrote an event with the same seq; the fold orders them by log position
+    # without a word. The builder says so -- a warning, exit 0, no repair.
+    named = _sign(tmp_path, [PILOT_WRONG])
+    twin = dict(named[0][1], event_id="twin")
+    mr.write_events(tmp_path, [("0002_feature_piston_cover_pilot_bore_review.json", twin)])
+    capsys.readouterr()
+    assert builder.main(["--data-root", str(tmp_path)]) == 0
+    notes = [line for line in capsys.readouterr().err.splitlines() if "is carried by" in line]
+    assert notes == ["note: seq 1 is carried by 2 sign-offs: 0001_feature_piston_cover_pilot_bore_review.json, "
+                     "0002_feature_piston_cover_pilot_bore_review.json"]
+    served = json.loads((tmp_path / mr.SERVED_SUBDIR / mr.SERVED_LOG_NAME).read_text(encoding="utf-8"))
+    assert [e["event_id"] for e in served["events"]] == [named[0][1]["event_id"], "twin"]
+    assert len(list((tmp_path / "inbox" / "model-review").glob("*.json"))) == 2
+    # A log with no twin says nothing.
+    clean = tmp_path / "clean"
+    _sign(clean, [PILOT_WRONG])
+    capsys.readouterr()
+    assert builder.main(["--data-root", str(clean)]) == 0
+    assert "is carried by" not in capsys.readouterr().err
+
+
+# --------------------------------------------------------------------------- #
+# what a sign-off pins beyond value, citation, binding and ends (2026-12-12,  #
+# the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement)      #
+# --------------------------------------------------------------------------- #
+
+SPAN = "edge:pitch_link_bolt_shank_straight_to_race"
+ROLE = "feature:hub_spindle_bore_axis"
+OPEN = "edge:hub_boss_to_tan_link_mount_fasteners"
+PLAIN = "edge:pitch_link_length"
+
+
+def _yes(line_id, verdict="checked"):
+    answers = {"value_is_the_callout": "yes", "callout_is_this_feature": "yes", "crop_shows_the_callout": "yes"}
+    answers["edge_joins_its_features" if line_id.startswith("edge:") else "surface_is_this_feature"] = "yes"
+    return {"topology": V2, "line": line_id, "verdict": verdict, "answers": answers,
+            "evidence": [{"note": "a scratch sign-off"}]}
+
+
+def _edit(scratch, element, change):
+    doc = json.loads((scratch / V2_FILE.name).read_text(encoding="utf-8"))
+    kind, eid = element.split(":", 1)
+    target = [x for x in doc["nodes" if kind == "feature" else "edges"] if x["id"] == eid][0]
+    change(target)
+    (scratch / V2_FILE.name).write_text(json.dumps(doc, indent=2), encoding="utf-8")
+
+
+def test_a_line_carries_its_rate_its_fit_role_and_its_open_statement(v2):
+    span = _line(v2, SPAN)
+    assert span["rate"]["characteristic"] == "straightness" and span["rate"]["rate"] == 0.004
+    assert span["rate"]["reading"] == "indicator"
+    assert span["rate"]["library"] == {"subject": "NAS6403U11D", "field": "shank_straightness_BB"}
+    assert (span["rate"]["citation"]["document"], span["rate"]["citation"]["cell"]) == (
+        "NAS6403-NAS6420 Rev 4.pdf", "row NAS6403, column BB")
+    assert span["snapshot"]["rate"] == span["rate"] and span["required"] == list(mr.RATE_QUESTIONS)
+    assert _line(v2, ROLE)["snapshot"]["fit_role"] == "pin"
+    assert _line(v2, OPEN)["snapshot"]["open"].startswith("Neither 212966-006 A nor 212966-007 A.1")
+    # A line with none of the three has none of them in its snapshot, so the
+    # fingerprint it was signed with before 2026-12-12 is the one it has now.
+    plain = _line(v2, PLAIN)
+    assert set(plain["snapshot"]) == set(mr.SNAPSHOT_FIELDS[:4]) and plain["required"] == []
+    assert plain["fingerprint"] == mr.fingerprint({f: plain["snapshot"][f] for f in mr.SNAPSHOT_FIELDS[:4]})
+
+
+@pytest.mark.parametrize("element, change, field", [
+    (SPAN, lambda e: e["per_length"].update(rate=0.005), "rate"),
+    (SPAN, lambda e: e["per_length"].update(reading="surface_element"), "rate"),
+    (SPAN, lambda e: e["per_length"]["library"].update(subject="NAS6403U12D"), "rate"),
+    (SPAN, lambda e: e["per_length"]["source_ref"].update(cell="row NAS6404, column BB"), "rate"),
+    (ROLE, lambda n: n.update(fit_role="hole"), "fit_role"),
+    (OPEN, lambda e: e.update(open="a scratch statement"), "open"),
+])
+def test_a_rate_a_fit_role_or_an_open_statement_edited_after_its_signoff_unsigns_the_line(
+        tmp_path, element, change, field):
+    scratch = tmp_path / "topologies"
+    shutil.copytree(TOPOLOGIES, scratch)
+    data = tmp_path / "data"
+    _sign(data, [_yes(element), _yes(PLAIN)], topologies_dir=scratch)
+    before = _lists(scratch, data)[V2]["lines"]
+    folded = mr.fold(before, mr.load_events(data), V2)
+    assert folded[element]["state"] == "checked" and folded[PLAIN]["state"] == "checked"
+    plain_print = _line({"lines": before}, PLAIN)["fingerprint"]
+
+    _edit(scratch, element, change)
+    after = _lists(scratch, data)[V2]["lines"]
+    folded = mr.fold(after, mr.load_events(data), V2)
+    assert folded[element]["state"] == "not_checked" and folded[element]["changed"] == [field]
+    # The converse: a line carrying none of them keeps its fingerprint, and its sign-off.
+    assert _line({"lines": after}, PLAIN)["fingerprint"] == plain_print
+    assert folded[PLAIN]["state"] == "checked"
+
+
+def test_the_rate_questions_are_asked_of_the_rate(tmp_path):
+    for q in mr.RATE_QUESTIONS:
+        with pytest.raises(review_model.Refused, match="asked of this line's rate"):
+            _sign(tmp_path, [dict(_yes(SPAN), answers=dict(_yes(SPAN)["answers"], **{q: "does_not_apply"}))])
+    assert mr.load_events(tmp_path) == []
+    # A line with no rate may still answer them n/a.
+    shoulder = "feature:piston_cover_end_stop_shoulder"
+    _sign(tmp_path, [dict(_yes(shoulder), answers={"value_is_the_callout": "does_not_apply",
+                                                   "callout_is_this_feature": "does_not_apply",
+                                                   "crop_shows_the_callout": "does_not_apply",
+                                                   "surface_is_this_feature": "yes"})])
+    assert [e["line"] for e in mr.load_events(tmp_path)] == [shoulder]
+
+
+_JS_RATE = r"""
+const vm = require("vm"), fs = require("fs"), path = require("path");
+const repo = process.argv[1];
+const box = { console }; box.window = box; box.globalThis = box; vm.createContext(box);
+for (const f of ["apps/viewer/vocab.gen.js", "apps/viewer/views/checklist.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(repo, f), "utf8"), box, { filename: f });
+}
+const VA = box.ViewerApp;
+VA.fmt = (v) => String(v);  // viewer.js owns the real one; the digits here are as transcribed
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+let refused = null;
+try {
+  VA.buildReviewEvent({ eventId: "js", seq: 1, createdAt: "x", recordedBy: "viewer:t", topologyId: "t",
+    line: input.span, answers: input.na, verdict: "checked", evidence: [{ note: "n" }] });
+} catch (e) { refused = e.message; }
+process.stdout.write(JSON.stringify({ refused,
+  words: input.span.questions.map((q) => VA.reviewQuestionWords(input.span, q)),
+  plain: input.plain.questions.map((q) => VA.reviewQuestionWords(input.plain, q)),
+  rate: VA.reviewRateText(input.span.rate) }));
+"""
+
+
+def test_the_page_refuses_what_the_script_refuses_on_a_rate_and_says_what_is_asked(v2):
+    span = _line(v2, SPAN)
+    na = dict(_yes(SPAN)["answers"], value_is_the_callout="does_not_apply")
+    node = shutil.which("node")
+    if not node:
+        pytest.fail("node is not on PATH: the page's sign-off cannot be compared")
+    out = subprocess.run([node, "-e", _JS_RATE, str(REPO)],
+                         input=json.dumps({"span": span, "plain": _line(v2, PLAIN), "na": na}),
+                         capture_output=True, text=True, encoding="utf-8", check=True)
+    got = json.loads(out.stdout)
+    with pytest.raises(ValueError, match="asked of this line's rate"):
+        mr.check_signoff(span, na, "checked")
+    assert got["refused"] == "the rate's questions are yes or no"
+    assert got["words"][0] == "Rate and reading are the table's"
+    assert got["words"][2] == "The picture shows that table cell"
+    assert got["plain"][0] == "Value and band are the callout's"
+    assert got["rate"].startswith("straightness 0.004 per unit length, read by indicator — NAS6403-NAS6420 Rev 4.pdf")
+
+
+def test_a_whole_sheet_crop_is_the_crop_builders_last_fallback():
+    source = (REPO / "scripts" / "build_viewer_crops.py").read_text(encoding="utf-8")
+    assert f'"located_by": "{mr.CROP_WHOLE_SHEET}"' in source
+
+
+def test_a_line_whose_crop_is_the_whole_sheet_says_so():
+    from tolerance_stack.topology import load_topology
+    t = load_topology(V2_FILE)
+    crops = {"by_topology": {V2: {
+        "pitch_link_length": {"status": "resolved", "png": "a.png", "located_by": mr.CROP_WHOLE_SHEET},
+        "pitch_link_bolt_shank_straight_to_race": {"status": "resolved", "png": "b.png", "located_by": "zone_cell"}}}}
+    lines = {line["id"]: line for line in mr.build_lines(t, {t.id: t}, topologies_dir=TOPOLOGIES, crops=crops)}
+    assert lines[PLAIN]["crop"] == "a.png" and lines[PLAIN]["crop_whole_sheet"] is True
+    assert lines[SPAN]["crop"] == "b.png" and lines[SPAN]["crop_whole_sheet"] is False
+    assert lines[ROLE]["crop_whole_sheet"] is False
+    # A mark beside the questions, never a fact a sign-off pins.
+    assert "crop_whole_sheet" not in lines[PLAIN]["snapshot"]
+
+
+@pytest.mark.parametrize("note, held", [
+    # The 2026-12-11 case: a note saying NAS8703's sheet was absent ten days after it arrived.
+    ("Open. NAS8703's table is not in data/inbox/specs/.", [("NAS8703", "NAS8702-8716.pdf")]),
+    ("The modelled hub is 214373-002, whose sheet is in neither inbox; -003 is the nearest dash in hand.", []),
+    ("INSTALL PER JPS00078, SHRINK FIT.' The hub 214373-002 is in neither inbox.", []),
+    ("214723-002's sheet is not in the inbox.", [("214723-002", "214723-002-A.pdf")]),
+    ("215735 is not in data/inbox/drawings/.", [("215735", "215735-A.pdf")]),
+    ("NAS1125 is not in data/inbox.", [("NAS1125", "NAS1121 THRU 1128_REV_14.pdf")]),
+    ("NAS1153 is cited. ISO-2768-mK's table is not in data/inbox/specs/.", []),
+])
+def test_a_note_that_says_a_held_sheet_is_missing_is_marked(note, held):
+    names = ["NAS8702-8716.pdf", "214723-002-A.pdf", "215735-A.pdf", "NAS1121 THRU 1128_REV_14.pdf",
+             "NAS1151- NAS1158.PDF", "[PRELIM] 214373-003 A.1 HUB.pdf", "JPS00078 Installation.pdf"]
+    got = mr.sheets_in_hand({"note": note, "dimension": {"source_ref": {"note": "unrelated"}}}, names)
+    assert [(h["document"], h["file"]) for h in got] == held
+
+
+def test_the_inboxes_a_note_is_checked_against(tmp_path):
+    (tmp_path / "inbox" / "specs").mkdir(parents=True)
+    (tmp_path / "inbox" / "specs" / "NAS8702-8716.pdf").write_bytes(b"")
+    dc = tmp_path / "dc"
+    (dc / "data" / "inbox" / "drawings").mkdir(parents=True)
+    (dc / "data" / "inbox" / "drawings" / "214723-002-A.pdf").write_bytes(b"")
+    assert mr.inbox_names(mr.inbox_dirs(tmp_path, dc)) == ["NAS8702-8716.pdf", "214723-002-A.pdf"]

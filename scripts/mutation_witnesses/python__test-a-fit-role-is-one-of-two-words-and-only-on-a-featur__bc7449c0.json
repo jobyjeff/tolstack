@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_a_fit_role_is_one_of_two_words_and_only_on_a_feature_of_one_part",
+  "mutations": [
+    {
+      "contract": "fit_role is pin or hole, nothing else.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Accepts any word.",
+      "file": "tolerance_stack/topology.py",
+      "find": "            if self.fit_role not in FIT_ROLES:",
+      "replace": "            if False:"
+    }
+  ]
+}

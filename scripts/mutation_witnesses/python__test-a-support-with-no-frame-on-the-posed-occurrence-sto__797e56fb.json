@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_support_with_no_frame_on_the_posed_occurrence_stops_the_row_that_moves_it",
+  "mutations": [
+    {
+      "contract": "A line's support is framed only on the occurrence the sweep poses.",
+      "issue": "docs/issues/ISSUE_20261211_blade_1s_inboard_race_is_bound_on_the_outboard_seats_faces.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Takes a frame on any occurrence, so the inboard race bound on another blade would place the line.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "                if (record.get(\"occurrence\") or {}).get(\"which\") in SWEPT_OCCURRENCES:",
+      "replace": "                if True:"
+    }
+  ]
+}

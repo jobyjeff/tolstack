@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
+  "expect_red": "the kinematic study's grid lists the rows beside the hub chain under the chain's row",
+  "mutations": [
+    {
+      "contract": "every row the study sets beside the hub chain is a row under the chain's own row",
+      "issue": "docs/issues/ISSUE_20261209_the_kinematic_grid_shows_no_row_for_the_edges_beside_the_hub_chain.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). The beside rows are counted by the header and never listed (the 2026-12-09 issue's state).",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "      beside.forEach(function (c) { entries.push(besideTerm(c, g.study)); });\n",
+      "replace": ""
+    }
+  ]
+}

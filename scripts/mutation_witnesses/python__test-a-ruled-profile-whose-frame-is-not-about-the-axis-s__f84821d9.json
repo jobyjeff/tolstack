@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_zone_rules.py",
+  "expect_red": "test_a_ruled_profile_whose_frame_is_not_about_the_axis_stops_on_its_frame",
+  "mutations": [
+    {
+      "contract": "A ruled radial profile on a frame not about the near axis is a frame gap, never a disk.",
+      "issue": "docs/sessions/lessons/LESSONS_20261212_two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap.md",
+      "note": "Declared with the guard by handoff two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap (2026-12-12). Calls every frame coaxial.",
+      "file": "tolerance_stack/zone_rules.py",
+      "find": "    if angle <= COAXIAL_TOLERANCES[\"angle_deg\"] and off <= COAXIAL_TOLERANCES[\"offset_mm\"]:",
+      "replace": "    if True:"
+    }
+  ]
+}

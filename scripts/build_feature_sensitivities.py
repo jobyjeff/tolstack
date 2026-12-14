@@ -29,8 +29,9 @@ turn about the assembly X axis read against the base, so a rigid turn of every
 base joint, or of every blade joint, about that axis changes it by a degree per
 degree (``tolerance_stack.body_propagation.rigid_motion_residuals``, written
 into the projection per body per stop). The base's root is the hub's spindle
-axis -- the assembly frame -- and the blade's the blade root's bearing bore; the
-pitch plate's (its spindle bore, the actuator's plate end) is immaterial, which
+axis -- the assembly frame -- and the blade's the boss the pitch arm sits on
+(216332's datum B; the blade's hinge is the line through its two bearings
+since 2026-12-11, so no node of it can be the root); the pitch plate's (its spindle bore, the actuator's plate end) is immaterial, which
 the same residuals show.
 
 The stops
@@ -92,7 +93,7 @@ KINEMATIC_STUDY_FILE = "kinematic_study_{study_id}.json"
 #: root is its sweep joint's ``point_a`` centre, so it has no row here.
 BODY_ROOTS: Dict[str, str] = {
     "base": "hub_spindle_bore_axis",
-    "blade": "hub_blade1_root_bearing_bore",
+    "blade": "blade_root_pitch_arm_locating_boss",
     "pitch_plate": "pitch_plate_spindle_bore_axis",
 }
 
@@ -264,6 +265,10 @@ def build(data_root: Path, out_dir: Path, *, topologies_dir: Path = TOPOLOGIES_D
                              "checked": list(m.checked)}
                       for body, m in sweep.to_model.items()},
         "rigid_motion": rigid,
+        "joint_lines": {joint: (line.as_dict() if isinstance(line, bp.JointLine)
+                                else {"reason": line})
+                        for joint, line in ctx.joint_lines(
+                            model.topologies[study["topology"]]).items()},
         "summary": {
             "edges": len(edges),
             "by_status": {s: counts.get(s, 0) for s in EDGE_STATUSES},

@@ -32,3 +32,13 @@ text is the likeliest cause. The suite's console line should print
 - `--only` on the merge: 11/12, the Bind-the-suggested-faces sub-check alone. Then 12/12 on a second run.
 
 So it is no longer "flaked once": two sub-checks fail, apparently at random, on a tree without the change under review. Neither run's console line said which condition failed.
+
+## Addendum 2026-12-11 — the early page error again (review of an_accepted_twin_stays_on_the_design_mesh)
+
+Whole tier on the review merge (tree `138f1526`): 1/1, the suite dying on `page.evaluate:
+TypeError: Cannot read properties of null (reading 'getBoundingClientRect')` before its first
+sub-check. `--only "the right-click menus"` on the same tree and scratch root straight after: 13/13.
+This is the third review in two days with that signature (the two 2026-12-10 reviews,
+`a_suggestion_opens_on_its_own_view` and `a_feature_shows_its_own_citation_or_none`, saw it too),
+and it is not the refused-Unbind sub-check this issue was filed for: the suite reads an element's
+box before the element exists, only when it runs after the rest of the tier.

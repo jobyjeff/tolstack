@@ -1366,6 +1366,29 @@ main checkout can conform while the branch you are about to ship does not
 (founding lesson, `docs/sessions/lessons/`). Check the worktree; check the main
 checkout too if you like, but never only that one.
 
+### Signing a line off on the model's hit list
+
+A model's hit list is one line per node and per edge
+(`tolerance_stack/model_review.py`), and an agent signs a line through
+`scripts/review_model.py` only. Read the line with `show` first. A sign-off
+pins the line's snapshot, which is the facts named in `SNAPSHOT_FIELDS`. A
+later change to any of them un-signs the line, and the page names what moved.
+The snapshot includes an edge's rate per length, a node's `fit_role` and an
+edge's `open` statement wherever the line carries one (2026-12-12). So a span
+signed with its rate in hand vouches for that rate, its reading, its library
+pointer and its citation.
+
+- **A line with a rate answers the rate's questions.** The questions in
+  `RATE_QUESTIONS` are asked of the rate and its citation's crop, and
+  `does_not_apply` is refused on them. Read the cell the rate cites in the
+  spec-library event and on the sheet. A crop that shows another cell is a
+  `no`, however right the rate is.
+- **Two marks sit beside the questions; neither is a question.** A line whose
+  crop is the whole sheet says so (`crop_whole_sheet`). Find the cell on the
+  sheet before you answer that the picture shows it. A line whose note says a
+  document is not in hand, when an inbox holds it, names the file
+  (`in_hand`). Re-read the note against that sheet.
+
 ## Step 8 — hand off
 
 - Stack JSON and worksheet committed in `docs/tolerance_stacks/`.
@@ -1415,9 +1438,11 @@ checkout too if you like, but never only that one.
 2. `nominal` is transcribed, not computed, and may sit outside its own min/max.
 3. Every value cites a `source_ref`; recall is not a source; `untraced` only as a
    listed gap.
-4. `element_id` / `run_id` stay null — the export goes in `export.runs`, not
-   there, and each run is `{run_id, ts}` with the `ts` from its own
-   `run_meta.json`.
+4. Never type `element_id` / `run_id`, and never clear them: null is a hand
+   reading, and a link to the parsed callout is written only by
+   `scripts/propose_callout_links.py` (the `element_id` bullet above). The
+   export goes in `export.runs`, not there, and each run is `{run_id, ts}` with
+   the `ts` from its own `run_meta.json`.
 5. A filled `library_ref` and `values_status: "library"` are one decision — never
    write one without the other, in either direction; every hardware entry needs a
    non-empty `gaps` list.

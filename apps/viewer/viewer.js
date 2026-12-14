@@ -132,12 +132,9 @@
   // confidence is null because there is no citation to grade. Annotating it
   // does not give it a value -- a binding is identity, never a value source --
   // but it pins down which feature a reader has to go and read a band for.
-  // (The projection writes `value_source: "derived"` on EVERY edge with no
-  // dimension, so that field cannot tell these apart and is not read.) A
-  // clearance has no part to annotate and is not one. The gap list and the
-  // row badges still read the
-  // confidence alone: ISSUE_20260930_a_valueless_structural_edge_is_invisible_
-  // to_the_gap_list.md owns widening those.
+  // (Its `value_source` is `open`, and the gap list carries it as
+  // `no_value_recorded`, since 2026-12-13.) A clearance has no part to
+  // annotate and is not one.
   VA.needsAnnotation = function (confidence, edge) {
     if (VA.UNVERIFIED_CONFIDENCES.indexOf(confidence) !== -1) return true;
     return !!(edge && !edge.dimension && edge.kind !== "gap");
@@ -1375,8 +1372,12 @@
   // `kinematic` (handoff the_viewer_shows_a_kinematic_study, 2026-10-20) opens a
   // kinematic study's own page. It stands alone: a kinematic study is not a
   // chain on a topology's walk, so it takes no `topology` beside it.
+  //
+  // `review` (the_grid_is_the_checklist, 2026-12-11) opens a model's grid on
+  // one of its hit-list counts (VA.REVIEW_FILTERS): its signed, wrong or
+  // need-Jeff rows. Requires `topology`, and no `study`.
   VA.DEEP_LINK_PARAMS = ["topology", "study", "edge", "node", "stack", "element",
-                         "kinematic"];
+                         "kinematic", "review"];
 
   // location.search -> { topology, study, edge, node, stack, element }, only
   // the keys the query actually carries — or null when it carries none of
@@ -2094,6 +2095,42 @@
   // describes itself (the_viewer_says_nothing_about_itself).
   VA.PROJECTION_BUILT_ELSEWHERE =
     "It is built in the tolerance-stack repository.";
+
+  // Whether a page has nothing read yet and a read still under way -- the
+  // state in which it shows nothing rather than the words of a failed read
+  // ("No topology projection", Connect folder). `page.loading` is the page's
+  // own flag, set from boot until the first read settles and while any later
+  // read is in flight; data already on the page is never blanked by a reload.
+  VA.isWaiting = function (page) {
+    return !!(page && page.loading && !page.topologies);
+  };
+
+  // A folder ask the reader turned down -- the picker cancelled, the
+  // permission prompt refused -- says so in everyday words, never the
+  // browser's exception ("Failed to execute 'showDirectoryPicker' on 'Window':
+  // The user aborted a request.", the batch 1 walk, 2026-12-11). The names are
+  // the browser's declined-grant DOMExceptions (the pane's AA.classifyBindFailure
+  // reads the same three); the pattern is the storage adapters' own sentences
+  // for the same refusal (storage/fsa.js).
+  VA.FOLDER_REFUSAL_NAMES = Object.freeze(["AbortError", "NotAllowedError", "SecurityError"]);
+  VA.FOLDER_NOT_GRANTED = "No folder was granted";
+  VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN = VA.FOLDER_NOT_GRANTED + ", so nothing was written.";
+
+  VA.isFolderRefusal = function (err) {
+    var name = err && err.name ? String(err.name) : "";
+    var text = err && err.message ? String(err.message) : "";
+    return VA.FOLDER_REFUSAL_NAMES.indexOf(name) !== -1 || /not granted|declined/.test(text);
+  };
+
+  // What a failed folder ask says: the refusal in the words above (`writing`:
+  // the ask was a write's, so nothing was written), anything else as thrown --
+  // the adapters' and the review writer's own sentences are already a reader's.
+  VA.folderAskWords = function (err, writing) {
+    if (VA.isFolderRefusal(err)) {
+      return writing ? VA.FOLDER_NOT_GRANTED_NOTHING_WRITTEN : VA.FOLDER_NOT_GRANTED + ".";
+    }
+    return String(err && err.message || err);
+  };
 
   // Which projection the banner is describing. Two pages share views/banner.js
   // and they read DIFFERENT files: index.html renders `results.json`,

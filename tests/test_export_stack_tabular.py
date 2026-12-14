@@ -129,9 +129,15 @@ def test_an_asymmetric_unverified_band_is_exported_verbatim():
     assert (row["min"], row["nominal"], row["max"]) == (4.63, 4.76, 4.76)
     assert (row["lmc"], row["mmc"]) == (4.63, 4.76)
     assert row["plus_minus"] == "", "an absent tolerance exports empty, not 0"
-    # And the band's weakness travels with it -- this export is the artifact a
+    # And the band's support travels with it -- this export is the artifact a
     # reader takes out of the repo, where the citation trail does not follow.
-    assert row["confidence"] == "untraced"
+    # The bushing is traced to its drawing since 2026-12-11; the eye's band is
+    # the same one-sided shape and still untraced.
+    assert row["confidence"] == "traced"
+    eye = rows["pitch_link_eye"]
+    assert (eye["min"], eye["nominal"], eye["max"]) == (7.09, 7.14, 7.14)
+    assert eye["plus_minus"] == ""
+    assert eye["confidence"] == "untraced"
 
 
 def test_element_with_no_source_ref_carries_empty_confidence_not_a_guess():

@@ -27,6 +27,20 @@ Covers `stack_pitch_link_to_pitch_plate.json`. All values in **mm**.
 > discipline it describes is why the placeholder that finally went in is a
 > catalog band with a named identity question, not a copied neighbour.
 
+> ### AMENDED 2026-12-11 (handoff `the_small_findings_of_the_batch_1_walk_are_fixed`) — the bushing is `traced`; gap 3 is closed
+>
+> The 214820-002 part drawing is in drawing-checker's inbox
+> (`214820-002 A.1 BUSHING, PLAIN, ALUMINUM BRONZE, .1900 ID X .1875 LONG.pdf`,
+> rev A, sha256 `2d6fdedd…f2f5742`, one run, `20261130_161352_…`). Its SECTION
+> A-A prints the length as **4.76 0.00/−0.13** — the band Jeff read on
+> 2026-09-15 and the stack already folds — so `bushing_214820` now cites that
+> export and is **`traced`**. No number moved: the band, the paths and the
+> checks are what they were. The counts did: **5 traced / 1 inferred / 2
+> untraced** of 8 (was 4 / 1 / 3), and `shank_out__11_sourced_only` now rests
+> on two unverified bands (the washer and the eye), still `worst_confidence:
+> untraced`. Sections below that say "three unverified bands" or "gap 3" are
+> the record of their date.
+
 > ### AMENDED 2026-09-15 (second amendment, handoff `stack_fable_audit`) — the joint is member-complete; the eye is a loud placeholder
 >
 > The full-pass audit (Jeff's 2026-09-15 review, forge note
@@ -157,7 +171,7 @@ Physical order from the bolt head. `conf` is the result, not decoration.
 
 | # | element | role | nominal | min | max | source | conf |
 |---|---------|------|---------|-----|-----|--------|------|
-| 1 | plain bushing length (214820-002) | bushing | 4.7600 | 4.6300 | 4.7600 | 214820-002 SECTION A-A, read by Jeff 2026-09-15 | **untraced** |
+| 1 | plain bushing length (214820-002) | bushing | 4.7600 | 4.6300 | 4.7600 | **214820-002 rev A sh1 SECTION A-A** (`4.76 0.00/-0.13`) | **traced** |
 | 2 | pitch-link eye: spherical bearing ball width — **bearing identity UNCONFIRMED** | bearing | 7.1400 | 7.0900 | 7.1400 | **RBC catalog p19, MS14101-3 row, column W** — a placeholder until the 213862-002 drawing lands (gap 1) | **untraced** |
 | 3 | flanged bushing flange thickness (NAS77A3-015A) | bushing | 1.5748 | 1.4478 | 1.5748 | **JB_NAS77.pdf, row NAS77A3-xxx, column F** | inferred |
 | 4 | pitch plate lug thickness (5X group) | clamped_member | 4.0600 | 3.9600 | 4.1600 | **215735-A sh2 zone D10 SECTION A-A** | **traced** |
@@ -210,7 +224,7 @@ Two things a reader who only sees the new numbers will not see:
   literal, 0.002 mm above its own MMC) is left alone. **Bands** are paired across
   stacks by a test; nominals are not.
 
-`untraced` is permitted here only because all three are on the ranked gap list
+`untraced` is permitted here only because each is on the ranked gap list (two since 2026-12-11, when gap 3 closed)
 below — the SOP's one condition on the word —
 and `test_pitch_link_untraced_values_are_exactly_the_listed_gaps` pins that.
 
@@ -705,7 +719,7 @@ This list is the intake queue for the spec-library / fastener-library stream.
 |---|---|---|---|
 | 1 | **The 213862-002 PITCH LINK ASSEMBLY drawing.** **Half-closed 2026-09-15** (`stack_fable_audit`): this row read *"The pitch link's part number, then its assembly drawing (candidates: 215177 PITCH PLATE ASSEMBLY, 214849-003 SPINDLE SUBASSEMBLY, 216231-001 HUB AND BLADE ASSEMBLY — none of the three is in this repo)"*. The part number is found — 213862-002, via the 216231 A.1 parts list, which had been sitting in `data/inbox/specs/` — and the eye is now folded as the MS14101-3 placeholder. The **drawing** is the open half: it names which bearing (MS14101-3 vs MS14103-3, 3.96 mm apart) the link actually carries. | **1 — the loudest placeholder in the repo rests on it** |
 | 2 | ~~**MS9363** slotted/castellated nut (absent from `data/inbox/specs/`)~~ — **CLOSED as an acquisition, 2026-08-05; row corrected 2026-08-13** (`spec_pile_gap_join`). `MS9363 Rev C.pdf` was already in the pile when this row said it was absent. | ~~nut height, slot count, slot depth~~ — all three are printed on sheet 1 TABLE I row `-09` (`H`, `G`, `S`, `6 PLACES`) and live at spec-library subject `MS9363-09`. The **thread-start-to-castellation spacing** the row lumped in with them is a different quantity and is **not acquirable at all**: MS9363 requirement 10 never relates a slot to the thread start (F8 correction). Handle it procedurally per JPS00094 §5.9.7. | ~~1~~ — **not an intake item** |
-| 3 | 214820-002 bushing (Joby part drawing) | **STILL OPEN, reworded 2026-09-15.** It read *"the length tolerance. Currently a zero-width band, so every worst-case interval is a lower bound."* The band is now **operator-confirmed** — Jeff read `4.76 +0.00/−0.13` off SECTION A-A on 2026-09-15 and it agrees to the digit with the workbook limits — and the stack folds it at `untraced`. **The drawing itself is not in the repo**, so nothing here can be re-read for it and no reviewer can check it without asking Jeff to open it again. Acquiring the PDF is what closes this row. | 2 |
+| 3 | ~~214820-002 bushing (Joby part drawing)~~ — **CLOSED 2026-12-11** (`the_small_findings_of_the_batch_1_walk_are_fixed`). | The drawing is in drawing-checker's inbox at rev A, and its SECTION A-A prints `4.76 0.00/−0.13`; `bushing_214820` cites that export and is `traced`. The row read, from 2026-09-15: *operator-confirmed band, drawing not in the repo, acquiring the PDF is what closes this row.* | — |
 | 4 | **NAS1149** flat washer (absent from `data/inbox/specs/`) | **STILL OPEN, reworded 2026-09-15.** It read *"the `.032 in` thickness tolerance. Same zero-width-band consequence."* The stack now folds the 260729 workbook's `±.004 in` (cells E11/F11) at `untraced`, so the band is **workbook-sourced** rather than unknown — one artifact, no corroboration, and the parts list has dropped even the `MIN` qualifier (F3) that used to half-agree with it. The standard is what closes this row. | 2 |
 | 5 | **MIL-S-8879** (the thread spec NAS6403 sheet 1 invokes for UNJF-3A) | the **thread run-out / incomplete-thread length**. NAS6403 turns out *not* to dimension it — see below. This is what slice 1's 1/16 in "thread transition allowance" was standing in for. | 2 |
 | 6 | NAS6403 **sheet 5 of 5** | completeness of the standard in the pile (F8). Nothing here depends on it. | 3 |

@@ -403,6 +403,8 @@ const files = [
   "views/kinematic.js",
   "views/checklist.js",
   "views/sheet.js",
+  // The pane's refusal words, paired with the viewer's own (tests.js).
+  "../annotate/storage/adapter.js",
   "tests.js",
 ];
 for (const f of files) {

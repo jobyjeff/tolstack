@@ -1,6 +1,6 @@
 {
   "tier": "browser",
-  "suite": "the model's Checklist (every line of the topology file, a row's evidence and selection, a sign-off from the page, the study's count)",
+  "suite": "the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
   "expect_red": "the served copy is rewritten from the inbox",
   "mutations": [
     {
@@ -8,8 +8,8 @@
       "issue": "docs/sessions/lessons/LESSONS_20261210_every_feature_and_edge_is_on_a_hit_list.md",
       "note": "the served copy one write behind -- the next reload would not show the sign-off",
       "file": "apps/viewer/storage/review_writer.js",
-      "find": "JSON.stringify({ schema: VA.REVIEW_LOG_SCHEMA, events: events }, null, 2)",
-      "replace": "JSON.stringify({ schema: VA.REVIEW_LOG_SCHEMA, events: inbox.map(function (f) { return f.event; }) }, null, 2)"
+      "find": "JSON.stringify({ schema: VA.REVIEW_LOG_SCHEMA, files: files, events: events }, null, 2)",
+      "replace": "JSON.stringify({ schema: VA.REVIEW_LOG_SCHEMA, files: files.slice(0, -1), events: events.slice(0, -1) }, null, 2)"
     }
   ]
 }

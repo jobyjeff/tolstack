@@ -225,6 +225,66 @@ def test_a_pilot_bores_deviation_moves_the_arm_only_across_its_axis_at_the_seat(
         {"seat": False, "pilot": True, "pattern": False}
 
 
+def clocked_lever(tmp_path, pilot=True, datum_c=False):
+    """The compound lever with a position on one of the arm's clocking holes,
+    ⌖ Ø0.2 A B C from the ground's datum (the mount's 10X holes on the hub);
+    ``pilot`` False drops the pilot, so the pattern also holds the two shifts;
+    ``datum_c`` names the ground's pilot bore datum C on the same sheet."""
+    model = lever_model(True)
+    model["edges"].append(structural("clocking_position", "ground", "ground_datum",
+                                     "arm_clocking",
+                                     band("clocking_position", 0.05, "Ø 5.50 ±0.10 with ⌖ Ø0.10Ⓜ A B C")))
+    if not pilot:
+        model["edges"] = [e for e in model["edges"] if e["id"] != "arm_pilot"]
+    if datum_c:
+        model["edges"].append(structural("pilot_flat", "ground", "ground_datum",
+                                         "ground_pilot_bore",
+                                         band("pilot_flat", 0.025, "⏥ 0.05, datum C")))
+    (tmp_path / "topology_lev.json").write_text(json.dumps(model, ensure_ascii=False),
+                                                encoding="utf-8")
+    return zr.load_model(tmp_path)
+
+
+CLOCKED_RECORDS = dict(RECORDS, **{"lev:ground@arm_clocking": {
+    "class": "cylinder", "origin": [40.0, 0.0, -3.0], "direction": list(Z),
+    "in_plane": [list(X), list(Y)], "source": "bound", "occurrence": {"which": "only"},
+    "size": {"radius": 2.75, "length": 6.0, "ends": [[40.0, 0.0, -6.0], [40.0, 0.0, 0.0]],
+             "piece_lengths": [6.0]}}})
+
+
+def clocked_results(model, edge_id="clocking_position"):
+    ctx = bp.Context(model=model, records=CLOCKED_RECORDS, sweep=one_joint_sweep((1.0, 1.0, 0.0)),
+                     measure="m", stops={"low": 0}, roots={"frame": "ground_datum"})
+    return bp.edge_results(ctx, "lev", edge_id)
+
+
+def test_a_pattern_held_only_in_its_clocking_is_a_gap_naming_its_datum_never_a_zero(tmp_path):
+    """2026-12-12: the arm sits on a seat, a pilot and a fastener pattern, so the
+    pattern holds nothing but its turn. A position on one hole is a tube with no
+    turn: it would derive zero. It is ``no_rule``, naming the clocking datum and
+    that the model does not draw it."""
+    (r,) = clocked_results(clocked_lever(tmp_path))
+    assert (r.status, r.reason) == ("gap", "no_rule")
+    assert r.zone.rule == "position" and r.zone.zone.kind == "axis_tube"
+    assert "holds the arm on the ground only in its clocking (a seat and a pilot hold the rest)"         in r.detail
+    assert "⌖ Ø0.10Ⓜ A B C bounds that clocking from datum C, which the model does not draw"         in r.detail
+    assert r.detail.endswith("no rule reads a pattern's clocking from a position yet")
+
+
+def test_a_clocking_datum_the_model_draws_is_named_where_it_is(tmp_path):
+    (r,) = clocked_results(clocked_lever(tmp_path, datum_c=True))
+    assert r.reason == "no_rule"
+    assert "from datum C (ground pilot bore)" in r.detail
+
+
+def test_a_pattern_that_also_holds_the_shifts_is_not_held_by_its_clocking_alone(tmp_path):
+    """No pilot: the pattern holds the arm's two shifts and its turn, so the
+    hole's tube reaches the arm and the row derives."""
+    (r,) = clocked_results(clocked_lever(tmp_path, pilot=False))
+    assert r.status == "derived", (r.reason, r.detail)
+    assert r.moves == ("j.point_a",)
+
+
 def test_a_held_twist_keeps_only_the_named_freedoms_at_the_joints_origin():
     frame = fd.Frame((0.0, 0.0, 0.0), Z, X, Y)
     twist = bp.Twist((30.0, 0.0, 0.0), (0.5, 0.25, 1.0), (0.1, 0.2, 0.3))
@@ -312,10 +372,22 @@ def test_a_dimension_from_the_face_its_part_is_held_by_moves_its_other_end():
     edge = v2.edge("piston_head_upper_thickness")
     plain = bp.moving_end(graph, root, edge.id, "piston_head_upper_step_face",
                           "piston_heads_seat")
-    assert plain == ("piston_heads_seat", -1)
+    # Since 2026-12-11 the piston body's head boss hangs off its datum B
+    # (the_fresh_reads_sure_findings_are_entered_in_the_model), and the distance
+    # rule reaches the step face too: both rules agree here.
+    assert plain == ("piston_head_upper_step_face", 1)
     assert bp.held_face_moving_end(v2, edge, "piston_head_upper_step_face",
                                    "piston_heads_seat", holds, plain) == (
         "piston_head_upper_step_face", 1)
+    # The plate-end inner race sits on its bolt by its bore: the distance rule
+    # would move the bore, the held face moves the ball centre.
+    race = v2.edge("pitch_link_upper_inner_race_bore_to_ball")
+    plain = bp.moving_end(graph, root, race.id, "pitch_link_upper_ball_centre",
+                          "pitch_link_upper_inner_race_bore")
+    assert plain == ("pitch_link_upper_inner_race_bore", -1)
+    assert bp.held_face_moving_end(v2, race, "pitch_link_upper_ball_centre",
+                                   "pitch_link_upper_inner_race_bore", holds, plain) == (
+        "pitch_link_upper_ball_centre", 1)
     shoulder = v2.edge("piston_body_shoulder_to_top")
     plain = bp.moving_end(graph, root, shoulder.id, "piston_body_top_face",
                           "piston_body_head_seat")
@@ -795,14 +867,52 @@ def test_a_side_of_the_bolts_without_a_zone_contributes_nothing(tmp_path):
     assert arm.stops["low"].worst_case == pytest.approx(100.0 * 0.04 / 37.0)
 
 
-def test_the_bolts_clearance_in_the_nearer_holes_is_a_gap_not_a_zero(tmp_path):
-    """With the ground's holes framed too, its clearance has a zone but reaches
-    nothing the bolts hold: a gap that says so, never a derived row of zeros."""
+def test_the_bolts_clearance_in_the_nearer_holes_turns_the_far_part_through_the_joint_they_carry(
+        tmp_path):
+    """With the ground's holes framed too, its clearance (hole max 6.365 less
+    shank min 6.32: 0.045, half at each of the holes 37 apart) shifts the bolts
+    in the ground's holes, and the arm, whose holes the same bolts pass through,
+    follows them through the clocking joint they carry (2026-12-11, option 1 of
+    ISSUE_20261209_the_root_side_clocking_clearance_has_no_path_to_the_arm_in_the_propagation.md):
+    the ball at x = 100 moves 100 * 0.045 / 37. Until then it was a gap."""
     records = bolted_records("arm", "ground")
     (ground,) = bolted_results(tmp_path, records, "ground_clearance")
-    assert ground.status == "gap" and ground.reason == "unresolved_loop"
-    (arm,) = bolted_results(tmp_path, records, "arm_clearance")
-    assert arm.status == "derived"
+    assert ground.status == "derived", (ground.reason, ground.detail)
+    assert ground.stops["low"].worst_case == pytest.approx(100.0 * 0.045 / 37.0)
+    bolts = next(h for h in ground.held if h["part"] == "bolts")
+    assert (bolts["rides"], bolts["carries"]) == (["ground"], ["arm"])
+    arm = next(h for h in ground.held if h["part"] == "arm")
+    assert arm["carried_by"] == ["bolts"] and arm["keeps"] == ["turn_n"]
+    (arm_row,) = bolted_results(tmp_path, records, "arm_clearance")
+    assert arm_row.status == "derived"
+
+
+def test_a_bolts_bend_between_its_two_places_turns_the_far_part(tmp_path):
+    """The bolts' straightness from the ground's holes to the arm's (a rate of
+    0.003 per unit length, read on an indicator, over the 3 each pair of pieces
+    spans): each bolt bows on its own within half the band, 0.0045, so the line
+    through the arm's two places (37 apart) turns the arm about the pilot by up
+    to 0.009 / 37, and the ball at x = 100 moves 100 times that. Until
+    2026-12-11 the bend moved the bolts' other end and reached nothing."""
+    model = bolted_clocking_model()
+    for e in model["edges"]:
+        if e["id"] == "bolts_between":
+            e["per_length"] = {"characteristic": "straightness", "rate": 0.003,
+                               "reading": "indicator",
+                               "source_ref": {**cite(".0030"), "kind": "spec"}}
+    (tmp_path / "topology_lev.json").write_text(json.dumps(model), encoding="utf-8")
+    records = bolted_records("arm", "ground")
+    for side in ("arm", "ground"):
+        records[f"lev:bolts@shank_at_{side}"] = CLOCKING_RECORDS["lev:arm@arm_clocking"]
+    ctx = bp.Context(model=zr.load_model(tmp_path), records=records,
+                     sweep=one_joint_sweep((0.0, 1.0, 0.0)), measure="m", stops={"low": 0},
+                     roots={"frame": "ground_datum"}, study_topology="lev")
+    (r,) = bp.edge_results(ctx, "lev", "bolts_between")
+    assert (r.status, r.zone.rule, r.moving, r.sign) == ("derived", "two_supports",
+                                                         "shank_at_arm", 1), (r.reason, r.detail)
+    assert r.stops["low"].worst_case == pytest.approx(100.0 * 0.009 / 37.0)
+    arm = next(h for h in r.held if h["part"] == "arm")
+    assert arm["carried_by"] == ["bolts"]
 
 
 def test_bolts_with_a_pilot_on_one_side_are_still_refused(tmp_path):
@@ -824,6 +934,225 @@ def test_bolts_with_a_pilot_on_one_side_are_still_refused(tmp_path):
 # --------------------------------------------------------------------------- #
 # A stop: two faces of two bodies touching across a ring                      #
 # --------------------------------------------------------------------------- #
+
+
+# --------------------------------------------------------------------------- #
+# A joint drawn as a line through two supports (2026-12-11)                   #
+# --------------------------------------------------------------------------- #
+
+#: Where the hinge is: a blade on two bearings in a hub, its axis along X at
+#: z = 30, the outboard support at x = 100 and the inboard at x = 40.
+HINGE_OUT, HINGE_IN, HINGE_Z = 100.0, 40.0, 30.0
+
+
+def hinge_model():
+    """The blade root as v2 draws it since 2026-12-11: no joint node, two
+    radial fits between the hub's two bores and the blade's two seats. Each
+    bore is placed by one callout from datum A (the hub's face, normal Z) and
+    datum B (the hub's axis, Z), written as an edge from each; both hang from
+    the hub's back face, the base's root. The blade's root is its boss."""
+    callout = "Ø 20.000 +0.020/0.000 with ⌖ Ø0.10 A B"
+    nodes = [node("hub_back", "hub"), node("hub_axis", "hub"), node("hub_face", "hub"),
+             node("hub_bore_out", "hub", size=size("hbo", 20.0, 20.0, 20.02)),
+             node("hub_bore_in", "hub", size=size("hbi", 20.0, 20.0, 20.02)),
+             node("blade_boss", "blade"),
+             node("blade_seat_out", "blade", fit_role="pin", size=size("bso", 20.0, 19.98, 19.99)),
+             node("blade_seat_in", "blade", fit_role="pin", size=size("bsi", 20.0, 19.98, 19.99))]
+    edges = [structural("back_to_face", "hub", "hub_back", "hub_face",
+                        band("back_to_face", 0.1, "10.00 ±0.10")),
+             structural("back_to_axis", "hub", "hub_back", "hub_axis"),
+             structural("face_to_out", "hub", "hub_face", "hub_bore_out",
+                        band("face_to_out", 0.05, callout)),
+             structural("axis_to_out", "hub", "hub_axis", "hub_bore_out",
+                        band("axis_to_out", 0.05, callout)),
+             structural("face_to_in", "hub", "hub_face", "hub_bore_in",
+                        band("face_to_in", 0.05, callout)),
+             structural("axis_to_in", "hub", "hub_axis", "hub_bore_in",
+                        band("axis_to_in", 0.05, callout)),
+             structural("boss_to_out", "blade", "blade_boss", "blade_seat_out",
+                        band("boss_to_out", 0.04, "⌖ Ø0.08 A B")),
+             structural("boss_to_in", "blade", "blade_boss", "blade_seat_in"),
+             fit("out_fit", "pin_in_bore", "blade_seat_out", "hub_bore_out"),
+             fit("in_fit", "pin_in_bore", "blade_seat_in", "hub_bore_in")]
+    return {"schema": "joby.tolerance_stack/topology/v0", "id": "hng", "title": "hinge",
+            "units": "mm", "parts": [{"id": p, "name": p} for p in ("hub", "blade")],
+            "bodies": [{"id": "base", "name": "base", "kind": "body", "parts": ["hub"]},
+                       {"id": "blade", "name": "blade", "kind": "body", "parts": ["blade"]}],
+            "nodes": nodes, "edges": edges}
+
+
+def axis_x(x, r=10.0, length=10.0):
+    return {"class": "cylinder", "origin": [x, 0.0, HINGE_Z], "direction": list(X),
+            "in_plane": [list(Y), list(Z)], "source": "bound", "occurrence": {"which": "only"},
+            "size": {"radius": r, "length": length,
+                     "ends": [[x - length / 2, 0.0, HINGE_Z], [x + length / 2, 0.0, HINGE_Z]],
+                     "piece_lengths": [length]}}
+
+
+HINGE_RECORDS = {
+    "hng:hub@hub_back": face_z(-10.0, 120.0),
+    "hng:hub@hub_axis": axis_z(0.0, -20.0, 0.0, 50.0),
+    "hng:hub@hub_face": face_z(0.0, 120.0),
+    "hng:hub@hub_bore_out": axis_x(HINGE_OUT), "hng:hub@hub_bore_in": axis_x(HINGE_IN),
+    "hng:blade@blade_boss": axis_x(10.0, 8.0),
+    "hng:blade@blade_seat_out": axis_x(HINGE_OUT), "hng:blade@blade_seat_in": axis_x(HINGE_IN),
+}
+
+
+def hinge_sweep(on_base, on_blade, at_x):
+    """A hinge joint between ``base`` and ``blade`` whose node (``hinge_node``)
+    the model does not draw, at x = ``at_x`` on the axis: the measure per unit
+    of each coordinate of its base-side point and its blade-side point."""
+    labels_a = tuple(f"hinge.point_a[{k}]" for k in range(3))
+    labels_b = tuple(f"hinge.point_b[{k}]" for k in range(3))
+    at = (at_x, 0.0, HINGE_Z)
+    joints = {
+        "hinge.point_a": bp.JointParameter("hinge", "point_a", "point", labels_a, "base",
+                                           "hinge_node", "hng", at),
+        "hinge.point_b": bp.JointParameter("hinge", "point_b", "point", labels_b, "blade",
+                                           "hinge_node", "hng", at)}
+    jacobian = [[s, s] for s in tuple(on_base) + tuple(on_blade)]
+    return bp.SweepGeometry(
+        path=Path("synthetic"), run_id="synthetic", parameters=labels_a + labels_b,
+        jacobian={"m": jacobian}, measure_values={"m": (0.0, 1.0)}, joints=joints,
+        bodies=("base", "blade"), links={},
+        to_model={b: bp.BodyMap(b, IDENTITY, (0.0, 0.0, 0.0), 0.0, ()) for b in ("base", "blade")},
+        world=[])
+
+
+def hinge_results(tmp_path, edge_id, sweep, records=HINGE_RECORDS):
+    (tmp_path / "topology_hng.json").write_text(json.dumps(hinge_model(), ensure_ascii=False),
+                                                encoding="utf-8")
+    ctx = bp.Context(model=zr.load_model(tmp_path), records=records, sweep=sweep, measure="m",
+                     stops={"low": 0}, roots={"base": "hub_back", "blade": "blade_boss"},
+                     study_topology="hng")
+    return ctx, bp.edge_results(ctx, "hng", edge_id)
+
+
+def test_a_joint_the_model_draws_as_two_fits_is_the_line_through_their_supports(tmp_path):
+    """No node is the hinge; its two fits between the same two bodies are its
+    supports, and the line through their points is its axis on both sides --
+    x = 100 and x = 40, 60 apart, along X."""
+    ctx, _ = hinge_results(tmp_path, "out_fit", hinge_sweep((0, 1, 0), (0, 0, 0), 70.0))
+    line = ctx.joint_lines(ctx.model.topologies["hng"])["hinge"]
+    assert isinstance(line, bp.JointLine)
+    assert line.fits == ("out_fit", "in_fit")
+    assert line.carriers == {"base": ("hub_bore_out", "hub_bore_in"),
+                             "blade": ("blade_seat_out", "blade_seat_in")}
+    assert line.points == ((HINGE_OUT, 0.0, HINGE_Z), (HINGE_IN, 0.0, HINGE_Z))
+    assert line.span == pytest.approx(60.0) and line.n == pytest.approx((-1.0, 0.0, 0.0))
+    assert ctx.supports()["out_fit"] == "the hinge joint"
+
+
+def test_a_bearing_fits_play_moves_the_hinge_on_the_blade_through_the_line(tmp_path):
+    """The outboard fit's clearance (bore max 20.02 less seat min 19.98: 0.04)
+    is one support's shift, a disk of 0.02 (``support_shift``); the blade-side
+    point at x = 70, halfway along the 60 from x = 100 to x = 40, moves half of
+    the outboard point's shift. Option (a) of
+    ISSUE_20261202_the_blade_roots_two_bearings_are_one_node_so_the_pitch_axis_is_not_a_line_through_two_supports.md:
+    the slide's reading, once per bearing."""
+    _, (r,) = hinge_results(tmp_path, "out_fit", hinge_sweep((0, 0, 0), (0, 1, 0), 70.0))
+    assert (r.status, r.zone.rule, r.zone.zone.kind) == ("derived", "support_shift", "disk")
+    assert r.zone.zone.radius == pytest.approx(0.02)
+    assert r.stops["low"].worst_case == pytest.approx(0.5 * 0.02)
+    # Overhung past the outboard support (x = 130), the point moves 1.5 times.
+    _, (r,) = hinge_results(tmp_path, "out_fit", hinge_sweep((0, 0, 0), (0, 1, 0), 130.0))
+    assert r.stops["low"].worst_case == pytest.approx(1.5 * 0.02)
+
+
+def test_a_bore_placed_from_two_datums_moves_in_the_freedoms_each_datum_places(tmp_path):
+    """Each hub bore is ⌖ Ø0.10 A B, written as an edge from A (the face,
+    normal Z) and one from B (the axis, Z): a support's shift, a disk of 0.05
+    (the bore carries the hinge's support). A places the bore along Z, B across
+    it (along Y). The hinge's base-side point at x = 70 sits halfway along the
+    line, so a measure that reads its Y moves by half of B's 0.05 and not at
+    all by A's, and one that reads its Z the other way round."""
+    reads_y, reads_z = hinge_sweep((0, 1, 0), (0, 0, 0), 70.0), hinge_sweep((0, 0, 1), (0, 0, 0), 70.0)
+    for edge_id, along_y, along_z in (("axis_to_out", 0.025, 0.0), ("face_to_out", 0.0, 0.025),
+                                      ("axis_to_in", 0.025, 0.0), ("face_to_in", 0.0, 0.025)):
+        _, (ry,) = hinge_results(tmp_path, edge_id, reads_y)
+        _, (rz,) = hinge_results(tmp_path, edge_id, reads_z)
+        assert (ry.zone.rule, ry.moving, ry.sign) == ("support_shift", edge_id.split("_to_")[1]
+                                                      .replace("out", "hub_bore_out")
+                                                      .replace("in", "hub_bore_in"), 1), edge_id
+        assert ry.stops["low"].worst_case == pytest.approx(along_y), edge_id
+        assert rz.stops["low"].worst_case == pytest.approx(along_z), edge_id
+
+
+def test_a_datum_that_moves_carries_the_bores_it_places_in_its_own_freedoms(tmp_path):
+    """The face A sits 10.00 ±0.10 above the hub's back face. Its shift moves
+    both bores along Z by the same 0.1 (A places them along its normal), so the
+    hinge's point moves 0.1 along Z and nothing across: what A places follows
+    A, what B places stays with B."""
+    _, (rz,) = hinge_results(tmp_path, "back_to_face", hinge_sweep((0, 0, 1), (0, 0, 0), 70.0))
+    assert rz.status == "derived", (rz.reason, rz.detail)
+    assert rz.stops["low"].worst_case == pytest.approx(0.1)
+    assert {h["feature"] for h in rz.held if h.get("shape") == "datum_placed"} == {
+        "hub_bore_out", "hub_bore_in"}
+    _, (ry,) = hinge_results(tmp_path, "back_to_face", hinge_sweep((0, 1, 0), (0, 0, 0), 70.0))
+    assert ry.stops["low"].worst_case == pytest.approx(0.0)
+
+
+def test_a_datums_share_drops_what_leaves_the_datum_where_it_is():
+    """``datum_share``: a twist of an axis datum about its own axis places
+    nothing (a clocking is a third datum's); a plane's slide in itself places
+    nothing; and the two shares of a feature's own twist from a plane and an
+    axis along its normal add back to it, less its turn about its own axis."""
+    axis = fd.Frame((0.0, 0.0, 0.0), Z, X, Y)
+    plane_ = fd.Frame((0.0, 0.0, 0.0), Z, X, Y)
+    bore = fd.Frame((100.0, 0.0, 30.0), X, Y, Z)
+    spin = bp.Twist((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0))
+    share = bp.datum_share(spin, axis, "cylinder", bore, of_datum=True)
+    assert share.d == pytest.approx((0.0, 0.0, 0.0)) and share.theta == pytest.approx((0.0, 0.0, 0.0))
+    slide = bp.Twist((0.0, 0.0, 0.0), (1.0, 2.0, 0.0), (0.0, 0.0, 0.0))
+    share = bp.datum_share(slide, plane_, "plane", bore, of_datum=True)
+    assert share.d == pytest.approx((0.0, 0.0, 0.0))
+    t = bp.Twist(bore.origin, (0.3, -0.2, 0.7), (0.5, 0.1, -0.4))
+    a = bp.datum_share(t, plane_, "plane", bore)
+    b = bp.datum_share(t, axis, "cylinder", bore)
+    assert bp._add(a.d, b.d) == pytest.approx(t.d)
+    assert bp._add(a.theta, b.theta) == pytest.approx((0.0, 0.1, -0.4))
+    assert bp.datum_share(t, axis, "sphere", bore) is None
+
+
+def test_a_support_with_no_frame_on_the_posed_occurrence_stops_the_row_that_moves_it(tmp_path):
+    """The inboard support framed on no occurrence the sweep poses (the
+    blade's inboard race bound on another blade's mesh): the line cannot be
+    drawn, and a deviation that moves one of its carriers says so."""
+    records = dict(HINGE_RECORDS)
+    for token in ("hng:hub@hub_bore_in", "hng:blade@blade_seat_in"):
+        records[token] = {**records[token], "occurrence": {"which": None}}
+    ctx, (r,) = hinge_results(tmp_path, "out_fit", hinge_sweep((0, 0, 0), (0, 1, 0), 70.0),
+                              records)
+    assert (r.status, r.reason) == ("gap", "unframed_support")
+    assert "in_fit" in r.detail and "hinge" in r.detail
+    assert ctx.joint_lines(ctx.model.topologies["hng"])["hinge"].startswith("unframed:")
+
+
+def test_a_fit_that_holds_another_part_on_the_root_part_moves_that_part_not_the_root(tmp_path):
+    """The compound lever's pilot (boss Ø 8.00 / 7.98 in a bore of 8.00 / 8.02:
+    0.04 loose) is the arm's, and the root's part is the ground. Its play moves
+    the arm across the pilot's axis by half the clearance, held in tilt by the
+    seat -- the ball at x = 100 moves 0.02 sideways. Until 2026-12-11 the root
+    part, the pilot's other end, stopped the row (``held_by_the_feature``):
+    ISSUE_20261209_the_locating_boss_framed_on_blade_1_stops_as_held_by_the_feature.md."""
+    model = lever_model(True)
+    for n in model["nodes"]:
+        if n["id"] == "arm_boss":
+            n["size"] = size("ab", 8.0, 7.98, 8.0)
+        if n["id"] == "ground_pilot_bore":
+            n["size"] = size("gpb", 8.0, 8.0, 8.02)
+    (tmp_path / "topology_lev.json").write_text(json.dumps(model), encoding="utf-8")
+    records = dict(RECORDS)
+    records["lev:arm@arm_boss"] = {**RECORDS["lev:ground@ground_pilot_bore"]}
+    ctx = bp.Context(model=zr.load_model(tmp_path), records=records,
+                     sweep=one_joint_sweep((0.0, 1.0, 0.0)), measure="m", stops={"low": 0},
+                     roots={"frame": "ground_datum"}, study_topology="lev")
+    (r,) = bp.edge_results(ctx, "lev", "arm_pilot")
+    assert r.status == "derived", (r.reason, r.detail)
+    assert r.stops["low"].worst_case == pytest.approx(0.02)
+    (held,) = r.held
+    assert (held["part"], held["shape"]) == ("arm", "seat_pilot_pattern")
 
 
 def stop_model():
@@ -1268,6 +1597,75 @@ def _edge(data, edge_id):
     return row
 
 
+#: The rows ISSUE_20261202_the_blade_roots_two_bearings_are_one_node_so_the_pitch_axis_is_not_a_line_through_two_supports.md
+#: and the three issues that hang on it named, each a gap on 2026-12-11 and
+#: each derived since the_blade_root_is_a_line_through_its_two_bearings.
+THE_HINGES_ROWS = (
+    "hub_main_bearing_seat_face_to_blade1_outboard_bearing_bore",
+    "hub_main_bearing_seat_face_to_blade1_inboard_bearing_bore",
+    "hub_main_bearing_bore_to_blade1_outboard_bearing_bore",
+    "hub_main_bearing_bore_to_blade1_inboard_bearing_bore",
+    "hub_main_bearing_seat_face_to_top_bearing_flange", "hub_top_flange_to_top_deck",
+    "hub_tan_link_mount_seat_to_top_deck",
+    "blade_root_outboard_seat_in_bearing_bore", "blade_root_inboard_race_on_outer_raceway",
+    "hub_boss_in_tan_link_mount_pilot", "blade_root_boss_in_pitch_arm_bore",
+    "blade_root_clocking_fastener_clearance", "blade_outboard_bearing_od_to_bore",
+    "pitch_arm_clocking_bolt_shank_root_to_arm",
+)
+
+
+@needs_real
+def test_real_the_blade_hinge_is_the_line_through_its_two_bearings(real_projection):
+    """v2 draws no hinge node: the line runs through the KP52BFS428 inner
+    ring's bore and the 212475-003 race's outside, about 70.8 apart along the
+    blade's axis; and every row that waited on it derives, the hub's datum rows
+    through the per-datum reading."""
+    line = real_projection["joint_lines"]["blade_hinge"]
+    assert line["fits"] == ["blade_root_outboard_seat_in_bearing_bore",
+                            "blade_root_inboard_race_on_outer_raceway"]
+    assert line["framed_by"] == ["blade_outboard_bearing_bore",
+                                 "blade_inboard_bearing_outer_race_od"]
+    assert line["span"] == pytest.approx(70.83, abs=0.05)
+    assert abs(line["direction"][0]) == pytest.approx(1.0, abs=1e-6)
+    assert real_projection["roots"]["blade"] == "blade_root_pitch_arm_locating_boss"
+    for edge_id in THE_HINGES_ROWS:
+        row = _edge(real_projection, edge_id)
+        assert row["status"] == "derived", (edge_id, row.get("reason"), row.get("detail"))
+    # The hub's axial chain moves the line: its 103.35 reaches pitch at both stops.
+    chain = _edge(real_projection, "hub_main_bearing_seat_face_to_top_bearing_flange")
+    (result,) = chain["results"]
+    assert result["qualifier"] == "first_order"
+    assert any(l["parameter"].startswith("blade_hinge.") for l in result["stops"]["minus7"]["levers"])
+
+
+#: The mount's fastener pattern on the hub: derived as a quiet 0.000 from
+#: 2026-12-11 until 2026-12-12, when a pattern held only in its clocking became
+#: a gap naming its datum.
+MOUNT_CLOCKING = "hub_main_bearing_bore_to_tan_link_mount_fasteners"
+
+
+@needs_real
+def test_real_the_mounts_clocking_row_is_a_gap_naming_datum_c(real_projection):
+    """[real] Hand case 3 of ``two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap``:
+    the rule table reads 212966-006's ⌖ Ø0.10Ⓜ A B C as a tube on one hole, and
+    the propagation says why that tube reaches nothing: the mount is held on
+    the hub by a seat, a pilot and the pattern, so the pattern holds only its
+    clocking, from datum C, which v2 does not draw."""
+    model = zr.load_model(TOPOLOGIES)
+    records = bp.choose_records(json.loads(FRAMES.read_text(encoding="utf-8")))
+    (z,) = [r for r in zr.edge_zones(model, "vpa_end_stop_v2", MOUNT_CLOCKING, records)
+            if r.status != "no_zone"]
+    assert (z.status, z.rule, z.zone.kind, z.zone.freedoms) ==         ("zone", "position", "axis_tube", ("shift_1", "shift_2", "tilt_1", "tilt_2"))
+    row = _edge(real_projection, MOUNT_CLOCKING)
+    (r,) = row["results"]
+    assert (row["status"], r["status"], r["reason"]) == ("gap", "gap", "no_rule")
+    assert (r["rule"], r["zone"]["kind"], r["zone"]["diameter"]) ==         ("position", "axis_tube", pytest.approx(0.10))
+    assert ("holds the 215175-001 tangential link mount on the propeller hub only in its "
+            "clocking (a seat and a pilot hold the rest)") in r["detail"]
+    assert ("⌖ Ø0.10Ⓜ A B C bounds that clocking from datum C, which the model does not "
+            "draw") in r["detail"]
+
+
 @needs_real
 def test_real_the_lug_reaches_the_pitch_links_ball_value_by_value(real_projection):
     """[real] The hand-worked joint: ⌖ Ø0.2 A B C over Ø0.1 A on the plate's
@@ -1447,11 +1845,18 @@ def test_real_the_lug_is_waiting_on_its_binding_or_derived(real_projection):
 #: the feather stack's two faces move both stops, the travel's only the low.
 STOP_ROWS = {
     "gas_spring_mount_datum_a_to_end_stop": ("minus7", "plus72"),
-    "piston_head_lower_face_flatness": ("minus7", "plus72"),
     "gas_spring_mount_flange_to_end_stop": ("minus7",),
     "piston_cover_flange_to_end_stop": ("minus7",),
     "piston_head_lower_thickness": ("minus7",),
     "piston_head_upper_thickness": ("minus7",),
+}
+
+#: The stop rows whose callout is an orientation to a datum, not a slab: each
+#: tilts its face across a round footprint, so the ring it meets moves by the
+#: tilt at the ring's radius. Since 2026-12-11 the lower head's lower face cites
+#: its own ∥ 0.05 A (handoff the_fresh_reads_sure_findings_are_entered_in_the_model).
+STOP_TILT_ROWS = {
+    "piston_head_lower_face_flatness": ("minus7", "plus72"),
 }
 
 
@@ -1491,7 +1896,11 @@ def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(rea
     row the contact reaches moves its stop by exactly the first cut's
     contribution: every face is at least as wide as the ring it meets, so a
     slab's shift reaches further than its tilt. A row the first cut gives one
-    stop moves only that one. The piston body's two rows (2026-12-09, handoff
+    stop moves only that one. A row whose callout is an orientation to a datum
+    (STOP_TILT_ROWS) is no slab: it tilts across its round footprint, and the
+    ring inside it moves by the first cut's number times the ring's radius over
+    the footprint's -- equal to the first cut where the ring is at the edge of
+    the face (+72), a little under it where the ring is inside (-7). The piston body's two rows (2026-12-09, handoff
     the_piston_body_is_held_in_the_end_stop_model) reach both contacts through
     the shoulder the top face places: their slab is on the top face, whose
     reach (19) is narrower than the ring it tilts, so the tilt governs -- the
@@ -1516,6 +1925,22 @@ def test_real_each_stop_row_moves_its_stops_contact_by_the_first_cuts_number(rea
                 assert "actuator.value" in result["moves"]
             else:
                 assert got["worst_case"] == 0.0, (edge_id, stop)
+    for edge_id, moved in STOP_TILT_ROWS.items():
+        row = _edge(real_projection, edge_id)
+        (result,) = [r for r in row["results"] if r["status"] == "derived"]
+        assert result["rule"] == "face_orientation", edge_id
+        footprint = result["zone"]["footprint"]
+        assert footprint["shape"] == "round", edge_id
+        reach = footprint["half_1"]
+        for stop in moved:
+            got = result["stops"][stop]
+            want = row["first_cut"][stop]["contribution"]
+            radius = got["contact"]["radius"]
+            assert radius <= reach * (1 + 1e-9), (edge_id, stop)
+            assert got["contact"]["stop"] == stop
+            assert got["worst_case"] == pytest.approx(got["tilt_part"], rel=1e-12)
+            assert got["worst_case"] == pytest.approx(
+                want * min(radius, reach) / reach, rel=1e-6), (edge_id, stop)
     for edge_id in ("piston_body_flange_seat_to_top", "piston_body_shoulder_to_top"):
         row = _edge(real_projection, edge_id)
         assert (row["status"], row["topology_id"]) == ("derived", "vpa_end_stop_v2"), edge_id

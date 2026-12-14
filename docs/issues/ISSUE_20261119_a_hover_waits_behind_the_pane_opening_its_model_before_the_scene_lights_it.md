@@ -1,10 +1,10 @@
 ---
 type: bug
 priority: med
-status: deferred
+status: resolved
 class: serial_queue_head_of_line_blocking
 defer_until: 2026-12-22
-resolution: deferred 2026-11-21 (triage) -- med beyond tolstack's budget of 3 (spent on the three batch-merge handoffs plus one unroutable high); a design call with options, re-triage on wake | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): med beyond tolstack's budget of 3 (spent: tree_holds_still, clocking bolts, fixture drift); deferred to 2026-12-22
+resolution: deferred 2026-11-21 (triage) -- med beyond tolstack's budget of 3 (spent on the three batch-merge handoffs plus one unroutable high); a design call with options, re-triage on wake | woke 2026-12-08 -- date trigger passed; re-triaged (triage 2026-12-08): med beyond tolstack's budget of 3 (spent: tree_holds_still, clocking bolts, fixture drift); deferred to 2026-12-22 | resolved 2026-12-12 by the_pane_answers_a_hover_while_it_opens -- options 1 and 2 both built; the window left is the pane's boot, filed as ISSUE_20261212_a_hover_in_the_panes_first_seconds_waits_for_its_boot_and_its_first_part
 area: annotate/exec-queue
 audience: strategy
 reporter: agent
@@ -78,3 +78,33 @@ not only by when the light lands.
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 Routed to batch 3 (named in the batch 2 reviewer's handoff): the one thing here a reader hits today. For tens of seconds after the pane opens a hover lights nothing and a tree right-click shows nothing. Takes the 3D-pane suite's flake and the first-write timing with it.
+
+## Resolved 2026-12-12 -- the_pane_answers_a_hover_while_it_opens
+
+Both options were built, not one. Option 2 alone did not help on the end-stop
+model: there the model's own parts are the scope's targets, so `isolate parts`
+was still 30 s of loads.
+
+- `isolate parts` answers once its named parts are open. The faint rest loads
+  after it, outside the queue, four at a time, each batch waiting for the
+  queue to empty and for an idle turn (`loadScopeContext`).
+- The page's `light` runs once the pane has loaded, not behind the queue
+  (`AA.UNQUEUED_VERBS`). A part the light names opens first
+  (`AA.nextToLoad`), and a part opened after the light arrived is drawn lit.
+- A cold scope is framed on its first part, then again over all of them
+  unless the reader has moved the camera. Before this the canvas stood empty
+  until every part was open.
+
+A pin hovered 3-5 s after the pane's iframe appears, served from a scratch root
+on a quiet box, hover to lit in the scene:
+
+| | before | after |
+|---|---:|---:|
+| end-stop model, map pin | 38.7-45.7 s | 7.3-9.0 s |
+| kinematic page, body row | 18.5-19.1 s | 9.4-13.9 s |
+
+What is left is the pane's boot (its gate opens 6-10 s after the iframe
+appears) and the lit part's own load (3-4 s). That is
+`ISSUE_20261212_a_hover_in_the_panes_first_seconds_waits_for_its_boot_and_its_first_part.md`.
+The lesson (`LESSONS_20261212_the_pane_answers_a_hover_while_it_opens.md`)
+has the commands.

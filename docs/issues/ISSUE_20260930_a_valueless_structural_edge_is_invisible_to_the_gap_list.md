@@ -1,7 +1,8 @@
 ---
 type: feature
 priority: med
-status: deferred
+status: resolved
+handoff: docs/sessions/HANDOFF_20261212_a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived.md
 area: topology-projection
 reporter: agent
 audience: strategy
@@ -126,3 +127,13 @@ dimension), each of them would read this chip. The walk opened only these two.
 ## Strategy disposition, 2026-12-11 (burndown #8)
 
 Routed to batch 3 (named in the batch 2 reviewer's handoff): on today's page v2's open structural edges read "DERIVED, the quantity a study computes" beside their own Open note, and the gap list skips them.
+
+## Resolved 2026-12-13 (a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived)
+
+`value_source` is `derived` only on a `gap` edge; a `structural` edge with no
+value is `open` and is a `no_value_recorded` gap row, sorted above
+`unverified_value`, its line the edge's `open` statement where it has one. The
+Preview's chip reads "open — no value on record yet" (its hover the statement),
+the grid row's mark says the same, and a derived gap row has a mark of its own.
+Every gap row links to its edge. On this tree's models: v2 lists 28, v1 18
+(`docs/sessions/lessons/LESSONS_20261212_a_valueless_structural_edge_is_on_the_gap_list_and_never_reads_derived.md`).

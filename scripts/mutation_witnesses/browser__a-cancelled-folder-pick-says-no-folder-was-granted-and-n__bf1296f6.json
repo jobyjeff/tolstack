@@ -1,0 +1,15 @@
+{
+  "tier": "browser",
+  "suite": "the grid is the checklist (every line of the topology file a grid row, its three facts, a count as its filter, a sign-off from the Preview, the study's rows)",
+  "expect_red": "a cancelled folder pick says no folder was granted and nothing was written",
+  "mutations": [
+    {
+      "contract": "Sign's line reads a refused folder in everyday words.",
+      "note": "Declared with the guard by handoff the_small_findings_of_the_batch_1_walk_are_fixed (2026-12-11). The line under Sign prints the browser's exception again, as the batch 1 walk saw.",
+      "file": "apps/viewer/views/checklist.js",
+      "find": "        draft.said = VA.folderAskWords(err, true);",
+      "replace": "        draft.said = String(err && err.message || err);",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_small_findings_of_the_batch_1_walk_are_fixed.md"
+    }
+  ]
+}

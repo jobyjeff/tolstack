@@ -401,7 +401,7 @@ words are printed in everyday words wherever the page names one
 | `cylindrical_slide` | `hub_to_pitch_plate_spindle_coaxiality` |
 | `thread` | none on a committed topology yet |
 | `clearance` | `end_stop_clearance` |
-| `revolute` (a reader's "rotary") | the node `hub_blade1_root_bearing_bore` |
+| `revolute` (a reader's "rotary") | the node `hub_blade1_root_bearing_bore` (v1; v2 draws the blade's hinge as its two bearings' fits, "A joint drawn as a line") |
 | `fastener_pattern` | the nodes `pitch_arm_blade_root_clocking` (v1) and `tan_link_mount_fastener_clocking` (v2) |
 | `press_fit` | `pitch_link_flanged_bushing_press_fit` (v2): a bushing held in its bore by interference |
 | `transition_fit` | `pitch_link_straight_bushing_transition_fit` (v2): a bushing whose fit may close either way, so it is held by the fastener |
@@ -1082,7 +1082,7 @@ rule `provenance.structure`'s reading of element order already follows.
 
 ### Where an edge's value comes from
 
-Three cases, and the difference matters:
+Four cases, and the difference matters:
 
 1. **`dimension`, inline** — topology-first authoring, for a system with no
    stack behind it. This is what `topology_vpa_pitch_linkage.json` does.
@@ -1092,16 +1092,23 @@ Three cases, and the difference matters:
    (and what `topology_vpa_output_to_pitch_plate.json` did before they folded in),
    and it is what makes the L1 proof mean something: those edges contain **no numbers at
    all**, so it cannot drift away from the stack it re-expresses.
-3. **neither** — a **derived gap**: the quantity a study computes. It is a real
-   edge (two real interfaces) and it is refused inside a study's `selection`,
-   because a study cannot sum the answer it is being asked for. Name it in
-   `closes` instead.
+3. **neither**, on a `gap` edge — a **derived gap**: the quantity a study
+   computes. It is a real edge (two real interfaces) and it is refused inside a
+   study's `selection`, because a study cannot sum the answer it is being asked
+   for. Name it in `closes` instead.
+4. **neither**, on a `structural` edge — an **open** dimension: a dimension of
+   a named part nobody has a number for. Its value source is `open`, never
+   `derived` (until 2026-12-13 the page called it "the quantity a study
+   computes"), and the model's gap list carries it as `no_value_recorded`,
+   above the values with nothing behind them.
 
 A structural edge with no value because its sheet does not give one may say so
 in words in `open` (2026-12-09): the feature and the sheet that leaves it
-unplaced. The zone rules carry it as that edge's `no_value` reason, so the gap
-row reads it (the end-stop model's `hub_blade_axis_offset`: 212966-006 ties the
-boss to none of its datums).
+unplaced. The zone rules carry it as that edge's `no_value` reason, and the
+model's gap list and its Preview chip read it too (2026-12-13), so the gap
+row reads it (the end-stop model's `hub_boss_to_tan_link_mount_fasteners`:
+212966-006 ties the boss to none of its datums; until 2026-12-11 it was
+`hub_blade_axis_offset`, which went with the joint node it ran to).
 
 ### A study, in outline
 
@@ -1439,7 +1446,7 @@ counts components rather than assuming one either way.
 Handoff `model_v2_is_the_end_stop_linkage_in_five_bodies_and_the_nav_switches_models`
 (2026-11-08): the first rung of the reset in
 `dispatch/docs/strategy/drafts/DRAFT_tolerance_analysis_over_the_kinematic_model.md`.
-The graph: 40 parts, 112 interfaces, 151 edges, 52 branch points, 40 grounded
+The graph: 40 parts, 114 interfaces, 157 edges, 58 branch points, 44 grounded
 loops, 42 gap edges. No edge carried a dimension at founding, and each said what
 would close it. Its one study is the blade-pitch kinematic study on borrowed bands
 (2026-11-22, "A kinematic study on a model that reuses another's ids", below);
@@ -1649,6 +1656,18 @@ and another under the inner race, which replaces the stand-in, and the race's
 two faces on the two tabs' inner faces (two nodes on both parts; the slot is
 215071-C's 7.14 +0.05/0.00). The washer and nut on the far tab and the plastic
 217970-001 washer outside the race are not authored.
+
+Since 2026-12-12 (handoff `the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered`;
+Jeff's rule: a pin held at two places is a line through two points) the bolt
+has a station at each tab with the race's between them, and two straightness
+spans through the race's, as the plate's bolts do. Its fit in the link bore
+stays one, from the countersunk tab's station: a second from the far tab would
+hold it by a seat and two pilots on one part, which no held shape reads. The
+same handoff entered the blade's axial chain through its inboard bearing, an
+angular contact ball bearing: the hub's two bearing shoulders (212966-006's
+57.750 ±0.050 apart), the 212475-003 race's datum A seated on the inner one
+(one node on both parts), and the raceway and the blade's integral race each
+placed along the axis from its datum A. The joint itself stays `pin_in_bore`.
 
 Since 2026-12-02 (handoff `the_december_2_rulings_are_entered`; Jeff: *"Yes
 NAS6304U10D are the clocking fasteners"*) the two clocking bolts are one part
@@ -1885,7 +1904,9 @@ table against it, row for row:
 | `cylindrical_slide` | `cylindrical_slide` (the plate on its two guide rings) | the slide's axis: the line through the two rings' middles | `axis_two_points` | half the largest diametral clearance at each ring | the span between the two rings' middles: the bushing tipping term |
 | `two_supports` | a position or a fit on a bore in two coaxial pieces (a shaft held at two places by one part) | the shaft's axis: the line through the two pieces' middles | `axis_two_points` | half the callout's diameter, or half the largest diametral clearance, at each piece | the span between the two pieces' middles |
 | `support_shift` | a position on a bore, or a fit, at one support of a shaft held at two places by two parts | the support's point across the shaft's axis; the propagation draws the line through the two supports | `disk` | half the callout's diameter, or half the largest diametral clearance | nothing: the support's own tilt is not used |
-| `ruled_zero` | a structural edge Jeff ruled zero where no sheet prints one: a 0 / 0 / 0 dimension, confidence `ruled`, no callout | nothing: it holds every freedom of the far feature | `none` | — | — |
+| `ruled_zero` | a structural edge, or a fit, Jeff ruled zero where no sheet prints one: a 0 / 0 / 0 dimension, confidence `ruled`, no callout | nothing: it holds every freedom of the far feature | `none` | — | — |
+| `ruled_band` | a structural edge from an axis to an axis carrying a band Jeff ruled where no sheet prints one as a callout: a derivation over a sheet's cells, confidence `ruled`, no callout | the far axis's centre across the near one: no tilt | `disk` | the band's half-width | nothing |
+| `profile_radial` | a profile of a surface of revolution to the axis it turns about, which Jeff ruled a radial band (a race its balls make radial contact on) | the far feature's centre across the near axis: no tilt | `disk` | half the profile's width | the far feature's axis on the near one |
 | `square_to_bore` | an edge from a bore to a face square to it, carrying the face's perpendicularity to that bore | the face's tilts, from the bore: no shift (the edge places nothing along the bore) | `orientation` | the callout's width | the face's footprint |
 | `straightness_per_length` | a straightness a fastener's sheet prints per inch of length, between two places on its shank | the far place's axis across it, from the near place's | `disk` | the rate times the shank length the two places span (capped at a printed overall), half of it for an indicator reading, all of it for a line element | the two places' measured spans, on one occurrence |
 
@@ -1904,8 +1925,29 @@ deviation and are never added. Where the pair has a pinned intersection
 axis, since 2026-12-02) the position's row is the one zone both are at once,
 `axis_tube_and_orientation`, and the lower segment's statement is `no_zone`
 naming it. Its worst case is a weighted Fermat point, solved exactly and pinned
-against a brute force (`tests/test_feature_dof.py`). Any other pair (a ± and an
-orientation of one face) is returned as two rows, each flagged with the other.
+against a brute force (`tests/test_feature_dof.py`). A face's ± and its
+orientation (∥ or ⊥ to a datum) are such a pair too, since 2026-12-12
+(`slab_and_orientation`): the face's tilt is bounded by the tighter of the two
+and its shift by what the slab leaves, one zone pinned the same way. They pair
+on one callout, or on two edges that both run from the same face to it -- the
+orientation's datum is then the face the ± is measured from, so both bound one
+relative tilt; the ±'s row takes the intersection and the orientation's row is
+`no_zone` naming it. An orientation from another face bounds the tilt against
+that face, not this one: the slab stands, and its row says so. Any other pair is
+returned as two rows, each flagged with the other.
+
+**A profile Jeff ruled radial is a disk** (2026-12-12). The blade's inboard
+bearing has slot-loaded balls that roll up the root fitting's fillet and run in
+the outer race's groove; Jeff ruled the fillet's profile to its axis a radial
+band, "a pure radial contact" (2026-12-02), and the outer race's raceway is read
+the same way by extension, as the fillet's mate. A profile on an edge from an axis to
+a cylinder-framed surface about it, whose sheet, width and datums
+`zone_rules.RADIAL_PROFILE_RULINGS` names, is `profile_radial`: the far surface's
+centre within half the profile's width across the axis, no tilt -- the reading
+`ruled_band` gives an axis from an axis. The other profile frames stacked on the
+same callout are `no_zone`: one to more datums is wider across the axis, one to
+none bounds form. A far frame that is not about the near axis (`zone_rules.COAXIAL_TOLERANCES`)
+is a `no_frame` gap with the miss in its detail, never a disk in the wrong place.
 
 **A shaft held at two places takes its axis from both** (2026-12-02, Jeff's
 note on the double-shear joints: "model the pin/shaft/blade root axis as a line
@@ -1938,8 +1980,13 @@ holes are neither a pattern nor two pieces, the gap's detail says which they are
 citation is `ruled` and quotes no callout (the SOP's Step 5c, "A ruling") has
 no text to take a kind from. A band of zero on both sides is `ruled_zero`: the
 far feature held in every freedom, counted and printed with the ruling as its
-citation and `ruled` as its confidence. A ruled band that is not zero stays a
-`no_ruled_rule` gap that says so (a distinct reason since 2026-12-10: the band
+citation and `ruled` as its confidence. A ruled band that is not zero, on an
+edge from an axis to an axis, is `ruled_band` (2026-12-11): the far axis's
+centre within the band's half-width across the near one, a disk with no tilt --
+the outboard bearing's bore from its outside, MS27642-52's eccentricities read
+as MIL-B-7949E 4.5.2 defines them (an indicator's variation over a turn, twice
+the offset) plus half its radial internal clearance. Any other ruled band stays
+a `no_ruled_rule` gap that says so (a distinct reason since 2026-12-10: the band
 waits on a rule, not on a drawing, so the study page counts it as being built).
 
 **A footprint is the points the face reaches** (2026-12-02). The frames
@@ -1958,6 +2005,15 @@ whose reach in every direction is the face's own, so a tilt bounded over it is
 overstated by at most outer over reach and never understated; on a closed ring
 it is the outer radius. A stop's contact reads the same radius.
 
+**A rectangle is a footprint at its smallest reach** (2026-12-11). Any other
+face that misses its rectangle's corners -- a rectangle with rounded corners,
+or a shape that is no rectangle at all -- is the same rectangle scaled about
+its centre until every corner is on its hull (`reach_scale`; the tangential
+lug seat, 23.14 x 19.47 with its corners rounded). That rectangle lies inside
+the hull and the hull inside the full rectangle, so a tilt bounded over it is
+overstated by at most `1 / reach_scale` and never understated. The frames
+projection keeps the full rectangle as `bounding_half_extents`.
+
 **A straightness per inch is a band over the length it spans** (2026-12-09).
 NAS8703, NAS6304 and NAS1153 print shank straightness as a rate per inch of
 length, never a band. An edge between two places on one shank carries the rate
@@ -1965,11 +2021,14 @@ as `per_length` (the characteristic, the rate, how the sheet reads it, a
 printed overall cap, its citation) in place of a dimension. The band is the
 rate times the length the two places span end to end along the far place's
 axis -- each place's measured span, or its bore's for a shank framed from its
-bore -- read off the model's frames on the occurrence it poses. The far place's
+bore -- read off the model's frames on the occurrence it poses. Where both
+places are in the same number of pieces (two bolts on one line, 2026-12-11),
+each piece of the far place pairs with the nearest piece of the near place
+along the axis, one shank per pair, and the longest pair's span is the length. The far place's
 centre moves across its axis within half the band where the sheet reads it on
 an indicator (FIM, TIR: twice the axis's offset), all of it where it bounds the
 shank's line elements, and does not tilt. Two places on another occurrence, or
-both measured in pieces, are a `no_length` gap.
+in pieces of different counts, are a `no_length` gap.
 
 **An edge from a bore to a face square to it** (2026-12-09). Where an edge
 runs from a bore to a face and its callout holds the face square to something,
@@ -1980,9 +2039,15 @@ onto the edge, and each reads `no_zone` saying what it bounds instead.
 
 **What a fit says.** A gap edge's `interface` picks its row. Its two diameters
 are each end node's `size`, a dimension with its own citation; the clearance is
-a two-term `fold()`. Which end is the pin is read off the node's id
+a two-term `fold()`. Which end is the pin is the node's declared `fit_role`
+(`topology.FIT_ROLES`, since 2026-12-11), else read off the node's id
 (`zone_rules.PIN_MARKS`, `HOLE_MARKS`): two holes means the part between them
-is not in the model, a gap. An engaged length is the overlap of the two
+is not in the model, a gap. The role is declared where the id misreads it --
+a shared id cannot be renamed (the pitch plate's pilot boss keeps v1's
+`pitch_plate_spindle_bore_axis`), and a seat or an inboard race carries no
+mark. A fit Jeff ruled zero on the edge itself (a 0 / 0 / 0 dimension,
+confidence `ruled`, no callout: the inboard race's balls on their raceway) is
+`ruled_zero` whatever its ends' diameters say. An engaged length is the overlap of the two
 cylinders' measured spans along the hole's axis, and the tube's origin is the
 overlap's middle. A pin framed from its bore across the fit itself (a bolt with
 no mesh) takes the bore's span, and the row says so: a pin is at least as long
@@ -2039,7 +2104,8 @@ datum letters are carried on the zone and nothing more is read from them,
 beyond the seat, pilot and pattern order above. Bonus tolerance from Ⓜ or Ⓛ:
 the zone is the stated size and the modifier is printed on the row. Profile of
 a surface that is not a plane, a cylinder or a sphere, and any profile frame
-that is not a general note standing in for a ±: a gap (`no_rule`).
+that is not a general note standing in for a ± and not one Jeff ruled radial
+(`profile_radial`, above): a gap (`no_rule`).
 
 ## A deviation reaches every joint on its body
 
@@ -2118,8 +2184,69 @@ joint of one body by one rigid motion changes the measure by nothing --
 except the turn about the assembly X axis on the base and on the blade, worth a
 degree per degree, because blade pitch is the blade's turn about that axis read
 against the base. So the base's root is the hub's spindle axis (the assembly
-frame) and the blade's the blade root's bearing bore; the pitch plate's is
-immaterial. The residuals are written into the projection per body per stop.
+frame) and the blade's the boss the pitch arm sits on (216332's datum B, since
+2026-12-11; until then the joint node that is now two bearings); the pitch
+plate's is immaterial. The residuals are written into the projection per body
+per stop.
+
+**A joint drawn as a line through two supports** (2026-12-11, Jeff's
+two-support rule of 2026-12-02 applied to the blade root: "two separate
+bearings that ride on separate seats on different metallic inserts on the
+blade"). Where a sweep joint between two bodies names a node the model does not
+draw, and the model holds the two bodies by exactly two radial fits between
+them, those fits are the joint's supports (`body_propagation.joint_lines`):
+the blade's hinge on the KP52BFS428 outboard bearing and on the inboard race.
+Its axis is the line through the two supports' points on both bodies, each
+point the first frame on the posed occurrence among the fit's hole, its pin,
+and -- where the hole's part is pressed into a bore -- that part's outside and
+the bore (`line_support_carriers`). Each body's side of the joint moves as that
+line does when the body's carriers move, exactly as a shaft held at two places
+does: a support's shift moves the joint by its fraction along the span, the
+axis turning by the difference over the span. So each bearing fit is a fit
+between two bodies whose play moves the joint on the blade's side through the
+line (the slide's reading, once per bearing), and every feature that carries a
+support reads a position as the support's shift alone (`support_shift`). The
+line's points, span and carriers are written into the projection
+(`joint_lines`). A support with no frame on the posed occurrence stops a row
+that moves a carrier (`unframed_support`).
+
+**A bore placed from two datums moves per datum** (2026-12-11). 212966-006
+places each blade bore ⌖ Ø0.10Ⓛ A B C, written as two edges of one callout,
+from A (the seat face) and from B (the main bearing bore). Each bore is then
+reached from both, so graph domination cannot say which dimension moves it.
+For the features that carry a joint line's support, each such dimension moves
+its feature in what its datum places (`datum_share`): a plane what moves the
+feature along its normal, an axis what moves it across. The two shares add
+back to the whole, less the turn about the feature's own axis. A datum that
+moves carries the features it places in its own share -- dropping first what
+leaves the datum where it is, a plane's slide in itself and an axis's turn
+about itself (a clocking is a third datum's) -- and what only those features
+hold moves with them. A datum is never moved by the inverse of what it places
+(the mount's fastener holes, ⌖ from B, move the holes). The lugs and the
+mount's attachment bore are written the same way but are one study row each,
+carrying the whole band on one edge, and keep that reading.
+
+**Bolts carry the joint they make** (2026-12-11). A clocking joint whose two
+hole sets the same bolts pass through (the arm's holes and the root's, a part
+held `two_patterns`) is carried by them: where the deviation moves the bolts'
+place in one part's holes -- their clearance in the other part's holes, or
+their bend between the two -- that part follows them through the joint, in
+the freedom its pattern member keeps. A per-inch straightness between two
+places each in two pieces (two bolts on one line) is read at each piece, each
+bolt bowing on its own, so the far place is the line through its pieces.
+
+**A fit that holds another part on the root's part** moves that part on the
+root, never the root (2026-12-11): the pitch arm's bore on the boss.
+
+**A pattern held only in its clocking is a gap, never a quiet zero**
+(2026-12-12). Where a part is held by a seat, a pilot and a fastener pattern,
+the pattern member keeps nothing but the turn about its axis. A position on
+one of its holes is a tube with no turn among its freedoms, so it reaches
+nothing that joint lets through and would derive zero, though what the callout
+bounds there is the clocking, from its third datum (the mount's ⌖ Ø0.10Ⓜ A B C
+on the hub, sheet 6). No rule reads a pattern's clocking from a position, so the
+row is `no_rule`, its detail naming the datum and whether the model draws it
+(`body_propagation.unread_clocking`).
 
 **A link is its length.** A feature on a link moves one of its ball centres;
 only the motion along the line between the centres counts, through the sweep's

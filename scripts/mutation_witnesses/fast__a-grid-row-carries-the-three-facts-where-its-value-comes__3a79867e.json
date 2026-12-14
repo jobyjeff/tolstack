@@ -1,0 +1,15 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a grid row carries the three facts: where its value comes from, a feature's bound surface, and who verified it and when -- or changed, or nothing",
+  "mutations": [
+    {
+      "contract": "a verdict that is not a plain check is said in the verified cell",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_grid_is_the_checklist.md",
+      "note": "Declared with the guard by handoff the_grid_is_the_checklist (2026-12-11). A wrong line reads like a checked one: who and when, and no verdict.",
+      "file": "apps/viewer/views/topology.js",
+      "find": "if (v.word && v.word !== \"changed\" && v.state !== \"checked\") {",
+      "replace": "if (false) {"
+    }
+  ]
+}

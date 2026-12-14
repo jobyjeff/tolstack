@@ -77,10 +77,19 @@ def v1_view():
 MODEL_V2_COUNTS = {
     # 2026-12-09 (the_piston_body_is_held_in_the_end_stop_model): the piston
     # body's top face, one feature; its two dimensions in and the bore-to-shoulder
-    # edge out, one dimension more.
-    "bodies": 5, "parts": 40, "features": 137, "dimensions": 109,
+    # edge out, one dimension more. 2026-12-11: the gas-spring mount's boss
+    # from its datum B, one more. 2026-12-11 (the_blade_root_is_a_line_through_
+    # its_two_bearings): the blade's hinge node out (two shared features, one
+    # contact between bodies, one joint) with the three edges on it, and the
+    # boss's squareness to the shoulder in: two features and two dimensions fewer.
+    # 2026-12-12 (the_blades_axial_chain_and_the_arm_bolts_two_stations_are_entered):
+    # the hub's two bearing shoulders, one of them the inboard race's seat (a
+    # contact inside ground, one interface), the arm bolt's link-bore station
+    # split in two: four features; the axial chain's six dimensions and the
+    # bolt's second straightness span, seven.
+    "bodies": 5, "parts": 40, "features": 139, "dimensions": 115,
     "interfaces": 67, "contacts": 25, "gaps": 42,
-    "between_bodies": 10, "within_bodies": 57, "joints": 50,
+    "between_bodies": 9, "within_bodies": 58, "joints": 49,
     # Since 2026-12-03 (the_hubs_chain_runs_from_the_blade_bores_to_the_link_mount)
     # the blade's two bearings and the hub's chain: two parts (the KP52BFS428
     # outboard bearing, the 212475-003 inboard outer race); ten features (the
@@ -169,8 +178,9 @@ MODEL_V2_COUNTS = {
 #: bolts' two pattern fits where one hole-to-hole edge was); the blade 10 since
 #: the 2026-12-03 review, the hole-to-hole edge back beside them as the arm's
 #: clocking joint (`pitch_arm_clocking_holes_on_blade_root`).
-#: Ground 19 since 2026-12-03: the two blade bearings' shrink fits.
-MODEL_V2_WITHIN = {"base": 19, "pitch_plate": 24, "blade": 10, "tan_link": 2, "pitch_link": 2}
+#: Ground 19 since 2026-12-03: the two blade bearings' shrink fits; 20 since
+#: 2026-12-12, the inboard race's face seated on the hub's shoulder.
+MODEL_V2_WITHIN = {"base": 20, "pitch_plate": 24, "blade": 10, "tan_link": 2, "pitch_link": 2}
 
 
 def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
@@ -196,12 +206,15 @@ def test_model_v2_has_the_counts_the_strategy_session_derived(v2_view):
 #: the dimension from its bore to it (7, 6 -> 8, 7), and the bushing is ground's.
 #: Since 2026-12-03 the hub carries its datums A and B and blade 1's two
 #: bearing bores, the top bearing bore's floor and the top of the boss, and the
-#: eight edges between them and the mount (4, 3 -> 10, 11).
+#: eight edges between them and the mount (4, 3 -> 10, 11). Since 2026-12-11 the
+#: blade's hinge node and the open edge to it are gone (10, 11 -> 9, 10). Since
+#: 2026-12-12 it carries the two bearing shoulders and three edges to them: the
+#: 57.750 between them and each one's runout to its bore (9, 10 -> 11, 13).
 MODEL_V2_BASE_PARTS = {
-    "hub": (10, 11),
+    "hub": (11, 13),
     "tan_link_mount_215175_002": (9, 8),
     "sealed_bushing_214723_002": (4, 3),
-    "gas_spring_mount_213668_002": (9, 8),
+    "gas_spring_mount_213668_002": (9, 9),  # +1 2026-12-11: the boss from B
     "piston_cover_214958_002": (4, 3),
 }
 
@@ -223,8 +236,9 @@ def test_model_v2_interfaces_inside_a_body_are_grounds_nine_the_plates_sixteen_t
     assert within == MODEL_V2_WITHIN
     between = [i["id"] for i in v2_view["interfaces"] if i["within"] is None]
     # 10 since 2026-12-03: the blade root's two bearing supports, each a fit
-    # between ground and the blade beside the pitch axis's joint node
-    assert len(between) == 10
+    # between ground and the blade beside the pitch axis's joint node; 9 since
+    # 2026-12-11, the joint node gone (the hinge is the line through the two)
+    assert len(between) == 9
     for interface in v2_view["interfaces"]:
         if interface["within"] is None:
             assert len(interface["bodies"]) == 2, interface["id"]
@@ -269,6 +283,10 @@ MODEL_V2_INNER_JOINTS = {
         "pitch_arm_clocking_holes_on_blade_root"},
     ("bolt_nas8703du8", "pitch_arm"): {
         "pitch_arm_bolt_head_seat", "pitch_arm_bolt_in_link_bore"},
+    # The inboard race shrunk into its bore and seated on the bore's shoulder
+    # (2026-12-12, 214373-003 note 6).
+    ("blade_inboard_bearing_outer_race_212475_003", "hub"): {
+        "blade_inboard_bearing_outer_race_shrink_fit", "hub_blade1_inboard_bearing_shoulder"},
     ("pitch_arm", "pitch_link_lower_inner_race"): {
         "pitch_link_lower_inner_race_near_tab_seat", "pitch_link_lower_inner_race_far_tab_seat"},
     # The plate's own features since 2026-11-20: 215177-001 is the container.
@@ -299,7 +317,8 @@ MODEL_V2_INNER_JOINT_BODY = {"blade_root": "blade", "gas_spring_piston_214700_00
                              "flanged_bushing_nas77a3_015a": "pitch_plate",
                              "flanged_bushing_nas77a3_015a_tan_link": "pitch_plate",
                              "sealed_bushing_214723_002": "base",
-                             "bolt_nas8703du8": "blade", "pitch_arm": "blade"}
+                             "bolt_nas8703du8": "blade", "pitch_arm": "blade",
+                             "blade_inboard_bearing_outer_race_212475_003": "base"}
 
 
 def test_the_ground_stack_is_three_joints_with_three_constraints_each(v2_view):

@@ -186,12 +186,17 @@ EXACT_ORDER_MAX_COLUMNS = 9
 #: curves; neither is a third kind of edge.
 LINK_KINDS = ("branch", "close")
 
-#: Where an edge's value comes from, as the three cases ``docs/DAG_TOPOLOGY.md``
+#: Where an edge's value comes from, as the cases ``docs/DAG_TOPOLOGY.md``
 #: enumerates them ("Where an edge's value comes from"). Derived here, authored
-#: nowhere: the document says which by *which key it wrote*, and the viewer needs
-#: a word because the three states read differently -- a ``derived`` gap has no
-#: value on purpose and must not render as a missing one.
-VALUE_SOURCES = ("inline", "stack_ref", "derived")
+#: nowhere: the document says which by *which key it wrote* and by the edge's
+#: kind, and the viewer needs a word because the states read differently. With
+#: neither key, a ``gap`` edge is ``derived`` -- no value on purpose, the
+#: residual a study computes -- and a ``structural`` edge is ``open``: a
+#: dimension of a named part nobody has a number for, which is a gap
+#: (``no_value_recorded``). Until 2026-12-13 both read ``derived``, so the page
+#: called an open dimension "the quantity a study computes"
+#: (ISSUE_20260930_a_valueless_structural_edge_is_invisible_to_the_gap_list).
+VALUE_SOURCES = ("inline", "stack_ref", "open", "derived")
 
 #: What a topology's ``gaps`` row can be -- *what is missing*, as four kinds a
 #: reader acts on differently. ``apps/viewer/topology.js``'s ``VA.GAP_KINDS`` is
@@ -210,6 +215,13 @@ VALUE_SOURCES = ("inline", "stack_ref", "derived")
 #: * ``no_tolerance_recorded`` -- ``min == max``. The value is sourced; the
 #:   *band* is not, so every interval it feeds is a lower bound.
 #:
+#: * ``no_value_recorded`` -- a ``structural`` edge with no dimension at all
+#:   (value source ``open``). Never a ``gap`` edge: that one's missing value is
+#:   the residual a study computes. Its row's text is the edge's ``open``
+#:   statement where it has one (``docs/DAG_TOPOLOGY.md``), else its name. It
+#:   sorts above ``unverified_value``: a missing number is a stronger gap than
+#:   a number with nothing behind it (2026-12-13).
+#:
 #: Why a topology-level list at all, when the excluded terms live on a study's
 #: check: the DAG page's reader is looking at a topology, and a gap that is only
 #: reachable by selecting the one study whose check happens to name it is a gap
@@ -227,6 +239,7 @@ VALUE_SOURCES = ("inline", "stack_ref", "derived")
 TOPOLOGY_GAP_KINDS = (
     "excluded_from_model",
     "hardware_entry",
+    "no_value_recorded",
     "unverified_value",
     "no_tolerance_recorded",
     "contact_kind_not_stated",
@@ -1163,7 +1176,7 @@ def as_plain(obj: Any) -> Any:
 def value_source(edge: Edge) -> str:
     """One of :data:`VALUE_SOURCES`, from which key the document wrote."""
     if edge.dimension is None:
-        return "derived"
+        return "derived" if edge.kind == "gap" else "open"
     return "stack_ref" if edge.dimension_ref else "inline"
 
 
@@ -1664,6 +1677,9 @@ def project_node(topology: Topology, node: Node, branch_nodes: Sequence[str],
         # The kind of joint a node two parts share states (INTERFACE_KINDS,
         # since 2026-11-17), `null` for a seat and on every one-part node.
         "interface": node.interface,
+        # Which end of a fit a one-part node is, where its id would misread it
+        # (topology.FIT_ROLES, since 2026-12-11); `null` where the id decides.
+        "fit_role": node.fit_role,
         "note": node.note,
         "source_ref": as_plain(node.source_ref),
         "confidence": node.source_ref.confidence if node.source_ref else None,
@@ -1689,7 +1705,8 @@ def project_node(topology: Topology, node: Node, branch_nodes: Sequence[str],
 
 def project_edge(topology: Topology, edge: Edge,
                  drawing_status: Optional[Dict[str, Any]] = None,
-                 links: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                 links: Optional[Dict[str, Any]] = None,
+                 opens: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     dimension = edge.dimension
     transform = topology.transform(edge.transform)
     return {
@@ -1702,6 +1719,9 @@ def project_edge(topology: Topology, edge: Edge,
         "note": edge.note,
         "properties": edge.properties,
         "value_source": value_source(edge),
+        # What an `open` edge waits on, in the author's words (`open_statements`);
+        # `null` where the document says nothing.
+        "open": (opens or {}).get(edge.id),
         "dimension_ref": edge.dimension_ref,
         # Resolved, not verbatim: `topology_vpa_output_to_pitch_plate.json`
         # contains no numbers at all, so the verbatim document cannot carry the
@@ -2001,13 +2021,23 @@ def gap_row(kind: str, text: str, hardware_id: Optional[str] = None,
             "edge": edge, "edge_name": edge_name}
 
 
+def open_statements(raw: Dict[str, Any]) -> Dict[str, str]:
+    """Each edge's ``open`` statement, by edge id: what a structural edge with
+    no value waits on, in the author's words (``docs/DAG_TOPOLOGY.md``). Read
+    off the document, since the loader's ``Edge`` does not carry it."""
+    return {e["id"]: e["open"] for e in raw.get("edges") or []
+            if isinstance(e, dict) and e.get("id") and e.get("open")}
+
+
 def topology_gaps(topology: Topology, studies: Sequence[Dict[str, Any]],
-                  hardware: Dict[str, Any]) -> List[Dict[str, Any]]:
+                  hardware: Dict[str, Any],
+                  opens: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
     """*What is missing* for one topology -- the DAG page's gap list.
 
-    Six kinds (:data:`TOPOLOGY_GAP_KINDS`), in the order a reader needs them:
+    Seven kinds (:data:`TOPOLOGY_GAP_KINDS`), in the order a reader needs them:
     a term the model excludes outright is the most consequential and comes
-    first, exactly as ``stack_gaps`` orders its own two; the two authoring
+    first, exactly as ``stack_gaps`` orders its own two; a dimension with no
+    value comes next, then the value gaps; the two authoring
     gaps (an unstated contact kind, an unfolded form modifier) come after the
     value gaps and before the hardware rows.
 
@@ -2057,6 +2087,7 @@ def topology_gaps(topology: Topology, studies: Sequence[Dict[str, Any]],
             hardware_rows.append(
                 gap_row("hardware_entry", text, hardware_id=entry.get("id")))
 
+    no_value = []
     unverified = []
     no_band = []
     for edge in topology.edges:
@@ -2065,7 +2096,13 @@ def topology_gaps(topology: Topology, studies: Sequence[Dict[str, Any]],
             # A `derived` gap edge carries no value ON PURPOSE -- it is the
             # quantity a study computes. Reporting it as an unsourced dimension
             # would invert its meaning, which is the same trap VA.VALUE_SOURCES
-            # documents on the rendering side.
+            # documents on the rendering side. A structural edge with no value
+            # is the opposite: a dimension of a named part nobody has a
+            # number for, and the gap list is where a reader looks for it.
+            if value_source(edge) == "open":
+                no_value.append(gap_row("no_value_recorded",
+                                        (opens or {}).get(edge.id) or edge.name,
+                                        edge=edge.id, edge_name=edge.name))
             continue
         if confidence_of(dimension) in UNVERIFIED_CONFIDENCES:
             unverified.append(gap_row("unverified_value", edge.name,
@@ -2086,7 +2123,7 @@ def topology_gaps(topology: Topology, studies: Sequence[Dict[str, Any]],
                 for edge in topology.edges
                 if edge.dimension is not None and edge.dimension.form is not None
                 and edge.dimension.form.kind == "modifier"]
-    return excluded + unverified + no_band + no_contact + unfolded + hardware_rows
+    return excluded + no_value + unverified + no_band + no_contact + unfolded + hardware_rows
 
 
 def project_topology(path: Path, raw: Dict[str, Any], topology: Topology,
@@ -2126,7 +2163,8 @@ def project_topology(path: Path, raw: Dict[str, Any], topology: Topology,
                 if part is not None and not part.get("drawing") else None)
         return dimension_drawing_status(edge, part, runs_known, spec)
 
-    edge_rows = [project_edge(topology, e, drawing_status(e), link_rows)
+    opens = open_statements(raw)
+    edge_rows = [project_edge(topology, e, drawing_status(e), link_rows, opens)
                  for e in topology.edges]
     return {
         "id": topology.id,
@@ -2177,7 +2215,7 @@ def project_topology(path: Path, raw: Dict[str, Any], topology: Topology,
         # What is missing, as structured rows rather than as prose only the
         # worksheet carries (see `topology_gaps`). Studies first: the excluded
         # terms come off their projected checks.
-        "gaps": topology_gaps(topology, study_rows, hardware or {"entries": []}),
+        "gaps": topology_gaps(topology, study_rows, hardware or {"entries": []}, opens),
         # Where every open dimension's drawing stands, counted, and the
         # drawings that are read and still uncited -- the list a transcription
         # session works from.
@@ -2331,8 +2369,12 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # The gate runs BEFORE the build, not before the write: refusing after the
     # work would still be correct and would still read as a crash.
+    index_dir = Path(args.callout_index) if args.callout_index \
+        else Path(args.drawing_checker_root) / callout_links.INDEX_SUBDIR
+    events_dir = Path(args.data_root) / callout_links.EVENTS_SUBDIR
     provenance = prov.stamp(REPO_ROOT, topologies_dir, BUILT_BY,
-                            data_root=Path(args.data_root))
+                            data_root=Path(args.data_root),
+                            callout_index=index_dir, callout_events=events_dir)
     rebuild_command = (
         f"python scripts\\build_topology_projection.py "
         f"--data-root {Path(args.data_root)}"
@@ -2368,15 +2410,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"note: no drawing-checker runs at {dc_root / 'data' / 'runs'} -- "
               f"every part projects no drawing runs", file=sys.stderr)
 
-    index_dir = Path(args.callout_index) if args.callout_index \
-        else dc_root / callout_links.INDEX_SUBDIR
     if not index_dir.is_dir():
         print(f"note: no callout identity index at {index_dir} -- every linked "
               f"value keeps its hand reading", file=sys.stderr)
     projection = build(topologies_dir, provenance, meshes_dir,
                        drawing_checker_root=dc_root,
                        callout_index_dir=index_dir,
-                       callout_events_dir=Path(args.data_root) / callout_links.EVENTS_SUBDIR)
+                       callout_events_dir=events_dir)
 
     # Wipe-and-rebuild, but only this script's own file.
     out_dir.mkdir(parents=True, exist_ok=True)

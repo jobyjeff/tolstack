@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_the_bolts_clearance_in_the_nearer_holes_turns_the_far_part_through_the_joint_they_carry",
+  "mutations": [
+    {
+      "contract": "The bolts' clearance in the nearer part's holes moves the far part through the clocking joint the bolts carry.",
+      "issue": "docs/issues/ISSUE_20261209_the_root_side_clocking_clearance_has_no_path_to_the_arm_in_the_propagation.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). No joint is carried by bolts any more, so the arm stays and the row reads nothing.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    bolts = _bolts_of(topology, holds, member_id)\n    if bolts is None:\n        return None\n    joint = topology.edge(member_id)",
+      "replace": "    bolts = None\n    if bolts is None:\n        return None\n    joint = topology.edge(member_id)"
+    }
+  ]
+}

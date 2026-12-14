@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_joint_the_model_draws_as_two_fits_is_the_line_through_their_supports",
+  "mutations": [
+    {
+      "contract": "A sweep joint whose node the model does not draw, held by two radial fits between its two bodies, is the line through their supports.",
+      "issue": "docs/issues/ISSUE_20261202_the_blade_roots_two_bearings_are_one_node_so_the_pitch_axis_is_not_a_line_through_two_supports.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Asks for three fits, so the blade's two bearings never make a line.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "        fits = line_fits(topology, bodies)\n        if len(fits) != 2:\n            continue\n        carriers =",
+      "replace": "        fits = line_fits(topology, bodies)\n        if len(fits) != 3:\n            continue\n        carriers ="
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tier": "python",
+  "suite": "tests/test_body_propagation.py",
+  "expect_red": "test_a_datum_that_moves_carries_the_bores_it_places_in_its_own_freedoms",
+  "mutations": [
+    {
+      "contract": "A datum the deviation moves carries the features it places, in its own share.",
+      "issue": "docs/sessions/lessons/LESSONS_20261211_the_blade_root_is_a_line_through_its_two_bearings.md",
+      "note": "Declared with the guard by handoff the_blade_root_is_a_line_through_its_two_bearings (2026-12-11). Never follows a moved datum, so the hub's axial chain moves nothing again.",
+      "file": "tolerance_stack/body_propagation.py",
+      "find": "    if placed:\n        _datum_follow(",
+      "replace": "    if False:\n        _datum_follow("
+    }
+  ]
+}

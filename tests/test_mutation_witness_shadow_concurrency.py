@@ -283,3 +283,35 @@ def test_a_stale_lock_pid_dead_is_cleared_with_a_message() -> None:
     # Released on the way out, same as any other successful run -- a stale
     # lock being cleared is not a reason to leave the NEW one behind either.
     assert not LOCK_PATH.exists(), "the lock this run took should be released on exit"
+
+
+@pytest.mark.sweep
+def test_a_board_move_under_docs_sessions_cannot_end_the_run(tmp_path: Path) -> None:
+    """The 2026-12-11 batch-merge death: `docs/sessions/` changing while the shadow is built.
+
+    Dispatch renames handoffs under `docs/sessions/` at every session start and end,
+    and `cpSync` fails outright when a source it is walking changes. The race itself
+    is not schedulable, so its outcome is forced instead: a repo whose `docs/sessions/`
+    is gone by the time the copy reaches it (the entry the copy had listed and a move
+    then took is the same ENOENT). A run must still build its shadow, and the shadow
+    must not carry a copy of it -- nothing the witnessed guards read lives there.
+    """
+    repo = tmp_path / "repo"
+
+    def _ignore(directory: str, names: list[str]) -> set[str]:
+        skip = {".git", "tmp", "data", "node_modules", "__pycache__", "issues"}
+        if Path(directory).name == "docs":
+            skip.add("sessions")
+        return skip & set(names)
+
+    shutil.copytree(REPO_ROOT, repo, ignore=_ignore)
+    specs_readme = Path("data") / "inbox" / "specs" / "README.md"
+    (repo / specs_readme).parent.mkdir(parents=True)
+    shutil.copy2(REPO_ROOT / specs_readme, repo / specs_readme)
+    assert not (repo / "docs" / "sessions").exists()
+
+    code, out, err = _communicate(_run(repo))
+
+    _assert_no_crash(out + err)
+    assert code == 0, out + err
+    assert _RUN_SUMMARY.search(out), out

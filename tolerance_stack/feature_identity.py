@@ -82,7 +82,9 @@ open for his tick (:func:`standing_proposal`). Medium and low still stand
 nowhere, and a proposal on a feature a human bound is a suggested correction
 and nothing more. A human answers in the annotator: **Accept** writes an ordinary
 ``bound`` event with ``ratifies: <proposal id>`` (the same face, the same end,
-checked), **Reject** writes ``rejected`` with ``rejects: <proposal id>``, and a
+checked -- or, since 2026-12-11, its twins on the mesh the feature is bound
+on, each pair named in ``twins``), **Reject** writes ``rejected`` with
+``rejects: <proposal id>``, and a
 rejected face is never proposed for that key again. An ``agent:`` actor can
 write neither.
 """
@@ -411,6 +413,14 @@ class FeatureIdentityEvent:
     # The proposal a `bound` event accepts, or a `rejected` event turns down.
     ratifies: Optional[str] = None
     rejects: Optional[str] = None
+    # An accept that binds a proposed face's twin -- the same surface on
+    # another mesh of the part, by fingerprint -- rather than the face itself
+    # (2026-12-11, handoff an_accepted_twin_stays_on_the_design_mesh: blade
+    # 1's instrumented-link proposal, accepted on the design link Jeff bound,
+    # keeps the feature there). One ``(proposed, bound)`` pair of face tokens
+    # (:meth:`GeometryKey.token`) per such face; on disk an object, proposed
+    # token -> bound token. v1 ``ratifies`` only.
+    twins: Optional[Tuple[Tuple[str, str], ...]] = None
     # The standing `bound` event a `retracted` event takes back (an unbind);
     # on a v1 event, several, as `supersedes` may (an Unbind of a feature
     # holding more than one binding is one event).
@@ -540,6 +550,8 @@ class FeatureIdentityEvent:
                     raise ValueError(f"{name}: only a proposed event may carry {key}")
         if self.ratifies is not None and self.verdict != "bound":
             raise ValueError(f"{name}: only a bound event may carry ratifies")
+        if self.twins is not None:
+            self._check_twins()
         if self.verdict == "rejected":
             if not self.rejects:
                 raise ValueError(f"{name}: verdict=rejected requires rejects, the proposal it turns down")
@@ -555,6 +567,33 @@ class FeatureIdentityEvent:
             raise ValueError(
                 f"{name}: recorded_by {self.recorded_by!r} is an agent, and an agent only proposes -- "
                 f"a human binds or rejects")
+
+    def _check_twins(self) -> None:
+        """``twins``: on a v1 accept only; each pair a face of another mesh
+        and one of this event's own faces; no face paired twice. Whether the
+        two are one surface is the answer check's (:func:`_answered_proposals`),
+        which has the proposal."""
+        name = f"event {self.event_id!r}"
+        if self.ratifies is None or self.feature_key is None:
+            raise ValueError(f"{name}: only a feature's accept (a v1 bound event with ratifies) may carry twins")
+        given = self.twins.items() if isinstance(self.twins, dict) else self.twins
+        pairs = []
+        for pair in given:
+            pair = tuple(pair)
+            if len(pair) != 2 or not all(isinstance(t, str) and t for t in pair):
+                raise ValueError(f"{name}: each twin pairs a proposed face token with a bound one")
+            pairs.append(pair)
+        if not pairs:
+            raise ValueError(f"{name}: twins names at least one pair, or is absent")
+        own = {f.token() for f in self.faces}
+        for proposed, bound in pairs:
+            if bound not in own:
+                raise ValueError(f"{name}: twin {bound!r} is not one of the faces this event binds")
+            if proposed in own:
+                raise ValueError(f"{name}: twin {proposed!r} is bound itself; a twin is on another mesh")
+        if len({p[0] for p in pairs}) != len(pairs) or len({p[1] for p in pairs}) != len(pairs):
+            raise ValueError(f"{name}: twins pairs a face twice")
+        object.__setattr__(self, "twins", tuple(pairs))
 
     @classmethod
     def from_dict(cls, d: Dict[str, Any]) -> "FeatureIdentityEvent":
@@ -592,6 +631,7 @@ class FeatureIdentityEvent:
             ratifies=d.get("ratifies"),
             rejects=d.get("rejects"),
             retracts=d.get("retracts"),
+            twins=d.get("twins"),
         )
 
     def as_dict(self) -> Dict[str, Any]:
@@ -623,6 +663,8 @@ class FeatureIdentityEvent:
         for key in ("supersedes", "retracts"):
             if isinstance(out.get(key), tuple):
                 out[key] = list(out[key])
+        if self.twins is not None:
+            out["twins"] = dict(self.twins)
         return out
 
 
@@ -1379,7 +1421,11 @@ def _answered_proposals(events: List[FeatureIdentityEvent],
     at the proposed end (v0), or among the faces it binds (v1 -- an accept
     may take the face's siblings with it). An accept that names a proposal
     and binds something else would record a human agreeing to a face nobody
-    proposed.
+    proposed. Since 2026-12-11 a v1 accept may bind a proposed face's twin
+    instead -- the same surface on another mesh of the part -- when its
+    ``twins`` names the pair and the two fingerprint alike
+    (:func:`face_matches`, the restating rule's measure): the human still
+    agreed to the very surface proposed, on the mesh the feature is bound on.
 
     A proposal answered twice with the **same** answer (:func:`_same_answer`)
     folds as one, idempotently: the first answer stands, and the repeat is in
@@ -1408,7 +1454,7 @@ def _answered_proposals(events: List[FeatureIdentityEvent],
             raise ValueError(f"event {event.event_id!r} {verb} {target_id!r}, which is not earlier")
         if event.ratifies:
             bound = {f.as_key() for f in event.faces}
-            proposed = {f.as_key() for f in target.faces}
+            proposed = {f.as_key() for f in target.faces} - _twinned(event, target)
             same_end = event.feature_key is not None or event.direction == target.direction
             exact = event.feature_key is not None or bound == proposed
             if not (proposed <= bound and same_end and exact):
@@ -1425,6 +1471,28 @@ def _answered_proposals(events: List[FeatureIdentityEvent],
                 f"and {event.event_id!r}")
         answered[target_id] = event
     return answered, restated
+
+
+def _twinned(event: FeatureIdentityEvent, target: FeatureIdentityEvent) -> set:
+    """The proposed faces ``event`` binds by their twins (its ``twins``),
+    as :meth:`GeometryKey.as_key` -- each checked: a face of ``target``, and
+    one surface with the bound face it is paired to. Refuses a pair that is
+    neither, naming it."""
+    if not event.twins:
+        return set()
+    proposed = {f.token(): f for f in target.faces}
+    own = {f.token(): f for f in event.faces}
+    out = set()
+    for proposed_token, bound_token in event.twins:
+        face = proposed.get(proposed_token)
+        if face is None:
+            raise ValueError(f"event {event.event_id!r} pairs {proposed_token!r}, which {target.event_id!r} "
+                             f"does not propose")
+        if not face_matches(own[bound_token], face.as_dict()):
+            raise ValueError(f"event {event.event_id!r} pairs {proposed_token!r} with {bound_token!r}, which "
+                             f"is not the same surface")
+        out.add(face.as_key())
+    return out
 
 
 def resolution_notes(events: Iterable[FeatureIdentityEvent],
@@ -1532,6 +1600,11 @@ BUILT_BY = "tolerance_stack/feature_identity.py"
 SCHEMA_SERVED_LOG = "joby.tolerance_stack/feature-identity-log/v0"
 SERVED_LOG_SUBDIR = Path("projections") / "viewer" / "feature-identity"
 SERVED_LOG_NAME = "log.json"
+#: The served log's ``{file name: event id}`` map: which inbox file each event
+#: came from, so a page's first write after the folder grant opens only the
+#: files the log does not name (the annotator's ``storage/fsa.js``; handoff
+#: the_pane_answers_a_hover_while_it_opens). No fold reads it.
+SERVED_LOG_FILES_FIELD = "files"
 MESHES_SUBDIR = Path("meshes")
 MESH_PROVENANCE_NAME = "provenance.json"
 
@@ -1545,7 +1618,8 @@ def installed_mesh_shas(data_root: Path) -> List[str]:
 
 
 def served_log(events: Iterable[FeatureIdentityEvent], installed: List[str],
-               projection: Optional[FeatureIdentityProjection] = None) -> Dict[str, Any]:
+               projection: Optional[FeatureIdentityProjection] = None,
+               files: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     """The served log's document: the events in log order, and the meshes.
 
     With the folded ``projection`` (built with the models) it also carries
@@ -1564,15 +1638,21 @@ def served_log(events: Iterable[FeatureIdentityEvent], installed: List[str],
     }
     if projection is not None:
         doc["same_surface"] = [list(pair) for pair in projection.same_surface]
+    if files is not None:
+        doc[SERVED_LOG_FILES_FIELD] = dict(sorted(files.items()))
     return doc
 
 
 def write_served_log(events_dir: Path, data_root: Path,
                      projection: Optional[FeatureIdentityProjection] = None) -> Path:
-    """Write ``<data-root>/projections/viewer/feature-identity/log.json``."""
+    """Write ``<data-root>/projections/viewer/feature-identity/log.json``,
+    naming the inbox file each event came from (:data:`SERVED_LOG_FILES_FIELD`)."""
     out = Path(data_root) / SERVED_LOG_SUBDIR / SERVED_LOG_NAME
     out.parent.mkdir(parents=True, exist_ok=True)
-    doc = served_log(load_events(events_dir), installed_mesh_shas(data_root), projection)
+    loaded = [(p.name, load_event(p)) for p in sorted(Path(events_dir).glob("*.json"))]
+    events = sorted((event for _, event in loaded), key=log_order)
+    doc = served_log(events, installed_mesh_shas(data_root), projection,
+                     files={name: event.event_id for name, event in loaded})
     out.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return out
 
