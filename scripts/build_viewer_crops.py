@@ -1185,7 +1185,7 @@ def locate(page, source_ref: Dict[str, Any], hardware_ref: Optional[str],
                 # A second table below the context (NAS6403 sheet 1's
                 # straightness table): the frame grows to hold the region and
                 # a margin under it, so the box is never drawn outside the crop.
-                rect = union_rect(rect, pad_rect(tuple(region.region.rect), 0, 12))
+                rect = union_rect(rect, pad_rect(tuple(region.region.rect), 0, 30))
                 note += ("; the region lies below that context, so the frame "
                          "is widened to take it in")
         return {
