@@ -1415,7 +1415,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             # `dimension_ref` edge already resolves through `by_stack`
             # (`scripts/build_topology_projection.py`'s `crop_key`), and a
             # derived gap carries no dimension -- and so no citation -- at all.
-            dimension = edge.get("dimension")
+            # An edge whose band is a rate per length (`per_length`) crops
+            # the rate's own citation (2026-12-12, the hit list asks of it).
+            dimension = edge.get("dimension") or edge.get("per_length")
             if not dimension or edge.get("dimension_ref"):
                 continue
             entry = crop_topology_edge(

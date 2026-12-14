@@ -17,11 +17,12 @@
   "use strict";
 
   // The questions, in the words a reader sees (Python's QUESTION_PROMPTS are
-  // the agent's).
+  // the agent's); `rate` is what the two a rate answers (the line's
+  // `required`, model_review.RATE_QUESTIONS) say on a line that carries one.
   VA.REVIEW_QUESTIONS = VOCAB.table("REVIEW_QUESTIONS", {
-    value_is_the_callout: { words: "Value and band are the callout's" },
+    value_is_the_callout: { words: "Value and band are the callout's", rate: "Rate and reading are the table's" },
     callout_is_this_feature: { words: "The callout is on this feature" },
-    crop_shows_the_callout: { words: "The picture shows that callout" },
+    crop_shows_the_callout: { words: "The picture shows that callout", rate: "The picture shows that table cell" },
     surface_is_this_feature: { words: "The bound surface is this feature" },
     edge_joins_its_features: { words: "Joins its two features, in the right kind" },
   });
@@ -54,7 +55,16 @@
     citation: { words: "citation" },
     binding: { words: "bound surface" },
     ends: { words: "ends" },
+    rate: { words: "rate" },
+    fit_role: { words: "pin or hole" },
+    open: { words: "what it waits on" },
   });
+
+  // A question's words on this line: a rate's where the line asks it of one.
+  VA.reviewQuestionWords = function (line, q) {
+    var words = VA.REVIEW_QUESTIONS[q];
+    return (line.required || []).indexOf(q) !== -1 && words.rate ? words.rate : words.words;
+  };
 
   // A line's element as the page selects it (VA.focusEntityOf's kind) and
   // the crops.json space its own crop is in.
@@ -214,6 +224,7 @@
       var a = (o.answers || {})[q];
       if (!asked) { answers[q] = A[2]; return; }
       if (A.indexOf(a) === -1) throw new Error("answer every question");
+      if (a === A[2] && (line.required || []).indexOf(q) !== -1) throw new Error("the rate's questions are yes or no");
       answers[q] = a;
     });
     var noes = Object.keys(answers).filter(function (q) { return answers[q] === A[1]; });
@@ -383,6 +394,22 @@
     return VA.fmt(v.nominal) + " [" + VA.fmt(v.min) + ", " + VA.fmt(v.max) + "]";
   };
 
+  // A rate per length in one line: "straightness 0.004 per unit length, read
+  // by indicator — NAS6403-NAS6420 Rev 4.pdf · sheet 1 · row NAS6403, column
+  // BB — .0040", as transcribed (no band is worked out here).
+  VA.reviewRateText = function (r) {
+    if (!r) return "";
+    var head = r.characteristic + " " + VA.fmt(r.rate) + " per unit length, read by " +
+      String(r.reading || "").replace(/_/g, " ") +
+      (r.overall !== null && r.overall !== undefined ? ", at most " + VA.fmt(r.overall) : "");
+    var cited = VA.reviewCitationText(r.citation);
+    return cited ? head + " — " + cited : head;
+  };
+  // What the Preview says of a crop that is the whole sheet.
+  VA.REVIEW_WHOLE_SHEET_WORDS = "the whole sheet: no zone placed the callout";
+  // What it says after the documents a note calls missing that an inbox has.
+  VA.REVIEW_IN_HAND_WORDS = ": a note says missing, and the sheet is in hand";
+
   // A sign-off's moment on the reader's own calendar: "12-10", or with
   // `clock` "2026-12-10 16:31".
   function localStamp(iso, clock) {
@@ -449,6 +476,11 @@
       kv(said, "Changed", state.changed.map(function (f) { return VA.REVIEW_SNAPSHOT_FIELDS[f].words; }).join(", ") +
         " since it was signed");
     }
+    kv(said, "Rate", VA.reviewRateText(line.rate));
+    if (line.crop_whole_sheet) kv(said, "Picture", VA.REVIEW_WHOLE_SHEET_WORDS);
+    if ((line.in_hand || []).length) {
+      kv(said, "In hand", line.in_hand.map(function (h) { return h.document; }).join(", ") + VA.REVIEW_IN_HAND_WORDS);
+    }
     var signed = (ctx.events || []).filter(function (e) { return e.event_id === (state.event || state.stale); })[0];
     if (signed) {
       kv(said, "By", whoName(signed.recorded_by) + " · " + localStamp(signed.created_at, true));
@@ -461,7 +493,7 @@
       var table = VA.el("table", "ck__answers");
       line.questions.forEach(function (q) {
         var tr = VA.el("tr", "");
-        tr.appendChild(VA.el("td", "", VA.REVIEW_QUESTIONS[q].words));
+        tr.appendChild(VA.el("td", "", VA.reviewQuestionWords(line, q)));
         var a = signed.answers[q];
         tr.appendChild(VA.el("td", "ck__answer ck__answer--" + a, VA.REVIEW_ANSWERS[a].words));
         table.appendChild(tr);
@@ -492,7 +524,7 @@
     var table = VA.el("table", "ck__answers");
     line.questions.forEach(function (q) {
       var tr = VA.el("tr", "");
-      tr.appendChild(VA.el("td", "", VA.REVIEW_QUESTIONS[q].words));
+      tr.appendChild(VA.el("td", "", VA.reviewQuestionWords(line, q)));
       var td = VA.el("td", "ck__pick");
       VOCAB.list("REVIEW_ANSWERS").forEach(function (a) {
         var b = VA.el("button", "ck__choice", VA.REVIEW_ANSWERS[a].words);

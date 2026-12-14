@@ -270,7 +270,9 @@
     ],
 
     // tolerance_stack/model_review.py: SNAPSHOT_FIELDS
-    REVIEW_SNAPSHOT_FIELDS: ["value", "citation", "binding", "ends"],
+    REVIEW_SNAPSHOT_FIELDS: [
+      "value", "citation", "binding", "ends", "rate", "fit_role", "open"
+    ],
 
     // tolerance_stack/model_review.py: ACTOR_KINDS
     REVIEW_ACTOR_KINDS: ["agent", "viewer"],
