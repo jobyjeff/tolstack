@@ -13,6 +13,12 @@ issue with the live test is
 Nothing was written to the main checkout's tracked tree; its `data/scratch/b3walk/`
 holds the root, the tools and the logs.
 
+> **Correction (reviewer, 2026-12-13):** the shots folder holds **129** files,
+> not 123 — the second commit (the tick re-test, `20d4fb3f`) added
+> `offc_90_*` to `offc_93_*` (six shots) after this paragraph was written; the
+> manifest has 129 rows and no `DUP` row. `offc_92_sign_block_in_flight.png`
+> is uncited and shows the Sign block at rest, not in flight.
+
 ## What the ten minutes off the list found that no acceptance line would have
 
 - **A form that arms in silence, 25 s after the double-click.** The 3D pane's

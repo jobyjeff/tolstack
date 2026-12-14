@@ -6975,6 +6975,19 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       (duplicates) and by size (anything under ~5 KB), then open each cited
       duplicate and ask whether it shows what the cell says; a line whose
       only picture is blank is "not looked at", not a pass.
+      **The other face, 2026-12-13 (`batch_3_is_walked_counted_and_the_next_is_staged`):
+      a picture that shows *more* than its row.** The row "the page draws
+      nothing for 13 s" cited `offc_01_page_at_1_1s.png`, a fully drawn
+      page. The measurement was right (the walk's log sampled `t=1.1s rows 0
+      boxes 0` and `t=12.9s rows 200 boxes 33`); the driver's `shot` simply
+      ran after the sampled instant, so the picture named for the instant is
+      not of it. Batch 3's manifest (bytes + digest per shot) caught every
+      blank and every byte copy before citation, so run the two checks above
+      *and* this one: for any row about **when** something appears, the
+      evidence is the sampled log line or a filmstrip
+      (`scripts/filmstrip.mjs`), never one shot named for a time. Open the
+      cited shot of every timing row and ask whether it could have been taken
+      at that time.
 - [ ] **A data change that retires the "live example" a CODE comment names.**
       New 2026-12-12 (`the_small_findings_of_the_batch_1_walk_are_fixed`):
       `bushing_214820` went `untraced`/`unestablished` → `traced`/`established`,
