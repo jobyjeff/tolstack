@@ -480,10 +480,10 @@
     model.exclusions.forEach(function (words) { ml.appendChild(VA.el("li", null, words)); });
     method.appendChild(ml);
     right.appendChild(method);
-    var rulings = null;
     if (model.rulings.length) {
-      rulings = section("The rulings it stands on");
+      var rulings = VA.el("div", "sheet__group");
       rulings.setAttribute("data-group", "rulings");
+      rulings.appendChild(VA.el("h3", "sheet__subhead", "The rulings it stands on"));
       var rl = VA.el("ul", "sheet__list");
       model.rulings.forEach(function (r) {
         var li = VA.el("li", null, r.text);
@@ -491,11 +491,11 @@
         rl.appendChild(li);
       });
       rulings.appendChild(rl);
+      right.appendChild(rulings);
     }
     cols.appendChild(right);
     root.appendChild(cols);
     root.appendChild(largest);
-    if (rulings) root.appendChild(rulings);
     return root;
   };
 })(window.ViewerApp = window.ViewerApp || {});

@@ -52,7 +52,10 @@ html.sheet-on main.tv, html.sheet-on #croppop { display: none; }
 .sheet__section { margin: 10px 0 0; }
 .sheet__head { font-size: var(--t-body); font-weight: 600; margin: 0 0 4px; }
 /* What the result leaves out: the open rows in two columns, and beside them
-   the chains not authored and the method's exclusions. */
+   the chains not authored, the method's exclusions and the rulings the result
+   stands on (beside, not under, since 2026-12-14: as a band of its own under
+   the largest rows they pushed the blade chain's ten open rows onto a second
+   page). */
 .sheet__cols {
   display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px;
 }
