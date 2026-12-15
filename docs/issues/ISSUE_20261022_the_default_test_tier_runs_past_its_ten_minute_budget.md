@@ -1004,3 +1004,9 @@ Default tier, worktree, bare `venv-win` pytest `-q -p no:cacheprovider` (no `-n`
 `C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`:
 2 failed (the two worktree-only JS-suite wrappers), 3383 passed, 20 skipped, 5 deselected.
 Nothing else heavy ran beside it. Ledger row recorded.
+
+**2026-12-14 (review, the_blade_chains_new_v2_rows_turn_three_real_checks_red):** 742 s
+(over by 2m22s), review worktree on the merged tree `069e15da`, single-process,
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`:
+2 failed (the two worktree-only JS-suite wrappers), 3389 passed, 20 skipped, 5 deselected. It ran
+alone, straight after the whole browser tier had released the slot. Ledger row recorded.

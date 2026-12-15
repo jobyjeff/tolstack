@@ -7064,6 +7064,17 @@ Seeded 2026-08-04 from the founding review, the founding lesson, and slice 1.
       callout symbol cannot move `zone_rules`. A "before" root built from a
       `git archive` export stamps the main checkout's branch and sha, not
       the export's: read the export path in its build script, not the stamp.
+- [ ] **A `[real]` browser suite that derives its target as the FIRST
+      matching row moves to a new target when crop or topology data grows.**
+      New 2026-12-14 (`the_blade_chains_new_v2_rows_turn_three_real_checks_red`):
+      `crop lightbox` picks the first declared-region crop. A sibling's new
+      region made that a 654 × 1044 sliver, so its order-of-magnitude size
+      check went red on a diff that touched no crop. When a whole-tier red
+      sits outside the diff, print the suite's target on both roots before
+      charging it. Baseline it `--only` at the handoff tip against the tactical
+      root, from a `git worktree add --detach` with a `node_modules` junction.
+      A handoff landed "by the chain" with no whole-tier row on its tree is
+      the usual source.
 
 ## Architectural errors to check
 
