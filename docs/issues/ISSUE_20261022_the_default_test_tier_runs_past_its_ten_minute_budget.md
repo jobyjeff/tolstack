@@ -994,3 +994,9 @@ re-exported its callout index. Run 2, after a second rebuild: 1 failed (the know
 `test_real_both_readers_classify_every_installed_face_the_same` 114 s, the mutation-witness scan
 setup 42 s, the annotate JS wrapper 39 s. Both ledger rows recorded.
 (found_by for this entry: dispatch/docs/sessions/lessons/LESSONS_20261214_triage_sweep.md)
+
+**2026-12-14 (tactical, the_blade_chains_new_v2_rows_turn_three_real_checks_red):** 715 s
+(over by 1m55s), worktree, single-process,
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`:
+2 failed (the two worktree-only JS-suite wrappers), 3383 passed, 20 skipped, 5 deselected.
+Nothing else heavy ran beside it. Ledger row recorded.
