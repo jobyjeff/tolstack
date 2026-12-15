@@ -1,7 +1,8 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
+resolution: "a frame miss and the unread clocking each name their own reason (frame_off_axis, no_mesh, no_clocking_rule), counted by who can close them; commit 89c79da9 on handoff/a_no_frame_row_says_why_it_has_no_frame (2026-12-14)"
 area: apps/viewer kinematic preview (gap state words)
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261212_two_rules_close_what_jeff_already_ruled_and_a_quiet_zero_becomes_a_gap.md
