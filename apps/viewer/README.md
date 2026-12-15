@@ -545,11 +545,11 @@ has not been built.
   carries a `composed` block, every row's **CONTRIBUTION** is the features':
   a term's figure, a zero with why ("held by its fit · 0"), or, for a row they
   leave open, who it waits on: **your tick** (a link to the edge's surfaces in
-  the 3D pane), **a drawing** (the sheet named on hover and in the row's
-  detail) or **being built**. Each sub-stack header counts its own open rows
+  the 3D pane; a row bound off its axis is still a tick), **a drawing** (the sheet named on hover and in the row's
+  detail), **a part's mesh** (a part with none of its own: no tick closes it) or **being built**. Each sub-stack header counts its own open rows
   ("_n_ open"), the foot every open row at the stop, and the totals table
   under the verdicts names the groups ("_n_ open: _n_ your tick · _n_ a
-  drawing · _n_ being built", then the chains not authored). The
+  drawing · _n_ a part's mesh · _n_ being built", then the chains not authored). The
   reason-to-group table is
   `VA.KINEMATIC_COMPOSED_GAP_REASONS`' `group` column, keyed by Python's
   reasons. The first cut drives no count, verdict or "incomplete" there: its

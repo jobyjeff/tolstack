@@ -234,13 +234,13 @@
     // scripts/build_kinematic_projection.py: COMPOSED_GAP_REASONS
     KINEMATIC_COMPOSED_GAP_REASONS: [
       "no_value", "no_callout_text", "no_ruled_rule", "unread_callout",
-      "no_rule", "class_mismatch", "no_frame", "no_footprint", "no_length",
-      "no_diameter", "no_pin", "no_engagement", "no_play",
-      "no_pattern_radius", "no_ring_span", "no_body", "other_occurrence",
-      "unresolved_loop", "no_joint_frame", "no_link_end",
+      "no_rule", "class_mismatch", "no_frame", "no_mesh", "frame_off_axis",
+      "no_footprint", "no_length", "no_diameter", "no_pin", "no_engagement",
+      "no_play", "no_pattern_radius", "no_ring_span", "no_body",
+      "other_occurrence", "unresolved_loop", "no_joint_frame", "no_link_end",
       "held_by_the_feature", "second_pilot", "faces_disagree",
       "unframed_support", "unreached", "unframed_contact",
-      "contact_no_closed_form", "locates_no_joint"
+      "contact_no_closed_form", "no_clocking_rule", "locates_no_joint"
     ],
 
     // scripts/build_kinematic_projection.py: COMPOSED_QUALIFIERS

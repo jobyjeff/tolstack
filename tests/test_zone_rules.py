@@ -563,7 +563,7 @@ def test_a_ruled_profile_whose_frame_is_not_about_the_axis_stops_on_its_frame(tm
                           (race(direction=(0.0, 1.0, 1.0)), "45 deg off it")):
         results = zr.edge_zones(model, "syn", "race_profile", records)
         g = only(results, "gap")
-        assert (g.rule, g.reason) == ("profile_radial", "no_frame")
+        assert (g.rule, g.reason) == ("profile_radial", "frame_off_axis")
         assert says in g.detail and "is not about the near feature's axis" in g.detail
 
 
@@ -1341,7 +1341,7 @@ def test_real_the_two_race_profiles_are_read_radial_and_stop_on_their_frame(mode
         if ruled_one.status == "zone":
             assert (ruled_one.zone.kind, ruled_one.zone.radius) == ("disk", pytest.approx(0.02))
         else:
-            assert ruled_one.reason == "no_frame", edge_id
+            assert ruled_one.reason == "frame_off_axis", edge_id
             assert "deg off it and its centre" in ruled_one.detail, edge_id
 
 

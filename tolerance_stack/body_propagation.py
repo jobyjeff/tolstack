@@ -167,6 +167,7 @@ PROPAGATION_GAP_REASONS = (
     "unreached",          # no path in the edge's model reaches the feature from its body's root
     "unframed_contact",   # the deviation reaches a stop whose two faces have no frame to meet in
     "contact_no_closed_form",  # the deviation tilts a stop's contact in a way no closed form covers
+    "no_clocking_rule",   # the callout bounds a pattern's clocking, and no rule reads a clocking from a position
 )
 
 #: How a stop's contact is read off the study (:func:`stop_contacts`): the gap
@@ -2782,7 +2783,7 @@ def _propagate_zone(ctx: Context, topology: Topology, edge: Edge, z: zr.EdgeZone
     if clocking is not None and all(r.worst_case == 0.0 for r in stops.values()):
         # The one freedom the callout bounds in this joint is the clocking, and
         # the zone reached nothing else: a quiet zero would hide it.
-        return _gap(z, topology, edge, "no_rule", clocking, body, source, held=motion.held)
+        return _gap(z, topology, edge, "no_clocking_rule", clocking, body, source, held=motion.held)
     notes = _first_order_notes(stops.values())
     for contact in contacted:
         notes += (f"at the {contact.stop} stop the plate sits on its contact ({contact.interface}, "

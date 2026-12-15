@@ -1783,6 +1783,9 @@
     no_rule: { words: "no rule for this callout yet", group: "built" },
     class_mismatch: { words: "the callout does not fit the feature's shape", group: "built" },
     no_frame: { words: "its surface is not bound", group: "tick" },
+    no_mesh: { words: "its part has no mesh of its own", group: "mesh" },
+    frame_off_axis: { words: "its surface is bound, but not about this axis", group: "tick" },
+    no_clocking_rule: { words: "no rule reads a pattern's clocking from a position yet", group: "built" },
     no_footprint: { words: "the face's size is not measured", group: "built" },
     no_length: { words: "the bore's length is not measured", group: "built" },
     no_diameter: { words: "a fit diameter is not cited", group: "drawing" },
@@ -1807,16 +1810,18 @@
   });
 
   // Who an open row waits on, in the order a count names them: a surface
-  // Jeff binds (the row opens his form), a drawing or sheet not in hand, or
-  // a rule the builder does not have yet. `lead` is what a sentence about
+  // Jeff binds (the row opens his form), a drawing or sheet not in hand, a
+  // part with no mesh to bind (no tick closes it), or a rule the builder does
+  // not have yet. `lead` is what a sentence about
   // the row puts before the words; `sheet` is what the one sheet says of a
   // count of them, to a reader other than Jeff (views/sheet.js).
   VA.KINEMATIC_OPEN_GROUPS = Object.freeze({
     tick: { words: "your tick", lead: "waits on ", sheet: "a surface being bound" },
     drawing: { words: "a drawing", lead: "waits on ", sheet: "a drawing" },
+    mesh: { words: "a part's mesh", lead: "waits on ", sheet: "a part's mesh" },
     built: { words: "being built", lead: "", sheet: "a rule being built" },
   });
-  VA.KINEMATIC_OPEN_GROUP_ORDER = Object.freeze(["tick", "drawing", "built"]);
+  VA.KINEMATIC_OPEN_GROUP_ORDER = Object.freeze(["tick", "drawing", "mesh", "built"]);
 
   // The group an open composed row falls in: its reason's, or "built" for a
   // reason the table cannot read (that reason still shows its own words).

@@ -1,0 +1,23 @@
+{
+  "tier": "fast",
+  "suite": null,
+  "expect_red": "a frame miss names its own reason: bound off its axis is still a tick, a part with no mesh waits on its mesh, a clocking the rules cannot read says so",
+  "mutations": [
+    {
+      "contract": "A part with no mesh of its own is not counted under \"your tick\": no tick of Jeff's can close it.",
+      "note": "Declared with the guard by handoff a_no_frame_row_says_why_it_has_no_frame (2026-12-14). Counts the no-mesh row as a tick again.",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "    no_mesh: { words: \"its part has no mesh of its own\", group: \"mesh\" },",
+      "replace": "    no_mesh: { words: \"its part has no mesh of its own\", group: \"tick\" },",
+      "issue": "docs/sessions/lessons/LESSONS_20261214_a_no_frame_row_says_why_it_has_no_frame.md"
+    },
+    {
+      "contract": "A surface bound off its axis says so on the state line, in words that are true of a bound surface.",
+      "note": "Declared with the guard by handoff a_no_frame_row_says_why_it_has_no_frame (2026-12-14). Reads the off-axis row as an unbound surface again.",
+      "file": "apps/viewer/views/kinematic.js",
+      "find": "    frame_off_axis: { words: \"its surface is bound, but not about this axis\", group: \"tick\" },",
+      "replace": "    frame_off_axis: { words: \"its surface is not bound\", group: \"tick\" },",
+      "issue": "docs/sessions/lessons/LESSONS_20261214_a_no_frame_row_says_why_it_has_no_frame.md"
+    }
+  ]
+}

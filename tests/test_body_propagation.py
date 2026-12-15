@@ -264,7 +264,7 @@ def test_a_pattern_held_only_in_its_clocking_is_a_gap_naming_its_datum_never_a_z
     turn: it would derive zero. It is ``no_rule``, naming the clocking datum and
     that the model does not draw it."""
     (r,) = clocked_results(clocked_lever(tmp_path))
-    assert (r.status, r.reason) == ("gap", "no_rule")
+    assert (r.status, r.reason) == ("gap", "no_clocking_rule")
     assert r.zone.rule == "position" and r.zone.zone.kind == "axis_tube"
     assert "holds the arm on the ground only in its clocking (a seat and a pilot hold the rest)"         in r.detail
     assert "⌖ Ø0.10Ⓜ A B C bounds that clocking from datum C, which the model does not draw"         in r.detail
@@ -273,7 +273,7 @@ def test_a_pattern_held_only_in_its_clocking_is_a_gap_naming_its_datum_never_a_z
 
 def test_a_clocking_datum_the_model_draws_is_named_where_it_is(tmp_path):
     (r,) = clocked_results(clocked_lever(tmp_path, datum_c=True))
-    assert r.reason == "no_rule"
+    assert r.reason == "no_clocking_rule"
     assert "from datum C (ground pilot bore)" in r.detail
 
 

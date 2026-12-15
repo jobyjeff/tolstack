@@ -480,7 +480,9 @@ export const DECLARED_GUARDS = {
   // gap's row-mark check it changed.
   // 2026-12-14 (a_rate_and_a_stack_line_show_their_own_crop): one added -- an edge
   // that carries a rate shows its rate's crop and says so -- with its spec.
-  fast: { declared: 660, enrollable: 660, names: "96ffd3ab0f81" },
+  // 2026-12-14 (a_no_frame_row_says_why_it_has_no_frame): one added -- a frame miss
+  // names its own reason (off its axis, no mesh, a clocking no rule reads) -- with its spec.
+  fast: { declared: 661, enrollable: 661, names: "fa3fd32c3f2f" },
   // 2026-10-29 (the_contributor_table_lives_in_the_results_pane_and_groups_are_
   // checkboxes): one swapped -- the Groups filter's four-state check for the
   // checkbox popover's -- with its spec.

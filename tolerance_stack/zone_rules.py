@@ -190,7 +190,9 @@ GAP_REASONS = (
     "unread_callout",    # the reader could not read the text
     "no_rule",           # the table has no row for what the edge says
     "class_mismatch",    # the row needs a class of feature this one is not
-    "no_frame",          # the feature has no frame
+    "no_frame",          # the feature has no frame a tick of Jeff's would give it
+    "no_mesh",           # its part has no mesh of its own: nothing to bind, whoever ticks
+    "frame_off_axis",    # it is bound, and its frame is not about the axis the rule reads across
     "no_footprint",      # a face's footprint is not measured
     "no_length",         # an axis's length is not measured
     "no_diameter",       # a fit's end has no cited diameter
@@ -1080,6 +1082,13 @@ def _across(direction: Sequence[float]) -> Tuple[float, float, float]:
     return (1.0, 0.0, 0.0) if abs(direction[0]) < 0.9 * n else (0.0, 1.0, 0.0)
 
 
+def _no_frame_reason(record: Optional[Mapping[str, Any]]) -> str:
+    """The gap word for a feature with no frame: ``no_mesh`` where the frames
+    projection says its part has no mesh of its own (no tick can bind it), else
+    ``no_frame``."""
+    return "no_mesh" if record and record.get("reason") == "no_mesh" else "no_frame"
+
+
 def _why_no_frame(record: Optional[Mapping[str, Any]]) -> str:
     if not record:
         return "the frames projection has no record of it"
@@ -1479,7 +1488,7 @@ def _per_length(spec: Mapping[str, Any], records: Mapping[str, Mapping[str, Any]
     frame = _frame(b)
     if frame is None or _frame(a) is None:
         missing = far if frame is None else near
-        return EdgeZone(**out, status="gap", reason="no_frame",
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(records.get(missing)),
                         detail=f"{missing}: {_why_no_frame(records.get(missing))}")
     spans = []
     for token, record in ((near, a), (far, b)):
@@ -1576,7 +1585,7 @@ def _ruled(dimension: Dimension, record: Optional[Mapping[str, Any]], far: str, 
                                    f"placed from an axis")
         frame = _frame(record)
         if frame is None:
-            return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+            return EdgeZone(**out, status="gap", reason=_no_frame_reason(record), detail=_why_no_frame(record))
         return EdgeZone(**out, rule="ruled_band", status="zone", zone=fd.Disk(half),
                         frame=frame,
                         size=f"the ruled band's half-width, {half:.6g}: the far axis's centre "
@@ -1587,7 +1596,7 @@ def _ruled(dimension: Dimension, record: Optional[Mapping[str, Any]], far: str, 
                                "(2026-12-11)",))
     freedoms = fd.FREEDOMS_BY_CLASS.get(out["feature_class"] or "")
     if freedoms is None:
-        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(record), detail=_why_no_frame(record))
     return EdgeZone(**out, rule="ruled_zero", status="zone", zone=fd.Held(freedoms),
                     frame=_frame(record), size="zero, by ruling", needed="nothing")
 
@@ -1653,7 +1662,7 @@ def _link_length(dimension: Dimension, records: Mapping[str, Mapping[str, Any]],
                held_from={"node": near}, size=size)
     if a.get("origin") is None or b.get("origin") is None:
         missing = near if a.get("origin") is None else far
-        return EdgeZone(**out, status="gap", reason="no_frame",
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(records.get(missing)),
                         detail=f"{missing}: {_why_no_frame(records.get(missing))}")
     line = tuple(b["origin"][i] - a["origin"][i] for i in range(3))
     frame = fd.Frame.from_directions(b["origin"], line, _across(line))
@@ -1780,11 +1789,11 @@ def _profile_radial(s: Statement, ruling: RadialProfileRuling,
                notes=(f"a profile ruled radial: {ruling.ruling}",))
     for which, record in (("near", near), ("far", far)):
         if _frame(record) is None:
-            return EdgeZone(**out, status="gap", reason="no_frame",
+            return EdgeZone(**out, status="gap", reason=_no_frame_reason(record),
                             detail=f"the {which} end: {_why_no_frame(record)}")
     miss = coaxial_miss(near, far)
     if miss is not None:
-        return EdgeZone(**out, status="gap", reason="no_frame",
+        return EdgeZone(**out, status="gap", reason="frame_off_axis",
                         detail=f"the {far.get('name') or 'far surface'}'s frame is not about "
                                f"the {near.get('name') or 'near feature'}'s axis: {miss}")
     return EdgeZone(**out, status="zone", zone=fd.Disk(half), frame=_frame(far),
@@ -1820,7 +1829,7 @@ def _slab(row: str, half: float, size: str, record: Mapping[str, Any], cls: Opti
                         detail=f"the far feature is a {cls}; the {row} row bounds a face")
     frame = _frame(record)
     if frame is None:
-        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(record), detail=_why_no_frame(record))
     footprint, said, notes = _footprint(record)
     if footprint is None:
         return EdgeZone(**out, status="gap", reason="no_footprint", detail=said)
@@ -1894,7 +1903,7 @@ def _support_statement(s: Statement, record: Mapping[str, Any], out: Dict[str, A
                   f"(scope row O2)",)
     frame = _frame(record)
     if frame is None:
-        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(record), detail=_why_no_frame(record))
     return EdgeZone(**out, status="zone", zone=fd.Disk(s.value / 2.0), frame=frame,
                     needed="nothing: the bore's shift moves the support's point", notes=notes)
 
@@ -1920,7 +1929,7 @@ def _axis_zone(kind: type, diameter: float, record: Mapping[str, Any],
                out: Dict[str, Any]) -> EdgeZone:
     frame = _frame(record)
     if frame is None:
-        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(record), detail=_why_no_frame(record))
     length, said = _length(record)
     if length is None:
         return EdgeZone(**out, status="gap", reason="no_length", detail=said)
@@ -1938,7 +1947,7 @@ def _face_orientation(s: Statement, record: Mapping[str, Any], cls: Optional[str
                         detail=f"the feature is a {cls}; the row bounds a face")
     frame = _frame(record)
     if frame is None:
-        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(record), detail=_why_no_frame(record))
     footprint, said, notes = _footprint(record)
     if footprint is None:
         return EdgeZone(**out, status="gap", reason="no_footprint", detail=said)
@@ -1961,7 +1970,7 @@ def _flatness(s: Statement, record: Mapping[str, Any], cls: Optional[str],
                         detail=f"the feature is a {cls}; flatness bounds a face")
     frame = _frame(record)
     if frame is None:
-        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(record))
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(record), detail=_why_no_frame(record))
     return EdgeZone(**out, status="zone", zone=fd.Band(half, "shift_n"), frame=frame,
                     needed="nothing")
 
@@ -2035,7 +2044,7 @@ def _fit(model: Model, topology: Topology, edge: Edge,
         frame = _frame(records.get(far))
         out.update(feature=far, feature_class="plane", held_from={"node": near})
         if frame is None:
-            return EdgeZone(**out, status="gap", reason="no_frame",
+            return EdgeZone(**out, status="gap", reason=_no_frame_reason(records.get(far)),
                             detail=_why_no_frame(records.get(far)))
         return EdgeZone(**out, status="zone", frame=frame,
                         zone=fd.Held(("shift_n", "tilt_1", "tilt_2")), size="-", needed="-")
@@ -2070,7 +2079,7 @@ def _fit(model: Model, topology: Topology, edge: Edge,
         out.update(rule="ruled_zero", citation=(ruled,), confidence=RULED, size="zero, by ruling",
                    needed="nothing")
         if frame is None:
-            return EdgeZone(**out, status="gap", reason="no_frame",
+            return EdgeZone(**out, status="gap", reason=_no_frame_reason(records.get(pin)),
                             detail=_why_no_frame(records.get(pin)))
         return EdgeZone(**out, status="zone", frame=frame,
                         zone=fd.Held(fd.FREEDOMS_BY_CLASS["cylinder"]))
@@ -2085,7 +2094,7 @@ def _fit(model: Model, topology: Topology, edge: Edge,
     pilot = joint.recognised and "pilot" in joint.keeps and row_id == "pin_in_bore"
     frame = _frame(records.get(hole)) or _frame(records.get(pin))
     if frame is None:
-        return EdgeZone(**out, status="gap", reason="no_frame",
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(records.get(pin)),
                         detail=_why_no_frame(records.get(pin)))
     if clearance <= 0:
         return EdgeZone(**out, status="zone", frame=frame,
@@ -2138,7 +2147,7 @@ def _press_fit(pin_size: _Size, hole_size: _Size, records: Mapping[str, Mapping[
     out = dict(out, notes=notes, size="-", needed="-")
     frame = _frame(records.get(pin))
     if frame is None:
-        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(records.get(pin)))
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(records.get(pin)), detail=_why_no_frame(records.get(pin)))
     return EdgeZone(**out, status="zone", frame=frame,
                     zone=fd.Held(fd.FREEDOMS_BY_CLASS["cylinder"]))
 
@@ -2207,7 +2216,7 @@ def _pattern(clearance: float, said: str, records: Mapping[str, Mapping[str, Any
                         detail=_what_the_holes_are(record))
     frame = _frame(record)
     if frame is None:
-        return EdgeZone(**out, status="gap", reason="no_frame", size=said,
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(record), size=said,
                         detail=_why_no_frame(record))
     if clearance <= 0:
         return EdgeZone(**out, status="zone", frame=frame, zone=fd.Held(("turn_n",)),
@@ -2250,7 +2259,7 @@ def _spherical(model: Model, topology: Topology, edge: Edge,
                size=f"the radial play's half-width {radius:.4g}")
     frame = _frame(records.get(near))
     if frame is None:
-        return EdgeZone(**out, status="gap", reason="no_frame", detail=_why_no_frame(records.get(near)))
+        return EdgeZone(**out, status="gap", reason=_no_frame_reason(records.get(near)), detail=_why_no_frame(records.get(near)))
     if radius <= 0:
         return EdgeZone(**out, status="zone", frame=frame, zone=fd.Held(fd.FREEDOMS_BY_CLASS["sphere"]),
                         needed="nothing")

@@ -1947,7 +1947,7 @@ centre within half the profile's width across the axis, no tilt -- the reading
 `ruled_band` gives an axis from an axis. The other profile frames stacked on the
 same callout are `no_zone`: one to more datums is wider across the axis, one to
 none bounds form. A far frame that is not about the near axis (`zone_rules.COAXIAL_TOLERANCES`)
-is a `no_frame` gap with the miss in its detail, never a disk in the wrong place.
+is a `frame_off_axis` gap (not `no_frame`: it is bound, and only a corrected binding mends it) with the miss in its detail, never a disk in the wrong place.
 
 **A shaft held at two places takes its axis from both** (2026-12-02, Jeff's
 note on the double-shear joints: "model the pin/shaft/blade root axis as a line
@@ -2096,7 +2096,7 @@ the race. A part whose interfaces are none of these is not reduced; two pilots
 that are not a shaft's two supports (a bushing in a bore with a bolt through
 it) are flagged as such.
 
-A gap's reason is one of `no_value | no_callout_text | no_ruled_rule | unread_callout | no_rule | class_mismatch | no_frame | no_footprint | no_length | no_diameter | no_pin | no_engagement | no_play | no_pattern_radius | no_ring_span`.
+A gap's reason is one of `no_value | no_callout_text | no_ruled_rule | unread_callout | no_rule | class_mismatch | no_frame | no_mesh | frame_off_axis | no_footprint | no_length | no_diameter | no_pin | no_engagement | no_play | no_pattern_radius | no_ring_span`.
 
 **Out, by name** (the scope's O1 to O3, each Jeff's to pull in). A datum
 feature's own form error moving the frame the other callouts hang from: the
@@ -2245,7 +2245,7 @@ one of its holes is a tube with no turn among its freedoms, so it reaches
 nothing that joint lets through and would derive zero, though what the callout
 bounds there is the clocking, from its third datum (the mount's ⌖ Ø0.10Ⓜ A B C
 on the hub, sheet 6). No rule reads a pattern's clocking from a position, so the
-row is `no_rule`, its detail naming the datum and whether the model draws it
+row is `no_clocking_rule`, its detail naming the datum and whether the model draws it
 (`body_propagation.unread_clocking`).
 
 **A link is its length.** A feature on a link moves one of its ball centres;
@@ -2253,7 +2253,7 @@ only the motion along the line between the centres counts, through the sweep's
 `<joint>.length` sensitivity. A ball's radial play enters the same way, as the
 ball's offset along that line.
 
-A propagation gap's reason is one of `no_body | other_occurrence | unresolved_loop | no_joint_frame | no_link_end | held_by_the_feature | second_pilot | faces_disagree | unframed_support | unreached | unframed_contact | contact_no_closed_form`;
+A propagation gap's reason is one of `no_body | other_occurrence | unresolved_loop | no_joint_frame | no_link_end | held_by_the_feature | second_pilot | faces_disagree | unframed_support | unreached | unframed_contact | contact_no_closed_form | no_clocking_rule`;
 a zone's own gap keeps its word from the table above.
 
 Past the zone, the arithmetic claims first order and nothing more. What breaks

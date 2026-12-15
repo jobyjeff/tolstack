@@ -10004,6 +10004,40 @@
         eq([all(tables[0], "tr").length, all(tables[1], "tr").length], [5, 2]);
       });
 
+    await test("a frame miss names its own reason: bound off its axis is still a tick, a part " +
+      "with no mesh waits on its mesh, a clocking the rules cannot read says so", function () {
+        var c = composedStudy();
+        var rows = {
+          off: { edge: "off_axis", name: "off axis", kind: "gap", reason: "frame_off_axis" },
+          bolt: { edge: "bolt", name: "bolt", kind: "gap", reason: "no_mesh" },
+          clock: { edge: "clock", name: "clock", kind: "gap", reason: "no_clocking_rule" },
+          bare: { edge: "bare", name: "bare", kind: "gap", reason: "no_frame" },
+        };
+        eq(["off", "bolt", "clock", "bare"].map(function (k) {
+          return VA.kinematicOpenGroup(rows[k].reason);
+        }), ["tick", "mesh", "built", "tick"]);
+        var count = VA.kinematicOpenCount(Object.keys(rows).map(function (k) { return rows[k]; }));
+        eq(count.words, "4 open: 2 your tick · 1 a part's mesh · 1 being built");
+        has(count.title, "off axis: your tick — its surface is bound, but not about this axis");
+        has(count.title, "bolt: a part's mesh — its part has no mesh of its own");
+        has(count.title, "clock: being built — no rule reads a pattern's clocking from a position yet");
+        // the page's state line says the row's own reason, and who it waits on
+        [["frame_off_axis", "its surface is bound, but not about this axis", "your tick"],
+         ["no_mesh", "its part has no mesh of its own", "a part's mesh"],
+         ["no_clocking_rule", "no rule reads a pattern's clocking from a position yet",
+          "being built"]].forEach(function (want) {
+          c.study.composed.edges[c.second] = { status: "gap", reason: want[0],
+            detail: "the particulars", statements: [] };
+          var model = VA.kinematicComposedRow(c.study, c.second, 3);
+          eq(model.state, want[1]);
+          eq(model.waits.words, want[2]);
+          eq(model.waits.href !== null, want[2] === "your tick");
+          has(model.stateTitle, "the particulars");
+        });
+        // the sheet's column follows the words: a mesh is not "a surface being bound"
+        eq(VA.KINEMATIC_OPEN_GROUPS.mesh.sheet, "a part's mesh");
+      });
+
     await test("a row the first cut cannot value and the features do prints their figure " +
       "in the contribution cell, muted, and carries no gap mark", function () {
         var c = composedStudy();
