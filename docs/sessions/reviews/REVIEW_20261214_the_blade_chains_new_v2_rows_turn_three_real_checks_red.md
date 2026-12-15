@@ -142,3 +142,13 @@ matching row moves when data grows. Baseline it at the handoff tip before chargi
 **APPROVE.** All three reds are fixed at their cause, the DoD suites are green on the merged tree,
 and the one inline fix is prose. The handoff's two margin risks are filed by the author
 (`audience: strategy`). The lightbox red belongs to an earlier landing and is filed.
+
+## Landing
+
+Landed on local `integration` as a fast-forward, `d220bf4b..a3751735`.
+
+### Blocked actions
+
+- `git push origin integration` was refused by the auto-mode classifier
+  (`[Sensitive Information Leakage]`). It is not retried. The local `integration` carries the
+  landing; the push waits for the operator or the next batch merge.
