@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: contact-suggestions
 reporter: agent
 found_by: docs/sessions/HANDOFF_20261212_the_sign_off_fingerprint_sees_a_rate_a_fit_role_and_an_open_statement.md
 handoff: docs/sessions/HANDOFF_20261214_the_blade_chains_new_v2_rows_turn_three_real_checks_red.md
+resolution: 10d0cf2a pins hub_blade1_inboard_bearing_shoulder in V2_NODES_WITH_NOTHING -- the 212475-003 race is solid 49 of the hub's own mesh; the clamp seat and the bolt head seat are still empty (the two-line list was pytest's truncated repr)
 ---
 
 # v2's contact suggestions, rebuilt from today's data, no longer match the pinned empty seats
@@ -48,3 +49,5 @@ is cleaned up.
 ## 2026-12-14 triage sweep
 
 Triaged into the_blade_chains_new_v2_rows_turn_three_real_checks_red (staged by this sweep's merge worker).
+
+**2026-12-14 (resolved, the_blade_chains_new_v2_rows_turn_three_real_checks_red, `10d0cf2a`):** the shoulder's two parts really are one 3D model: `part_mesh_aliases.json` maps the hub and the 212475-003 race to the hub assembly's 214373-002 mesh (solid 0 and solid 49), at the hub's one place, and no 212475-003 mesh is installed. It joins the pin. `tan_link_upper_inner_race_clamp_seat` and `pitch_arm_bolt_head_seat` did **not** gain faces: they are empty on every rebuilt projection (this branch's, `sfp`, and the main checkout's post-merge build). The list above is pytest's repr truncated in the middle (`...ea...es the margins` hides the two middle entries). On a projection rebuilt from `10d0cf2a`, `tests/test_contact_suggestions.py` gives 25 passed. Lesson: `docs/sessions/lessons/LESSONS_20261214_the_blade_chains_new_v2_rows_turn_three_real_checks_red.md`.

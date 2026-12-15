@@ -998,3 +998,9 @@ setup 42 s, the annotate JS wrapper 39 s. Both ledger rows recorded.
 ## Addendum 2026-12-14 (a_rate_and_a_stack_line_show_their_own_crop)
 
 Default tier, worktree, bare `venv-win` pytest `-q -p no:cacheprovider` (no `-n`; this pytest.ini rejects it): 14m40s (880 s), over the 10 min budget by 4m40s; 3379 passed, 4 failed, 28 skipped, 5 deselected. Two of the four were the known worktree-only JS-suite reds (`test_viewer_js_suite_is_green`, `test_annotate_js_suite_is_green`: data/ projections built from master); the other two were this handoff's (a second fixture's `rate` field, a guard-census pin) and passed on rerun. The run was alone on the box except for this session's own idle shell. No `--durations` was collected, so the 2026-12-10 pareto stands. Ledger row recorded.
+
+**2026-12-14 (tactical, the_blade_chains_new_v2_rows_turn_three_real_checks_red):** 715 s
+(over by 1m55s), worktree, single-process,
+`C:/workspace/tolstack/venv-win/Scripts/python.exe -m pytest -q -rs -p no:cacheprovider`:
+2 failed (the two worktree-only JS-suite wrappers), 3383 passed, 20 skipped, 5 deselected.
+Nothing else heavy ran beside it. Ledger row recorded.

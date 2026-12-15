@@ -1,11 +1,12 @@
 ---
 type: bug
 priority: med
-status: triaged
+status: resolved
 area: viewer/browser-tier
 reporter: agent
 found_by: docs/sessions/active/HANDOFF_20261212_the_pane_answers_a_hover_while_it_opens.md
 handoff: docs/sessions/HANDOFF_20261214_the_blade_chains_new_v2_rows_turn_three_real_checks_red.md
+resolution: 10d0cf2a moves the 212475-003 race under the hub on v2's map (the map 32/32) and prints the sheet's rulings in its side column (the sheet 11/11)
 ---
 
 # Two [real] browser checks are red on integration since the blade's axial chain landed
@@ -46,3 +47,5 @@ follow-up.
 ## 2026-12-14 triage sweep
 
 Triaged into the_blade_chains_new_v2_rows_turn_three_real_checks_red (staged by this sweep's merge worker).
+
+**2026-12-14 (resolved, the_blade_chains_new_v2_rows_turn_three_real_checks_red, `10d0cf2a`):** the map's crossing was always in the layout's first pass and was cleared by its twelve repair tries; the hub shoulder's shared run with the race's shrink fit sorted first and spent them. Under the hub the race's two routes are apart from the first pass, and the map is 32/32. The sheet overflowed by about 55 px; the rulings now print in its side column, and the sheet is 11/11 on one page. Both on a root rebuilt from `10d0cf2a`. Lesson: `docs/sessions/lessons/LESSONS_20261214_the_blade_chains_new_v2_rows_turn_three_real_checks_red.md`.

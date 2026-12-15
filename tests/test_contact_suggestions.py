@@ -661,10 +661,14 @@ V2 = REPO_ROOT / "docs" / "topologies" / "topology_vpa_end_stop_v2.json"
 #: axis, so neither race face meets its bushing within the 2 degree margin
 #: (``CONTACT_TOLERANCES["angle_deg"]``). The lesson has the numbers. Since
 #: 2026-12-01 the pitch arm's countersink seat too: its NAS8703DU8 bolt has no
-#: mesh, so there is no second part to compare.
+#: mesh, so there is no second part to compare. Since 2026-12-12 the hub's
+#: inboard bearing shoulder too: the 212475-003 race has no mesh of its own,
+#: it is solid 49 of the hub assembly's 214373-002 mesh, the hub's own mesh at
+#: the hub's one place, and an occurrence is never compared with itself.
 V2_NODES_WITH_NOTHING = ("tan_link_upper_inner_race_flange_seat",
                          "tan_link_upper_inner_race_clamp_seat",
-                         "pitch_arm_bolt_head_seat")
+                         "pitch_arm_bolt_head_seat",
+                         "hub_blade1_inboard_bearing_shoulder")
 
 
 @needs_live
